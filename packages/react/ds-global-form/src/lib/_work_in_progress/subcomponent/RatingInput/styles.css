@@ -16,11 +16,15 @@
 @layer ds.components.global {
   .ds.form-rating {
     display: inline-flex;
-    gap: var(--dimension-025, 0.125rem);
+    /* Stars are marks at the tier icon size, and they abut. */
+    gap: 0;
 
     --rating-color-empty: var(--color-text-muted, #b0b0b0);
     --rating-color-filled: var(--color-foreground-primary-warning, #f5a623);
-    --rating-size: var(--rating-size-default, 1.5rem);
+    --rating-size: var(
+      --rating-size-default,
+      var(--ds-typography-body-font-size)
+    );
   }
 
   .ds.form-rating > .star {

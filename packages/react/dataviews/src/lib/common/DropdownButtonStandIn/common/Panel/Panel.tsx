@@ -3,7 +3,8 @@ import { usePanelElement } from "./hooks/index.js";
 import type { PanelProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds dropdown-button-panel";
+const componentCssClassName =
+  "ds dropdown-button-panel spacing-control-seat-metrics";
 
 /**
  * The native `popover="auto"` a DropdownButton's menu sits in, named by its

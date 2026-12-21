@@ -22,8 +22,8 @@
 # ellipsis when it does not fit, without the cell becoming a scroll container.
 # The DSL has no keys for wrapping or text overflow; recorded here.
 #
-# The row takes its height as a minimum from the density line, so a second
-# line of content grows the row rather than clipping.
+# The block insets and one body line size the row. Additional lines of
+# custom content grow the row.
 #
 # States: `not-applicable`, where the field does not apply to the record's
 # type: a dash, hidden from readers, beside a clipped "Not applicable"
@@ -31,9 +31,8 @@
 # row; the graph's editing states (`highlighted`, `validation-state`)
 # arrive with inline editing.
 #
-# Inline padding reads the `@canonical/styles` density channel
-# (`--density-padding-inline`), not a design token; the DSL cannot name a
-# channel, so the path does and this note records it.
+# Inline padding is the field inset (`--ds-spacing-field`, SP-14 table
+# geometry), so the cell text lines up with the action and pagination bars.
 #
 # Accessibility: "DataTable/header/row/cell" (1.3.1-1.3.2, 2.1.1-2.1.2, 2.4.3,
 # 2.4.7, 4.1.2) for text; "Custom links/badges/compound cells" (1.1.1, 1.4.1,
@@ -44,7 +43,8 @@ node:
   styles:
     layout.overflow: clip
     size.min.width: 0
-    spacing.internal.inline: density/padding-inline
+    spacing.internal.block: "--data-table-body-inset-block"
+    spacing.internal.inline: "--ds-spacing-field"
   edges:
     - switch:
         "on": override

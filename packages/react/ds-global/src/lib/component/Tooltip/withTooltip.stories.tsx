@@ -147,8 +147,8 @@ export const Default: StoryFn = () => {
 Default.storyName = "Default";
 
 /**
- * A tooltip can carry a leading icon (16px glyph, dimension-100 gap, always
- * before the text). The icon is decorative — the message carries the
+ * A tooltip can carry a tier-sized icon before the text, with the standard
+ * mark gap. The icon is decorative — the message carries the
  * meaning.
  */
 export const WithIcon: StoryFn = () => (

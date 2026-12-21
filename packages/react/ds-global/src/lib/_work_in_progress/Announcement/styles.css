@@ -24,17 +24,41 @@
 
 @layer ds.components.global {
   .ds.announcement {
+    /* The first text line supplies the tier's metric alignment. The last
+       text line supplies the matching compensation; the surface owns the
+       remaining baseline unit at its end. */
+    --_announcement-text-start: calc(
+      var(--ds-spacing-control-inset) +
+      var(--ds-control-group-baseline-nudge)
+    );
+    --_announcement-text-end: calc(
+      var(--_announcement-text-start) +
+      var(--ds-control-group-single-row-compensation)
+    );
     display: flex;
     flex-direction: row;
     align-items: flex-start;
-    gap: var(--dimension-100);
+    gap: var(--ds-spacing-mark);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
 
-    /* Side bar: leading rule carrying the severity colour. */
-    border-inline-start-style: solid;
-    border-inline-start-width: var(--dimension-stroke-thickness-large);
-    border-inline-start-color: var(--modifier-color-border);
+    /* Side bar (Figma part 4): leading rule carrying the severity colour.
+       It is status paint (SP-5) over the inline-start padding, so it takes no
+       layout; drawn as a border, it keeps a system colour in forced colours. */
+    position: relative;
 
-    padding: var(--dimension-100);
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      border-inline-start: var(--dimension-stroke-thickness-large) solid
+        var(--modifier-color-border);
+      pointer-events: none;
+    }
+
+    padding-block: 0 var(--ds-spacing-baseline);
+    padding-inline: var(--ds-spacing-inset-surface-standard-inline);
 
     /* Text is always the root text colour — the severity tints the icon,
        side bar and background, but the copy stays neutral on every
@@ -48,8 +72,16 @@
        Accordion's chevron and the form CheckboxInput checkmark. */
     & > .icon {
       flex: 0 0 auto;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-200);
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
+      margin-block-start: calc(
+        var(--_announcement-text-start) +
+        (
+          var(--ds-typography-body-line-height) -
+          var(--ds-typography-body-font-size)
+        ) /
+        2
+      );
       background-color: var(--modifier-color-icon);
       mask-image: var(--modifier-icon);
       mask-repeat: no-repeat;
@@ -59,6 +91,13 @@
       -webkit-mask-repeat: no-repeat;
       -webkit-mask-position: center;
       -webkit-mask-size: contain;
+
+      /* Forced colours drop the fill the mask cuts the glyph from; a system
+         colour keeps the glyph. */
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
     }
 
     & > .text {
@@ -72,7 +111,7 @@
     & > .text > .heading {
       /* A paragraph, without the block spacing and type of running text. */
       margin-block: 0;
-      padding-block: 0;
+      padding-block: var(--_announcement-text-start) 0;
       font: inherit;
       letter-spacing: inherit;
       font-weight: var(--typography-heading-6-font-weight);
@@ -84,6 +123,45 @@
     }
 
     & > .text > .content {
+      margin-block-end: var(--_announcement-text-end);
+
+      &:first-child {
+        padding-block-start: var(--_announcement-text-start);
+      }
+
+      /* The content boundary owns the first and last text metrics, so
+         paragraph children abut the heading and do not duplicate them. */
+      & > :is(p, .p):first-child {
+        padding-block-start: 0;
+      }
+
+      & > :is(p, .p):last-child {
+        margin-block-end: 0;
+      }
+
+      /* Finish the message's text layout before placing an ordinary Button
+         row. The Button owns its own block spacing and closing correction. */
+      &:has(> .actions:last-child) {
+        margin-block-end: 0;
+      }
+
+      & > :is(p, .p):has(+ .actions:last-child) {
+        margin-block-end: 0;
+      }
+
+      & > .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--ds-spacing-item-inline);
+
+        /* The trailing action block closes both plain-text and paragraph
+           messages before its own controls begin. */
+        &:last-child {
+          padding-block-start: var(--_announcement-text-end);
+        }
+      }
+
       /* The severity describes the announcement, not what is placed in it: unset
          its channels so a control in the content keeps its own colours. */
       --modifier-color-border: initial;

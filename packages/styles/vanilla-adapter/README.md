@@ -319,6 +319,8 @@ An island root that *is* a `<th>`, a `<caption>` or a `<button>` is not affected
 
 `list-style-type` is the sixth, and its reason is its own. An island root that is a list item belongs to the host's list, and a marker is the list's business rather than the item's. There is no value that would be right both inside a host `<ol>`, where the marker is a number, and inside a Vanilla `.p-list`, which has asked for no marker at all. So a `<li class="ds">` shows whatever its list shows. Put the island inside the item rather than on it if you want pragma to decide.
 
+A stronger legacy rule such as `#legacy_id { list-style-type: none; }` can still hide native letter and Roman numeral markers inside a Pragma editorial island.
+
 **The monospace family names two fonts on purpose.** A browser gives the bare `monospace` keyword a smaller default size, and a list of two defeats that. The list is `ui-monospace, monospace` rather than `monospace` twice because a minifier collapses a repeated name: Lightning CSS turns `monospace, monospace` into `monospace` and the measured size goes from 16px back to 13px. Two different names it leaves alone, and so does esbuild. If you write your own monospace rule inside an island, name two families.
 
 **Under reduced motion, `transition-property` computes `none` inside the island.** Vanilla sets `animation: none` and `transition: none` with `!important` and both are left alone, because pragma honours the same preference by zeroing its motion tokens. The two agree on the result; only the property they get there with differs.

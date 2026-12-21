@@ -29,16 +29,10 @@
     --tooltip-border-width: var(--dimension-stroke-thickness-medium);
     --tooltip-margin-left: 0;
     --tooltip-margin-bottom: 0;
-    --tooltip-padding-vertical: var(--dimension-100);
-    --tooltip-padding-horizontal: var(--dimension-200);
     --tooltip-font-family: var(--typography-text-secondary-font-family);
-    --tooltip-font-size: var(--typography-text-secondary-font-size, 14px);
     --tooltip-font-weight: var(--typography-text-secondary-font-weight);
     --tooltip-letter-spacing: var(--typography-text-secondary-letter-spacing);
-    --tooltip-line-height: var(--typography-text-secondary-line-height, 20px);
     --tooltip-max-width: 284px;
-    /* Gap between an optional leading icon and the text. */
-    --tooltip-gap: var(--dimension-100);
 
     /* Arrow geometry, independent of `distance` (the gap to the trigger):
        14px across the edge, 8px deep pointing out. */
@@ -62,9 +56,12 @@
       --tooltip-margin-bottom: bottom margin of the tooltip
       --tooltip-padding-vertical: vertical padding of the tooltip
       --tooltip-padding-horizontal: horizontal padding of the tooltip
+      --tooltip-font-family: font family of the tooltip
       --tooltip-font-size: font size of the tooltip
       --tooltip-font-weight: font weight of the tooltip
+      --tooltip-letter-spacing: letter spacing of the tooltip
       --tooltip-line-height: line height of the tooltip
+      --tooltip-gap: gap between the leading icon and the text
 
       --tooltip-arrow-width: width of the arrow base (independent of `distance`)
       --tooltip-arrow-depth: depth of the arrow (independent of `distance`)
@@ -77,6 +74,8 @@
   */
 
   .ds.tooltip {
+    --_tooltip-icon-size: var(--ds-typography-body-font-size, 16px);
+
     /* The tooltip's own colours, read from the contrasted surface on this
        element (so the arrow, which reuses them, is coloured correctly too). The
        contrasted surface has no border channel, so the border matches the
@@ -100,31 +99,55 @@
        the apex on the box we therefore pull the origin back by half-width:
        `50% - half-width`. The magnetic offset then shifts from this centre. */
     --tooltip-arrow-middle: calc(50% - var(--tooltip-arrow-half-width));
-    /* Absolute offsets resolve against the padding box, inside the border.
-       The outer triangle starts at the outer border edge; the inner one starts
-       at the inner border edge, covering the border where the arrow meets the
-       box. */
-    --tooltip-arrow-edge-outer: calc(
-      -1 *
-      (var(--tooltip-arrow-depth) + var(--tooltip-border-width))
+    /* The bubble's stroke is painted inward without a layout border. The
+       outer triangle meets the bubble's edge; the inner one overlaps the
+       stroke where the arrow joins it. */
+    --tooltip-arrow-edge-outer: calc(-1 * var(--tooltip-arrow-depth));
+    --tooltip-arrow-edge-inner: calc(
+      var(--tooltip-border-width) -
+      var(--tooltip-arrow-depth)
     );
-    --tooltip-arrow-edge-inner: calc(-1 * var(--tooltip-arrow-depth));
     --tooltip-arrow-offset-left: 0px;
     --tooltip-arrow-offset-top: 0px;
 
     color: var(--tooltip-color-text);
     background-color: var(--tooltip-color-background);
-    border: var(--tooltip-border-width) solid var(--tooltip-color-border);
+    border: 0;
+    box-shadow: inset 0 0 0 var(--tooltip-border-width)
+      var(--tooltip-color-border);
+
+    @media (forced-colors: active) {
+      outline: var(--tooltip-border-width) solid CanvasText;
+      outline-offset: calc(-1 * var(--tooltip-border-width));
+    }
     border-radius: var(--tooltip-border-radius);
     font-family: var(--tooltip-font-family);
-    font-size: var(--tooltip-font-size);
+    font-size: var(
+      --tooltip-font-size,
+      var(
+        --ds-typography-body-font-size,
+        var(--typography-text-secondary-font-size, 14px)
+      )
+    );
     font-weight: var(--tooltip-font-weight);
     letter-spacing: var(--tooltip-letter-spacing);
-    line-height: var(--tooltip-line-height);
+    line-height: var(
+      --tooltip-line-height,
+      var(
+        --ds-typography-body-line-height,
+        var(--typography-text-secondary-line-height, 20px)
+      )
+    );
     margin-block-end: var(--tooltip-margin-bottom, 0);
     margin-inline-end: var(--tooltip-margin-left, 0);
-    padding-block: var(--tooltip-padding-vertical);
-    padding-inline: var(--tooltip-padding-horizontal);
+    padding-block: var(
+      --tooltip-padding-vertical,
+      var(--ds-spacing-inset-surface-compact-block, var(--dimension-100))
+    );
+    padding-inline: var(
+      --tooltip-padding-horizontal,
+      var(--ds-spacing-inset-surface-compact-inline, var(--dimension-200))
+    );
     text-align: left;
     text-decoration: initial;
     pointer-events: auto;
@@ -148,19 +171,21 @@
     & > .content {
       display: flex;
       align-items: flex-start;
-      gap: var(--tooltip-gap);
+      gap: var(--tooltip-gap, var(--ds-spacing-mark, var(--dimension-100)));
     }
 
-    /* Leading icon: fixed 16px box, nudged down to sit on the first text line,
-       purely decorative (the text carries the meaning). */
+    /* Center the tier-sized decorative icon on the first text line. */
     & .icon {
       flex: 0 0 auto;
       display: inline-flex;
-      inline-size: var(--dimension-200, 16px);
+      align-items: center;
+      justify-content: center;
+      inline-size: var(--_tooltip-icon-size);
+      block-size: 1lh;
 
       & > svg {
-        inline-size: var(--dimension-200, 16px);
-        block-size: var(--dimension-200, 16px);
+        inline-size: var(--_tooltip-icon-size);
+        block-size: var(--_tooltip-icon-size);
       }
     }
 

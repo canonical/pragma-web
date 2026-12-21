@@ -6,6 +6,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--dimension-100);
+    row-gap: var(--dimension-100);
+    column-gap: var(--ds-spacing-item-inline);
   }
 }

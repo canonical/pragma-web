@@ -24,6 +24,29 @@
     }
   }
 
+  /* A portalled surface starts a new group in its trigger’s tier. */
+  :where(.ds.contextual-menu__surface) {
+    /* Custom item renderers and slots can contain shared controls. Their
+       inherited end margin closes with the popup. */
+    --ds-control-seat-margin-block-end: 0px;
+    --_contextual-menu-group-offset: calc(
+      (var(--ds-typography-body-line-height) + 1cap) /
+      2
+    );
+    --_contextual-menu-group-nudge: round(
+      nearest,
+      calc(
+        round(
+          up,
+          var(--_contextual-menu-group-offset),
+          var(--ds-spacing-baseline)
+        ) -
+        var(--_contextual-menu-group-offset)
+      ),
+      0.015625px
+    );
+  }
+
   .ds.contextual-menu__surface {
     position: fixed;
     z-index: var(--z-index-overlay, 100);
@@ -36,9 +59,60 @@
        highlighted item is scrolled into view on keyboard nav (see Item). */
     max-block-size: calc(100dvh - 2 * var(--dimension-200, 16px));
     overflow-y: auto;
+    /* Integer scroll offsets can otherwise clip a fractional row edge. */
+    scroll-padding-block: 1px;
     overscroll-behavior: contain;
     background-color: var(--color-background);
     box-shadow: var(--contextual-menu-shadow);
+
+    --_contextual-menu-row-inset: var(--dimension-050, 0.25rem);
+    --_contextual-menu-start: mod(
+      calc(
+        var(--_contextual-menu-group-nudge) -
+        var(--_contextual-menu-row-inset)
+      ),
+      var(--ds-spacing-baseline)
+    );
+
+    /* The popup edge stays attached to its anchor. Its own body metrics
+       set the phase inside that edge. */
+    font-size: var(--ds-typography-body-font-size);
+    block-size: auto;
+    padding-block: var(--_contextual-menu-start)
+      mod(calc(-1 * var(--_contextual-menu-start)), var(--ds-spacing-baseline));
+
+    > .contextual-menu-item,
+    > :where(.submenu-anchor) > .contextual-menu-item {
+      --_contextual-menu-default-inset: var(--_contextual-menu-row-inset);
+      --_contextual-menu-seat-edges: calc(
+        2 *
+        var(--_contextual-menu-seat-inset)
+      );
+      align-items: start;
+      box-sizing: border-box;
+      /* The declared body line height retains its fraction even when a
+         browser rounds the rendered line box to a whole pixel. */
+      min-block-size: calc(
+        var(--ds-typography-body-line-height) +
+        var(--_contextual-menu-seat-edges)
+      );
+      /* Without calc-size(), wrapped rows keep their natural height. */
+      block-size: calc-size(auto, round(up, size, var(--ds-spacing-baseline)));
+
+      /* Keep the marks centred on the first body line as the label wraps. */
+      > .icon,
+      > .slot {
+        min-block-size: 1lh;
+        align-content: center;
+      }
+
+      > .caret {
+        margin-block-start: calc(
+          (1lh - var(--ds-typography-body-font-size)) /
+          2
+        );
+      }
+    }
 
     /* CSS-only enter/exit animation. */
     opacity: 0;
@@ -67,11 +141,12 @@
       transition: none;
     }
 
-    /* A separator entry draws the muted divider between sections
-       (color-border-muted, stroke-thickness-medium). Reset the UA's <hr> box —
-       the divider is a coloured border, not a margin-bearing rule. */
-    .separator {
+    /* The divider and its following clearance share one border box. The
+       advance stays on the grid even if the stroke snaps to device pixels. */
+    > .separator {
       margin: 0;
+      box-sizing: border-box;
+      block-size: var(--ds-spacing-baseline);
       border: none;
       border-block-start: var(--contextual-menu-divider-width, 1px) solid
         var(--contextual-menu-color-divider);

@@ -67,12 +67,11 @@ describe("DataTable SSR", () => {
       />,
     );
     // The data columns only: the selection track is the stylesheet's, and
-    // `dense` is what sets the density channel.
     expect(html).toContain("--data-table-columns:minmax(120px, 2fr) 80px");
     expect(readPresentation).not.toHaveBeenCalled();
     expect(heard).not.toHaveBeenCalled();
-    expect(html).toContain('class="ds data-table dense"');
-    expect(html).toMatch(/<table[^>]* class="ds data-table dense"/);
+    expect(html).toMatch(/<table[^>]* class="ds data-table"/);
+    expect(html).toContain('<thead class="header dense">');
     expect(html).toContain('aria-label="Machines"');
     // A resize handle's keys work only once scripts run, so none is sent.
     expect(html).not.toContain('role="separator"');

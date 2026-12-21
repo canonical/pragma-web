@@ -13,7 +13,7 @@
     container-type: inline-size;
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--dimension-100) var(--dimension-300);
+    gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
 
     & > .ds.filter-options {
       grid-column: 1 / -1;

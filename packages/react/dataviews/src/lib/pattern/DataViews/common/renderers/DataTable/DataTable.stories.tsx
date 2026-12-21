@@ -567,20 +567,24 @@ ${nameMachineCode}`,
   args: { selectable: true },
   render: renderMachines(plainColumns),
   play: async ({ canvas }) => {
-    await canvas.findByRole("checkbox", { name: "Select all displayed rows" });
-    // The select-all header leads the row: the stylesheet's track, from the
-    // design's 32px dimension token.
+    const checkbox = await canvas.findByRole("checkbox", {
+      name: "Select all displayed rows",
+    });
+    const { width, height } = checkbox.getBoundingClientRect();
+    await expect(width).toBeCloseTo(height, 1);
+    // The leading track reserves room for the square checkbox and its insets.
     const [selection, ...columns] = canvas.getAllByRole("columnheader");
-    await expect(selection === undefined ? null : measureWidth(selection)).toBe(
-      32,
-    );
+    if (!selection?.contains(checkbox)) {
+      throw new Error("Expected select-all in the first column header.");
+    }
+    const trackWidth = selection.getBoundingClientRect().width;
     // The data columns share exactly what that track leaves.
     const shared = columns.reduce(
       (total, column) => total + column.getBoundingClientRect().width,
       0,
     );
     await expect(
-      Math.abs(32 + shared - canvas.getByRole("table").clientWidth),
+      Math.abs(trackWidth + shared - canvas.getByRole("table").scrollWidth),
     ).toBeLessThanOrEqual(1);
   },
 };
@@ -1346,8 +1350,8 @@ export const LongValues: Story = {
   ),
 };
 
-/** 24px: a dense row, the border beneath it included. */
-const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+/** One default App body row. Mounted rows are measured. */
+const virtualization = virtualizeRows({ estimatedRowHeight: 28 });
 
 /** Ten thousand machines, all in one window. */
 const tenThousand = {
@@ -1383,7 +1387,7 @@ const showVirtualizedCode = (
 ${typedMachineImports}`,
     declarations: `// One descriptor serves any number of tables: each keeps its own
 // viewport, measurements and focus.
-const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+const virtualization = virtualizeRows({ estimatedRowHeight: 28 });
 
 ${nameMachineCode}
 

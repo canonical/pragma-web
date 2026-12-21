@@ -49,25 +49,11 @@
        then tune each axis independently, and the names stay honest):
          BLOCK (vertical):  field-block-gap · field-label-gap · group-gap
          INLINE (horizontal): field-inline-gap                                    */
-    /* No-density-class defaults — mirror the density matrix's app/comfortable cell
-       (F-O4, 15/07 review). The density-scoped block further down re-derives these
-       per cell when a context/density class is present. */
-    --form-field-block-gap: calc(
-      var(--baseline-height) *
-      10
-    ); /* 40px — block: gap BETWEEN fields */
-    --form-field-label-gap: var(
-      --space-100
-    ); /* 8px — block: gap from a field's LABEL down to its control */
-    --form-field-label-description-gap: var(
-      --space-050
-    ); /* 4px — block: gap from a LABEL down to a leading description */
-    --form-group-gap: var(
-      --space-100
-    ); /* 8px — block: gap from desc/error to the input */
+    /* Semantic block relationships also apply without a density class. */
+    --form-field-block-gap: var(--ds-spacing-group); /* Complete field units. */
     --form-field-inline-gap: var(
-      --container-gap-default
-    ); /* 16px — inline: label↔input, prefix/suffix (HORIZONTAL only) */
+      --ds-spacing-item-inline
+    ); /* Inline item role: label↔input, prefix/suffix (HORIZONTAL only) */
 
     /* ── Input chrome ───────────────────────────────────────────────── */
     /* Component-owned: internal padding regardless of context.           */
@@ -79,8 +65,8 @@
     /* Chrome height snapped to baseline grid — border-box includes border */
     --form-input-height: calc(var(--space-baseline) * 6); /* 40px — 5bU */
     --form-input-padding-inline: var(
-      --component-padding-inline
-    ); /* 16px — inline (horizontal) */
+      --ds-spacing-field
+    ); /* Field text owner inline inset. */
 
     /* Per-side input padding overrides: */
     /* --form-input-padding-block-start:  … ; */ /* top padding    */
@@ -132,42 +118,30 @@
 
     /* Field labels use regular paragraph weight, not bold (per design review). */
     --form-label-font-weight: var(--typography-text-primary-font-weight);
-    --form-label-font-size: var(--typography-text-primary-font-size);
+    /* --form-label-font-size: … ; */ /* default: the tier's root type size */
     --form-label-color: var(--color-text);
     /* --form-label-padding-block:  … ; */ /* block padding for label  */
     /* --form-label-padding-inline: … ; */ /* inline padding for label */
     /* Required marker (shown after the label of required fields in the default
      * "required" indicator mode): */
     /* --form-required-marker:       "*";                    */ /* marker glyph    */
-    /* --form-required-marker-gap:   0.25ch;                 */ /* gap after marker*/
+    /* --form-required-marker-gap:   var(--ds-spacing-mark); */ /* label → marker */
     /* --form-required-marker-color: var(--form-label-color);*/ /* marker colour   */
 
     /* ── Description ────────────────────────────────────────────────── */
 
-    /* Subordinate supporting text: reads the SECONDARY type ramp. */
-    --form-description-font-size: var(--typography-text-secondary-font-size);
-    --form-description-font-weight: var(
-      --typography-text-secondary-font-weight
-    );
-    --form-description-line-height: var(
-      --typography-text-secondary-line-height-dimension
-    );
-    --form-description-letter-spacing: var(
-      --typography-text-secondary-letter-spacing
-    );
+    /* Supporting text takes the tier's root type (SP-7), resolved where it
+       is read; set any of these to override it: */
+    /* --form-description-font-size:      … ; */
+    /* --form-description-font-weight:    … ; */
+    /* --form-description-line-height:    … ; */
+    /* --form-description-letter-spacing: … ; */
     --form-description-color: var(--color-text-muted);
 
     /* ── Error ──────────────────────────────────────────────────────── */
 
-    /* Status message: reads the SECONDARY type ramp like the description. */
-    --form-error-font-size: var(--typography-text-secondary-font-size);
-    --form-error-font-weight: var(--typography-text-secondary-font-weight);
-    --form-error-line-height: var(
-      --typography-text-secondary-line-height-dimension
-    );
-    --form-error-letter-spacing: var(
-      --typography-text-secondary-letter-spacing
-    );
+    /* The status message takes the root type too; the same overrides apply
+       with the --form-error- prefix. */
     --form-error-color: var(--modifier-color-text, var(--color-text-error));
 
     /* ── State colors ───────────────────────────────────────────────── */
@@ -195,40 +169,15 @@
    * --density-space-sm/-md/-lg) each of its own tokens follows. Density knows
    * nothing about "field"; this is where the form makes that choice.
    *
-   * Scoped to the density classes so a plain form (no density class) keeps the
-   * :root defaults above. The var() fallbacks keep values sane if only a CONTEXT
-   * class (.app/.site/.docs) is present without a density class.
+   * Scoped to the density and tier classes so plain forms and tier contexts use
+   * the same semantic spacing roles.
    *
-   *   INLINE (horizontal): control padding + label↔input / prefix-suffix gap
-   *     → --density-padding-inline
-   *   BLOCK (vertical), by magnitude:
-   *     between-fields     → --density-space-lg  (widest structural gap, 40px app)
-   *     label → control    → --density-space-md  (label to its own control, 8px app)
-   *     desc/error → input → --density-space-sm  (tight annotation gap, 8px)
-   *     label → description → --density-space-xs (tightest, 4px)
-   *   All rungs are whole baseline multiples, so vertical rhythm holds.
-   *   (space-md/-lg were retuned + space-xs added per the 15/07 review — F-O4;
-   *    the density matrix now carries Diana's numbers directly, so the form maps
-   *    straight onto the rungs rather than pinning literals.) */
+   *   INLINE (horizontal): control padding → --ds-spacing-field; the
+   *     label↔input / prefix-suffix gap stays the item-inline role set above
+   *   BLOCK: complete fields use the group role. */
   :where(.comfortable, .dense, .app, .site, .docs) {
-    --form-input-padding-inline: var(
-      --density-padding-inline,
-      var(--space-200)
-    );
-    --form-field-inline-gap: var(--density-padding-inline, var(--space-200));
-    --form-field-block-gap: var(
-      --density-space-lg,
-      calc(var(--baseline-height) * 10)
-    );
-    --form-field-label-gap: var(
-      --density-space-md,
-      calc(var(--baseline-height) * 2)
-    );
-    --form-group-gap: var(--density-space-sm, calc(var(--baseline-height) * 2));
-    --form-field-label-description-gap: var(
-      --density-space-xs,
-      calc(var(--baseline-height) * 1)
-    );
+    --form-input-padding-inline: var(--ds-spacing-field);
+    --form-field-block-gap: var(--ds-spacing-group);
   }
 
   /* ── .ds.input.chrome — shared input chrome ─────────────────────────
@@ -246,58 +195,88 @@
    * locally. Only the block padding (baseline-grid height) is shared here.
    */
   .ds.input.chrome {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    /* Explicit height snapped to baseline grid — border-box includes border */
-    height: var(--form-input-height);
-    padding-block: var(--form-input-padding-block);
-
-    /* Base border */
-    border: var(--form-input-border-width) solid var(--form-input-border-color);
-
-    /* Per-side overrides — only effective when a theme defines them.
-     * When undefined, var() falls through to the base shorthand. */
-    border-top-color: var(
-      --form-input-border-color-top,
-      var(--form-input-border-color)
-    );
-    border-right-color: var(
-      --form-input-border-color-right,
-      var(--form-input-border-color)
-    );
-    border-bottom-color: var(
-      --form-input-border-color-bottom,
-      var(--form-input-border-color)
-    );
-    border-left-color: var(
-      --form-input-border-color-left,
-      var(--form-input-border-color)
-    );
-
-    border-top-width: var(
-      --form-input-border-width-top,
-      var(--form-input-border-width)
-    );
-    border-right-width: var(
+    --_form-focus-inset-width: initial;
+    --_form-focus-halo-width: initial;
+    --_form-affordance-size: var(--form-input-height);
+    --_form-affordance-end-border: var(
       --form-input-border-width-right,
       var(--form-input-border-width)
     );
-    border-bottom-width: var(
-      --form-input-border-width-bottom,
-      var(--form-input-border-width)
+    --_form-affordance-end-inset: max(
+      0px,
+      calc(
+        (var(--_form-affordance-size) - var(--ds-typography-body-font-size)) /
+        2 -
+        var(--_form-affordance-end-border)
+      )
     );
-    border-left-width: var(
-      --form-input-border-width-left,
-      var(--form-input-border-width)
-    );
+    /* Interactive affordances keep the existing target around the glyph. */
+    --_form-affordance-action-insets: max(
+        0px,
+        calc(
+          2 *
+          var(--form-input-padding-inline) -
+          var(--_form-affordance-end-inset)
+        )
+      )
+      var(--_form-affordance-end-inset);
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+
+    /* Legacy/multiline chrome keeps its established fixed box. Semantic
+       single-line owners carry `.spacing-control-seat`; the shared helper owns
+       their block geometry and paint-only border instead. */
+    &:not(.spacing-control-seat) {
+      height: var(--form-input-height);
+      padding-block: var(--form-input-padding-block);
+
+      /* Base border */
+      border: var(--form-input-border-width) solid
+        var(--form-input-border-color);
+
+      /* Per-side overrides — only effective when a theme defines them. */
+      border-top-color: var(
+        --form-input-border-color-top,
+        var(--form-input-border-color)
+      );
+      border-right-color: var(
+        --form-input-border-color-right,
+        var(--form-input-border-color)
+      );
+      border-bottom-color: var(
+        --form-input-border-color-bottom,
+        var(--form-input-border-color)
+      );
+      border-left-color: var(
+        --form-input-border-color-left,
+        var(--form-input-border-color)
+      );
+
+      border-top-width: var(
+        --form-input-border-width-top,
+        var(--form-input-border-width)
+      );
+      border-right-width: var(
+        --form-input-border-width-right,
+        var(--form-input-border-width)
+      );
+      border-bottom-width: var(
+        --form-input-border-width-bottom,
+        var(--form-input-border-width)
+      );
+      border-left-width: var(
+        --form-input-border-width-left,
+        var(--form-input-border-width)
+      );
+      font-size: var(--form-input-font-size);
+      line-height: var(--form-input-line-height);
+    }
 
     border-radius: var(--form-input-border-radius);
     background-color: var(--form-input-background);
     color: var(--form-input-color);
     font-family: var(--typography-text-primary-font-family);
-    font-size: var(--form-input-font-size);
-    line-height: var(--form-input-line-height);
     /* Durations come from the motion token, never from a literal: `@canonical/styles`
      * zeroes the three duration tokens under `prefers-reduced-motion: reduce`, so a
      * literal here would keep animating for a reader who asked their system not to.
@@ -315,14 +294,69 @@
     }
 
     /* Focus — all four borders become visible */
-    &:focus-visible,
-    &:focus-within {
+    &:not(.spacing-control-seat):focus-visible,
+    &:not(.spacing-control-seat):focus-within {
       outline: none;
       border-color: var(--form-input-border-color-focus);
       border-top-color: var(--form-input-border-color-focus);
       border-right-color: var(--form-input-border-color-focus);
       border-left-color: var(--form-input-border-color-focus);
       box-shadow: 0 0 0 1px var(--form-focus-ring-color);
+    }
+
+    &.spacing-control-seat {
+      --_form-affordance-size: var(--ds-control-occupied-size);
+      --_form-affordance-end-border: 0px;
+      --ds-stroke-width: var(--form-input-border-width, 1px);
+      --ds-stroke-color: var(
+        --form-input-border-color-bottom,
+        var(--form-input-border-color, var(--color-border))
+      );
+      block-size: auto;
+      min-block-size: var(--ds-control-occupied-size);
+    }
+
+    @supports selector(input::-webkit-calendar-picker-indicator) {
+      /* Size the native indicator where the browser exposes it. The negative
+         margins let its target reach the painted edge without making the field taller. */
+      &:is(.date, .time, .datetime)::-webkit-calendar-picker-indicator {
+        box-sizing: border-box;
+        inline-size: var(--_form-affordance-size);
+        block-size: var(--_form-affordance-size);
+        padding: 0;
+        margin-block: calc(
+          -1 *
+          var(--ds-control-padding-block, var(--form-input-padding-block))
+        );
+        margin-inline-end: calc(-1 * var(--form-input-padding-inline));
+        background-position: center;
+        background-size: var(--ds-typography-body-font-size);
+      }
+    }
+
+    /* Composite wrappers own the seated padding. Stretch their native input and
+       button hit areas through those padding bands without moving text or
+       changing the wrapper's occupied size. */
+    &.spacing-control-seat > :is(input, button, select) {
+      align-self: stretch;
+      margin-block: calc(-1 * var(--ds-control-padding-block));
+    }
+
+    /* Focus keeps the unseated chrome's focus: all four edges in the focus
+       colour and a 1px ring outside. The stroke paints the edges. */
+    &.spacing-control-seat.stroke-paint:focus-visible,
+    &.spacing-control-seat.stroke-paint:focus-within {
+      --ds-stroke-slot: inset 0 0 0
+        var(--_form-focus-inset-width, var(--ds-stroke-width))
+        var(--form-input-border-color-focus);
+      --ds-focus-slot: 0 0 0 var(--_form-focus-halo-width, 1px)
+        var(--form-focus-ring-color);
+      outline: none;
+    }
+
+    &.spacing-control-seat.stroke-paint-overlay:focus-visible,
+    &.spacing-control-seat.stroke-paint-overlay:focus-within {
+      box-shadow: none;
     }
 
     /* Disabled — per design review (15/07): a disabled control needs no border.
@@ -338,6 +372,111 @@
       background-color: var(--form-input-background-disabled);
       color: var(--form-input-color-disabled);
       cursor: not-allowed;
+    }
+
+    &.spacing-control-seat:disabled,
+    &.spacing-control-seat:has(input:disabled, select:disabled) {
+      --ds-stroke-color: var(--form-input-border-color-disabled);
+    }
+  }
+
+  /* Use the contextual menu's paint for native dropdowns where the picker is styleable. */
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    @media (forced-colors: none) {
+      :is(
+        .ds.input.select.chrome > select,
+        .ds.input.phone.chrome
+          > .country-select:is(
+            [data-country-display="code"],
+            [data-country-display="flag"]
+          )
+      ):where(:not([multiple], [size]:not([size="0"], [size="1"]))) {
+        appearance: base-select;
+        align-items: center;
+
+        &::picker-icon {
+          display: none;
+        }
+
+        &::picker(select) {
+          appearance: base-select;
+          padding: 0;
+          background-color: var(--color-background);
+          color: var(--color-text);
+          border: none;
+          box-shadow: var(
+            --contextual-menu-shadow,
+            0 2px 4px rgb(0 0 0 / 0.18)
+          );
+          max-inline-size: calc(100dvi - 2 * var(--dimension-200));
+          max-block-size: min(20rem, calc(100dvb - 2 * var(--dimension-200)));
+          overflow: auto;
+          overscroll-behavior: contain;
+        }
+
+        & option {
+          box-sizing: border-box;
+          padding-block: var(--dimension-050);
+          padding-inline: var(--ds-spacing-action);
+          color: var(--color-text);
+          background-color: var(--color-foreground-ghost);
+          gap: var(--ds-spacing-mark);
+          white-space: normal;
+          overflow-wrap: anywhere;
+
+          &:checked,
+          &:focus-visible {
+            background-color: var(--color-foreground-ghost-active);
+          }
+
+          &:hover:not(:disabled) {
+            background-color: var(--color-foreground-ghost-hover);
+          }
+
+          &:focus-visible {
+            outline: var(--dimension-stroke-thickness-large) solid
+              var(--color-focus-ring);
+            outline-offset: calc(-1 * var(--dimension-stroke-thickness-large));
+          }
+
+          &:disabled {
+            color: var(--color-text-disabled);
+          }
+
+          &::checkmark {
+            order: 1;
+            margin-inline-start: auto;
+          }
+        }
+      }
+    }
+  }
+
+  @scope ([dir="rtl" i]) to ([dir="ltr" i]) {
+    .ds.input.chrome:not(.spacing-control-seat) {
+      --_form-affordance-end-border: var(
+        --form-input-border-width-left,
+        var(--form-input-border-width)
+      );
+    }
+
+    @supports selector(input::-webkit-calendar-picker-indicator) {
+      /* Native edit parts stay LTR. Move the picker without reversing segments. */
+      .ds.input.chrome:is(
+        .date,
+        .time,
+        .datetime
+      )::-webkit-calendar-picker-indicator {
+        order: -1;
+        margin-inline-start: calc(-1 * var(--form-input-padding-inline));
+        margin-inline-end: 0;
+      }
+
+      .ds.input.chrome:is(.date, .time, .datetime)::-webkit-datetime-edit {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-align: right;
+      }
     }
   }
 
@@ -374,13 +513,60 @@
     --form-input-border-color-bottom: var(--form-input-border-color-error);
   }
 
-  .danger > .payload .ds.input.chrome:focus-visible,
-  .danger > .payload .ds.input.chrome:focus-within {
+  .danger > .payload .ds.input.chrome:not(.spacing-control-seat):focus-visible,
+  .danger > .payload .ds.input.chrome:not(.spacing-control-seat):focus-within {
     border-color: var(--form-focus-ring-color-error);
     border-top-color: var(--form-focus-ring-color-error);
     border-right-color: var(--form-focus-ring-color-error);
     border-left-color: var(--form-focus-ring-color-error);
     box-shadow: 0 0 0 1px var(--form-focus-ring-color-error);
+  }
+
+  .danger > .payload .ds.input.chrome.spacing-control-seat:focus-visible,
+  .danger > .payload .ds.input.chrome.spacing-control-seat:focus-within {
+    --ds-stroke-slot: inset 0 0 0
+      var(--_form-focus-inset-width, var(--ds-stroke-width))
+      var(--form-focus-ring-color-error);
+    --ds-focus-slot: 0 0 0 var(--_form-focus-halo-width, 1px)
+      var(--form-focus-ring-color-error);
+  }
+
+  /* Forced colours drop shadows. At rest the overlay helper draws the
+     declared boundary. Keep the four-edge focus cue on the overlay, and
+     preserve the border image and its focus colour for bare native chrome. */
+  @media (forced-colors: active) {
+    .ds.input.chrome.spacing-control-seat.stroke-paint-overlay:is(
+      :focus-visible,
+      :focus-within
+    )::after {
+      border: var(--ds-stroke-width) solid CanvasText;
+    }
+
+    /* A focused button's border turns Highlight, except under an error,
+       where the error rule's own border colour holds. */
+    button.ds.input.chrome.spacing-control-seat.stroke-paint-overlay:focus::after {
+      border-color: Highlight;
+    }
+
+    .danger
+      > .payload
+      button.ds.input.chrome.spacing-control-seat.stroke-paint-overlay:focus::after {
+      border-color: CanvasText;
+    }
+
+    .ds.input.chrome.spacing-control-seat.stroke-paint:not(
+      .stroke-paint-overlay
+    ) {
+      outline: none;
+      border-image:
+        linear-gradient(CanvasText, CanvasText) 1 / var(--ds-stroke-width);
+    }
+
+    .ds.input.chrome.spacing-control-seat.stroke-paint:not(
+      .stroke-paint-overlay
+    ):is(:focus-visible, :focus-within) {
+      border-image-source: linear-gradient(Highlight, Highlight);
+    }
   }
 
   /* ── .ds.form — form as subgrid ───────────────────────────────────── */

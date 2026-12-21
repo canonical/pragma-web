@@ -36,7 +36,7 @@ const ELEMENT_LAYERS = ["normalize", "ds.reset", "ds.typography"];
 
 /** Pragma's own order statement, which each of its entries opens with. */
 const PRAGMA_ORDER =
-  "@layer normalize, ds.tokens, ds.reset, ds.typography, ds.modifiers, ds.surfaces, ds.states, ds.components, ds.components.global, ds.components.sites, ds.components.documentation, ds.components.stores, ds.components.apps, lib, app";
+  "@layer normalize, ds.tokens, ds.reset, ds.typography, ds.modifiers, ds.surfaces, ds.density, ds.states, ds.components, ds.components.global, ds.components.sites, ds.components.documentation, ds.components.stores, ds.components.apps, lib, app";
 
 /** The scope prelude every confined block uses. The `to` limit is this
  * package's own addition, absent from pragma's plain source: it is what makes
@@ -46,6 +46,10 @@ const PRAGMA_ORDER =
  * one for a permeable root and one for a permeable descendant, because a
  * limit selector never matches a scope's own root against itself. */
 const SCOPE = "(.ds) to (:scope.ds-permeable > *, .ds-permeable > *)";
+const EDITORIAL_SCOPE = "(.editorial) to (.ds:not(.editorial))";
+const CONFINED_EDITORIAL_SCOPE =
+  "(:scope.editorial, .editorial) to (.ds:not(.editorial))";
+const FORCED_COLORS = "@media (forced-colors: active)";
 
 /** A selector that picks elements by name or by attribute, with an optional
  * pseudo-element suffix: the shape that has to reach an island root. */
@@ -88,8 +92,8 @@ interface Rule {
   file: string;
   /** The layer the rule sits in, dotted when nested. */
   layer: string;
-  /** The `@scope` prelude the rule sits in, or null when unscoped. */
-  scope: string | null;
+  /** The enclosing `@scope` preludes, outermost first. */
+  scopes: string[];
   /** The preludes of the at-rules around it other than layer and scope (`@media`, `@supports`), outermost first. */
   conditions: string[];
   /** The selector lists from the outermost style rule inward, in source order. */
@@ -166,13 +170,8 @@ const walk = (css: string, file: string): Walked => {
       )
       .map((frame) => frame.name)
       .join(".");
-  const scopeOf = (): string | null => {
-    for (let i = stack.length - 1; i >= 0; i -= 1) {
-      const frame = stack[i];
-      if (frame?.kind === "scope") return frame.prelude;
-    }
-    return null;
-  };
+  const scopesOf = (): string[] =>
+    stack.flatMap((frame) => (frame.kind === "scope" ? [frame.prelude] : []));
   const conditionsOf = (): string[] =>
     stack
       .filter(
@@ -201,7 +200,7 @@ const walk = (css: string, file: string): Walked => {
       const rule: Rule = {
         file,
         layer: layerOf(),
-        scope: scopeOf(),
+        scopes: scopesOf(),
         conditions: conditionsOf(),
         path: [...pathOf(), splitList(prelude)],
         declarations: [],
@@ -306,6 +305,8 @@ const documentElement = (
  */
 const confined = (rule: Rule): string[] | null | typeof UNKNOWN => {
   const list = rule.path[0] ?? [];
+  // The nested editorial scope already owns its selectors.
+  if (rule.scopes[0] === EDITORIAL_SCOPE) return list;
   const only = list.length === 1 ? list[0] : undefined;
   // The document element becomes the outermost island root, and a `:not()`
   // list it carries stays: on the page it is inert, on an island root it keeps
@@ -445,8 +446,13 @@ const excepted = (
  * A rule's identity for matching: its layer, the conditions around it, and its
  * selector lists, each sorted.
  */
-const key = (layer: string, conditions: string[], path: string[][]): string =>
-  JSON.stringify([layer, conditions, path.map((list) => [...list].sort())]);
+const key = (rule: Rule): string =>
+  JSON.stringify([
+    rule.layer,
+    rule.scopes,
+    rule.conditions,
+    rule.path.map((list) => [...list].sort()),
+  ]);
 
 /**
  * The identity a source rule's counterpart must have in the copy: null when the
@@ -456,7 +462,14 @@ const key = (layer: string, conditions: string[], path: string[][]): string =>
 const counterpartKey = (rule: Rule): string | null | typeof UNKNOWN => {
   const expected = excepted(SOURCE_ONLY, rule) ? null : confined(rule);
   if (expected === null || expected === UNKNOWN) return expected;
-  return key(rule.layer, rule.conditions, [expected, ...rule.path.slice(1)]);
+  const scopes = rule.scopes.map((scope) =>
+    scope === EDITORIAL_SCOPE ? CONFINED_EDITORIAL_SCOPE : scope,
+  );
+  return key({
+    ...rule,
+    scopes: expected === UNIVERSAL_CONFINED ? [] : [SCOPE, ...scopes],
+    path: [expected, ...rule.path.slice(1)],
+  });
 };
 
 /** A rule's identity for messages. */
@@ -580,7 +593,10 @@ describe("elements.css is pragma's element layers, confined", () => {
     // comes from layers.css, and the engine reads its baseline unit with a
     // fallback rather than a registration.
     expect(copy.statements).toEqual([]);
-    expect(copy.blocks).toEqual([]);
+    expect(copy.blocks).toEqual([
+      "@supports (-webkit-nbsp-mode: space) and (not (position-anchor: none))",
+      FORCED_COLORS,
+    ]);
   });
 
   it("leaves nothing in pragma's other layers but custom properties", () => {
@@ -592,20 +608,20 @@ describe("elements.css is pragma's element layers, confined", () => {
     expect(styling).toEqual([]);
   });
 
-  it("reads pragma's rules in their plain form, not a scoped one", () => {
-    // The copy binds to pragma's plain stylesheet: a scoped source
-    // would mean pragma confines its own layers again, and the mapping below
-    // would no longer describe the copy.
-    const scoped = sourceRules.filter((rule) => rule.scope !== null);
-    expect(scoped.map(label)).toEqual([]);
+  it("scopes the source only to editorial list owners", () => {
+    const scopes = new Set(sourceRules.flatMap((rule) => rule.scopes));
+    expect([...scopes]).toEqual([EDITORIAL_SCOPE]);
+    expect(
+      sourceRules.filter((rule) => rule.scopes.length > 1).map(label),
+    ).toEqual([]);
   });
 
-  it("confines every rule to an island: inside the scope block, or the universal rule outside it", () => {
+  it("confines every rule to an island, or to the universal selector outside it", () => {
     const loose = copy.rules.filter(
       (rule) =>
-        rule.scope !== SCOPE &&
+        rule.scopes[0] !== SCOPE &&
         !(
-          rule.scope === null &&
+          rule.scopes.length === 0 &&
           rule.path.length === 1 &&
           rule.path[0]?.every((selector) =>
             selector.startsWith(":where(.ds, .ds *)"),
@@ -613,10 +629,6 @@ describe("elements.css is pragma's element layers, confined", () => {
         ),
     );
     expect(loose.map(label)).toEqual([]);
-    const preludes = new Set(
-      copy.rules.map((rule) => rule.scope).filter((scope) => scope !== null),
-    );
-    expect(Array.from(preludes)).toEqual([SCOPE]);
   });
 
   it("gives every rule in pragma's files exactly one counterpart, with the same declarations, under the confined selector and the same condition", () => {
@@ -625,7 +637,7 @@ describe("elements.css is pragma's element layers, confined", () => {
     // and its variables), and the copy keeps them in the same order.
     const queues = new Map<string, Rule[]>();
     for (const rule of copy.rules) {
-      const id = key(rule.layer, rule.conditions, rule.path);
+      const id = key(rule);
       queues.set(id, [...(queues.get(id) ?? []), rule]);
     }
     const failures: string[] = [];
@@ -681,7 +693,7 @@ describe("elements.css is pragma's element layers, confined", () => {
         .filter((id): id is string => id !== null && id !== UNKNOWN);
       const actual = copy.rules
         .filter((rule) => rule.layer === layer && !excepted(COPY_ONLY, rule))
-        .map((rule) => key(rule.layer, rule.conditions, rule.path));
+        .map((rule) => key(rule));
       expect(actual, layer).toEqual(expected);
     }
   });
@@ -716,7 +728,7 @@ describe("@canonical/styles exposes what a mixed page needs", () => {
   const tokens = entry("tokens.css");
   const layout = entry("layout.css");
 
-  it("declares one order, pragma's fifteen names, in one file, and every entry reads it first", () => {
+  it("declares one order, pragma's sixteen names, in one file, and every entry reads it first", () => {
     // The adapter's statement comes first on a mixed page; pragma's arrives
     // later, through its entries, and a later statement can add layers but
     // never reorder the ones already fixed. Pragma declares its order in

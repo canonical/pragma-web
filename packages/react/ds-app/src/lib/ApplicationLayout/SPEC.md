@@ -30,7 +30,7 @@ grid-template-columns: min-content 1fr
 |---|---|---|
 | `layout.type` | `grid` | `min-content 1fr` per the ontology instance (`ds:grid`) |
 | `size.height` | `fill` | Occupies 100% of parent block size |
-| `spacing.gap` | `container/gap/default` | The 1rem gutter from the #421 design reference, tokenised; `--application-layout-gap` overrides (0 for a flush shell) |
+| `spacing.gap` | none | The rail and content regions abut; each panel pads itself (SP-11). `--application-layout-gap` adds a gutter |
 | navigation region | `0..1` · slot `navigation` | When absent, the rail column is dropped (`:has()`), content takes full width |
 | content region | `1` · slot `default` | `min-size: 0` so it scrolls internally |
 
@@ -48,7 +48,7 @@ content owns its inline size and its landmark semantics (e.g. `<nav>`).
 
 | Token | Applied to | Notes |
 |---|---|---|
-| `container.gap.default` (`--container-gap-default`) | Gutter between rail and content | Tokenises the design reference's ad-hoc `--gap: 1rem` (#421); override knob `--application-layout-gap` (set `0` for a flush shell) |
+| _None_ | The rail and content regions abut | Each panel pads itself (SP-11); override knob `--application-layout-gap` adds a gutter |
 
 No colour pairings: layouts divide space and paint nothing. Backgrounds come
 from slot content and the surface cascade.

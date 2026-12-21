@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -5,17 +7,9 @@
    * Accordion.Item styles
    * @implements ds:global.subcomponent.accordion-item
    *
-   * Rendered with native <details>/<summary>. Typography and baseline alignment
-   * come from the `.p` class on the heading and content. The header's
-   * interactive background uses the ghost surface channel (which
-   * auto-steps on nested .surface contexts to layer2/layer3), text uses
-   * color-text, the chevron uses color-icon, and dividers use color-border-muted.
-   * Vertical padding is expressed in baseline multiples.
-   *
-   * NOTE: the apps/sites element-size sizing (collapsed item at 36px sites / 32px
-   * apps, and the matching h6 line box) is intentionally NOT set here — control
-   * heights across apps vs sites are owned by the density/height bucket, not this
-   * design-review geometry pass.
+   * Native details/summary. The header uses the repeating body row.
+   * Each item owns its first-line correction and the complementary space
+   * for its divider; the next item's hover fill reaches the shared edge.
    */
   :root {
     --accordion-item-color-text: var(--color-text);
@@ -46,27 +40,41 @@
       --color-foreground-ghost-active
     );
 
-    --accordion-item-header-gap: var(--dimension-200);
-    /* Header block padding in baseline multiples (dimension-100 = 1 bU). The
-       apps/sites element-size sizing (6px → 36/32) is owned by the height bucket. */
-    --accordion-item-header-padding-block: var(--dimension-100);
+    /* The inline padding is independent of the repeating-row block inset. */
     --accordion-item-header-padding-inline: var(--dimension-200);
 
     --accordion-item-content-padding-inline: var(--dimension-200);
-    /* Vertical content padding in baseline multiples (dimension-100 = 1 bU). */
-    --accordion-item-content-padding-block: var(--dimension-100);
+    /* --accordion-item-content-padding-block: … ; */ /* space above the content; default one item unit (8/4/4) */
 
-    /* Fixed chevron size so every item reserves the same chevron
-       column width and all headings start at the same x-position, regardless of
-       heading level — no horizontal drift. */
-    --accordion-item-chevron-size: var(--dimension-200);
+    /* The disclosure slot follows the tier body icon size, keeping headings
+       aligned regardless of their heading level. */
+    --accordion-item-chevron-size: var(--ds-typography-body-font-size);
+  }
 
-    /* Indent the content so it aligns under the heading text, i.e. past the
-       header inline padding + chevron + the gap between chevron and heading. */
+  .ds.accordion-item {
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    --accordion-item-chevron-size: var(--ds-typography-body-font-size);
+    --_accordion-item-mark-start: calc(
+      (var(--ds-composite-mark-column) - var(--accordion-item-chevron-size)) /
+      2
+    );
     --accordion-item-content-indent: calc(
-      var(--accordion-item-header-padding-inline) +
+      var(--_accordion-item-mark-start) +
       var(--accordion-item-chevron-size) +
-      var(--accordion-item-header-gap)
+      var(--accordion-item-header-gap, var(--ds-spacing-mark))
+    );
+    --_accordion-item-row-inset: 0.25rem;
+    --_accordion-item-start: mod(
+      calc(
+        var(--ds-control-group-baseline-nudge) -
+        var(--_accordion-item-row-inset)
+      ),
+      var(--ds-spacing-baseline)
+    );
+    --_accordion-item-end: calc(
+      var(--ds-spacing-baseline) -
+      var(--_accordion-item-start)
     );
 
     /* The longest readable line of content, and the panel that holds it. */
@@ -76,40 +84,79 @@
       var(--accordion-item-content-indent) +
       var(--accordion-item-content-padding-inline)
     );
-  }
-
-  .ds.accordion-item {
     box-sizing: border-box;
+    padding-block: var(--_accordion-item-start) var(--_accordion-item-end);
 
     /* Inline (side) borders — off by default, see the token above. */
     border-inline: var(--accordion-item-border-inline);
 
-    /* The divider at the end of each item marks where the item ends. */
-    border-block-end: var(--dimension-stroke-thickness-medium) solid
-      var(--accordion-item-color-border);
-  }
-
-  /* Header tab — the native <summary>. The chevron is a fixed size, so a fixed
-     chevron column keeps all headings left-aligned; align-items:center centres
-     the fixed chevron on the header line. */
-  .ds.accordion-item > .header {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--accordion-item-header-gap);
-
-    padding-block: var(--accordion-item-header-padding-block);
-    padding-inline: var(--accordion-item-header-padding-inline);
-
-    color: var(--accordion-item-color-text);
-    /* Consume the ghost surface channel here on the element so it resolves in the
-       .surface context and auto-steps (surface 1 -> base, 2 -> layer2, 3 ->
-       layer3); outside any .surface it falls back to the surface-1 default. */
-    background-color: var(
+    /* Paint the divider at the item's closing edge and extend the header
+       fill through the leading correction. Closed items fill the full item. */
+    --_accordion-item-fill: var(
       --surface-color-foreground-ghost,
       var(--accordion-item-header-background)
     );
+    --_accordion-item-fill-size: 100% var(--_accordion-item-start);
+    background-image:
+      linear-gradient(
+        var(--accordion-item-color-border),
+        var(--accordion-item-color-border)
+      ),
+      linear-gradient(var(--_accordion-item-fill), var(--_accordion-item-fill));
+    background-repeat: no-repeat;
+    background-size:
+      100% var(--dimension-stroke-thickness-medium),
+      var(--_accordion-item-fill-size);
+    background-position:
+      left bottom,
+      left top;
+
+    &:not([open]) {
+      --_accordion-item-fill-size: 100% 100%;
+    }
+
+    &:has(> .header:hover) {
+      --_accordion-item-fill: var(
+        --surface-color-foreground-ghost-hover,
+        var(--accordion-item-header-background-hover)
+      );
+    }
+
+    &:has(> .header:active) {
+      --_accordion-item-fill: var(
+        --surface-color-foreground-ghost-active,
+        var(--accordion-item-header-background-active)
+      );
+    }
+
+    @media (forced-colors: active) {
+      border-block-end: var(--dimension-stroke-thickness-medium) solid
+        CanvasText;
+      padding-block-end: calc(
+        var(--_accordion-item-end) -
+        var(--dimension-stroke-thickness-medium)
+      );
+    }
+  }
+
+  /* Header tab — the native <summary>. The tier-sized chevron column keeps
+     headings left-aligned; align-items:center centers it on the header line. */
+  .ds.accordion-item > .header {
+    /* The repeating row owns its inset; nested text helpers add none. */
+    --_text-seat-inset: 0px;
+    position: relative;
+    box-sizing: border-box;
+    line-height: var(--ds-typography-body-line-height);
+    padding-block: var(--_accordion-item-row-inset);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--accordion-item-header-gap, var(--ds-spacing-mark));
+
+    padding-inline: var(--_accordion-item-mark-start)
+      var(--accordion-item-header-padding-inline);
+
+    color: var(--accordion-item-color-text);
     cursor: pointer;
 
     /* Hide the native disclosure triangle */
@@ -118,10 +165,13 @@
     &::-webkit-details-marker {
       display: none;
     }
+  }
 
-    /* Prefer the surface hover/active channels so a future token build that
-       ships them steps automatically; today they are unset everywhere, so these
-       resolve to the fallback tokens, re-pointed per nesting depth below. */
+  /* Only the expanded header needs its own fill, since the item's background
+     covers just the leading correction before it. The content stays unfilled. */
+  .ds.accordion-item[open] > .header {
+    background-color: var(--_accordion-item-fill);
+
     &:hover {
       background-color: var(
         --surface-color-foreground-ghost-hover,
@@ -144,8 +194,8 @@
      mirror the modifier's own nesting selectors to re-point the hover/active
      tokens at the layered state tokens. Hard-coding surface depth in component
      CSS is exactly what the token block above avoids — delete both rules once
-     the surfaces modifier ships the hover/active channels (the :hover/:active
-     rules above already prefer them). */
+     the surfaces modifier ships the hover/active channels (the state rules
+     above already prefer them). */
   .surface .surface .ds.accordion-item {
     --accordion-item-header-background-hover: var(
       --color-foreground-ghost-layer2-hover
@@ -172,28 +222,27 @@
     flex: 1;
     min-width: 0;
 
-    /* Default: body copy (text-primary) for plain text and any heading element. */
+    /* Default: body copy (text-primary) for plain text and any heading element,
+       at the repeating row's body size and line. */
     font-family: var(--typography-text-primary-font-family);
-    font-size: var(--typography-text-primary-font-size);
+    font-size: inherit;
     font-weight: var(--typography-text-primary-font-weight);
-    line-height: var(--typography-text-primary-line-height);
+    line-height: inherit;
     letter-spacing: var(--typography-text-primary-letter-spacing);
 
-    /* Normalise every heading element except <h6> down to the inherited body
-       tier. <h6> keeps the base h6 tier from @canonical/styles-typography
-       (correct heading-6 tokens, including the baseline-snapped line-height) — no
-       heading-6 tokens are restated here.
-       NOTE: the per-context h6 line box (24px sites / 20px apps) and zeroing the
-       heading padding-block nudges to make the header height padding-driven are
-       part of the apps/sites height bucket, not this pass. */
+    /* Normalize the heading's line box to the repeating body row. An h6
+       keeps its heading font and weight, independent of the row geometry. */
     & :is(h1, h2, h3, h4, h5) {
       margin: 0;
+      padding-block: 0;
       font: inherit;
       letter-spacing: inherit;
     }
 
     & h6 {
       margin: 0;
+      padding-block: 0;
+      line-height: inherit;
     }
   }
 
@@ -247,105 +296,21 @@
 
   /* Content panel. Uses `.editorial` (a prose context) rather than `.p`, so the
      wrapper doesn't add baseline padding that would double up with content that
-     is already `.p`. The wrapper owns its own vertical padding in baseline
-     multiples, and is indented inline to align under the heading. */
+     is already `.p`. It is indented inline to align under the heading. One
+     item unit above the content and none below it, as BF's panel; the
+     content's own text closes on the grid. */
   .ds.accordion-item > .content {
     box-sizing: border-box;
     color: var(--accordion-item-color-text);
+    line-height: var(--ds-typography-body-line-height);
 
-    padding-block: var(--accordion-item-content-padding-block);
+    padding-block: var(
+        --accordion-item-content-padding-block,
+        var(--ds-spacing-item-block)
+      )
+      0;
     padding-inline-start: var(--accordion-item-content-indent);
     padding-inline-end: var(--accordion-item-content-padding-inline);
     max-width: var(--accordion-item-content-max-width);
-  }
-
-  /* 1px divider baseline compensation: subtract the divider thickness from the
-     block-end padding of whichever element sits directly above the item's
-     block-end border, so the item's border-box height stays a baseline multiple
-     (no drift down the list) without pulling the content up in the process.
-     - collapsed: only the header is shown -> compensate the header
-     - expanded:  the content is at the bottom -> compensate the content */
-  .ds.accordion-item:not([open]) > .header {
-    padding-block-end: calc(
-      var(--accordion-item-header-padding-block) -
-      var(--dimension-stroke-thickness-medium)
-    );
-  }
-
-  .ds.accordion-item[open] > .content {
-    padding-block-end: calc(
-      var(--accordion-item-content-padding-block) -
-      var(--dimension-stroke-thickness-medium)
-    );
-  }
-
-  /* ── Density seat (intrinsic) — the header is a control-height row ───────────
-   * Inside a density scope the header takes the SHARED control seat from
-   * @canonical/styles (modifiers.density.css), exactly like the Button and the
-   * form inputs: the heading's own line box (`--control-seat-line`, the cell
-   * minus one baseline of headroom per side) is the header interior;
-   * `--seat-before` lands its baseline on the density target; `--seat-after`
-   * closes the row to EXACTLY the density cell (32px apps-comfortable, 24px
-   * apps-dense, …) with no block-size anywhere. So an accordion header, a
-   * button, and an input in the same cell are the same height and their text
-   * shares one baseline index.
-   *
-   * The header carries no border of its own — the item's DIVIDER plays that
-   * role, and only on the collapsed face: collapsed, the divider renders
-   * directly under the header, so the closing pad absorbs its thickness
-   * (header + divider = the cell); expanded, the divider sits after the content
-   * and the content's own compensation above owns it — the header keeps the full
-   * closing pad. This is the per-state split the pre-density compensation rules
-   * above apply to the legacy (non-density) look.
-   *
-   * The chevron needs no new rule: the header's `align-items: center` centres it
-   * on the flex line, whose cross-size IS the heading's line box — the same
-   * "centre on the glyph run" pairing the input affixes use.
-   *
-   * KNOWN LIMIT: an <h6> heading keeps its own engine line-height (see the
-   * heading rule above), so its line box may differ from --control-seat-line;
-   * the h6-in-header case is owned by a later pass. The default (body-tier)
-   * heading is exact. */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.accordion-item {
-    /* The CONTENT panel consumes the density system's semantic spacing rung for
-       its block padding — space-md (16px apps-comfortable, 8px apps-dense,
-       20/12px sites) — instead of the fixed 1 bU, so the panel's breathing room
-       follows the density cell. Every rung is a whole baseline multiple, so the
-       rhythm holds; the [open] divider compensation reads this same token, so it
-       follows automatically. Outside a density scope the :root default stands. */
-    --accordion-item-content-padding-block: var(
-      --density-space-md,
-      var(--dimension-100)
-    );
-  }
-
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.accordion-item > .header {
-    /* No border above the heading inside the header, so no border term. Rounded
-       to ¼px for exact layout-unit representability (see the shared seat). */
-    --seat-before: round(nearest, max(0px, var(--control-seat-basis)), 0.25px);
-    --seat-after: max(
-      0px,
-      calc(
-        var(--density-line-height-effective) -
-        var(--control-seat-line) -
-        var(--seat-before)
-      )
-    );
-    padding-block: var(--seat-before) var(--seat-after);
-  }
-  :is(.comfortable, .dense, .app, .site, .docs)
-    .ds.accordion-item:not([open])
-    > .header {
-    /* Collapsed: absorb the item divider below, keeping header + divider = cell. */
-    padding-block-end: max(
-      0px,
-      calc(var(--seat-after) - var(--dimension-stroke-thickness-medium))
-    );
-  }
-  :is(.comfortable, .dense, .app, .site, .docs)
-    .ds.accordion-item
-    > .header
-    > .heading {
-    line-height: var(--control-seat-line);
   }
 }

@@ -98,10 +98,14 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
           moves the label to the LEFT via CSS (the switch convention), keeping
           the accessible order stable. */}
       <div
-        className={["field-toggle-control", `label-${labelPosition}`].join(" ")}
+        className={[
+          "ds field-toggle-control spacing-text-seat",
+          `label-${labelPosition}`,
+        ].join(" ")}
       >
         <Component {...componentProps} />
         <Label
+          className="field-toggle-inline-label"
           name={name}
           isOptional={isOptional}
           requiredIndicator={requiredIndicator}
@@ -111,15 +115,17 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
         </Label>
       </div>
 
-      {/* Description sits after the control on toggle fields. */}
-      {description && (
-        <Description {...ariaProps.description}>{description}</Description>
-      )}
-
-      {isError && (
-        <FieldError {...ariaProps.error}>
-          {fieldError?.message?.toString()}
-        </FieldError>
+      {(description || isError) && (
+        <div className="payload">
+          {description && (
+            <Description {...ariaProps.description}>{description}</Description>
+          )}
+          {isError && (
+            <FieldError {...ariaProps.error}>
+              {fieldError?.message?.toString()}
+            </FieldError>
+          )}
+        </div>
       )}
     </div>
   );

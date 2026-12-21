@@ -26,7 +26,9 @@
 #                                         says it once
 #   header menu     design none yet       DOM `ds data-table-header-menu`,
 #                                         the design system's DropdownButton
-#                                         with no chevron, on its IconButton
+#                                         with no chevron, on its IconButton,
+#                                         square on the cell's dense control
+#                                         inset (`--ds-spacing-control-inset-dense`)
 #   resize handle   design "Resize handle wrapper" + "Column resizing handle"
 #                                         DOM `ds data-table-resize-handle`,
 #                                         a wrapper with no box of its own
@@ -102,7 +104,7 @@ node:
     layout.align: center
     layout.overflow: visible
     spacing.gap: dimension/050
-    spacing.internal.inline: density/padding-inline
+    spacing.internal.inline: "--ds-spacing-field"
     typography.weight: typography/text/primary/bold/font-weight
   edges:
     # The column's `sortable` prop, honoured only where the provider's source

@@ -101,32 +101,78 @@ describe("TooltipEngine", () => {
     const tooltip = await screen.findByRole("tooltip");
     expect(tooltip).toBeVisible();
     expect(tooltip).toHaveAttribute("aria-hidden", "false");
-    expect(tooltip).toHaveClass("bottom");
+    expect(tooltip).toHaveClass("site", "bottom");
   });
 
-  describe("max width", () => {
-    const renderOpen = (messageElementStyle?: CSSProperties) =>
-      render(
-        <TooltipEngine
-          open
-          Message="Wrapped"
-          messageElementStyle={messageElementStyle}
-        >
-          <Target state="sized" />
-        </TooltipEngine>,
-      );
+  it("uses the trigger's nearest tier when the message mounts in a different tier", async () => {
+    const renderTooltip = (
+      tier: "app" | "docs",
+      parentElement: HTMLElement,
+    ) => (
+      <div className="site">
+        <div className={tier}>
+          <TooltipEngine
+            open
+            Message="Portalled tooltip"
+            messageElementClassName="consumer-message"
+            parentElement={parentElement}
+          >
+            <Target state="pinned" />
+          </TooltipEngine>
+        </div>
+      </div>
+    );
 
-    it("defaults to the --tooltip-max-width token", async () => {
-      renderOpen();
-      const tooltip = await screen.findByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("var(--tooltip-max-width)");
-    });
+    const portal = document.createElement("div");
+    portal.className = "site";
+    document.body.append(portal);
 
-    it("applies a maxWidth set in messageElementStyle", async () => {
-      renderOpen({ maxWidth: 150 });
+    const { rerender, unmount } = render(renderTooltip("docs", portal));
+    try {
       const tooltip = await screen.findByRole("tooltip");
-      expect(tooltip.style.maxWidth).toBe("150px");
+      expect(tooltip.parentElement).toBe(portal);
+      expect(tooltip).toHaveClass("docs", "consumer-message");
+
+      rerender(renderTooltip("app", portal));
+      expect(await screen.findByRole("tooltip")).toBe(tooltip);
+      expect(tooltip).toHaveClass("app");
+      expect(tooltip).not.toHaveClass("docs");
+    } finally {
+      unmount();
+      portal.remove();
+    }
+  });
+
+  it("updates the existing open tooltip when a host's tier changes outside React", async () => {
+    const renderTooltip = (open: boolean) => (
+      <div className="site">
+        <div className="app" data-testid="host">
+          <TooltipEngine open={open} Message="Portalled tooltip">
+            <Target state="pinned" />
+          </TooltipEngine>
+        </div>
+      </div>
+    );
+
+    const { rerender } = render(renderTooltip(true));
+    const host = screen.getByTestId("host");
+    const tooltip = await screen.findByRole("tooltip");
+    expect(tooltip).toHaveClass("app");
+
+    host.className = "docs";
+    await waitFor(() => expect(tooltip).toHaveClass("docs"));
+    expect(tooltip).not.toHaveClass("app");
+    expect(screen.getByRole("tooltip")).toBe(tooltip);
+
+    rerender(renderTooltip(false));
+    await act(async () => {
+      host.className = "app";
     });
+    expect(tooltip).toHaveClass("docs");
+
+    rerender(renderTooltip(true));
+    expect(await screen.findByRole("tooltip")).toBe(tooltip);
+    expect(tooltip).toHaveClass("app");
   });
 
   describe("open and close behaviour", () => {
@@ -272,5 +318,30 @@ describe("TooltipEngine", () => {
     expect(
       screen.getByRole("button").getAttribute("aria-describedby")?.split(" "),
     ).toEqual(["existing", tooltip.id]);
+  });
+
+  describe("max width", () => {
+    const renderOpen = (messageElementStyle?: CSSProperties) =>
+      render(
+        <TooltipEngine
+          open
+          Message="Wrapped"
+          messageElementStyle={messageElementStyle}
+        >
+          <Target state="sized" />
+        </TooltipEngine>,
+      );
+
+    it("defaults to the --tooltip-max-width token", async () => {
+      renderOpen();
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("var(--tooltip-max-width)");
+    });
+
+    it("applies a maxWidth set in messageElementStyle", async () => {
+      renderOpen({ maxWidth: 150 });
+      const tooltip = await screen.findByRole("tooltip");
+      expect(tooltip.style.maxWidth).toBe("150px");
+    });
   });
 });

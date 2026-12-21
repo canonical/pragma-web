@@ -3,37 +3,32 @@
 
 /* Shell-only sheet: root box, region placement, shared tokens. Subcomponent
    anatomy lives in each subcomponent's own styles.css. */
+@import url("@canonical/styles/spacing-seat.css");
+
 @layer ds.components.apps {
   :root {
     /* ── Rail ───────────────────────────────────────────────────────── */
     /* 240px on all breakpoints ≥ small. */
     --sidenav-rail-inline-size: 15rem;
 
-    /* Derived: logo width + one spacing unit
-      (--dimension-200, 1rem) on each side, with the logo horizontally
-      centred. */
-    --sidenav-rail-inline-size-collapsed: calc(
-      var(--sidenav-logo-inline-size) +
-      2 *
-      var(--dimension-200)
-    );
-
     /* ── Logo ───────────────────────────────────────────────────────── */
-    /* Deliberate deviation from the upstream 24.04 design's 2.25rem: this
-      ships 2.5rem (the design's own 1:2 aspect ratio kept, both sides
-      scaled). Width follows the same ratio: 1.25rem. */
     --sidenav-logo-block-size: 2.5rem;
-    --sidenav-logo-inline-size: 1.25rem;
+    --sidenav-logo-inline-size: 1.375rem; /* 22px at a 16px root. */
 
-    /* ── Row insets (Header + Item, shared so icons/logo/toggle line up) ─ */
-    /* 0.5rem from the left and the right (aligns with the collapse
-     toggle / context-switcher chevron beyond it). */
-    --sidenav-inset-inline: var(--dimension-100);
-    /* 0.5rem between a leading icon and its label. */
-    --sidenav-icon-gap: var(--dimension-100);
-    /* Leading-icon column so labels align with or without an icon. No token
-     names it; provisional, scoped here. */
-    --sidenav-icon-column-inline-size: 1.5rem;
+    /* ── Compact rail inset ─────────────────────────────────────────── */
+    /* The collapsed desktop rail is a compact surface: its regions take the
+     compact surface inline inset on both edges. */
+    --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
+    /* Mark-to-label gap, independent of the row inset. */
+    --sidenav-icon-gap: var(--ds-spacing-mark);
+    /* The leading column follows the tier body icon, whether filled or empty. */
+    --sidenav-icon-column-inline-size: var(--ds-typography-body-font-size);
+    --sidenav-icon-track-inline-size: var(--sidenav-icon-column-inline-size);
+    --sidenav-label-continuation: calc(
+      var(--sidenav-icon-track-inline-size) +
+      var(--sidenav-icon-gap)
+    );
+    --_sidenav-row-inset: 0.25rem;
 
     /* ── Row background channel ────────────────────────────────────────
      Rows consume this channel, not the navigation-primary token directly,
@@ -53,28 +48,56 @@
     /* No token names an elevated-popover shadow; scoped here so any
      ancestor can override. */
     --sidenav-popover-shadow: 0 0.25rem 0.5rem rgb(0 0 0 / 20%);
-
-    /* ── CollapseToggle ─────────────────────────────────────────────── */
-    /* Hit target: icon square (2rem) plus 0.25rem breathing room. */
-    --sidenav-collapse-toggle-inline-size: calc(
-      var(--dimension-400) +
-      var(--dimension-050)
-    );
   }
 
   .ds.side-navigation {
+    /* The mark column starts at the rail edge. The panel inset closes the
+       opposite edge. */
+    --sidenav-surface-inset-inline: var(
+      --ds-spacing-inset-surface-panel-inline
+    );
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    --sidenav-inset-inline: var(--ds-spacing-inset-surface-compact-inline);
+    --sidenav-icon-gap: var(--ds-spacing-mark);
+    --sidenav-icon-column-inline-size: var(--ds-composite-mark-column);
+    --sidenav-icon-track-inline-size: calc(
+      (var(--sidenav-icon-column-inline-size) + var(--icon-size)) /
+      2
+    );
+    --_sidenav-rail-inline-size-collapsed: var(
+      --sidenav-rail-inline-size-collapsed,
+      var(--sidenav-icon-column-inline-size)
+    );
+    /* Measure the gap from the icon box, which ends inside its column. */
+    --sidenav-label-continuation: calc(
+      var(--sidenav-icon-track-inline-size) +
+      var(--sidenav-icon-gap)
+    );
+    --icon-size: var(--ds-typography-body-font-size);
+    --_sidenav-group-start: mod(
+      calc(var(--ds-control-group-baseline-nudge) - var(--_sidenav-row-inset)),
+      var(--ds-spacing-baseline)
+    );
+    --_sidenav-group-end: mod(
+      calc(-1 * var(--_sidenav-group-start)),
+      var(--ds-spacing-baseline)
+    );
     box-sizing: border-box;
     /* Skip-link's absolute overlay anchors to this box. */
     position: relative;
     background: var(--color-foreground-navigation-primary);
     display: flex;
     flex-direction: column;
-    /* Deliberate deviation from the upstream design's per-seam 1rem: one flex
-      gap, 0.5rem, so the rail reads tight. */
-    gap: var(--dimension-100); /* 0.5rem */
+    /* The panel owns the gap between its regions: one group gap, so no
+      region carries block padding of its own toward a neighbour. */
+    gap: var(--ds-spacing-group);
 
     inline-size: var(--sidenav-rail-inline-size);
-    padding-inline: var(--sidenav-inset-inline); /* 0.5rem */
+    padding-inline: 0;
+    /* The panel owns its block-end inset; no region carries its own. Its
+      block-start stays flush. */
+    padding-block-end: var(--ds-spacing-inset-surface-compact-block);
     flex-shrink: 0;
 
     /* The nav spans the full viewport height. Content (flex:1, min-height:0)
@@ -98,6 +121,10 @@
     /* Skip navigation — visually hidden until keyboard focus, then it
      overlays the rail so keyboard users can bypass the block. */
 
+    & > .side-navigation-header {
+      padding-inline-end: var(--sidenav-surface-inset-inline);
+    }
+
     & .skip-link {
       position: absolute;
       inset-block-start: 0;
@@ -116,7 +143,8 @@
         width: auto;
         height: auto;
         margin: 0;
-        padding: var(--dimension-100) var(--dimension-200);
+        font-size: var(--ds-typography-body-font-size);
+        line-height: var(--ds-typography-body-line-height);
         overflow: visible;
         clip-path: none;
         white-space: normal;
@@ -124,11 +152,23 @@
         color: var(--color-text-default, #111);
         background: var(--color-background-default, #fff);
       }
+
+      /* Root-size text on the control seat's block padding (SP-16), set in
+        from the panel gutter. */
+      & > .spacing-control-seat-metrics {
+        display: block;
+        padding-block: var(--ds-control-padding-block);
+        padding-inline: var(--sidenav-surface-inset-inline);
+      }
     }
 
     &[data-expanded="false"] {
-      inline-size: var(--sidenav-rail-inline-size-collapsed);
+      inline-size: var(--_sidenav-rail-inline-size-collapsed);
       justify-content: space-between;
+
+      & > .side-navigation-header {
+        padding-inline-end: 0;
+      }
 
       /* Content holds the context switcher too: label-driven rows,
          nothing survives icon-only degradation. */
@@ -159,6 +199,10 @@
 
       &[data-expanded="false"] {
         inline-size: 100%;
+
+        & > .side-navigation-header {
+          padding-inline-end: var(--sidenav-surface-inset-inline);
+        }
 
         /* Overrides the desktop icon-only footer: hidden entirely on mobile. */
         & > .ds.side-navigation-footer {

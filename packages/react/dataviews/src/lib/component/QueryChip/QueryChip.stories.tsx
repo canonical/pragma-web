@@ -285,10 +285,10 @@ export const Edited: Story = {
 };
 
 /**
- * The versions of the chip: `separated`, the default, where the surface
- * shows between the parts; `joined`, where a 1 px line does and the chip is
- * one target; and a flat form, which is `separated` with its component
- * tokens remapped, not a value.
+ * The versions of the chip: `separated`, the default, where each part keeps
+ * its own fill; `joined`, where the chip also draws its edge and is one
+ * target; and a flat form, which is `separated` with its component tokens
+ * remapped, not a value. In both, the parts abut with a painted 1 px divider.
  */
 export const Versions: Story = {
   render: () => (

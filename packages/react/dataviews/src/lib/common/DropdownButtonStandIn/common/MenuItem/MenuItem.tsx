@@ -3,7 +3,9 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import type { MenuItemProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds dropdown-button-menu-item";
+/** A menu row on the shared control seat; the menu closes the set once. */
+const componentCssClassName =
+  "ds dropdown-button-menu-item spacing-control-seat";
 
 /** Whether a click asks the browser for something other than following a link. */
 const isModifiedClick = (event: MouseEvent): boolean =>

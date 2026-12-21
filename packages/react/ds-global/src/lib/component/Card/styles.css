@@ -1,3 +1,5 @@
+@import url("@canonical/styles/stroke-paint.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -12,12 +14,14 @@
    *
    * ── A Card is a grid participant ────────────────────────────────────────────
    * A Card always lives inside a grid (standalone: wrap it in a `.grid`; in bulk:
-   * use the `Cards` group). It carries all of its OWN grid logic here. The card is
-   * a ROW SUBGRID spanning FOUR section tracks — image / header / content / footer
-   * — inheriting them from the parent so several cards can line their sections up
-   * across a row. A card that omits a section simply leaves that track empty for
-   * itself; the four-track vocabulary is fixed because a Card only ever has those
-   * four section types. `Cards` supplies the shared tracks and the column flow.
+   * use the `Cards` group). It carries all of its OWN grid logic here. In a
+   * `Cards` group the card is a ROW SUBGRID spanning FOUR section tracks —
+   * image / header / content / footer — inheriting them from the group so
+   * several cards can line their sections up across a row. A card that omits a
+   * section lets its neighbouring sections span that track; the four-track
+   * vocabulary is fixed because a Card only ever has those four section types.
+   * `Cards` supplies the shared tracks and the column flow. A standalone card
+   * lays out its present sections on rows of its own.
    */
   :root {
     --card-color-border: var(--color-border-muted);
@@ -29,54 +33,122 @@
   .ds.card {
     /* One grid item spanning `--card-span` parent columns and its four section
      * rows; a ROW subgrid so its sections snap to the parent's four shared tracks
-     * (that is the cross-card alignment). The parent (a `.grid` or the `Cards`
-     * group) owns the four row tracks. */
+     * (that is the cross-card alignment). The `Cards` group owns the four row
+     * tracks; a standalone card overrides this below. */
     grid-column: span var(--card-span, 1);
     grid-row: span 4;
     display: grid;
     grid-template-rows: subgrid;
     grid-template-columns: minmax(0, 1fr);
+    padding-inline: 0;
+    /* Both block edges keep a Chip, Button or photo clear of the stroke. */
+    padding-block: var(--ds-spacing-inset-surface-standard-block);
+    /* Title → content, and every other section seam, is one baseline unit. */
+    row-gap: var(--ds-spacing-item-block);
+
+    /* A full-bleed preview image sits on the block-start edge; every other
+     * edge, and the content after the image, keeps the inset. */
+    &:has(> .card-image:first-child) {
+      padding-block-start: 0;
+    }
 
     /* No background of its own: the card is not a surface, so it inherits its
        container's background and blends with the surface it sits on. */
-    border: var(--card-border-width) solid var(--card-color-border);
+    /* The final overlay paints the frame without consuming section tracks. */
+    --ds-stroke-width: var(--card-border-width);
+    --ds-stroke-color: var(--card-color-border);
     border-radius: var(--card-border-radius);
     /* Clip section corners (e.g. full-bleed images) to the card radius. */
     overflow: hidden;
   }
 
-  /* Place each section on its fixed row track, spanning the card's single column.
+  /* Place each section on its row track, spanning the card's single column.
    * DOM order matches track order: image (1) / header (2) / content (3) /
-   * footer (4). An absent section leaves its track empty for this card only. */
+   * footer (4). The parent's row gutters stay between all four tracks, so a
+   * present section absorbs the tracks of absent neighbours: the first section
+   * starts at the card's first line, each section starts right after the one
+   * before it, and the last one ends at the card's last line. Only present
+   * sections are ever a section gap apart, and nothing pads the frame edges
+   * beyond the block inset. */
   .ds.card > .card-image {
-    grid-row: 1;
+    grid-row: 1 / 2;
     grid-column: 1 / -1;
   }
   .ds.card > .card-header {
-    grid-row: 2;
+    grid-row: 2 / 3;
     grid-column: 1 / -1;
   }
   .ds.card > .card-content {
-    grid-row: 3;
+    grid-row: 3 / 4;
     grid-column: 1 / -1;
   }
   .ds.card > .card-footer {
-    grid-row: 4;
+    grid-row: 4 / 5;
     grid-column: 1 / -1;
   }
-
-  /* Section separators: a divider between adjacent sections. The card frame
-   * provides the outer border, so the last section has none. The header is NOT a
-   * separate visual section — no divider is drawn under it and it merges with the
-   * content that follows. Media (Image) stays full-bleed; the content-bearing
-   * sections pad themselves. */
-  .ds.card > :is(.card-content, .card-footer, .card-image):not(:last-child) {
-    border-block-end: var(--card-border-width) solid var(--card-color-border);
+  .ds.card > :first-child {
+    grid-row-start: 1;
+  }
+  .ds.card > .card-image + :is(.card-content, .card-footer) {
+    grid-row-start: 2;
+  }
+  .ds.card > .card-header + .card-footer {
+    grid-row-start: 3;
+  }
+  .ds.card > :last-child {
+    grid-row-end: -1;
+  }
+  /* A section spanning absent tracks before it sits at the end of its span,
+   * next to its own track; in a lone Card the section sizes the span, so
+   * nothing moves. A last section that also spans later tracks keeps to the
+   * start, below the section before it. */
+  .ds.card
+    > :is(
+      :first-child:not(.card-image),
+      .card-image + :is(.card-content, .card-footer),
+      .card-header + .card-footer
+    ):is(.card-footer, :not(:last-child)) {
+    align-self: end;
   }
 
-  /* Collapse the header/content seam so title and content read as one region
-     (raw 0: unthemable by design). */
-  .ds.card > .card-header:has(+ .card-content) {
-    padding-block-end: 0;
+  /* A Card outside the Cards group shares no tracks with a peer, so it lays
+   * its present sections out on rows of its own: no empty track, and no parent
+   * gutter, ever sits between them. Only the section gap and the block inset
+   * remain. */
+  .ds.card:not(.ds.cards > .ds.card) {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    align-self: start;
+  }
+  .ds.card:not(.ds.cards > .ds.card)
+    > :is(.card-image, .card-header, .card-content, .card-footer) {
+    grid-row: auto;
+    align-self: auto;
+  }
+
+  /* Section separators. Media (Image) stays full-bleed with a divider below
+   * it; the content-bearing sections pad themselves. The header is NOT a
+   * separate visual section — no divider is drawn under it and it merges with
+   * the content that follows. Like an <hr>, every divider is followed by one
+   * baseline unit that includes its own thickness, so the space after the line
+   * is the item gap minus the stroke. */
+  .ds.card > .card-image:not(:last-child, :has(+ .card-footer)) {
+    border-block-end: var(--card-border-width) solid var(--card-color-border);
+    /* The divider paints into the section gap instead of adding to it. */
+    margin-block-end: calc(-1 * var(--card-border-width));
+  }
+
+  /* A footer after another section is a surface of its own: the section gap
+   * comes first, then the footer's divider on its top edge, so the divider
+   * stays on the footer's side of the gap and aligns across a band. An explicit
+   * footer block padding still wins on the start edge. */
+  .ds.card > .card-footer:not(:first-child) {
+    border-block-start: var(--card-border-width) solid var(--card-color-border);
+    padding-block-start: var(
+      --card-footer-padding-block,
+      calc(var(--ds-spacing-item-block) - var(--card-border-width))
+    );
   }
 }

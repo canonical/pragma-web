@@ -4,6 +4,6 @@
   /** The quick filter's text panel: one input per operator, in a column. */
   .ds.data-views-quick-filter-text {
     display: grid;
-    gap: var(--dimension-200);
+    gap: var(--ds-spacing-group);
   }
 }

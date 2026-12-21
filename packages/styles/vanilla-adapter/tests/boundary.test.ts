@@ -15,6 +15,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import accordionCss from "../../../react/ds-global/src/lib/component/Accordion/common/Item/styles.css?inline";
 import {
   COMPONENT_CSS,
   computed,
@@ -60,7 +61,7 @@ const ROOT_ELEMENTS = `
 <optgroup class="ds" id="root-optgroup" label="x"></optgroup>
 <input class="ds" type="search" id="root-search">`;
 
-/** The four Vanilla utilities whose important declarations reach inside an island. */
+/** The Vanilla utilities whose important declarations reach inside an island. */
 const ESCAPES = `
 <div class="u-text-max-width">
   <div class="ds card"><ul id="esc-ul"><li>x</li></ul><ol id="esc-ol"><li>x</li></ol></div>
@@ -182,6 +183,30 @@ const sameAsPragmaOnly = async (
   expect(differences).toEqual([]);
 };
 
+it.each(["site", "docs", "app"])(
+  "keeps the %s prose font used to position native editorial markers",
+  async (tier) => {
+    const root = `${tier} comfortable light`;
+    const body =
+      '<div class="ds editorial"><ol type="A"><li id="prose-marker">Example</li></ol></div>';
+    const pages = [
+      ["Pragma", { ...pragmaPage("light", body), root }],
+      ["mixed adapter", mixedPage("4.61", { root, body })],
+    ] as const;
+
+    for (const [entry, spec] of pages) {
+      const doc = await render(spec);
+      for (const pseudo of [undefined, "::marker"]) {
+        const { fontFamily } = computed(doc, "prose-marker", pseudo);
+        // The marker offsets depend on this font's space advance and ascent.
+        expect(fontFamily, `${entry} ${pseudo ?? "list item"}`).toMatch(
+          /^["']?Ubuntu Sans["']?(?:,|$)/,
+        );
+      }
+    }
+  },
+);
+
 describe.each(VANILLA_VERSIONS)(
   "the boundary's three gaps (Vanilla %s)",
   (vanilla) => {
@@ -257,6 +282,166 @@ describe.each(VANILLA_VERSIONS)(
           "outline-offset",
         ],
       );
+    });
+
+    it("styles prose lists at an editorial island root and in editorial slots", async () => {
+      const body = `
+        <div class="ds editorial">
+          <ul><li id="root-bullet">Root</li></ul>
+          <div class="ds">
+            <ul><li id="component-bullet">Component</li></ul>
+            <div class="editorial"><ol start="9"><li id="slot-number">Slot</li></ol></div>
+          </div>
+          <div class="ds ds-permeable">
+            <div class="editorial"><ul><li id="host-bullet">Host</li></ul></div>
+            <div class="ds editorial"><ul><li id="nested-bullet">Nested</li></ul></div>
+          </div>
+        </div>`;
+      const mixed = await render(mixedPage(vanilla, { body }));
+      const pragma = await render(pragmaPage("light", body));
+      for (const id of ["root-bullet", "slot-number", "nested-bullet"]) {
+        const marker = computed(mixed, id, "::before");
+        expect(marker.content).toBe(computed(pragma, id, "::before").content);
+        expect(marker.position).toBe("absolute");
+        expect(computed(mixed, id).display).toBe("list-item");
+      }
+      for (const id of ["component-bullet", "host-bullet"]) {
+        expect(computed(mixed, id, "::before").content).toBe("none");
+      }
+    });
+
+    it("numbers statically parsed lists and aligns their rows with Accordion", async () => {
+      const body = `
+        <div class="ds editorial">
+          <details class="ds accordion-item" id="accordion">
+            <summary class="ds header spacing-control-seat">
+              <span class="chevron" aria-hidden="true"></span>
+              <span class="heading" id="heading">Heading</span>
+            </summary>
+          </details>
+          <ul><li>Bullet</li><li>Bullet</li></ul>
+          <ol reversed><li>First</li><li>Second</li><li>Third</li></ol>
+          <ol reversed start="6"><li data-number="6">First</li><li value="8" data-number="8">Second</li><li data-number="7">Third</li></ol>
+          <ol><li data-number="1">First</li><li value="8" data-number="8">Second</li><li data-number="9">Third</li></ol>
+          <ol reversed><li value="8">First</li><li>Second</li></ol>
+          <ol reversed><script type="application/json">{}</script><li>First</li><li>Second</li></ol>
+          <ol reversed><li>First</li><template></template><li>Second</li></ol>
+          <ol reversed><li>First</li><li hidden>Hidden</li><li>Second</li></ol>
+          <ol reversed><li>First</li><li style="display: none">Hidden</li><li>Second</li></ol>
+          <ol type="a" data-style="lower-alpha"><li>Lowercase</li></ol>
+          <ol type="A" data-style="upper-alpha"><li>Uppercase</li></ol>
+          <ol type="i" data-style="lower-roman"><li>Lowercase</li></ol>
+          <ol type="I" data-style="upper-roman"><li>Uppercase</li></ol>
+          <ol type="A" data-style="upper-alpha"><li id="larger-list-item" style="font-size: 24px">Larger marker</li></ol>
+          <div class="ds"><ol type="A" id="component-list"><li>Component list</li></ol></div>
+          <span id="marker-reference">X.</span>
+        </div>`;
+      // Each count produces that many Xs. Measure the rendered counter so
+      // assertions distinguish equal-width decimal digits.
+      const counterProbe = `
+        @counter-style counter-length {
+          system: symbolic;
+          symbols: "X";
+        }
+        .editorial ol:has(> li[data-number]) { --_editorial-list-style: counter-length; }
+        .editorial ol > li::before, #marker-reference {
+          font-family: monospace;
+          font-size: 16px;
+        }
+      `;
+      for (const page of [
+        mixedPage(vanilla, { body }),
+        pragmaPage("light", body),
+      ]) {
+        const doc = await render({
+          ...page,
+          styles: [...page.styles, accordionCss, counterProbe],
+        });
+        const accordion = doc
+          .querySelector("#accordion")
+          ?.getBoundingClientRect();
+        const heading = doc.querySelector("#heading")?.getBoundingClientRect();
+        if (!accordion || !heading)
+          throw new Error("Missing Accordion fixture");
+        const textStart = heading.left - accordion.left;
+        const reference = doc
+          .querySelector("#marker-reference")
+          ?.getBoundingClientRect();
+        if (!reference) throw new Error("Missing marker reference");
+        const characterWidth = reference.width / 2;
+        for (const row of doc.querySelectorAll<HTMLLIElement>(
+          ".editorial > :is(ol, ul) > li",
+        )) {
+          if (computed(doc, row).display === "none") continue;
+          const box = row.getBoundingClientRect();
+          const list = row.parentElement;
+          if (!list) throw new Error("Missing list for fixture row");
+          const text = doc.createRange();
+          text.selectNodeContents(row);
+          const listStart = list.getBoundingClientRect().left;
+          expect(text.getBoundingClientRect().left - listStart).toBeCloseTo(
+            textStart,
+            1,
+          );
+          expect(box.height).toBe(
+            Number.parseFloat(computed(doc, row).lineHeight),
+          );
+          if (!row.dataset.number && list.tagName === "OL") {
+            expect(computed(doc, row, "::before").content).toBe("none");
+            expect(box.left - listStart).toBeLessThan(textStart);
+            expect(computed(doc, row, "::marker").color).toBe(
+              computed(doc, row).color,
+            );
+            if (list.dataset.style) {
+              expect(computed(doc, row).listStyleType).toBe(list.dataset.style);
+            }
+          }
+          if (row.dataset.number) {
+            const width = Number.parseFloat(
+              computed(doc, row, "::before").width,
+            );
+            expect(width).toBeCloseTo(
+              (Number(row.dataset.number) + 1) * characterWidth,
+              1,
+            );
+          }
+        }
+        const componentList = doc.querySelector("#component-list");
+        if (!componentList) throw new Error("Missing component-owned list");
+        expect(computed(doc, componentList).paddingInlineStart).toBe("40px");
+        expect(computed(doc, "larger-list-item", "::marker").fontSize).toBe(
+          "24px",
+        );
+      }
+    });
+
+    it("keeps typed markers through the Vanilla cascade without masking app styles", async () => {
+      const body = `
+        <div class="vf"><article class="article"><div class="u-writer">
+          <div class="ds editorial">
+            <ol type="A"><li id="owned-marker">Owned list</li></ol>
+            <ol type="A" id="app-list"><li id="app-marker">App list</li></ol>
+            <ol type="A" style="list-style-type: decimal-leading-zero"><li id="inline-marker">Inline list</li></ol>
+            <div class="ds"><ol type="A"><li id="component-marker">Component list</li></ol></div>
+          </div>
+          <div class="editorial"><ol type="A"><li id="host-marker">Host list</li></ol></div>
+        </div></article></div>`;
+      const page = mixedPage(vanilla, { body });
+      const doc = await render({
+        ...page,
+        styles: [
+          ...page.styles,
+          "@layer vanilla { .vf .article .u-writer ol { list-style-type: none; } }",
+          "@layer app { #app-list { list-style-type: lower-greek; } }",
+        ],
+      });
+      expect(computed(doc, "owned-marker").listStyleType).toBe("upper-alpha");
+      expect(computed(doc, "app-marker").listStyleType).toBe("lower-greek");
+      expect(computed(doc, "inline-marker").listStyleType).toBe(
+        "decimal-leading-zero",
+      );
+      expect(computed(doc, "component-marker").listStyleType).toBe("decimal");
+      expect(computed(doc, "host-marker").listStyleType).toBe("none");
     });
 
     it("holds an island root's own value against a host that sizes or weights its text", async () => {
@@ -335,9 +520,10 @@ describe.each(VANILLA_VERSIONS)(
       // Five rules in Vanilla's build carry an important declaration that can
       // reach an element inside an island, because their subject compound has no
       // class and the Vanilla class sits on an ancestor OUTSIDE the island — the
-      // arrangement rule 2 recommends. Four counters answer them, one covering
-      // both table-layout utilities. `all: revert` cannot touch an important
-      // declaration: for important rules the layer order reverses.
+      // arrangement rule 2 recommends. Five counters answer them: one covers
+      // both table-layout utilities, and the content-card rule splits migrated
+      // text owners from its other first children. `all: revert` cannot touch
+      // an important declaration: for important rules the layer order reverses.
       await sameAsPragmaOnly(
         vanilla,
         ["esc-ul", "esc-ol", "esc-root-ul"],
@@ -348,12 +534,10 @@ describe.each(VANILLA_VERSIONS)(
         ["esc-table", "esc-root-table"],
         ["table-layout"],
       );
-      // A list root is the case the margin counter exists for: pragma leaves it
-      // at the browser's 16px and Vanilla forces it to 0. A paragraph or a
-      // heading in the same position is the case the counter must NOT touch,
-      // because pragma zeroes those itself and Vanilla's rule already agrees;
-      // reverting there would hand them the browser's `1em` instead. Measured
-      // before the exclusion: 14px on the paragraph, 19.92px on the heading.
+      // A list root keeps the original counter: pragma leaves it at the
+      // browser's 16px and Vanilla forces it to 0. Paragraphs and headings now
+      // carry their cap compensation in the sole bottom margin, so their narrow
+      // counter restores that computed value rather than reverting to `1em`.
       await sameAsPragmaOnly(
         vanilla,
         ["esc-first-child", "esc-first-p", "esc-first-h2", "esc-later-child"],
@@ -535,15 +719,15 @@ describe.each(VANILLA_VERSIONS)(
       const first = await render(
         mixedPage(vanilla, { root: ROOT, body: COLLAPSE_BODY }),
       );
-      // Statement first: pragma's typography reaches the island.
+      // Statement first: pragma's typography and Card grid reach the island.
       expect(computed(first, "text").fontSize).toBe("14px");
       expect(computed(first, "text").marginTop).toBe("0px");
-      expect(computed(first, "card").borderTopWidth).toBe("1px");
+      expect(computed(first, "card").display).toBe("grid");
       // Statement late: `ds` was placed below `boundary`, so `all: revert` runs
       // over pragma's own rules and the island renders as bare markup.
       expect(computed(late, "text").fontSize).toBe("16px");
       expect(computed(late, "text").marginTop).toBe("16px");
-      expect(computed(late, "card").borderTopWidth).toBe("0px");
+      expect(computed(late, "card").display).toBe("block");
     });
 
     it("carries its own order statement, so importing adapter.css alone is enough", async () => {
@@ -562,7 +746,7 @@ describe.each(VANILLA_VERSIONS)(
         }),
       );
       expect(computed(carried, "text").fontSize).toBe("14px");
-      expect(computed(carried, "card").borderTopWidth).toBe("1px");
+      expect(computed(carried, "card").display).toBe("grid");
 
       // The same page with that statement taken out: the component sheet then
       // places `ds`, and the island collapses.
@@ -575,7 +759,7 @@ describe.each(VANILLA_VERSIONS)(
         }),
       );
       expect(computed(missing, "text").fontSize).toBe("16px");
-      expect(computed(missing, "card").borderTopWidth).toBe("0px");
+      expect(computed(missing, "card").display).toBe("block");
     });
   },
 );

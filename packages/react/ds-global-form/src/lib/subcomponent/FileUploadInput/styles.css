@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -23,14 +25,16 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    /* 16px between the drop area and message group and the file list. */
-    gap: var(--dimension-200);
+    /* The drop area group and the file list are items of one unit. */
+    gap: var(--ds-spacing-item-block);
 
     /* ── Drop area and its field-level message ─────────────────────── */
+    /* The field error is a field part: it abuts the drop area, and its own
+       text seat carries the separation. */
     & > .drop-area-group {
       display: flex;
       flex-direction: column;
-      gap: var(--dimension-100);
+      gap: 0;
     }
 
     /* The border and fill read the Severity channels; the drop area takes
@@ -38,6 +42,12 @@
        disabled values have no channel, so those states name the neutral
        tokens. */
     & > .drop-area-group > .drop-area {
+      --_drop-area-stroke-color: var(
+        --modifier-color-border,
+        var(--color-border)
+      );
+
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -45,15 +55,30 @@
       box-sizing: border-box;
       /* 112px; no dimension token declares it. */
       min-block-size: calc(var(--dimension-200) * 7);
-      padding: var(--dimension-200);
-      gap: var(--dimension-100);
-      border: var(--dimension-stroke-thickness-medium) dashed
-        var(--modifier-color-border, var(--color-border));
+      /* The drop area is a surface: it pads as a Card does. */
+      padding-block: var(--ds-spacing-inset-surface-standard-block);
+      padding-inline: var(--ds-spacing-inset-surface-standard-inline);
+      /* The text and the Choose file button are items of one unit. */
+      gap: var(--ds-spacing-item-block);
+      /* Strokes take no layout space (SP-5). A dashed stroke can't be an inset
+         shadow, so a native dashed border paints on a layout-free overlay. */
+      border: 0;
       background-color: var(
         --modifier-color-foreground-input,
         var(--color-foreground-input)
       );
       transition: background-color var(--motion-duration-fast) ease;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        border: var(--dimension-stroke-thickness-medium) dashed
+          var(--_drop-area-stroke-color);
+        border-radius: inherit;
+        pointer-events: none;
+      }
 
       /* A file dragged over the area takes the hover fill. */
       &:hover:not(:has(> .ds.button:disabled)),
@@ -67,7 +92,7 @@
       }
 
       &:has(> .ds.button:disabled) {
-        border-color: var(--color-border-disabled);
+        --_drop-area-stroke-color: var(--color-border-disabled);
         background-color: var(--color-foreground-input-disabled);
       }
 
@@ -108,13 +133,14 @@
     }
 
     /* ── File list ─────────────────────────────────────────────────── */
+    /* Tiles are small boxes: one item gap apart. */
     & > .file-list {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: var(--dimension-200);
+      gap: var(--ds-spacing-item-block);
     }
   }
 
@@ -126,7 +152,8 @@
 
     display: flex;
     flex-direction: column;
-    gap: var(--dimension-100);
+    /* The tile and its message are items of one unit. */
+    gap: var(--ds-spacing-item-block);
     margin: 0;
 
     &.warning {
@@ -139,26 +166,34 @@
       --file-upload-tile-active: var(--color-foreground-input-error-active);
     }
 
-    /* The warning or error message under the tile. */
+    /* The warning or error message under the tile. Its icon is a mark. */
     & > .file-message {
       display: flex;
       flex-direction: row;
       align-items: flex-start;
-      gap: var(--dimension-050);
+      gap: var(--ds-spacing-mark);
       margin: 0;
 
       & > .ds.icon {
         flex-shrink: 0;
-        margin-block: var(--dimension-025);
+        /* The mark centres on the message's first line. */
+        margin-block: calc(
+          (
+            var(--ds-typography-body-line-height) -
+            var(--icon-size, var(--ds-typography-body-font-size))
+          ) /
+          2
+        );
         color: var(--modifier-color-icon, var(--color-icon));
       }
 
+      /* The message takes the tier's root type (SP-7). */
       & > .message-text {
         flex-grow: 1;
-        font-family: var(--typography-text-secondary-font-family);
-        font-size: var(--typography-text-secondary-font-size);
-        font-weight: var(--typography-text-secondary-font-weight);
-        line-height: var(--typography-text-secondary-line-height);
+        font-family: var(--typography-text-primary-font-family);
+        font-size: var(--ds-typography-body-font-size);
+        font-weight: var(--typography-text-primary-font-weight);
+        line-height: var(--ds-typography-body-line-height);
         color: var(--modifier-color-text, var(--color-text-destructive));
       }
     }
@@ -197,16 +232,30 @@
       }
     }
 
-    /* No border: the fill alone draws the tile. */
+    /* No border: the fill alone draws the tile. Its parts are items of one
+       row. The tile works as a control: the control block inset and the field
+       inline inset. Its end padding is the actions' reserved slot: one
+       icon-sized glyph with a field inset on each side for each action a tile
+       can show (retry and remove), whatever it shows now, so the text's
+       keyline never moves. */
     & > .tile > .tile-details {
+      --_tile-action-slot: calc(
+        var(--ds-typography-body-font-size) +
+        2 *
+        var(--form-input-padding-inline)
+      );
+      --_tile-action-slots: 2;
+
+      position: relative;
       display: flex;
       flex-direction: row;
       align-items: center;
       flex-grow: 1;
       min-inline-size: 0;
-      gap: var(--dimension-100);
-      padding-block: var(--dimension-050);
-      padding-inline: var(--dimension-150) var(--dimension-050);
+      gap: var(--ds-spacing-item-inline);
+      padding-block: var(--ds-spacing-control-inset);
+      padding-inline: var(--ds-spacing-field)
+        calc(var(--_tile-action-slots) * var(--_tile-action-slot));
       background-color: var(
         --modifier-color-foreground-input,
         var(--color-foreground-input)
@@ -219,7 +268,7 @@
       align-items: center;
       flex-grow: 1;
       min-inline-size: 0;
-      gap: var(--dimension-100);
+      gap: var(--ds-spacing-item-inline);
     }
 
     & > .tile > .tile-details > .file-info > .file-name {
@@ -237,31 +286,40 @@
       );
     }
 
-    & > .tile > .tile-details > .file-info > .file-size,
-    & > .tile > .tile-details > .status-and-actions .upload-progress {
+    & > .tile > .tile-details > .file-info > .file-size {
       white-space: nowrap;
       font-family: var(--typography-text-secondary-font-family);
       font-size: var(--typography-text-secondary-font-size);
       font-weight: var(--typography-text-secondary-font-weight);
     }
 
+    /* The upload progress takes the tier's root type (SP-7). */
+    & > .tile > .tile-details > .status-and-actions .upload-progress {
+      white-space: nowrap;
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--ds-typography-body-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+    }
+
     & > .tile > .tile-details > .file-info > .file-size {
       color: var(--modifier-color-text, var(--color-text-muted));
     }
 
+    /* The actions read like a Select's chevron: they sit at the end of the
+       tile's reserved slot, out of flow, and span the tile's height. The
+       tile's height, its text baseline, its text's available width and both
+       text edges are therefore the same with no, one or two actions. The
+       status, when shown, stays an item of the row. */
     & > .tile > .tile-details > .status-and-actions {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      /* 6px; no dimension token declares this step. */
-      gap: 6px;
+      display: contents;
     }
 
+    /* The upload result glyph is a mark beside the progress. */
     & > .tile > .tile-details > .status-and-actions > .file-status {
       display: flex;
       flex-direction: row;
       align-items: center;
-      gap: var(--dimension-100);
+      gap: var(--ds-spacing-mark);
 
       &:empty {
         display: none;
@@ -273,14 +331,18 @@
     }
 
     & > .tile > .tile-details > .status-and-actions > .file-actions {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
       display: flex;
       flex-direction: row;
-      align-items: center;
+      align-items: stretch;
     }
 
-    /* Icon buttons, 28×28. Their colours come from the tile: the icon reads
-       the tile's Severity icon channel, and the hover and active fills are
-       the tile's own. */
+    /* Icon buttons. Their colours come from the tile: the icon reads the
+       tile's Severity icon channel, and the hover and active fills are the
+       tile's own. Each is at least 24px each way: the tile's height, and the
+       glyph with its two insets. */
     &
       > .tile
       > .tile-details
@@ -293,13 +355,26 @@
       --modifier-outline: 0;
       --modifier-color-text: var(--modifier-color-icon, var(--color-icon));
 
-      box-sizing: border-box;
-      inline-size: calc(var(--dimension-050) * 7);
-      block-size: calc(var(--dimension-050) * 7);
-      padding: 0;
+      box-sizing: content-box;
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: auto;
+      margin: 0;
+      padding-block: 0;
+      padding-inline: var(--form-input-padding-inline);
       align-items: center;
       justify-content: center;
       line-height: 1;
+    }
+  }
+
+  /* Forced colours paint the dash CanvasText. While the Choose file button
+     has keyboard focus, the ordinary frame turns Highlight, as the old drop
+     zone's own border did. An invalid frame keeps its paint, as on main. */
+  @media (forced-colors: active) {
+    .ds.input.file-upload
+      > .drop-area-group
+      > .drop-area:not(.error):has(> .ds.button:focus-visible)::after {
+      border-color: Highlight;
     }
   }
 }

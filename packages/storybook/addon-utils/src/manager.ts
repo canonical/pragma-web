@@ -9,7 +9,7 @@ addons.register(ADDON_ID, (api) => {
   addons.add(TOOL_ID, {
     type: types.TOOL,
     title: "DS Utils",
-    match: ({ viewMode }) => !!viewMode?.match(/^(story)$/),
+    match: ({ viewMode }) => viewMode === "story" || viewMode === "docs",
     render: () => createElement(Tool, { api }),
   });
 });

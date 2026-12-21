@@ -1,20 +1,23 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /**
    * DataTable styles. Values bind `DataTable.anatomy.yaml`. A native table:
    * the root and row groups are blocks; each row is a grid on the
-   * `--data-table-columns` tracks the solver writes inline. Density comes
-   * from `.dense` on the root.
+   * `--data-table-columns` tracks the solver writes inline.
    */
   .ds.data-table {
-    /* Component tier. Semantic tokens not yet in design-tokens are read
-       through marked shims over today's values. */
-    /* shim: design-tokens stroke */
-    --data-table-border-width: var(
-      --stroke-width-border,
-      var(--dimension-stroke-thickness-medium)
+    --data-table-body-inset-block: 0.25rem;
+    --data-table-body-min-block-size: calc(
+      var(--ds-typography-body-line-height) +
+      2 *
+      var(--data-table-body-inset-block)
     );
+    /* Component tier. Semantic tokens not yet in design-tokens are read
+       through marked shims over today's values. The stroke width is the
+       frame's, which the table inherits. */
     /* shim: design-tokens stroke */
     --data-table-focus-width: var(
       --stroke-width-focus,
@@ -30,16 +33,21 @@
       --size-mark-block,
       var(--dimension-250)
     );
-    /* shim: design-tokens size */
-    --data-table-control-track: var(--size-control-track, var(--dimension-400));
+    /* --data-table-control-track, unset here, is a theme's width for the
+       selection and settings tracks; each track reads it with its own
+       default. */
     /* shim: design-tokens size */
     --data-table-resize-target: var(
       --size-target-minimum,
       var(--dimension-300)
     );
-    --data-table-gap: var(--space-050);
-    --data-table-overlay-padding-block: var(--space-050);
-    --data-table-status-padding-block: var(--space-300);
+    /* The resize hint and the sort reason are compact surfaces. */
+    --data-table-overlay-padding-block: var(
+      --ds-spacing-inset-surface-compact-block
+    );
+    --data-table-overlay-padding-inline: var(
+      --ds-spacing-inset-surface-compact-inline
+    );
     /* shim: design-tokens stacking */
     --data-table-stacking-sticky: var(--stacking-sticky, 1);
     /* shim: design-tokens stacking */
@@ -64,13 +72,64 @@
     /* The surface it sits on, so a table inside a layered surface steps its
        background with it. */
     background-color: var(--surface-color-background, var(--color-background));
-    border: var(--data-table-border-width) solid var(--color-border-muted);
+    /* It fills its frame, and scrolls inside it when the frame is held
+       shorter than its rows. */
+    flex: 1 1 auto;
+    min-block-size: 0;
+    border-radius: inherit;
   }
 
-  /* Bounded: own scroll viewport, capped at 100svh, no browser anchoring. */
+  /* The frame is the table's layout box, sized, placed and rounded by the
+     caller, and the owner of its edge as paint (SP-5): a stroke on an
+     overlay over a wrapper that never scrolls, so it takes no layout and
+     stays on every edge while the table inside scrolls under its sticky
+     header. */
+  .ds.data-table-frame {
+    /* shim: design-tokens stroke */
+    --data-table-border-width: var(
+      --stroke-width-border,
+      var(--dimension-stroke-thickness-medium)
+    );
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    /* As the scroll container it wraps, it may shrink below its content on
+       either axis, so a parent that holds it short leaves the rows
+       scrollable. */
+    min-inline-size: 0;
+    min-block-size: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-sizing: border-box;
+      /* An all-sided stroke is an inset shadow (SP-5). */
+      box-shadow: inset 0 0 0 var(--data-table-border-width)
+        var(--color-border-muted);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Forced colours drop the shadow: the all-sided boundary is an inward
+       system outline. */
+    @media (forced-colors: active) {
+      &::after {
+        outline: var(--data-table-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--data-table-border-width));
+      }
+    }
+  }
+
+  /* Bounded: own scroll viewport, with no browser anchoring. Its frame, the
+     layout box, is capped at 100svh, so a caller's own size on the frame
+     overrides the cap and the table fills whatever the frame is. */
   .ds.data-table.bounded {
     position: relative;
     overflow-anchor: none;
+  }
+
+  .ds.data-table-frame:has(> .ds.data-table.bounded) {
     max-block-size: 100svh;
   }
 
@@ -86,6 +145,20 @@
     min-inline-size: min-content;
   }
 
+  /* The ordinary body enters and closes once. A body with windowed rows uses its
+     own measured offsets, and intrinsic row heights remain caller-driven. */
+  .ds.data-table:not(.bounded) > .ds.data-table-body:has(> .ds.data-table-row) {
+    --_data-table-body-start: mod(
+      calc(
+        var(--ds-control-group-baseline-nudge) -
+        var(--data-table-body-inset-block)
+      ),
+      var(--ds-spacing-baseline)
+    );
+    padding-block: var(--_data-table-body-start)
+      mod(calc(-1 * var(--_data-table-body-start)), var(--ds-spacing-baseline));
+  }
+
   .ds.data-table > .header {
     /* Sticky only bites when the caller caps the table's height; it costs a
        table that scrolls only horizontally nothing. */
@@ -93,8 +166,6 @@
     inset-block-start: 0;
     z-index: var(--data-table-stacking-sticky);
     background-color: var(--color-background-layer2);
-    border-block-end: var(--data-table-border-width) solid
-      var(--color-border-muted);
   }
 
   .ds.data-table-row,
@@ -109,18 +180,48 @@
       var(--data-table-selection-track,) var(--data-table-columns,)
       [actions] var(--data-table-settings-track,);
     align-items: center;
-    /* A minimum, not a height: a cell taller than the density line — a
-       second line of text, once cells offer one — grows its row rather than
-       clipping. */
-    min-block-size: var(--density-line-height-effective);
+  }
+
+  .ds.data-table > .header > .row {
+    min-block-size: var(--data-table-body-min-block-size);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
+  }
+
+  /* The minimum covers empty records. Taller content grows its own row. */
+  .ds.data-table-row {
+    min-block-size: var(--data-table-body-min-block-size);
+  }
+
+  :where(.ds.data-table-body)
+    > :is(.ds.data-table-row, .ds.data-table-status-row):not(:last-child) {
+    position: relative;
+  }
+
+  .ds.data-table > .header,
+  :where(.ds.data-table-body)
+    > :is(.ds.data-table-row, .ds.data-table-status-row):not(:last-child) {
+    /* Paint over cell backgrounds without adding to the row's height. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      box-sizing: border-box;
+      block-size: var(--data-table-border-width);
+      box-shadow: inset 0 calc(-1 * var(--data-table-border-width)) 0
+        var(--color-border-muted);
+      pointer-events: none;
+    }
+
+    @media (forced-colors: active) {
+      &::after {
+        border-block-end: var(--data-table-border-width) solid CanvasText;
+      }
+    }
   }
 
   :where(.ds.data-table-body) > .ds.data-table-row {
-    &:not(:last-child) {
-      border-block-end: var(--data-table-border-width) solid
-        var(--color-border-muted);
-    }
-
     &:hover {
       background-color: var(--color-foreground-ghost-hover);
     }
@@ -150,14 +251,36 @@
   .ds.data-table:where(
     :has(> .header > .row > .ds.data-table-select-all-cell)
   ) {
-    --data-table-selection-track: var(--data-table-control-track);
+    /* The default track fits the tier-sized checkbox and both field insets. */
+    /* shim: design-tokens size */
+    --data-table-selection-track: var(
+      --data-table-control-track,
+      max(
+        var(--size-control-track, var(--dimension-400)),
+        calc(
+          var(--ds-typography-body-font-size, 0px) +
+          2 *
+          var(--ds-spacing-field, 0px)
+        )
+      )
+    );
   }
 
   /* The settings cell is the stylesheet's own track too, after the solved
      ones, in a table whose header holds it. Every row keeps the track, empty
-     in the body, so each column's boundary is the same in every row. */
+     in the body, so each column's boundary is the same in every row. It
+     holds the square settings button whole inside the cell's field inset. */
   .ds.data-table:where(:has(> .header > .row > .ds.data-table-settings-cell)) {
-    --data-table-settings-track: var(--data-table-control-track);
+    --data-table-settings-track: var(
+      --data-table-control-track,
+      calc(
+        var(--ds-typography-body-line-height) +
+        2 *
+        var(--ds-spacing-control-inset-dense) +
+        2 *
+        var(--ds-spacing-field)
+      )
+    );
   }
 
   .ds.data-table-body-cell,
@@ -166,11 +289,15 @@
        one long value widen the track the solver just sized. Zero here. */
     min-inline-size: 0;
     padding-block: 0;
-    padding-inline: var(--density-padding-inline);
+    /* The field inset (SP-14 table geometry): cell text, the action bar's
+       indicator and the pagination bar's leading edge share one line. */
+    padding-inline: var(--ds-spacing-field);
     text-align: start;
   }
 
   .ds.data-table-body-cell {
+    padding-block: var(--data-table-body-inset-block);
+    line-height: var(--ds-typography-body-line-height);
     /* One line: a value too long for its column ellipsizes rather than
        wrapping the row out of the shared track list — clipped without the
        cell becoming a scroll container. A cell renderer that wants other
@@ -178,6 +305,15 @@
     overflow: clip;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Let body cells fill the default row so shorter cell content starts
+     at the same inset as wrapped content. */
+  :where(
+      .ds.data-table:not(.bounded) > .ds.data-table-body > .ds.data-table-row
+    )
+    > .ds.data-table-body-cell {
+    align-self: stretch;
   }
 
   .ds.data-table-resize-handle {
@@ -243,14 +379,22 @@
       inset-inline: 0;
       z-index: var(--data-table-stacking-overlay);
       padding-block: var(--data-table-overlay-padding-block);
-      padding-inline: var(--density-padding-inline);
+      padding-inline: var(--data-table-overlay-padding-inline);
       font-weight: var(--typography-text-primary-font-weight);
       color: var(--color-text);
       background-color: var(
         --surface-color-background,
         var(--color-background)
       );
-      border: var(--data-table-border-width) solid var(--color-border-muted);
+      /* Its frame is paint (SP-5): an inset shadow, and in forced colours
+         an inward system outline. */
+      box-shadow: inset 0 0 0 var(--data-table-border-width)
+        var(--color-border-muted);
+
+      @media (forced-colors: active) {
+        outline: var(--data-table-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--data-table-border-width));
+      }
     }
   }
 
@@ -263,7 +407,7 @@
     align-items: center;
     /* The row's full height, so the resize target at its edge is too. */
     align-self: stretch;
-    gap: var(--data-table-gap);
+    gap: var(--ds-spacing-item-inline);
     font-weight: var(--typography-text-primary-bold-font-weight);
     /* A header cell never clips: its label and sort control clip themselves,
        and the resize handle at its edge must stay reachable however narrow
@@ -316,7 +460,7 @@
       display: flex;
       min-inline-size: 0;
       align-items: center;
-      gap: var(--data-table-gap);
+      gap: var(--ds-spacing-mark);
       margin: 0;
       padding: 0;
       color: inherit;
@@ -333,6 +477,13 @@
           var(--color-focus-ring, currentColor);
         outline-offset: calc(-1 * var(--data-table-focus-width));
       }
+    }
+
+    /* Seat a root body line like the body cells. Additional label lines
+       grow from the same block-start inset. */
+    & > :is(.label, .sort) {
+      align-self: flex-start;
+      margin-block: var(--data-table-body-inset-block);
     }
 
     /* The ordering's chevron and, from two terms, the column's precedence,
@@ -356,23 +507,35 @@
       inset-inline: 0;
       inline-size: auto;
       margin: 0;
+      border: 0;
       pointer-events: none;
       font-weight: var(--typography-text-primary-font-weight);
       padding-block: var(--data-table-overlay-padding-block);
-      padding-inline: var(--density-padding-inline);
+      padding-inline: var(--data-table-overlay-padding-inline);
       color: var(--color-text);
       background-color: var(
         --surface-color-background,
         var(--color-background)
       );
-      border: var(--data-table-border-width) solid var(--color-border-muted);
+      /* Its frame is paint (SP-5): an inset shadow, and in forced colours
+         an inward system outline. */
+      box-shadow: inset 0 0 0 var(--data-table-border-width)
+        var(--color-border-muted);
+
+      @media (forced-colors: active) {
+        outline: var(--data-table-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--data-table-border-width));
+      }
     }
 
     /* The column's menu button beside the sort control: it does not shrink
        with the label, and its ring is inset, as the table's scroll box
-       clips the header's edges. */
+       clips the header's edges. A table cell selects the dense control
+       inset, so the icon-only button is square at one body line plus that
+       inset on each side (32/28/28), as the settings button is. */
     & > .ds.data-table-header-menu {
       --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+      --ds-control-padding-block: var(--ds-spacing-control-inset-dense);
       flex: none;
     }
   }
@@ -406,10 +569,10 @@
   }
 
   /* The selection column, in the header and in every row, and the
-     settings cell: one control, centred in its track. A grid item's
-     automatic minimum is its content, so zero here, as for every cell.
-     Overflow is visible so a selection control's ring is not clipped by
-     its cell. */
+     settings cell: one control, centred in its track, inside the cell's
+     field inset. A grid item's automatic minimum is its content, so zero
+     here, as for every cell. Overflow is visible so a selection control's
+     ring is not clipped by its cell. */
   .ds.data-table-select-all-cell,
   .ds.data-table-selection-cell,
   .ds.data-table-settings-cell {
@@ -418,7 +581,7 @@
     justify-content: center;
     min-inline-size: 0;
     padding-block: 0;
-    padding-inline: 0;
+    padding-inline: var(--ds-spacing-field);
     overflow: visible;
   }
 
@@ -430,9 +593,14 @@
     font-weight: var(--typography-text-primary-bold-font-weight);
   }
 
-  /* The settings button's ring is inset, as the header menu's is. */
+  /* The settings button's ring is inset, as the header menu's is. It is an
+     icon-only button on the cell's dense control inset, with no text to
+     seat: square at one body line plus the inset on each side (32/28/28), as
+     an icon button in a table cell is, and it never shrinks. */
   .ds.data-table-settings-cell .ds.data-table-settings-menu {
     --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+    --ds-control-padding-block: var(--ds-spacing-control-inset-dense);
+    flex: none;
   }
 
   /* With no location there is no link, so only scripts can drive the
@@ -453,18 +621,16 @@
   .ds.data-table-status-row {
     display: block;
 
-    &:not(:last-child) {
-      border-block-end: var(--data-table-border-width) solid
-        var(--color-border-muted);
-    }
-
     & > .cell {
-      display: block;
-      padding-block: var(--data-table-status-padding-block);
-      padding-inline: var(--density-padding-inline);
+      display: flex;
+      align-items: center;
+      min-block-size: var(--data-table-body-min-block-size);
+      padding-block: var(--data-table-body-inset-block);
+      padding-inline: var(--ds-spacing-field);
+      line-height: var(--ds-typography-body-line-height);
       color: var(--color-text-muted);
       white-space: normal;
-      text-align: center;
+      text-align: start;
     }
 
     &[data-status="failed"] > .cell,

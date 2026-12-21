@@ -1,24 +1,27 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
   /* One message a line: its words, then the action resolving it. */
   .ds.data-views-query-bar-message-line {
     display: grid;
-    gap: var(--dimension-100);
+    gap: var(--ds-spacing-item-block);
 
     & > .message {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: var(--dimension-200);
-      margin: 0;
+      gap: var(--ds-spacing-item-block) var(--ds-spacing-item-inline);
+      margin-inline: 0;
     }
 
-    /* A link action, before scripts, is a 24px target as a button is. */
-    & > .message > a.action {
-      display: inline-flex;
-      align-items: center;
-      min-block-size: var(--dimension-300);
+    /* A message is root-size text on the root text seat (SP-16). With an
+       action, the action's seat is the row's, and the paragraph adds no
+       nudge or closure of its own around it. */
+    & > .message:has(> .action) {
+      margin-block: 0;
+      padding-block: 0;
     }
 
     & > .message[data-severity="error"] {

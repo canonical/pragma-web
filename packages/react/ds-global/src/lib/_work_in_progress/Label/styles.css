@@ -5,17 +5,34 @@
    * Label styles
    * @implements ds:global.component.label
    *
-   * Inline text at the label font size and the medium font weight.
+   * DSL anatomy mapping:
+   * - layout.display: inline -> display: inline
+   * - typography.size: font/size/label -> the SP-7 indicator type, 12/16
+   * - typography.weight: font/weight/medium -> font-weight: var(--font-weight-default)
    */
   .ds.label {
     display: inline;
+    /* One line, hugging its text when a parent blockifies it, so the fill
+       band stays with the text. */
+    inline-size: fit-content;
+    white-space: nowrap;
 
-    font-size: var(--label-font-size, var(--font-size-label, 0.75rem));
+    /* The SP-7 indicator type, the same at every level and density: it sits
+       on the host's baseline inside the host's body line, with no block
+       padding, so the host line does not grow. */
+    font-size: var(
+      --label-font-size,
+      var(--_typography-indicator-font-size, 0.75rem)
+    );
 
+    /* typography.weight: font/weight/medium */
     font-weight: var(--label-font-weight, var(--font-weight-medium, 500));
 
     /* Additional styling */
-    line-height: var(--label-line-height, 1.2);
+    line-height: var(
+      --label-line-height,
+      var(--_typography-indicator-line-height, 1rem)
+    );
     /* The label sits on the modifier's tinted fill, so it reads the on-fill
      * text channel. `--modifier-color-text` is the standalone modifier colour,
      * meant for the page background: on the modifier's solid fill
@@ -30,12 +47,19 @@
         var(--label-color, var(--color-text-secondary, inherit))
       )
     );
-    background-color: var(
+    /* The fill is one em and a pixel above and below it (14 at 12px type),
+       centred in the box, so it paints the same inline and when a flex or
+       grid parent blockifies the label into its 16px line box. */
+    --_label-fill: var(
       --modifier-color-foreground-secondary,
       var(--label-background, transparent)
     );
-    padding-inline: var(--label-padding-inline, var(--spacing-xsmall, 0.25rem));
-    padding-block: var(--label-padding-block, var(--spacing-xxsmall, 0.125rem));
+    background-image: linear-gradient(var(--_label-fill), var(--_label-fill));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% calc(1em + 2px);
+    padding-inline: var(--label-padding-inline, var(--ds-spacing-field));
+    padding-block: var(--label-padding-block, 0);
     border-radius: var(
       --label-border-radius,
       var(--border-radius-small, 0.125rem)

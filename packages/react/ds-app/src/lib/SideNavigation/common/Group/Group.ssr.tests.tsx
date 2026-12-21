@@ -22,7 +22,7 @@ describe("Group SSR", () => {
       </Group>,
     );
     expect(html).toContain(
-      '<section class="ds side-navigation-group"><hr class="divider"/><span class="ds side-navigation-group-header"',
+      '<section class="ds side-navigation-group"><hr class="divider"/><span class="ds side-navigation-group-header spacing-text-seat"',
     );
   });
 });

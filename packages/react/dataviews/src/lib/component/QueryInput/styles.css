@@ -1,3 +1,5 @@
+@import url("@canonical/styles/spacing-seat.css");
+
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.global {
@@ -10,28 +12,40 @@
    * overflow; focused, it wraps and overlays what follows the root.
    */
   .ds.query-input {
-    /* 4 px of block padding, with the 1 px borders, keeps the field 34 px
-       tall around a 24 px chip. No symbol declares 4 px. */
-    --query-input-padding-block: 0.25rem;
+    /* The field is a control on the shared control seat (brief 01): one
+       body line and the seat's block padding, its underline painted and
+       taking no room (SP-5). The root holds the seat's occupied size in the
+       layout. */
     --query-input-border-width: var(--dimension-stroke-thickness-medium);
-    --query-input-block-size: calc(
-      var(--dimension-300) +
-      2 *
-      var(--query-input-padding-block) +
-      2 *
-      var(--query-input-border-width)
-    );
     --query-input-background: var(
       --surface-color-foreground-input,
       var(--color-foreground-input)
     );
     --query-input-ring-width: var(--dimension-stroke-thickness-large);
+    --_query-input-clear-size: var(--ds-control-occupied-size);
+    --_query-input-clear-target: max(
+      var(--_query-input-clear-size),
+      calc(var(--ds-typography-body-font-size) + 2 * var(--ds-spacing-field))
+    );
+    --_query-input-edge-icon-inset: max(
+      0px,
+      calc(
+        (var(--_query-input-clear-size) - var(--ds-typography-body-font-size)) /
+        2
+      )
+    );
 
     position: relative;
     flex: 1 1 0%;
     min-inline-size: 20rem;
     max-inline-size: 42.25rem;
-    block-size: var(--query-input-block-size);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--ds-typography-body-font-size);
+    line-height: var(--ds-typography-body-line-height);
+    block-size: calc(
+      var(--ds-control-occupied-size) +
+      var(--ds-control-grid-compensation)
+    );
 
     & > .field {
       position: absolute;
@@ -41,18 +55,18 @@
       align-items: center;
       gap: var(--dimension-100);
       box-sizing: border-box;
-      min-block-size: 100%;
-      padding-block: var(--query-input-padding-block);
-      padding-inline: var(--dimension-200);
-      border: var(--query-input-border-width) solid transparent;
-      border-block-end-color: var(--color-border);
+      padding-block: var(--ds-control-padding-block);
+      padding-inline: var(--ds-spacing-field);
+      /* Center the leading glyph in the painted control's edge square. */
+      padding-inline-start: var(--_query-input-edge-icon-inset);
+      border: 0;
       border-radius: var(--dimension-radius-small);
       background-color: var(--query-input-background);
       color: var(--color-text);
-      font-family: var(--typography-text-secondary-font-family);
-      font-size: var(--typography-text-secondary-font-size);
-      font-weight: var(--typography-text-secondary-font-weight);
-      line-height: var(--typography-text-secondary-line-height);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--ds-typography-body-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--ds-typography-body-line-height);
 
       &:hover {
         background-color: var(
@@ -61,9 +75,22 @@
         );
       }
 
+      /* The underline is paint on an overlay (SP-5), drawn after the field's
+         parts, so the clear action's hover fill never covers it. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 calc(-1 * var(--query-input-border-width)) 0
+          var(--query-input-underline-color, var(--color-border));
+        pointer-events: none;
+      }
+
       &:focus-within {
+        --query-input-underline-color: var(--color-border-highlighted);
+
         z-index: 1;
-        border-block-end-color: var(--color-border-highlighted);
         outline: var(--query-input-ring-width) solid var(--color-focusRing);
         outline-offset: calc(-1 * var(--query-input-ring-width));
       }
@@ -75,9 +102,14 @@
     }
 
     & .search-icon {
-      --icon-size: var(--dimension-200);
+      --icon-size: var(--ds-typography-body-font-size, var(--dimension-200));
 
       flex: none;
+      /* The row also spaces the hidden count. Adjust only the mark's gap. */
+      margin-inline-end: calc(
+        var(--ds-spacing-mark, var(--dimension-100)) -
+        var(--dimension-100)
+      );
       color: var(--color-icon-muted);
     }
 
@@ -158,24 +190,86 @@
     & .hidden-count {
       flex: none;
       color: var(--color-text-muted);
-      font-size: var(--typography-text-tertiary-font-size);
-      line-height: var(--typography-text-tertiary-line-height);
+      font-size: var(--ds-typography-body-font-size);
+      line-height: var(--ds-typography-body-line-height);
     }
 
     & > .field:focus-within .hidden-count {
       display: none;
     }
 
-    & .clear {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      justify-content: center;
-      min-inline-size: var(--dimension-300);
-      min-block-size: var(--dimension-300);
+    /* The clear target keeps its width and follows the full field height. */
+    & > .field:has(> .clear) {
+      padding-inline-end: var(--_query-input-clear-target);
+    }
+
+    & > .field > .clear.clear {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      --_query-input-clear-fill: var(
+        --modifier-surface,
+        var(--button-color-background)
+      );
+      box-sizing: border-box;
+      inline-size: var(--_query-input-clear-target);
+      block-size: auto;
+      min-inline-size: 0;
+      min-block-size: 0;
+      margin: 0;
       padding: 0;
+      background-color: transparent;
       color: inherit;
       text-decoration: none;
+
+      &:hover:not(:disabled) {
+        --_query-input-clear-fill: var(
+          --modifier-surface-hover,
+          var(--button-color-background-hover)
+        );
+      }
+
+      &:active:not(:disabled) {
+        --_query-input-clear-fill: var(
+          --modifier-surface-active,
+          var(--button-color-background-active)
+        );
+      }
+
+      &:disabled {
+        --_query-input-clear-fill: var(
+          --modifier-surface-disabled,
+          var(--button-color-background-disabled)
+        );
+      }
+
+      /* The visible action covers one line when the focused field wraps. */
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        inline-size: var(--_query-input-clear-size);
+        block-size: var(--_query-input-clear-size);
+        background-color: var(--_query-input-clear-fill);
+        pointer-events: none;
+        transition: background-color var(--motion-duration-fast)
+          var(--motion-easing-standard);
+      }
+
+      & > .icon {
+        position: absolute;
+        inset-block-start: var(--_query-input-edge-icon-inset);
+        inset-inline-end: var(--_query-input-edge-icon-inset);
+      }
+    }
+
+    /* Forced colours drop the shadow: the one-sided underline is a real
+       block-end border on the overlay, in a system colour. */
+    @media (forced-colors: active) {
+      & > .field::after {
+        border-block-end: var(--query-input-border-width) solid CanvasText;
+      }
     }
 
     /* Text for assistive technology only. */

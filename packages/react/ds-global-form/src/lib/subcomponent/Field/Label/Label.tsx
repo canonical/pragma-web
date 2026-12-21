@@ -5,6 +5,10 @@ import "./styles.css";
 
 const componentCssClassName = "ds field-label";
 
+/** Labels whose row already owns the text seat: a toggle's inline label and a
+ * choice option's label. */
+const rowSeatedClassNames = ["field-toggle-inline-label", "field-choice-label"];
+
 /** Placeholder for internationalized messages */
 const defaultMessages = {
   optional: () => "optional",
@@ -37,6 +41,11 @@ const Label = ({
   // informational and belongs in the accessible name.
   const markRequired = requiredIndicator === "required" && !isOptional;
   const showOptionalSuffix = requiredIndicator === "optional" && isOptional;
+  // Root-size label text sits on the root text seat (SP-16), standalone or
+  // in a field, unless its row owns the seat.
+  const isRowSeated = className
+    ?.split(/\s+/)
+    .some((name) => rowSeatedClassNames.includes(name));
 
   return (
     <Element
@@ -44,7 +53,13 @@ const Label = ({
       style={style}
       htmlFor={Element === "label" ? htmlFor : undefined}
       data-required={markRequired || undefined}
-      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      className={[
+        componentCssClassName,
+        !isRowSeated && "spacing-text-seat",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       {children || name}
       {showOptionalSuffix && (

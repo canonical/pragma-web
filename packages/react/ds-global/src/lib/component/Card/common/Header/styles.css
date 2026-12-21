@@ -5,23 +5,22 @@
    * Card.Header styles
    * @implements ds:global.subcomponent.card-header
    *
-   * A row with its items spread to both ends, and a content-bearing section: it pads itself (the card frame applies no general
-   * padding). Vertical padding is in baseline multiples.
+   * DSL anatomy: layout.type flow, space-between; title uses font/weight/semibold.
+   * The Card frame owns block seating; this section owns standard inline insets.
    */
-  :root {
-    --card-header-gap: var(--dimension-200);
-    --card-header-padding-block: var(--dimension-200);
-    --card-header-padding-inline: var(--dimension-200);
-  }
-
   .ds.card-header {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    /* The heading box starts where the section does, beside taller trailing
+       content. */
+    align-items: flex-start;
     justify-content: space-between;
-    gap: var(--card-header-gap);
+    gap: var(--card-header-gap, var(--ds-spacing-item-inline));
 
-    padding-block: var(--card-header-padding-block);
-    padding-inline: var(--card-header-padding-inline);
+    padding-block: var(--card-header-padding-block, 0);
+    padding-inline: var(
+      --card-header-padding-inline,
+      var(--ds-spacing-inset-surface-standard-inline)
+    );
   }
 }

@@ -3,29 +3,32 @@
 @layer ds.components.global {
   /* Component tokens — sourced from @canonical/design-tokens */
   :root {
-    --section-padding-bottom-spacing-shallow: var(--dimension-300);
-    --section-padding-bottom-spacing-default: var(--dimension-400);
     --section-padding-bottom-spacing-deep: var(--dimension-800);
-    --section-padding-bottom-spacing-hero: var(
-      --section-padding-bottom-spacing-default
-    );
     --section-padding-top-spacing-default: 0px;
     --section-padding-top-bordered-default: 0px;
-    --section-padding-top-bordered-true: calc(
-      var(--section-border-start-width-with-padding) -
-      var(--section-border-start-width)
-    );
+    /* --section-padding-top-bordered-true: … ; */ /* the space under the top rule; default one item unit less the rule */
     --section-padding-top-spacing-shallow: 0px;
     --section-padding-top-spacing-deep: 0px;
     --section-padding-top-spacing-hero: var(--dimension-200);
     --section-border-start-color: var(--color-border-muted);
     --section-border-start-style: solid;
-    --section-border-start-width: var(--rule-height);
-    --section-border-start-width-with-padding: var(--dimension-100);
+    --section-border-start-width: var(
+      --rule-height,
+      var(--dimension-stroke-thickness-medium, 1px)
+    );
+    /* --section-border-start-width-with-padding: … ; */ /* the rule plus the space under it; default one item unit (8/4/4) */
   }
 
   .ds.section {
-    --section-padding-bottom: var(--section-padding-bottom-spacing-default);
+    /* Each spacing hook is read where it is used, with the semantic role as
+       its fallback: a theme that sets a hook still wins, and a nested tier
+       resolves its own role value. Shallow is a group gap and default the
+       section gap; hero keeps 32px, or the theme's default, while page-edge
+       spacing is open. */
+    --section-padding-bottom: var(
+      --section-padding-bottom-spacing-default,
+      var(--ds-spacing-section)
+    );
 
     /*
       Section top padding is the sum of padding applied by two props - `spacing` and `bordered`.
@@ -35,8 +38,18 @@
     --section-padding-top-bordered: var(--section-padding-top-bordered-default);
 
     &.bordered {
-      /* Top padding subtracts border height */
-      --section-padding-top-bordered: var(--section-padding-top-bordered-true);
+      /* The top rule and the space under it take one item unit (rulings,
+         December 1): the space is the unit less the rule's thickness. */
+      --section-padding-top-bordered: var(
+        --section-padding-top-bordered-true,
+        calc(
+          var(
+            --section-border-start-width-with-padding,
+            var(--ds-spacing-item-block)
+          ) -
+          var(--section-border-start-width)
+        )
+      );
       border-top-color: var(--section-border-start-color);
       border-top-style: var(--section-border-start-style);
       border-top-width: var(--section-border-start-width);
@@ -48,7 +61,10 @@
       The top padding is still bound here in case users customize their tokens.
       */
     &.shallow {
-      --section-padding-bottom: var(--section-padding-bottom-spacing-shallow);
+      --section-padding-bottom: var(
+        --section-padding-bottom-spacing-shallow,
+        var(--ds-spacing-group)
+      );
       --section-padding-top-spacing: var(--section-padding-top-spacing-shallow);
     }
 
@@ -59,7 +75,10 @@
     }
 
     &.hero {
-      --section-padding-bottom: var(--section-padding-bottom-spacing-hero);
+      --section-padding-bottom: var(
+        --section-padding-bottom-spacing-hero,
+        var(--section-padding-bottom-spacing-default, var(--dimension-400))
+      );
       --section-padding-top-spacing: var(--section-padding-top-spacing-hero);
 
       /*    TODO add responsiveness https://github.com/canonical/vanilla-framework/blob/6af35433368f82d76d8deb7effebca47b434ee76/scss/_patterns_section.scss#L32-L34 */

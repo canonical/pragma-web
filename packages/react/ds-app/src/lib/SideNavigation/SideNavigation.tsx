@@ -1,5 +1,5 @@
 import type React from "react";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Content, Footer, Header } from "./common/index.js";
 import { DEFAULT_MESSAGES } from "./constants.js";
 import { useCollapseShortcut } from "./hooks/useCollapseShortcut/index.js";
@@ -56,12 +56,22 @@ const SideNavigation = ({
   keyboardShortcut = true,
   "aria-label": ariaLabel,
   messages: messagesProp,
+  ref,
   ...props
 }: SideNavigationProps): React.ReactElement => {
   const contentId = useId();
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const messages = { ...DEFAULT_MESSAGES, ...messagesProp };
 
   const [expanded, setExpanded] = useState(defaultExpandedProp ?? true);
+  const attachRoot = useCallback(
+    (element: HTMLDivElement | null) => {
+      rootRef.current = element;
+      if (typeof ref === "function") return ref(element);
+      if (ref) ref.current = element;
+    },
+    [ref],
+  );
 
   // Mobile seed: below the small breakpoint, the
   // expanded state renders as a fullscreen fixed overlay — a takeover, not a
@@ -72,7 +82,12 @@ const SideNavigation = ({
   // cost is one frame of the expanded rail on a phone before the flip.
   useEffect(() => {
     if (defaultExpandedProp !== undefined) return;
-    if (window.matchMedia("(width < 620px)").matches) setExpanded(false);
+    if (
+      rootRef.current?.ownerDocument.defaultView?.matchMedia("(width < 620px)")
+        .matches
+    ) {
+      setExpanded(false);
+    }
   }, [defaultExpandedProp]);
 
   const handleToggle = useCallback(() => {
@@ -81,18 +96,27 @@ const SideNavigation = ({
 
   // Ctrl+B rail-collapse shortcut — on unless
   // `keyboardShortcut` opts out. See hooks/useCollapseShortcut.
-  useCollapseShortcut({ condition: keyboardShortcut, onTrigger: handleToggle });
+  useCollapseShortcut({
+    condition: keyboardShortcut,
+    owner: rootRef,
+    onTrigger: handleToggle,
+  });
 
   return (
     <div
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       data-expanded={expanded}
+      ref={attachRoot}
       {...props}
     >
       {/* Skip navigation, first in DOM order — visually hidden until focused,
-          then jumps keyboard users past the navigation block. */}
+          then jumps keyboard users past the navigation block. Its text seat
+          sits on an inner span, so the link itself matches no shared
+          skip-link rule. */}
       <a className="skip-link" href={skipTo}>
-        {messages.skipToContent()}
+        <span className="ds spacing-control-seat-metrics">
+          {messages.skipToContent()}
+        </span>
       </a>
       <Header
         brand={brand}

@@ -84,7 +84,7 @@ const FileItem = ({
         {isImage && <Thumbnail url={imageUrl} />}
         <div className="tile-details">
           <div className="file-info">
-            <span className="file-name" title={file.name}>
+            <span className="ds file-name spacing-text-seat" title={file.name}>
               {file.name}
             </span>
             {showFileSize && (

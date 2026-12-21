@@ -8,7 +8,9 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -23,6 +25,18 @@ import type { TooltipEngineProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds tooltip-area";
+
+const useClientLayoutEffect =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+type SpacingTier = "site" | "docs" | "app";
+
+const spacingTierOf = (element: Element | null): SpacingTier => {
+  const owner = element?.closest(".app, .docs, .site");
+  if (owner?.classList.contains("app")) return "app";
+  if (owner?.classList.contains("docs")) return "docs";
+  return "site";
+};
 
 const isDisabled = (event: { target: EventTarget }) =>
   Boolean((event.target as DisableableElement)?.disabled);
@@ -168,6 +182,36 @@ const TooltipEngine = ({
   // mounted gate makes the server and first client render identical (nothing
   // at the call site); the tooltip mounts once, cleanly, after hydration.
   const mounted = useIsMounted();
+  const [spacingTier, setSpacingTier] = useState<SpacingTier | null>(null);
+
+  // Measure the hidden popup in the trigger's tier before the first reveal.
+  // Read the committed trigger because the portal can live in another tier.
+  useClientLayoutEffect(() => {
+    const tier = spacingTierOf(targetRef.current);
+    if (tier !== spacingTier) setSpacingTier(tier);
+  });
+
+  useClientLayoutEffect(() => {
+    const target = targetRef.current;
+    if (!isOpen || !target) return;
+
+    // Product shells can switch tiers outside React, even when the target
+    // has a fixed size. Only this trigger's ancestors can change its tier.
+    const observer = new MutationObserver(() => {
+      setSpacingTier(spacingTierOf(target));
+    });
+    for (
+      let ancestor: HTMLElement | null = target;
+      ancestor;
+      ancestor = ancestor.parentElement
+    ) {
+      observer.observe(ancestor, {
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    }
+    return () => observer.disconnect();
+  }, [isOpen, targetRef]);
 
   // The always-on arrow offset keeps the arrow pointing at the target centre
   // for every placement, not only when auto-fit clamps.
@@ -193,7 +237,11 @@ const TooltipEngine = ({
   const TooltipMessageElement = (
     <Tooltip
       id={popupId}
-      className={[bestPosition?.positionName, messageElementClassName]
+      className={[
+        spacingTier,
+        bestPosition?.positionName,
+        messageElementClassName,
+      ]
         .filter(Boolean)
         .join(" ")}
       icon={icon}
@@ -245,7 +293,7 @@ const TooltipEngine = ({
         clipping ancestors) and only after mount, so SSR and the first client
         render agree (both emit nothing here).
       */}
-      {mounted
+      {mounted && spacingTier
         ? createPortal(TooltipMessageElement, parentElement || document.body)
         : null}
     </span>

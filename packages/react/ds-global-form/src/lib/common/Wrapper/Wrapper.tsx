@@ -76,6 +76,11 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
         .join(" ")}
     >
       <Label
+        className={
+          className?.split(/\s+/).includes("field-choices")
+            ? "field-choice-heading"
+            : undefined
+        }
         name={name}
         isOptional={isOptional}
         requiredIndicator={requiredIndicator}

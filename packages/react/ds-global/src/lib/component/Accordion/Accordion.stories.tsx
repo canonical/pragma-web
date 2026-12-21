@@ -13,14 +13,14 @@ type Story = StoryObj<typeof Component>;
 export const Default: Story = {
   render: () => (
     <Component>
-      <Component.Item heading="What is an Accordion?" expanded>
+      <Component.Item heading="What is an Accordion?">
         <p className="p">
           An accordion is a vertically stacked set of interactive headings that
           each reveal a section of content. When used correctly, accordions help
           users browse related content more efficiently.
         </p>
       </Component.Item>
-      <Component.Item heading="When to use">
+      <Component.Item heading="When to use" expanded>
         <p className="p">
           Use accordions when you have multiple sections of content that users
           might want to compare, or when space is limited and you want to reduce

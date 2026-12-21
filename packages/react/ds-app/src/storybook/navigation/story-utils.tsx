@@ -5,7 +5,13 @@ import {
   withHashRouter,
 } from "@canonical/storybook-addon-utils";
 import type { Decorator } from "@storybook/react-vite";
-import type { ReactNode } from "react";
+import {
+  createContext,
+  type MouseEvent,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
 import type { LinkComponentProps } from "../../lib/SideNavigation/types.js";
 // The SideNavigation architecture tokens (--sidenav-*) used to ship globally
 // via @canonical/styles/navigation.css; they now live on SideNavigation's own
@@ -13,6 +19,7 @@ import type { LinkComponentProps } from "../../lib/SideNavigation/types.js";
 // Footer, Item, CanonicalLogo, …) resolve them without mounting the whole
 // component.
 import "../../lib/SideNavigation/styles.css";
+import { CanonicalLogo } from "./CanonicalLogo/index.js";
 
 /**
  * Shared Storybook helpers for SideNavigation stories — the brand asset, the
@@ -34,7 +41,33 @@ export const Brand = (): ReactNode => (
 
 // CanonicalLogo is generated (component/react) and re-exported here so stories
 // keep importing brand helpers from one place.
-export { CanonicalLogo } from "./CanonicalLogo/index.js";
+export { CanonicalLogo };
+
+function followFrameRoute(
+  event: MouseEvent<HTMLAnchorElement>,
+  href?: string,
+): void {
+  const location = event.currentTarget.ownerDocument.defaultView?.location;
+  if (
+    location?.href.startsWith("about:srcdoc") &&
+    href &&
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey &&
+    !event.altKey
+  ) {
+    // A srcdoc link resolves against the parent URL. Change this frame's
+    // fragment so its router sees the route and the story stays mounted.
+    event.preventDefault();
+    location.hash = href;
+  }
+}
+
+export const StoryCanonicalLogo = (): ReactNode => (
+  <CanonicalLogo href="#/" onClick={(event) => followFrameRoute(event, "/")} />
+);
 
 /**
  * Link adapter for the stories. SideNavigation is router-agnostic (it only sees
@@ -44,8 +77,14 @@ export { CanonicalLogo } from "./CanonicalLogo/index.js";
  * server.
  */
 export const HashLink = ({ href, ...props }: LinkComponentProps): ReactNode => (
-  <a href={href ? `#${href}` : undefined} {...props} />
+  <a
+    href={href ? `#${href}` : undefined}
+    {...props}
+    onClick={(event) => followFrameRoute(event, href)}
+  />
 );
+
+const ShellWindow = createContext<Window | undefined>(undefined);
 
 /**
  * Standard decorators for SideNavigation stories: just the base `.surface`.
@@ -82,7 +121,11 @@ export const withNavigationRouterProps: Decorator = (Story, context) => {
       />
     );
   };
-  return withHashRouter()(() => <RouterPropsBridge />);
+  const NavigationRouter = (): ReactNode => {
+    const browserWindow = useContext(ShellWindow);
+    return withHashRouter({ browserWindow })(() => <RouterPropsBridge />);
+  };
+  return <NavigationRouter />;
 };
 
 /**
@@ -105,9 +148,15 @@ export const withSideNavShell: Decorator = (Story) => (
  * mobile breakpoint (Vanilla's $breakpoint-small, 620px) so the grid
  * stacks exactly when the rail stops being a rail.
  */
-export const withApplicationShellLayout: Decorator = (Story) => (
-  <>
-    <style>{`
+const ApplicationShell = ({
+  Story,
+}: {
+  readonly Story: Parameters<Decorator>[0];
+}) => {
+  const [view, setView] = useState<Window | null>(null);
+  return (
+    <>
+      <style>{`
       .app-shell-layout {
         display: grid;
         grid-template-columns: auto 1fr;
@@ -126,15 +175,33 @@ export const withApplicationShellLayout: Decorator = (Story) => (
       }
     `}</style>
 
-    <div className="app-shell-layout">
-      <Story />
-      {/* The main canvas is its own scroll container so its content scrolls
+      <div
+        className="app-shell-layout"
+        ref={(node) => {
+          if (node) setView(node.ownerDocument.defaultView);
+        }}
+      >
+        {view && (
+          <ShellWindow.Provider value={view}>
+            <Story />
+          </ShellWindow.Provider>
+        )}
+        {/* The main canvas is its own scroll container so its content scrolls
           independently of the navigation, demonstrating the app-shell layout. */}
-      {/* Inline padding only (side gutters); no block padding so the canvas
+        {/* Inline padding only (side gutters); no block padding so the canvas
           content starts flush with the top and stays on the baseline grid. */}
-      <main style={{ minHeight: 0, overflow: "auto", paddingInline: "1rem" }}>
-        <Lorem paragraphs={8} />
-      </main>
-    </div>
-  </>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          style={{ minHeight: 0, overflow: "auto", paddingInline: "1rem" }}
+        >
+          <Lorem paragraphs={8} />
+        </main>
+      </div>
+    </>
+  );
+};
+
+export const withApplicationShellLayout: Decorator = (Story) => (
+  <ApplicationShell Story={Story} />
 );

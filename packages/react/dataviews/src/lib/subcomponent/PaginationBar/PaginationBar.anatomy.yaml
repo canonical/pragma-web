@@ -31,26 +31,29 @@
 # adopt the names above.
 #
 # Tokens are `/`-paths over `@canonical/design-tokens` 0.43.0 ids. The bar's
-# leading inset reads the `@canonical/styles` density channel
-# (`density/padding-inline`, `--density-padding-inline`), as the table's cells
-# do; the DSL cannot name a channel, so the path does and this note records it.
+# leading inset is the field inset (`--ds-spacing-field`), as the table's
+# cells' is, so its first control lines up with the cell text.
+# The unboxed Storybook example makes an exception. Its first control aligns
+# with the table frame, ahead of the text inside the cells.
 #
-# The stylesheet binds each path through the bar's own
-# `--data-table-pagination-bar-*` tokens, all declared on the bar.
+# The stylesheet scopes the bar's defaults to the component. The optional
+# `--data-table-pagination-bar-gap-control` overrides both control gaps.
+# Without it, the page-size label uses the field gap and the page picker
+# uses the item-inline gap.
 #
-# The bar's root carries the Density modifier `dense`, which the DSL cannot
-# name, so its selects and icon buttons take the dense cell. The two selects
-# are the design system's SelectInput in its own chrome: the design's
-# borderless dropdown has no SelectInput modifier, a gap sent to the design
-# owners. One property is overridden: the input chrome fills its container's
-# width, and in a bar it takes its content's. The chrome comes from the
-# `@canonical/react-ds-global-form` stylesheet, which the page loads.
+# The bar carries no density modifier: its selects and icon buttons take the
+# shared control seat, and the legacy `dense` class would change none of
+# them. The two selects
+# use the design system's SelectInput. In the bar the chrome fits its content
+# and omits the resting bottom stroke, matching the design's borderless
+# dropdown. The SelectInput keeps its normal focus treatment. The chrome
+# comes from the `@canonical/react-ds-global-form` stylesheet.
 #
 # The four page controls are the design system's IconButton, tertiary, where
 # the page cannot be reached, and a link of their own (`ds page-control`)
 # where it can, because the baseline pages by navigating. The link is drawn
-# as the icon button is: a square of the density line
-# (`density/line-height-effective`) with its icon centred and a ghost fill.
+# as the icon button is: the icon-only square of the shared control layout
+# (--ds-control-padding-block around one body line) with its icon centred and a ghost fill.
 # The design draws 36×36. A disabled tertiary IconButton draws a border its
 # enabled state hides; the design draws no disabled state, and the
 # IconButton's own is kept. The controls take no Tooltip: an unreachable
@@ -150,8 +153,8 @@ node:
     layout.align: center
     layout.justify: space-between
     layout.position: sticky
-    spacing.gap: dimension/100
-    spacing.internal.inline.start: density/padding-inline
+    spacing.gap: "--ds-spacing-item-inline"
+    spacing.internal.inline.start: "--ds-spacing-field"
     typography.color: color/text
     typography.family: typography/text/primary/font-family
     typography.size: typography/text/primary/font-size
@@ -166,15 +169,15 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: dimension/100
+          spacing.gap: "--ds-spacing-item-inline"
         edges:
           - node:
               role: page size
               styles:
                 layout.type: stack
                 layout.direction: row
-                layout.align: center
-                spacing.gap: dimension/050
+                layout.align: start
+                spacing.gap: "--ds-spacing-field"
               edges:
                 - node:
                     role: label
@@ -195,8 +198,6 @@ node:
               cardinality: "1"
           - node:
               role: result summary
-              styles:
-                spacing.internal.inline.start: dimension/100
             relation:
               cardinality: "1"
       relation:
@@ -207,7 +208,7 @@ node:
           layout.type: stack
           layout.direction: row
           layout.align: center
-          spacing.gap: dimension/100
+          spacing.gap: "--ds-spacing-item-inline"
         edges:
           - node:
               role: page control
@@ -215,8 +216,7 @@ node:
                 layout.type: stack
                 layout.direction: row
                 layout.align: center
-                spacing.gap: dimension/050
-                spacing.internal.inline.end: dimension/100
+                spacing.gap: "--ds-spacing-item-inline"
               edges:
                 - uri: global.subcomponent.select_input
                   relation:

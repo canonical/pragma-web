@@ -17,6 +17,9 @@ describe("Card SSR", () => {
 
   it("applies className", () => {
     const html = renderToString(<Component className="test-class" />);
-    expect(html).toContain('class="ds card test-class"');
+    const rootClass = html.match(/^<div\b[^>]*?\sclass="([^"]*)"/)?.[1];
+    expect(rootClass?.split(" ")).toEqual(
+      expect.arrayContaining(["ds", "card", "test-class"]),
+    );
   });
 });

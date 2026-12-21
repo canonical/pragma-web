@@ -34,7 +34,7 @@ const COLUMN_LABELS: Record<TokenColumnId, string> = {
   derivation: "Derivation",
 };
 
-const componentCssClassName = "ds token-table";
+const componentCssClassName = "ds token-table spacing-control-seat-metrics";
 
 /**
  * A dense, scannable table for browsing design tokens. Renders token names,
@@ -112,8 +112,10 @@ export const TokenTable = ({
       {(title || caption || searchable || showCount) && (
         <div className="toolbar">
           <div className="heading">
-            {title && <h3 className="title">{title}</h3>}
-            {caption && <p className="caption">{caption}</p>}
+            {title && <h3 className="ds title spacing-text-seat">{title}</h3>}
+            {caption && (
+              <p className="ds caption spacing-text-seat">{caption}</p>
+            )}
           </div>
 
           <div className="controls">

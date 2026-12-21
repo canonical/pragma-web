@@ -32,7 +32,7 @@ const VersionCard = ({
     <strong>
       Ubuntu {version} {lts && <span style={{ opacity: 0.6 }}>LTS</span>}
     </strong>
-    <span style={{ fontSize: "0.85em", opacity: 0.7 }}>{codename}</span>
+    <span style={{ opacity: 0.7 }}>{codename}</span>
   </>
 );
 

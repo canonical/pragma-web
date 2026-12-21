@@ -20,11 +20,13 @@ import Filters from "../../Filters.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// Comments and the layer name dropped, so neither prose nor `ds.components`
-// is ever taken for a class selector; whitespace collapsed, so a rule is
-// named by its selector list on one line.
+// Comments, imports and the layer name dropped, so neither prose, a
+// stylesheet's file name nor `ds.components` is ever taken for a class
+// selector; whitespace collapsed, so a rule is named by its selector list on
+// one line.
 const sheet = readFileSync(path.join(here, "styles.css"), "utf8")
   .replace(/\/\*[\s\S]*?\*\//g, "")
+  .replace(/@import[^;]*;/g, "")
   .replace(/@layer[^{;]*/g, "")
   .replace(/\s+/g, " ");
 

@@ -23,13 +23,21 @@ const COLLAPSE_SHORTCUT = { key: "b", ctrlKey: true } as const;
  */
 const useCollapseShortcut = ({
   condition = false,
+  owner,
   onTrigger,
 }: UseCollapseShortcutProps): UseCollapseShortcutResult => {
   useEffect(() => {
     if (!condition) return;
+    const view = owner?.current?.ownerDocument.defaultView ?? window;
 
     const isEditableTarget = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false;
+      if (
+        !target ||
+        !("closest" in target) ||
+        typeof target.closest !== "function"
+      ) {
+        return false;
+      }
       // Selector-based (not `target.isContentEditable`) so jsdom, which does
       // not implement that property, resolves the same answer in tests.
       return (
@@ -53,9 +61,9 @@ const useCollapseShortcut = ({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [condition, onTrigger]);
+    view.addEventListener("keydown", handleKeyDown);
+    return () => view.removeEventListener("keydown", handleKeyDown);
+  }, [condition, onTrigger, owner]);
 };
 
 export default useCollapseShortcut;

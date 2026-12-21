@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import * as fixtures from "../../storybook/navigation/fixtures.js";
 import {
-  CanonicalLogo,
   navDecorators,
+  StoryCanonicalLogo,
   withApplicationShellLayout,
   withNavigationRouterProps,
 } from "../../storybook/navigation/story-utils.js";
@@ -66,7 +66,7 @@ nav; use \`<nav>\` directly or Breadcrumbs there.
     withApplicationShellLayout,
   ],
   args: {
-    brand: <CanonicalLogo />,
+    brand: <StoryCanonicalLogo />,
     applicationName: "Canonical",
   },
 };

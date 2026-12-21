@@ -1,8 +1,17 @@
-import type React from "react";
+import { isValidElement, type ReactElement } from "react";
 import "./styles.css";
+import Badge from "../Badge/Badge.js";
 import type { ChipProps } from "./types.js";
 
 const componentCssClassName = "ds chip";
+
+const graphemes =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : undefined;
+
+const countGraphemes = (text: string): number =>
+  graphemes ? [...graphemes.segment(text)].length : [...text].length;
 
 /**
  * A chip is a compact, interactive component used to represent an attribute,
@@ -15,9 +24,22 @@ const componentCssClassName = "ds chip";
  *
  * @implements ds:global.component.chip
  */
-const Chip = (props: ChipProps): React.ReactElement => {
+const Chip = (props: ChipProps): ReactElement => {
+  const hasBadge =
+    props.badge !== undefined && props.badge !== null && props.badge !== false;
+  // One character and nothing else is drawn as a circle one line across. A
+  // character is what the reader sees: a grapheme, combining marks included.
+  const text = `${props.lead ?? ""}${props.value ?? ""}`;
+  const hasTrailingBadge =
+    text.length > 0 &&
+    !props.onDismiss &&
+    isValidElement(props.badge) &&
+    props.badge.type === Badge;
+  const isSingle = !hasBadge && !props.onDismiss && countGraphemes(text) === 1;
   const className = [
     componentCssClassName,
+    "spacing-control-seat",
+    isSingle && "single",
     props.severity,
     props.release,
     props.className,
@@ -26,9 +48,11 @@ const Chip = (props: ChipProps): React.ReactElement => {
     .join(" ");
 
   const content = (
-    <>
+    <span className="pill" data-trailing-badge={hasTrailingBadge || undefined}>
       {props.lead && <span className="lead">{props.lead}</span>}
       {props.value && <span className="value">{props.value}</span>}
+      {hasBadge && (props.lead || props.value) ? " " : null}
+      {hasBadge ? <span className="badge-slot">{props.badge}</span> : null}
       {props.onDismiss && (
         <button
           type="button"
@@ -37,7 +61,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
           onClick={() => props.onDismiss?.()}
         />
       )}
-    </>
+    </span>
   );
 
   // Interactive chip → <button>. Its native button props (including onClick)
@@ -48,6 +72,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
       release: _release,
       lead: _lead,
       value: _value,
+      badge: _badge,
       onDismiss: _onDismiss,
       className: _className,
       ...rest
@@ -68,6 +93,7 @@ const Chip = (props: ChipProps): React.ReactElement => {
     release: _release,
     lead: _lead,
     value: _value,
+    badge: _badge,
     onDismiss: _onDismiss,
     onClick: _onClick,
     className: _className,

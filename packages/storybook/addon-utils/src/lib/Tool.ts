@@ -8,7 +8,12 @@ import {
 } from "@storybook/icons";
 import { createElement, type FC, memo, useCallback, useEffect } from "react";
 import { Select, ToggleButton } from "storybook/internal/components";
-import { type API, useGlobals, useParameter } from "storybook/manager-api";
+import {
+  type API,
+  useGlobals,
+  useParameter,
+  useStorybookState,
+} from "storybook/manager-api";
 import {
   ADDON_ID,
   CONTEXT_MODES,
@@ -25,6 +30,9 @@ import {
   KEY_GRID,
   KEY_OUTLINES,
   KEY_SCHEME,
+  KEY_SPACING_BUCKET_ALL_TIERS,
+  KEY_SPACING_BUCKET_BANDS,
+  KEY_SPACING_BUCKET_BASELINE,
   SCHEME_MODES,
   type SchemeMode,
 } from "../constants.js";
@@ -56,6 +64,7 @@ const contextOptions = CONTEXT_MODES.map((mode) => ({
 
 export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
   const [globals, updateGlobals] = useGlobals();
+  const { viewMode } = useStorybookState();
 
   // Read story-level parameter defaults
   const paramGrid = useParameter<GridMode>(KEY_GRID);
@@ -64,6 +73,13 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
   const paramContext = useParameter<ContextMode>(KEY_CONTEXT);
   const paramBaseline = useParameter<boolean>(KEY_BASELINE);
   const paramOutlines = useParameter<boolean>(KEY_OUTLINES);
+  const hasBucketMeasurements = useParameter<boolean>(
+    KEY_SPACING_BUCKET_BASELINE,
+    false,
+  );
+  const tierBaseline = globals[KEY_SPACING_BUCKET_BASELINE] === true;
+  const bucketBands = globals[KEY_SPACING_BUCKET_BANDS] !== false;
+  const bucketAllTiers = globals[KEY_SPACING_BUCKET_ALL_TIERS] === true;
 
   // undefined = user hasn't touched → fall back to story parameter
   // any string (including "none") = user explicitly chose
@@ -107,8 +123,14 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
   );
 
   const setContext = useCallback(
-    (mode: ContextMode) => updateGlobals({ [KEY_CONTEXT]: mode }),
-    [updateGlobals],
+    (mode: ContextMode) =>
+      updateGlobals({
+        [KEY_CONTEXT]: mode,
+        ...(hasBucketMeasurements
+          ? { [KEY_SPACING_BUCKET_ALL_TIERS]: false }
+          : {}),
+      }),
+    [hasBucketMeasurements, updateGlobals],
   );
 
   const toggleBaseline = useCallback(
@@ -173,6 +195,22 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
       action: toggleOutlines,
     });
   }, [api, toggleOutlines]);
+
+  const tierGridToggle = createElement(
+    ToggleButton,
+    {
+      variant: "ghost",
+      title: "Toggle pink tier baseline grid",
+      "aria-label": "Toggle pink tier baseline grid",
+      pressed: tierBaseline,
+      onClick: () =>
+        updateGlobals({ [KEY_SPACING_BUCKET_BASELINE]: !tierBaseline }),
+      size: "small",
+    },
+    createElement(RulerIcon),
+  );
+
+  if (viewMode === "docs") return tierGridToggle;
 
   return createElement(
     "div",
@@ -251,6 +289,38 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
       },
       createElement(RulerIcon),
     ),
+
+    tierGridToggle,
+
+    hasBucketMeasurements &&
+      createElement(
+        ToggleButton,
+        {
+          variant: "ghost",
+          title: "Measurement bands",
+          "aria-label": "Measurement bands",
+          pressed: bucketBands,
+          onClick: () =>
+            updateGlobals({ [KEY_SPACING_BUCKET_BANDS]: !bucketBands }),
+          size: "small",
+        },
+        createElement(OutlineIcon),
+      ),
+
+    hasBucketMeasurements &&
+      createElement(
+        ToggleButton,
+        {
+          variant: "ghost",
+          title: "Compare all tiers",
+          "aria-label": "Compare all tiers",
+          pressed: bucketAllTiers,
+          onClick: () =>
+            updateGlobals({ [KEY_SPACING_BUCKET_ALL_TIERS]: !bucketAllTiers }),
+          size: "small",
+        },
+        "All tiers",
+      ),
 
     // Outlines toggle
     createElement(

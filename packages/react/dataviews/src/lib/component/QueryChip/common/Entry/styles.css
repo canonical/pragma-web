@@ -5,6 +5,7 @@
   /* The input and its format template share one grid cell, so the part is
      as wide as the wider of the two; the suffix takes the next column. */
   .ds.query-chip-entry {
+    position: relative;
     display: inline-grid;
     align-items: stretch;
     color: var(--query-chip-entry-text, var(--color-text));
@@ -13,25 +14,37 @@
       var(--query-chip-entry-background, var(--color-foreground-input))
     );
 
-    /* The input carries the part's box, padding and underline, so the whole
-       part is its target, 24 by 24 px at least. */
-    & > .input {
-      grid-area: 1 / 1;
-      field-sizing: content;
-      max-inline-size: var(--query-chip-entry-max-inline-size, 16rem);
-      box-sizing: border-box;
-      min-inline-size: var(--dimension-300);
-      min-block-size: var(--dimension-300);
-      margin: 0;
-      padding-block: 0;
-      padding-inline: var(--query-chip-segment-padding-inline, 0.375rem);
-      border: 0;
+    /* The underline is painted over the part's block end, so the part stays
+       one body line tall in every state (SP-5). */
+    &::before {
+      position: absolute;
+      inset: 0;
+      content: "";
+      pointer-events: none;
       border-block-end: var(
           --query-chip-entry-underline-width,
           var(--dimension-stroke-thickness-medium)
         )
         solid
         var(--query-chip-entry-underline-color, var(--color-border-highlighted));
+    }
+
+    /* The input carries the part's box and padding, so the whole part is
+       its target, one body line tall. */
+    & > .input {
+      grid-area: 1 / 1;
+      field-sizing: content;
+      max-inline-size: var(--query-chip-entry-max-inline-size, 16rem);
+      box-sizing: border-box;
+      min-inline-size: var(--ds-typography-body-line-height);
+      min-block-size: var(--ds-typography-body-line-height);
+      margin: 0;
+      padding-block: 0;
+      padding-inline: var(
+        --query-chip-segment-padding-inline,
+        var(--ds-spacing-field)
+      );
+      border: 0;
       appearance: none;
       font: inherit;
       letter-spacing: inherit;
@@ -53,7 +66,10 @@
     & > .template {
       grid-area: 1 / 1;
       align-self: center;
-      padding-inline: var(--query-chip-segment-padding-inline, 0.375rem);
+      padding-inline: var(
+        --query-chip-segment-padding-inline,
+        var(--ds-spacing-field)
+      );
       pointer-events: none;
       white-space: pre;
       max-inline-size: var(--query-chip-entry-max-inline-size, 16rem);
@@ -68,11 +84,14 @@
     & > .suffix {
       grid-area: 1 / 2;
       align-self: center;
-      padding-inline-end: var(--query-chip-segment-padding-inline, 0.375rem);
+      padding-inline-end: var(
+        --query-chip-segment-padding-inline,
+        var(--ds-spacing-field)
+      );
       color: var(--color-text-muted);
     }
 
-    &[data-invalid] > .input {
+    &[data-invalid]::before {
       border-block-end-color: var(
         --query-chip-entry-underline-color-invalid,
         var(--color-border-error)
@@ -93,9 +112,10 @@
   }
 
   /* Under forced colours the underline's colour is replaced, so a fault
-     thickens it. */
+     takes the Mark colour and thickens it, still painted and still adjusted
+     by the forced palette. */
   @media (forced-colors: active) {
-    .ds.query-chip-entry[data-invalid] > .input {
+    .ds.query-chip-entry[data-invalid]::before {
       border-block-end-color: Mark;
       border-block-end-width: var(--dimension-stroke-thickness-large);
     }

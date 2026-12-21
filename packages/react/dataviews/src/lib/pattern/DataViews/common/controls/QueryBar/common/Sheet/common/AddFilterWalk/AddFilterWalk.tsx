@@ -31,7 +31,8 @@ import { useWalk } from "./hooks/index.js";
 import type { AddFilterWalkProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds data-views-query-bar-add-filter-walk";
+const componentCssClassName =
+  "ds data-views-query-bar-add-filter-walk spacing-control-seat-metrics";
 
 /** The walk offers no presets: each value is chosen or typed. */
 const NO_PRESETS: readonly DataViewsQueryBarPreset[] = Object.freeze([]);
@@ -346,7 +347,10 @@ export default function AddFilterWalk({
       />
     ) : (
       <div className="typed">
-        <label className="label" htmlFor={`${baseId}-input`}>
+        <label
+          className="ds value-label spacing-text-seat"
+          htmlFor={`${baseId}-input`}
+        >
           {messages.clauseValue(label)}
         </label>
         <input
@@ -375,7 +379,7 @@ export default function AddFilterWalk({
           }}
         />
         {format.formatDescription !== undefined && (
-          <span id={formatId} className="format">
+          <span id={formatId} className="ds format spacing-text-seat">
             {format.formatDescription}
           </span>
         )}
@@ -404,7 +408,7 @@ export default function AddFilterWalk({
         >
           {messages.goBack}
         </Button>
-        <span className="step">{stepName}</span>
+        <span className="ds step spacing-text-seat">{stepName}</span>
       </div>
       {step === "field" && (
         <StepListbox

@@ -22,7 +22,7 @@ export interface TooltipEngineProps
   Message: ReactNode;
   /**
    * An optional leading icon for the tooltip, rendered before the message
-   * (16px glyph, dimension-100 gap). Purely decorative.
+   * (tier-sized glyph with a standard mark gap). Purely decorative.
    */
   icon?: ReactNode;
   /**
@@ -98,7 +98,7 @@ type OwnProps = {
   children: ReactNode;
   /**
    * An optional leading icon, rendered before the text and top-aligned with the
-   * first line (16px glyph, dimension-100 gap). Pass any glyph node
+   * first line (tier-sized glyph with a standard mark gap). Pass any glyph node
    * (e.g. an `<Icon>` or inline SVG).
    */
   icon?: ReactNode;

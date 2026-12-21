@@ -5,7 +5,8 @@ import type React from "react";
 import type { ErrorProps } from "./types.js";
 import "./styles.css";
 
-const componentCssClassName = "ds field-error";
+/** A root-size status message on the root text seat (SP-16). */
+const componentCssClassName = "ds field-error spacing-text-seat";
 
 /**
  * description of the Error component

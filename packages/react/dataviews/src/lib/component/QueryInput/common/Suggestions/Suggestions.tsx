@@ -1,6 +1,6 @@
 import { Spinner } from "@canonical/react-ds-global";
-import type { ReactElement } from "react";
-import { useEffect, useRef } from "react";
+import type { CSSProperties, ReactElement } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import type { SuggestionsProps } from "./types.js";
 import "./styles.css";
 
@@ -11,27 +11,36 @@ const supportsAnchors = (): boolean =>
   globalThis.CSS?.supports?.("anchor-name: --a") ?? false;
 
 /**
- * Places the popover under the focused entry, for browsers without CSS
- * anchor positioning, where the stylesheet cannot: above it when there is
- * no room below, and inside the viewport's inline edges.
+ * Places the popover against the painted field, at the focused entry's
+ * inline start, for browsers without CSS anchor positioning, where the
+ * stylesheet cannot: above the field when there is no room below, and inside
+ * the viewport's inline edges.
  *
- * @note Impure: reads the focused element's box and writes the popover's
- * inline position.
+ * @note Impure: reads the focused element's and its field's boxes and writes
+ * the popover's position.
  */
 const placeUnderFocus = (popover: HTMLElement): void => {
   if (supportsAnchors()) return;
   const anchor = document.activeElement;
   if (!(anchor instanceof HTMLElement)) return;
   const box = anchor.getBoundingClientRect();
+  // The block edge is the painted field's, so the list never covers it.
+  const field = (anchor.closest(".ds.query-input > .field") ??
+    anchor) as HTMLElement;
+  const edge = field.getBoundingClientRect();
   const height = popover.offsetHeight;
-  const isRoomBelow = box.bottom + height <= window.innerHeight;
-  const top = isRoomBelow || box.top < height ? box.bottom : box.top - height;
+  const isRoomBelow = edge.bottom + height <= window.innerHeight;
+  const top =
+    isRoomBelow || edge.top < height ? edge.bottom : edge.top - height;
+  // The entry's inline start: its left edge, or in right-to-left text its
+  // right edge, which the popover's right edge meets.
+  const isRightToLeft = getComputedStyle(anchor).direction === "rtl";
+  const start = isRightToLeft ? box.right - popover.offsetWidth : box.left;
   const left = Math.max(
     0,
-    Math.min(box.left, window.innerWidth - popover.offsetWidth),
+    Math.min(start, window.innerWidth - popover.offsetWidth),
   );
-  // Physical, as the box is: in right-to-left text the inline start is the
-  // right edge.
+  // Physical, as the box is.
   popover.style.top = `${top}px`;
   popover.style.left = `${left}px`;
 };
@@ -47,6 +56,7 @@ const placeUnderFocus = (popover: HTMLElement): void => {
 export default function Suggestions({
   isOpen,
   anchorName,
+  fieldAnchorName,
   footerId,
   getMenuProps,
   getItemProps,
@@ -98,34 +108,47 @@ export default function Suggestions({
       popover="manual"
       onMouseDown={(event) => event.preventDefault()}
       className={[componentCssClassName, "surface"].join(" ")}
-      style={{ positionAnchor: anchorName }}
+      style={
+        {
+          positionAnchor: anchorName,
+          "--query-input-suggestions-field-anchor": fieldAnchorName,
+        } as CSSProperties
+      }
     >
-      <div {...getMenuProps({ "aria-label": label })}>
+      <div
+        {...getMenuProps({
+          "aria-label": label,
+          // Option rows on the shared control seat; the set closes once.
+          className: "ds spacing-control-group spacing-control-seat-metrics",
+        })}
+      >
         {options.map((option, index) => {
           const isGroupStart =
             index > 0 && option.group !== options.at(index - 1)?.group;
           return (
-            <div
-              key={option.id}
-              {...getItemProps({
-                item: option,
-                index,
-                className: "option",
-                // One name, so no browser spaces the hint's comma apart.
-                "aria-label": [option.name ?? option.label, option.hint]
-                  .filter(Boolean)
-                  .join(", "),
-                "data-current": option.current || undefined,
-                // The held option is named as such, not only shown bold.
-                "aria-current": option.current ? "true" : undefined,
-                "data-group-start": isGroupStart || undefined,
-              })}
-            >
-              <span className="option-label">{option.label}</span>
-              {option.hint && (
-                <span className="option-hint">{option.hint}</span>
-              )}
-            </div>
+            <Fragment key={option.id}>
+              {isGroupStart && <div className="separator" aria-hidden="true" />}
+              <div
+                {...getItemProps({
+                  item: option,
+                  index,
+                  className: "option",
+                  // One name, so no browser spaces the hint's comma apart.
+                  "aria-label": [option.name ?? option.label, option.hint]
+                    .filter(Boolean)
+                    .join(", "),
+                  "data-current": option.current || undefined,
+                  // The held option is named as such, not only shown bold.
+                  "aria-current": option.current ? "true" : undefined,
+                  "data-group-start": isGroupStart || undefined,
+                })}
+              >
+                <span className="option-label">{option.label}</span>
+                {option.hint && (
+                  <span className="option-hint">{option.hint}</span>
+                )}
+              </div>
+            </Fragment>
           );
         })}
       </div>
@@ -139,6 +162,7 @@ export default function Suggestions({
           {emptyText}
         </span>
       )}
+      {footer && <div className="separator" aria-hidden="true" />}
       {footer && (
         <span id={footerId} className="footer">
           {footer}

@@ -6,24 +6,27 @@
      --query-chip-segment-state-background and --query-chip-segment-state-text,
      which the chip's body sets. */
   .ds.query-chip-segment {
+    position: relative;
     display: inline-flex;
-    align-items: center;
+    /* The label sets the segment's baseline, so a segment with a leading
+       glyph sits on its host's baseline too; the glyph is centred. */
+    align-items: baseline;
     justify-content: center;
-    gap: var(--dimension-050);
+    gap: var(--ds-spacing-mark);
     box-sizing: border-box;
-    min-inline-size: var(--dimension-300);
-    min-block-size: var(--dimension-300);
+    min-inline-size: var(--ds-typography-body-line-height);
+    min-block-size: var(--ds-typography-body-line-height);
     margin: 0;
-    padding-block: var(--dimension-025);
-    padding-inline: var(--query-chip-segment-padding-inline, 0.375rem);
+    padding-block: 0;
+    padding-inline: var(
+      --query-chip-segment-padding-inline,
+      var(--ds-spacing-field)
+    );
     border: 0;
     border-radius: 0;
     /* A native button does not inherit the chip's font. */
-    font-family: var(--typography-text-secondary-font-family);
-    font-size: var(--typography-text-secondary-font-size);
-    font-weight: var(--typography-text-secondary-font-weight);
-    letter-spacing: var(--typography-text-secondary-letter-spacing);
-    line-height: var(--typography-text-secondary-line-height);
+    font: inherit;
+    letter-spacing: inherit;
     color: var(
       --query-chip-segment-state-text,
       var(
@@ -50,8 +53,10 @@
        which replaces it. */
     & > .glyph {
       flex: none;
-      inline-size: var(--dimension-200);
-      block-size: var(--dimension-200);
+      align-self: center;
+      /* At the tier icon size (SP-15), 16/14/14. */
+      inline-size: var(--ds-typography-body-font-size);
+      block-size: var(--ds-typography-body-font-size);
       background-color: var(
         --modifier-color-icon,
         var(--color-icon-onForegroundSecondary)
@@ -186,19 +191,25 @@
   }
 
   /* Under forced colours the fills and masks are replaced, so the glyph is
-     painted in the text colour and each part keeps an edge. */
+     painted in the text colour; the chip paints one edge around its parts
+     and a fault paints its own outline over the part, neither taking layout
+     space. */
   @media (forced-colors: active) {
     .ds.query-chip-segment {
-      border: var(--dimension-stroke-thickness-medium) solid ButtonBorder;
-
       & > .glyph {
         forced-color-adjust: none;
         background-color: CanvasText;
       }
 
-      &[data-invalid] {
-        border-color: Mark;
-        border-width: var(--dimension-stroke-thickness-large);
+      &[data-invalid]::before {
+        position: absolute;
+        inset: 0;
+        content: "";
+        pointer-events: none;
+        /* An all-sided boundary is an outline (SP-5), inside the part. */
+        outline: var(--dimension-stroke-thickness-large) solid Mark;
+        outline-offset: calc(-1 * var(--dimension-stroke-thickness-large));
+        border-radius: inherit;
       }
     }
   }

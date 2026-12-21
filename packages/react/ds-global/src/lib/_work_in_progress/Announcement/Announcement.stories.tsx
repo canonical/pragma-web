@@ -7,6 +7,14 @@ import Component from "./Announcement.js";
 const meta = {
   title: "_work_in_progress/component/Announcement",
   component: Component,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "Use plain text or direct paragraphs for the message. Paragraphs inside neutral wrappers are unsupported. Place actions in a separate block after the message.",
+      },
+    },
+  },
   argTypes: {
     severity: {
       options: [undefined, ...MODIFIER_FAMILIES.severity],
@@ -77,10 +85,12 @@ export const WithAction: Story = {
     heading: "Something went wrong",
     children: (
       <>
-        Usage request failed (500).{" "}
-        <Button type="button" importance="tertiary">
-          Try again
-        </Button>
+        <p>Usage request failed (500).</p>
+        <div className="actions">
+          <Button type="button" importance="tertiary">
+            Try again
+          </Button>
+        </div>
       </>
     ),
   },

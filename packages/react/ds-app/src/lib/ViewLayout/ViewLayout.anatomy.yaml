@@ -10,7 +10,7 @@ node:
   styles:
     layout.type: grid
     size.height: fill
-    spacing.gap: container/gap/default
+    # The regions abut; each panel pads itself. --view-layout-gap overrides.
   edges:
     - node:
         role: content region

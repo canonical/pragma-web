@@ -184,7 +184,7 @@ export default function ChoicesPanel({
                 : spellCount(counts.get(text) ?? NO_RECORDS, messages);
             return (
               // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps CheckboxInput, a native checkbox the rule cannot see through
-              <label key={text} className="option">
+              <label key={text} className="ds option spacing-text-seat">
                 <CheckboxInput
                   {...(named ? { name: spellWireKey(field, operator) } : {})}
                   value={text}

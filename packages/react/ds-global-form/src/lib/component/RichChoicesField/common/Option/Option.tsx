@@ -37,7 +37,7 @@ const Option = ({
         {...ariaProps.input}
       />
       {/* biome-ignore lint/a11y/noLabelWithoutControl : htmlFor provided via ariaProps */}
-      <label className="p" {...ariaProps.label}>
+      <label className="ds p stroke-paint stroke" {...ariaProps.label}>
         {option.label}
       </label>
     </div>

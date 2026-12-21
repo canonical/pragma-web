@@ -11,7 +11,7 @@
     > .payload {
       grid-column: 3 / -1;
       display: grid;
-      gap: var(--container-gap-default);
+      gap: 0 var(--grid-gutter);
       grid-template-columns: subgrid;
       /* background: red; */
       .icon-wrapper {

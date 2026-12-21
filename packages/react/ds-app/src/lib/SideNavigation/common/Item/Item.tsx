@@ -36,14 +36,12 @@ const Item = ({
     <>
       {/* Start cell is always rendered (empty when no icon) so content
           stays in the middle column — labels align with or without icons. */}
-      <span className="start">
-        {icon ? <Icon width={16} height={16} icon={icon} /> : null}
-      </span>
+      <span className="start">{icon ? <Icon icon={icon} /> : null}</span>
       {/* `title` — native-tooltip fallback for the truncated label,
           not the custom 800ms-delay one. Only meaningful when `children` is
           plain text. */}
       <span
-        className="label"
+        className="ds side-navigation-label spacing-control-seat"
         title={typeof children === "string" ? children : undefined}
       >
         {children}
@@ -61,14 +59,17 @@ const Item = ({
     >
       {url ? (
         <Link
-          className="row"
+          className="ds row spacing-control-seat-metrics"
           href={disabled ? undefined : url}
           aria-current={active ? "page" : undefined}
         >
           {content}
         </Link>
       ) : (
-        <span className="row" aria-current={active ? "page" : undefined}>
+        <span
+          className="ds row spacing-control-seat-metrics"
+          aria-current={active ? "page" : undefined}
+        >
           {content}
         </span>
       )}

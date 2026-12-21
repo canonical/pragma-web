@@ -42,7 +42,7 @@ grid="intrinsic" (fluid auto-fill)
 | Custom property | Effect | Default |
 |---|---|---|
 | `--grid-col-min` | Minimum column width | `100px` (from `@canonical/styles`) |
-| `--grid-gap` | Both gap axes | `--grid-gutter` (1.5rem) |
+| `--grid-gap` | Both gap axes | `--grid-gutter` (fallback: 1.5rem) |
 
 ---
 
