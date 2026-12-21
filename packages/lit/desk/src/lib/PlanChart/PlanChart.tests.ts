@@ -92,6 +92,82 @@ describe("desk-plan-chart", () => {
     await chart.updateComplete;
     return chart;
   }
+  it("folds a branch without losing the selection, nested folds or other views", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({
+        ...task,
+        groups: ["Apps", i < 2 ? "Reader" : "Editor"],
+        period: i < 2 ? "0.1" : "0.2",
+      })),
+    );
+    chart.byPeriod = true;
+    chart.selected = "C";
+    await chart.updateComplete;
+    const root = chart.shadowRoot;
+    if (!root) throw new Error("Missing chart");
+    const fold = async (label: string) => {
+      const button = root.querySelector<HTMLButtonElement>(
+        '.section [aria-label="' + label + '"]',
+      );
+      if (!button) throw new Error("Missing group " + label);
+      button.click();
+      await chart.updateComplete;
+      return button.getAttribute("aria-expanded");
+    };
+    expect(await fold("Apps / Reader")).toBe("false");
+    expect(root.querySelectorAll(".node")).toHaveLength(3);
+    expect(root.querySelectorAll(".edge")).toHaveLength(2);
+    expect(root.querySelectorAll(".period")).toHaveLength(2);
+    expect(root.querySelector("aside")?.textContent).toContain("Waiting");
+    const canvas = root.querySelector<HTMLElement>(".canvas");
+    const viewport = root.querySelector<HTMLElement>(".viewport");
+    if (!canvas || !viewport) throw new Error("Missing viewport");
+    // All that remains is one heading and the two half-viewport panning margins.
+    Object.defineProperty(viewport, "clientHeight", { value: 30 });
+    Object.defineProperties(canvas, {
+      clientHeight: { value: 30 },
+      scrollHeight: { value: 60 },
+    });
+    canvas.scrollTop = 30;
+    expect(await fold("Apps")).toBe("false");
+    expect(canvas.scrollTop).toBe(15);
+    expect(root.querySelectorAll(".node")).toHaveLength(0);
+    expect(root.querySelectorAll(".section")).toHaveLength(1);
+    expect(chart.selected).toBe("C");
+    expect(await fold("Apps")).toBe("true");
+    expect(root.querySelectorAll(".node")).toHaveLength(3);
+    chart.view = "table";
+    await chart.updateComplete;
+    expect(root.querySelector("table")?.textContent).toContain(
+      "Apps / Reader / Design",
+    );
+    chart.view = "graph";
+    chart.selected = "B";
+    await chart.updateComplete;
+    expect(root.querySelectorAll(".node")).toHaveLength(5);
+    expect(root.querySelectorAll(".edge")).toHaveLength(5);
+    expect(
+      root.querySelector('.node[aria-pressed="true"]')?.textContent,
+    ).toContain("Prototype");
+  });
+
+  it("reads literal group names in a table and reports invalid task paths", () => {
+    const table = document.createElement("table");
+    table.innerHTML =
+      '<tr id="A" data-needs="" data-band="Review"><td>Draft</td></tr>';
+    const row = table.rows[0];
+    row.dataset.groups = JSON.stringify(["One / Two", "Three"]);
+    expect(tasksFromTable(table)[0].groups).toEqual(["One / Two", "Three"]);
+    row.dataset.groups = "[";
+    expect(tasksFromTable(table)[0].groups).toBeUndefined();
+    expect(
+      analysePlan([{ ...tasks[0], groups: [" "] }]).issues.join(),
+    ).toContain("non-empty");
+    expect(
+      analysePlan([{ ...tasks[0], groups: JSON.parse('"x"') }]).issues.join(),
+    ).toContain("string array");
+  });
+
   it("hides completed work and its edges in place", async () => {
     const chart = await mount(
       tasks.map((task, i) => ({ ...task, period: i ? "0.2" : "0.1" })),
@@ -438,6 +514,106 @@ describe("graphs", () => {
     expect(graph?.byId.get("build:B5")?.band).toBe("Build");
     expect(graph?.byId.size).toBe(9);
   });
+  it("merges shared paths across files and separates same-named bands, even across a fold", () => {
+    const input = composePlan({
+      compose: [
+        {
+          graph: "a",
+          title: "First",
+          bands: [
+            {
+              groups: ["One", "Two"],
+              name: "Build",
+              nodes: [{ id: "A", label: "Start" }],
+            },
+            {
+              groups: ["One / Two"],
+              name: "Build",
+              nodes: [{ id: "B", label: "Finish", needs: ["b:C"] }],
+            },
+          ],
+        },
+        {
+          graph: "b",
+          title: "Second",
+          bands: [
+            {
+              groups: ["One", "Two"],
+              name: "Build",
+              nodes: [{ id: "C", label: "Continue", needs: ["a:A"] }],
+            },
+            {
+              groups: ["One"],
+              name: "Two",
+              nodes: [{ id: "D", label: "Independent" }],
+            },
+            { name: "One", nodes: [{ id: "E", label: "Ungrouped" }] },
+          ],
+        },
+      ],
+    });
+    const { graph, tasks } = analysePlan(input);
+    if (!graph) throw new Error("Missing graph");
+    const full = layout(graph, tasks);
+    expect(full.sections.map((s) => s.count)).toEqual([3, 2, 1]);
+    expect(full.lanes.map((lane) => lane.tasks.map((t) => t.id))).toEqual([
+      ["a:A", "b:C"],
+      ["b:D"],
+      ["a:B"],
+      ["b:E"],
+    ]);
+    const folded = layout(graph, tasks, false, new Set([full.sections[0].key]));
+    expect(folded.sections.map((s) => s.count)).toEqual([3, 1]);
+    expect(folded.nodes.get("a:B")?.level).toBe(2);
+    expect(folded.nodes.has("b:C")).toBe(false);
+    expect(folded.links).toHaveLength(0);
+    expect(folded.height).toBeLessThan(full.height);
+  });
+
+  it("can close an expanded graph even when its grouped band has a different title", async () => {
+    const chart = document.createElement("desk-plan-chart");
+    chart.manifest = {
+      compose: [
+        {
+          graph: "app",
+          title: "Application",
+          bands: [
+            {
+              groups: ["Client"],
+              name: "Build",
+              nodes: [{ id: "api", label: "Service", kind: "graph" }],
+            },
+          ],
+        },
+      ],
+      link: {
+        api: {
+          graph: "api",
+          title: "Service",
+          bands: [
+            {
+              groups: ["Server"],
+              name: "Build",
+              nodes: [{ id: "A", label: "Read" }],
+            },
+          ],
+        },
+      },
+    };
+    document.body.append(chart);
+    await chart.updateComplete;
+    const root = chart.shadowRoot;
+    if (!root) throw new Error("Missing chart");
+    expect(root.querySelector(".section")?.textContent).toContain("Client");
+    root.querySelector<HTMLElement>(".expand")?.click();
+    await chart.updateComplete;
+    expect(root.querySelector(".section")?.textContent).toContain("Server");
+    root.querySelector<HTMLElement>(".collapse")?.click();
+    await chart.updateComplete;
+    expect(root.querySelector(".section")?.textContent).toContain("Client");
+    chart.remove();
+  });
+
   it("draws a linked graph as one node and resolves needs on it and inside it", () => {
     const manifest = {
       compose: [

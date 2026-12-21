@@ -142,6 +142,31 @@ A plan can span several task graphs kept by different people. A task graph is a 
 
 An id is local inside a file. A node of another graph is written `graph:id`. Nodes may sit directly under `nodes`, or under `bands` of `{ "name", "nodes" }` to name workstreams.
 
+### Nested bands
+
+Set `groups` on a band to put it under one or more headings, outermost first. For example, two graphs can put their work under the same `Apps` heading by using that name as their first group.
+
+```json
+{
+  "graph": "reader",
+  "title": "Reader",
+  "bands": [
+    { "groups": ["Apps", "Desktop"], "name": "Build", "nodes": [
+      { "id": "D", "label": "Open a document" }
+    ] },
+    { "groups": ["Apps", "Mobile"], "name": "Build", "nodes": [
+      { "id": "M", "label": "Open on a phone", "needs": ["D"] }
+    ] }
+  ]
+}
+```
+
+With `chart.tasks` use `groups: ["Apps", "Desktop"], band: "Build"` on each task. On a table row use `data-groups='["Apps","Desktop"]' data-band="Build"`. Omit the groups for a top-level band. Each name is literal, including spaces and slashes. The complete path identifies a lane. Siblings appear in the order they are first encountered.
+
+Press a group heading to fold or reopen its descendants. Its count includes all tasks in the branch, including completed tasks hidden in place. Folding hides the tasks and their lines in the graph only. Dependencies, period columns, task states and the selection stay intact. Selecting a task through a link, the inspector or the table opens its ancestors. Nested folds are remembered when their parent reopens.
+
+### Composing and linking graphs
+
 Set `chart.manifest`, or put the same object in a data block, with every graph already read. The chart makes no request.
 
 ```js

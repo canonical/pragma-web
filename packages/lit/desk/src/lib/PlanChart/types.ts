@@ -15,6 +15,8 @@ export interface PlanTask {
   needs?: readonly string[];
   /** A key in the chart's kinds dictionary. */
   kind?: string;
+  /** Enclosing band groups, outermost first. */
+  groups?: readonly string[];
   band?: string;
   /** Target release or calendar period, e.g. "0.10" or "2027 Q1". */
   period?: string;

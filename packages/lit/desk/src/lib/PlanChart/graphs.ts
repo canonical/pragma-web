@@ -28,7 +28,12 @@ export interface TaskGraph {
   /** The page drawn from this graph. A linked graph's node opens it. */
   page?: string;
   nodes?: readonly GraphNode[];
-  bands?: readonly { name: string; nodes: readonly GraphNode[] }[];
+  bands?: readonly {
+    name: string;
+    /** Enclosing groups, outermost first. Equal paths across files share a group. */
+    groups?: readonly string[];
+    nodes: readonly GraphNode[];
+  }[];
 }
 
 /** Which graphs are drawn node by node, and which stand as one node each. */
@@ -39,9 +44,13 @@ export interface PlanManifest {
 }
 
 const nodes = (graph: TaskGraph) => [
-  ...(graph.nodes ?? []).map((node) => ({ node, band: graph.title })),
+  ...(graph.nodes ?? []).map((node) => ({
+    node,
+    band: graph.title,
+    groups: undefined,
+  })),
   ...(graph.bands ?? []).flatMap((band) =>
-    band.nodes.map((node) => ({ node, band: band.name })),
+    band.nodes.map((node) => ({ node, band: band.name, groups: band.groups })),
   ),
 ];
 const done = (state?: string) =>
@@ -102,7 +111,12 @@ export function composePlan(
   const tasks: PlanTask[] = [];
   const stated = new Set<string>();
   // A linked graph shows its own progress and owner, read from its file.
-  const door = (name: string, node?: GraphNode, needs: string[] = []) => {
+  const door = (
+    name: string,
+    node?: GraphNode,
+    needs: string[] = [],
+    placement?: Pick<PlanTask, "band" | "groups">,
+  ) => {
     const graph = link[name];
     const all = graph ? nodes(graph) : [];
     const complete = all.filter(({ node: s }) => done(s.state)).length;
@@ -112,6 +126,7 @@ export function composePlan(
       kind: "graph",
       label: node?.label ?? graph?.title ?? name,
       band: "Linked graphs",
+      ...placement,
       needs,
       period: node?.period ?? node?.release,
       href: graph?.page,
@@ -147,13 +162,19 @@ export function composePlan(
       ]),
     );
     const reference = (id: string) => local.get(id) ?? id;
-    for (const { node, band } of nodes(graph)) {
+    for (const { node, band, groups } of nodes(graph)) {
       const needs = (node.needs ?? []).map(reference);
       if (node.kind === "graph") {
         const target = node.graph ?? node.id;
         // An expanded graph has no node. What its node needed, its first nodes need.
         if (composed.has(target)) entries.set(target, needs);
-        else door(target, node, needs);
+        else
+          door(
+            target,
+            node,
+            needs,
+            groups?.length ? { band, groups } : undefined,
+          );
         continue;
       }
       tasks.push({
@@ -161,6 +182,7 @@ export function composePlan(
         label: node.label,
         kind: node.kind,
         band,
+        groups,
         needs,
         period: node.period ?? node.release,
         state: node.state as PlanTask["state"],

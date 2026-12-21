@@ -48,6 +48,11 @@
           "name": {
             "type": "string"
           },
+          "groups": {
+            "description": "Enclosing band groups, outermost first. Equal paths across files share a group.",
+            "type": "array",
+            "items": { "type": "string", "pattern": "\\S" }
+          },
           "nodes": {
             "type": "array",
             "items": {
