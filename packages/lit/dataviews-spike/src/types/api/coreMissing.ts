@@ -1,6 +1,6 @@
 /**
  * What Lit needs of the core beyond `core.ts`, which is a copy of DVB2's
- * `types/core.ts` at pragma-context d2f6bf44. Nothing here is exported from
+ * `types/core.ts` with `assertColumnsOver` added. Nothing here is exported from
  * the Lit package.
  */
 
@@ -15,7 +15,6 @@ import type {
 import type { RowScopes } from "@canonical/dataviews-core/bindings";
 import type {
   ChangedMembers,
-  ColumnBase,
   ResultGroupState,
   SelectionGroup,
 } from "./core.js";
@@ -46,14 +45,3 @@ export declare function resolveDisplayStatus(
   query: Pick<Query, "slice">,
   answer: Pick<ResultGroupState<object>, "outcome" | "resultMatchesQuery">,
 ): DisplayStatus | null;
-
-/**
- * Throws when a column names no field of the collection, or the columns were
- * declared over another one. `declareColumns` says that a table does this, but
- * `core.ts` names nothing that a table, or a renderer of one's own, can call.
- * React has it today, as `assertColumnsOver`.
- */
-export declare function assertColumnsOver(
-  columns: readonly ColumnBase[],
-  collection: object,
-): void;

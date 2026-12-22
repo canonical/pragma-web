@@ -591,7 +591,11 @@ export type QueryBar = Machine<QueryBarState, QueryBarConfig> &
     /** The pointer is over an option, or left the list. */
     readonly highlight: (optionId: string | null) => void;
     readonly choose: (optionId: string) => void;
-    /** Edit a part of a clause. An open clause applies or is dropped first. */
+    /**
+     * Edit a part of a clause. An open clause applies or is dropped first.
+     * It asks for focus on the entry it opens, or on the bar's entry for the
+     * search, and for none when that very entry is open already.
+     */
     readonly edit: (partId: string) => void;
     readonly remove: (clauseId: string) => void;
     readonly merge: (noticeId: string) => void;
@@ -599,7 +603,8 @@ export type QueryBar = Machine<QueryBarState, QueryBarConfig> &
     /**
      * Focus is on a control of the bar. While a pointer is down, say it once
      * the press ended: arriving on another clause ends the one being edited,
-     * and would move the pressed control from under the pointer.
+     * and would move the pressed control from under the pointer. While `focus`
+     * names a control, arriving on any other is ignored: focus is on its way.
      */
     readonly arrive: (controlId: string) => void;
     /** Focus left the bar: a complete clause applies, another is dropped. */
@@ -1020,7 +1025,8 @@ type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
 /**
  * Check and freeze a list of columns: ids unique, an extra column's id no
  * field of the collection, one row header at most. `id` defaults to `field`.
- * A table over another collection than the one named here refuses them.
+ * The list remembers its collection, which `assertColumnsOver` compares: hand
+ * a renderer the list itself, not a copy.
  *
  * Used by: each binding's `createColumns`.
  * React today: the body of `createColumns`. [DVB7]
@@ -1034,6 +1040,27 @@ export declare function declareColumns<
   collection: Collection<TFields, TRow>,
   columns: readonly TColumn[],
 ): readonly (TColumn & { readonly id: string })[];
+
+/**
+ * Throw where `columns` came from `declareColumns` over another collection
+ * than the renderer's own, naming that collection's fields. `part` is the
+ * renderer's name, for the message. A list written by hand, or a copy, is
+ * not checked: it carries no collection. Every renderer that takes declared
+ * columns calls it, before `createColumnControls`, which does not repeat it.
+ *
+ * Used by: React, Lit, Svelte, and a renderer of an application's own.
+ * React today: `assertColumnsOver`, in `src/lib/utils`, as it is. [DVB7]
+ *
+ * @throws When the columns were declared over another collection.
+ */
+export declare function assertColumnsOver<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object,
+>(
+  columns: readonly object[],
+  collection: Collection<TFields, TRow>,
+  part: string,
+): void;
 
 /** One declared column as the arrangement in force places it. */
 type ArrangedSetting<TColumn extends ColumnBase> = {
