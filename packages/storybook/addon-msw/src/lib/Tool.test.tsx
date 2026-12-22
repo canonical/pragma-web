@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { type API, ManagerContext } from "storybook/manager-api";
-import { convert, ThemeProvider } from "storybook/theming";
+import { convert, ThemeProvider } from "storybook/theming/emotion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { KEY } from "../constants.js";
 import { Tool } from "./Tool.js";

@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import type { RequestHandler } from "msw";
 import { type API, ManagerContext } from "storybook/manager-api";
-import { convert, ThemeProvider } from "storybook/theming";
+import { convert, ThemeProvider } from "storybook/theming/emotion";
 import { afterEach, describe, expect, it } from "vitest";
 import { options } from "../../testing/fixtures.js";
 import { PARAM_KEY } from "../constants.js";
