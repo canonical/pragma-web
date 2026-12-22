@@ -1,0 +1,23 @@
+{
+  "extends": "@canonical/typescript-config-lit",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "skipLibCheck": true,
+    "noEmit": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
+    "paths": {
+      "@canonical/dataviews-core": ["./vendor/dataviews-core/index.d.ts"],
+      "@canonical/dataviews-core/bindings": [
+        "./vendor/dataviews-core/lib/bindings/index.d.ts"
+      ],
+      "@canonical/dataviews-lit": ["./index.ts"],
+      "@canonical/dataviews-lit/server": ["./server.ts"],
+      "@canonical/dataviews-lit/virtualization": ["./virtualization.ts"],
+      "@canonical/dataviews-lit/*": ["./elements/*.ts"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

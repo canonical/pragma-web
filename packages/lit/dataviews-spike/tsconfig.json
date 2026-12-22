@@ -7,5 +7,6 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "css.d.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "css.d.ts"],
+  "exclude": ["src/types/api"]
 }
