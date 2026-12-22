@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import createConfig from "./createConfig.js";
+import createConfig, { defaultStorySorts } from "./createConfig.js";
 
 describe("createConfig", () => {
   it.each([
@@ -16,4 +16,13 @@ describe("createConfig", () => {
       });
     },
   );
+
+  it("sorts the sidebar by the shared tier order by default", () => {
+    expect(createConfig("react").storySorts).toBe(defaultStorySorts);
+  });
+
+  it("lets a project replace the sidebar order", () => {
+    const storySorts = [{ order: ["Guides", "components"] }];
+    expect(createConfig("svelte", { storySorts }).storySorts).toBe(storySorts);
+  });
 });

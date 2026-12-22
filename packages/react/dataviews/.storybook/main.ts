@@ -14,4 +14,50 @@ function getAddonPath(value: string): string {
 // that stays on screen.
 export default createConfig("react", {
   extraAddons: [getAddonPath("@canonical/storybook-addon-msw")],
+  // The guides and the DataViews controls and renderers in reading order,
+  // rather than alphabetically.
+  storySorts: [
+    {
+      order: [
+        "Documentation",
+        [
+          "Welcome",
+          "Getting started",
+          "Guides",
+          [
+            "Composition",
+            "Recipes",
+            "Without JavaScript",
+            "Build your own renderer",
+          ],
+          "Data sources",
+          ["REST API", "GraphQL API"],
+          "Messages and internationalization",
+        ],
+        "subcomponents",
+        "components",
+        ["QueryInput", "QueryChip", "FilterButton", "FilterOptions"],
+        "groups",
+        "patterns",
+        [
+          "DataViews",
+          [
+            "Controls",
+            [
+              "QueryBar",
+              ["Narrow", "Quick filters"],
+              "Filters",
+              "Search",
+              "SortPanel",
+              "SavedViews",
+              "Pagination",
+              "ActionBar",
+            ],
+            "Renderers",
+            ["DataTable", "DataCards", "DataChart", "DataChartWithTable"],
+          ],
+        ],
+      ],
+    },
+  ],
 });

@@ -39,12 +39,44 @@ const frameworks = {
   },
 } as const satisfies Record<string, StorybookFrameworkConfig>;
 
+type StorySorts = NonNullable<StorybookConfig["storySorts"]>;
+
+/**
+ * The sidebar order every Storybook gets unless it passes its own
+ * `storySorts`: the `Documentation` folder first, with its `Introduction` page
+ * on top, then the ontology tiers (`subcomponents` → `components` → `groups` →
+ * `patterns`), then the non-tier machinery (`common`, `utils`), and finally a
+ * `_work_in_progress` folder for stories not yet ready for their tier. Only
+ * top-level folders are listed; every story is expected to be foldered.
+ *
+ * Storybook 11 reads the order from `main` (`storySorts`) rather than from
+ * `parameters.options.storySort` in each project's `preview.ts`, and evaluates
+ * `main` instead of parsing it, so the order is shared from here.
+ */
+export const defaultStorySorts = [
+  {
+    order: [
+      "Documentation",
+      ["Introduction", "*"],
+      "subcomponents",
+      "components",
+      "groups",
+      "patterns",
+      "common",
+      "utils",
+      "_work_in_progress",
+    ],
+  },
+] satisfies StorySorts;
+
 type CreateConfigOptions = {
   staticDirs?: string[];
   extraAddons?: string[];
   projectName?: string;
   projectLogo?: string;
   refs?: StorybookConfig["refs"];
+  /** Replaces {@link defaultStorySorts} as this Storybook's sidebar order. */
+  storySorts?: StorySorts;
 };
 
 function createConfig<T extends keyof typeof frameworks>(
@@ -57,6 +89,7 @@ function createConfig<T extends keyof typeof frameworks>(
       "../src/**/*.mdx",
       "../src/**/*.stories.@(js|jsx|mjs|ts|tsx|svelte)",
     ],
+    storySorts: opts.storySorts ?? defaultStorySorts,
     addons: [
       getAbsolutePath("@chromatic-com/storybook"),
       getAbsolutePath("@storybook/addon-docs"),

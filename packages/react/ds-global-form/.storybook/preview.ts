@@ -4,32 +4,12 @@ import "./styles.css";
 
 const preview = {
   ...previewConfig,
-  // Storybook statically parses `preview.ts` for `storySort` and requires the
-  // order to be an inline literal — an imported const is rejected — and it does
-  // not reliably merge `tags`/`parameters` spread from an imported preview. So
-  // both `tags` and the `storySort` order are declared inline here rather than
-  // inherited from `@canonical/storybook-config`.
+  // Storybook reads `tags` from this file's source text and does not reliably
+  // merge `tags` spread from an imported preview, so it is declared inline.
+  // The sidebar order is `storySorts`, which `createConfig` sets in `main.ts`;
+  // Storybook 11 no longer reads `parameters.options.storySort` here.
   // https://github.com/storybookjs/storybook/issues/31842
   tags: ["autodocs"],
-  parameters: {
-    ...previewConfig.parameters,
-    options: {
-      storySort: {
-        order: [
-          // Keep Introduction first inside the Documentation folder.
-          "Documentation",
-          ["Introduction", "*"],
-          "subcomponents",
-          "components",
-          "groups",
-          "patterns",
-          "common",
-          "utils",
-          "_work_in_progress",
-        ],
-      },
-    },
-  },
 };
 
 export default preview;

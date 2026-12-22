@@ -10,4 +10,4 @@
  * preview iframe where those globals exist.
  */
 
-export { default as createConfig } from "./createConfig.js";
+export { default as createConfig, defaultStorySorts } from "./createConfig.js";
