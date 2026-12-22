@@ -46,8 +46,8 @@ const selectors: Record<string, string> = {
   "journey connection": "path",
   "pull request link": "a.pull-request",
   "acceptance criterion": ".criteria li",
-  "period heading": ".period",
-  "band group toggle": ".section button[aria-expanded]",
+  "period heading": ".period, .step-period",
+  "band group toggle": ":is(.section, .step-group) button[aria-expanded]",
   "period toggle": ".period-toggle",
   "zoom range": ".zoom input",
   "zoom reset": ".zoom button",
@@ -58,8 +58,10 @@ const selectors: Record<string, string> = {
   diagram: ".diagram",
   connections: "svg",
   dependency: ".edge",
-  task: ".node",
-  lane: ".band",
+  task: ".node, .card",
+  lane: ".band, .step-band",
+  steps: ".steps",
+  "step heading": ".step-legend > :not(.step-period)",
   priorities: ".priorities",
   inspector: "aside",
   table: "table",
@@ -274,6 +276,12 @@ describe("Anatomy contracts", () => {
           expect(root.querySelectorAll(selector)).toHaveLength(count);
           if (component === "PlanChart")
             expect(root.querySelectorAll(".edge")).toHaveLength(1);
+          if (component === "PlanChart") {
+            Object.assign(host, { view: "steps" });
+            await (host as import("lit").LitElement).updateComplete;
+            match(spec, root);
+            expect(root.querySelectorAll(".card")).toHaveLength(2);
+          }
         }
       } finally {
         host.remove();

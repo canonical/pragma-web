@@ -42,7 +42,7 @@ export interface TaskKind {
   color?: string;
 }
 
-export type PlanView = "graph" | "now" | "table";
+export type PlanView = "graph" | "steps" | "now" | "table";
 
 export interface PlanChartProps {
   label?: string;
@@ -54,12 +54,17 @@ export interface PlanChartProps {
   tasks?: readonly PlanTask[];
   /** Extend or replace individual default kinds, leaving the rest unchanged. */
   kinds?: Readonly<Record<string, TaskKind>>;
+  /**
+   * What the chart shows: `graph` draws the tasks and what they need, `steps`
+   * lists them in the order they can be done, `now` sorts them by what can be
+   * worked on, and `table` lists them in rows. Defaults to `graph`.
+   */
   view?: PlanView;
   /** Hide completed tasks in all views, keeping them available in the inspector. */
   hideDone?: boolean;
   /** Expand the canvas without losing the selection. */
   hideInspector?: boolean;
-  /** Group graph columns by period. */
+  /** Group the columns of the graph and of the steps by period. */
   byPeriod?: boolean;
   /** Select a task without changing the URL. */
   selected?: string;

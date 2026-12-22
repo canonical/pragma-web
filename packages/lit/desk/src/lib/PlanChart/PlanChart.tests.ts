@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
 import computeStripRoom from "./computeStripRoom.js";
@@ -86,6 +86,7 @@ describe("desk-plan-chart", () => {
   afterEach(() => {
     document.body.replaceChildren();
     location.hash = "";
+    vi.unstubAllGlobals();
   });
   async function mount(input?: PlanTask[]) {
     const chart = document.createElement("desk-plan-chart");
@@ -241,6 +242,193 @@ describe("desk-plan-chart", () => {
         heading + " { zoom: calc(1 / var(--zoom));",
       );
   });
+  it("shows the steps without renumbering them when a filter hides tasks", async () => {
+    const chart = await mount(tasks.map((task) => ({ ...task, band: "Work" })));
+    chart.view = "steps";
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const read = (selector: string) =>
+      Array.from(root.querySelectorAll(selector), (e) =>
+        e.textContent?.trim().replace(/\s+/g, " "),
+      );
+    expect(read(".step-legend > div")).toEqual([
+      "Step 1",
+      "Step 2",
+      "Step 3",
+      "Step 4",
+    ]);
+    expect(read("li:nth-child(3) .card")).toEqual([
+      "C Show the flow Waiting",
+      "D Publish notes Waiting",
+    ]);
+    // One lane under the default name needs no heading.
+    expect(root.querySelector(".step-band, .step-group")).toBeNull();
+    expect(root.querySelector("ol")?.getAttribute("aria-label")).toBe("Steps");
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(read(".step-name")).toEqual(["Step 2", "Step 3", "Step 4"]);
+    root.querySelector<HTMLElement>(".critical-toggle")?.click();
+    await chart.updateComplete;
+    expect(read(".card code")).toEqual(["B", "D", "E"]);
+    expect(read(".step-name")).toEqual(["Step 2", "Step 3", "Step 4"]);
+    root.querySelectorAll<HTMLElement>(".card")[1].click();
+    await chart.updateComplete;
+    expect(chart.selected).toBe("D");
+    expect(root.querySelector("aside h3")?.textContent).toBe("Publish notes");
+  });
+  it("names the rows and periods of the steps as the graph does", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({
+        ...task,
+        groups: i < 4 ? ["Apps", i < 2 ? "Reader" : "Editor"] : undefined,
+        period: i < 2 ? "0.2" : i < 4 ? "0.10" : undefined,
+      })),
+    );
+    const root = chart.shadowRoot!;
+    const read = (selector: string) =>
+      Array.from(root.querySelectorAll(selector), (e) =>
+        e.textContent?.trim().replace(/\s+/g, " "),
+      );
+    const names = read(":is(.section, .band)");
+    chart.view = "steps";
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    expect(read(":is(.step-group, .step-band)").sort()).toEqual(names.sort());
+    expect(read(":is(.step-group, .step-band) strong")).toEqual([
+      "Apps",
+      "Reader",
+      "Design",
+      "Editor",
+      "Product",
+      "Release",
+    ]);
+    expect(read(".step-period")).toEqual([
+      "0.2 · 2",
+      "0.10 · 2",
+      "Unscheduled · 1",
+    ]);
+    expect(read(".step-name")).toEqual([
+      "0.2 · Step 1",
+      "0.2 · Step 2",
+      "0.10 · Step 1",
+      "Unscheduled · Step 1",
+    ]);
+    const editor = root.querySelector<HTMLElement>(
+      '.step-group [aria-label="Apps / Editor"]',
+    );
+    editor?.click();
+    await chart.updateComplete;
+    expect(editor?.getAttribute("aria-expanded")).toBe("false");
+    expect(read(".card code")).toEqual(["A", "B", "E"]);
+    // The fold is shared with the graph, and a selection opens it.
+    chart.view = "graph";
+    await chart.updateComplete;
+    expect(root.querySelectorAll(".node")).toHaveLength(3);
+    chart.view = "steps";
+    chart.selected = "C";
+    await chart.updateComplete;
+    expect(read(".card code")).toEqual(["A", "B", "C", "D", "E"]);
+  });
+  it("counts the critical tasks of each period in the steps as the graph does", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({ ...task, period: i < 2 ? "0.1" : "0.2" })),
+    );
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const read = (selector: string) =>
+      Array.from(root.querySelectorAll(selector), (e) =>
+        e.textContent?.trim().replace(/\s+/g, " "),
+      );
+    root.querySelector<HTMLElement>(".critical-toggle")?.click();
+    await chart.updateComplete;
+    const totals = read(".period");
+    expect(totals).toEqual(["0.1 · 1", "0.2 · 2"]);
+    chart.view = "steps";
+    await chart.updateComplete;
+    expect(read(".card code")).toEqual(["B", "D", "E"]);
+    expect(read(".step-period")).toEqual(totals);
+    expect(read(".step-band")).toEqual([
+      "Design · 1",
+      "Product · 1",
+      "Release · 1",
+    ]);
+    // Hiding done work never changes a total.
+    root.querySelector<HTMLElement>(".critical-toggle")?.click();
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(read(".step-period")).toEqual(["0.1 · 2", "0.2 · 3"]);
+  });
+  it("folds the steps when the canvas is too narrow for them, and unfolds them again", async () => {
+    let report: (entries: { target: Element }[]) => void = () => {};
+    const observe = vi.fn();
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: typeof report) {
+          report = callback;
+        }
+        observe = observe;
+        disconnect() {}
+      },
+    );
+    const chart = await mount(tasks);
+    chart.view = "steps";
+    await chart.updateComplete;
+    const canvas = chart.shadowRoot!.querySelector<HTMLElement>(".canvas")!;
+    const setWidth = (value: number) =>
+      Object.defineProperty(canvas, "clientWidth", {
+        configurable: true,
+        value,
+      });
+    expect(observe).toHaveBeenLastCalledWith(canvas);
+    // Four steps need 100 pixels each.
+    setWidth(400);
+    chart.requestUpdate();
+    await chart.updateComplete;
+    expect(canvas.classList.contains("folded")).toBe(false);
+    setWidth(399);
+    report([{ target: canvas }]);
+    expect(canvas.classList.contains("folded")).toBe(true);
+    setWidth(400);
+    report([{ target: canvas }]);
+    expect(canvas.classList.contains("folded")).toBe(false);
+    setWidth(399);
+    chart.requestUpdate();
+    await chart.updateComplete;
+    expect(canvas.classList.contains("folded")).toBe(true);
+    // Fewer steps need less room: hiding the done task leaves three.
+    chart.hideDone = true;
+    await chart.updateComplete;
+    expect(canvas.classList.contains("folded")).toBe(false);
+  });
+  it("folds the steps at each render where nothing reports a resize", async () => {
+    vi.stubGlobal("ResizeObserver", undefined);
+    const chart = await mount(tasks);
+    chart.view = "steps";
+    await chart.updateComplete;
+    const canvas = chart.shadowRoot!.querySelector<HTMLElement>(".canvas")!;
+    // happy-dom has no layout, so the canvas is 0 wide.
+    expect(canvas.classList.contains("folded")).toBe(true);
+    Object.defineProperty(canvas, "clientWidth", { value: 400 });
+    chart.requestUpdate();
+    await chart.updateComplete;
+    expect(canvas.classList.contains("folded")).toBe(false);
+  });
+  it("keeps the hidden names of the steps inside the canvas", () => {
+    // happy-dom has no layout: the rules that place the names are all it can show.
+    const styles = readFileSync(
+      import.meta.dirname + "/styles.css",
+      "utf8",
+    ).replace(/\s+/g, " ");
+    const rule = (selector: string) =>
+      styles.split(" " + selector + " {")[1]?.split("}")[0];
+    expect(rule(".canvas:not(.folded) .step-name")).toContain(
+      "position: absolute;",
+    );
+    // An absolute name is placed by its step. Without it the page would scroll.
+    expect(rule(".steps li")).toContain("position: relative;");
+  });
   it("keeps the selection while the inspector is closed and combines toggles", async () => {
     const chart = await mount(
       tasks.map((task, i) => ({ ...task, period: i < 2 ? "0.1" : "0.2" })),
@@ -363,7 +551,7 @@ describe("desk-plan-chart", () => {
     root?.querySelector<HTMLButtonElement>('[title="Publish notes"]')?.click();
     await chart.updateComplete;
     expect(chart.selected).toBe("D");
-    for (const view of ["now", "table", "graph"] as const) {
+    for (const view of ["steps", "now", "table", "graph"] as const) {
       chart.view = view;
       await chart.updateComplete;
       expect(root?.querySelector("aside h3")?.textContent).toBe(

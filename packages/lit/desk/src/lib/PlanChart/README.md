@@ -90,10 +90,16 @@ The inspector leaves the `td.n` cell out of its description and links to the row
 - `doing` displays **In progress** and a solid dot. A short ripple plays only when motion is allowed. Work already started keeps its state even with unfinished prerequisites.
 - `planned` is the default. It displays **Ready** when every prerequisite is done and **Waiting** otherwise.
 - `owner` marks a task waiting on the owner. `apart` marks work set aside. `done` satisfies a prerequisite. `unknown` flags a state for review.
-- `view="now"` groups tasks by status and ranks each group by how many unique unfinished tasks depend on it. Counting stops at completed work. `view="table"` lists prerequisites explicitly. The default `view="graph"` shows dependencies from left to right. Each column adds one dependency step. Tasks in the same column can proceed in parallel once their prerequisites are met. Lanes separate workstreams. Horizontal distance does not measure duration. Grouping by period restarts the step count inside each period.
+- `view="now"` groups tasks by status and ranks each group by how many unique unfinished tasks depend on it. Counting stops at completed work. `view="table"` lists prerequisites explicitly. `view="steps"` shows [the steps](#steps). The default `view="graph"` shows dependencies from left to right. Each column adds one dependency step. Tasks in the same column can proceed in parallel once their prerequisites are met. Lanes separate workstreams. Horizontal distance does not measure duration. Grouping by period restarts the step count inside each period.
 - The critical path is one longest chain of remaining work. Each duration defaults to one. Use the same positive unit throughout. Completed and set-aside work are excluded. Ties follow traversal order.
 - Use `hide-done` to hide completed work and its edges in place. Lane and period totals include hidden tasks. Set `selected` to inspect a task without changing the address. User selections emit a bubbling `task-select` event with `detail.id`.
 - Missing references, cycles, duplicate IDs, empty titles and invalid durations produce a diagnostic and leave the records readable in a table. These checks are independent of anatomy validation.
+
+## Steps
+
+`view="steps"` shows one column per step, with a small card for each task and no lines. A task's step is one more than the latest step of anything it needs. Tasks in the same step do not need each other. The steps fit the width when there is room and wrap when there is not, each under its own name.
+
+Bands and their groups name the rows, in the order of the graph, and folding a group folds it in both views. A plan with only the default band has no row names. **By period** puts the period names over the steps and restarts the count inside each period, as in the graph. **Hide done** and **Critical path** remove cards, and a step with no card left, but never renumber the steps.
 
 ## Graph controls
 
@@ -163,7 +169,7 @@ Set `groups` on a band to put it under one or more headings, outermost first. Fo
 
 With `chart.tasks` use `groups: ["Apps", "Desktop"], band: "Build"` on each task. On a table row use `data-groups='["Apps","Desktop"]' data-band="Build"`. Omit the groups for a top-level band. Each name is literal, including spaces and slashes. The complete path identifies a lane. Siblings appear in the order they are first encountered.
 
-Press a group heading to fold or reopen its descendants. Its count includes all tasks in the branch, including completed tasks hidden in place. Folding hides the tasks and their lines in the graph only. Dependencies, period columns, task states and the selection stay intact. Selecting a task through a link, the inspector or the table opens its ancestors. Nested folds are remembered when their parent reopens.
+Press a group heading to fold or reopen its descendants. Its count includes all tasks in the branch, including completed tasks hidden in place. Folding hides the tasks in the graph and in the steps, and their lines in the graph. Dependencies, period columns, task states and the selection stay intact. Selecting a task through a link, the inspector or the table opens its ancestors. Nested folds are remembered when their parent reopens.
 
 ### Composing and linking graphs
 
