@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app SideNavigation CollapseToggle -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { fn } from "storybook/test";
   import SideNavShell from "../../../../../storybook/navigation/SideNavShell.svelte";
   import CollapseToggle from "./CollapseToggle.svelte";

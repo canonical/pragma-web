@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import Component from "./PhoneInput.svelte";
 
   // Presentational stories: the phone input holds its own value, no form.

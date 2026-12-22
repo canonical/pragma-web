@@ -2,7 +2,7 @@
 
 <script lang="ts" module>
   import { Badge } from "@canonical/svelte-ds-global";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import SideNavShell from "../../../../../storybook/navigation/SideNavShell.svelte";
   import Item from "./Item.svelte";
 

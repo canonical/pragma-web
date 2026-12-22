@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { ChevronDownIcon, ChevronUpIcon } from "@canonical/svelte-icons";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import type { ToggleEventHandler } from "svelte/elements";
   import { Button } from "../Button/index.js";
   import Popover from "./Popover.svelte";

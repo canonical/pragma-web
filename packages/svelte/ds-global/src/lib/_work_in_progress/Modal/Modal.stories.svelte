@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { Modal } from "./index.js";
 
   // TODO(button): Replace the native buttons with the DS Button once available.

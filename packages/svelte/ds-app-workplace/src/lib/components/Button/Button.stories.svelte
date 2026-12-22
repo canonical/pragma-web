@@ -2,7 +2,7 @@
 
 <script lang="ts" module>
   import { MODIFIER_FAMILIES } from "@canonical/ds-types";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { fn } from "storybook/test";
   import Button from "./Button.svelte";
 

@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app SideNavigation Header -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { fn } from "storybook/test";
   import CanonicalLogo from "../../../../../storybook/navigation/CanonicalLogo.svelte";
   import SideNavShell from "../../../../../storybook/navigation/SideNavShell.svelte";

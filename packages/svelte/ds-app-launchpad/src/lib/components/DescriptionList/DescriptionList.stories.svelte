@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { LinkIcon, UserIcon } from "@canonical/svelte-icons";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import type { ComponentProps } from "svelte";
   import { Chip } from "../Chip/index.js";
   import { DateTime } from "../DateTime/index.js";

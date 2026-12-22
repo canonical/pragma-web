@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { MODIFIER_FAMILIES } from "@canonical/ds-types";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import TextInput from "./TextInput.svelte";
 
   const { Story } = defineMeta({

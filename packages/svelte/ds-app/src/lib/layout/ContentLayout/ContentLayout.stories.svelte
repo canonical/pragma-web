@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app ContentLayout -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import LayoutFrame from "../../../storybook/layouts/LayoutFrame.svelte";
   import MockCard from "../../../storybook/layouts/MockCard.svelte";
   import ContentLayout from "./ContentLayout.svelte";

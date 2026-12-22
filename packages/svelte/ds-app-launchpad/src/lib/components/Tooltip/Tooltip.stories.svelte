@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import type { Attachment } from "svelte/attachments";
   import { Button } from "../Button/index.js";
   import Tooltip from "./Tooltip.svelte";

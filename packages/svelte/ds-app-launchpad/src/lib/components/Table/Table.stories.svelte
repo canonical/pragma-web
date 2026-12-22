@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import type { HTMLThAttributes } from "svelte/elements";
   import { SeededRandom } from "../../../../testing/SeededRandom.js";
   import { DateTime } from "../DateTime/index.js";

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import Breadcrumbs from "./Breadcrumbs.svelte";
 
   const { Story } = defineMeta({

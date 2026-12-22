@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app ViewLayout -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import LayoutFrame from "../../../storybook/layouts/LayoutFrame.svelte";
   import LayoutSlot from "../../../storybook/layouts/LayoutSlot.svelte";
   import ViewLayout from "./ViewLayout.svelte";

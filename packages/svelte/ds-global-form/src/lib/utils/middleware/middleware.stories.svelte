@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { delay, http } from "msw";
   import * as decorators from "../../../storybook/decorators.js";
   import * as fixtures from "../../../storybook/fixtures.options.js";

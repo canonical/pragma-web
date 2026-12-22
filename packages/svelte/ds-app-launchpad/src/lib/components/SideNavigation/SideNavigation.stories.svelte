@@ -9,7 +9,7 @@
     PodsIcon,
     UserIcon,
   } from "@canonical/svelte-icons";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { cssControlledFade } from "../../transitions/cssControlledFade.js";
   import { SideNavigation } from "./index.js";
 
