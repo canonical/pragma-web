@@ -5,7 +5,7 @@
   "type": "module",
   "license": "LGPL-3.0",
   "scripts": {
-    "storybook": "storybook dev -p 6100 --no-open",
+    "storybook": "storybook dev -p 6100",
     "build:storybook": "storybook build",
     "build:all": "bun run build:storybook",
     "check": "bun run check:biome && bun run check:ts",
@@ -36,15 +36,15 @@
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/typescript-config-react": "^0.53.0",
-    "@storybook/addon-docs": "^10.6.0",
-    "@storybook/react-vite": "^10.6.0",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "storybook": "^10.6.0",
-    "typescript": "^7.0.2",
+    "storybook": "^11.0.7",
+    "typescript": "^7.1.0",
     "vite": "^8.0.0"
   },
   "chromatic": {

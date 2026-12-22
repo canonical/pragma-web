@@ -67,4 +67,4 @@ Override these in your preview styles to customise the overlays:
 
 ## Requirements
 
-ES modules. Node 20+. Storybook 10.3+.
+ES modules. Node 20+. Storybook 10.6 or 11.

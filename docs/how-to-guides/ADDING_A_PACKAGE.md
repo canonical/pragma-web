@@ -377,7 +377,7 @@ React component packages add Storybook configuration and CSS handling. The packa
     "build:package": "bun run build:package:tsc && bun run build:package:copycss",
     "build:package:copycss": "copyfiles -u 1 'src/ui/{,**/}*.css' dist/esm",
     "build:package:tsc": "tsc -p tsconfig.build.json",
-    "storybook": "storybook dev -p 6006 --no-open --host 0.0.0.0"
+    "storybook": "storybook dev -p 6006 --host 0.0.0.0"
   },
   "dependencies": {
     "@canonical/styles": "^0.11.0",
@@ -386,7 +386,7 @@ React component packages add Storybook configuration and CSS handling. The packa
   },
   "devDependencies": {
     "@canonical/typescript-config-react": "^0.11.0",
-    "storybook": "^10.1.11",
+    "storybook": "^11.0.7",
     "copyfiles": "^2.4.1"
   }
 }

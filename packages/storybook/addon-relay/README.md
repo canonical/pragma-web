@@ -117,7 +117,7 @@ The environment is not exposed to the story context: operations resolve automati
 | `react-dom` | ^18.0.0 \|\| ^19.0.0 |
 | `react-relay` | >=18.0.0 <19.0.0 |
 | `relay-runtime` | >=18.0.0 <19.0.0 |
-| `storybook` | ^10.3.1 |
+| `storybook` | ^10.6.0 \|\| ^11.0.0 |
 
 ## Troubleshooting
 
