@@ -18,9 +18,7 @@
     "!dist/**/*.fixtures.*",
     "!dist/**/*.stories.*"
   ],
-  "sideEffects": [
-    "**/*.css"
-  ],
+  "sideEffects": false,
   "author": {
     "email": "webteam@canonical.com",
     "name": "Canonical Webteam"
@@ -56,6 +54,7 @@
   "dependencies": {
     "@canonical/markdown-core": "^0.54.0",
     "@canonical/styles": "^0.54.0",
+    "@canonical/styles-markdown": "^0.54.0",
     "@canonical/svelte-ds-global": "^0.54.0"
   },
   "devDependencies": {

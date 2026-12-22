@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { MarkdownElementProps } from "../../types.js";
-import "./styles.css";
+import "@canonical/styles-markdown/elements/MarkdownCodeBlock/styles.css";
 
 const componentCssClassName = "ds markdown-code-block";
 

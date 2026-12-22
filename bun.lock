@@ -970,6 +970,7 @@
       "dependencies": {
         "@canonical/markdown-core": "^0.54.0",
         "@canonical/react-ds-global": "^0.54.0",
+        "@canonical/styles-markdown": "^0.54.0",
         "react": "^19.2.4",
       },
       "devDependencies": {
@@ -991,7 +992,6 @@
         "@vitejs/plugin-react": "^6.0.0",
         "@vitest/coverage-v8": "^5.0.0",
         "commonmark-spec": "0.31.2",
-        "copyfiles": "^2.4.1",
         "hast-util-to-jsx-runtime": "^2.3.6",
         "jsdom": "^31.0.0",
         "react": "^19.2.4",
@@ -1590,6 +1590,18 @@
         "@canonical/ds-assets",
       ],
     },
+    "packages/styles/markdown": {
+      "name": "@canonical/styles-markdown",
+      "version": "0.54.0",
+      "dependencies": {
+        "@canonical/styles": "^0.54.0",
+      },
+      "devDependencies": {
+        "@biomejs/biome": "2.6.11",
+        "@canonical/biome-config": "^0.51.0",
+        "@canonical/webarchitect": "^0.51.0",
+      },
+    },
     "packages/styles/typography": {
       "name": "@canonical/styles-typography",
       "version": "0.54.0",
@@ -1847,6 +1859,7 @@
       "dependencies": {
         "@canonical/markdown-core": "^0.54.0",
         "@canonical/styles": "^0.54.0",
+        "@canonical/styles-markdown": "^0.54.0",
         "@canonical/svelte-ds-global": "^0.54.0",
       },
       "devDependencies": {
@@ -2069,6 +2082,8 @@
     "@canonical/styles": ["@canonical/styles@workspace:packages/styles/main"],
 
     "@canonical/styles-debug": ["@canonical/styles-debug@workspace:packages/styles/debug"],
+
+    "@canonical/styles-markdown": ["@canonical/styles-markdown@workspace:packages/styles/markdown"],
 
     "@canonical/styles-primitives-canonical": ["@canonical/styles-primitives-canonical@0.26.0", "", { "dependencies": { "@canonical/tokens": "^0.10.0-experimental.4", "@canonical/typography": "^0.17.1", "normalize.css": "^8.0.1" } }, "sha512-wOpedpXdnU+UB/Df6Ap4nf35aRyLjDDm1fTj0aXh2YMFZ5ZvCY5YBH+l23BYoz4DcOx3/orFDMh8ZHXCYL1O1w=="],
 

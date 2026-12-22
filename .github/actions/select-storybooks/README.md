@@ -22,7 +22,7 @@ A Storybook package is a workspace package whose `package.json` has a top-level 
 ```json
 "chromatic": {
   "secret": "CHROMATIC_TOKEN_CANONICAL_REACT_DS_GLOBAL",
-  "externals": ["configs/storybook/**", "packages/styles/**/!(*.test.*|*.stories.*|*.md|*.mdx)"]
+  "externals": ["configs/storybook/**", "packages/styles/{debug,main,typography}/**/!(*.test.*|*.stories.*|*.md|*.mdx)"]
 }
 ```
 

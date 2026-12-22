@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { MarkdownElementProps } from "../../types.js";
-  import "./styles.css";
+  import "@canonical/styles-markdown/elements/MarkdownTable/styles.css";
 
   const componentCssClassName = "ds markdown-table";
 
