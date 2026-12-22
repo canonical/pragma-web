@@ -12,21 +12,18 @@ type Preview = ReactPreview & SveltePreview & LitPreview;
 
 /**
  * Shared preview configuration for Pragma design system Storybooks.
- * Provides consistent story sorting by ontology tier and autodocs.
+ * Provides autodocs and the themed documentation container.
  *
- * Sidebar order: the `Documentation` folder first, then the ontology tiers
- * (`subcomponents` → `components` → `groups` → `patterns`), then the non-tier
- * machinery (`common`, `utils`), and finally a `_work_in_progress` folder for
- * stories not yet ready for their tier. Only top-level folders are listed;
- * every story is expected to be foldered, so no wildcard catch-all is needed.
+ * The sidebar order is not set here: Storybook 11 no longer reads
+ * `parameters.options.storySort` from the preview, so `createConfig` sets the
+ * shared order as `storySorts` in `main` (see `defaultStorySorts`). The docs
+ * Code panel is on by default from Storybook 11, so it is not set either.
  *
- * NOTE: Storybook statically parses each package's own `preview.ts` for
- * `storySort` and requires the order to be an inline literal there — an imported
- * const is rejected — and it does not reliably merge `tags`/`parameters` spread
- * from an imported preview (https://github.com/storybookjs/storybook/issues/31842).
- * So the `storySort` below is not effective on its own; consuming packages must
- * copy the order inline into their local `preview.ts`. It is kept here as the
- * canonical reference for the tier order.
+ * NOTE: Storybook statically parses each package's own `preview.ts` for `tags`
+ * and does not reliably merge `tags` spread from an imported preview
+ * (https://github.com/storybookjs/storybook/issues/31842), so consuming
+ * packages still declare `tags: ["autodocs"]` inline in their local
+ * `preview.ts`.
  *
  * Color scheme toggling is handled by @canonical/storybook-addon-utils
  * which provides .light/.dark class toggling via its toolbar control.
@@ -39,22 +36,7 @@ type Preview = ReactPreview & SveltePreview & LitPreview;
 export const previewConfig: Partial<Preview> = {
   tags: ["autodocs"],
   parameters: {
-    options: {
-      storySort: {
-        order: [
-          "Documentation",
-          "subcomponents",
-          "components",
-          "groups",
-          "patterns",
-          "common",
-          "utils",
-          "_work_in_progress",
-        ],
-      },
-    },
     docs: {
-      codePanel: true,
       // Themes the documentation page chrome and keeps it on the chosen colour
       // scheme, or the OS light/dark preference when none is chosen. Without
       // this, docs pages fall back to Storybook's stock light theme — see
