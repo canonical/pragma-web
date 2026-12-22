@@ -21,7 +21,7 @@
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
     "check:ts": "tsc --noEmit",
-    "storybook": "storybook dev -p 6009 --no-open --host 0.0.0.0"
+    "storybook": "storybook dev -p 6009 --host 0.0.0.0"
   },
   "dependencies": {
     "@canonical/react-ds-global": "^0.53.0",
@@ -40,16 +40,16 @@
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/typescript-config-react": "^0.53.0",
-    "@chromatic-com/storybook": "^5.0.1",
-    "@storybook/react-vite": "^10.6.0",
+    "@chromatic-com/storybook": "^5.6.1",
+    "@storybook/react-vite": "^11.0.7",
     "@types/express": "^5.0.6",
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.0",
     "globals": "^17.4.0",
-    "storybook": "^10.6.0",
-    "typescript": "^7.0.2",
+    "storybook": "^11.0.7",
+    "typescript": "^7.1.0",
     "vite": "^8.0.1"
   },
   "chromatic": {

@@ -52,7 +52,7 @@
     "check:relay": "bun run relay && git diff --exit-code -- src/lib/graphql/__generated__/ src/lib/searchQuery/__generated__/ src/testing/graph/__generated__/ && test -z \"$(git ls-files --others --exclude-standard -- src/lib/graphql/__generated__/ src/lib/searchQuery/__generated__/ src/testing/graph/__generated__/)\"",
     "check:ts": "tsc --noEmit",
     "relay": "bun scripts/writeSchema.ts && relay-compiler",
-    "storybook": "storybook dev -p 6016 --no-open --host 0.0.0.0",
+    "storybook": "storybook dev -p 6016 --host 0.0.0.0",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
@@ -82,7 +82,7 @@
     "@canonical/typescript-config-react": "^0.53.0",
     "@canonical/vitest-config-react": "^0.53.0",
     "@canonical/webarchitect": "^0.51.0",
-    "@storybook/react-vite": "^10.6.0",
+    "@storybook/react-vite": "^11.0.7",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.0.0",
@@ -101,8 +101,8 @@
     "react-relay": "^21.0.1",
     "relay-compiler": "^21.0.1",
     "relay-runtime": "^21.0.1",
-    "storybook": "^10.6.0",
-    "typescript": "^7.0.2",
+    "storybook": "^11.0.7",
+    "typescript": "^7.1.0",
     "vite": "^8.0.1",
     "vitest": "^5.0.0"
   }

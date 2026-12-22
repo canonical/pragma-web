@@ -52,7 +52,7 @@
     "test:coverage": "COVERAGE=1 vitest --run --project=client --project=server --coverage",
     "test:ssr": "vitest --run --project=ssr",
     "test:client": "vitest --run --project=client",
-    "storybook": "storybook dev -p 6006 --no-open --host 0.0.0.0",
+    "storybook": "storybook dev -p 6006 --host 0.0.0.0",
     "test:server": "vitest --run --project=server"
   },
   "dependencies": {
@@ -69,8 +69,8 @@
     "@canonical/svelte-ssr-test": "^0.53.0",
     "@canonical/typescript-config-svelte": "^0.53.0",
     "@canonical/webarchitect": "^0.51.0",
-    "@storybook/addon-docs": "^10.6.0",
-    "@storybook/addon-svelte-csf": "^5.1.3",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/svelte-vite": "^11.0.7",
     "@sveltejs/kit": "2.70.3",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
@@ -84,7 +84,7 @@
     "axe-core": "^4.11.1",
     "msw": "^3.0.0",
     "playwright": "^1.61.1",
-    "storybook": "^10.6.0",
+    "storybook": "^11.0.7",
     "svelte-check": "^4.7.8",
     "typescript": "~6.0.3",
     "vite": "^8.0.1",

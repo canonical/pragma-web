@@ -46,7 +46,7 @@
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
     "check:ts": "tsc --noEmit",
-    "storybook": "storybook dev -p 6008 --no-open --host 0.0.0.0",
+    "storybook": "storybook dev -p 6008 --host 0.0.0.0",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
@@ -63,17 +63,17 @@
     "@canonical/styles": "^0.53.0",
     "@canonical/typescript-config-react": "^0.53.0",
     "@canonical/webarchitect": "^0.51.0",
-    "@chromatic-com/storybook": "^5.0.1",
-    "@storybook/addon-docs": "^10.6.0",
-    "@storybook/react-vite": "^10.6.0",
+    "@chromatic-com/storybook": "^5.6.1",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitest/coverage-v8": "^5.0.0",
     "happy-dom": "^21.0.0",
-    "storybook": "^10.6.0",
-    "typescript": "^7.0.2",
+    "storybook": "^11.0.7",
+    "typescript": "^7.1.0",
     "vitest": "^5.0.0"
   }
 }
