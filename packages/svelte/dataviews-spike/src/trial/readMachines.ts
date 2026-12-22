@@ -1,6 +1,7 @@
 import {
   createArraySource,
   decodeQuery,
+  type LoadedAnswer,
   type SourcePage,
 } from "@canonical/dataviews-core";
 import {
@@ -8,13 +9,14 @@ import {
   machines,
   rows,
 } from "../types/api/examples/machines.js";
-import type { LoadedPage } from "./createLoadedSource.js";
 
 const table = createArraySource({ collection: machines, rows });
 export const { capabilities } = table;
 
 /** What a load function or an endpoint does: one page for an address. */
-export default function readMachines(params: string): LoadedPage<Machine> {
+export default function readMachines(
+  params: string,
+): Extract<LoadedAnswer<Machine>, { page: unknown }> {
   const { slice, window } = decodeQuery({
     schema: machines.schema,
     params: new URLSearchParams(params),

@@ -12,9 +12,9 @@ import type { Mounted, Options } from "./component.js";
 /** The words a root speaks. */
 export type WordsProps<TFields extends readonly SchemaFieldDefinition[]> = {
   /** Any of the messages, over the English record. */
-  messages?: Partial<DataViewsMessages>;
+  messages?: Partial<DataViewsMessages> | undefined;
   /** The names of the collection's data, in the reader's language. */
-  labels?: DataViewsLabels<TFields>;
+  labels?: DataViewsLabels<TFields> | undefined;
 };
 
 /** Props of the root. It renders its children and one live region. */
@@ -24,7 +24,7 @@ export type DataViewsProps<
 > = WordsProps<TFields> & {
   /** Made by `createDataViewsProvider`, and kept out of `$state`. */
   provider: DataViewsProvider<TFields, TRow>;
-  children?: Snippet;
+  children?: Snippet | undefined;
 };
 
 export type DataViewsComponent = new <
@@ -45,4 +45,8 @@ export type ProviderProps<
   TRow extends object = RowRecord,
 > =
   | ({ provider: DataViewsProvider<TFields, TRow> } & WordsProps<TFields>)
-  | { provider?: undefined; messages?: undefined; labels?: undefined };
+  | {
+      provider?: DataViewsProvider<TFields, TRow> | undefined;
+      messages?: undefined;
+      labels?: undefined;
+    };

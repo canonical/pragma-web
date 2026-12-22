@@ -10,9 +10,9 @@
   import { onDestroy, type Snippet } from "svelte";
   import type {
     ColumnOptions,
-    DataTableCellProps,
+    DisplayFieldCellProps,
   } from "../types/api/columns.js";
-  import type { Scoped, ValueAt } from "../types/api/coreAdditions.js";
+  import type { FieldValueOf } from "../types/api/coreAdditions.js";
   import { getDeclared } from "./declared.js";
 
   let {
@@ -27,7 +27,7 @@
     id?: string;
     header?: string | Snippet;
     cell?: Snippet<
-      [DataTableCellProps<ValueAt<TRow, TName> | Scoped<TFields, TName>, TRow>]
+      [DisplayFieldCellProps<FieldValueOf<TFields, TRow, TName>, TRow>]
     >;
   } = $props();
 

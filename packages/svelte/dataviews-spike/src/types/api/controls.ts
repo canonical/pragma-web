@@ -6,34 +6,27 @@ import type {
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { Snippet } from "svelte";
-import type { HTMLAnchorAttributes } from "svelte/elements";
 import type { Mounted, NativeProps, Options, Part } from "./component.js";
 import type { ProviderProps } from "./root.js";
-
-/** What a `link` snippet spreads on the link it draws. */
-export type LinkProps = Pick<
-  HTMLAnchorAttributes,
-  "href" | "class" | "aria-current" | "onclick" | "children"
->;
 
 /** Names a part takes from its `label`, so no attribute can contradict it. */
 type Naming = "label" | "aria-label" | "aria-labelledby";
 
 type LabelProps = {
   /** The part's name; its message by default. */
-  label?: string;
+  label?: string | undefined;
 };
 
 export type DataViewsActionBarProps = LabelProps & {
   /** The count of selected rows by default; null shows none. */
-  indicator?: Snippet | null;
+  indicator?: Snippet | null | undefined;
   /** The actions, each reading the selection as it is activated. */
-  children?: Snippet;
+  children?: Snippet | undefined;
 } & NativeProps<"fieldset", Naming | "role">;
 
 export type DataViewsFiltersProps = LabelProps & {
   /** The fields shown by default, in order; all of them when left out. */
-  primary?: readonly string[];
+  primary?: readonly string[] | undefined;
 } & NativeProps<"form", Naming | "method" | "onsubmit">;
 
 export type DataViewsSavedViewsProps = LabelProps &
@@ -56,9 +49,7 @@ export type DataViewsPaginationProps<
 > = ProviderProps<TFields, TRow> &
   LabelProps & {
     /** The page sizes offered; 50, 75 and 100 by default. */
-    sizes?: readonly number[];
-    /** Draws each page link, for a router that needs its own component. */
-    link?: Snippet<[LinkProps]>;
+    sizes?: readonly number[] | undefined;
   } & NativeProps<"nav", Naming | "role">;
 
 /** A named value the query bar offers first, resolved when committed. */
@@ -79,9 +70,11 @@ export type DataViewsQueryBarQuickFilter = {
 
 export type DataViewsQueryBarProps = LabelProps & {
   /** The fields shown as quick filters beside the bar, in order. */
-  quickFilters?: readonly (string | DataViewsQueryBarQuickFilter)[];
+  quickFilters?: readonly (string | DataViewsQueryBarQuickFilter)[] | undefined;
   /** Named values per field, offered first. */
-  presets?: { readonly [field: string]: readonly DataViewsQueryBarPreset[] };
+  presets?:
+    | { readonly [field: string]: readonly DataViewsQueryBarPreset[] }
+    | undefined;
 } & NativeProps<"div", "label" | "role">;
 
 export type DataViewsActionBarComponent = Part<DataViewsActionBarProps>;

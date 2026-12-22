@@ -13,7 +13,7 @@ const target = (html = "") => {
 const heads = () =>
   [...document.querySelectorAll("th")].map((th) => th.textContent);
 const firstRow = () =>
-  [...document.querySelectorAll("tbody tr:first-child td")].map((td) =>
+  [...document.querySelectorAll("tbody tr:first-child > *")].map((td) =>
     td.textContent?.trim(),
   );
 

@@ -1,9 +1,9 @@
 import { json } from "@sveltejs/kit";
-import readMachines from "../../../../src/trial/readMachines.js";
+import readLastPage from "../../lib/readLastPage.js";
 
 export const GET = async ({ url }: { url: URL }) => {
   if (url.search.includes("slow")) {
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
-  return json(readMachines(url.search));
+  return json(readLastPage(url.search));
 };

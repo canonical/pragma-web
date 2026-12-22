@@ -19,19 +19,41 @@ import type {
 } from "@canonical/dataviews-core";
 import type { CleanStore } from "./coreAdditions.js";
 
-/** One filter. `input` is settable, so a control binds it directly. */
-export type ScopeFilter<TApplied> = {
-  /** The text in the input as last edited; setting it runs `edit`. */
-  input: string;
+/** What every filter carries. */
+type FilterMembers<TApplied> = {
   /** The applied value, or empty while no predicate stands. */
   readonly applied: EmptyOr<TApplied>;
   readonly feedback: FilterFeedback;
-  /** Set the operands, as a control of several values does. */
+  /** Set the operands of a control that binds neither member below. */
   readonly set: (
     operands: readonly PredicateOperand[],
   ) => readonly SourceRefusal[];
   readonly clear: () => readonly SourceRefusal[];
 };
+
+/** A filter that is typed: text, a number or a date. */
+type TypedFilter<TApplied> = FilterMembers<TApplied> & {
+  /** The text in the input as last edited: bind it with `bind:value`. */
+  get input(): string;
+  /** Runs `edit`. Svelte writes a number for a number input, and nothing for an empty one; both become text. */
+  set input(value: string | number | null | undefined);
+};
+
+/** A filter over a field's options. */
+type ChoicesFilter<TOption> = FilterMembers<ReadonlySet<TOption>> & {
+  /** The applied options, for `<select multiple bind:value>` or `bind:group`. None clears the filter. */
+  get choices(): TOption[];
+  set choices(options: readonly TOption[]);
+};
+
+/** One filter, by what its field applies. A presence is set, never typed. */
+export type ScopeFilter<TApplied> = [TApplied] extends [
+  ReadonlySet<infer TOption>,
+]
+  ? ChoicesFilter<TOption>
+  : [TApplied] extends [boolean]
+    ? FilterMembers<TApplied>
+    : TypedFilter<TApplied>;
 
 /** One filter per field and legal operator. */
 export type ScopeFilters<TFields extends readonly SchemaFieldDefinition[]> = {
@@ -83,9 +105,11 @@ export type DataViewsValue<TValue> = { readonly current: TValue };
 export type UseDataViewsValue = <TValue, TSelected = TValue>(
   getChannel: () => ReadonlyChannel<TValue>,
   options?: {
-    readonly select?: (value: TValue) => TSelected;
+    readonly select?: ((value: TValue) => TSelected) | undefined;
     /** Whether two selections say the same; `Object.is` by default. */
-    readonly isEqual?: (previous: TSelected, next: TSelected) => boolean;
+    readonly isEqual?:
+      | ((previous: TSelected, next: TSelected) => boolean)
+      | undefined;
   },
 ) => DataViewsValue<TSelected>;
 

@@ -1,27 +1,40 @@
-<script
-  lang="ts"
-  generics="TRow extends object, TValues extends object, TId extends keyof TValues & string"
->
+<script module lang="ts">
+  import type { Snippet } from "svelte";
+
+  export type ContentProps = {
+    /** The list it belongs to, given by `createColumns`. */
+    list: object;
+    column: string;
+    // biome-ignore lint/suspicious/noExplicitAny: each column's own types
+    cell?: Snippet<[any]> | undefined;
+    // biome-ignore lint/suspicious/noExplicitAny: as above
+    header?: Snippet<[any]> | undefined;
+  };
+</script>
+
+<script lang="ts">
   import { onDestroy } from "svelte";
-  import type { DataTableColumnContentProps } from "../types/api/columns.js";
-  import { getRegistry } from "./context.js";
+  import { getRegistry, hasRegistry } from "./context.js";
 
-  let {
-    columns,
-    column,
-    cell,
-    header,
-  }: DataTableColumnContentProps<TRow, TValues, TId> = $props();
+  let { list, column, cell, header }: ContentProps = $props();
 
+  if (!hasRegistry()) {
+    throw new Error("Column content must be used inside a DataViewsTable");
+  }
   const registry = getRegistry();
   // svelte-ignore state_referenced_locally
-  if (registry.columns !== columns) {
-    throw new Error("ColumnContent was passed columns its table does not show");
+  if (registry.columns !== list) {
+    throw new Error(
+      "Column content was used in a table that shows another list of columns",
+    );
   }
-  // While it initialises, so the server's one pass sees it.
-  // svelte-ignore state_referenced_locally
+  // While it initialises, so the server's one pass sees it. Its getters are
+  // read as the table draws, so a changed prop needs no second registration.
   onDestroy(
-    registry.register(column, {
+    registry.register({
+      get column() {
+        return column;
+      },
       get cell() {
         return cell;
       },

@@ -5,6 +5,8 @@ import {
 } from "@canonical/dataviews-core";
 import { flushSync, hydrate, unmount } from "svelte";
 import { expect, it } from "vitest";
+// React's own sheet, unchanged: rows are grids on `--data-table-columns`.
+import "../../.stack/react/src/lib/pattern/DataViews/common/renderers/DataTable/styles.css";
 import { machines, rows } from "../types/api/examples/machines.js";
 import Cells from "./Cells.fixtures.svelte";
 import cellsHtml from "./Cells.server.html?raw";
@@ -20,10 +22,7 @@ const persistor: Persistor = {
 };
 
 it("moves the columns after hydration when only the browser knows them", async () => {
-  const style = document.createElement("style");
-  style.textContent = "table { table-layout: fixed; inline-size: 900px }";
-  document.head.append(style);
-  document.body.innerHTML = `<div>${cellsHtml}</div>`;
+  document.body.innerHTML = `<div style="inline-size: 900px">${cellsHtml}</div>`;
   const element = document.body.firstElementChild as HTMLElement;
   const measure = () =>
     [...element.querySelectorAll("th")].map(
@@ -46,8 +45,16 @@ it("moves the columns after hydration when only the browser knows them", async (
     cells.map((cell) => Number(cell.split(" ").at(-1)));
   expect(new Set(widths(server)).size).toBe(1);
   const [first, ...others] = widths(measure());
-  expect(first).toBeGreaterThan(290);
+  expect(first).toBe(300);
   expect(Math.max(...others)).toBeLessThan(widths(server)[0] ?? 0);
+  // One track list for every row: a cell stands under its heading.
+  const lefts = (row: string) =>
+    [...element.querySelectorAll(`${row} > *`)].map(
+      (cell) => cell.getBoundingClientRect().left,
+    );
+  expect(getComputedStyle(element.querySelector("tr") as Element).display).toBe(
+    "grid",
+  );
+  expect(lefts("tbody tr:nth-child(3)")).toEqual(lefts("thead tr"));
   unmount(app);
-  style.remove();
 });

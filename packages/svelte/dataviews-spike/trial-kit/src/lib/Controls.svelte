@@ -14,6 +14,11 @@
     dv.store.query.setSort([{ field: "name", direction: "desc" }])}
   >Sort</button
 >
+<button
+  id="failed"
+  type="button"
+  onclick={() => (dv.filters.status.isAny.choices = ["failed"])}>Failed</button
+>
 <button id="refresh" type="button" onclick={() => dv.refresh()}>Refresh</button>
 <button
   id="next"

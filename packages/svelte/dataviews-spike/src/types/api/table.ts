@@ -14,11 +14,14 @@ import type { DataTableVirtualization } from "./virtualization.js";
 type SettingsProps =
   | {
       /** The table's id: its settings are kept under `table.<id>.*`. */
+      id?: string | undefined;
+      settings?: undefined;
+    }
+  | {
       id: string;
       /** The settings cell, such as `<DataTableSettingsMenu />`. */
-      settings?: Snippet;
-    }
-  | { id?: undefined; settings?: undefined };
+      settings: Snippet;
+    };
 
 type OwnProps<TRow extends object, TValues extends object> = {
   /** A list `createColumns` returned, in declared order. */
@@ -26,26 +29,28 @@ type OwnProps<TRow extends object, TValues extends object> = {
   /** The table's accessible name. */
   label: string;
   /** Draws a leading column of checkboxes over the provider's selection. */
-  selectable?: boolean;
+  selectable?: boolean | undefined;
   /** Names a record's row and checkbox, over the row header's text. */
-  getRowLabel?: (row: TRow, rowId: string) => string;
+  getRowLabel?: ((row: TRow, rowId: string) => string) | undefined;
   /** Mounts only the rows near the viewport, from `virtualizeRows`. */
-  virtualization?: DataTableVirtualization;
+  virtualization?: DataTableVirtualization | undefined;
   /** What a status says, in place of its message. */
-  status?: Snippet<[DisplayStatus]>;
-  /** What columns draw: `DataTableColumnContent` parts only. */
-  children?: Snippet;
+  status?: Snippet<[DisplayStatus]> | undefined;
+  /** What columns draw: the list's own `<columns.Content>` parts only. */
+  children?: Snippet | undefined;
   /** The `<table>`'s own attributes; `class` and `style` merge. */
-  tableProps?: NativeProps<
-    "table",
-    | "id"
-    | "role"
-    | "tabindex"
-    | "aria-label"
-    | "aria-labelledby"
-    | "aria-busy"
-    | "aria-rowcount"
-  >;
+  tableProps?:
+    | NativeProps<
+        "table",
+        | "id"
+        | "role"
+        | "tabindex"
+        | "aria-label"
+        | "aria-labelledby"
+        | "aria-busy"
+        | "aria-rowcount"
+      >
+    | undefined;
 };
 
 /** The table's props; every other attribute goes to its root element. */
@@ -66,6 +71,11 @@ export type DataViewsTableProps<
     | "aria-labelledby"
   >;
 
+/**
+ * @throws With neither a provider nor a root; over columns declared for
+ * another collection than its provider's; or drawing a column that shows no
+ * field and has no content with a cell.
+ */
 export type DataViewsTableComponent = new <
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object,

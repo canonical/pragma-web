@@ -2,9 +2,9 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 
-const { chromium } = createRequire(
-  new URL("../package.json", import.meta.url),
-)("playwright");
+const { chromium } = createRequire(new URL("../package.json", import.meta.url))(
+  "playwright",
+);
 const server = spawn(process.execPath, ["build/index.js"], {
   cwd: new URL(".", import.meta.url),
   env: { ...process.env, PORT: "4518" },

@@ -14,6 +14,18 @@ mkdir -p "$out"
 git -C "$root" archive "$commit" "$core/src" "$core/package.json" |
   tar x -C "$out" --strip-components=3
 find "$out/src" -name '*.test.ts' -delete
+# What DVB10 adds, as its author prototyped it.
+patch --quiet --directory "$out" --strip 4 < "$package/core-proposal/core.patch"
+cp "$package/core-proposal/createLoadedSource.ts" "$out/src/lib/source/"
+cat >> "$out/src/lib/index.ts" <<'EXPORTS'
+export type { LoadedAnswer } from "./source/createLoadedSource.js";
+export { default as createLoadedSource } from "./source/createLoadedSource.js";
+export { spellQueryKey } from "./query/index.js";
+EXPORTS
+# React's component sheets, which Svelte is to share.
+git -C "$root" archive "$commit" packages/react/dataviews/src packages/react/dataviews/package.json |
+  tar x -C "$out" --one-top-level=react --strip-components=3
+ln -s "$root/packages/react/dataviews/node_modules" "$out/react/node_modules"
 ln -s "$root/$core/node_modules" "$out/node_modules"
 "$package/node_modules/.bin/tsc" "$out/src/index.ts" "$out/src/lib/bindings/index.ts" \
   "$out/src/lib/virtualization/index.ts" \

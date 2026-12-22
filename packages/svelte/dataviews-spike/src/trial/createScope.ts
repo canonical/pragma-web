@@ -1,16 +1,29 @@
-import type { FilterHandle, FilterHandles } from "@canonical/dataviews-core";
+import type {
+  FilterHandle,
+  FilterHandles,
+  PredicateOperand,
+} from "@canonical/dataviews-core";
 import { resolveDisplayStatus } from "@canonical/dataviews-core/bindings";
-import type { ScopeFilter } from "../types/api/scope.js";
 import type { AnyScope, WideHandles, WideProvider } from "./context.js";
 import readChannel from "./readChannel.js";
 
 /** One filter, read and edited in place. It holds nothing of its own. */
-const createFilter = (handle: FilterHandle<unknown>): ScopeFilter<unknown> => ({
+const createFilter = (handle: FilterHandle<unknown>) => ({
   get input() {
     return readChannel(handle.state).input;
   },
-  set input(text) {
-    handle.edit(text);
+  set input(value: string | number | null | undefined) {
+    handle.edit(String(value ?? ""));
+  },
+  get choices() {
+    const applied = readChannel(handle.applied);
+    return applied.kind === "value" && applied.value instanceof Set
+      ? [...applied.value]
+      : [];
+  },
+  set choices(options: PredicateOperand[]) {
+    if (options.length === 0) handle.clear();
+    else handle.set(options);
   },
   get applied() {
     return readChannel(handle.applied);

@@ -1,25 +1,28 @@
 <script lang="ts">
   // `src/routes/machines/+page.svelte`, where `load` fetches.
-  import { createDataViewsProvider } from "@canonical/dataviews-core";
+  import {
+    createDataViewsProvider,
+    createLoadedSource,
+    type LoadedAnswer,
+  } from "@canonical/dataviews-core";
   import { DataViews, DataViewsTable } from "@canonical/dataviews-svelte";
-  import { createKitNavigation } from "@canonical/dataviews-svelte/kit";
-  import type { LoadedPage } from "../coreAdditions.js";
+  import { useKitNavigation } from "@canonical/dataviews-svelte/kit";
   import { columns } from "./columns.js";
   import { type Machine, machines } from "./machines.js";
-  import { capabilities, createLoadedSource, refreshAll } from "./stubs.js";
+  import { capabilities, refreshAll } from "./stubs.js";
 
-  let { data }: { data: { machines: LoadedPage<Machine> } } = $props();
+  let { data }: { data: { machines: LoadedAnswer<Machine> } } = $props();
 
   const source = createLoadedSource({
     capabilities,
     // svelte-ignore state_referenced_locally
     loaded: data.machines,
-    reload: () => void refreshAll(),
+    reload: refreshAll,
   });
   const provider = createDataViewsProvider({
     collection: machines,
     source,
-    navigation: createKitNavigation(),
+    navigation: useKitNavigation(),
   });
   // The first page is drawn from what the source holds, here and on the server.
   provider.refresh();

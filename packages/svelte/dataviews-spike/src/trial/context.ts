@@ -17,15 +17,19 @@ export type WideHandles = FilterHandles<readonly SchemaFieldDefinition[]>;
 
 export const [getScope, setScope, hasScope] = createContext<AnyScope>();
 
-/** What a column draws, as the table reads it. */
+/** What one column draws, as the table reads it. */
 // biome-ignore lint/suspicious/noExplicitAny: each column's own types
-type Content = Snippet<[any]> | undefined;
+type Drawn = Snippet<[any]> | undefined;
+export type ColumnEntry = {
+  readonly column: string;
+  readonly cell: Drawn;
+  readonly header: Drawn;
+};
 export type Registry = {
-  readonly columns: unknown;
-  readonly register: (
-    column: string,
-    content: { readonly cell: Content; readonly header: Content },
-  ) => () => void;
+  /** The list the table shows. */
+  readonly columns: object;
+  /** Add an entry; the answer removes that entry and no other. */
+  readonly register: (entry: ColumnEntry) => () => void;
 };
 export const [getRegistry, setRegistry, hasRegistry] =
   createContext<Registry>();

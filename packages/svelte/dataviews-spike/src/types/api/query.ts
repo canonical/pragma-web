@@ -5,7 +5,6 @@
 import type { Snippet } from "svelte";
 import type { MouseEventHandler } from "svelte/elements";
 import type { NativeProps, Part } from "./component.js";
-import type { LinkProps } from "./controls.js";
 
 /** What a clause's operator asserts about a record. */
 export type QueryChipCondition =
@@ -16,33 +15,41 @@ type PressHandler = MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
 /** The remove control: absent, or named, and a button, a link or both. */
 type RemoveProps =
   | { onremove?: undefined; removeHref?: undefined; removeLabel?: undefined }
-  | { onremove: PressHandler; removeHref?: string; removeLabel: string }
-  | { onremove?: PressHandler; removeHref: string; removeLabel: string };
+  | {
+      onremove: PressHandler;
+      removeHref?: string | undefined;
+      removeLabel: string;
+    }
+  | {
+      onremove?: PressHandler | undefined;
+      removeHref: string;
+      removeLabel: string;
+    };
 
 export type QueryChipProps = RemoveProps & {
   /** The segments, in order, and at most one entry. */
   children: Snippet;
   /** Prefixes the parts' ids; required inside a query input. */
-  id?: string;
+  id?: string | undefined;
   /** The whole clause, spoken as the name of the parts. */
-  label?: string;
-  severity?: "information" | "warning" | "error";
+  label?: string | undefined;
+  severity?: "information" | "warning" | "error" | undefined;
   /** Whether each segment is its own target, or the chip is one. */
-  unity?: "separated" | "joined";
-  disabled?: boolean;
+  unity?: "separated" | "joined" | undefined;
+  disabled?: boolean | undefined;
 } & NativeProps<"span", "id" | "label" | "aria-label">;
 
 /** A part at fault always says why. */
 type FaultProps =
-  | { invalid?: false; description?: string }
+  | { invalid?: false | undefined; description?: string | undefined }
   | { invalid: true; description: string };
 
 type SegmentProps = FaultProps & {
   children: Snippet;
   /** Spoken in place of the text, such as "at least" for `≥`. */
-  label?: string;
+  label?: string | undefined;
   /** Set on the operator's segment only. */
-  condition?: QueryChipCondition;
+  condition?: QueryChipCondition | undefined;
 };
 
 export type QueryChipSegmentProps =
@@ -60,11 +67,11 @@ export type QueryChipSegmentProps =
 
 /** A format template always comes with its spoken form. */
 type FormatProps =
-  | { template?: undefined; formatDescription?: string }
+  | { template?: undefined; formatDescription?: string | undefined }
   | { template: string; formatDescription: string };
 
 type EntryFaultProps =
-  | { invalid?: false; description?: undefined }
+  | { invalid?: false | undefined; description?: undefined }
   | { invalid: true; description: string };
 
 export type QueryChipEntryProps = FormatProps &
@@ -74,7 +81,7 @@ export type QueryChipEntryProps = FormatProps &
     /** The input's accessible name. */
     label: string;
     /** Text after the typed text, such as a unit. */
-    suffix?: string;
+    suffix?: string | undefined;
   } & NativeProps<
     "input",
     | "value"
@@ -98,23 +105,31 @@ export type QueryInputOption = {
   readonly id: string;
   readonly label: string;
   /** The spoken name when it differs from the label. */
-  readonly name?: string;
+  readonly name?: string | undefined;
   /** A hint after the label, such as a count. */
-  readonly hint?: string;
-  readonly disabled?: boolean;
+  readonly hint?: string | undefined;
+  readonly disabled?: boolean | undefined;
   /** The option already held: never chosen. */
-  readonly current?: boolean;
+  readonly current?: boolean | undefined;
   /** Neighbours in different groups are divided by a line. */
-  readonly group?: string;
+  readonly group?: string | undefined;
 };
 
 type ClearProps =
   | { onclear?: undefined; clearHref?: undefined; clearLabel?: undefined }
-  | { onclear: PressHandler; clearHref?: string; clearLabel: string }
-  | { onclear?: PressHandler; clearHref: string; clearLabel: string };
+  | {
+      onclear: PressHandler;
+      clearHref?: string | undefined;
+      clearLabel: string;
+    }
+  | {
+      onclear?: PressHandler | undefined;
+      clearHref: string;
+      clearLabel: string;
+    };
 
 type LoadingProps =
-  | { loading?: false; loadingLabel?: string }
+  | { loading?: false | undefined; loadingLabel?: string | undefined }
   | { loading: true; loadingLabel: string };
 
 /** Chips need the words for the ones an unfocused field hides. */
@@ -128,18 +143,18 @@ export type QueryInputProps = ClearProps &
     /** The name of the entry and of its toolbar. */
     label: string;
     /** The keys the host handles, in words. */
-    description?: string;
+    description?: string | undefined;
     /** The typed text; bindable. */
     value: string;
     /** The roving item holding the tab stop; bindable. */
-    activeItem?: string;
-    options?: readonly QueryInputOption[];
-    onoptionselect?: (optionId: string) => void;
+    activeItem?: string | undefined;
+    options?: readonly QueryInputOption[] | undefined;
+    onoptionselect?: ((optionId: string) => void) | undefined;
     /** Undefined once nothing is highlighted. */
-    onhighlightchange?: (optionId: string | undefined) => void;
+    onhighlightchange?: ((optionId: string | undefined) => void) | undefined;
     /** Shown when there are no options. */
-    emptyText?: string;
-    footer?: string;
+    emptyText?: string | undefined;
+    footer?: string | undefined;
   } & NativeProps<
     "input",
     | "label"
@@ -154,20 +169,20 @@ export type QueryInputProps = ClearProps &
 
 /** A count above none always comes with its words. */
 type AppliedProps =
-  | { applied?: 0; appliedLabel?: string }
+  | { applied?: 0 | undefined; appliedLabel?: string | undefined }
   | { applied: number; appliedLabel: string };
 
 export type FilterButtonProps = AppliedProps & {
   /** The filter's name. */
   label: string | Snippet;
   /** What the applied clause asserts; its mark shows before the count. */
-  condition?: QueryChipCondition;
+  condition?: QueryChipCondition | undefined;
   /** The panel's content. */
   children: Snippet;
   /** Whether the panel is open; bindable. React's `panelRef`. */
-  open?: boolean;
+  open?: boolean | undefined;
   /** The panel's native toggle event. */
-  ontoggle?: NativeProps<"div">["ontoggle"];
+  ontoggle?: NativeProps<"div">["ontoggle"] | undefined;
 } & NativeProps<
     "button",
     | "label"
@@ -183,26 +198,24 @@ export type FilterOptionsOption = {
   readonly value: string;
   readonly label: string;
   /** Where choosing the word leads; without one it is a button. */
-  readonly href?: string;
+  readonly href?: string | undefined;
   /** Whether the query holds the word's condition. */
   readonly current: boolean;
   /** The word's name while its value is excluded. */
-  readonly excludedLabel?: string;
-  readonly count?: string;
+  readonly excludedLabel?: string | undefined;
+  readonly count?: string | undefined;
   /** Chooses the word, in place of following a plain click. */
-  readonly onselect?: () => void;
+  readonly onselect?: (() => void) | undefined;
 };
 
 export type FilterOptionsProps = {
   label: string | Snippet;
   options: readonly FilterOptionsOption[];
   /** Whether several words apply at once. */
-  multiple?: boolean;
-  condition?: QueryChipCondition;
+  multiple?: boolean | undefined;
+  condition?: QueryChipCondition | undefined;
   /** The words for what applies, carried by the group's name. */
-  appliedLabel?: string;
-  /** Draws each word that has an `href`. */
-  link?: Snippet<[LinkProps]>;
+  appliedLabel?: string | undefined;
 } & NativeProps<"div", "label" | "role">;
 
 export type FilterOptionsGridProps = { children: Snippet } & NativeProps<"div">;

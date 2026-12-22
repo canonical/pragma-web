@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.api.json",
   "compilerOptions": { "types": ["@sveltejs/kit"] },
-  "include": ["src/lib/createKitNavigation.ts"],
+  "include": ["src/lib/useKitNavigation.svelte.ts"],
   "exclude": []
 }

@@ -1,8 +1,8 @@
 <script lang="ts">
+  import type { SourcePage } from "@canonical/dataviews-core";
   import { hydratable } from "svelte";
-  import type { LoadedPage } from "./createLoadedSource.js";
 
-  let { loaded }: { loaded: LoadedPage<never> } = $props();
+  let { loaded }: { loaded: { page: SourcePage<never> } } = $props();
   const { page } = hydratable("dataviews:machines", () => loaded);
 </script>
 

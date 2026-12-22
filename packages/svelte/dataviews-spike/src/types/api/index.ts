@@ -5,10 +5,7 @@
  *
  * It follows React after its clean-up (DVB14).
  */
-import type {
-  CreateColumns,
-  DataTableColumnContentComponent,
-} from "./columns.js";
+import type { CreateColumns } from "./columns.js";
 import type {
   DataViewsActionBarComponent,
   DataViewsFiltersComponent,
@@ -26,11 +23,11 @@ import type {
 } from "./table.js";
 
 export type {
-  DataTableCellProps,
   DataTableColumn,
   DataTableColumnContentProps,
   DataTableHeaderProps,
   DeclaredColumns,
+  DisplayFieldCellProps,
 } from "./columns.js";
 export type {
   DataViewsActionBarProps,
@@ -49,7 +46,6 @@ export type {
 
 export declare const DataViews: DataViewsComponent;
 
-export declare const DataTableColumnContent: DataTableColumnContentComponent;
 export declare const DataTableSettingsMenu: DataTableSettingsMenuComponent;
 export declare const DataViewsTable: DataViewsTableComponent;
 

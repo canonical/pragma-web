@@ -1,7 +1,7 @@
 /**
- * Columns: what the table shows of a record. A list is plain data, frozen and
- * checked where it is declared; what a cell draws is given beside it, in the
- * markup, by `DataTableColumnContent`.
+ * Columns: what the table shows of a record. A list is data, frozen and
+ * checked where it is declared; what a cell draws is given in the markup, by
+ * the list's own `Content`.
  */
 import type {
   Applicability,
@@ -13,10 +13,13 @@ import type {
 import type { ColumnSizing } from "@canonical/dataviews-core/bindings";
 import type { Snippet } from "svelte";
 import type { Mounted, Options } from "./component.js";
-import type { Scoped, ValueAt } from "./coreAdditions.js";
+import type { FieldValueOf } from "./coreAdditions.js";
 
-/** What a cell is handed. Every member is a getter: read it, never copy it. */
-export type DataTableCellProps<
+/**
+ * What a cell is handed: React's five members, and `selected`. Every member is
+ * a getter: read it, never copy it.
+ */
+export type DisplayFieldCellProps<
   TValue = unknown,
   TRow extends object = RowRecord,
 > = {
@@ -42,31 +45,31 @@ export type DataTableHeaderProps = {
 /** What every column takes, whatever it shows. */
 export type ColumnOptions = {
   /** Declared sizing; flexible with a 96px minimum by default. */
-  readonly sizing?: ColumnSizing;
+  readonly sizing?: ColumnSizing | undefined;
   /** Whether the viewer may hide the column; true by default. */
-  readonly hideable?: boolean;
-  readonly sortable?: boolean;
-  readonly resizable?: boolean;
+  readonly hideable?: boolean | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly resizable?: boolean | undefined;
   /** Heads and names each row. At most one column; never hidden. */
-  readonly rowHeader?: boolean;
+  readonly rowHeader?: boolean | undefined;
 };
 
 /** One column as a renderer reads it. */
 export type DataTableColumn = ColumnOptions & {
   readonly id: string;
   /** The heading as text; it also names the column in the settings menu. */
-  readonly header?: string;
-  readonly field?: string;
+  readonly header?: string | undefined;
+  readonly field?: string | undefined;
 };
 
 type FieldColumn<TName extends string> = ColumnOptions & {
   readonly field: TName;
-  readonly header?: string;
+  readonly header?: string | undefined;
   /** The field's name unless two columns show it. */
-  readonly id?: string;
+  readonly id?: string | undefined;
 };
 
-/** A column over no field, drawing its record; it needs a `DataTableColumnContent`. */
+/** A column over no field, drawing its record: it needs content with a cell. */
 type ExtraColumn = ColumnOptions & {
   readonly field?: undefined;
   readonly id: string;
@@ -100,19 +103,24 @@ export type ValuesOf<
   readonly [TEach in TColumn as IdOf<TEach>]: TEach extends {
     readonly field: infer TName extends string;
   }
-    ? ValueAt<TRow, TName> | Scoped<TFields, TName>
+    ? FieldValueOf<TFields, TRow, TName & FieldNameOf<TFields>>
     : undefined;
 };
 
 /** The brand of a declared list; never exported. */
 declare const declaredOver: unique symbol;
 
-/** A list `createColumns` returned, carrying its records and its values. */
+/**
+ * A list `createColumns` returned, carrying its records and its values. Two
+ * tables may show one list; each takes its own content.
+ */
 export type DeclaredColumns<
   TRow extends object = RowRecord,
   TValues extends object = object,
 > = readonly DataTableColumn[] & {
   readonly [declaredOver]: { readonly row: TRow; readonly values: TValues };
+  /** What one of these columns draws: `<columns.Content column="status">`. */
+  readonly Content: DataTableColumnContentComponent<TRow, TValues>;
 };
 
 /**
@@ -135,25 +143,26 @@ export type DataTableColumnContentProps<
   TValues extends object,
   TId extends keyof TValues & string,
 > = {
-  /** The list the enclosing table was given: the types and the check. */
-  columns: DeclaredColumns<TRow, TValues>;
-  /** The column's id. */
+  /** The column's id. Changed, the content moves to the other column. */
   column: TId;
   /** The cell's content, in place of the value as text. */
-  cell?: Snippet<[DataTableCellProps<TValues[TId], TRow>]>;
+  cell?: Snippet<[DisplayFieldCellProps<TValues[TId], TRow>]> | undefined;
   /** The header's content, in place of the heading's text. */
-  header?: Snippet<[DataTableHeaderProps]>;
+  header?: Snippet<[DataTableHeaderProps]> | undefined;
 };
 
 /**
  * What one column draws. It renders no element of its own.
  *
- * @throws Outside a table, or inside one given another column list.
+ * Of two contents for one column, the one that started last draws; when it
+ * goes, the other draws again. So content may be swapped by `{#if}` or
+ * `{#key}`.
+ *
+ * @throws Outside a table, or inside one that shows another list.
  */
-export type DataTableColumnContentComponent = new <
+export type DataTableColumnContentComponent<
   TRow extends object,
   TValues extends object,
-  TId extends keyof TValues & string,
->(
+> = new <TId extends keyof TValues & string>(
   options: Options<DataTableColumnContentProps<TRow, TValues, TId>>,
 ) => Mounted<DataTableColumnContentProps<TRow, TValues, TId>>;

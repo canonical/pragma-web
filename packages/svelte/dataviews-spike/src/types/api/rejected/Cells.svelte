@@ -1,9 +1,5 @@
 <script lang="ts">
-  import {
-    createColumns,
-    DataTableColumnContent,
-    getDataViews,
-  } from "@canonical/dataviews-svelte";
+  import { createColumns, getDataViews } from "@canonical/dataviews-svelte";
   import { columns } from "../examples/columns.js";
   import { machines } from "../examples/machines.js";
 
@@ -21,15 +17,18 @@
   dv.query.slice.search = "x";
   // A text field has no such operator.
   dv.filters.name.gte.input = "1";
+  // Options are chosen, not typed; and this is none of them.
+  dv.filters.status.isAny.input = "failed";
+  dv.filters.status.isAny.choices = ["broken"];
 </script>
 
 <!-- No such column. -->
-<DataTableColumnContent {columns} column="sttaus" />
-<DataTableColumnContent {columns} column="status">
+<columns.Content column="sttaus" />
+<columns.Content column="status">
   <!-- A status is no number, and a machine has no owner. -->
   {#snippet cell({ value, record })}{value.toFixed(0)}{record.owner}{/snippet}
-</DataTableColumnContent>
+</columns.Content>
 <!-- An extra column has no value. -->
-<DataTableColumnContent {columns} column="act">
+<columns.Content column="act">
   {#snippet cell({ value })}{value.length}{/snippet}
-</DataTableColumnContent>
+</columns.Content>

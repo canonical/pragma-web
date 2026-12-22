@@ -51,7 +51,7 @@ try {
           loads: await text("#runs"),
           core: await text("#page"),
           pending: await text("#pending"),
-          first: await text("tbody tr:first-child td"),
+          first: await text("tbody tr:first-child > *"),
           input: await page.inputValue("#search"),
           scroll: await page.evaluate(() => scrollY),
           focus: await page.evaluate(() => document.activeElement?.id),
@@ -61,7 +61,7 @@ try {
       );
     };
     const html = await (await fetch(`${base}/${route}?size=5`)).text();
-    console.log(route, "server rows", html.match(/<tr>/g)?.length);
+    console.log(route, "server rows", html.match(/<tr /g)?.length);
     await page.goto(`${base}/${route}?size=5`, { waitUntil: "networkidle" });
     await see("loaded");
     await page.evaluate(() => scrollTo(0, 40));
@@ -88,6 +88,7 @@ try {
     await page.click("#away");
     await page.waitForTimeout(100);
     await page.goBack();
+    await page.waitForTimeout(200);
     await see("away and Back");
     // Two moves within one task: the first goto is superseded.
     await page.evaluate(() => {
@@ -123,13 +124,13 @@ try {
   console.log(
     "no JS link",
     page.url(),
-    await page.locator("tbody td").first().textContent(),
+    await page.locator("tbody tr > *").first().textContent(),
   );
   await page.click("#submit");
   console.log(
     "no JS form",
     page.url(),
-    await page.locator("tbody td").first().textContent(),
+    await page.locator("tbody tr > *").first().textContent(),
   );
 } finally {
   await browser.close();

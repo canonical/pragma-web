@@ -52,9 +52,5 @@
   <FilterOptions
     label="Status"
     options={[{ value: "failed", label: "failed", href: "?a", current: true }]}
-  >
-    {#snippet link({ children, ...props })}
-      <a {...props} data-sveltekit-replacestate>{@render children?.()}</a>
-    {/snippet}
-  </FilterOptions>
+  />
 </FilterOptions.Grid>

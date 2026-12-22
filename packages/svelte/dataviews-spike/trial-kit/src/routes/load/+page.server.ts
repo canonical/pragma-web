@@ -1,5 +1,5 @@
 import { error } from "@sveltejs/kit";
-import readMachines from "../../../../src/trial/readMachines.js";
+import readLastPage from "../../lib/readLastPage.js";
 
 let runs = 0;
 
@@ -10,5 +10,5 @@ export const load = async ({ url }: { url: URL }) => {
   if (name.includes("slow")) {
     await new Promise((resolve) => setTimeout(resolve, 400));
   }
-  return { machines: readMachines(url.search), runs };
+  return { machines: readLastPage(url.search), runs };
 };

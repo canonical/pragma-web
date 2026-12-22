@@ -6,7 +6,6 @@
     createWindowNavigation,
   } from "@canonical/dataviews-core";
   import {
-    DataTableColumnContent,
     DataTableSettingsMenu,
     DataViews,
     DataViewsActionBar,
@@ -42,15 +41,18 @@
     getRowLabel={(machine) => machine.name}
     tableProps={{ class: "dense" }}
   >
-    <DataTableColumnContent {columns} column="status">
+    <columns.Content column="status">
       {#snippet header({ text })}<strong>{text}</strong>{/snippet}
       {#snippet cell({ value, selected })}
         <span class={["status", value, { selected }]}>{value}</span>
       {/snippet}
-    </DataTableColumnContent>
-    <DataTableColumnContent {columns} column="spec.cores">
+    </columns.Content>
+    <columns.Content column="spec.cores">
       {#snippet cell({ value })}{value.toFixed(0)}{/snippet}
-    </DataTableColumnContent>
+    </columns.Content>
+    <columns.Content column="act">
+      {#snippet cell({ record })}<a href="/{record.id}">Open</a>{/snippet}
+    </columns.Content>
     {#snippet settings()}<DataTableSettingsMenu />{/snippet}
     {#snippet status(shown)}{shown.status}{/snippet}
   </DataViewsTable>
