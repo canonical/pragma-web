@@ -1,0 +1,3529 @@
+[
+ {
+  "id": "apps.component.file_tree",
+  "name": "FileTree",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.inline_panel",
+  "name": "InlinePanel",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "The Inline Panel is a layout surface that exists in the same plane as the main area and causes it to resize (e.g. persistent navigation, split panel layouts). It is used when the user needs to act in two contexts at the same time. It can be placed on the left or on the right of the main content area.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.log",
+  "name": "Log",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.navigation",
+  "name": "Navigation",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.notification",
+  "name": "Notification",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.side_navigation",
+  "name": "SideNavigation",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "Spec reference: [https://docs.google.com/document/d/1AeX_4NtUHxXDJgKqrZEpTXPJBIU9pyXxp0HJGcitX5g/edit?tab=t.0#heading=h.yij8xaij9lcy](https://docs.google.com/document/d/1AeX_4NtUHxXDJgKqrZEpTXPJBIU9pyXxp0HJGcitX5g/edit?tab=t.0#heading=h.yij8xaij9lcy)\n\nThe application side navigation provides users with a way to navigate through various sections, features, or pages of an application. It appears as a vertical panel on the left side of the screen. The navigation can have two levels: primary and secondary. The primary navigation is always visible, while the secondary navigation can be used as needed to display a second level of navigation.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.component.skeleton_loading",
+  "name": "SkeletonLoading",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.status_bar",
+  "name": "StatusBar",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.component.toolbar",
+  "name": "Toolbar",
+  "kind": "component",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.group.notifications",
+  "name": "Notifications",
+  "kind": "group",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.application_layout",
+  "name": "ApplicationLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "The **Application Layout** is the structural framework of our web applications’ interfaces that defines the placement, behaviour, and responsiveness of application regions. It ensures spatial consistency, predictable navigation, and visual hierarchy across App-tier applications.\n\nThe App Layout answers four (4) questions:\n\n- What regions make up an application shell?\n- What capability does each region of the shell provide?\n- How do these regions relate with each other and behave within the shell?\n- What are the pros/cons of arrangement variants? Where do they break?\n\n  \nThe App layout should not be used for web applications that use Sites layout.\n\n# **Rationale**\n\nCurrently, the application shell is being designed and implemented differently across the company. This specification sets out to standardise behaviour of regions, provide customisation options, and decision matrixes for when to use regions and their variants. It also records unresolved decisions as TBD so they can be validated before becoming system rules.\n\n# **Specification**\n\n## 1. Anatomy\n\nThe application shell is composed of four (4) top-level elements.\n\n​\n\n\n\n​\n\nTable 54\n\n​\n\n## 2. App Shell elements\n\n### **2.1 Navigation**\n\nThe side navigation component (l-navigation) is used to provide persistent access to top-level sections and domains of the application.\n\n#### 2.1.1 Behaviour within the application shell\n\nThe application shell should have a predictable maximum allocation for the navigation component. At the desktop viewport, the navigation component takes up 240px width and can be manually collapsed by the user. It auto-collapses responsively (as shown below) as the [global viewport](https://docs.superhuman.com/d/_dTaVNZxkPrA/Layout-guidelines_sunVEqWG#Table-25_tup21oHi) of the application reduces: \n\nTable 56\n\n### **Secondary navigation**\n\n- Secondary navigation may appear transiently or persistently.\n- It is yet to be decided if the secondary navigation replaces the primary navigation screen allocation or should open beside it.\n  - In the case that it is decided that the secondary navigation should open beside the primary, the secondary navigation should overlay the main area (l-main) rather than displacing it.\n  - If the secondary navigation is pinned, it should replace the primary nav’s footprint, with the primary navigation transitioning to its collapsed state. This approach still has unanswered questions around its responsiveness.\n- Composition of the navigation and the interaction model for entering/exiting the secondary navigation state is to be defined as part of the Side Navigation component work.\n\n#### 2.1.2 Accessibility\n\nTo be defined.\n\n### **2.2 Announcement**\n\nThe [https://docs.superhuman.com/d/_dNyzE_TLZDh#UI-Blocks_tuwIHYhx](https://docs.superhuman.com/d/_dNyzE_TLZDh#UI-Blocks_tuwIHYhx) (l-announcement) is a persistent, high-visibility UI block used to communicate globally-relevant, high-priority messages to users without disrupting their immediate workflow. \n\nThe announcement component is an optional region. It might be persistent or dismissable, and shifts the space allocation of the application shell. It should only be used when necessary, as prescribed by [DE079: Notification System](https://docs.google.com/document/d/1avN-py4NmDzm3Wq8w58PtfRqeNd5-ctjeJ30eLaq1Nk/edit?tab=t.0).\n\n**TBD:** It’s yet to be finalised if the Announcement component should sit above the both navigation and main area, or only above the main area.\n\n\n\n\n\n### **2.3 Main Area**\n\nThe Main Area (l-main) is the primary dynamic workspace of an application shell. While the other app elements persist across pages to provide context and information, the main area dynamically renders the core content and feature tools relevant to the user's current view or task.\n\n\n\nThe Main Area can further be broken into multiple regions namely:\n\n- Page header\n- Primary content area\n- Panel (optional)",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.layout.content_layout",
+  "name": "ContentLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.layout.empty_layout",
+  "name": "EmptyLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.empty_state",
+  "name": "EmptyState",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "Empty states are temporary app layouts used when there is no data to display to the user. They can be encountered at page level, section level or component level. They can be encountered the first time a user interacts with a feature that has not yet been configured,  when a search action does not return any results, or when data has been deleted or is unavailable.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.list_page_layout",
+  "name": "ListPageLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.login_layout",
+  "name": "LoginLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.settings_page_layout",
+  "name": "SettingsPageLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.side_panel_form_layout",
+  "name": "SidePanelFormLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "**Definition**\n\nForm layout is the set of rules that determines how a form’s elements (sections, section headings, fields, and the button group) are arranged within a container. It governs where each element sits on the grid, how wide it is, how fields are grouped, how much space separates them, and how the arrangement adapts as the container narrows.\n\nForm layout defines the structure of a form, not the behavior of its individual inputs. Its purpose is to make the reading order, grouping, and path to completion predictable, so that users can understand and complete a form the same way regardless of where it appears.\n\n**Draft spec link**\n\nOpen link  \n\n\n\nThe side panel form layout is a contextual container that opens beside related content, primarily designed so that the underlying record stays visible while the user edits or creates it. This layout supports single-section, multi-section, and multi-step form structures.\n\n**When to use a Side Panel Form:**\n\n- **Low to medium complexity tasks:** It is best suited for tasks that do not require the user’s whole attention.\n- **Preserving context:** Use it when you need a low context interruption, allowing users to edit or create information alongside the record they are currently viewing.\n\n**When NOT to use a Side Panel Form:**\n\n- Do not use this layout for tasks that need the user’s whole attention. For highly complex, substantial tasks that require full focus, a full-page form should be used instead.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.layout.view_layout",
+  "name": "ViewLayout",
+  "kind": "layout",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.pattern.action_bar",
+  "name": "ActionBar",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "**Definition**\n\nAn action bar is a pattern that groups a set of controls directly related to the entire current view or a selected object within the view (e.g. a table, a side panel). The controls in an action bar can be task-oriented (examples) or otherwise (examples). Action bars reduce cognitive load by combining related actions in a predictable, easily accessible manner and in order of importance. \n\nFor the sake of simplicity, sort, group, toggle, search and filter actions have been excluded from the scope of action bars.\n\n\n\n**How is an action bar different from a button group?**\n\nA button group is a structural variation of the broader action bar pattern. Other structural variations are menu group, icon button group and overdrive menu. All variations are detailed below in the ‘Action Bar Types’ section.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.code_diff",
+  "name": "CodeDiff",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.data_views",
+  "name": "DataViews",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "DataViews presents one collection of records with search, filters, sorting, pagination and saved views around a renderer, such as a table or cards. Every part reads and edits the same view, so each renderer shows the same query and the same selection. Use it for machine inventories, order lists and audit logs, where users narrow a large collection and act on what they find.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.datatable",
+  "name": "DataTable",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "The data table presents structured data in rows and columns, with sorting, row selection, inline editing, column management and grouping. It suits application products where users work with medium to large datasets, and it adapts across viewport sizes. Use it for machine inventories, user lists and job histories, where users compare records attribute by attribute. Each of its parts is documented as a separate subcomponent.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.destructive_modal",
+  "name": "DestructiveModal",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.drawer",
+  "name": "Drawer",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.keyboard_shortcuts",
+  "name": "KeyboardShortcuts",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.notification_center",
+  "name": "NotificationCenter",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.page_header",
+  "name": "PageHeader",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "The **Page Header** (l-main_header) is a highly customisable UI block used to orient users on new pages by clearly communicating where the user is within an application and providing immediate access to page-level context and actions. \n\n It is positioned at the top of a page’s Main area, and is mandatory for every application page.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.pattern.side_panel",
+  "name": "SidePanel",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "A side panel is a non-modal surface docked to the edge of the viewport, for work that accompanies the current view rather than interrupting it. The overlay type floats above the main area without changing its size. The inline type sits beside the main area. In both, the main view stays visible, clickable and tabbable. There is no backdrop, no focus trap and no `aria-modal`. Focus moves into the panel on open but is never trapped.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.pattern.sidepanel_stacked",
+  "name": "SidePanel Stacked",
+  "kind": "pattern",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-action_bar",
+  "name": "DataTable.ActionBar",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "When one or more records are selected, the action bar appears at the bottom of the view, with the bulk actions defined for that view and a deselect button on the far right. With persistent selection, it also shows the number of selected items, such as \"5 Selected\". Use it to delete, export or tag several records at once.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-body_cell",
+  "name": "DataTable.BodyCell",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The body cell is the data cell element that displays content in each row of the data table. It comes in four types: checkbox, text, icon + text, and action. Some cell types support inline editing with multiple edit modes, and the action cell type supports inline action buttons for row-level operations.\n\nThe body cell is distinct from the header cell. While the header cell handles column-level controls such as sorting, resizing, reordering, and pinning, the body cell is responsible for presenting data values and providing row-level interactions such as inline editing and row actions.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-group_header_row",
+  "name": "DataTable.GroupHeaderRow",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "A group header row is a collapsible row that separates groups of data rows based on a shared column value. It spans the full width of the table and is labeled with the column name and its value (for example, \"Status: In progress\"). It contains a chevron indicating open/closed state, the group label text, and an optional selection checkbox when selection is enabled.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-header_cell",
+  "name": "DataTable.HeaderCell",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The header cell is the interactive column header element within a data table. It handles sorting, resizing, reordering, and pinning for its column. It is a sub-component and cannot function outside of a data table.\n\n\n\nThe header cell is distinct from the body cell. While the body cell displays data values and provides row-level interactions such as inline editing and row actions, the header cell is responsible for column-level controls that affect how the entire column behaves.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-pagination_bar",
+  "name": "DataTable.PaginationBar",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The pagination bar is anchored to the bottom of the view and lets users move between pages of records. It supports offset and keyset pagination, chosen by the backend's pagination model, with shared controls that differ in what they expose. Use it for machine inventories, order lists and logs too large to load at once.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-persistent_selection",
+  "name": "DataTable.PersistentSelection",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The persistent selection panel is a floating panel that shows the current selection in persistent selection mode. It displays selected items by their human-readable unique ID and provides an expanded view for reviewing the full selection with all columns visible. The panel only appears when the table uses persistent selection mode.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_table-settings_menu",
+  "name": "DataTable.SettingsMenu",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "Almost all configurable aspects of the table are available through the table settings menu. This menu provides a centralized interface accessed through a settings wheel (gear) icon button in the table header for column reordering, column pinning, column visibility, and resetting user customizations. It also links to a keyboard shortcuts reference modal.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_views-filters",
+  "name": "DataViews.Filters",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_views-saved_views",
+  "name": "DataViews.SavedViews",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.data_views-sort_panel",
+  "name": "DataViews.SortPanel",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.drawer-content",
+  "name": "Drawer.Content",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.drawer-footer",
+  "name": "Drawer.Footer",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.drawer-header",
+  "name": "Drawer.Header",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.file_tree-node",
+  "name": "FileTree.Node",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.file_tree-search_box",
+  "name": "FileTree.SearchBox",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The search input that filters a file tree's folders and files.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.file_tree-tree_view",
+  "name": "FileTree.TreeView",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The nested list of folders and files that renders a file tree's data.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.git_diff_viewer-code_diff_viewer",
+  "name": "GitDiffViewer.CodeDiffViewer",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The diff table of a git diff viewer: line numbers, syntax-highlighted lines and a gutter for adding line comments.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.git_diff_viewer-file_header",
+  "name": "GitDiffViewer.FileHeader",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The header of a git diff viewer: the file name and change count, with slots for custom content on either side.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-content",
+  "name": "SideNavigation.Content",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "Side navigation content contains navigation item groups and, optionally, a context switcher. It sits below the header and above the footer (when present), and scrolls when its contents exceed the available height, while the header and footer remain fixed.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-context_switcher-field",
+  "name": "SideNavigation.ContextSwitcher.Field",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The trigger of the context switcher: a button showing the current context's name that opens the list of contexts.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-context_switcher-item_content",
+  "name": "SideNavigation.ContextSwitcher.ItemContent",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The content of one context switcher entry: a context's name with optional description and badge, or the create-context action.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-context_switcher",
+  "name": "SideNavigation.ContextSwitcher",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The context switcher allows users to switch between different contexts, such as projects or users, within an application. The context switcher is a dropdown that includes the currently selected context, a list of available contexts, and an optional action to create a new context.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-footer",
+  "name": "SideNavigation.Footer",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The bottom of the primary side navigation pane, reserved for user-related items such as account settings, notifications and logout. It stays in place while the content scrolls, and shows its items' icons only while the rail is collapsed.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-header",
+  "name": "SideNavigation.Header",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The top of a side navigation pane. In the primary pane it holds the logo, an optional application title and the collapse toggle; in the secondary pane, the pane's title. It stays in place while the content scrolls.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-item",
+  "name": "SideNavigation.Item",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "A navigation item is an interactive element that allows users to navigate to a page or access child navigation within an application. In primary navigation, items can link to a page, expand their children inline, or open secondary navigation. In secondary navigation, items link directly to pages.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-item_group",
+  "name": "SideNavigation.ItemGroup",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "A navigation item group organises related navigation items into a section within the primary or secondary navigation. Each group can have an optional group header and is separated from the previous group by a divider.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-primary_navigation",
+  "name": "SideNavigation.PrimaryNavigation",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The primary navigation is the main pane of the side navigation, docked to the left of the screen. It holds the header, the navigation content and the footer. The header stays at the top and the footer at the bottom, while the content scrolls between them when it exceeds the available height. It can be expanded or collapsed. When collapsed, it shows only the header and the footer, without navigation items.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.side_navigation-secondary_navigation",
+  "name": "SideNavigation.SecondaryNavigation",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The secondary navigation is an optional pane of the side navigation that sits next to the primary navigation and shows a second level of navigation. It holds a header with the pane's title and the navigation content, which scrolls when it exceeds the available height. It has no footer and cannot be collapsed. It opens when a primary navigation item is configured to display its children there, and it is hidden otherwise.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps.subcomponent.side_panel-content",
+  "name": "SidePanel.Content",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The side panel content sits between the header and the footer and holds the panel's main body, such as details or form fields. It is always present. Its children are stacked vertically with a consistent gap. It hugs its content when the content fits. When the content is taller than the space between the header and the footer, it fills that space and scrolls. Its top padding clears the header, which sits over the top of it. The header and footer stay in place while the content scrolls beneath them.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_panel-footer",
+  "name": "SidePanel.Footer",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The side panel footer sits at the bottom of the panel and holds its actions, such as confirming or cancelling. It is optional. It follows the content directly when the content fits. When the content continues below the visible area, the footer becomes sticky at the bottom of the panel, so the actions stay in reach, and a divider appears along its top edge.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps.subcomponent.side_panel-header",
+  "name": "SidePanel.Header",
+  "kind": "subcomponent",
+  "tier": "apps",
+  "summary": "The side panel header sits at the top of the panel and names it with a title. It holds a close button for dismissing the panel. It is always present and stays fixed at the top while the content scrolls beneath it. A divider appears along its bottom edge when the content continues above the visible area.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-app"
+  ]
+ },
+ {
+  "id": "apps_anbox.component.theme_switcher",
+  "name": "ThemeSwitcher",
+  "kind": "component",
+  "tier": "apps_anbox",
+  "summary": "A control used to switch the interface theme between light and dark modes. It helps users quickly choose the visual appearance that is most comfortable for their environment, preference, or accessibility needs. Use it when the product supports multiple visual themes and users may need an explicit, persistent way to change them.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_anbox.pattern.side_menu",
+  "name": "SideMenu",
+  "kind": "pattern",
+  "tier": "apps_anbox",
+  "summary": "A left-hand side menu that is open by default but can also be closed via a button. Can contain multiple other children.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_debcrafters.component.deb_package_card",
+  "name": "DebPackageCard",
+  "kind": "component",
+  "tier": "apps_debcrafters",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_debcrafters.component.example",
+  "name": "Example",
+  "kind": "component",
+  "tier": "apps_debcrafters",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_debcrafters.component.my_fancy_component",
+  "name": "MyFancyComponent",
+  "kind": "component",
+  "tier": "apps_debcrafters",
+  "summary": "MyFancyComponent allows to navigate between different views, and by doing so allows users to perform X or Y …",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_juju.pattern.single_select_multi_layered",
+  "name": "Single select , multi-layered",
+  "kind": "pattern",
+  "tier": "apps_juju",
+  "summary": "Single select in a multi-layered experience\n\nThere are multiple points where in Juju you’re required to specify a version of a model/controller/charm. Those come in multiple major, minor, patch versions or channels, tracks, risks, revisions. This results in unreasonably long lists where another layer of grouping/dropdowns could help reduce the number of items a users is exposed to when trying to find the specific version of thing they need. I would suggest the ability to create nested layer or groups for these cases, where we could present users with a grouping of major version, i. e. Juju 3, under which we could then further group all minor versions, i.e. 3.1.X, under which the users could finally have the ability to see the list of specific versions, without needing to dig through the list of path versions that doesn’t interest them. \n\nhttps://www.figma.com/design/Rs1v3IS0oY2RK4CU4yo4Ly/25.10-JAAS-model-management---Juju?node-id=1028-97057&t=L2pdIMYBm1sntzHC-11\n\nhttps://www.figma.com/design/Rs1v3IS0oY2RK4CU4yo4Ly/25.10-JAAS-model-management---Juju?node-id=1023-94964&t=L2pdIMYBm1sntzHC-11\n\nhttps://www.figma.com/design/Rs1v3IS0oY2RK4CU4yo4Ly/25.10-JAAS-model-management---Juju?node-id=1104-80714&t=L2pdIMYBm1sntzHC-11",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.checkbox_group",
+  "name": "Checkbox Group",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Checkbox Group renders a controlled array of string selections as a native `fieldset` containing labelled checkbox inputs. It adds a visible `legend`, optional error and help messages, a visual required marker, group-level disabling, root `className`/`style` hooks, and a shared blur callback.\n\nUse it for a short, visible set of related choices when any number of values may be selected. It differs from a single Checkbox and from mutually exclusive Radio inputs by owning the group label and translating each toggle into the complete next `string[]` value.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.code_editor",
+  "name": "Code Editor",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Code Editor is a lazy-loaded form control for editing scripts, configuration, and other language-aware text with Monaco. It combines a required-capable visible label, an optional header-content slot, application-theme selection, Monaco lifecycle hooks, group-level blur handling, and separate error and warning feedback.\n\nThe public `CodeEditor` boundary defers the editor implementation and displays the shared Loading State while that module loads. Monaco has a second Loading State while its own editor surface initializes. The component is keyboard-oriented and has a source-proven minimum editor height of 16rem; it is more substantial than a standard multiline input.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.cron_schedule",
+  "name": "Cron Schedule",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Cron Schedule is an Input-based form component for authoring five-field cron expressions. It translates a valid value into inline English help and includes a help trigger in its default label that opens an in-product syntax reference.\n\nMain use cases:\n\n- Workflows that intentionally expose five-field cron syntax.  \n- Users need immediate feedback (phrase translation) while editing cron intervals.  \n- In-product reference when users cannot access external crontab documentation.\n\n**Limitations:** Not a complete validator. Reads only first five ASCII-space-separated fields, ignores additional fields, non-whitespace delimiters, and zero/negative steps. Always validate on the server side.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.expandable_radio_group",
+  "name": "Expandable Radio Group",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Expandable Radio Group is a Formik-bound renderer for a typed, mutually exclusive option list. Each option composes a Canonical RadioInput with optional persistent help, an optional `onSelect` effect, and an `expansion` slot mounted inside shared Indent layout only while that option’s value loosely equals the current Formik value.\n\nIt is useful as a Landscape composition primitive, but it is not currently a complete accessible radio-group abstraction: its optional visual label is a styled paragraph and the source adds no `fieldset`, `legend`, `role=\"radiogroup\"`, or label association.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.expandable_truncation",
+  "name": "Expandable Truncation",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Expandable Truncation is a controlled disclosure for content that overflows a single line. It renders caller content in a clipped span, measures direct child nodes against the right edge, and shows a disclosure button when content extends past that boundary. When expanded, it displays an absolutely positioned layer with scrollable content.\n\nMain use cases:\n\n- Compact table and metadata values that stay on one line until requested  \n- Scenarios where complete content can safely overlay nearby layout without portaling  \n- Composition inside tables and information grids with different expanded styling\n\nExpansion state, collapse behavior, and accessible disclosure relationships stay with the caller.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.form_section",
+  "name": "Form Section",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Form Section groups related settings in a named semantic region. It renders a generated-id `h2` beside the consumer `children` in a two-column CSS grid, then stacks the heading above the content when the section container becomes narrower than the columns’ combined minimum widths.\n\nUse it for settings groups whose controls are conceptually related but are not one native checkbox/radio fieldset. Consecutive Form Section siblings receive a theme-aware divider and vertical separation; a lone or first section does not.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.gpg_key_field",
+  "name": "GPG Key Field",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "GPG Key Field is a controlled edit-form composition for GPG key text. Without an `existingKey`, it renders a Canonical Textarea for a new value. With an `existingKey`, it first renders a “keep current” CheckboxInput and mounts the replacement Textarea only when `keepCurrentKey` is false.\n\nThe component does not display, parse, validate, upload, or otherwise inspect the existing or replacement key. The `existingKey` object is used only as a truthy presence signal; value, error, touched state, and persistence remain the parent form’s responsibility.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.grouped_select",
+  "name": "Grouped Select",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Renders a controlled native `select` whose options are organized in native `optgroup` elements. The DOM value combines the group label and option value for selection, while `onChange` reports the selected option value and group label as separate strings from `data-*` attributes.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.loading_state",
+  "name": "Loading State",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Loading State is an indeterminate status indicator with an off-screen `Loading...` label and a spinning Canonical icon hidden from assistive technology. It renders either a compact inline `<span role=\"status\">` or an outer `<div>` containing a Vanilla strip with centered spinner content.\n\nEvery non-inline rendering has the same outer wrapper. `centerOnScreen` only conditionally adds the CSS-module class that gives that wrapper full-viewport-height centering and padding. The component reports no percentage, accepts no custom message, and adds no focus target.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.managed_file_input",
+  "name": "Managed File Input",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Managed File Input is a controlled single-file workflow with two mutually exclusive render states. When `value` is `null`, it renders Canonical Input as a native file picker and awaits `onFileUpload([...files])`; when `value` is a `File`, it replaces the picker with a filename, a dense delete-icon Button that invokes the supplied promise-returning remove callback, and optional label/help/error text.\n\nThe component does not retain the selected `File`, upload progress, removal progress, or failures. The parent must update `value` and surface callback errors. Its custom blur contract is unusual: the empty-state input stores its last blur event and invokes the inherited `onBlur` only after a later successful upload.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.multi_select_field",
+  "name": "Multi-Select Field",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Wraps Canonical `MultiSelect` in Landscape form-field presentation: optional outer label and help, error or caution styling, persistent feedback, a composed dropdown footer, wrapper refs, and observed open/close callbacks. Selection remains controlled by the inherited `MultiSelectProps` contract; the wrapper does not store selected items.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.pass_rate_filter",
+  "name": "Pass Rate Filter",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Composes a custom `TableFilter` with a Formik range form backed by the `passRateFrom` and `passRateTo` page parameters. Its badge counts bounds that differ from the URL defaults of 0 and 100; Reset writes those defaults immediately, while Apply writes the current valid form values.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.password_constraints",
+  "name": "PasswordConstraints",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "The **Password Constraints** component is a validation feedback list that helps users ensure their password meets security requirements in real-time. It displays a list of criteria (length, casing, numbers) that update visually to indicate success, failure, or neutral states based on the user's input.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.progress_bar",
+  "name": "Progress Bar",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Progress Bar shows determinate operation progress with a semantic `progressbar`, a visual fill, and optional percentage and estimated-time labels. It clamps progress to `0`–`100`, rounds it to the nearest integer, and includes the percentage and ETA in `aria-valuetext` when the ETA is enabled.\n\nThe component can stretch its bar to the available width and show a decorative spinner for work in flight. A `null` estimate displays configurable estimating copy; estimates of five seconds or less display configurable almost-done copy; longer estimates are formatted into seconds, minutes, or hours.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.read_only_field",
+  "name": "Read-Only Field",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Read-Only Field presents an immutable value in a form-like vertical field layout. It always renders a label element, a Canonical Tooltip wrapper positioned bottom-left with `followMouse`, a full-width locked-value row, and a lock icon. A truthy string is shown as the value; every falsy value falls back to the shared `NoData` text (`---`).\n\nThis is display markup, not a native input with `readOnly` or `disabled`. The optional tooltip can explain why the value cannot be changed, but the current trigger and follow-pointer behavior do not establish an equivalent persistent explanation for keyboard or touch users.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.search_help_popup",
+  "name": "Search Help Popup",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "Conditionally mounts a controlled Canonical modal titled `Search help`, with fixed Landscape structured-search guidance and a two-column reference table supplied by the caller. Term cells render only strings as code; description cells render only strings or valid React elements.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.search_query_editor",
+  "name": "Search Query Editor",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "A thin Landscape adapter wrapping the shared lazy-loaded `CodeEditor` component for structured search queries. It requires a Monaco `languageId`, search terms, domain vocabulary, and a `configureSearchLanguage` callback that runs only when terms are non-empty.\n\nMain use cases:\n\n- Edit Landscape search syntax with Monaco code-editing features and term-based autocomplete  \n- Integrate custom domain vocabularies (profiles, statuses, groups) into structured search  \n- Display validation errors and caution warnings with semantic form integration  \n- Control the query through `value` and `onChange` callbacks without built-in submission",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.component.tag_multi_select",
+  "name": "Tag Multi-Select",
+  "kind": "component",
+  "tier": "apps_landscape",
+  "summary": "A Landscape-specific controlled field for adding and removing instance tags. It fetches available tags via `useGetTags`, displays selected tags as dismissible Chips, filters unselected tags by case-insensitive substring, and validates typed new tags against a naming pattern before appending.\n\nMain use cases:\n\n- Assign and modify tags for Landscape instances in create/edit workflows.  \n- Allow users to discover existing tags through server-backed search or create conforming new tags inline.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.content_blocks",
+  "name": "Content Blocks",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Content Blocks is a compound layout pattern for separating a form or detail view into vertically stacked semantic sections. `Blocks` provides the stack and a shared heading-spacing mode; each `Blocks.Item` renders a `<section>` containing optional notification content, an optional heading group, and required section content.\n\nItems after the first receive a low-contrast top divider. When the group is placed directly in Vanilla panel content, the first item removes its normal top padding. The pattern organizes related content within one task or view; it does not create navigation between destinations.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.dashboard_page_composition",
+  "name": "Dashboard Page Composition",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Dashboard Page Layout is Landscape's recommended route-level composition convention using `PageMain`, `PageHeader`, and `PageContent`. In the conventional composition, one Page Header supplies optional breadcrumb navigation, one semantic page heading, and optional helper and action content, while one Page Content supplies a flex-growing region and an application error boundary around page children.\n\nThe three source components are composed by consumers rather than emitted by one exported wrapper. `PageMain` accepts arbitrary children and does not enforce the recommended header/content anatomy or cardinality. `PageHeader` measures its initial rendered height into the global `--pageheader-height` CSS custom property, and `PageContent` provides fluid or type-constrained medium alignment behavior.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.delivery_scheduling",
+  "name": "Delivery Scheduling",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Delivery Scheduling is a reusable Landscape form pattern composed from two independent Formik-bound blocks. Delivery Block chooses immediate delivery or reveals a local `datetime-local` value for scheduled delivery; Randomization Block chooses whether to reveal a numeric delay window that spreads delivery over a number of minutes.\n\nThe blocks can be used together or separately. Their components own labels, choice values, reveal/reset effects, and basic input attributes, while the exported Yup fragments own the required, future-date, integer, range, and optional expiration-relative validation used by consuming forms.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.form_field_help",
+  "name": "Form Field Help",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Form Field Help describes two related Landscape compositions for optional contextual explanation. `FieldDescription` places a text label beside a help-icon Tooltip; `CheckboxInputWithHelp` places a Canonical Input and a fixed-position help Tooltip in one flex row, with a muted icon when the input is disabled.\n\nBoth variants delegate disclosure behavior to Canonical Tooltip. They do not create persistent field help, validation feedback, or a described-by relationship between the tooltip message and the associated form control.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.header_search_controls",
+  "name": "Header Search Controls",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Defines two related search-header compositions around Canonical `SearchBox`: a Formik-backed header that either owns URL search synchronization or delegates trimmed queries to `onSearch`, and a fully controlled search box with an adjacent Help button. Both submit on the form or Search action and opt into refocusing the search input after reset.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.ignorable_notification",
+  "name": "Ignorable Notification",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Ignorable Notification is a confirmation pattern around Canonical `Notification`. Dismissing the visible notification opens a `ConfirmationModal` instead of hiding it immediately. The modal repeats the message, provides a consumer-labelled checkbox for persistent suppression, and delegates confirmed hiding to the parent through `hide`.\n\nPersistence is local to the current browser storage: confirming with the checkbox selected writes the exact string `\"true\"` under `storageKey`. On later renders, that value suppresses the notification. Closing or cancelling the modal leaves the notification visible and resets the modal's local checkbox state.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.information_grid",
+  "name": "Information Grid",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Information Grid presents read-only labelled values in a CSS container-responsive grid that adapts from four to two columns based on available width. It supports regular, password-masked, and expandable-truncated value variants for compact metadata display.\n\nMain use cases:\n\n- Display read-only attributes of a single entity, profile, or record.  \n- Show numeric zero and distinguish it from empty or missing values through the shared `NoData` state.  \n- Render values that may exceed available space using expandable truncation with outside-click collapse.  \n- Present security-sensitive data with a fixed mask (not a security boundary, but a visual courtesy).",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.instance_association",
+  "name": "Instance Association",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Instance Association is a Landscape profile-targeting pattern bound to Formik fields `all_computers` and `tags`. It always renders an “Associate to all instances” CheckboxInput; when that value is false, it fetches available tags through `useGetTags`, reveals a searchable MultiSelectField, maps selected options back to `string[]`, and renders every current Formik tag as a dismissible Chip.\n\nThe component owns data access and fixed Landscape terminology rather than exposing a generic composition API. Toggling all instances hides tag controls but does not clear the stored tag array.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.process_flow",
+  "name": "Process Flow",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Process Flow is a read-only explanatory pattern for a linear sequence. It always renders hardcoded Start and End markers, an initial vertical connector, and one Canonical Card plus trailing connector for each entry in the ordered `cards` array. Each card contains an icon, optional heading content, optional description content, and an optional child-content region.\n\nThe pattern communicates intended order, such as the operations that a confirmation will trigger. It does not model current, completed, failed, selectable, or branching steps and does not expose interaction callbacks.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.progressively_expandable_table",
+  "name": "Progressively Expandable Table",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Progressively Expandable Table composes a Canonical `ModularTable` with an optional title and a footer that reports the loaded count. When the caller has loaded fewer rows than the effective total, the footer offers one action to load up to five more rows. The separately exported footer can instead label that action “View all” and can place a caller-supplied secondary action before the count.\n\nUse this pattern for a bounded preview where rows are appended in place or where a compact table links into a complete collection. The component does not fetch data, increase a limit, navigate, announce newly loaded rows, or provide loading and error states; the parent owns those behaviors through `onLimitChange` and updated props.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.recurring_schedule",
+  "name": "Recurring Schedule",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Recurring Schedule documents the `ScheduleBlock` composition for scheduling tasks with daily, weekly, monthly, or yearly recurrence. It binds to a supplied Formik context and renders a mode select (one-time or recurring), then condition-dependent controls for start date, interval, \"on\" selector, and end behavior.\n\nMain use cases:\n\n- Guiding users through calendar-based recurrence choices with constrained controls instead of freeform cron or RRULE syntax.  \n- Supporting daily, weekly, monthly, and yearly patterns with unit-specific selectors (weekday multi-select, date-derived monthly choice, month multi-select).  \n- Displaying one-time scheduling with a single required date input.  \n- Separating validation, timezone semantics, and RRULE serialization to the owning Formik consumer (not included in the component).",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.responsive_action_group",
+  "name": "Responsive Action Group",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Responsive Action Group renders a caller-supplied button array as visible actions above a media-query breakpoint and adapts overflow into a contextual menu below. Supported elements include buttons, confirmation buttons, and contextual menus. A lone node remains visible unless `alwaysCollapse` is true.\n\nMain use cases:\n\n- Collapsing page or table commands into an overflow menu at a known viewport breakpoint.  \n- Preserving button and confirmation-button semantics across the visible/collapsed transition.  \n- Retaining destructive/confirmation handling when actions move into the menu.  \n- Grouping related commands with Canonical segmented-control styling above the breakpoint.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.responsive_header_actions",
+  "name": "Responsive Header Actions",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Responsive Header Actions renders title content beside a segmented action group, measures buttons against container width, and collapses actions that do not fit into an overflow menu. Destructive actions receive negative styling and are separated from nondestructive actions within the menu.\n\nMain use cases:\n\n- Adapting a heading row's action set to fit available measured container space without relying on viewport breakpoints.  \n- Partitioning commands into nondestructive (standard) and destructive (negative) buckets with consistent menu styling.  \n- Explicitly collapsing specific actions to the menu when more than one action is marked `collapsed: true`.  \n- Handling title semantics and heading context separately from action management.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.responsive_table_filters",
+  "name": "Responsive Table Filters",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Chooses one of two render trees from a shared breakpoint map: an inline row of the supplied filter elements at or above the configured width, or a Canonical contextual menu below it or when forced collapsed. In collapsed mode, elements whose component type has a non-empty function `name` become directional nested disclosures; other elements render directly in the menu.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.side_panel_form_actions",
+  "name": "Side Panel Form Actions",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Sticky footer pattern for side-panel forms, rendering Back, Cancel, optional secondary, and primary action buttons. The primary button uses native form submission by default or a click callback when `onSubmit` is supplied. Handles async loading states and delegates panel dismissal to `useSidePanel`.\n\nMain use cases:\n\n- Provide consistent form action layout across create/edit/delete side-panel workflows  \n- Manage async submission states with loading feedback on the primary button  \n- Support multi-step workflows with Back button navigation  \n- Enable alternative actions like save-and-continue or destructive confirmations",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.sortable_list",
+  "name": "Sortable List",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Landscape's `SortableFieldList` pattern for reordering export columns through drag-and-drop, arrow buttons, or numeric position input. Each successful reorder calls `onOrderChange` with the full updated order. The component includes table display, reset to first-render order, optional group metadata chips, FLIP animation for moves, and focus restoration.\n\nMain use cases:\n\n- Let users reorder columns in the Landscape export workflow before final submission  \n- Provide multiple reorder paths: drag, arrow buttons, and direct numeric input for accessibility and touch support  \n- Show field groups or metadata alongside orderable columns  \n- Preserve and reset to the initial column order selected by the user",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.table_filter",
+  "name": "Table Filter",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "Dispatches a discriminated `type` union to controlled single-selection, controlled multiple-selection, or custom filter content. Each branch can render inside a Canonical contextual menu or inline without a toggle; single and multiple branches can add local option search, disabled values, group-boundary separators, and branch-specific selection indicators or footer actions.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.table_filter_chips",
+  "name": "Table Filter Chips",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "A Landscape component family that displays active URL-backed or local filter selections as dismissible Canonical Chips with overflow disclosure. `TableFilterChips` reads and writes URL parameters via `usePageParams`; `SidePanelTableFilterChips` accepts descriptors directly for controlled state.\n\nMain use cases:\n\n- Place next to Landscape tables whose active filters are tracked in URL parameters.  \n- Use the base export for side-panel or modal workflows with custom filter descriptors.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.table_pagination",
+  "name": "Table Pagination",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "A Landscape component family providing four pagination variants: URL-backed offset pagination, controlled offset state, compact modal previous/next, and cursor-based token pagination. Each calculates page totals, shows count copy when data is available, and renders controls only for multi-page results.\n\nMain use cases:\n\n- Use `TablePagination` for offset-based navigation with URL-synchronized page and size parameters.  \n- Use `SidePanelTablePagination` when offset state is owned by a panel or external controller.  \n- Use `ModalTablePagination` for compact \"Page X of Y\" display in modals with known total pages.  \n- Use `TokenBasedTablePagination` when the API provides cursor-availability flags instead of page counts.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.pattern.typed_confirmation_modal",
+  "name": "Typed Confirmation Modal",
+  "kind": "pattern",
+  "tier": "apps_landscape",
+  "summary": "A Landscape wrapper around Canonical's `ConfirmationModal` that adds friction to high-consequence actions. Callers supply a confirmation phrase; the modal is disabled until entered text matches after case-insensitive comparison. The confirm action dispatches an async callback and clears the input only after resolution.\n\nMain use cases:\n\n- Protect irreversible destructive operations (permanent deletion, broad config changes) with required phrase typing.  \n- Verify user intent by requiring them to type a resource name or explicit phrase before proceeding.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.subcomponent.bold_substring",
+  "name": "Bold Substring",
+  "kind": "subcomponent",
+  "tier": "apps_landscape",
+  "summary": "Renders a plain string and wraps its first case-insensitive substring match in a semantic `strong` element. Matching is computed from lowercased copies, while all rendered text preserves the casing and character sequence supplied in `text`.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.subcomponent.inline_cell_input",
+  "name": "Inline Cell Input",
+  "kind": "subcomponent",
+  "tier": "apps_landscape",
+  "summary": "Inline Cell Input wraps Canonical Input with a local string draft. It initializes that draft once from the required `value` prop, updates only local state while typing, and calls the required promise-returning `onChange` callback with the current draft whenever the input blurs.\n\nIt is used for compact table-cell editing where persistence belongs to the parent. Despite the callback name, `onChange` is a blur-commit callback rather than a native change event; the component does not await it, expose pending/success/failure state, or resynchronize the draft when the prop changes later.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.subcomponent.label_with_description",
+  "name": "Label With Description",
+  "kind": "subcomponent",
+  "tier": "apps_landscape",
+  "summary": "Label with Description is a small presentational subcomponent for rich option or summary labels. It renders a primary paragraph, followed by muted supporting content in `<small>`, with an optional fixed-text `learn more` link that opens a new tab.\n\nThe link stops click propagation so it can be activated inside an otherwise clickable option without selecting or triggering the surrounding control. Despite its name, the component does not render a semantic `<label>` or programmatically associate itself with a form field.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.subcomponent.nested_dropdown_item",
+  "name": "Nested Dropdown Item",
+  "kind": "subcomponent",
+  "tier": "apps_landscape",
+  "summary": "Renders a native button that toggles an adjacent nested panel to the left or right of a contextual-menu item. Valid non-fragment element content is cloned with `inline: true`; outside interaction closes only the nested panel, while any click that bubbles through the open panel optionally asks the owning menu to close.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.subcomponent.pluralized_bold_count",
+  "name": "Pluralized Bold Count",
+  "kind": "subcomponent",
+  "tier": "apps_landscape",
+  "summary": "Renders a locale-formatted count in a semantic `strong` element followed by the noun in its singular or plural form. The singular form is used only when the count is exactly `1`; every other value, including `0` and negative numbers, uses the plural form.\n\nMain use cases:\n\n- Emphasizing how many records a confirmation or destructive action will affect.  \n- Summarizing a selection count inside a sentence in a side panel or modal.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_landscape.subcomponent.select_all_results_prompt",
+  "name": "Select All Results Prompt",
+  "kind": "subcomponent",
+  "tier": "apps_landscape",
+  "summary": "Select All Results Prompt is an informational row that lets a user extend a partial selection to the entire result set. It reports the current selection with an information icon and offers a link-style button labelled `Select all {totalCount} {plural}.` that calls `onClick`. It owns no selection state, scope, or visibility.\n\nMain use cases:\n\n- Extending a page-level selection to every row matching the current search and filters.  \n- Confirming how many items are selected before a bulk action is chosen.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.accordion",
+  "name": "Accordion",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.avatar",
+  "name": "Avatar",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **UserAvatar** component is used to represent a user. It can display an image, initials, or a fallback icon.\n\n**Main Use Cases:**\n\n- **User Profile:** Display the user’s profile picture.\n- **Comments:** Show the avatar of the user who wrote a comment.\n- **Lists:** Represent users in a list of participants or contacts.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.badge",
+  "name": "Badge",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Badge** component is a small, non-interactive element that is used to display a short piece of information, such as a number or a status.\n\n**Main Use Cases:**\n\n- **Notifications:** Display the number of new notifications.\n- **Status:** Indicate the status of an item, such as “New” or “Updated”.\n- **Counts:** Show the number of items in a list.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.breadcrumbs",
+  "name": "Breadcrumbs",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Breadcrumbs** component is a navigation aid that helps users to keep track of their location within a website or application.\n\n**Main Use Cases:**\n\n- **Navigation:** Provide a clear path back to the homepage.\n- **Hierarchy:** Show the user their current location in the hierarchy of the website.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.button",
+  "name": "Button",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Button** component is an interactive element that allows users to trigger an action.\n\n**Main Use Cases:**\n\n- **Actions:** Trigger an action, such as submitting a form or opening a dialog.\n- **Navigation:** Navigate to a different page or view.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.checkbox_input",
+  "name": "CheckboxInput",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Checkbox** component is a form element that allows users to select one or more options from a list.\n\n**Main Use Cases:**\n\n- **Forms:** Used in forms to allow users to select multiple options from a list of choices.\n- **Settings:** Used in settings pages to allow users to configure their preferences.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.chip",
+  "name": "Chip",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Chip** component is a small, interactive element that is used to display a piece of information, such as a filter or a selection.\n\n**Main Use Cases:**\n\n- **Filters:** Represent a filter that has been applied.\n- **Selections:** Represent an item that has been selected.\n- **Tags:** Represent a tag that has been assigned to an item.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.combobox",
+  "name": "Combobox",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox** component is a combination of a text input and a dropdown list. It allows users to filter a list of options by typing a search query.\n\n**Main Use Cases:**\n\n- **Filtering:** Filter a long list of options.\n- **Search:** Provide a quick way to find a specific option.\n- **Autocomplete:** Provide suggestions as the user types.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.description_list",
+  "name": "DescriptionList",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **DescriptionList** component is used to display a list of key-value pairs.\n\n**Main Use Cases:**\n\n- **Metadata:** Display metadata about an object.\n- **Definitions:** Provide definitions for a list of terms.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.drawer",
+  "name": "Drawer",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "SidePanel is a dialog UI block that slides in from the right edge of the viewport. It keeps the underlying page visible and allows users to inspect or edit information in context without navigating away.\n\nMain use cases:\n\n- Showing details of a selected list item alongside the list.\n- Editing or configuring an item without losing place in a workflow.\n- Temporarily displaying extended information that should not fully replace the current page.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.link",
+  "name": "Link",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.log",
+  "name": "Log",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "Log is a structured, scrollable table for displaying sequential log entries with line numbers, timestamps, and message content. Use it to surface build output, deployment pipelines, system events, or any append-style stream of timestamped text. The component handles timestamp formatting (UTC, local, or explicit timezone), optional line-level linking via URL fragment targeting, line wrapping control.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.markdown_editor",
+  "name": "MarkdownEditor",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.modal",
+  "name": "Modal",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "Modal is a blocking overlay UI block for focused tasks that should temporarily interrupt interaction with the underlying page. It supports declarative trigger wiring, custom content composition, and imperative open/close methods.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.pagination",
+  "name": "Pagination",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.popover",
+  "name": "Popover",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.radio_input",
+  "name": "RadioInput",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Radio** component is a form element that allows users to select one option from a list of mutually exclusive options.\n\n**Main Use Cases:**\n\n- **Forms:** Used in forms to allow users to select a single option from a list of choices.\n- **Settings:** Used in settings pages to allow users to configure their preferences.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.relative_timestamp",
+  "name": "RelativeTimestamp",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.select_input",
+  "name": "SelectInput",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "## Description\n\nThe **Select** component is a form element that allows users to choose one option from a predefined list. It is a compact way to present a list of options, as only the selected option is visible by default.\n\n**Main Use Cases:**\n\n- **Forms:** Used in forms to allow users to select a single option from a list of choices.\n- **Settings:** Used in settings pages to allow users to configure their preferences.\n- **Filtering:** Used to filter a list of items based on a selected category.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.spinner",
+  "name": "Spinner",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.switch",
+  "name": "Switch",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Switch** component is a form element that allows users to toggle between two states, such as on and off.\n\n**Main Use Cases:**\n\n- **Settings:** Used in settings pages to allow users to enable or disable a feature.\n- **Forms:** Used in forms to allow users to make a binary choice.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.table",
+  "name": "Table",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.text_input",
+  "name": "TextInput",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **TextInput** component is a form element that allows users to enter a single line of text.\n\n**Main Use Cases:**\n\n- **Forms:** Used in forms to allow users to enter a short text, such as a name or an email address.\n- **Search:** Used as the base for a search input.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.textarea_input",
+  "name": "TextareaInput",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Textarea** component is a form element that allows users to enter a multi-line text input.\n\n**Main Use Cases:**\n\n- **Forms:** Used in forms to allow users to enter a long text, such as a comment or a message.\n- **Editors:** Used as the base for a simple text editor.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.timestamp",
+  "name": "Timestamp",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.component.tooltip",
+  "name": "Tooltip",
+  "kind": "component",
+  "tier": "apps_launchpad",
+  "summary": "The **Tooltip** is a small pop-up box that appears when a user hovers over an element. It provides additional information about the element, such as its name or a brief description.\n\n**Main Use Cases:**\n\n- **Clarification:** Provide more information about an icon or a button.\n- **Hints:** Offer hints or instructions for a form field.\n- **Data Visualization:** Show the exact value of a data point on a chart.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-checkbox_option",
+  "name": "Combobox.CheckboxOption",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox CheckboxOption** is a subcomponent of the Combobox that represents an option that can be selected with a checkbox. It is used for multi-select Comboboxes.\n\n**Main Use Cases:**\n\n- **Multi-select:** Allow users to select multiple options from a list.\n- **Filtering:** Used in filtering interfaces where users can select multiple criteria.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-footer",
+  "name": "Combobox.Footer",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox Footer** is a subcomponent of the Combobox that provides a dedicated area for actions, such as “Apply” or “Cancel” buttons.\n\n**Main Use Cases:**\n\n- **Actions:** Provide a clear and consistent location for primary and secondary actions.\n- **Information:** Display additional information, such as the number of selected items.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-group",
+  "name": "Combobox.Group",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox Group** is a subcomponent of the Combobox that allows for grouping of options under a common label.\n\n**Main Use Cases:**\n\n- **Categorization:** Group related options together to improve scannability.\n- **Hierarchy:** Create a visual hierarchy within the list of options.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-helper",
+  "name": "Combobox.Helper",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox Helper** is a subcomponent of the Combobox that provides a dedicated area for displaying helper text or instructions.\n\n**Main Use Cases:**\n\n- **Instructions:** Provide instructions on how to use the Combobox.\n- **Hints:** Offer hints or suggestions to the user.\n- **Validation:** Display validation messages.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-loading",
+  "name": "Combobox.Loading",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox Loading** is a subcomponent of the Combobox that is displayed when the options are being loaded asynchronously.\n\n**Main Use Cases:**\n\n- **Feedback:** Provide feedback to the user that the options are being loaded.\n- **Prevent interaction:** Prevent the user from interacting with the Combobox while the options are loading.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-no_results",
+  "name": "Combobox.NoResults",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox NoResults** is a subcomponent of the Combobox that is displayed when there are no matching results for the user’s search query.\n\n**Main Use Cases:**\n\n- **Feedback:** Provide feedback to the user that their search query did not match any results.\n- **Guidance:** Offer guidance on what to do next, such as trying a different search query.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-radio_option",
+  "name": "Combobox.RadioOption",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox RadioOption** is a subcomponent of the Combobox that represents an option that can be selected with a radio button. It is used for single-select Comboboxes where the selection needs to be visually represented.\n\n**Main Use Cases:**\n\n- **Single-select:** Allow users to select a single option from a list.\n- **Visual selection:** Provide a clear visual indication of the selected option.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.combobox-search",
+  "name": "Combobox.Search",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **Combobox Search** is a subcomponent of the Combobox that provides a search input field to filter the options.\n\n**Main Use Cases:**\n\n- **Filtering:** Allow users to filter a long list of options.\n- **Search:** Provide a quick way to find a specific option.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.description_list-item",
+  "name": "DescriptionList.Item",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "The **DescriptionList Item** is a subcomponent of the DescriptionList that represents a key-value pair.\n\n**Main Use Cases:**\n\n- **Metadata:** Display metadata about an object.\n- **Definitions:** Provide definitions for a list of terms.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.log-line",
+  "name": "Log.Line",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "Log.Line is a single row within a Log table, combining a line number, an optional timestamp, and free-form message content. It must be used as a direct child of Log. The line number cell supports a custom snippet to enable deep-linking (e.g. wrapping the number in a Link), and each line can be individually permalink-addressable via its `id` attribute and the browser's native URL fragment mechanism.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.modal-content-body",
+  "name": "Modal.Content.Body",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "Modal.Content.Body is the main narrative region inside modal content. It carries explanatory text, form fields, or other core task UI.\n\nMain use cases:\n\n- Present decision context and consequences.\n- Host primary interaction controls such as form elements.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.modal-content-footer",
+  "name": "Modal.Content.Footer",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "Modal.Content.Footer is the action row region for modal controls.\n\nMain use cases:\n\n- Place confirm/cancel actions in a predictable location.\n- Preserve consistent action alignment across modal variants.\n- Support variable action count with wrapping behavior.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.modal-content-header-close_button",
+  "name": "Modal.Content.Header.CloseButton",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "Modal.Content.Header.CloseButton is the specialized dismiss control for modal headers. It is a button-based close action with predefined visual and icon behavior.\n\nMain use cases:\n\n- Provide a standard dismiss affordance in the header.\n- Keep close action visually consistent across modal instances.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.modal-content-header",
+  "name": "Modal.Content.Header",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "Modal.Content.Header is the top section of modal content. It establishes dialog intent and can include a trailing close control.\n\nMain use cases:\n\n- Display concise modal title text.\n- Pair title with a dismiss control.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.modal-content",
+  "name": "Modal.Content",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "Modal.Content is the structured content container subcomponent for Modal. It organizes dialog content into predictable regions.\n\nMain use cases:\n\n- Build a complete modal body with header, content, and footer actions.\n- Add a close affordance aligned in the header using Modal.Content.Header.CloseButton.\n- Keep action rows consistently right-aligned and wrapped for variable button counts.\n\nUse Modal.Content when modal content needs a canonical structure and reusable semantics. Use custom children directly on Modal when the layout must be intentionally non-standard",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.side_panel-content-body",
+  "name": "SidePanel.Content.Body",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "SidePanel.Content.Body is the main narrative region inside side panel content. It carries explanatory text, form fields, or other core task UI.\n\nMain use cases:\n\n- Present decision context and consequences.\n- Host primary interaction controls such as form elements.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.side_panel-content-footer",
+  "name": "SidePanel.Content.Footer",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "SidePanel.Content.Footer is the action row region for side panel controls.\n\nMain use cases:\n\n- Place confirm/cancel actions in a predictable location.\n- Preserve consistent action alignment across side panel variants.\n- Support variable action count with wrapping behavior.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.side_panel-content-header-close_button",
+  "name": "SidePanel.Content.Header.CloseButton",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "SidePanel.Content.Header.CloseButton is the specialized dismiss control for modal headers. It is a button-based close action with predefined visual and icon behavior.\n\nMain use cases:\n\n- Provide a standard dismiss affordance in the header.\n- Keep close action visually consistent across side panel instances.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.side_panel-content-header",
+  "name": "SidePanel.Content.Header",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "SidePanel.Content.Header is the top section of side panel content. It establishes dialog intent and can include a trailing close control.\n\nMain use cases:\n\n- Display concise side panel title text.\n- Pair title with a dismiss control.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_launchpad.subcomponent.side_panel-content",
+  "name": "SidePanel.Content",
+  "kind": "subcomponent",
+  "tier": "apps_launchpad",
+  "summary": "SidePanel.Content is the structured content container subcomponent for SidePanel. It organizes dialog content into predictable regions.\n\nMain use cases:\n\n- Build a complete side panel body with header, content, and footer actions.\n- Add a close affordance aligned in the header using MoSidePaneldal.Content.Header.CloseButton.\n- Keep action rows consistently right-aligned and wrapped for variable button counts.\n\nUse SidePanel.Content when modal content needs a canonical structure and reusable semantics. Use custom children directly on SidePanel when the layout must be intentionally non-standard",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.back_link",
+  "name": "BackLink",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **BackLink** component is a navigational breadcrumb element that provides users with contextual back navigation within a multi-step workflow. It displays a clickable back link with a left-pointing chevron icon, followed by the current page or step title, creating a clear visual hierarchy of \"← Previous Context / Current Context\".\n\n\n\n**Primary purpose**\n\nThis component enables intuitive backward navigation while maintaining context awareness, helping users understand their current location within a multi-step process and providing an easy path to return to the previous state.\n\n\n\n**Main use cases**\n\n- **Multi-Step modal navigation**: Navigate between steps in complex modal workflows like volume creation, instance migration, or storage configuration, where users need to move back and forth between different configuration stages\n- **Hierarchical form flows**: Provide navigation within nested form sections, such as permission group management where users drill down into specific configuration areas and need clear paths back to parent forms\n- **Wizard-style workflows**: Enable step-by-step process navigation in creation wizards (custom ISO upload, volume setup) where users may need to revisit previous steps to modify selections\n\n\n\n**Key features**\n\n- **Visual hierarchy**: Uses chevron-left icon and breadcrumb-style text formatting to clearly indicate navigation direction and current context\n- **Contextual labeling**: Displays both the previous context (back link text) and current context (title) for clear orientation\n- **Click handler integration**: Accepts custom onClick functions to handle state changes, modal navigation, or route transitions",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.code_snippet_with_copy_button",
+  "name": "CodeSnippetWithCopyButton",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **CodeSnippetWithCopyButton** component is a CodeSnippet (from `react-components`) with a `CopyToClipboard` component embedded in the code.\n\n\n\n**Primary purpose**\n\nThis component is used to display code content that users are expected to copy and execute elsewhere. It enhances the standard code snippet presentation by embedding copy functionality directly within the formatted code block.\n\n\n\n**Main use cases**\n\n- **Command line instructions**: terminal commands, shell scripts, or CLI instructions that users need to execute in their local environments\n- **Configuration examples**: configuration file snippets, YAML blocks, or JSON structures that users should copy into their project files\n- **Credentials and tokens**: public keys, access tokens, or other sensitive values that need to be copied securely\n- **Documentation code blocks**: code examples or samples in tutorials or documentation that readers should copy and try\n\n\n\n**When to use:**\n\n- ✅ C**ode or commands** that users are expected to run or implement\n- ✅ **Code examples** in documentation or tutorials where users want to copy and experiment\n- ✅ **Configuration snippets** that users need to integrate into their own files or systems\n\n\n\n**When not to use**\n\n- ❌ **Non-executable text content** that doesn't require code formatting or syntax highlighting\n- ❌ **Editable code examples** where users need to modify the content before copying\n- ❌ **Content that rarely gets copied**, where CodeSnippet would be more efficient",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.confirmation_checkbox",
+  "name": "ConfirmationCheckbox",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **ConfirmationCheckbox** extends the ConfirmationModal with a checkbox in the footer of the modal. It is used where users must explicitly acknowledge or confirm specific conditions before proceeding with an action. The action is usually dangerous and/or permanent.\n\n\n\n**Main use cases**:\n\n1. **Force action confirmation** - the below actions can be perform with or without `force` flag:\n\n  - Force stopping running instances\n  - Force deleting active instances\n  - Force restarting instances in problematic states\n\n1. **Prerequisite acknowledgment** - Ensures users have completed required steps before continuing:\n\n  - users confirm they have copied authentication token in a safe place after creating an identity (in this case, the `Done` button is disabled until the **ConfirmationCheckbox** is checked)\n  - users confirm they acknowledge data loss warnings in destructive operations (eg restoring an instance “with state” when using a snapshot of the instance)\n  - users confirm they understand irreversible actions (eg permanently deleting an entity)\n\n\n\n**When to use**:\n\n- ✅ When you need an additional safety check before executing potentially harmful actions\n- ✅ When users must acknowledge they understand the consequences of their action\n- ✅ When implementing `force` variants of standard operations\n- ✅ When users need to confirm completion of prerequisite steps\n- ✅ In confirmation modals where state-controlled checkbox behavior is needed",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.doc_link",
+  "name": "DocLink",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **DocLink** component provides a specialized interface for creating links to external documentation pages with consistent behavior and security practices. It automatically constructs URLs by combining a base documentation URL with specific page paths, ensuring all documentation links follow the same pattern while opening in new tabs to preserve user context.\n\n\n\n**Primary purpose**\n\nThis component serves as a standardized solution for linking to external documentation from within the application interface. It eliminates the need to manually construct full documentation URLs and ensures consistent link behavior, security attributes, and visual indicators across all documentation references in the application.\n\n\n\n**Main use cases**\n\n- **Empty state**: there are no entities created yet, so use **DocLink** to show the user how to create an entity\n-  In **HelpLink**: component used mainly in headers to display a title followed by a help icon. The help icon is wrapper into a **DocLink** component.\n- **In the main navigation menu** to link documentation\n- **In input’s help text in forms**\n- **In notifications**\n\n\n\n**When to use**\n\n- ✅ **External documentation references** that need to open in separate tabs to preserve user context\n- ✅ **Consistent documentation URL patterns** where you need to append paths to a base documentation URL\n- ✅ **Visual consistency requirements** for external documentation links across the application\n- ✅ **Dynamic documentation URLs** where the base URL might change based on configuration or environment\n\n\n\n**When not to use**\n\n- ❌ **Internal application navigation** where you need to stay within the same tab or window (use standard router links instead)\n- ❌ **Non-documentation external links** such as social media, external tools, or general websites (use standard anchor elements instead)\n- ❌ **Download links** or file references that don't represent browsable documentation\n- ❌ **Same-page anchor links** or internal section navigation within the current page\n- ❌ **Links that require custom click handling** or complex interaction behavior beyond simple navigation",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.favorite_star_icon_button",
+  "name": "FavoriteStarIconButton",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "Used in LXD context switcher, which is a dropdown list of projects. When you star a project using the star icon button, it moves to the group of favorites at the top of the context switcher.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.meter",
+  "name": "Meter",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **Meter** component is a visual progress indicator designed to display percentage-based data with accompanying descriptive text. It renders a horizontal bar that fills proportionally to represent usage, capacity, or completion metrics.\n\n\n\n**Primary purpose**\n\nThis component visualizes numeric data as a percentage-filled bar, making it easy for users to quickly assess levels, usage, or progress at a glance.\n\n**Main use cases**\n\n- **Resource utilization**: Display storage usage, memory consumption, CPU load, or network bandwidth utilization\n- **Dual-Value Metrics**: Present two related percentage values simultaneously (e.g., allocated vs used, or primary vs secondary usage)\n- **Progress Tracking**: Indicate completion status of operations, downloads, or multi-step processes\n\n  \n**Key features**\n\n- **Single or dual display**: Can show one primary percentage or two complementary percentages\n- **Contextual text**: Includes descriptive text below the meter for clarity\n- **Hover information**: Optional tooltip support for additional details\n- **Responsive styling**: Automatically adapts to container width while maintaining minimum visibility",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.output_field",
+  "name": "OutputField",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The OutputField component is a read-only display element that presents labelled information in a consistent, structured format. Use output fields to display read-only information with a label and optional help text. Output fields are ideal for displaying calculated values or results of user input in a consistent format, making them well suited for form contexts where certain values are derived or system-generated rather than directly editable by the user.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.rename_header",
+  "name": "RenameHeader",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **RenameHeader** component is a specialized header that combines breadcrumb navigation with inline renaming functionality. It provides users with contextual navigation while enabling direct editing of the current resource name through a toggle-based interface that transforms between display and edit modes.\n\n\n\n**Primary purpose**\n\nThis component serves as a page header that shows navigation hierarchy through breadcrumbs while offering seamless inline editing capabilities for the current resource name, eliminating the need for separate editing pages or modals.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.component.tab_links",
+  "name": "TabLinks",
+  "kind": "component",
+  "tier": "apps_lxd",
+  "summary": "The **TabLinks** component is a wrapper that extends `canonical/react-components` [Tabs](vscode-file://vscode-app/usr/share/code/resources/app/out/vs/code/electron-browser/workbench/workbench.html) by automatically handling URL navigation and browser history management when users switch between tabs.\n\n\n\n**Primary purpose**\n\nThis component creates a set of navigational tabs where each tab corresponds to a different route/URL, allowing users to navigate between related sections or views while maintaining proper browser history and bookmarkable URLs.\n\n\n\n**Main use cases**\n\n1. **Page section navigation**: Organize different views or sections of a page (e.g., \"Overview\", \"Settings\", \"Logs\") where each tab represents a distinct route\n2. **Multi-step workflows**: Guide users through sequential steps or categories where each tab represents a stage in a process",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_lxd.subcomponent.copy_to_clipboard",
+  "name": "CopyToClipboard",
+  "kind": "subcomponent",
+  "tier": "apps_lxd",
+  "summary": "The **CopyToClipboard** component provides a user-friendly way to copy text values to the clipboard with a single click. It combines content display with an integrated copy button, offering immediate visual feedback. It can have a custom tooltip message, if not it will say “Copy” on hover.\n\nThe icon is copy-to-clipboard. After copied, the icon changes to task-outstanding.\n\n\n\n**Primary purpose**\n\nThis component serves as a reusable interface element that displays content alongside a copy button, eliminating the need for users to manually select and copy text. It's designed to improve user experience when working with read-only values that are frequently copied to other applications or contexts.\n\n\n\n**Main use cases**\n\n- **Code snippets**: command lines, configuration snippets, or code samples\n- **Credentials and tokens**: public keys, access tokens, or other sensitive values that need to be copied securely\n- **System identifiers**: ids, names and other system-generated identifiers\n\n\n\n**When to use**\n\n- ✅ **Read-only content** that users frequently need to copy elsewhere\n- ✅ **Long or complex strings** that are difficult to select manually\n- ✅ **System-generated values** like UUIDs, hashes, or auto-generated names\n- ✅ **Technical data** such as IP addresses, ports, or configuration values\n\n\n\n**When not to use**\n\n- ❌ Editable input fields (use standard form inputs instead)\n- ❌ Very short, easily selectable text where the copy button adds unnecessary complexity\n- ❌ Content that rarely gets copied, where the copy button would be unused",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_portal.component.badge",
+  "name": "Badge",
+  "kind": "component",
+  "tier": "apps_portal",
+  "summary": "Mainly used to display a certain value/number in a condensed fashion.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_portal.component.credit_card_input",
+  "name": "CreditCardInput",
+  "kind": "component",
+  "tier": "apps_portal",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_portal.component.key_value_pair",
+  "name": "Key value pair",
+  "kind": "component",
+  "tier": "apps_portal",
+  "summary": "Key-value pairs help present a pair of data in a structured way. They are useful for displaying data in an organized manner, making it easier to understand and process information on the screen. Key value pairs consist of properties (keys) each paired with their respective values.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_portal.layout.details_view",
+  "name": "Details view",
+  "kind": "layout",
+  "tier": "apps_portal",
+  "summary": "The Details view is the deepest level of navigation, the page for a single object or topic (a token, a user, an order). It sits at the end of a drill-down: a table, or list, or dashboard names a group of objects, the Details view shows everything about one and is where all actions on that thing live.  \n  \nUse it when a subject has more attributes, settings, or actions than a table row can hold. It groups those into labelled sections (identity, configuration, related resources) so people can read the full state of one entity and act on it in place. If you only need to compare or scan many items, use a list or table instead, reach for a Details view when the user has already chosen which *one*.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_portal.pattern.purchase_summary",
+  "name": "Purchase summary",
+  "kind": "pattern",
+  "tier": "apps_portal",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_portal.subcomponent.read_only_modal",
+  "name": "Read only modal",
+  "kind": "subcomponent",
+  "tier": "apps_portal",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_support.component.data_spotlight",
+  "name": "Data spotlight",
+  "kind": "component",
+  "tier": "apps_support",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_support.subcomponent.ai_prompt_input",
+  "name": "AI prompt input",
+  "kind": "subcomponent",
+  "tier": "apps_support",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.component.complex_multi_select",
+  "name": "Complex multi select",
+  "kind": "component",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.component.label-highlight",
+  "name": "Label.Highlight",
+  "kind": "component",
+  "tier": "apps_workplace",
+  "summary": "This component is a variant (?) of the [Tag](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-osLY8UcQUp) component. It is a read-only label, meant to stand out when multiple labels are used.  \nPossible names: High contrast label chips, highlighted label chip.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.component.org_chart",
+  "name": "OrgChart",
+  "kind": "component",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.component.rule",
+  "name": "Rule",
+  "kind": "component",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.component.skip_link",
+  "name": "SkipLink",
+  "kind": "component",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.component.theme_switcher",
+  "name": "ThemeSwitcher",
+  "kind": "component",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.pattern.callout_numbers_card",
+  "name": "Callout numbers card",
+  "kind": "pattern",
+  "tier": "apps_workplace",
+  "summary": "A high-level dashboard widget designed to display crucial **Key Performance Indicators (KPIs)** at a glance. This component groups individual metric cards in a horizontal grid, combining primary callout numbers, contextual comparison badges, and minimalist trend sparklines to give users immediate, actionable insights.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.pattern.confirmation_modal",
+  "name": "ConfirmationModal",
+  "kind": "pattern",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.pattern.org_event_card",
+  "name": "OrgEventCard",
+  "kind": "pattern",
+  "tier": "apps_workplace",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "apps_workplace.subcomponent.multi_select_input",
+  "name": "MultiSelectInput",
+  "kind": "subcomponent",
+  "tier": "apps_workplace",
+  "summary": "A MultiSelect input that allows selection (and selection clearing) over a group of options.\n\n\n\nThis is proposed within Workplace tier first as none of the current React form components support the combobox behavior shown in the design mock above.\n\nWe could adapt the [Launchpad Combobox component](https://ds-svelte-global.canonical.com/?path=/story/components-combobox--in-a-popover).",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "documentation.layout.content_page_layout",
+  "name": "ContentPageLayout",
+  "kind": "layout",
+  "tier": "documentation",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "documentation.layout.documentation_layout",
+  "name": "DocumentationLayout",
+  "kind": "layout",
+  "tier": "documentation",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "documentation.layout.library_layout",
+  "name": "LibraryLayout",
+  "kind": "layout",
+  "tier": "documentation",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "documentation.layout.search_page_layout",
+  "name": "SearchPageLayout",
+  "kind": "layout",
+  "tier": "documentation",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "documentation.pattern.library_side_navigation",
+  "name": "LibrarySideNavigation",
+  "kind": "pattern",
+  "tier": "documentation",
+  "summary": "This component is the side navigation (SN) implemented for the [Canonical Reference Library](library.canonical.com). The way this component works it shows a side navigation tree that starts in a single root and it should show folders and files on each of their respective level.  The SN should start with all folder close showing just a single level, but when extended it should be able to show up to 6 levels of depth. The side navigation should let the user navigate using the arrows without loading a new page until the user click a specific tittle. The SN should be able to render an infinite level of depth, they way this works with the max 6 level rendering is that if there is a 7th level, the first level is hidden showing only from 2-7. On the folder component you can group files and folders underneath, you can have a custom sorting or an alphabetical sorting and can implement soft roots (When an specific folder is selected it hides the rest of the navigation and focus only on that folder and the children)\n\nMain functionalities:\n\n- show navigation tree \n- It need to render at the most 6 level of depth \n- infinite level of depth → implies if a seventh level is shown you hide the first\n- Grouping per folders\n- Sorting (custom and alphabetically) \n- Soft roots: When an specific folder is selected it hides the rest of the navigation and focus only on that folder and the children \n\nUse case:\n\n- The [canonical reference library](library.canonical.com)",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.accordion",
+  "name": "Accordion",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The accordion is a vertically stacked content area which can be collapsed and expanded to reveal or hide its contents. An  can be opened or closed independently of its surrounding counterparts (i.e: multiple accordions can be open at the same time). \n\nAccordions can help browse different pieces of related content in a more efficient way. Be wary that they can also hide content from users and are not suitable when a user is meant to read all of the page content.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.announcement",
+  "name": "Announcement",
+  "kind": "component",
+  "tier": "global",
+  "summary": "An announcement is a persistent, high-visibility UI block used to communicate time-sensitive or critical contextual information directly within a page. These are not triggered by specific system or user events, instead they are non-transient call-outs used for broad organizational updates, compliance warnings, or upcoming deadlines.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.avatar",
+  "name": "Avatar",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 1,
+  "libraries": [
+   "svelte-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.badge",
+  "name": "Badge",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A badge is a read-only visual indicator for numeric values. Usually, it is used in other components to show a number of elements contained in that component.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.breadcrumbs",
+  "name": "Breadcrumbs",
+  "kind": "component",
+  "tier": "global",
+  "summary": "Breadcrumbs are a navigational aid that shows users their current location within a product’s information hierarchy. They provide a clear path from the root of the information architecture (IA) to the current page, allowing users to quickly understand where they are and easily navigate back to previous levels in the IA. Breadcrumbs should reflect the IA, not the user's path they took to arrive at the current page. They work best in websites or applications with multiple levels of hierarchy and are particularly useful when users might arrive at deep pages through search or external links.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.button",
+  "name": "Button",
+  "kind": "component",
+  "tier": "global",
+  "summary": "Buttons trigger actions within an interface, typically involving data transformation or manipulation. They provide clear visual indicators of the primary actions users can perform on a page or section.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.button_link",
+  "name": "ButtonLink",
+  "kind": "component",
+  "tier": "global",
+  "summary": "reference: [https://github.com/canonical/design-system/discussions/8](https://github.com/canonical/design-system/discussions/8)",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.card",
+  "name": "Card",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A card is a container that represents one data object in a structure shared by every card in its set. Unlike the more flexible Tile, cards are shown side by side, so their predictable structure lets users compare attributes across objects. Use it for machines, images or plans, where each object has the same fields.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.checkbox_field",
+  "name": "CheckboxField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for a single yes/no decision, pairing a binary choice with its label, optional guidance, and validation. Use it when a user must accept, enable, or opt in to one independent thing as part of a form.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.chip",
+  "name": "Chip",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A chip is a compact, interactive component used to represent an attribute, entity, while facilitating secondary actions. Chips elevate specific information in the visual hierarchy, such as categories or selected tags, allowing users to trigger contextual behaviors like filtering, triggering a [Popover](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-i-62pvfoOF), selection, or dismissal. Unlike the [Tag](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-osLY8UcQUp), chips are always actionable. Chips should complement, rather than replace, the primary page actions.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.choices_field",
+  "name": "ChoicesField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for selecting one or several options from a set of text-labelled choices, with control over whether the options sit inline or stacked. Each option may carry a one-line muted description. It frames the set with a label, optional guidance, and validation.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.code_snippet-content",
+  "name": "CodeSnippet.Content",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.code_snippet-header",
+  "name": "CodeSnippet.Header",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.code_snippet",
+  "name": "CodeSnippet",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The code snippet component displays multi-line or complex code, commands, and technical content that requires distinct visual treatment from surrounding content. This covers full code files, terminal commands, and their output. It supports showing code in multiple languages and different versions of a product or library. For single-line code, use the [InlineCode](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-SbanhxEvMc) component's inline variant instead.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.color_field",
+  "name": "ColorField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.combobox_field",
+  "name": "ComboboxField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for choosing one or several values from a large set by typing to filter, then selecting from the narrowed list. It frames the entry with a label, optional guidance, and validation, and suits sets too long to scan comfortably.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.contextual_menu",
+  "name": "ContextualMenu",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A contextual menu provides secondary actions and options that can be attached to various interface controls, including Buttons, command Links, and right-click interactions. It displays relevant actions based on the context of the element or area it's associated with, helping to keep the interface clean while making additional functionality easily accessible when needed.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.data_tooltip",
+  "name": "DataTooltip",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The data tooltip is a tooltip designed specifically for data visualisation. Its primary purpose is to reveal values when users interact with charts, graphs, maps, or other data-driven elements.  It is used for displaying metrics on hover, clarifying data points that cannot be fully shown in the visual itself. \n\nThis variant helps users interpret information accurately without cluttering the interface with labels that are always visible.\n\nRelated to [Tooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-ONb9LwkGvW) and [WrapperTooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-69TNyYt7M9).",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.date_field",
+  "name": "DateField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting a single calendar date from the user, such as a start day, deadline, or date of birth. It frames the entry with a label, optional guidance, and validation, lets the user pick a day from a calendar metaphor, and can confine the selection to an allowed range of dates.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.date_time_field",
+  "name": "DateTimeField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting a combined date and time from the user, such as a scheduled event, deadline with a cut-off hour, or timestamp. It frames the entry with a label, optional guidance, and validation, lets the user pick a calendar day and a time of day together, and can confine the selection to an allowed range and to set increments.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.drag_and_drop_list",
+  "name": "DragAndDropList",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The DragAndDropList component enables users to reorder items within a single-dimensional list through direct pointer, keyboard or touch interaction. Its primary purpose is to allow sequence manipulation via multiple different methods.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.dropdown_button",
+  "name": "DropdownButton",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A Dropdown Button is a specialized button that includes a persistent chevron icon to indicate nested functionality. Unlike standard [Button](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-8SdtbQUhTr)s that execute a single, immediate action, the Dropdown Button reveals a [ContextualMenu](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-riXODq1wpR) of options or controls. This visual cue ensures users understand that an interaction will expand the interface to provide further choices rather than triggering an instantaneous system change.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.file_upload_field",
+  "name": "FileUploadField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form field for attaching one or more files. It wraps the upload control ([FileUploadInput](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-ueHBQBbs9M)) in the standard field frame: a label, a description with the file limits, and the control itself, which shows the validation messages when a file is rejected. It is the component to use when a form needs a file from the user.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.heading",
+  "name": "Heading",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The heading component is used to signify the hierarchical structure of a page serving as titles for different segments of the page such as entire page, section or blocks (when applicable). It breaks up content into easily consumable parts, helping users scan the interface and understand the relationship between different blocks of information, relying on hierarchy.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.hidden_field",
+  "name": "HiddenField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control that carries a value with the form without presenting it to the user — used for contextual or system values that must travel with a submission but are not user-editable. It renders no label, guidance, or visible entry.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.icon",
+  "name": "Icon",
+  "kind": "component",
+  "tier": "global",
+  "summary": "Icons function as visual anchors. They are designed to be metaphorically clear and aesthetically consistent, ensuring that when paired with text or some cases standalone users can identify key interactions and system states at a glance. Only Icons which are near universally understood (like delete or edit) can stand on their own,  but even those need accompanying tooltips to explain them.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.icon_button",
+  "name": "IconButton",
+  "kind": "component",
+  "tier": "global",
+  "summary": "An icon button is a square [Button](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-8SdtbQUhTr) with one icon and no visible label. Use it for common actions with a recognizable icon, such as edit or delete in a table row, a settings panel trigger, or toolbar actions. Its baseline matches that of a labelled [Button](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-8SdtbQUhTr), and it is always named and paired with a [Tooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-ONb9LwkGvW).",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.icon_in_container",
+  "name": "Icon in Container",
+  "kind": "component",
+  "tier": "global",
+  "summary": "Showing and icon inside a container, usually a circle: for social icons in the footer, or for status on the hiring page.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.inline_code",
+  "name": "InlineCode",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The code component displays code, commands, and technical language that requires distinct visual treatment. This includes programming languages, domain-specific languages such as search syntax, terminal commands, file paths, and configuration values. This component is designed for simple, single-line code. For multi-line or more complex use cases, use [CodeSnippet](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-qaVsf7J6ln)  instead.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.key_value_pair",
+  "name": "KeyValuePair",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.keyboard_key",
+  "name": "KeyboardKey",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The KeyboardKey component renders a single keyboard key as a styled kbd element. It maps a key identifier (letters, digits, modifiers, function keys, navigation keys, and action keys) to its display label and presents it as a compact, inline visual indicator. Use it to represent keyboard shortcuts, key bindings, or individual keys within instructional or reference content. It is non-interactive and purely informational.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.link",
+  "name": "Link",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.links",
+  "name": "Links",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.markdown_editor_field",
+  "name": "MarkdownEditorField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.mode_switcher",
+  "name": "ModeSwitcher",
+  "kind": "component",
+  "tier": "global",
+  "summary": "To consider:  a mode switcher and split this in two/three types (ThemeSwitcher : canonical/ubuntu) / (ModeSwitcher : dark/light) / (Contrast : High/Normal) / (Motion : Normal/Reduced)\n\nReference chat: [https://chat.canonical.com/canonical/pl/g9edp9jnujfofgnms75e3fuago](https://chat.canonical.com/canonical/pl/g9edp9jnujfofgnms75e3fuago)",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.month_field",
+  "name": "MonthField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.notification_inline",
+  "name": "NotificationInline",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.notification_toast",
+  "name": "NotificationToast",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.number_field",
+  "name": "NumberField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.pagination",
+  "name": "Pagination",
+  "kind": "component",
+  "tier": "global",
+  "summary": "Pagination is a navigational component that allows users to move between pages of content. It provides controls for navigating to the previous or next page, as well as optionally jumping directly to a specific numbered page. This component is best suited for content-heavy sites where information is divided across multiple pages, such as blog posts, articles, tutorials, or search results. For paginating tabular data, use the Table pagination component instead.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.password_field",
+  "name": "PasswordField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting a secret value, such as a password, that is masked as the user types. It frames the entry with a label, optional guidance, and validation, and offers a control to briefly reveal the entered value for verification.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.phone_field",
+  "name": "PhoneField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting a telephone number together with its country, framing the entry with a label, optional guidance, and validation. It lets the user pick the country (which establishes the dialling prefix) and enter the national number.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.popover",
+  "name": "Popover",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.query_builder",
+  "name": "Query builder",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The query builder is an input for constructing structured search queries from key, operator and value filters. Each filter is displayed as a chip that can be edited in place, and suggestions guide users towards valid keys and values as they type. It makes complex, multi-condition queries faster to write and easier to read back. It is often used for searching and filtering large datasets, such as packages, machines, releases or security notices.\n\nFor a simple search on a single text term, use Search instead. For a small, fixed set of filters, use drop-downs or checkboxes instead.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.range_field",
+  "name": "RangeField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for choosing a number within a fixed minimum and maximum by sliding, with the current value shown as it changes. It frames the choice with a label and optional guidance and suits approximate selection within a bounded scale.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.rating_field",
+  "name": "RatingField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.relative_timestamp",
+  "name": "RelativeTimestamp",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.rich_choices_field",
+  "name": "RichChoicesField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for selecting one or several options from a set whose choices can carry rich labels (text, icon, or richer content). It frames the set with a label, optional guidance, and validation, and supports either single-choice or multiple-choice selection.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.rich_text_editor",
+  "name": "RichTextEditor",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.rich_text_field",
+  "name": "RichTextField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "Reference: [https://github.com/canonical/design-system/discussions/35](https://github.com/canonical/design-system/discussions/35)",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.search_field",
+  "name": "SearchField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.segmented_control",
+  "name": "SegmentedControl",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.segmented_control_field",
+  "name": "SegmentedControlField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.select_field",
+  "name": "SelectField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for choosing exactly one value from a compact dropdown list, framed with a label, optional guidance, and validation.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.switch_field",
+  "name": "SwitchField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for a single on/off setting presented as a toggle, framed with a label and optional guidance. It expresses a binary state the user flips directly; in form use the value is committed with the form.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.table",
+  "name": "Table",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A table displays data in rows and columns. This structured format helps users review and compare large data sets efficiently. The table is a static component suited to presenting data without complex interactions. For advanced needs – pagination, selection, bulk actions, filtering, sorting, and grouping – use the [DataTable ](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-VpHrA4bXUJ)  (Apps tier) instead. Sites tier products typically use this table. However, if a use case requires richer functionality, refer to the  [DataTable ](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-VpHrA4bXUJ)  documentation.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.tabs",
+  "name": "Tabs",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A tabs component organizes related content into separate sections, allowing users to switch between different content panels within the same context by clicking on labeled tab headers. It helps reduce visual clutter by displaying only one content panel at a time while keeping all options easily accessible.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.tag",
+  "name": "Tag",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The label component is a compact, non-interactive visual element used to categorize content or indicate a status. Its primary role is metadata visualization. While it has similar visual properties to the [Chip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-N-fnT7n4mU), it is purely informational and does not trigger actions or allow for removal.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.text_field",
+  "name": "TextField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting a single line of free-form text from the user, such as a name, reference, or short value. It frames the entry with a label, optional guidance, and validation, and can hint at the kind of content expected (e.g. email or telephone) to aid entry.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.textarea_field",
+  "name": "TextareaField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting multi-line free-form text, such as notes, descriptions, or comments, with consistent labelling and validation.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.tile",
+  "name": "Tile",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The tile component is a flexible container for information or actions that are meant to be grouped together but do not repeat the same structure. It acts as a container that creates a clear boundary between different pieces of content, making complex layouts easier to scan and organize. It is often used for dashboards, “Bento box” layout, and rich media layouts.\n\nFor information that is broken down into pieces that all share the same structure and belongs in a series, use [Card](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Gm_-gu8fGD)s instead.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.time_field",
+  "name": "TimeField",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A form control for collecting a time of day from the user, such as an appointment slot, opening hour, or reminder time. It frames the entry with a label, optional guidance, and validation, lets the user set a time using a clock metaphor, and can confine the selection to an allowed range and to set increments.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.component.timestamp",
+  "name": "Timestamp",
+  "kind": "component",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.component.tooltip",
+  "name": "Tooltip",
+  "kind": "component",
+  "tier": "global",
+  "summary": "A tooltip provides brief, contextual information, that appears on hover or focus. It is used to clarify an unfamiliar icon/control, explain truncated/abbreviated content, or to add context without interrupting user flow. Tooltips should be short, optional, and non-critical. If the information is vital or requires interaction, use a different pattern.\n\nRelated to [WrapperTooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-69TNyYt7M9) and [DataTooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Y1ha3zI_b_).",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.component.wrapper_tooltip",
+  "name": "WrapperTooltip",
+  "kind": "component",
+  "tier": "global",
+  "summary": "The wrapper tooltip is a flexible tooltip designed to support richer content beyond a single line of text. It is best suited for use cases where multiple content types must be supported, such as text, KVPs ([KVPItem (base)](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-eUn6xQeQ6l)), or tables. This type of tooltip is ideal when standard tooltips are too limited, but a modal or larger surface would feel too disruptive. \n\nRelated to [Tooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-ONb9LwkGvW) and [DataTooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Y1ha3zI_b_).",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.group.buttons",
+  "name": "Buttons",
+  "kind": "group",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.group.cards",
+  "name": "Cards",
+  "kind": "group",
+  "tier": "global",
+  "summary": "Cards are a set of Card blocks shown side by side, each one data object in the same structure. Users scan and compare attributes across the set at a glance. Use them for machine inventories, image catalogues and plan comparisons.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.group.code_snippets",
+  "name": "CodeSnippets",
+  "kind": "group",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.group.key_value_pairs",
+  "name": "KeyValuePairs",
+  "kind": "group",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.group.keyboard_keys",
+  "name": "KeyboardKeys",
+  "kind": "group",
+  "tier": "global",
+  "summary": "KeyboardKeys groups two or more KeyboardKey components into a single inline unit with consistent spacing. Use it to represent multi-key shortcuts (e.g., Ctrl + C) or key sets (e.g., arrow keys) as a visually cohesive group. It accepts arbitrary children, including separator text, alongside KeyboardKey instances.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.group.tiles",
+  "name": "Tiles",
+  "kind": "group",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.layout.error_layout",
+  "name": "ErrorLayout",
+  "kind": "layout",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.layout.identity_page_form",
+  "name": "Identity page / form",
+  "kind": "layout",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.description_list",
+  "name": "DescriptionList",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.field",
+  "name": "Field",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "A form field is the unit that pairs a single input with the surrounding meaning a user needs to act on it: a label naming what is being asked, optional descriptive guidance, the input itself, and validation feedback when an entry is rejected. It is the common frame every concrete form control adopts so that labelling, help text, optionality and error reporting behave the same across a form.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.pattern.filter",
+  "name": "Filter",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.form",
+  "name": "Form",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.pattern.form_login",
+  "name": "FormLogin",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "To document the login form as a DS pattern.  \nThe work done so far: [https://www.figma.com/design/bAe7ONHLn3WJBiPLiTudui/25.10-User-Registration---Identity?node-id=212-15282&t=8FZE7TjZd1UbgIaB-1](https://www.figma.com/design/bAe7ONHLn3WJBiPLiTudui/25.10-User-Registration---Identity?node-id=212-15282&t=8FZE7TjZd1UbgIaB-1)\n\nTo move the content in here, and the visuals in [https://www.figma.com/design/WGHcOmGMEUF9hMAEoRafL8/%F0%9F%93%95-Pragma---documentation-visuals?node-id=4270-704&t=pOWv0N54d7lgIhg3-1](https://www.figma.com/design/WGHcOmGMEUF9hMAEoRafL8/%F0%9F%93%95-Pragma---documentation-visuals?node-id=4270-704&t=pOWv0N54d7lgIhg3-1)",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.info_table",
+  "name": "InfoTable",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.modal",
+  "name": "Modal",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "A modal is a focused container that sits on top of the main view, requiring users to interact with it before returning to that view. Its primary purpose is to capture a user’s full attention for a specific, self-contained task while keeping their current workspace visible (though inactive) in the background.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.pattern.stepper",
+  "name": "Stepper",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.table_of_contents",
+  "name": "TableOfContents",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.pattern.timeline",
+  "name": "Timeline",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "The timeline component establish a clear order of operations**.** It is a structural UI block used to represent a chronological list of events, actions, or milestones in a vertical sequence. It serves as a visual narrative, allowing users to track progress, audit history, or understand the relationship between time and specific activities at a glance. Each event can include a dateTime, actor, description, and other custom content. It also includes an optional header for users to filter or sort the events.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.pattern.top_navigation",
+  "name": "TopNavigation",
+  "kind": "pattern",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.accordion-item",
+  "name": "Accordion.Item",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The accordion item is a collapsible content panel that belongs to a parent [Accordion](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-FfEcibePe1)  component. It consists of a clickable header and a hidden content body, allowing users to toggle the visibility of information within a restricted space.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.breadcrumbs-item",
+  "name": "Breadcrumbs.Item",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The breadcrumbs item is a subcomponent representing a single level within the navigational trail of [Breadcrumbs](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-BXVe6mKJMd). It serves as a discrete link or label that signifies a specific node in the application's information hierarchy.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.card-content",
+  "name": "Card.Content",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The card content is the primary body area of the component used to house the main information of the [Card](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Gm_-gu8fGD). It can include body text, data points, or interactive elements like buttons and links. Its purpose is to serve as the flexible space where the detailed story or task of the card is communicated to the user. Because cards are used for comparison, this section is structured to show the same types of information across all instances in a set.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.card-footer",
+  "name": "Card.Footer",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.card-header",
+  "name": "Card.Header",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The card header is a structural sub-component used to provide the primary context for the [Card](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Gm_-gu8fGD). It contains the title and optional subtitles or icons to identify the object being described. Its sole functionality is to offer a consistent anchoring point for identification at the top of the container.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.card-image",
+  "name": "Card.Image",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The card image is a full-width visual element that spans the horizontal extent of the [Card](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Gm_-gu8fGD) container. It is used to provide high-impact visual context or to represent the primary subject of sequentially to reflect the true architecturesequentially to reflect the true architecturesequentially to reflect the true architecturethe card, such as a product photo or a hero graphic. Its sole functionality is to reinforce the narrative of the card through large-scale media.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.card-thumbnail",
+  "name": "Card.Thumbnail",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "Displays a small thumbnail image within a card, typically used alongside content for logo/icon representation.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.chart_legend",
+  "name": "ChartLegend",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.chart_legend_item",
+  "name": "ChartLegendItem",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.checkbox_input",
+  "name": "CheckboxInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The atomic checked/unchecked part a host places in context. It carries the binary state and the user's direct toggle, and is consumed by components such as [CheckboxField](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-vwBCoHgXoG), a filter, or a multi-select choices group, which supply its label, validation, and surrounding meaning.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.color_input",
+  "name": "ColorInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.combobox_input",
+  "name": "ComboboxInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The type-to-filter selection part a host field places in context: a query entry paired with a results list the user filters and picks from, optionally showing chosen values as removable tokens. It is consumed by controls such as ComboboxField and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.contextual_menu-item",
+  "name": "ContextualMenu.Item",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "One entry of a contextual menu: a link when it has a `url`, otherwise an action, or the parent that opens a submenu.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.contextual_menu-list",
+  "name": "ContextualMenu.List",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The open list of a contextual menu: a `role=\"menu\"` of its items, separators and submenus, mounted only while the menu is open.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.contextual_menu-submenu",
+  "name": "ContextualMenu.Submenu",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "A nested menu anchored beside its parent item, shown while that item is highlighted or hovered.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.data_tooltip-chart_legend",
+  "name": "DataTooltip.ChartLegend",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "A list of chart series shown inside the [DataTooltip](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-Y1ha3zI_b_). Each row pairs a series' colour marker and label with its value at the hovered point, under an optional heading.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.date_input",
+  "name": "DateInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The calendar-date-entry part a host field places in context: it lets the user specify a single calendar date within any allowed bounds, carrying the chosen date as its state. It is consumed by controls such as DateField and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.date_time_input",
+  "name": "DateTimeInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The combined date-and-time-entry part a host field places in context: it lets the user specify a calendar date together with a time of day within any allowed bounds and set increments, carrying the chosen moment as its state. It is consumed by controls such as DateTimeField and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.field-description",
+  "name": "Field.Description",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "Helper text for a form field, shown between its label and input; reference its `id` from the input’s `aria-describedby`.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.field-error",
+  "name": "Field.Error",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The validation message of a form field, announced as an alert; reference its `id` from the input’s `aria-describedby`.",
+  "implementations": 1,
+  "libraries": [
+   "svelte-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.field-label",
+  "name": "Field.Label",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The label of a form field: names the input given by `htmlFor` and marks the entry required or optional.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.file_upload_input",
+  "name": "FileUploadInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The file-attaching control inside [FileUploadField](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-V7eYe7_ATI). It has two parts: a drop area where users drag files or choose them with the button, and a list of the selected files. An error message can appear under the drop area. Each file in the list shows its name, optional size, optional thumbnail, upload status, and the remove and retry actions. If a file fails validation, a warning or error message appears under its tile.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.hidden_input",
+  "name": "HiddenInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The non-visible value-carrying part a host field places in context; it holds a value submitted with the form but shown to no one. Consumed by [HiddenField](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-erOCIafN7p) .",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.kvp_container",
+  "name": "KVP (container)",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.kvpitem_base",
+  "name": "KVPItem (base)",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.markdown_editor_input",
+  "name": "MarkdownEditorInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.modal-content",
+  "name": "Modal.Content",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The modal content sits between the header and the footer and holds the body of the modal, such as a message, a description or a form. It is always present and stacks its items vertically. It hugs its content until the content is taller than the space between the header and the footer. After that it fills the space and scrolls, while the header and footer stay fixed.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.modal-footer",
+  "name": "Modal.Footer",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The modal footer sits at the bottom of the modal and holds its actions as buttons. At least one button is required. It is always present and stays fixed at the bottom while the content scrolls above it. A divider appears along its top edge when the content continues below the visible area.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.modal-header",
+  "name": "Modal.Header",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The modal header sits at the top of the modal and names it with a title. It holds a close button for dismissing the modal. It is always present and stays fixed at the top while the content scrolls beneath it. A divider appears along its bottom edge when the content continues above the visible area.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global",
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.month_input",
+  "name": "MonthInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.number_input",
+  "name": "NumberInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.password_input",
+  "name": "PasswordInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The masked secret-entry part a host field places in context: it obscures the value as it is entered and provides a reveal/mask toggle so the user can check what they typed. It is consumed by controls such as PasswordField and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.phone_input",
+  "name": "PhoneInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The composite phone-entry part a host field places in context: a country selector paired with a number-entry area. It is consumed by controls such as PhoneField and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.radio_input",
+  "name": "RadioInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The atomic single-select option part a host places in context: one selectable choice within a mutually-exclusive set. It is consumed by a choices group (e.g. single-select Choices/SimpleChoices) which supplies the set, labelling, and validation; it is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.range_input",
+  "name": "RangeInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The slider part a host field places in context: a track the user drags to set a value within bounds, paired with a live readout of the current value. Consumed by controls such as RangeField; not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.rating_input",
+  "name": "RatingInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.rich_text_input",
+  "name": "RichTextInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.search_input",
+  "name": "SearchInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The search component serves as the entry point to a search experience, allowing users to quickly find and access content by specifying a word or phrase rather than manually navigating through an interface. It is almost always used in conjunction with other components that enrich the search experience and display results. Search is well-suited for documentation sites, dashboards, and marketing websites where users need to locate specific items efficiently. Use this component when users would benefit from a faster alternative to manually browsing and scrolling through content.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.segmented_control_input",
+  "name": "SegmentedControlInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.select_input",
+  "name": "SelectInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The single-choice dropdown part a host field places in context: a collapsed control that reveals a list of mutually-exclusive options. Consumed by controls such as SelectField.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.spin_button",
+  "name": "SpinButton",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.spinner",
+  "name": "Spinner",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "A looping activity indicator built from the spinner icon (the Canonical “circle of friends”), rotating continuously to signal that work is in progress.\n\nThe Spinner is a single element: the spinner icon rotated continuously by a motion animation. It has no text of its own — labeling is the responsibility of the consumer (e.g. Button, Combobox.Loading).",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.switch_input",
+  "name": "SwitchInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The atomic on/off toggle part a host places in context, carrying the binary state and the user's flip interaction; consumed by components such as SwitchField. Not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.table-cell",
+  "name": "Table.Cell",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.table-row",
+  "name": "Table.Row",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.text_editor_input",
+  "name": "TextEditorInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.text_input",
+  "name": "TextInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The single-line text-entry part a host field places in context. It accepts the user's typed text and can present a leading or trailing affix (such as a unit or symbol) beside the value; it is consumed by controls such as [TextField](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-QAuX4qtecx)  and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.textarea_input",
+  "name": "TextareaInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The multi-line text-entry part a host field places in context; it accepts extended text the user can write and revise over several lines, and is consumed by controls such as [TextareaField](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-1BX4RBEZu6) .",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.tile-content",
+  "name": "Tile.Content",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "Tile content is the primary area within the tile used to surface singular, cohesive data points that provide a high-level snapshot of an object. They ensure that information remains easily digestible within a view.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.tile-header",
+  "name": "Tile.Header",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The tile header is a fixed structural element at the top of the [Tile](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-eThhoLZg3Y) used to house essential identification metadata. It typically contains a single line of text or a small icon to establish the name of the data object. Its sole functionality is to provide a consistent visual starting point for the user to identify specific items within a repeating grid.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.time_input",
+  "name": "TimeInput",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The time-of-day-entry part a host field places in context: it lets the user specify a time of day within any allowed bounds and set increments, carrying the chosen time as its state. It is consumed by controls such as TimeField and is not used on its own.",
+  "implementations": 2,
+  "libraries": [
+   "svelte-ds-global-form",
+   "react-ds-global-form"
+  ]
+ },
+ {
+  "id": "global.subcomponent.timeline-content",
+  "name": "Timeline.Content",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The timeline the timeline content is the main canvas that contains the  used to display the detailed information of the occurrence. This is to differentiate it from the header (filter bar) and footer (potential comment section). It typically includes the timestamp, the actor responsible, and a description of the action. Its sole functionality is to communicate the substance of the event to the user in a readable format.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.timeline-event",
+  "name": "Timeline.Event",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "An Event is the modular building block of a [Timeline ](https://docs.superhuman.com/d/_dNyzE_TLZDh#_tugrid-20dWwIHYhx/_rui-PoLCAfKAMr) . Its primary purpose is to offer transactional transparency, clearly identifying the actor, the specific action taken, and the precise timing of one specific entry in the timeline.",
+  "implementations": 1,
+  "libraries": [
+   "react-ds-global"
+  ]
+ },
+ {
+  "id": "global.subcomponent.timeline-expansion_indicator",
+  "name": "Timeline.ExpansionIndicator",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The timeline expansion indicator is an element at the base of the component used for summary information or pagination. It can include links to view more history, load older events, or show a final status of a process. Its sole functionality is to provide a clear conclusion to the chronological list or an entry point to extended data.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global.subcomponent.timeline-header",
+  "name": "Timeline.Header",
+  "kind": "subcomponent",
+  "tier": "global",
+  "summary": "The timeline header is an element located at the top of the component used to provide overall context or controls for the sequence. It houses the title of the timeline and the control bar for sorting or filtering. Its sole functionality is to define the scope of the events being viewed and provide the tools to manipulate their display.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.component.filter_button",
+  "name": "FilterButton",
+  "kind": "component",
+  "tier": "global_dataviews",
+  "summary": "A filter button opens the controls of one filter and shows whether that filter applies, and how many values it holds. Unlike **DropdownButton**, its purpose is filtering, and it carries an applied state. Unlike **Chip**, it opens a filter’s controls rather than standing for an applied value. It serves the few filters people use most beside a search or a query bar, such as status, tags or pool.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.component.query_bar",
+  "name": "QueryBar",
+  "kind": "component",
+  "tier": "global_dataviews",
+  "summary": "A query bar narrows a collection with typed clauses and free text in one field. Each clause is a query chip: a field, an operator and a value. It places them in a **QueryInput**, whose suggestions it fills with fields, operators and values as the person types. It commits each clause to the store’s query state, and it reads the chips, the counts and the `current` marks from that state. Unlike **SearchInput**, which takes one piece of text, a query bar builds structured clauses. Unlike Landscape’s **Search Query Editor**, it needs no grammar: every clause is built from suggestions.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.component.query_chip",
+  "name": "QueryChip",
+  "kind": "component",
+  "tier": "global_dataviews",
+  "summary": "A query chip shows one clause as a row of parts that are read together and changed one at a time, such as a field, an operator and a value. Its parts are its children: a **QueryChip.Segment** for each settled part, and at most one **QueryChip.Entry** for the part being typed. Unlike **Chip**, whose value is one piece of text and whose action is filtering or dismissal, each part of a query chip can be chosen and changed on its own. It serves the clauses of a query bar, the conditions of a saved view and the matchers of a rule. It knows nothing about queries: its host composes the parts and hears which one was activated.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.group.query_chips",
+  "name": "QueryChips",
+  "kind": "group",
+  "tier": "global_dataviews",
+  "summary": "QueryChips is the set of clauses that narrow a collection, each shown as one query chip. It lays the chips out in a wrapping row and gives the set one accessible name. It serves the filters and search of a query bar, the conditions of a saved view and the matchers of a rule. It holds query chips and nothing else.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.subcomponent.query_chip-entry",
+  "name": "QueryChip.Entry",
+  "kind": "subcomponent",
+  "tier": "global_dataviews",
+  "summary": "The part of a query chip being typed or edited: a text input inside the chip, where its field, operator or value is chosen. A chip holds at most one. When a part is settled, the host replaces the Entry with a Segment, or moves it to the next part.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.subcomponent.query_chip-segment",
+  "name": "QueryChip.Segment",
+  "kind": "subcomponent",
+  "tier": "global_dataviews",
+  "summary": "One settled part of a query chip, such as its field, its operator or its value: a piece of text with its own fill, which can be activated on its own; under the default `separated` unity it is also hovered and marked invalid on its own. The host composes one Segment for each settled part.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "global_dataviews.subcomponent.query_input",
+  "name": "QueryInput",
+  "kind": "subcomponent",
+  "tier": "global_dataviews",
+  "summary": "The field a host places where people type text beside a set of structured values: a leading search icon, a QueryChips group, the free-text entry, a clear control and a list of suggestions. The free-text entry takes search text and the first field of a clause; a chip’s own **QueryChip.Entry** takes the rest. Unlike **SearchInput**, which takes one piece of text, it holds chips beside the text. Unlike **ComboboxInput**, whose chosen values are tokens taken from one option set, its chips are clauses its host builds. It knows nothing about queries: its host gives it the chips, the text and the suggestions, and hears what is typed and chosen.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.component.blog_card",
+  "name": "BlogCard",
+  "kind": "component",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.component.quote",
+  "name": "Quote",
+  "kind": "component",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.component.rule",
+  "name": "Rule",
+  "kind": "component",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.component.section",
+  "name": "Section",
+  "kind": "component",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.component.store_card",
+  "name": "StoreCard",
+  "kind": "component",
+  "tier": "sites",
+  "summary": "The Store card is a dense, fully clickable result item for a snap, rock, charm, or solution in Canonical software stores and marketplaces. It lets people scan and compare artefacts, then open the selected artefact's detail page without unnecessary intermediate navigation.\n\nUse it in search, browse, explore, and other result listings in Snap Store, Charmhub, and future stores. It is the right UI block when each result has a common identity, a short description, stable classification, and time-sensitive metadata. It is not intended for editorial content, multi-action management tasks, or a detail-page summary.\n\nThe component has a body-and-footer skeleton. Stores choose their relevant optional metadata while retaining a consistent visual hierarchy and interaction model.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.group.blog_cards",
+  "name": "BlogCards",
+  "kind": "group",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.group.xblog_elements",
+  "name": "XBlogElements",
+  "kind": "group",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.layout.blog_page_layout",
+  "name": "BlogPageLayout",
+  "kind": "layout",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.layout.case_study_layout",
+  "name": "CaseStudyLayout",
+  "kind": "layout",
+  "tier": "sites",
+  "summary": "This layout is meant for marketing pages and usually is accompanied with a conversion form",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.layout.site_layout",
+  "name": "SiteLayout",
+  "kind": "layout",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.hero-github",
+  "name": "Hero.Github",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.hero",
+  "name": "Hero",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "A hero is the prominent banner at the top of a page. It captures attention on arrival with a title, supporting copy, a call to action and a visual.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.info_table",
+  "name": "InfoTable",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.pricing_section",
+  "name": "PricingSection",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.pricing_table",
+  "name": "PricingTable",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.read_more_section",
+  "name": "ReadMoreSection",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites.pattern.skip_link",
+  "name": "SkipLink",
+  "kind": "pattern",
+  "tier": "sites",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.component.blog_cards",
+  "name": "BlogCards",
+  "kind": "component",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Blog Card** is a reusable card component for displaying a single blog post preview. It stacks an optional **cover image** above a **body area** containing optional metadata (topic, date, author), a required **title**, optional **excerpt**, and an optional **read-more link**, all within a rounded, optionally shadowed container.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.component.ctablock",
+  "name": "CTABlock",
+  "kind": "component",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "A CTA (call to action) block is is used to encourage users to take a specific action. This could be to learn more details about a product, contact someone, or to download a file.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.component.list",
+  "name": "List",
+  "kind": "component",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Lists** is a versatile component providing seven distinct variants for presenting sequential or grouped content. The variant is selected via a prop, making it a single polymorphic component.\n\nTable 1",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.component.tabs",
+  "name": "Tabs",
+  "kind": "component",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Tabs** is a navigation pattern that organises content into multiple panels, only one of which is visible at a time. A horizontal **tab bar** presents a row of clickable tab items, each corresponding to a **content panel** below. Selecting a tab reveals its associated panel while hiding all others.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.layout.site_layout",
+  "name": "SiteLayout",
+  "kind": "layout",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.basic_section",
+  "name": "BasicSection",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Basic Section** is the foundational page section pattern in the Vanilla Framework. It uses a **side-by-side split layout**, a header column (title and optional subtitle) on the left and a content column (body text and optional CTA) on the right, within a max-width constrained, centred container.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.blog_section",
+  "name": "BlogSection",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Blog Section** is a page-level pattern for showcasing a collection of blog post preview cards within a titled section. It combines a **section header** (title and optional \"view all\" link) with a responsive **card grid** where each card presents a blog post through an optional image, metadata, title, excerpt, and read-more link.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.ctasection",
+  "name": "CTASection",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**CTA Section** is a full-width page section pattern designed to persuade users to take action by combining a header, optional supporting content, and a prominent call-to-action row. Unlike the compact CTA Block, a CTA Section provides space for richer content, such as a grid of feature items with icons, titles, and descriptions, making it suitable for more detailed persuasion before the call-to-action.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.equal_heights",
+  "name": "EqualHeights",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Equal Heights** is a layout pattern that arranges sibling content items in a responsive horizontal grid where all items share the same height, regardless of individual content length. It uses CSS stretch alignment to enforce height equalisation and flexbox auto-margins to keep footers pinned to the bottom of each item.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.hero",
+  "name": "Hero",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Hero** is a prominent full-width banner pattern used at the top of pages to introduce key content and drive user action. It employs a two-column grid layout, a **content column** on one side and an optional **media column** on the other, within a max-width constrained inner container.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.logo_section",
+  "name": "LogoSection",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Logo Section** is a presentational pattern for showcasing a collection of logos in a uniform grid layout, optionally introduced by a centred heading. It is typically used to display partner, client, technology, or certification logos as a trust-building element on landing pages and marketing content.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.quote_wrapper",
+  "name": "QuoteWrapper",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "**Quote Wrapper** is a presentational pattern for displaying a highlighted quotation with optional attribution. It pairs a visually distinct **blockquote**, marked by a left accent border and italic typography, with an optional **citation block** that identifies the source through a name, role/organisation, and an optional avatar image.",
+  "implementations": 0,
+  "libraries": []
+ },
+ {
+  "id": "sites_webcomponentsprototype.pattern.tiered_list",
+  "name": "Tiered list",
+  "kind": "pattern",
+  "tier": "sites_webcomponentsprototype",
+  "summary": "A **tiered list** is a structured layout pattern used to present grouped content in a tabular, multi-column format. Each row pairs a **title section** (with an optional description) on the left with one or more **tier columns** on the right, separated by horizontal dividers. It is commonly used for pricing tables, feature comparisons, service breakdowns, or any content that benefits from side-by-side categorisation across tiers.",
+  "implementations": 0,
+  "libraries": []
+ }
+]

@@ -1,0 +1,4 @@
+@import url("@canonical/styles");
+@import url("@canonical/svelte-ds-global-form/index.css");
+/* The React package's own sheet, unchanged. */
+@import url("@canonical/dataviews-react/index.css");

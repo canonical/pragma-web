@@ -1,0 +1,50 @@
+{
+  "name": "@canonical/svelte-dataviews-spike",
+  "description": "Spike, never published: the DataViews critical path in Svelte 5 over @canonical/dataviews-core.",
+  "version": "0.53.0",
+  "private": true,
+  "type": "module",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "license": "LGPL-3.0",
+  "scripts": {
+    "extract": "node scripts/extractBlocks.ts",
+    "build:demo": "vite build --config vite.demo.config.ts && vite build --config vite.demo.config.ts --ssr src/demo/entry-server.ts --outDir .demo/server",
+    "serve": "node src/demo/server.ts",
+    "check:biome": "biome check",
+    "check:ts": "svelte-check --tsconfig ./tsconfig.json",
+    "check:types:rejected": "svelte-check --tsconfig ./tsconfig.rejected.json --output human",
+    "measure": "node scripts/measureBundle.ts",
+    "test": "vitest --run",
+    "test:node": "vitest --run --project=ssr --project=server",
+    "test:client:chromium": "vitest --run --project=client --browser=chromium",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@canonical/dataviews-core": "^0.53.0",
+    "@canonical/svelte-ds-global": "^0.53.0",
+    "@canonical/svelte-ds-global-form": "^0.53.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/dataviews-react": "^0.53.0",
+    "@canonical/design-tokens": "^0.51.0",
+    "@canonical/ds-assets": "^0.53.0",
+    "@canonical/router-core": "^0.53.0",
+    "@canonical/styles": "^0.53.0",
+    "@canonical/svelte-ssr-test": "^0.53.0",
+    "@canonical/typescript-config-svelte": "^0.53.0",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@types/node": "^26.0.0",
+    "@vitest/browser": "^5.0.0",
+    "@vitest/browser-playwright": "^5.0.0",
+    "playwright": "^1.61.1",
+    "svelte": "^5.47.1",
+    "svelte-check": "^4.4.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.1",
+    "vitest": "^5.0.0",
+    "vitest-browser-svelte": "^3.0.0"
+  }
+}
