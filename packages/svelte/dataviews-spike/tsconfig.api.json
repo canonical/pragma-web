@@ -14,5 +14,11 @@
     }
   },
   "include": ["src/types/api/**/*", "src/trial/**/*", "vitest.api.config.ts"],
-  "exclude": ["src/types/api/rejected"]
+  "exclude": [
+    "src/types/api/rejected",
+    // Compiles only under Svelte's experimental async flag.
+    "src/trial/LateContent.fixtures.svelte",
+    "src/trial/Late.fixtures.svelte",
+    "src/trial/late.async.test.ts"
+  ]
 }
