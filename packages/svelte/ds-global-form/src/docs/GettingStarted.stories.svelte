@@ -296,7 +296,6 @@
       <Field name="checkbox" inputType="checkbox" label="I agree to the terms" />
       <Field name="range" inputType="range" label="Volume" min={0} max={100} />
       <Field name="date" inputType="date" label="Start date" />
-      <Field name="color" inputType="color" label="Brand color" />
     </Form>
   {/snippet}
 </Story>

@@ -45,7 +45,6 @@ describe("bindRemoteField (SSR)", () => {
     ["switch", "b:switch"],
     ["hidden", "n:hidden"],
     ["range", "n:range"],
-    ["rating", "n:rating"],
     ["select", "select"],
     ["select multiple", "selectMany[]"],
     ["combobox", "combobox"],
@@ -60,7 +59,6 @@ describe("bindRemoteField (SSR)", () => {
     ["datetime", "datetime"],
     ["file", "file"],
     ["file multiple", "files[]"],
-    ["color", "color"],
     ["phone", "phone"],
     ["custom", "n:custom"],
   ])("posts a %s field as %s", (_kind, name) => {

@@ -106,8 +106,6 @@ above it covers the richer inputs — a few shown here so the single, type-safe
 
 <Story name="Type Date" args={{ name: "starts_on", inputType: "date", label: "Start date" }} />
 
-<Story name="Type Color" args={{ name: "brand", inputType: "color", label: "Brand colour" }} />
-
 <!-- A custom input: `inputType: "custom"` renders the supplied `component`,
 which owns its form binding and accessible label. -->
 <Story

@@ -7,16 +7,6 @@
  *
  * @module
  */
-export type {
-  ColorInputProps,
-  HexFormat,
-  RatingInputProps,
-  RatingScale,
-} from "./_work_in_progress/index.js";
-export {
-  ColorInput,
-  RatingInput,
-} from "./_work_in_progress/index.js";
 export { VALIDITY_EVENT } from "./common/constants.js";
 export * from "./pattern/index.js";
 export type {

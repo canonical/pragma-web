@@ -3,16 +3,6 @@
 // The field/RHF-bound versions live under `component/` (via `fields/`). The
 // work-in-progress inputs live under `_work_in_progress/` until they are ready.
 
-export type {
-  ColorInputProps,
-  HexFormat,
-} from "../_work_in_progress/subcomponent/ColorInput/index.js";
-export { ColorInput } from "../_work_in_progress/subcomponent/ColorInput/index.js";
-export type {
-  RatingInputProps,
-  RatingScale,
-} from "../_work_in_progress/subcomponent/RatingInput/index.js";
-export { RatingInput } from "../_work_in_progress/subcomponent/RatingInput/index.js";
 export type { CheckboxInputProps } from "./CheckboxInput/index.js";
 export { CheckboxInput } from "./CheckboxInput/index.js";
 export type {

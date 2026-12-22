@@ -5,13 +5,12 @@
 export * from "./pattern/index.js";
 // The input subcomponents are exposed directly: presentational inputs with no
 // react-hook-form context, for controls that live outside a <Form> — a theme
-// or language picker in an application's chrome, a filter bar, a standalone
-// rating. Each carries the same input chrome the Field pattern composes. The
-// Field chrome subcomponents (Field.Label, Field.Description, Field.Error)
-// stay internal: they are reached through the Field pattern.
+// or language picker in an application's chrome, a filter bar. Each carries
+// the same input chrome the Field pattern composes. The Field chrome
+// subcomponents (Field.Label, Field.Description, Field.Error) stay internal:
+// they are reached through the Field pattern.
 export type {
   CheckboxInputProps,
-  ColorInputProps,
   ComboboxGroupSelectionState,
   ComboboxInputMessages,
   ComboboxInputProps,
@@ -26,7 +25,6 @@ export type {
   FileMessageLevel,
   FileUploadInputProps,
   FileUploadMessages,
-  HexFormat,
   HiddenInputProps,
   NumberInputProps,
   PasswordInputProps,
@@ -34,8 +32,6 @@ export type {
   PhoneValue,
   RadioInputProps,
   RangeInputProps,
-  RatingInputProps,
-  RatingScale,
   SelectInputProps,
   SwitchInputProps,
   TextareaInputProps,
@@ -48,7 +44,6 @@ export type {
 } from "./subcomponent/index.js";
 export {
   CheckboxInput,
-  ColorInput,
   ComboboxInput,
   ComboboxPopover,
   DateInput,
@@ -60,7 +55,6 @@ export {
   PhoneInput,
   RadioInput,
   RangeInput,
-  RatingInput,
   SelectInput,
   SwitchInput,
   TextareaInput,

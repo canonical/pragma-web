@@ -1,6 +1,4 @@
 import type { Component } from "svelte";
-import type { ColorFieldProps } from "../../_work_in_progress/component/ColorField/types.js";
-import type { RatingFieldProps } from "../../_work_in_progress/component/RatingField/types.js";
 import type { FieldChromeProps } from "../../common/types.js";
 import type { CheckboxFieldProps } from "../../component/CheckboxField/types.js";
 import type { ChoicesFieldProps } from "../../component/ChoicesField/types.js";
@@ -45,7 +43,6 @@ type BuiltinFields<OptionValue extends string = string> =
   | ({ inputType: "switch" } & SwitchFieldProps)
   | ({ inputType: "hidden" } & HiddenFieldProps)
   | ({ inputType: "range" } & RangeFieldProps)
-  | ({ inputType: "rating" } & RatingFieldProps)
   | ({ inputType: "select" } & SelectFieldProps<OptionValue>)
   | ({ inputType: "combobox" } & ComboboxFieldProps<OptionValue>)
   | ({ inputType: "choices" } & ChoicesFieldProps<OptionValue>)
@@ -54,7 +51,6 @@ type BuiltinFields<OptionValue extends string = string> =
   | ({ inputType: "time" } & TimeFieldProps)
   | ({ inputType: "datetime" } & DateTimeFieldProps)
   | ({ inputType: "file" } & FileUploadFieldProps)
-  | ({ inputType: "color" } & ColorFieldProps)
   | ({ inputType: "phone" } & PhoneFieldProps)
   | ({ inputType: "rich-choices" } & RichChoicesFieldProps<OptionValue>);
 

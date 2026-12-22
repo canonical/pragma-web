@@ -1,7 +1,5 @@
 /* @canonical/generator-ds 0.9.0-experimental.4 */
 import type React from "react";
-import { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
-import { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
 import { CheckboxField } from "../../component/CheckboxField/index.js";
 import { ChoicesField } from "../../component/ChoicesField/index.js";
 import { ComboboxField } from "../../component/ComboboxField/index.js";
@@ -62,8 +60,6 @@ const Field = <
       return <CheckboxField {...withoutRoutingProps(props)} />;
     case "switch":
       return <SwitchField {...withoutRoutingProps(props)} />;
-    case "rating":
-      return <RatingField {...withoutRoutingProps(props)} />;
     case "range":
       return <RangeField {...withoutRoutingProps(props)} />;
     case "select":
@@ -82,8 +78,6 @@ const Field = <
       return <DateTimeField {...withoutRoutingProps(props)} />;
     case "file":
       return <FileUploadField {...withoutRoutingProps(props)} />;
-    case "color":
-      return <ColorField {...withoutRoutingProps(props)} />;
     case "phone":
       return <PhoneField {...withoutRoutingProps(props)} />;
     case "password":

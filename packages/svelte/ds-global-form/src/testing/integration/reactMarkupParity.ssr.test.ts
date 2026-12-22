@@ -48,7 +48,6 @@ describe("React markup parity", () => {
       [
         "checkbox",
         "choices",
-        "color",
         "combobox",
         "date",
         "datetime",
@@ -59,7 +58,6 @@ describe("React markup parity", () => {
         "password",
         "phone",
         "range",
-        "rating",
         "rich-choices",
         "select",
         "switch",

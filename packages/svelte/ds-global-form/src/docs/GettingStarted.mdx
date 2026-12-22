@@ -528,7 +528,7 @@ for the rest:
   `checkbox` and `switch`) so `<form>.reset()` restores it, and prefixes a
   `hidden` field (`n:`, `b:`) without calling `fields.set()` first.
 - The `inputType` must post the field's value type: a number field takes
-  `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
+  `number`, `range` or `hidden`, and TypeScript rejects `text`. A kind that
   holds several values (`select`, `choices`, `rich-choices`, `combobox`,
   `file`) takes `{ multiple: true }` when the value is an array, and the
   binding sets the field's `multiple` or `isMultiple`. A `custom` field names
@@ -610,8 +610,6 @@ Custom components render their own label, description and error, and bind their 
     <tr><td><code>"time"</code></td><td>TimeField</td><td>HTML5 time picker</td></tr>
     <tr><td><code>"datetime"</code></td><td>DateTimeField</td><td>HTML5 datetime-local picker</td></tr>
     <tr><td><code>"file"</code></td><td>FileUploadField</td><td>File picker with validation (<code>accept</code>, <code>maxSize</code>, <code>maxFiles</code>)</td></tr>
-    <tr><td><code>"color"</code></td><td>ColorField</td><td>Color picker with swatches and optional hex input (work in progress)</td></tr>
-    <tr><td><code>"rating"</code></td><td>RatingField</td><td>Star rating with optional half-star precision (work in progress)</td></tr>
     <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector</td></tr>
     <tr><td><code>"hidden"</code></td><td>HiddenField</td><td>Hidden form value (no visible UI)</td></tr>
     <tr><td><code>"custom"</code></td><td>Your component</td><td>Custom input via the <code>component</code> prop</td></tr>

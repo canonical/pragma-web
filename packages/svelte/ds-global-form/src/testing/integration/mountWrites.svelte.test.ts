@@ -17,7 +17,7 @@ const options = [
   { value: "b", label: "B" },
 ];
 
-/** One field per `Field` kind, including multiple variants and WIP fields. */
+/** One field per `Field` kind, including multiple variants. */
 const allFields: FieldProps[] = [
   { inputType: "text", name: "text", label: "Text" },
   { inputType: "email", name: "email", label: "Email" },
@@ -71,7 +71,6 @@ const allFields: FieldProps[] = [
   },
   { inputType: "switch", name: "switch", label: "Switch" },
   { inputType: "hidden", name: "hidden" },
-  { inputType: "color", name: "color", label: "Color" },
   { inputType: "combobox", name: "combobox", label: "Combobox", options },
   {
     inputType: "combobox",
@@ -80,7 +79,6 @@ const allFields: FieldProps[] = [
     multiple: true,
     options,
   },
-  { inputType: "rating", name: "rating", label: "Rating" },
   {
     inputType: "custom",
     name: "custom",

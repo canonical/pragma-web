@@ -7,7 +7,7 @@ import {
 describe("REMOTE_INPUT_TYPES", () => {
   it("posts each numeric kind as a number and each toggle as a checkbox", () => {
     expect(REMOTE_INPUT_TYPES.number).toBe("number");
-    expect(REMOTE_INPUT_TYPES.rating).toBe("number");
+    expect(REMOTE_INPUT_TYPES.range).toBe("range");
     expect(REMOTE_INPUT_TYPES.checkbox).toBe("checkbox");
     expect(REMOTE_INPUT_TYPES.switch).toBe("checkbox");
   });

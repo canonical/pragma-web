@@ -158,17 +158,11 @@ describe("bindRemoteField", () => {
 
   it("omits native defaultValue on composite fields while keeping the fallback value", () => {
     const form = createRemoteForm<Input>({});
-    const rating = bindRemoteField(form.fields.age, "rating", {
-      defaultValue: 4,
+    const choices = bindRemoteField(form.fields.name, "choices", {
+      defaultValue: "a",
     });
-    expect(rating.value).toBe(4);
-    expect("defaultValue" in rating).toBe(false);
-
-    const color = bindRemoteField(form.fields.name, "color", {
-      defaultValue: "#e95420",
-    });
-    expect(color.value).toBe("#e95420");
-    expect("defaultValue" in color).toBe(false);
+    expect(choices.value).toBe("a");
+    expect("defaultValue" in choices).toBe(false);
 
     const select = bindRemoteField(form.fields.tags, "select", {
       multiple: true,

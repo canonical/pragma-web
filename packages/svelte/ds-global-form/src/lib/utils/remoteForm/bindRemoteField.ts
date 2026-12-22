@@ -18,15 +18,6 @@ const IS_MULTIPLE_KINDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The `inputType`s that map to a SvelteKit input with `defaultValue` but whose
- * own component props do not forward a native `defaultValue` attribute.
- */
-const NO_NATIVE_DEFAULT_KINDS: ReadonlySet<string> = new Set([
-  "color",
-  "rating",
-]);
-
-/**
  * Returns a SvelteKit remote form field's state, to spread onto a `Field`:
  *
  * ```svelte
@@ -46,7 +37,7 @@ const NO_NATIVE_DEFAULT_KINDS: ReadonlySet<string> = new Set([
  * gets its typed prefix before `fields.set()` is called.
  *
  * The `inputType` is one of `Field`'s kinds and must post the field's value
- * type: a number field takes `number`, `range` or `rating`, not `text`, and a
+ * type: a number field takes `number` or `range`, not `text`, and a
  * `checkbox` binds a boolean, never an array. A kind that can hold several
  * values takes `{ multiple: true }` when the value is an array, and the
  * binding then sets the field's `multiple` or `isMultiple`. A `custom` field
@@ -108,7 +99,7 @@ export default function bindRemoteField<
       return field.issues()?.at(0)?.message;
     },
   };
-  if (defaultValue !== undefined && !NO_NATIVE_DEFAULT_KINDS.has(inputType)) {
+  if (defaultValue !== undefined) {
     const asProps = readAsProps();
     if (asProps.defaultChecked !== undefined) {
       binding.defaultChecked = asProps.defaultChecked;

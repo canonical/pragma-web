@@ -49,7 +49,7 @@ tree-shaken.
 - `Field` routes on `inputType` (`text`, `email`, `tel`, `url`, `password`,
   `number`, `textarea`, `select`, `combobox`, `checkbox`, `switch`, `choices`,
   `rich-choices`, `range`, `date`, `time`, `datetime`, `file`, `phone`,
-  `hidden`, `custom`, and the work-in-progress `color`, `rating`).
+  `hidden`, and `custom`).
 - `value` is bindable and its type follows `inputType`: a string for text-like
   inputs, a number (or `null` while empty) for `number` and `range`, a boolean
   for `checkbox` and `switch`, a `string[]` for multiple `select` and
@@ -303,7 +303,7 @@ for the rest:
   `checkbox` and `switch`) so `<form>.reset()` restores it, and prefixes a
   `hidden` field (`n:`, `b:`) without calling `fields.set()` first.
 - The `inputType` must post the field's value type: a number field takes
-  `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
+  `number`, `range` or `hidden`, and TypeScript rejects `text`. A kind that
   holds several values (`select`, `choices`, `rich-choices`, `combobox`,
   `file`) takes `{ multiple: true }` when the value is an array, and the
   binding sets the field's `multiple` or `isMultiple`. A `custom` field names

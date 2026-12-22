@@ -1,8 +1,6 @@
 // ds:Component tier barrel: the react-hook-form-bound form controls. The Field
 // pattern (pattern/Field) composes these via its input-type switch. The
 // work-in-progress fields live under `_work_in_progress/` until they are ready.
-export * from "../_work_in_progress/component/ColorField/index.js";
-export * from "../_work_in_progress/component/RatingField/index.js";
 export * from "./CheckboxField/index.js";
 export * from "./ChoicesField/index.js";
 export * from "./ComboboxField/index.js";
