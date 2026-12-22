@@ -40,7 +40,7 @@ export const Tool: NamedExoticComponent<{ api: API }> = memo(
         variant: "ghost",
         pressed: isActive,
         disabled: isLocked,
-        title: isActive ? "MSW Active" : "MSW Inactive",
+        ariaLabel: isActive ? "MSW Active" : "MSW Inactive",
         onClick: toggle,
         size: "small",
       },
