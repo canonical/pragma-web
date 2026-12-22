@@ -181,8 +181,10 @@
    *   sites-comfy  24.00 → 24 (6th)   unchanged (exact)
    *   sites-dense  18.67 → 20 (5th)   unchanged (nearest == up here)
    * So it's a self-correcting rule, not a per-cell offset: any future fractional
-   * cell snaps to its nearest line too. */
-  :where(.comfortable, .dense, .app, .site, .docs) {
+   * cell snaps to its nearest line too.
+   *
+   * `:host` seats the controls of a shadow root on a page with no density class. */
+  :where(.comfortable, .dense, .app, .site, .docs, :host) {
     /* Effective line-height with the SAME fallback chain a control box uses
      (--density-line-height → context --density-lh-comfy → apps-comfy literal).
      Without this fallback, a bare context class (.app/.site/.docs applied with no
