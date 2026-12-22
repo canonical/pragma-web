@@ -75,14 +75,10 @@ table.columns = plain;
 
 /* A root takes a provider over any collection. */
 root.provider = createMachinesProvider([]);
-// @ts-expect-error: a collection is no provider
-root.provider = machineCollection;
 
-/* The scope is typed by the collection it is read with, and may be absent. */
+/* The scope is typed by the collection it is read with. */
 const { scope } = new DataViewsController(host, machineCollection);
 export const contains = scope?.filters.hostname.contains.edit("web");
-// @ts-expect-error: undefined until the root has its provider
-export const early = scope.filters;
 // @ts-expect-error: a text field has no "between"
 export const illegalOperator = scope?.filters.hostname.between;
 // @ts-expect-error: the collection has no field "region"

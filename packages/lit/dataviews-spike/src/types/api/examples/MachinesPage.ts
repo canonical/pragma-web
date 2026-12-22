@@ -4,14 +4,14 @@ import {
   createColumns,
   DataViewsController,
   DataViewsValueController,
-  observe,
 } from "@canonical/dataviews-lit";
 import "@canonical/dataviews-lit/DataTableSettingsMenu";
 import "@canonical/dataviews-lit/DataViews";
 import "@canonical/dataviews-lit/DataViewsPagination";
 import "@canonical/dataviews-lit/DataViewsQueryBar";
+import "@canonical/dataviews-lit/DataViewsReset";
 import "@canonical/dataviews-lit/DataViewsTable";
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import {
   createMachinesProvider,
@@ -28,12 +28,10 @@ const columns = createColumns({
       field: "status",
       header: "Status",
       // Drawn in the table's shadow root: `part` lets this page style it.
-      cell: ({ value, selected }) =>
-        html`<span
-          part=${value === "broken" ? "status broken" : "status"}
-          data-selected=${observe(selected, String)}
-          >${value}</span
-        >`,
+      cell: ({ value, rowId }) =>
+        html`<span part=${value === "broken" ? "status broken" : "status"}
+            >${value}</span
+          ><app-selected-mark .rowId=${rowId}></app-selected-mark>`,
     },
     {
       id: "summary",
@@ -54,13 +52,21 @@ export class MachinesPage extends LitElement {
     }
   `;
 
-  @property({ attribute: false }) accessor machines: readonly Machine[] = [];
+  @property({ attribute: false }) machines: readonly Machine[] = [];
+  private provider = createMachinesProvider([]);
 
-  private readonly provider = createMachinesProvider(this.machines);
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    if (changed.has("machines")) {
+      this.provider = createMachinesProvider(this.machines);
+    }
+  }
 
   protected override render() {
     return html`<ds-data-views .provider=${this.provider}>
       <ds-data-views-query-bar></ds-data-views-query-bar>
+      <ds-data-views-reset at="query"
+        ><span slot="label">Clear</span></ds-data-views-reset
+      >
       <app-selected-count></app-selected-count>
       <ds-data-views-table
         id="machines"
@@ -95,5 +101,25 @@ export class SelectedCount extends LitElement {
 
   protected override render() {
     return html`<p>${this.count.value} selected</p>`;
+  }
+}
+
+/** What a cell adds to follow the selection: an element of its own. */
+@customElement("app-selected-mark")
+export class SelectedMark extends LitElement {
+  @property({ attribute: false }) rowId = "";
+  private readonly dataViews = new DataViewsController(this, machineCollection);
+  private readonly selected = new DataViewsValueController(
+    this,
+    () => this.dataViews.scope?.store.visit.state,
+    { select: ({ selection }) => selection.ids.has(this.rowId) },
+  );
+
+  protected override shouldUpdate(): boolean {
+    return this.dataViews.scope !== undefined;
+  }
+
+  protected override render() {
+    return this.selected.value === true ? "selected" : nothing;
   }
 }

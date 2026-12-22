@@ -9,9 +9,9 @@
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
     "paths": {
-      "@canonical/dataviews-core": ["./vendor/dataviews-core/index.d.ts"],
+      "@canonical/dataviews-core": ["./core-1800/index.d.ts"],
       "@canonical/dataviews-core/bindings": [
-        "./vendor/dataviews-core/lib/bindings/index.d.ts"
+        "./core-1800/lib/bindings/index.d.ts"
       ],
       "@canonical/dataviews-lit": ["./index.ts"],
       "@canonical/dataviews-lit/server": ["./server.ts"],

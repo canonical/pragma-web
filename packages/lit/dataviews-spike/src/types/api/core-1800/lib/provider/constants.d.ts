@@ -1,0 +1,21 @@
+/**
+ * The provider domain's constants: the tables the query path reads a
+ * transition's history from — how each transition enters history by
+ * default, and how the causes no policy names do.
+ */
+import type { HistoryMode } from "../navigation/index.js";
+import type { QueryTransition, TransitionCause } from "./types.js";
+/**
+ * How each transition enters history unless the policy says otherwise:
+ * search replaces, so typing never floods history; every other transition
+ * is a step Back returns from.
+ */
+export declare const DEFAULT_HISTORY: Readonly<Record<QueryTransition, HistoryMode>>;
+/**
+ * How the causes no policy names enter history: a collapse has no spelling
+ * and the location's own adoption is never written back, so neither enters
+ * it; a reset returns to the declared state, reverting returns to a saved
+ * view's baseline, and leaving a view drops only its id — none of them a
+ * step taken — so each replaces.
+ */
+export declare const FIXED_HISTORY: Readonly<Record<Exclude<TransitionCause, QueryTransition>, HistoryMode | null>>;

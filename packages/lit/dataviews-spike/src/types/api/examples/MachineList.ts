@@ -52,4 +52,3 @@ export class MachineList extends LitElement {
       ${status === null ? "" : html`<p>${status.status}</p>`}`;
   }
 }
-

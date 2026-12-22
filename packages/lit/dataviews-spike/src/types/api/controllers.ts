@@ -4,9 +4,11 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ReactiveController, ReactiveControllerHost } from "lit";
-import type { ReactiveElement } from "lit";
-import type { DirectiveResult } from "lit/directive.js";
+import type {
+  ReactiveController,
+  ReactiveControllerHost,
+  ReactiveElement,
+} from "lit";
 import type { DataViewsScope, DeclaredColumns, TypedColumn } from "./types.js";
 
 /**
@@ -50,15 +52,6 @@ export declare class DataViewsValueController<T, TSelected = T>
   hostUpdate(): void;
   hostDisconnected(): void;
 }
-
-/**
- * Binds one place in a template to a channel: a change writes that place and
- * updates no element. For values inside a repeated row.
- */
-export declare function observe<T, TSelected = T>(
-  channel: ReadonlyChannel<T>,
-  select?: (value: T) => TSelected,
-): DirectiveResult;
 
 /** Columns typed by their collection, checked again when it is called. */
 export declare function createColumns<

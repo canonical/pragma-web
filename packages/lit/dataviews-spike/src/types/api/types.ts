@@ -9,9 +9,9 @@ import type {
   DisplayStatus,
   FieldNameOf,
   FilterHandles,
+  InitialState,
   PredicateOperand,
   PredicateOperator,
-  ReadonlyChannel,
   ResetConfig,
   RowRecord,
   SchemaFieldDefinition,
@@ -50,11 +50,6 @@ export type DisplayFieldCellProps<
   readonly applicability: Applicability;
   readonly rowId: string;
   readonly columnId: string;
-  /**
-   * Whether the row is selected. Draw it through `observe`: selecting a row
-   * draws no cell again.
-   */
-  readonly selected: ReadonlyChannel<boolean>;
 };
 
 /** One field a renderer shows, with its heading and content of its own. */
@@ -193,10 +188,7 @@ export type DataViewsScope<
 };
 
 /** The collection an element is typed by. */
-export type AnyCollection = Collection<
-  readonly SchemaFieldDefinition[],
-  never
->;
+export type AnyCollection = Collection<readonly SchemaFieldDefinition[], never>;
 
 /* ------------------------------------------------------ Element properties */
 
@@ -283,10 +275,15 @@ export type DataViewsActionBarProps = {
 /** `ds-data-table-settings-menu`: the words are the root's, so it takes none. */
 export type DataTableSettingsMenuProps = Readonly<Record<never, never>>;
 
-/** `ds-data-views-reset`. The words are its default slot. */
+/** `ds-data-views-reset`. Slot `label`: its words. Depends on D84. */
 export type DataViewsResetProps = {
-  /** What returns to where it started: "query", "preferences" or a list. */
-  config: ResetConfig | undefined;
+  /**
+   * What returns to where it started; left out, everything. Attribute `at`,
+   * for one path.
+   */
+  at: ResetConfig["at"];
+  /** The query to land on in place of the first. Only with "query" in `at`. */
+  to: InitialState | undefined;
 };
 
 /** `ds-data-views-query-bar`. */

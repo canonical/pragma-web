@@ -7,7 +7,7 @@
   "scripts": {
     "build": "vite build && vite build --mode server",
     "serve": "node dist/server/main.js",
-    "check:ts": "tsc --noEmit",
+    "check:ts": "tsc --noEmit && tsc -p src/types/api",
     "test:node": "vitest run",
     "test:browser": "node --test browser/*.spec.mjs",
     "measure": "node scripts/measure.mjs"
