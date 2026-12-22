@@ -7,15 +7,15 @@ import type {
   HTMLAnchorAttributes,
   SvelteHTMLElements,
 } from "svelte/elements";
-import type { CollapseToggleMessages } from "./common/CollapseToggle/types.js";
 import type { ContextSwitcherProps } from "./common/ContextSwitcher/types.js";
+import type { CollapseToggleMessages } from "./common/Header/common/CollapseToggle/types.js";
 
 /**
  * The attributes SideNavigation puts on a navigable row's link. Spread them
  * onto the anchor your `link` snippet renders.
  */
 export interface LinkAttributes extends HTMLAnchorAttributes {
-  /** Always `"row"`: the row's styling hook. */
+  /** The link's styling hook: `"row"` on a row, `"logo"` on the header's logo. */
   class: string;
   /** The item's `url`, or `undefined` when the item is disabled. */
   href?: string;
@@ -57,21 +57,67 @@ export interface LeafNavItem {
 }
 
 /**
+ * A child row of an expandable item: a leaf without an icon. Its label
+ * aligns with the parent's label instead.
+ */
+export type ExpandableChildNavItem = Omit<LeafNavItem, "icon">;
+
+/**
  * A collapsible row that discloses its own children instead of navigating.
  * Cannot have a `url` and depth is exactly one level — children are always
- * `LeafNavItem` and cannot themselves expand. No `slot` either: the end slot
- * is always the disclosure caret.
+ * leaves without icons and cannot themselves expand. No `slot` either: the
+ * end slot is always the disclosure caret.
  */
 export type ExpandableNavItem = Omit<LeafNavItem, "url" | "slot"> & {
-  /** Children revealed on expand. Always leaves — see the depth-1 note above. */
-  items: LeafNavItem[];
+  /** Children revealed on expand. Always leaves without icons — see above. */
+  items: ExpandableChildNavItem[];
 };
 
 /**
- * A single content-tree entry: either a plain/navigable row or one that
- * discloses further (leaf-only) children.
+ * A leaf of the secondary navigation: a link or a plain label. Secondary
+ * navigation items cannot have icons or be expandable.
  */
-export type NavItem = LeafNavItem | ExpandableNavItem;
+export type SecondaryNavLeaf = Omit<LeafNavItem, "icon">;
+
+/** A group of secondary navigation items, with an optional header. */
+export interface SecondaryNavGroup {
+  /** Required identity, as for `NavGroup`. */
+  key: string;
+  /** Group header text. Omitted when absent. */
+  label?: string;
+  /** The group's items. */
+  items?: SecondaryNavLeaf[];
+}
+
+/** The second level of navigation a `SecondaryNavItem` opens. */
+export interface SecondaryNavigation {
+  /**
+   * The pane's title, and the name of its navigation landmark. Defaults to
+   * the opening item's label; set it when the content is better named by
+   * its nature (e.g. "Account settings" under a username).
+   */
+  title?: string;
+  /** The pane's groups. */
+  items: SecondaryNavGroup[];
+}
+
+/**
+ * A primary row that shows its children in the secondary navigation pane
+ * instead of linking or expanding inline. Cannot have a `url`; its end slot
+ * is a right-pointing chevron, so it has no `slot` either.
+ */
+export type SecondaryNavItem = Omit<LeafNavItem, "url" | "slot" | "key"> & {
+  /** Required identity: the opened pane is tracked by it. */
+  key: string;
+  /** The secondary navigation the row opens. */
+  secondary: SecondaryNavigation;
+};
+
+/**
+ * A single content-tree entry: a plain/navigable row, one that discloses
+ * further (leaf-only) children, or one that opens the secondary navigation.
+ */
+export type NavItem = LeafNavItem | ExpandableNavItem | SecondaryNavItem;
 
 /**
  * A named collection of `NavItem` entries with an optional header — the
@@ -130,8 +176,8 @@ export type ExpandableFooterItem = Omit<
   LeafFooterItem,
   "url" | "control" | "onclick" | "slot"
 > & {
-  /** Children revealed on expand — always `LeafFooterItem` leaves. */
-  items: LeafFooterItem[];
+  /** Children revealed on expand — always `LeafFooterItem` leaves, without icons. */
+  items: Omit<LeafFooterItem, "icon">[];
 };
 
 /**
@@ -158,6 +204,7 @@ type _AnyNavNodeFields = {
   slot?: Snippet;
   class?: ClassValue;
   items?: _AnyNavNode[];
+  secondary?: SecondaryNavigation;
 };
 
 export type _AnyNavNode = _AnyNavNodeFields &
@@ -172,13 +219,30 @@ export interface SideNavigationMessages extends CollapseToggleMessages {
   skipToContent: () => string;
   /** The navigation landmark's name when no `aria-label` is given. */
   navigation: () => string;
+  /** The logo link's name when there is no `applicationName`. */
+  home: () => string;
+  /**
+   * The button leading back from the secondary pane to the primary
+   * navigation, at the small breakpoint and below.
+   */
+  back: () => string;
 }
 
 type OwnProps = {
-  /** Brand content (logo/wordmark) rendered in the header. */
+  /**
+   * The logo mark's glyph, rendered inside the brand-coloured tag at the
+   * start of the header (e.g. the circle of friends).
+   */
   brand?: Snippet;
   /** Optional application name shown beside the brand in the header. */
   applicationName?: string | Snippet;
+  /**
+   * The page the logo opens: an internal application URL, rendered through
+   * `link`. Defaults to the first item in `root` that links to a page; with
+   * neither, the logo is not a link. A `brand` that is a link of its own
+   * keeps working beside it.
+   */
+  logoUrl?: string;
   /**
    * Skip-link target: the `href` the visually hidden "Skip to main content"
    * link points at. Defaults to `"#main-content"`. The link always renders.

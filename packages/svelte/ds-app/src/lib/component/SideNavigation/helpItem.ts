@@ -33,7 +33,6 @@ export const createHelpItem = (
       key: "help-legal",
       url: legalUrl,
       label: options.legalLabel ?? "Legal information",
-      icon: "external-link",
     },
     ...(options.additionalItems ?? []),
   ],

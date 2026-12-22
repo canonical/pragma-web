@@ -1,69 +1,149 @@
 /* Ported from @canonical/react-ds-app SideNavigation
  * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 @layer ds.components.apps {
+  /* Centre the rule in a 16px band. The nav gap supplies its top half
+    between groups; the child page has no gap before its first rule. */
+  .ds.side-navigation-content .group > .divider,
+  .ds.side-navigation-secondary > .child-divider {
+    flex: none;
+    block-size: 1px;
+    margin: 0 var(--sidenav-row-inset-inline)
+      calc(var(--sidenav-content-gap) - 1px);
+    border: 0;
+    background: var(--color-border-muted);
+  }
+
+  .ds.side-navigation-secondary > .child-divider {
+    margin-block-start: var(--sidenav-content-gap);
+  }
+
+  /* The region fills the height left between the header and the footer.
+    The context switcher stays in place; the <nav> below it scrolls. Both
+    minimum heights are zero so the nav, not the rail, scrolls. */
   .ds.side-navigation-content {
-    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: var(--dimension-100);
     min-height: 0;
-    overflow: hidden auto;
-    container-type: scroll-state;
+    padding-block: var(--sidenav-content-gap);
+    gap: var(--dimension-200);
 
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
-
-    &::before,
-    &::after {
-      content: none;
-    }
-
-    @container scroll-state(scrollable: top) {
-      &::before {
-        content: "";
-        position: sticky;
-        top: 0;
-        display: block;
-        block-size: var(--overflow-gradient-height);
-        margin-block-end: calc(-1 * var(--overflow-gradient-height));
-        background: linear-gradient(
-          to bottom,
-          var(--color-foreground-navigation-primary),
-          transparent
-        );
-        pointer-events: none;
-        flex: 0 0 auto;
-      }
-    }
-
-    @container scroll-state(scrollable: bottom) {
-      &::after {
-        content: "";
-        position: sticky;
-        bottom: 0;
-        display: block;
-        block-size: var(--overflow-gradient-height);
-        margin-block-start: calc(-1 * var(--overflow-gradient-height));
-        background: linear-gradient(
-          to bottom,
-          transparent,
-          var(--color-foreground-navigation-primary)
-        );
-        pointer-events: none;
-        flex: 0 0 auto;
-      }
-    }
-
-    /* The navigation landmark inside the region (anatomy:
-       SideNavigation.Content > Nav). The context switcher sits before it,
-       outside the landmark; the groups keep the region's 0.5rem rhythm. */
     & > nav {
+      position: relative;
+      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: var(--dimension-100);
+      min-height: 0;
+      overflow: hidden auto;
+      gap: var(--sidenav-content-gap);
+      container-type: scroll-state;
+
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      &::before,
+      &::after {
+        content: none;
+      }
+
+      /* Overflow lines, drawn only while there is content to scroll back to
+        (top) or more content below (bottom): a 2px rule along the edge the
+        content passes under, over a fade into the navigation background. */
+      @container scroll-state(scrollable: top) {
+        &::before {
+          content: "";
+          position: sticky;
+          top: 0;
+          display: block;
+          flex: 0 0 auto;
+          block-size: var(--overflow-gradient-height);
+          /* Takes no room: cancels its own height and the nav's gap. */
+          margin-block-end: calc(
+            -1 *
+            (var(--overflow-gradient-height) + var(--sidenav-content-gap))
+          );
+          background:
+            linear-gradient(
+              var(--color-border-muted),
+              var(--color-border-muted)
+            )
+            top / 100% var(--sidenav-overflow-line-block-size) no-repeat,
+            linear-gradient(
+              to bottom,
+              var(--sidenav-pane-background),
+              transparent
+            );
+          pointer-events: none;
+          z-index: 1;
+        }
+      }
+
+      @container scroll-state(scrollable: bottom) {
+        &::after {
+          content: "";
+          position: sticky;
+          bottom: 0;
+          display: block;
+          flex: 0 0 auto;
+          block-size: var(--overflow-gradient-height);
+          margin-block-start: calc(
+            -1 *
+            (var(--overflow-gradient-height) + var(--sidenav-content-gap))
+          );
+          background:
+            linear-gradient(
+              var(--color-border-muted),
+              var(--color-border-muted)
+            )
+            bottom / 100% var(--sidenav-overflow-line-block-size) no-repeat,
+            linear-gradient(
+              to bottom,
+              transparent,
+              var(--sidenav-pane-background)
+            );
+          pointer-events: none;
+          z-index: 1;
+        }
+      }
+    }
+
+    & > .ds.side-navigation-context-switcher {
+      flex-shrink: 0;
+    }
+
+    /* Every group after the first starts with a divider. */
+    & .group {
+      display: flex;
+      flex-direction: column;
+
+      & > .list {
+        display: flex;
+        flex-direction: column;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    /* A single, vertically centred line on the same grid as a navigation row. */
+    & .group-header {
+      display: block;
+      align-content: center;
+      box-sizing: border-box;
+      min-block-size: var(--sidenav-row-min-block-size);
+      padding-block: var(--sidenav-row-inset-block);
+      padding-inline: var(--sidenav-label-inset) var(--sidenav-row-inset-inline); /* Tentative awaiting v2 rediscussion */
+      color: var(--color-text-muted);
+      font-family: var(--typography-text-primary-font-family);
+      font-size: var(--typography-text-primary-font-size);
+      font-weight: var(--typography-text-primary-font-weight);
+      line-height: var(--typography-text-primary-line-height);
+      letter-spacing: var(--typography-text-primary-letter-spacing);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 }

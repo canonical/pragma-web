@@ -23,7 +23,7 @@
    * `#main-content`).
    *
    * **Rules.** Content accepts links and expandable items only; `<button>`
-   * rows are Footer-only. `ItemExpandable` is a native `<details>`
+   * rows are Footer-only. `Expandable` is a native `<details>`
    * disclosure. Collapsed (rail) mode hides Content, degrades the footer to
    * icon-only and turns expandables' sub-items into a floating popover.
    *
@@ -43,6 +43,18 @@
 	<NavigationStory
 		applicationName="MAAS"
 		root={fixtures.maasContentRoot}
+		footerRoot={fixtures.maasFooterRoot}
+		currentUrl="/machines"
+	/>
+</Story>
+
+<!-- A primary row opening the secondary navigation pane: "Settings" shows its
+     grouped pages in a second pane, titled after it. Opening a settings page
+     keeps the pane open; any other primary row hides it. -->
+<Story name="WithSecondaryNavigation" asChild>
+	<NavigationStory
+		applicationName="MAAS"
+		root={fixtures.secondaryContentRoot}
 		footerRoot={fixtures.maasFooterRoot}
 		currentUrl="/machines"
 	/>
@@ -82,7 +94,7 @@
 	/>
 </Story>
 
-<!-- Below Vanilla's small breakpoint (620px): the collapse toggle becomes a
+<!-- At the small breakpoint (620px) and below: the collapse toggle becomes a
      "Menu"/"Close menu" text button and the body goes fullscreen when open. -->
 <Story
 	name="Mobile"
@@ -98,7 +110,7 @@
 
 <!-- The context switcher at the top of the content region, with LXD's
      project list and a "create context" action; a plain-label content row
-     and both ItemExpandable flavours; and the footer's full row vocabulary. -->
+     and both Expandable flavours; and the footer's full row vocabulary. -->
 <Story name="WithContextSwitcher" asChild>
 	<NavigationStory
 		applicationName="Canonical"

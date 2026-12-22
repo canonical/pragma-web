@@ -74,6 +74,37 @@ const contextSwitcher = {
 
 export const goldenCases: Record<string, GoldenCase> = {
   minimal: { props: {} },
+  secondary: {
+    props: {
+      currentUrl: "/settings/general",
+      root: {
+        key: "root",
+        items: [
+          {
+            key: "main",
+            items: [
+              {
+                key: "settings",
+                label: "Settings",
+                secondary: {
+                  items: [
+                    {
+                      key: "general",
+                      items: [{ url: "/settings/general", label: "General" }],
+                    },
+                    {
+                      key: "access",
+                      items: [{ url: "/settings/access", label: "Access" }],
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  },
   full: {
     props: {
       brand: "Logo",

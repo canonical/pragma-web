@@ -2,25 +2,19 @@
 
 <!--
 @component
-Canonical logo placeholder for story brand slots: a portrait brand-orange
-rectangle that fills the header's brand column, with the circle-of-friends
-mark inside it. Story-only.
+Canonical logo placeholder for story brand slots: the circle-of-friends glyph
+the SideNavigation header seats at the foot of its brand-coloured logo tag.
+Decorative — the application name beside it names the logo link. Story-only.
 -->
 
 <script lang="ts">
   import "./CanonicalLogo.css";
-
-  interface Props {
-    href?: string;
-  }
-
-  let { href = "/" }: Props = $props();
 </script>
 
-<a class="ds canonical-logo" {href} aria-label="Home">
+<span class="ds canonical-logo">
 	<img
 		src="https://assets.ubuntu.com/v1/82818827-CoF_white.svg"
-		alt="Canonical"
+		alt=""
 		class="mark"
 	/>
-</a>
+</span>
