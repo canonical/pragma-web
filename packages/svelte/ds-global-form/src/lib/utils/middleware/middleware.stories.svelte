@@ -22,6 +22,12 @@
     },
   });
 
+  /**
+   * The args these stories read. `Field`'s props are a union over `inputType`,
+   * and not every member has a `label`, so the template names the ones it uses.
+   */
+  type StoryFieldArgs = { name: string; label?: string; description?: string };
+
   /** The response shape of the options endpoint used by these stories. */
   type OptionsResponse = { options: Option[] };
 
@@ -99,7 +105,7 @@ changes, so it neither resets nor sends the request again on re-render. -->
     },
   }}
 >
-  {#snippet template({ name, label })}
+  {#snippet template({ name, label }: StoryFieldArgs)}
     <RemoteOptionsField
       {name}
       {label}
@@ -129,7 +135,7 @@ changes, so it neither resets nor sends the request again on re-render. -->
     },
   }}
 >
-  {#snippet template({ name, label })}
+  {#snippet template({ name, label }: StoryFieldArgs)}
     <RemoteOptionsField
       {name}
       {label}
@@ -156,7 +162,7 @@ changes, so it neither resets nor sends the request again on re-render. -->
     },
   }}
 >
-  {#snippet template({ name, label })}
+  {#snippet template({ name, label }: StoryFieldArgs)}
     <RemoteOptionsField
       {name}
       {label}
@@ -182,7 +188,7 @@ changes, so it neither resets nor sends the request again on re-render. -->
     },
   }}
 >
-  {#snippet template({ name, label, description })}
+  {#snippet template({ name, label, description }: StoryFieldArgs)}
     <Field
       {name}
       inputType="text"
