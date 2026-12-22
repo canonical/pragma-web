@@ -2,6 +2,7 @@ import { render } from "@canonical/svelte-ssr-test";
 import { describe, expect, it } from "vitest";
 import {
   createRemoteForm,
+  RemoteDefaults,
   RemoteFields,
   type RemoteFieldsInput,
 } from "../../../testing/index.js";
@@ -17,6 +18,18 @@ const renderFields = () => {
   });
   return render(RemoteFields, { props: { fields: form.fields } }).container;
 };
+
+// Finds a control by its posted name on both SvelteKit 2 (`n:number`) and
+// SvelteKit 3 (`n:number/<form_id>`).
+const findByPostedName = (
+  container: ParentNode,
+  expected: string,
+  extra = "",
+) =>
+  Array.from(container.querySelectorAll(`[name]${extra}`)).find((element) => {
+    const name = element.getAttribute("name") ?? "";
+    return name === expected || name.startsWith(`${expected}/`);
+  }) ?? null;
 
 // One row per `Field` kind: the name each control posts, which SvelteKit
 // decodes into the field's value type.
@@ -51,27 +64,59 @@ describe("bindRemoteField (SSR)", () => {
     ["phone", "phone"],
     ["custom", "n:custom"],
   ])("posts a %s field as %s", (_kind, name) => {
-    const control = renderFields().querySelector(`[name="${name}"]`);
+    const control = findByPostedName(renderFields(), name);
     expect(control).not.toBeNull();
   });
 
   it("renders the remote form's values", () => {
     const container = renderFields();
+    expect(findByPostedName(container, "n:number")?.getAttribute("value")).toBe(
+      "42",
+    );
+    expect(findByPostedName(container, "n:hidden")?.getAttribute("value")).toBe(
+      "7",
+    );
     expect(
-      container.querySelector('[name="n:number"]')?.getAttribute("value"),
-    ).toBe("42");
-    expect(
-      container.querySelector('[name="n:hidden"]')?.getAttribute("value"),
-    ).toBe("7");
-    expect(
-      container
-        .querySelector('[name="choices"][value="b"]')
-        ?.hasAttribute("checked"),
+      findByPostedName(container, "choices", '[value="b"]')?.hasAttribute(
+        "checked",
+      ),
     ).toBe(true);
     expect(
-      container
-        .querySelector('[name="choicesMany[]"][value="a"]')
-        ?.hasAttribute("checked"),
+      findByPostedName(container, "choicesMany[]", '[value="a"]')?.hasAttribute(
+        "checked",
+      ),
+    ).toBe(true);
+  });
+
+  it("renders defaultValue and typed hidden prefixes without fields.set()", () => {
+    const form = createRemoteForm<RemoteFieldsInput>({});
+    const { container } = render(RemoteDefaults, {
+      props: { fields: form.fields },
+    });
+    expect(findByPostedName(container, "text")?.getAttribute("value")).toBe(
+      "Ada",
+    );
+    expect(findByPostedName(container, "n:number")?.getAttribute("value")).toBe(
+      "42",
+    );
+    expect(findByPostedName(container, "n:hidden")?.getAttribute("value")).toBe(
+      "7",
+    );
+    expect(
+      findByPostedName(container, "b:checkbox")?.hasAttribute("checked"),
+    ).toBe(true);
+    expect(
+      findByPostedName(container, "b:switch")?.hasAttribute("checked"),
+    ).toBe(true);
+    expect(
+      findByPostedName(container, "choices", '[value="b"]')?.hasAttribute(
+        "checked",
+      ),
+    ).toBe(true);
+    expect(
+      findByPostedName(container, "choicesMany[]", '[value="a"]')?.hasAttribute(
+        "checked",
+      ),
     ).toBe(true);
   });
 });

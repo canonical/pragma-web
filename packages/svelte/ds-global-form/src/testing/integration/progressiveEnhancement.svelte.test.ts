@@ -1,8 +1,7 @@
-import type { ActionResult } from "@sveltejs/kit";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import type { ContactInput } from "../index.js";
+import type { ActionResult, ContactInput } from "../index.js";
 import {
   ActionForm,
   contactSchema,

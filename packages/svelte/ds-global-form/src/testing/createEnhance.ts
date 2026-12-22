@@ -1,5 +1,4 @@
-import type { ActionResult } from "@sveltejs/kit";
-import type { Enhance } from "./types.js";
+import type { ActionResult, Enhance } from "./types.js";
 
 /**
  * Stands in for SvelteKit's `enhance`, which needs a SvelteKit app: on a

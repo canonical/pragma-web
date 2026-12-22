@@ -17,6 +17,19 @@
     ...rest
   }: SelectInputProps = $props();
 
+  // Captures the initial selection for SSR and native form reset: updating the
+  // `selected` attribute on later edits would move `defaultSelected` to the
+  // user's choice and defeat `form.reset()`.
+  const initialValue = untrack(() => value);
+
+  const matchesValue = (
+    current: string | string[] | undefined,
+    option: string,
+  ) =>
+    multiple
+      ? Array.isArray(current) && current.includes(option)
+      : current === option;
+
   // Runs as the select hydrates, before the bound value is written into the
   // DOM, so a choice made before hydration is kept.
   const adoptEditedSelection = (select: HTMLSelectElement) => {
@@ -24,30 +37,49 @@
     if (edited) value = untrack(() => (multiple ? edited : edited.at(0)));
   };
 
-  const isSelected = (option: string) =>
-    Array.isArray(value) && value.includes(option);
-
-  // Writes the bound selection into a multiple select whenever it changes.
-  // The `selected` attributes only set the initial state: once the user has
-  // changed the selection, the browser no longer follows them.
+  // Writes the bound selection into the select whenever `value` or `options`
+  // change. The `selected` attributes only set the initial state: once the user
+  // has changed the selection, the browser no longer follows them.
   const writeSelectedOptions = (select: HTMLSelectElement) => {
+    void options;
     for (const option of select.options)
-      option.selected = isSelected(option.value);
+      option.selected = matchesValue(value, option.value);
+  };
+
+  // Keeps the bound value in sync when the enclosing form resets natively.
+  const syncFormReset = (select: HTMLSelectElement) => {
+    const form = select.form;
+    if (!form) return;
+    const handleReset = () => {
+      queueMicrotask(() => {
+        const defaults = [...select.options]
+          .filter((option) => option.defaultSelected)
+          .map((option) => option.value);
+        value =
+          initialValue === undefined
+            ? undefined
+            : multiple
+              ? defaults
+              : defaults.at(0);
+      });
+    };
+    form.addEventListener("reset", handleReset);
+    return () => form.removeEventListener("reset", handleReset);
   };
 
   const readSelectedOptions = (
     event: Event & { currentTarget: EventTarget & HTMLSelectElement },
   ) => {
-    value = [...event.currentTarget.selectedOptions].map(
-      (option) => option.value,
-    );
+    value = multiple
+      ? [...event.currentTarget.selectedOptions].map((option) => option.value)
+      : event.currentTarget.value;
     onchange?.(event);
   };
 </script>
 
-<!-- A bound select cannot be multiple, and a server-rendered multiple select
-     needs its `selected` attributes, so the multiple select is wired by hand.
-     Option attributes are spread so an option's value is written as given. -->{#if multiple}<select {id} class={[componentCssClassName, className]} {style} multiple {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: isSelected(option.value) }}>{option.label}</option>{/each}</select>{:else}<select {id} class={[componentCssClassName, className]} {style} bind:value {...rest} {onchange} {@attach adoptEditedSelection}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang }}>{option.label}</option>{/each}</select>{/if}
+<!-- Option attributes are spread so an option's value is written as given.
+     Driving both single and multiple selects without `bind:value` keeps an
+     unset single select from writing the browser's first option back on mount. --><select {id} class={[componentCssClassName, className]} {style} {multiple} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions} {@attach syncFormReset}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: matchesValue(initialValue, option.value) }}>{option.label}</option>{/each}</select>
 
 <!-- @component
 Presentational select. Bind `value` for two-way binding: a string, or a string

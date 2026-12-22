@@ -1,7 +1,7 @@
 # @canonical/svelte-ds-global-form
 
 Svelte 5 form fields for the Pragma design system. The markup, class names and
-stylesheets are the same as `@canonical/react-ds-global-form`; the API is
+stylesheets follow `@canonical/react-ds-global-form`; the API is
 Svelte's: every value is `$bindable`, and native attributes, handlers and
 attachments are spread onto the real control.
 
@@ -98,7 +98,7 @@ Every mode validates on submit, and after the first submit a field again on
 its every change. An invalid submit does not post and focuses the first
 invalid control. The browser's own validation runs first; add `novalidate` to
 show the owner's message for a missing required value. The owner also exposes
-`errors`, `touched`, `isSubmitted`, `isSubmitting` and `reset()`.
+`errors`, `touched`, `isSubmitted`, `isSubmitting`, `isValidating` and `reset()`.
 
 The owner sees each submit before the form's other listeners, and a submit it
 stops reaches `onsubmit` but none of them, so `<Form method="POST" owner={…}
@@ -229,19 +229,24 @@ const owner = createFormState({
 
 The values are typed from the schema. Messages are keyed by the issue's path
 joined with `.` (`address.city`), and the first message for a path wins.
-`createFormState` validates synchronously, so a schema that validates
-asynchronously throws a `TypeError`; check that rule with
-`createValidatedBinding`. The same schema validates a SvelteKit action through
-`schema.safeParse(…)`, and TanStack Form through its own `validators`.
+`validate` and `createSchemaValidator` may return a promise (for example a Zod
+schema with an `async` refinement): `isValidating` is `true` while it runs,
+only the latest validation counts, `reset()` cancels it, and a submit pauses
+until validation settles, replaying with the same submitter (or calling
+`onSubmit`) when valid and focusing the first invalid control when invalid; use
+`createValidatedBinding` for per-field abortable asynchronous checks. The same
+schema validates a SvelteKit action through `schema.safeParse(…)`, and TanStack
+Form through its own `validators`.
 
 ### SvelteKit remote forms
 
 A SvelteKit [remote form](https://svelte.dev/docs/kit/remote-functions#form)
 holds its values, validates them with a Standard Schema on the server, and can
-check them in the browser first with `preflight`. Remote functions are
-experimental: turn on `kit.experimental.remoteFunctions` and
-`compilerOptions.experimental.async` in `svelte.config.js`. `@sveltejs/kit` is
-an optional peer dependency, read for its types only.
+check them in the browser first with `preflight`. Both SvelteKit 2 and
+SvelteKit 3 are supported (`@sveltejs/kit` is an optional peer dependency); on
+SvelteKit 2, remote functions are experimental and need
+`kit.experimental.remoteFunctions` and `compilerOptions.experimental.async` in
+`svelte.config.js` (SvelteKit 3 enables them without those flags).
 
 ```ts
 // data.remote.ts
@@ -291,6 +296,10 @@ for the rest:
   including those that fire no `input` event (a combobox, a dropped file). A
   single file is bound as a list of one.
 - `error` is the field's first issue.
+- Pass `{ defaultValue }` for an initial and HTML reset value: it is forwarded
+  to `.as(type, defaultValue)`, emits `defaultValue` (or `defaultChecked` for
+  `checkbox` and `switch`) so `<form>.reset()` restores it, and prefixes a
+  `hidden` field (`n:`, `b:`) without calling `fields.set()` first.
 - The `inputType` must post the field's value type: a number field takes
   `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
   holds several values (`select`, `choices`, `rich-choices`, `combobox`,
@@ -315,7 +324,9 @@ name, nested names and field arrays included:
 It reads the values, writes through each field's `set`, and shows each field's
 first issue. It has no `submit`: the remote form submits and validates. A
 number or checkbox field still needs SvelteKit's prefixed name to post its
-type; the owner finds the field under either name.
+type, and on SvelteKit 3 every owner-bound field should take its `name` from
+`.as(type).name` (plain names without SvelteKit's `/<id>` suffix are rejected);
+the owner finds the field under either name.
 
 Caveats:
 
@@ -324,7 +335,7 @@ Caveats:
   replaces the field's own.
 - The native spread gives a number or date field a string value, which
   TypeScript rejects; use `bindRemoteField`.
-- A hidden field's prefix follows its value's type, so give it a value.
+- A hidden field's prefix follows its value's type, so set it with `fields.set()` or `{ defaultValue }`.
 - SvelteKit resets the form after a successful submit, and shows a field's
   issues once it was changed or the form submitted.
 - Without JavaScript the form posts natively and the server validates; the

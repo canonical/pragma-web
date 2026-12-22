@@ -17,13 +17,9 @@
   /** Drops the field's value, and its choice from the group, when it hides. */
   function hide(): void {
     value = undefined;
-    if (group !== undefined)
-      group = toggleChoice(
-        group,
-        controlValue ?? "on",
-        false,
-        true,
-      ) as string[];
+    const choice = controlValue ?? "on";
+    if (group?.includes(choice))
+      group = toggleChoice(group, choice, false, true) as string[];
   }
 </script>
 

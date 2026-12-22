@@ -337,7 +337,7 @@ optional `reindex(name, toIndex)` method, which `createFormState` implements. Wi
 
 Checkboxes that share a `name` and give a `controlValue` hold an array of the
 checked ones' values, as react-hook-form's checkboxes do. Mark them
-`isOptional`, or the browser requires every one:
+`isOptional` so each checkbox is not marked required:
 
 ```svelte
 <Form owner={createFormState({ defaultValues: { toppings: ["cheese"] } })}>
@@ -469,10 +469,11 @@ the form's submit to the owner yourself:
 
 A SvelteKit [remote form](https://svelte.dev/docs/kit/remote-functions#form)
 holds its values, validates them with a Standard Schema on the server, and can
-check them in the browser first with `preflight`. Remote functions are
-experimental: turn on `kit.experimental.remoteFunctions` and
-`compilerOptions.experimental.async` in `svelte.config.js`. `@sveltejs/kit` is
-an optional peer dependency, read for its types only.
+check them in the browser first with `preflight`. Both SvelteKit 2 and
+SvelteKit 3 are supported (`@sveltejs/kit` is an optional peer dependency); on
+SvelteKit 2, remote functions are experimental and need
+`kit.experimental.remoteFunctions` and `compilerOptions.experimental.async` in
+`svelte.config.js` (SvelteKit 3 enables them without those flags).
 
 ```ts
 // data.remote.ts
@@ -522,6 +523,10 @@ for the rest:
   including those that fire no `input` event (a combobox, a dropped file). A
   single file is bound as a list of one.
 - `error` is the field's first issue.
+- Pass `{ defaultValue }` for an initial and HTML reset value: it is forwarded
+  to `.as(type, defaultValue)`, emits `defaultValue` (or `defaultChecked` for
+  `checkbox` and `switch`) so `<form>.reset()` restores it, and prefixes a
+  `hidden` field (`n:`, `b:`) without calling `fields.set()` first.
 - The `inputType` must post the field's value type: a number field takes
   `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
   holds several values (`select`, `choices`, `rich-choices`, `combobox`,
@@ -546,7 +551,9 @@ name, nested names and field arrays included:
 It reads the values, writes through each field's `set`, and shows each field's
 first issue. It has no `submit`: the remote form submits and validates. A
 number or checkbox field still needs SvelteKit's prefixed name to post its
-type; the owner finds the field under either name.
+type, and on SvelteKit 3 every owner-bound field should take its `name` from
+`.as(type).name` (plain names without SvelteKit's `/<id>` suffix are rejected);
+the owner finds the field under either name.
 
 Caveats:
 
@@ -555,7 +562,7 @@ Caveats:
   replaces the field's own.
 - The native spread gives a number or date field a string value, which
   TypeScript rejects; use `bindRemoteField`.
-- A hidden field's prefix follows its value's type, so give it a value.
+- A hidden field's prefix follows its value's type, so set it with `fields.set()` or `{ defaultValue }`.
 - SvelteKit resets the form after a successful submit, and shows a field's
   issues once it was changed or the form submitted.
 - Without JavaScript the form posts natively and the server validates; the
@@ -604,6 +611,7 @@ Custom components render their own label, description and error, and bind their 
     <tr><td><code>"datetime"</code></td><td>DateTimeField</td><td>HTML5 datetime-local picker</td></tr>
     <tr><td><code>"file"</code></td><td>FileUploadField</td><td>File picker with validation (<code>accept</code>, <code>maxSize</code>, <code>maxFiles</code>)</td></tr>
     <tr><td><code>"color"</code></td><td>ColorField</td><td>Color picker with swatches and optional hex input (work in progress)</td></tr>
+    <tr><td><code>"rating"</code></td><td>RatingField</td><td>Star rating with optional half-star precision (work in progress)</td></tr>
     <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector</td></tr>
     <tr><td><code>"hidden"</code></td><td>HiddenField</td><td>Hidden form value (no visible UI)</td></tr>
     <tr><td><code>"custom"</code></td><td>Your component</td><td>Custom input via the <code>component</code> prop</td></tr>

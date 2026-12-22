@@ -31,10 +31,10 @@ Form            markup-only shell + subgrid container
   └─ Field      type-safe router — selects input by inputType prop
        ├─ Wrapper    label, description, error, ARIA for every field
        │    └─ Input
-       └─ Custom component    rendered inside the Wrapper, binds its own value
+       └─ Custom component    rendered directly without Wrapper, binds its own value
 ```
 
-`Form` renders a native `<form>` as a CSS subgrid, inheriting columns from the parent `.grid` context; it holds no form state. `Field` is a discriminated union — the `inputType` prop selects which input component renders, and TypeScript enforces the correct props for that type. Every field composes the field chrome (`Wrapper`) around its input. A custom `component` is rendered inside the same chrome and receives the control's ID, name and accessibility attributes.
+`Form` renders a native `<form>` as a CSS subgrid, inheriting columns from the parent `.grid` context; without an `owner` it holds no form state. `Field` is a discriminated union — the `inputType` prop selects which input component renders, and TypeScript enforces the correct props for that type. Built-in fields compose the field chrome (`Wrapper` or `ToggleWrapper`) around their input, while `inputType="custom"` renders the supplied `component` directly with no `Wrapper` chrome, forwarding every prop except `inputType` and `component` and binding its `value`.
 
 ## Quick example
 
