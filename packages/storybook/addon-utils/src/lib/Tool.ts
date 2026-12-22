@@ -244,7 +244,7 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
       ToggleButton,
       {
         variant: "ghost",
-        title: "Toggle baseline grid",
+        ariaLabel: "Toggle baseline grid",
         pressed: baseline,
         onClick: toggleBaseline,
         size: "small",
@@ -257,7 +257,7 @@ export const Tool: FC<{ api: API }> = memo(function UtilsToolbar({ api }) {
       ToggleButton,
       {
         variant: "ghost",
-        title: "Toggle debug outlines",
+        ariaLabel: "Toggle debug outlines",
         pressed: outlines,
         onClick: toggleOutlines,
         size: "small",
