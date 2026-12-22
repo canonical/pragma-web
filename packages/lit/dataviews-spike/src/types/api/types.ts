@@ -2,7 +2,6 @@
 
 import type {
   Applicability,
-  Collection,
   DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
@@ -186,9 +185,6 @@ export type DataViewsScope<
   /** This root's filter handles, one per field and legal operator. */
   readonly filters: FilterHandles<TFields>;
 };
-
-/** The collection an element is typed by. */
-export type AnyCollection = Collection<readonly SchemaFieldDefinition[], never>;
 
 /* ------------------------------------------------------ Element properties */
 
