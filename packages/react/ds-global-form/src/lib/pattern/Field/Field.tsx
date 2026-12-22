@@ -17,6 +17,11 @@ import { SwitchField } from "../../component/SwitchField/index.js";
 import { TextareaField } from "../../component/TextareaField/index.js";
 import { TextField } from "../../component/TextField/index.js";
 import { TimeField } from "../../component/TimeField/index.js";
+import {
+  Description,
+  Error as FieldError,
+  Label,
+} from "../../subcomponent/Field/index.js";
 import type { FieldProps } from "./types.js";
 
 const withoutRoutingProps = <T extends { inputType: string }>(
@@ -105,5 +110,9 @@ const Field = <
       );
   }
 };
+
+Field.Label = Label;
+Field.Description = Description;
+Field.Error = FieldError;
 
 export default Field;

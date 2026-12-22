@@ -152,7 +152,7 @@ The `Field` component uses `inputType` to select the appropriate input component
 | `hidden` | Hidden | Hidden input |
 | `custom` | Your component | Pass via `CustomComponent` prop |
 
-Built-in fields provide form binding and field chrome. Custom fields are rendered directly and own their binding and chrome.
+Built-in fields provide form binding and field chrome. Every built-in `*Field` component (`TextField`, `TextareaField`, `SelectField`, `CheckboxField`, `SwitchField`, `ChoicesField`, `RichChoicesField`, `ComboboxField`, `NumberField`, `PasswordField`, `RangeField`, `DateField`, `TimeField`, `DateTimeField`, `FileUploadField`, `PhoneField`, `HiddenField`) is also exported directly from the package root alongside its `*FieldProps` type, so you can import only the fields a page uses without pulling in the full `Field` router. Custom fields are rendered directly and own their binding and chrome; compose them with the tree-shakeable `FieldLabel`, `FieldDescription` and `FieldError` exports (also available as `Field.Label`, `Field.Description` and `Field.Error`).
 
 `FieldProps` is a discriminated union. When migrating from the previously unchecked type, preserve literal `inputType` values with `satisfies FieldProps[]`, provide `options` for selects (use `[]` when middleware supplies them) and a `label` or `controlLabel` for toggles. Extend it with a type intersection rather than `interface extends FieldProps`; use `FieldProps<CustomProps>` for a custom component with additional required props. Custom-field declarations require TypeScript 5.5 or newer: although `NoInfer` was introduced in 5.4, the reserved-prop conditional does not resolve correctly in 5.4.
 

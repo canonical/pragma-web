@@ -49,7 +49,16 @@ tree-shaken.
 - `Field` routes on `inputType` (`text`, `email`, `tel`, `url`, `password`,
   `number`, `textarea`, `select`, `combobox`, `checkbox`, `switch`, `choices`,
   `rich-choices`, `range`, `date`, `time`, `datetime`, `file`, `phone`,
-  `hidden`, and `custom`).
+  `hidden`, and `custom`). Every built-in `*Field` component
+  (`TextField`, `TextareaField`, `SelectField`, `CheckboxField`, `SwitchField`,
+  `ChoicesField`, `RichChoicesField`, `ComboboxField`, `NumberField`,
+  `PasswordField`, `RangeField`, `DateField`, `TimeField`, `DateTimeField`,
+  `FileUploadField`, `PhoneField`, `HiddenField`) is also exported directly from
+  the package root so pages can import only the fields they use; direct `*Field`
+  components connect to an enclosing `Form`'s `owner` the same way `Field` does.
+- Field chrome subcomponents are exported tree-shakeably as `FieldLabel`,
+  `FieldDescription` and `FieldError` (and attached on `Field` as `Field.Label`,
+  `Field.Description` and `Field.Error`).
 - `value` is bindable and its type follows `inputType`: a string for text-like
   inputs, a number (or `null` while empty) for `number` and `range`, a boolean
   for `checkbox` and `switch`, a `string[]` for multiple `select` and

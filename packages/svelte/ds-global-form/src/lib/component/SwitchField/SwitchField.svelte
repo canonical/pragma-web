@@ -1,16 +1,21 @@
 <script lang="ts">
-  import splitChromeProps from "../../common/splitChromeProps.js";
+  import useOwnedField from "../../common/useOwnedField.svelte.js";
   import ToggleWrapper from "../../common/Wrapper/ToggleWrapper.svelte";
   import { SwitchInput } from "../../subcomponent/SwitchInput/index.js";
   import type { SwitchFieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: SwitchFieldProps = $props();
 
-  const { chrome, control } = $derived(splitChromeProps(props));
+  const owned = useOwnedField(
+    () => props.name,
+    () => value,
+    (next) => (value = next),
+  );
+  const { chrome, control } = $derived(owned.split(props));
 </script>
 
-<ToggleWrapper {...chrome} onhide={() => (value = undefined)}
-  labelPosition={chrome.labelPosition ?? "before"}>{#snippet children(controlProps)}<SwitchInput {...controlProps} {...control} name={chrome.name} bind:checked={value} />{/snippet}</ToggleWrapper>
+<ToggleWrapper {...chrome} onhide={owned.clear}
+  labelPosition={chrome.labelPosition ?? "before"}>{#snippet children(controlProps)}<SwitchInput {...controlProps} {...control} name={chrome.name} bind:checked={owned.getValue, owned.setValue} />{/snippet}</ToggleWrapper>
 
 <!-- @component
 SwitchInput wrapped with the toggle field chrome. Requires at least one of `label`/`controlLabel`. Bind `value` to the on state.

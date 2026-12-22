@@ -1,7 +1,40 @@
-import { describe, expect, it } from "vitest";
+import { flushSync } from "svelte";
+import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { Bound, CustomScore, readBound } from "../../../testing/index.js";
+import DirectOwnedForm from "../../../testing/DirectOwnedForm.fixtures.svelte";
+import FieldChrome from "../../../testing/FieldChrome.fixtures.svelte";
+import {
+  Bound,
+  CustomScore,
+  OwnedForm,
+  readBound,
+} from "../../../testing/index.js";
+import OwnedDirectField from "../../../testing/OwnedDirectField.fixtures.svelte";
+import {
+  CheckboxField,
+  ChoicesField,
+  ComboboxField,
+  createFormState,
+  DateField,
+  DateTimeField,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  FileUploadField,
+  type FormOwner,
+  HiddenField,
+  NumberField,
+  PasswordField,
+  PhoneField,
+  RangeField,
+  RichChoicesField,
+  SelectField,
+  SwitchField,
+  TextareaField,
+  TextField,
+  TimeField,
+} from "../../index.js";
 import { Field } from "./index.js";
 
 const options = [
@@ -157,4 +190,183 @@ describe("Field", () => {
     });
     expect(page.container.querySelector(".ds.field")).toBeNull();
   });
+
+  it("exposes FieldLabel, FieldDescription, and FieldError both standalone and on Field", async () => {
+    expect(Field.Label).toBe(FieldLabel);
+    expect(Field.Description).toBe(FieldDescription);
+    expect(Field.Error).toBe(FieldError);
+
+    const page = await render(FieldChrome);
+    expect(page.getByText("Email").element().className).toContain(
+      "ds field-label",
+    );
+    expect(page.getByText("Work address").element().className).toContain(
+      "ds field-description",
+    );
+    expect(page.getByText("Email is required").element().className).toContain(
+      "ds field-error",
+    );
+    expect(page.getByText("Name").element().className).toContain(
+      "ds field-label",
+    );
+    expect(page.getByText("Display name").element().className).toContain(
+      "ds field-description",
+    );
+    expect(page.getByText("Name is too short").element().className).toContain(
+      "ds field-error",
+    );
+  });
+
+  it("connects direct *Field components to an enclosing Form owner", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      defaultValues: {
+        email: "ada@example.com",
+        plan: "free",
+        toppings: ["cheese", "olives"],
+        role: "dev",
+        secret: "s1",
+        showOlives: true,
+        showSecret: true,
+      },
+      validate: (values) => ({
+        email: values.email ? undefined : "Email is required",
+      }),
+      mode: "onBlur",
+    });
+    const onblur = vi.fn();
+    const page = await render(DirectOwnedForm, {
+      owner,
+      onblur,
+      explicitValue: "local@example.com",
+      explicitGroup: [],
+    });
+
+    const email = page.getByLabelText(/^Email$/);
+    await expect.element(email).toHaveValue("ada@example.com");
+    await userEvent.clear(email);
+    await userEvent.tab();
+    await expect.poll(() => owner.touched.email).toBe(true);
+    expect(onblur).toHaveBeenCalledOnce();
+    await expect.element(page.getByText("Email is required")).toBeVisible();
+
+    await userEvent.fill(email, "grace@example.com");
+    await page.getByLabelText("Plan").selectOptions("pro");
+    (page.getByLabelText("Terms").element() as HTMLElement).click();
+    (page.getByLabelText("Alerts").element() as HTMLElement).click();
+    (page.getByLabelText("Operator").element() as HTMLElement).click();
+
+    await expect
+      .poll(() => $state.snapshot(owner.values))
+      .toMatchObject({
+        email: "grace@example.com",
+        plan: "pro",
+        terms: true,
+        alerts: true,
+        role: "ops",
+        secret: "s1",
+        toppings: ["cheese", "olives"],
+      });
+
+    // Conditional display drops only this checkbox's controlValue and the hidden value.
+    owner.setValue("showOlives", false);
+    owner.setValue("showSecret", false);
+    flushSync();
+    expect($state.snapshot(owner.values.toppings)).toEqual(["cheese"]);
+    expect(owner.values.secret).toBeUndefined();
+
+    // Explicit bindings and errors win over the owner.
+    const explicitEmail = page.getByLabelText("Explicit Email");
+    await expect.element(explicitEmail).toHaveValue("local@example.com");
+    await expect.element(page.getByText("Explicit error")).toBeVisible();
+    await userEvent.type(explicitEmail, "!");
+    await expect
+      .poll(
+        () =>
+          page.container.querySelector("[data-explicit-value]")?.textContent,
+      )
+      .toBe("local@example.com!");
+    expect(owner.values.email).toBe("grace@example.com");
+
+    (page.getByLabelText("Explicit Ham").element() as HTMLElement).click();
+    await expect
+      .poll(
+        () =>
+          page.container.querySelector("[data-explicit-group]")?.textContent,
+      )
+      .toBe('["ham"]');
+    expect($state.snapshot(owner.values.toppings)).toEqual(["cheese"]);
+  });
+
+  it("supports direct *Field components standalone outside a Form", async () => {
+    const page = await render(Bound, {
+      of: TextField,
+      name: "email",
+      label: "Email",
+      value: "ada@example.com",
+      error: "Check address",
+    });
+    const input = page.getByLabelText("Email");
+    await expect.element(input).toHaveValue("ada@example.com");
+    await expect.element(page.getByText("Check address")).toBeVisible();
+    await userEvent.type(input, "!");
+    await expect.poll(() => readBound(page.container)).toBe("ada@example.com!");
+  });
+
+  it("does not double-blur or double-write when rendering through Field inside an owned Form", async () => {
+    const values = $state<Record<string, unknown>>({ email: "" });
+    const setValue = vi.fn((name: string, next: unknown) => {
+      values[name] = next;
+    });
+    const blur = vi.fn();
+    const owner: FormOwner = { values, setValue, blur };
+    const page = await render(OwnedForm, {
+      owner,
+      fields: [{ name: "email", inputType: "email", label: "Email" }],
+    });
+
+    const input = page.getByLabelText("Email");
+    await userEvent.fill(input, "a@b.c");
+    expect(setValue).toHaveBeenCalledTimes(1);
+    await userEvent.tab();
+    expect(blur).toHaveBeenCalledTimes(1);
+    expect(blur).toHaveBeenCalledWith("email");
+  });
+
+  it.each([
+    ["CheckboxField", CheckboxField, { label: "F" }, true],
+    ["ChoicesField", ChoicesField, { label: "F", options }, "a"],
+    ["ComboboxField", ComboboxField, { label: "F", options }, "a"],
+    ["DateField", DateField, { label: "F" }, "2026-01-01"],
+    ["DateTimeField", DateTimeField, { label: "F" }, "2026-01-01T10:00"],
+    ["FileUploadField", FileUploadField, { label: "F" }, [file]],
+    ["HiddenField", HiddenField, {}, "v"],
+    ["NumberField", NumberField, { label: "F" }, 3],
+    ["PasswordField", PasswordField, { label: "F" }, "secret"],
+    ["PhoneField", PhoneField, { label: "F" }, "+15551234567"],
+    ["RangeField", RangeField, { label: "F", min: 0, max: 10 }, 3],
+    ["RichChoicesField", RichChoicesField, { label: "F", options }, "a"],
+    ["SelectField", SelectField, { label: "F", options }, "a"],
+    ["SwitchField", SwitchField, { label: "F" }, true],
+    ["TextareaField", TextareaField, { label: "F" }, "v"],
+    ["TextField", TextField, { label: "F" }, "v"],
+    ["TimeField", TimeField, { label: "F" }, "10:00"],
+  ])(
+    "wires exported %s to an enclosing Form owner",
+    async (_name, FieldComponent, extraProps, initial) => {
+      const owner = createFormState<Record<string, unknown>>({
+        defaultValues: { f: initial },
+        errors: { f: "Owner message" },
+      });
+      const page = await render(OwnedDirectField, {
+        owner,
+        of: FieldComponent,
+        name: "f",
+        ...extraProps,
+      });
+      expect(page.container.querySelector("form")).not.toBeNull();
+      if (FieldComponent !== HiddenField) {
+        await expect.element(page.getByText("Owner message")).toBeVisible();
+      }
+    },
+  );
 });

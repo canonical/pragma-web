@@ -3,26 +3,31 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { useFormContext } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import {
+  CheckboxField,
+  ChoicesField,
+  ComboboxField,
   ComboboxInput,
   type ComboboxItem,
   Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   type FieldProps,
   Form,
+  HiddenField,
   type InputProps,
   type Option,
   type OptionGroup,
-  SelectInput,
-  type SelectOption,
-} from "../../../index.js";
-import { Choices } from "../../component/ChoicesField/Choices.js";
-import { ChoicesField } from "../../component/ChoicesField/index.js";
-import { ComboboxField } from "../../component/ComboboxField/index.js";
-import {
   type RichChoiceOption,
   RichChoicesField,
-} from "../../component/RichChoicesField/index.js";
+  SelectField,
+  SelectInput,
+  type SelectOption,
+  SwitchField,
+  TextField,
+} from "../../../index.js";
+import { Choices } from "../../component/ChoicesField/Choices.js";
 import { RichChoices } from "../../component/RichChoicesField/RichChoices.js";
-import { SelectField } from "../../component/SelectField/index.js";
 
 type CodeProps = InputProps<{ label: string; maxCharacters: number }>;
 
@@ -653,6 +658,99 @@ describe("Field component", () => {
     expect(onSubmit.mock.calls[0][0]).toEqual({
       grouped: "lime",
       custom: "strawberry",
+    });
+  });
+
+  it("exposes FieldLabel, FieldDescription, and FieldError both standalone and on Field", () => {
+    expect(Field.Label).toBe(FieldLabel);
+    expect(Field.Description).toBe(FieldDescription);
+    expect(Field.Error).toBe(FieldError);
+
+    render(
+      <div>
+        <FieldLabel name="email" htmlFor="email-id">
+          Email
+        </FieldLabel>
+        <FieldDescription id="email-desc">Work address</FieldDescription>
+        <FieldError id="email-err">Email is required</FieldError>
+        <Field.Label name="name" htmlFor="name-id" isOptional>
+          Name
+        </Field.Label>
+        <Field.Description id="name-desc">Display name</Field.Description>
+        <Field.Error id="name-err">Name is too short</Field.Error>
+      </div>,
+    );
+
+    expect(screen.getByText("Email")).toHaveClass("ds", "field-label");
+    expect(screen.getByText("Work address")).toHaveClass(
+      "ds",
+      "field-description",
+    );
+    expect(screen.getByText("Email is required")).toHaveClass(
+      "ds",
+      "field-error",
+    );
+    expect(screen.getByText("Name")).toHaveClass("ds", "field-label");
+    expect(screen.getByText("Display name")).toHaveClass(
+      "ds",
+      "field-description",
+    );
+    expect(screen.getByText("Name is too short")).toHaveClass(
+      "ds",
+      "field-error",
+    );
+  });
+
+  it("renders and submits root-exported individual *Field components inside Form", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <Form
+        onSubmit={onSubmit}
+        defaultValues={{ token: "abc", plan: "free", role: "dev" }}
+      >
+        <TextField name="email" inputType="email" label="Email" />
+        <SelectField
+          name="plan"
+          label="Plan"
+          options={[
+            { value: "free", label: "Free" },
+            { value: "pro", label: "Pro" },
+          ]}
+        />
+        <CheckboxField name="terms" label="Terms" isOptional />
+        <SwitchField name="alerts" label="Alerts" isOptional />
+        <ChoicesField
+          name="role"
+          label="Role"
+          options={[
+            { value: "dev", label: "Developer" },
+            { value: "ops", label: "Operator" },
+          ]}
+        />
+        <HiddenField name="token" />
+        <button type="submit">Submit</button>
+      </Form>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ada@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Plan"), {
+      target: { value: "pro" },
+    });
+    fireEvent.click(screen.getByLabelText("Terms"));
+    fireEvent.click(screen.getByLabelText("Alerts"));
+    fireEvent.click(screen.getByLabelText("Operator"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toEqual({
+      email: "ada@example.com",
+      plan: "pro",
+      terms: true,
+      alerts: true,
+      role: "ops",
+      token: "abc",
     });
   });
 });
