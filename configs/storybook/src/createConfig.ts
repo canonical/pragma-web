@@ -1,4 +1,5 @@
-import { dirname } from "node:path";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "storybook/internal/types";
 import normalizeFrameworkPath from "./normalizeFrameworkPath.js";
@@ -11,8 +12,26 @@ function getAddonPath(value: string): string {
   return dirname(fileURLToPath(import.meta.resolve(`${value}/manager`)));
 }
 
+/**
+ * Resolve a framework from the project Storybook runs in, and from this
+ * package only when the project does not install it.
+ *
+ * Storybook 11's server-side docgen reads the `typescript` package from where
+ * the framework is installed. Resolved from here, every project would get this
+ * package's copy of the framework and with it this package's TypeScript, which
+ * is TypeScript 7: the Svelte and Web Components docgen cannot use it, so a
+ * Svelte package on TypeScript 6 would lose its Controls and args tables.
+ * Resolved from the project, the framework reads the project's TypeScript.
+ */
 function getFrameworkPath(value: string): string {
-  return normalizeFrameworkPath(getAbsolutePath(value));
+  let path: string;
+  try {
+    const projectRequire = createRequire(join(process.cwd(), "package.json"));
+    path = dirname(projectRequire.resolve(`${value}/package.json`));
+  } catch {
+    path = getAbsolutePath(value);
+  }
+  return normalizeFrameworkPath(path);
 }
 
 type StorybookFrameworkConfig = {
