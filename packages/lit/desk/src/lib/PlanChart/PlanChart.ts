@@ -11,6 +11,7 @@ import { guard } from "lit/directives/guard.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { ancestors, bandLabel } from "./bands.js";
+import computeStripRoom from "./computeStripRoom.js";
 import {
   composePlan,
   enter,
@@ -28,6 +29,7 @@ import {
   type Task,
   tasksFromTable,
 } from "./plan.js";
+import rescale from "./rescale.js";
 import styles from "./styles.css?inline";
 import type { PlanChartProps, PlanTask, PlanView, TaskKind } from "./types.js";
 
@@ -381,6 +383,9 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     event.preventDefault();
     const canvas = event.currentTarget as HTMLElement;
     const rect = canvas.getBoundingClientRect();
+    // The canvas can be taller than the viewport, beside a long inspector.
+    const viewport = canvas.querySelector(".viewport");
+    if (!viewport) return;
     const units = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 300 : 1;
     const step = Math.max(
       1,
@@ -393,20 +398,32 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (value !== this.zoom)
       this.scaleGraph(
         value,
-        event.clientX - rect.left - canvas.clientWidth / 2,
-        event.clientY - rect.top - canvas.clientHeight / 2,
+        event.clientX - rect.left - viewport.clientWidth / 2,
+        event.clientY - rect.top - viewport.clientHeight / 2,
       );
   }
 
   private scaleGraph(value: number, x = 0, y = 0) {
     const canvas = this.renderRoot.querySelector<HTMLElement>(".canvas");
-    if (!canvas) return;
-    // The half-viewport gutters put the diagram origin at the canvas centre.
-    const ratio = value / this.zoom;
-    const left = (canvas.scrollLeft + x) * ratio - x;
-    const top = (canvas.scrollTop + y) * ratio - y;
+    const geometry = this.geometry?.result;
+    if (!canvas || !geometry) return;
+    // The half-viewport gutters put the diagram origin at the viewport centre.
+    const [from, to] = [this.zoom / 100, value / 100];
+    const { strips, links, headerHeight } = geometry;
+    // The period row keeps its height, so scaling starts below it.
+    const plot = canvas.scrollTop + y - headerHeight;
+    const left = ((canvas.scrollLeft + x) * to) / from - x;
+    const top =
+      (plot > 0 ? rescale(plot, strips, from, to) : plot) + headerHeight - y;
     this.zoom = value;
-    canvas.style.setProperty("--graph-zoom", String(value / 100));
+    canvas.style.setProperty("--graph-zoom", String(to));
+    // Tasks and headings follow the property. Only a path has to be redrawn.
+    const room = computeStripRoom(to);
+    if (room !== computeStripRoom(from))
+      for (const path of canvas.querySelectorAll<SVGElement>(".edge")) {
+        const link = links.at(Number(path.dataset.link));
+        if (link) path.setAttribute("d", link.draw(room));
+      }
     canvas.scrollTo({ left, top });
     const slider =
       this.renderRoot.querySelector<HTMLInputElement>(".zoom input");
@@ -605,17 +622,23 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       nodes,
       lanes,
       sections,
+      countStripsAbove,
       links,
       width,
       height,
       groups,
       headerHeight,
+      heading,
       nodeWidth,
       nodeHeight,
     } = this.geometry!.result;
-    return html`<div class="viewport" style=${styleMap({ height: height + headerHeight + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px`, "--node-width": nodeWidth + "px", "--node-height": nodeHeight + "px" })}>
-      ${groups.length ? html`<div class="periods">${groups.map((group) => html`<div class="period" style=${styleMap({ width: group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
-      <div class="plot" style=${styleMap({ height: height + "px" })}>
+    const room = computeStripRoom(this.zoom / 100);
+    // Below 100% the headings above a height push it down. See --room.
+    const lower = (y: number) =>
+      `calc(${y}px + ${countStripsAbove(y)} * var(--room, 0px))`;
+    return html`<div class="viewport" style=${styleMap({ height: height + headerHeight + "px" })}><div class="surface"><div class="diagram" style=${styleMap({ width: `${width}px`, "--node-width": nodeWidth + "px", "--node-height": nodeHeight + "px", "--heading": heading + "px" })}>
+      ${groups.length ? html`<div class="periods" style=${styleMap({ height: headerHeight + "px" })}>${groups.map((group) => html`<div class="period" style=${styleMap({ "--width": group.width + "px" })} title=${group.period}><span><strong>${group.period}</strong> · ${group.count}</span></div>`)}</div>` : nothing}
+      <div class="plot" style=${styleMap({ height: lower(height) })}>
       ${groups.slice(1).map((group) => html`<div class="divider" aria-hidden="true" style=${styleMap({ left: group.left + "px" })}></div>`)}
       ${repeat(
         sections,
@@ -623,7 +646,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         ({ key, path, count, top }) => {
           const open = !this.folded.has(key);
           const label = path.join(" / ");
-          return html`<div class="section" style=${styleMap({ top: top + "px", "--indent": String(path.length - 1) })}>
+          return html`<div class="section" style=${styleMap({ top: lower(top), "--indent": String(path.length - 1) })}>
           <button type="button" aria-expanded=${open} aria-label=${label} title=${label} @click=${() => this.toggleGroup(key)}>
             <span aria-hidden="true">${open ? "▾" : "▸"}</span> <strong>${path.at(-1)}</strong> · ${count}
           </button>
@@ -634,17 +657,17 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         const expanded = this.expanded.filter((name) =>
           lane.tasks.some((task) => task.id.startsWith(name + ":")),
         );
-        return html`<div class="band" style=${styleMap({ top: lane.top + "px", "--indent": String(lane.indent) })}>
-          <span><strong>${lane.band}</strong> · ${lane.tasks.length}
+        return html`<div class="band" style=${styleMap({ top: lower(lane.top), "--indent": String(lane.indent) })}>
+          <span title=${lane.band}><strong>${lane.band}</strong> · ${lane.tasks.length}
           ${expanded.map((name) => html`<button type="button" class="collapse" aria-label=${"Collapse " + name} title=${"Collapse " + name + " to one node"} @click=${() => this.unfold(name)}>−</button>`)}
           </span>
         </div>`;
       })}
-      <svg width=${width} height=${height} aria-hidden="true">
+      <svg width=${width} aria-hidden="true">
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
         </defs>
-        ${[...links].sort((a, b) => weight(a) - weight(b)).map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-near=${link.from === active || link.to === active} data-path=${(upstream.has(link.from) && upstream.has(link.to)) || (downstream.has(link.from) && downstream.has(link.to))} marker-end="url(#arrow)" d=${link.d}/>`))}
+        ${[...links].sort((a, b) => weight(a) - weight(b)).map((link) => (!visibleIds.has(link.from) || !visibleIds.has(link.to) ? nothing : svg`<path class="edge" data-link=${links.indexOf(link)} data-near=${link.from === active || link.to === active} data-path=${(upstream.has(link.from) && upstream.has(link.to)) || (downstream.has(link.from) && downstream.has(link.to))} marker-end="url(#arrow)" d=${link.draw(room)}/>`))}
       </svg>
       ${this.plan.tasks.map((task) => {
         // Keep a stable button per task across filter changes. Moving a task
@@ -654,20 +677,21 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           : undefined;
         const x = position?.x,
           y = position?.y;
-        return guard([task, x, y, this.kinds, active === task.id], () => {
+        const top = y === undefined ? undefined : lower(y);
+        return guard([task, x, top, this.kinds, active === task.id], () => {
           const visible = !!position;
           const kind = this.kind(task);
           const progress = graph.progress(task);
           return html`<button type="button" class=${visible ? "node" : nothing} ?hidden=${!visible} data-state=${progress} data-kind=${task.kind ?? nothing} aria-pressed=${active === task.id} @dblclick=${() => {
             if (this.opens(task.id)) this.go([...this.path, task.id]);
           }}
-          aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: x === undefined ? undefined : `${x}px`, top: y === undefined ? undefined : `${y}px`, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
+          aria-description=${task.period ? "Period " + task.period : nothing} title=${task.label} style=${styleMap({ left: x === undefined ? undefined : `${x}px`, top, "--kind": kind.color })} @click=${() => this.choose(task.id)}>
           <span class="node-top"><code>${task.id}</code><span class="kind"><span aria-hidden="true">${kind.symbol}</span> ${kind.label}</span></span>
           <span class="node-name">${task.label}${task.summary ? html` <small>${task.summary}</small>` : nothing}</span>
           ${this.badge(progress)}
         </button>${
           visible && this.opens(task.id)
-            ? html`<button type="button" class="expand" aria-label=${"Expand " + task.label} title="Expand in place" style=${styleMap({ left: `${(x ?? 0) + nodeWidth - 12}px`, top: `${(y ?? 0) - 10}px` })} @click=${() => this.unfold(task.id)}>+</button>`
+            ? html`<button type="button" class="expand" aria-label=${"Expand " + task.label} title="Expand in place" style=${styleMap({ left: `${(x ?? 0) + nodeWidth - 12}px`, top })} @click=${() => this.unfold(task.id)}>+</button>`
             : nothing
         }`;
         });

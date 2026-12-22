@@ -167,7 +167,8 @@ aside {
   scrollbar-width: thin;
 }
 .canvas {
-  background: color-mix(in srgb, var(--ink) 2%, var(--paper));
+  --backdrop: color-mix(in srgb, var(--ink) 2%, var(--paper));
+  background: var(--backdrop);
 }
 .divider-handle {
   cursor: col-resize;
@@ -246,8 +247,13 @@ footer {
 .plot {
   position: relative;
 }
+/* Tasks and lines scale. Headings undo the scale and keep their size, so below
+   100% each heading strip gets extra room, in the diagram's own pixels. */
 .diagram {
-  zoom: var(--graph-zoom, 1);
+  --zoom: var(--graph-zoom, 1);
+  --room: max(0px, var(--heading) / var(--zoom) - var(--heading));
+  zoom: var(--zoom);
+  min-width: calc(20rem / var(--zoom));
   position: relative;
   isolation: isolate;
   direction: ltr;
@@ -257,24 +263,24 @@ footer {
   --offset: min(35%, calc(16px + var(--indent) * 16px));
   position: absolute;
   width: 100%;
-  padding: 6px 16px 6px var(--offset);
   font-size: 13px;
   color: var(--quiet);
   border-top: 1px solid var(--line);
 }
 .section {
-  height: 30px;
-  padding-block: 0;
+  height: calc(var(--heading) + var(--room));
   background: var(--tint);
   color: var(--ink);
 }
 .section button {
+  zoom: calc(1 / var(--zoom));
   position: sticky;
   left: var(--offset);
+  margin-inline-start: var(--offset);
   z-index: 1;
   background: var(--tint);
-  max-width: min(100%, 20rem);
-  line-height: 29px;
+  max-width: min(100% - var(--offset), 20rem);
+  line-height: 28px;
   padding-inline: 4px;
   white-space: nowrap;
   overflow: hidden;
@@ -292,6 +298,7 @@ footer {
 svg {
   position: absolute;
   inset: 0;
+  height: 100%;
   pointer-events: none;
   fill: var(--quiet);
 }
@@ -555,29 +562,41 @@ tbody th {
   }
 }
 .periods {
+  zoom: calc(1 / var(--zoom));
   position: sticky;
   top: 0;
   z-index: 3;
   display: flex;
-  height: 34px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .period {
-  padding: 6px 16px;
+  --offset: min(16px, 16px * var(--zoom));
+  flex: none;
+  width: calc(var(--width) * var(--zoom));
+  padding: 6px var(--offset);
   font-size: 0.875rem;
   color: var(--quiet);
 }
 .period span,
 .band span {
   position: sticky;
-  left: var(--offset, 16px);
+  left: var(--offset);
   display: block;
   width: max-content;
   max-width: min(100%, 16rem);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* Lines pass behind a lane's name, not through it. */
+.band span {
+  zoom: calc(1 / var(--zoom));
+  z-index: 1;
+  margin: 3px 0 0 var(--offset);
+  max-width: min(100% - var(--offset), 16rem);
+  line-height: 24px;
+  background: var(--backdrop);
 }
 .period strong {
   color: var(--ink);
@@ -672,6 +691,7 @@ tbody th {
 }
 .expand {
   position: absolute;
+  margin-top: -10px;
   z-index: 2;
 }
 .band .collapse {
