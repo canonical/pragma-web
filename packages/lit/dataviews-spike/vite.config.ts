@@ -26,12 +26,15 @@ export default defineConfig(({ mode }) => ({
           outDir: "dist/client",
           target: "es2022",
           rollupOptions: {
-            input: at("./src/app/client.ts"),
+            input: {
+              client: at("./src/app/client.ts"),
+              lab: at("./src/lab/client.ts"),
+            },
             output: {
-              entryFileNames: "client.js",
+              entryFileNames: "[name].js",
               chunkFileNames: "[name].js",
             },
           },
         },
-  test: { include: ["test/**/*.test.ts"], environment: "node" },
+  test: { include: ["test/**/*.test.ts"], environment: "node", server: { deps: { inline: [/lit/] } } },
 }));

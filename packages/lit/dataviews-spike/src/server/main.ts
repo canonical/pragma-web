@@ -15,11 +15,12 @@ import records from "../../data/cves.json" with { type: "json" };
 import { spellQuery } from "../app/createHeldSource.js";
 import { type Cve, cves, DEFAULT_SORT } from "../app/cves.js";
 import { ROUTES, renderRoute } from "../app/page.js";
+import labPages from "../lab/pages.js";
 
 // Context is an event sent on connection, and the server connects nothing
 // unless told to. Configuration, not state: nothing here is per request.
 LitElementRenderer.renderOptions.push((element) =>
-  element.localName.startsWith("ds-") ? { connectedCallback: true } : undefined,
+  /^(ds|lab)-/.test(element.localName) ? { connectedCallback: true } : undefined,
 );
 
 const source = createArraySource<typeof cves.schema.fields, Cve>({
@@ -101,6 +102,18 @@ export const server = createServer((request, response) => {
       "application/json",
       JSON.stringify(
         delivery?.status === "succeeded" ? delivery.page : null,
+      ),
+    );
+    return;
+  }
+  const lab = labPages[url.pathname];
+  if (lab !== undefined) {
+    const body = typeof lab === "string" ? lab : collectResult(render(lab()));
+    Promise.resolve(body).then((drawn) =>
+      answer(
+        200,
+        "text/html; charset=utf-8",
+        `<!DOCTYPE html><html lang="en"><title>Lab</title><body>${drawn}<script type="module" src="/lab.js"></script></body></html>`,
       ),
     );
     return;

@@ -29,15 +29,19 @@ export default function renderFilters(view: FiltersView): unknown {
   const { filter, inputs, messages, provider, state } = view;
   const handle: FilterHandle<ReadonlySet<string>> =
     inputs.handles[filter.field].isAny as FilterHandle<ReadonlySet<string>>;
-  const applied = handle.applied.get();
-  const selected: ReadonlySet<string> =
-    applied.kind === "value" ? applied.value : new Set();
+  const read = (): ReadonlySet<string> => {
+    const applied = handle.applied.get();
+    return applied.kind === "value" ? applied.value : new Set();
+  };
+  const selected = read();
   const name = spellWireKey(filter.field, "isAny");
   const carried = readProviderHost(provider).spellQuery(state);
 
   const toggle = (option: string): void => {
+    // Read now: two changes can come before the next render.
+    const standing = read();
     const next = filter.options.filter((candidate) =>
-      candidate === option ? !selected.has(option) : selected.has(candidate),
+      candidate === option ? !standing.has(option) : standing.has(candidate),
     );
     if (next.length === 0) {
       handle.clear();

@@ -90,3 +90,9 @@ export default class DataViews extends LitElement {
     this.releases = [];
   }
 }
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "ds-data-views": DataViews;
+  }
+}

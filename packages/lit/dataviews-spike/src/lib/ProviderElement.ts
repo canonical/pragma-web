@@ -1,16 +1,40 @@
 import type { DataViewsState } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
-import { ContextConsumer } from "@lit/context";
-import { LitElement, type PropertyValues } from "lit";
+import { adoptStyles, LitElement, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
-import rootContext, {
-  type AnyProvider,
-  type RootScope,
-} from "./context/rootContext.js";
+import RootConsumer from "./context/RootConsumer.js";
+import type { AnyProvider, RootScope } from "./context/rootContext.js";
 // The root is defined before any part: a part upgraded first asks a parent
 // that is not listening yet, and is never answered.
 import "./DataViews/DataViews.js";
 import ChannelController from "./controllers/ChannelController.js";
+
+/** One replay for each control the reader moved from what the server sent. */
+const listEarlyEdits = (
+  root: ShadowRoot | null,
+): readonly (() => void)[] => {
+  const replays: (() => void)[] = [];
+  const change = () => new Event("change", { bubbles: true });
+  for (const input of root?.querySelectorAll("input") ?? []) {
+    const { checked } = input;
+    if (checked !== input.defaultChecked) {
+      replays.push(() => {
+        input.checked = checked;
+        input.dispatchEvent(change());
+      });
+    }
+  }
+  for (const select of root?.querySelectorAll("select") ?? []) {
+    const { value } = select;
+    if (select.selectedOptions[0]?.defaultSelected === false) {
+      replays.push(() => {
+        select.value = value;
+        select.dispatchEvent(change());
+      });
+    }
+  }
+  return replays;
+};
 
 /**
  * What every part of the binding shares: its provider, from the property or
@@ -25,10 +49,7 @@ export default class ProviderElement extends LitElement {
   @state()
   protected hydrated = false;
 
-  private readonly inherited = new ContextConsumer(this, {
-    context: rootContext,
-    subscribe: true,
-  });
+  private readonly inherited = new RootConsumer(this);
 
   protected readonly query = new ChannelController<DataViewsState>(
     this,
@@ -36,6 +57,7 @@ export default class ProviderElement extends LitElement {
   );
 
   private readonly words = resolveMessages();
+  private replays: readonly (() => void)[] = [];
   private observed: AnyProvider | undefined;
   private release: (() => void) | undefined;
 
@@ -58,11 +80,57 @@ export default class ProviderElement extends LitElement {
    * arrives: hydrating an empty render over a full table throws.
    */
   protected override shouldUpdate(_changed: PropertyValues): boolean {
+    this.assertProvided();
     return this.source !== undefined;
+  }
+
+  /** The server runs this one alone, and would draw nothing without a word. */
+  protected override willUpdate(_changed: PropertyValues): void {
+    this.assertProvided();
+  }
+
+  private assertProvided(): void {
+    if (this.provider === undefined && this.isConnected !== false) {
+      this.inherited.assertAnswered();
+    }
+  }
+
+  /**
+   * Hydration writes every bound property, so a box ticked before scripts ran
+   * would be unticked in silence. Its edit is read first and replayed after.
+   */
+  protected override update(changed: PropertyValues): void {
+    const drawn = this.hasUpdated ? null : this.shadowRoot;
+    this.replays = listEarlyEdits(drawn);
+    try {
+      super.update(changed);
+    } catch (error) {
+      if (drawn === null) {
+        throw error;
+      }
+      // The provider moved before this part hydrated, so its markup is of an
+      // earlier state, and a failed hydration leaves both: draw it again.
+      console.warn(`<${this.localName}> was drawn again, not hydrated`, error);
+      drawn.replaceChildren();
+      const { elementStyles } = this.constructor as typeof LitElement;
+      adoptStyles(drawn, elementStyles);
+      super.update(changed);
+    }
   }
 
   protected override firstUpdated(): void {
     this.hydrated = true;
+    this.observeSource();
+    // A task later, once every part has hydrated: each hydrates on its own,
+    // over markup of one state, and a replay moves that state.
+    const { replays } = this;
+    if (replays.length > 0) {
+      setTimeout(() => {
+        for (const replay of replays) {
+          replay();
+        }
+      });
+    }
   }
 
   protected override updated(): void {
