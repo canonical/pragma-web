@@ -15,11 +15,15 @@ type Move = {
 };
 
 /**
- * The newest move, until the page has settled. One for the document, so a
- * second provider builds on what the first one asked for. Only the browser
- * writes it: a server never moves an address.
+ * The newest move until the page has settled, and who hears one. Both are the
+ * document's, so a second provider hears the first one's move at once and
+ * builds on it. Only the browser writes them: a server never moves an address.
  */
 let asked: Move | null = null;
+const listeners = new Set<() => void>();
+const tell = (): void => {
+  for (const listener of [...listeners]) listener();
+};
 
 /**
  * The address as SvelteKit 3 moves it. Called while a component initialises;
@@ -31,7 +35,6 @@ export default function useKitNavigation({
   /** Move the address without running `load` again: the source fetches. */
   readonly shallow?: boolean | undefined;
 } = {}): NavigationAdapter {
-  const listeners = new Set<(location: string | URL) => void>();
   /** The newest move this adapter made. */
   let own: Move | null = null;
   let isStarted = false;
@@ -55,7 +58,7 @@ export default function useKitNavigation({
     if (navigating.to !== null) return;
     if (asked !== null && asked.status !== "ended") return;
     asked = null;
-    for (const listener of [...listeners]) listener(readUrl());
+    tell();
   };
   const send = (move: Move): void => {
     move.status = "sent";
@@ -77,7 +80,7 @@ export default function useKitNavigation({
   // navigation that ends without moving it.
   $effect(() => {
     readStanding();
-    navigating.to;
+    void navigating.to;
     untrack(settle);
   });
   // SvelteKit refuses a move until it has started, in the task that hydrates.
@@ -106,12 +109,14 @@ export default function useKitNavigation({
         };
         asked = move;
         own = move;
+        tell();
         if (isStarted) send(move);
       },
       subscribe(listener) {
-        listeners.add(listener);
+        const hear = (): void => listener(readUrl());
+        listeners.add(hear);
         return () => {
-          listeners.delete(listener);
+          listeners.delete(hear);
         };
       },
     },

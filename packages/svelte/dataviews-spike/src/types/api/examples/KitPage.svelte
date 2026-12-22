@@ -17,7 +17,7 @@
     capabilities,
     // svelte-ignore state_referenced_locally
     loaded: data.machines,
-    reload: refreshAll,
+    reload: () => refreshAll(),
   });
   const provider = createDataViewsProvider({
     collection: machines,
