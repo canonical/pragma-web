@@ -1,50 +1,52 @@
-.ds.radio {
-  position: relative;
-  cursor: pointer;
-  appearance: none;
-  flex-grow: 0;
-  flex-shrink: 0;
-  outline-offset: var(--dimension-stroke-thickness-medium);
+@layer ds.components.apps-launchpad {
+  .ds.radio {
+    position: relative;
+    cursor: pointer;
+    appearance: none;
+    flex-grow: 0;
+    flex-shrink: 0;
+    outline-offset: var(--dimension-stroke-thickness-medium);
 
-  width: var(--dimension-200);
-  height: var(--dimension-200);
-  border-radius: var(--dimension-radius-full);
-  border: var(--dimension-stroke-thickness-medium) solid var(--color-border);
-  background-color: var(--color-foreground-radio-unselected);
-  transition: background-color var(--ds-transition-duration-brisk)
-    var(--ds-transition-timing-ease-out);
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: calc(var(--dimension-stroke-thickness-medium) * -1);
+    width: var(--dimension-200);
+    height: var(--dimension-200);
     border-radius: var(--dimension-radius-full);
-    border: calc(var(--dimension-200) * 0.3125) solid transparent;
-    transition: border-color var(--ds-transition-duration-brisk)
+    border: var(--dimension-stroke-thickness-medium) solid var(--color-border);
+    background-color: var(--color-foreground-radio-unselected);
+    transition: background-color var(--ds-transition-duration-brisk)
       var(--ds-transition-timing-ease-out);
-  }
 
-  &:disabled {
-    cursor: not-allowed;
-    background-color: var(--color-foreground-radio-unselected-disabled);
-    border-color: var(--disabled--color-border);
-
-    &:checked::after {
-      border-color: var(--color-foreground-radio-selected-disabled);
-    }
-  }
-
-  &:hover:not(:disabled) {
-    background-color: var(--color-foreground-radio-unselected-hover);
-
-    &:not(:checked) {
-      border-color: var(--color-border-highlighted);
-    }
-  }
-
-  &:checked {
     &::after {
-      border-color: var(--color-foreground-radio-selected);
+      content: "";
+      position: absolute;
+      inset: calc(var(--dimension-stroke-thickness-medium) * -1);
+      border-radius: var(--dimension-radius-full);
+      border: calc(var(--dimension-200) * 0.3125) solid transparent;
+      transition: border-color var(--ds-transition-duration-brisk)
+        var(--ds-transition-timing-ease-out);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background-color: var(--color-foreground-radio-unselected-disabled);
+      border-color: var(--disabled--color-border);
+
+      &:checked::after {
+        border-color: var(--color-foreground-radio-selected-disabled);
+      }
+    }
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-foreground-radio-unselected-hover);
+
+      &:not(:checked) {
+        border-color: var(--color-border-highlighted);
+      }
+    }
+
+    &:checked {
+      &::after {
+        border-color: var(--color-foreground-radio-selected);
+      }
     }
   }
 }

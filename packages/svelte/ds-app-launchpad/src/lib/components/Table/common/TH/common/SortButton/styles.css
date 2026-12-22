@@ -1,18 +1,20 @@
-.ds.table-th-sort.button-primitive {
-  padding: var(--dimension-025) var(--dimension-025);
-  background: none;
-  border: none;
-  min-width: fit-content;
+@layer ds.components.apps-launchpad {
+  .ds.table-th-sort.button-primitive {
+    padding: var(--dimension-025) var(--dimension-025);
+    background: none;
+    border: none;
+    min-width: fit-content;
 
-  font-size: var(--typography-text-primary-font-size);
-  color: var(--color-icon-muted);
+    font-size: var(--typography-text-primary-font-size);
+    color: var(--color-icon-muted);
 
-  --color-background-button-hover: transparent;
-  --color-background-button-active: transparent;
+    --color-background-button-hover: transparent;
+    --color-background-button-active: transparent;
 
-  &:hover,
-  &:focus-visible,
-  &.sorted {
-    color: var(--color-text);
+    &:hover,
+    &:focus-visible,
+    &.sorted {
+      color: var(--color-text);
+    }
   }
 }

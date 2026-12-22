@@ -1,46 +1,48 @@
-.ds.table {
-  border-collapse: collapse;
+@layer ds.components.apps-launchpad {
+  .ds.table {
+    border-collapse: collapse;
 
-  --border-table-row: var(--dimension-stroke-thickness-medium) solid
-    var(--color-border-muted);
-  --dimension-padding-block-table-cell: var(--dimension-100);
-  --dimension-padding-inline-table-cell: var(--dimension-100);
+    --border-table-row: var(--dimension-stroke-thickness-medium) solid
+      var(--color-border-muted);
+    --dimension-padding-block-table-cell: var(--dimension-100);
+    --dimension-padding-inline-table-cell: var(--dimension-100);
 
-  th,
-  td {
-    padding-inline: var(--dimension-padding-inline-table-cell);
-    padding-block: var(--dimension-padding-block-table-cell);
-  }
+    th,
+    td {
+      padding-inline: var(--dimension-padding-inline-table-cell);
+      padding-block: var(--dimension-padding-block-table-cell);
+    }
 
-  th {
-    text-align: start;
-    font: var(--ds-typography-text-secondary-bold);
-  }
+    th {
+      text-align: start;
+      font: var(--ds-typography-text-secondary-bold);
+    }
 
-  td {
-    font: var(--ds-typography-text-secondary);
-  }
+    td {
+      font: var(--ds-typography-text-secondary);
+    }
 
-  thead,
-  tr:not(:last-child) {
-    border-bottom: var(--border-table-row);
-  }
+    thead,
+    tr:not(:last-child) {
+      border-bottom: var(--border-table-row);
+    }
 
-  tfoot {
-    border-top: var(--border-table-row);
-  }
+    tfoot {
+      border-top: var(--border-table-row);
+    }
 
-  thead th {
-    position: relative;
+    thead th {
+      position: relative;
 
-    &:not(:last-child)::after {
-      content: "";
-      position: absolute;
-      height: calc(100% - var(--dimension-padding-block-table-cell) * 2);
-      width: var(--dimension-stroke-thickness-medium);
-      inset-inline-end: calc(var(--dimension-stroke-thickness-medium) / -2);
-      inset-block-start: var(--dimension-padding-block-table-cell);
-      background-color: var(--color-border);
+      &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        height: calc(100% - var(--dimension-padding-block-table-cell) * 2);
+        width: var(--dimension-stroke-thickness-medium);
+        inset-inline-end: calc(var(--dimension-stroke-thickness-medium) / -2);
+        inset-block-start: var(--dimension-padding-block-table-cell);
+        background-color: var(--color-border);
+      }
     }
   }
 }

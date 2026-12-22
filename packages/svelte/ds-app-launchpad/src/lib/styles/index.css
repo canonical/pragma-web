@@ -1,56 +1,60 @@
 @import "./reset.css";
 @import "./font-faces.css";
 
-html {
-  color: var(--color-text);
-  background-color: var(--color-background);
+@layer ds.reset {
+  html {
+    color: var(--color-text);
+    background-color: var(--color-background);
+  }
+
+  body {
+    font: var(--ds-typography-text-primary);
+  }
+
+  *:focus-visible {
+    outline: var(--dimension-stroke-thickness-large) solid
+      var(--modifier-color-focus-ring, var(--color-focusRing));
+    outline-offset: calc(var(--dimension-stroke-thickness-large) * -1);
+  }
+
+  .visually-hidden {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    position: absolute;
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    clip: rect(
+      1px,
+      1px,
+      1px,
+      1px
+    ); /*maybe deprecated but we need to support legacy browsers */
+    clip-path: inset(
+      50%
+    ); /*modern browsers, clip-path works inwards from each corner*/
+    white-space: nowrap; /* added line to stop words getting smushed together (as they go onto seperate lines and some screen readers do not understand line feeds as a space */
+  }
 }
 
-body {
-  font: var(--ds-typography-text-primary);
-}
-
-*:focus-visible {
-  outline: var(--dimension-stroke-thickness-large) solid
-    var(--modifier-color-focus-ring, var(--color-focusRing));
-  outline-offset: calc(var(--dimension-stroke-thickness-large) * -1);
-}
-
-.visually-hidden {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  position: absolute;
-  height: 1px;
-  width: 1px;
-  overflow: hidden;
-  clip: rect(
-    1px,
-    1px,
-    1px,
-    1px
-  ); /*maybe deprecated but we need to support legacy browsers */
-  clip-path: inset(
-    50%
-  ); /*modern browsers, clip-path works inwards from each corner*/
-  white-space: nowrap; /* added line to stop words getting smushed together (as they go onto seperate lines and some screen readers do not understand line feeds as a space */
-}
-
-h1 {
-  font: var(--ds-typography-heading-1);
-}
-h2 {
-  font: var(--ds-typography-heading-2);
-}
-h3 {
-  font: var(--ds-typography-heading-3);
-}
-h4 {
-  font: var(--ds-typography-heading-4);
-}
-h5 {
-  font: var(--ds-typography-heading-5);
-}
-h6 {
-  font: var(--ds-typography-heading-6);
+@layer ds.typography {
+  h1 {
+    font: var(--ds-typography-heading-1);
+  }
+  h2 {
+    font: var(--ds-typography-heading-2);
+  }
+  h3 {
+    font: var(--ds-typography-heading-3);
+  }
+  h4 {
+    font: var(--ds-typography-heading-4);
+  }
+  h5 {
+    font: var(--ds-typography-heading-5);
+  }
+  h6 {
+    font: var(--ds-typography-heading-6);
+  }
 }
