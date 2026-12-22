@@ -157,7 +157,10 @@ export const machineCollection = createCollection({
  * Six spare machines: memory in MiB, an owner some have and some do not,
  * and the tags each lists.
  */
-export const spareMachines = [
+// Annotated, not `as const`: inferred as a tuple of literals, TypeScript 7.1
+// takes the rows' literal types over the collection's `SpareMachine` in
+// `createArraySource`, and the two no longer match.
+export const spareMachines: readonly SpareMachine[] = [
   {
     id: "s-01",
     name: "web-01.example.com",
@@ -182,7 +185,7 @@ export const spareMachines = [
     tags: ["ex-gpu", "ex-nvme"],
   },
   { id: "s-06", name: "spare.example.net", memory: 2048, tags: ["ex-nvme"] },
-] as const satisfies readonly SpareMachine[];
+];
 
 /**
  * The spare machines' collection: a text name, memory measured in MiB and
