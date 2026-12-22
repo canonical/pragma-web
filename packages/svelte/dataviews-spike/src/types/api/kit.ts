@@ -2,7 +2,12 @@
  * The `./kit` entry, for SvelteKit 3: the one place `$app/*` is imported. The
  * package names `@sveltejs/kit` `^3` as an optional peer for it.
  */
-import type { NavigationAdapter } from "@canonical/dataviews-core";
+import type {
+  LoadedAnswer,
+  LoadedSource,
+  NavigationAdapter,
+  SourceCapabilities,
+} from "@canonical/dataviews-core";
 
 export type KitNavigationConfig = {
   /**
@@ -22,3 +27,20 @@ export type UseKitNavigation = (
 ) => NavigationAdapter;
 
 export declare const useKitNavigation: UseKitNavigation;
+
+export type KitLoadedSourceConfig = {
+  /** What the server can do with a query. Anything left out is refused. */
+  readonly capabilities: SourceCapabilities;
+};
+
+/**
+ * What the page's `load` answers, as a source: each answer goes to the table,
+ * and a refresh runs `load` again. Call it while a component initialises, with
+ * a function, so that it follows the page's data.
+ */
+export type UseLoadedSource = <TRow extends object>(
+  readLoaded: () => LoadedAnswer<TRow>,
+  config: KitLoadedSourceConfig,
+) => LoadedSource<TRow>;
+
+export declare const useLoadedSource: UseLoadedSource;

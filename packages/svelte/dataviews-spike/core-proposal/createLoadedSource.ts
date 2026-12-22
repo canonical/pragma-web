@@ -11,6 +11,11 @@ export type LoadedAnswer<TRow extends object = RowRecord> =
   | { readonly query: Query; readonly failure: string };
 
 /** Prototype for DVB10. */
+/** The source, and where the next answer goes. */
+export type LoadedSource<TRow extends object = RowRecord> = Source<TRow> & {
+  readonly accept: (answer: LoadedAnswer<TRow>) => void;
+};
+
 export default function createLoadedSource<
   TRow extends object = RowRecord,
 >(config: {

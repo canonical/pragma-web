@@ -18,7 +18,7 @@ find "$out/src" -name '*.test.ts' -delete
 patch --quiet --directory "$out" --strip 4 < "$package/core-proposal/core.patch"
 cp "$package/core-proposal/createLoadedSource.ts" "$out/src/lib/source/"
 cat >> "$out/src/lib/index.ts" <<'EXPORTS'
-export type { LoadedAnswer } from "./source/createLoadedSource.js";
+export type { LoadedAnswer, LoadedSource } from "./source/createLoadedSource.js";
 export { default as createLoadedSource } from "./source/createLoadedSource.js";
 export { spellQueryKey } from "./query/index.js";
 EXPORTS
