@@ -598,13 +598,13 @@ Custom components render their own label, description and error, and bind their 
     <tr><td><code>"choices"</code></td><td>ChoicesField</td><td>Radio buttons (single) or checkboxes (multiple) from <code>options</code></td></tr>
     <tr><td><code>"rich-choices"</code></td><td>RichChoicesField</td><td>Radio/checkbox groups with rich option content</td></tr>
     <tr><td><code>"combobox"</code></td><td>ComboboxField</td><td>Searchable select with filtering (work in progress)</td></tr>
-    <tr><td><code>"range"</code></td><td>RangeField</td><td>Numeric slider with <code>min</code> and <code>max</code></td></tr>
+    <tr><td><code>"range"</code></td><td>RangeField</td><td>Numeric slider with <code>min</code> and <code>max</code>. Always has a value (its <code>defaultValue</code>, else the midpoint on the nearest step), so it is never required</td></tr>
     <tr><td><code>"date"</code></td><td>DateField</td><td>HTML5 date picker</td></tr>
     <tr><td><code>"time"</code></td><td>TimeField</td><td>HTML5 time picker</td></tr>
     <tr><td><code>"datetime"</code></td><td>DateTimeField</td><td>HTML5 datetime-local picker</td></tr>
     <tr><td><code>"file"</code></td><td>FileUploadField</td><td>File picker with validation (<code>accept</code>, <code>maxSize</code>, <code>maxFiles</code>)</td></tr>
     <tr><td><code>"color"</code></td><td>ColorField</td><td>Color picker with swatches and optional hex input (work in progress)</td></tr>
-    <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector</td></tr>
+    <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector. The number posts as <code>&lt;name&gt;-national</code> and the country code as <code>&lt;name&gt;-country</code>; a hidden <code>&lt;name&gt;</code> carries the E.164 number, empty without JavaScript</td></tr>
     <tr><td><code>"hidden"</code></td><td>HiddenField</td><td>Hidden form value (no visible UI)</td></tr>
     <tr><td><code>"custom"</code></td><td>Your component</td><td>Custom input via the <code>component</code> prop</td></tr>
   </tbody>

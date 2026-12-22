@@ -11,7 +11,9 @@ import type { RangeFieldProps } from "./types.js";
  * `<label for>`. The slider is a JS-only mirror that writes through to it (see
  * `RangeControl` for the full a11y / no-JS rationale; spec DE080).
  * `valueAsNumber` so the registered value is a number, not the string the
- * inputs report.
+ * inputs report. Like the native range input it always has a value, so it is
+ * never required: without a registered value it takes its default
+ * (`defaultValue`, else the midpoint of `min` and `max` on the nearest step).
  *
  * `import { RangeField } from "@canonical/react-ds-global-form";`
  *
@@ -20,5 +22,6 @@ import type { RangeFieldProps } from "./types.js";
 export default withWrapper<RangeFieldProps>(
   bindField<RangeFieldProps>(RangeControl, "native", {
     additionalRegisterProps: { valueAsNumber: true },
+    isAlwaysFilled: true,
   }),
 );

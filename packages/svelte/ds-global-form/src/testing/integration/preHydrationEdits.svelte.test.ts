@@ -40,7 +40,7 @@ describe("Edits made before hydration", () => {
     check(container.querySelector('[name="richMany"][value="a"]'), true);
     (container.querySelector(".country-select") as HTMLSelectElement).value =
       "GB";
-    edit(byName("phone"), "7700900123");
+    edit(byName("phone-national"), "7700900123");
     check(container.querySelector('[name="rating"][value="4"]'), true);
 
     const app = hydrate(HydrationAdoption, { target: container });

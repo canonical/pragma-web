@@ -94,71 +94,82 @@ describe("decodePhone", () => {
   it("decodes the country and national number of a posted form", () => {
     const data = new FormData();
     data.set("phone-country", "US");
-    data.set("phone", "(555) 123-4567");
+    data.set("phone-national", "(555) 123-4567");
     expect(decodePhone(data, name, [us])).toEqual({
       structured: { countryCode: "US", number: "5551234567" },
       e164: "+15551234567",
     });
-    data.set("phone", "");
+    data.set("phone-national", "");
     expect(decodePhone(data, name, [us])).toEqual({
       structured: { countryCode: "US", number: "" },
       e164: "",
     });
   });
 
+  it("decodes the posted parts, not the E.164 number JavaScript adds", () => {
+    const data = new FormData();
+    data.set("phone-country", "CA");
+    data.set("phone-national", "4165550123");
+    data.set("phone", "+15550000000");
+    expect(decodePhone(data, name)).toEqual({
+      structured: { countryCode: "CA", number: "4165550123" },
+      e164: "+14165550123",
+    });
+  });
+
   it("reads the bundled country dataset by default", () => {
     const data = new FormData();
     data.set("phone-country", "FR");
-    data.set("phone", "612345678");
+    data.set("phone-national", "612345678");
     expect(decodePhone(data, name).e164).toBe("+33612345678");
   });
 
   it("accepts an international number matching the country", () => {
     const data = new FormData();
     data.set("phone-country", "GB");
-    data.set("phone", "+44 7700 900");
+    data.set("phone-national", "+44 7700 900");
     expect(decodePhone(data, name, [gb]).e164).toBe("+447700900");
   });
 
   it("does not strip a national number beginning with the dial digits", () => {
     const data = new FormData();
     data.set("phone-country", "US");
-    data.set("phone", "1555123");
+    data.set("phone-national", "1555123");
     expect(decodePhone(data, name, [us]).e164).toBe("+11555123");
   });
 
   it("rejects invalid configurations and entries", () => {
     const data = new FormData();
     data.set("phone-country", "US");
-    data.set("phone", "123");
+    data.set("phone-national", "123");
     expect(() => decodePhone(data, name, [us, us])).toThrow("ambiguous");
     expect(() => decodePhone(data, name, [])).toThrow("Unknown phone country");
     expect(() => decodePhone(data, name, [{ ...us, dialCode: "01" }])).toThrow(
       "Unknown phone country",
     );
     for (const invalid of ["123 ext 4", "123+45", "+123+45"]) {
-      data.set("phone", invalid);
+      data.set("phone-national", invalid);
       expect(() => decodePhone(data, name, [us])).toThrow(
         "Invalid phone characters",
       );
     }
-    data.set("phone", "+44 123");
+    data.set("phone-national", "+44 123");
     expect(() => decodePhone(data, name, [us])).toThrow(
       "does not match country",
     );
-    data.set("phone", "+1");
+    data.set("phone-national", "+1");
     expect(() => decodePhone(data, name, [us])).toThrow(
       "requires a national number",
     );
-    data.append("phone", "456");
+    data.append("phone-national", "456");
     expect(() => decodePhone(data, name, [us])).toThrow(
       "one country and one number",
     );
-    data.set("phone", new File(["123"], "number.txt"));
+    data.set("phone-national", new File(["123"], "number.txt"));
     expect(() => decodePhone(data, name, [us])).toThrow(
       "one country and one number",
     );
-    data.set("phone", "123");
+    data.set("phone-national", "123");
     data.set("phone-country", new File(["US"], "country.txt"));
     expect(() => decodePhone(data, name, [us])).toThrow(
       "one country and one number",

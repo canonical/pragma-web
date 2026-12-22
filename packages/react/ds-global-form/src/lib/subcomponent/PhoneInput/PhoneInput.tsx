@@ -1,6 +1,6 @@
 import { invariant } from "@canonical/utils";
 import type React from "react";
-import { forwardRef, useCallback, useMemo, useState } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import {
   type CountryData,
   countries as defaultCountries,
@@ -74,8 +74,10 @@ function getCountryLabel(
  * names it; the country `<select>` keeps its own "Country code" label. Without
  * `aria-labelledby` the number input falls back to a "Phone number" label.
  *
- * With a `name`, both controls post in a plain HTML submission: the number as
- * `<name>` and the selected country code as `<name>-country`.
+ * With a `name`, the number posts as `<name>-national` and the selected country
+ * code as `<name>-country`, with or without JavaScript, so a server can rebuild
+ * the number from them. A hidden input posts the E.164 number as `<name>`,
+ * empty without JavaScript.
  * @returns {React.ReactElement} - Rendered Phone
  *
  * `import { PhoneInput } from "@canonical/react-ds-global-form";`
@@ -108,6 +110,12 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
     },
     ref,
   ): React.ReactElement {
+    // The hidden input holds the E.164 number only in the browser: without
+    // JavaScript it could not follow the edits, so the server renders it empty
+    // and the posted parts decide the number.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+
     const [selectedCountry, setSelectedCountry] = useState<string>(() => {
       if (valueFormat === "structured" && value && typeof value === "object") {
         return (value as PhoneValue).countryCode || defaultCountry;
@@ -201,11 +209,13 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
     const formatter = createPatternFormatter(
       mask ? currentCountryData.format : undefined,
     );
+    const digits = formatter.parse(getCurrentNumber());
     const number = useFormattedValue({
       formatter,
-      model: formatter.parse(getCurrentNumber()),
-      onModelChange: (digits) => emitValue(selectedCountry, digits),
+      model: digits,
+      onModelChange: (next) => emitValue(selectedCountry, next),
     });
+    const e164 = digits ? `${currentCountryData.dialCode}${digits}` : "";
 
     return (
       <div
@@ -231,7 +241,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
           id={id}
           type="tel"
           className="number-input p"
-          name={name}
+          name={name ? `${name}-national` : undefined}
           inputMode="tel"
           autoComplete="tel-national"
           pattern={ALLOWED_NUMBER_CHARACTERS}
@@ -250,6 +260,14 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
         />
+        {name && (
+          <input
+            type="hidden"
+            name={name}
+            value={mounted ? e164 : ""}
+            disabled={disabled}
+          />
+        )}
       </div>
     );
   },

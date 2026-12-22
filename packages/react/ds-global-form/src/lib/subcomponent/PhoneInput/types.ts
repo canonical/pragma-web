@@ -31,11 +31,13 @@ type PhoneNumberAriaProps = Pick<
 export type PhoneInputProps = BaseProps &
   PhoneNumberAriaProps & {
     /**
-     * Name for the national-number input. The field tier supplies this; it is what
-     * gives the control a name in a plain HTML submission, so the entry is not
-     * silently dropped when scripting is unavailable. The country `<select>` is
-     * named `<name>-country`, so a server can rebuild the full number from a
-     * plain submission.
+     * Name of the field. The field tier supplies this; it is what gives the
+     * controls a name in a plain HTML submission, so the entry is not silently
+     * dropped when scripting is unavailable. The national-number input posts as
+     * `<name>-national` and the country `<select>` as `<name>-country`, with or
+     * without JavaScript, so a server can rebuild the full number from them.
+     * A hidden input posts the E.164 number as `<name>`, empty without
+     * JavaScript.
      */
     name?: string;
 

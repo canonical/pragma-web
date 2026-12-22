@@ -7,7 +7,7 @@ describe("serveFixture", () => {
   it("places the fixture's server markup in a new container in the document", async () => {
     served = await serveFixture("HydrationPhone");
     expect(served.isConnected).toBe(true);
-    expect(served.querySelectorAll("input[name]")).toHaveLength(2);
+    expect(served.querySelectorAll('input[name$="-national"]')).toHaveLength(2);
     expect(served.querySelector("output")?.textContent).toBe(
       JSON.stringify({ country: "+15551234", number: "+15551234" }),
     );
