@@ -5,7 +5,7 @@
 
 // biome-ignore lint/correctness/noUnusedImports: the JSX below compiles to `React.createElement`, by the pragma above.
 import * as React from "react";
-import { type StorybookTheme, useTheme } from "storybook/theming";
+import { type StorybookTheme, useTheme } from "storybook/theming/emotion";
 import type { CaptionProps } from "./types.js";
 
 const componentCssClassName = "ds motion-control-caption";

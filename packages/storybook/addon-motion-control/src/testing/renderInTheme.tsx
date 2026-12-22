@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { convert, ThemeProvider, themes } from "storybook/theming";
+import { convert, ThemeProvider, themes } from "storybook/theming/emotion";
 
 /**
  * Renders what the manager shows, in the theme Storybook's own controls are drawn in.
