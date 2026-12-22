@@ -43,20 +43,40 @@ import {
 
 const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
 
+/*
+ * The scheme control of `@canonical/storybook-addon-utils` puts `.light` or
+ * `.dark` on the preview document's root, which is also the docs page's root.
+ * Watching that class keeps the page chrome, and the story blocks it paints, on
+ * the same scheme as the story content.
+ */
 const subscribe = (onStoreChange: () => void) => {
   const query = window.matchMedia(DARK_SCHEME_QUERY);
   query.addEventListener("change", onStoreChange);
-  return () => query.removeEventListener("change", onStoreChange);
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => {
+    query.removeEventListener("change", onStoreChange);
+    observer.disconnect();
+  };
 };
 
-const getSnapshot = () => window.matchMedia(DARK_SCHEME_QUERY).matches;
+const getSnapshot = () => {
+  const { classList } = document.documentElement;
+  if (classList.contains("dark")) return true;
+  if (classList.contains("light")) return false;
+  return window.matchMedia(DARK_SCHEME_QUERY).matches;
+};
 
 /**
- * Themes the documentation page chrome, following the reader's OS light/dark
- * preference. Wired up by `previewConfig` as `parameters.docs.container`.
+ * Themes the documentation page chrome. It follows the scheme chosen with the
+ * scheme control, and the reader's OS light/dark preference when none is
+ * chosen. Wired up by `previewConfig` as `parameters.docs.container`.
  *
  * A project that sets `parameters.docs.theme` explicitly still wins; this only
- * supplies the OS-following default the page would otherwise not have.
+ * supplies the default the page would otherwise not have.
  */
 export const DocsContainer = (
   props: PropsWithChildren<DocsContainerProps>,
