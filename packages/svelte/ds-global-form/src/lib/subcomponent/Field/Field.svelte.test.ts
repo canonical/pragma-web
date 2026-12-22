@@ -51,6 +51,18 @@ describe("Label", () => {
       " (optional)",
     );
   });
+
+  it("marks visually hidden labels with data-hidden", async () => {
+    const page = await render(Label, {
+      name: "search",
+      for: "search-id",
+      isHidden: true,
+      children: text("Search"),
+    });
+    const label = page.container.querySelector("label");
+    expect(label?.dataset.hidden).toBe("true");
+    expect(label?.textContent).toBe("Search");
+  });
 });
 
 describe("Description", () => {

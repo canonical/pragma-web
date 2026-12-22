@@ -20,6 +20,7 @@
     requiredIndicator = "required",
     messages = defaultMessages,
     tag = "label",
+    isHidden = false,
   }: LabelProps = $props();
 
   // "required" mode marks the required fields, "optional" marks the optional
@@ -41,6 +42,7 @@
   {style}
   for={tag === "label" ? htmlFor : undefined}
   data-required={markRequired || undefined}
+  data-hidden={isHidden || undefined}
   class={[componentCssClassName, className]}
 >{#if children}{@render children()}{:else}{name}{/if}{#if showOptionalSuffix}<span class="optional">{` (${messages.optional()})`}</span>{/if}</svelte:element>
 

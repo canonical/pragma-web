@@ -1,6 +1,7 @@
 <script lang="ts">
   import { NumberInput } from "../../../../subcomponent/NumberInput/index.js";
   import clampToSlider from "./clampToSlider.js";
+  import formatSliderLabel from "./formatSliderLabel.js";
   import type { RangeControlProps } from "./types.js";
   import "@canonical/styles-ds-global-form/component/RangeField/common/RangeControl/styles.css";
 
@@ -28,7 +29,7 @@
 
   const sliderValue = $derived(clampToSlider(value, min, max));
   const resolvedSliderLabel = $derived(
-    sliderLabel ?? `${numberProps.name} (slider)`,
+    sliderLabel ?? formatSliderLabel(numberProps.name),
   );
 </script>
 

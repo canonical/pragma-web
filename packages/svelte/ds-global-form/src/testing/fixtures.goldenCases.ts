@@ -95,6 +95,15 @@ export const goldenCases: Record<string, GoldenCase> = {
       autoComplete: "address-level2",
     },
   },
+  "text-hidden-label": {
+    props: {
+      inputType: "text",
+      name: "search",
+      label: "Search packages",
+      placeholder: "Search packages",
+      isLabelHidden: true,
+    },
+  },
   email: { props: { inputType: "email", name: "email", label: "Email" } },
   tel: { props: { inputType: "tel", name: "tel", label: "Telephone" } },
   url: { props: { inputType: "url", name: "url", label: "Website" } },
@@ -181,6 +190,14 @@ export const goldenCases: Record<string, GoldenCase> = {
       label: "Newsletter",
       isOptional: true,
       requiredIndicator: "optional",
+    },
+  },
+  "checkbox-hidden-label": {
+    props: {
+      inputType: "checkbox",
+      name: "select_row",
+      label: "Select row",
+      isLabelHidden: true,
     },
   },
   switch: {

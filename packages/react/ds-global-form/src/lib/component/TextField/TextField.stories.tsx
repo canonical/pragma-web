@@ -25,3 +25,12 @@ export const Email: Story = {
 export const WithPrefixAndSuffix: Story = {
   args: { name: "domain", label: "Domain", prefix: "https://", suffix: ".com" },
 };
+
+export const WithHiddenLabel: Story = {
+  args: {
+    name: "search",
+    label: "Search packages",
+    placeholder: "Search packages",
+    isLabelHidden: true,
+  },
+};

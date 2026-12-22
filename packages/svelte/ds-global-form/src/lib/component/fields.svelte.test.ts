@@ -79,6 +79,24 @@ describe("stacked field chrome", () => {
     const page = await render(TextField, { name: "x", condition: () => false });
     expect(page.container.querySelector(".ds.field")).toBeNull();
   });
+
+  it("visually hides the label with isLabelHidden while keeping it accessible and axe-clean", async () => {
+    const page = await render(TextField, {
+      name: "search",
+      label: "Search packages",
+      isLabelHidden: true,
+    });
+    const input = page.container.querySelector("input") as HTMLInputElement;
+    const label = page.container.querySelector("label") as HTMLLabelElement;
+    expect(label.dataset.hidden).toBe("true");
+    expect(label.control).toBe(input);
+    expect(getComputedStyle(label).position).toBe("absolute");
+    expect(getComputedStyle(label).width).toBe("1px");
+    await expect
+      .element(page.getByLabelText("Search packages"))
+      .toBeInTheDocument();
+    await expectNoAxeViolations(page.container);
+  });
 });
 
 describe("toggle field chrome", () => {
@@ -120,6 +138,25 @@ describe("toggle field chrome", () => {
       condition: () => false,
     });
     expect(page.container.querySelector(".ds.field")).toBeNull();
+  });
+
+  it("visually hides toggle labels with isLabelHidden while staying accessible and axe-clean", async () => {
+    const page = await render(CheckboxField, {
+      name: "select",
+      label: "Selection",
+      controlLabel: "Select row",
+      isLabelHidden: true,
+    });
+    const input = page.container.querySelector("input") as HTMLInputElement;
+    const label = page.container.querySelector("label") as HTMLLabelElement;
+    const heading = page.container.querySelector(
+      "span.field-toggle-heading",
+    ) as HTMLElement;
+    expect(label.dataset.hidden).toBe("true");
+    expect(heading.dataset.hidden).toBe("true");
+    expect(label.control).toBe(input);
+    await expect.element(page.getByLabelText("Select row")).toBeInTheDocument();
+    await expectNoAxeViolations(page.container);
   });
 });
 
@@ -377,12 +414,41 @@ describe("RangeField", () => {
   it("names the slider explicitly", async () => {
     const page = await render(RangeField, {
       name: "v",
+      label: "Volume",
       min: 0,
       max: 1,
       sliderLabel: "Level",
     });
     await expect
       .element(page.getByRole("slider", { name: "Level" }))
+      .toBeInTheDocument();
+  });
+
+  it("names the slider from the field label rather than a wire-encoded name", async () => {
+    const labelled = await render(RangeField, {
+      name: "n:budget.riskTolerance/abc123",
+      label: "Risk tolerance",
+      min: 0,
+      max: 100,
+    });
+    await expect
+      .element(
+        labelled.getByRole("slider", { name: "Risk tolerance (slider)" }),
+      )
+      .toBeInTheDocument();
+    await expectNoAxeViolations(labelled.container);
+
+    const unlabelled = await render(RangeField, {
+      name: "n:budget.riskTolerance/abc123",
+      min: 0,
+      max: 100,
+    });
+    await expect
+      .element(
+        unlabelled.getByRole("slider", {
+          name: "budget.riskTolerance (slider)",
+        }),
+      )
       .toBeInTheDocument();
   });
 });

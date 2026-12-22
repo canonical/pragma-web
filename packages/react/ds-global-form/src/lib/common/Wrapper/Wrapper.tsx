@@ -27,6 +27,7 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
   Component,
   description,
   label,
+  isLabelHidden = false,
   isOptional,
   requiredIndicator,
   registerProps: userRegisterProps,
@@ -80,6 +81,7 @@ const Wrapper = <ComponentProps extends BaseInputProps>({
         isOptional={isOptional}
         requiredIndicator={requiredIndicator}
         tag={mockLabel ? "span" : undefined}
+        isHidden={isLabelHidden}
         {...ariaProps.label}
       >
         {label}

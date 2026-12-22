@@ -20,3 +20,13 @@
   name="With Prefix And Suffix"
   args={{ name: "domain", label: "Domain", prefix: "https://", suffix: ".com" }}
 />
+
+<Story
+  name="With Hidden Label"
+  args={{
+    name: "search",
+    label: "Search packages",
+    placeholder: "Search packages",
+    isLabelHidden: true,
+  }}
+/>

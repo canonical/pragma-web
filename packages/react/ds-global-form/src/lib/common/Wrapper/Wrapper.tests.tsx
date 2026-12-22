@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { type ComponentProps, createElement, useEffect } from "react";
 import { describe, expect, it } from "vitest";
 import { renderWithForm } from "../../../testing/renderWithForm.js";
+import { CheckboxField } from "../../component/CheckboxField/index.js";
 import { TextField as Text } from "../../component/TextField/index.js";
 import type { BaseInputProps, Middleware } from "../types.js";
 import createMiddleware from "./createMiddleware.js";
@@ -40,6 +41,36 @@ describe("withWrapper", () => {
       "for",
       input.id,
     );
+  });
+
+  it("visually hides the label with isLabelHidden while keeping it accessible", () => {
+    renderWithForm(
+      <>
+        <Text name="search" label="Search packages" isLabelHidden />
+        <CheckboxField
+          name="select"
+          label="Selection"
+          controlLabel="Select row"
+          isLabelHidden
+        />
+      </>,
+    );
+    const input = screen.getByLabelText("Search packages");
+    expect(input).not.toHaveAttribute("isLabelHidden");
+    const label = screen.getByText("Search packages").closest("label");
+    expect(label).toHaveAttribute("data-hidden", "true");
+    expect(label?.control).toBe(input);
+
+    const checkbox = screen.getByLabelText("Select row");
+    expect(screen.getByText("Select row").closest("label")).toHaveAttribute(
+      "data-hidden",
+      "true",
+    );
+    expect(screen.getByText("Selection")).toHaveAttribute(
+      "data-hidden",
+      "true",
+    );
+    expect(checkbox).toBeInTheDocument();
   });
 
   it("renders the optional indicator in optional-marking mode", () => {

@@ -38,6 +38,7 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
   Component,
   description,
   label,
+  isLabelHidden = false,
   controlLabel,
   labelPosition = "after",
   isOptional,
@@ -87,7 +88,12 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
       {/* Optional heading above the control (mock label — no htmlFor). A
           plain span: a <legend> is only valid as a fieldset's first child. */}
       {headingLabel && (
-        <Label name={name} tag="span" className="field-toggle-heading">
+        <Label
+          name={name}
+          tag="span"
+          className="field-toggle-heading"
+          isHidden={isLabelHidden}
+        >
           {headingLabel}
         </Label>
       )}
@@ -105,6 +111,7 @@ const ToggleWrapper = <ComponentProps extends BaseInputProps>({
           name={name}
           isOptional={isOptional}
           requiredIndicator={requiredIndicator}
+          isHidden={isLabelHidden}
           {...ariaProps.label}
         >
           {inlineLabel}

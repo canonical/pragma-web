@@ -26,5 +26,20 @@
     & > .optional {
       color: var(--color-text-muted);
     }
+
+    /* Visually hidden label: stays in the DOM and accessibility tree so screen
+     * readers and `for`/`aria-labelledby` continue to work, while taking no
+     * layout space. */
+    &[data-hidden] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      clip-path: inset(50%);
+      overflow: hidden;
+      white-space: nowrap;
+    }
   }
 }

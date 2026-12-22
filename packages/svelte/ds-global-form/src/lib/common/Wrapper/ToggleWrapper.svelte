@@ -19,6 +19,7 @@
     style,
     name,
     label,
+    isLabelHidden = false,
     controlLabel,
     labelPosition = "after",
     description,
@@ -53,12 +54,13 @@
   );
 </script>
 
-{#if display.isVisible}<div {id} {style} class={[componentCssClassName, className, isError && "danger"]} {@attach nativeValidity.follow}>{#if headingLabel}<Label {name} tag="span" class="field-toggle-heading">{headingLabel}</Label>{/if}<!-- DOM order stays control-then-label; `labelPosition: "before"` moves
+{#if display.isVisible}<div {id} {style} class={[componentCssClassName, className, isError && "danger"]} {@attach nativeValidity.follow}>{#if headingLabel}<Label {name} tag="span" class="field-toggle-heading" isHidden={isLabelHidden}>{headingLabel}</Label>{/if}<!-- DOM order stays control-then-label; `labelPosition: "before"` moves
          the label visually through CSS, keeping the accessible order stable. --><div class={["field-toggle-control", `label-${labelPosition}`]}
       >{@render children(controlProps)}<Label
         {name}
         {isOptional}
         {requiredIndicator}
+        isHidden={isLabelHidden}
         id={`${baseId}-label`}
         for={baseId}
       >{inlineLabel || name}</Label

@@ -40,6 +40,11 @@ export type FieldChromeProps = {
   name: string;
   /** The field label. Falls back to `name`. */
   label?: string;
+  /**
+   * Visually hide the field label while keeping it in the DOM and
+   * accessibility tree so screen readers and label associations still work.
+   */
+  isLabelHidden?: boolean;
   /** Supporting text shown with the control. */
   description?: string;
   /** Validation message. When set, the field shows its error state. */

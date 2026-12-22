@@ -8,13 +8,20 @@ describe("splitChromeProps", () => {
       splitChromeProps({
         name: "email",
         label: "Email",
+        isLabelHidden: true,
         error: "Required",
         condition,
         placeholder: "you@example.com",
         disabled: true,
       }),
     ).toEqual({
-      chrome: { name: "email", label: "Email", error: "Required", condition },
+      chrome: {
+        name: "email",
+        label: "Email",
+        isLabelHidden: true,
+        error: "Required",
+        condition,
+      },
       control: { placeholder: "you@example.com", disabled: true },
     });
   });

@@ -27,6 +27,7 @@ const Label = ({
   messages = defaultMessages,
   htmlFor,
   tag: Element = "label",
+  isHidden = false,
 }: LabelProps): React.ReactElement => {
   // "required" mode marks the required fields, "optional" marks the optional
   // ones. The required marker (default "*") is drawn as a CSS `::after`
@@ -44,6 +45,7 @@ const Label = ({
       style={style}
       htmlFor={Element === "label" ? htmlFor : undefined}
       data-required={markRequired || undefined}
+      data-hidden={isHidden || undefined}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
       {children || name}

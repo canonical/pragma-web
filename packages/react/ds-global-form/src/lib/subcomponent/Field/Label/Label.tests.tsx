@@ -60,4 +60,14 @@ describe("Label component", () => {
     expect(label).not.toHaveAttribute("data-required");
     expect(label).not.toHaveTextContent(/optional/i);
   });
+
+  it("marks visually hidden labels with data-hidden while keeping them in the DOM", () => {
+    render(
+      <Component name="Search" isHidden>
+        Search
+      </Component>,
+    );
+    const label = screen.getByText("Search");
+    expect(label).toHaveAttribute("data-hidden", "true");
+  });
 });
