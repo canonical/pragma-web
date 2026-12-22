@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.api.json",
+  "include": ["src/types/api/rejected/**/*"],
+  "exclude": []
+}

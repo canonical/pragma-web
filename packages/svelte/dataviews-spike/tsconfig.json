@@ -13,5 +13,5 @@
     "e2e/**/*.ts",
     "*.config.ts"
   ],
-  "exclude": ["src/types/rejected"]
+  "exclude": ["src/types/rejected", "src/types/api", "src/trial"]
 }

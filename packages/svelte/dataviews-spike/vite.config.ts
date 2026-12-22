@@ -20,7 +20,7 @@ export default defineConfig({
               { browser: "webkit" },
             ],
           },
-          include: ["src/**/*.svelte.test.ts"],
+          include: ["src/{lib,demo}/**/*.svelte.test.ts"],
         },
       },
       {
@@ -28,7 +28,7 @@ export default defineConfig({
         test: {
           name: "ssr",
           environment: "node",
-          include: ["src/**/*.ssr.test.ts"],
+          include: ["src/{lib,demo}/**/*.ssr.test.ts"],
           // svelte-ds-global imports svelte-icons, whose .svelte files Node
           // cannot load.
           server: { deps: { inline: [/@canonical/] } },
@@ -39,7 +39,7 @@ export default defineConfig({
         test: {
           name: "server",
           environment: "node",
-          include: ["src/**/*.test.ts"],
+          include: ["src/{lib,demo}/**/*.test.ts"],
           exclude: ["src/**/*.svelte.test.ts", "src/**/*.ssr.test.ts"],
         },
       },

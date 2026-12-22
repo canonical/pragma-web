@@ -1,0 +1,53 @@
+import {
+  createArraySource,
+  createDataViewsProvider,
+  type Persistor,
+} from "@canonical/dataviews-core";
+import { flushSync, hydrate, unmount } from "svelte";
+import { expect, it } from "vitest";
+import { machines, rows } from "../types/api/examples/machines.js";
+import Cells from "./Cells.fixtures.svelte";
+import cellsHtml from "./Cells.server.html?raw";
+
+const persistor: Persistor = {
+  readPresentation: async () => ({
+    "table.machines.width.name": 300,
+    "table.machines.hidden": ["label"],
+  }),
+  patchPresentation: async () => ({ status: "applied" }) as never,
+  clearPresentation: async () => ({ status: "applied" }) as never,
+  subscribe: () => () => {},
+};
+
+it("moves the columns after hydration when only the browser knows them", async () => {
+  const style = document.createElement("style");
+  style.textContent = "table { table-layout: fixed; inline-size: 900px }";
+  document.head.append(style);
+  document.body.innerHTML = `<div>${cellsHtml}</div>`;
+  const element = document.body.firstElementChild as HTMLElement;
+  const measure = () =>
+    [...element.querySelectorAll("th")].map(
+      (th) => `${th.textContent} ${Math.round(th.offsetWidth)}`,
+    );
+  const server = measure();
+  const provider = createDataViewsProvider({
+    collection: machines,
+    source: createArraySource({ collection: machines, rows }),
+    initialState: { query: "size=5" },
+    persistor,
+  });
+  provider.refresh();
+  const app = hydrate(Cells, { target: element, props: { provider } });
+  flushSync();
+  expect(measure()).toEqual(server);
+  await expect.poll(() => measure().length).toBe(server.length - 1);
+  // The hidden column goes, the named one widens, and every other moves.
+  const widths = (cells: string[]) =>
+    cells.map((cell) => Number(cell.split(" ").at(-1)));
+  expect(new Set(widths(server)).size).toBe(1);
+  const [first, ...others] = widths(measure());
+  expect(first).toBeGreaterThan(290);
+  expect(Math.max(...others)).toBeLessThan(widths(server)[0] ?? 0);
+  unmount(app);
+  style.remove();
+});

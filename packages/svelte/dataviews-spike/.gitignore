@@ -2,3 +2,7 @@
 .build-cache
 .svelte-kit
 .vitest
+.stack
+trial-kit/node_modules
+trial-kit/build
+trial-kit/bun.lock
