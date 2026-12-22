@@ -324,7 +324,6 @@ describe("FileUploadField", () => {
       fields: [{ inputType: "file", name: "upload", label: "Upload" }],
     });
     const form = page.container.querySelector("form") as HTMLFormElement;
-    form.noValidate = true;
     form.requestSubmit();
     await expect
       .poll(() => alertOf(page.container)?.textContent)

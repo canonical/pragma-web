@@ -16,12 +16,14 @@ import { useFieldWrapper } from "./hooks/index.js";
 const InvisibleWrapper = <ComponentProps extends BaseInputProps>({
   name,
   Component,
+  isOptional = true,
   registerProps: userRegisterProps,
   nestedRegisterProps,
   unregisterOnUnmount,
   ...otherProps
 }: WrapperProps<ComponentProps>): React.ReactElement => {
   const { registerProps, ariaProps } = useFieldWrapper(name, {
+    isOptional,
     userRegisterProps,
     nestedRegisterProps,
     unregisterOnUnmount,

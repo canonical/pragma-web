@@ -1,10 +1,30 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { RemoteOwnedInput } from "../index.js";
 import { createRemoteForm, RemoteOwnedForm } from "../index.js";
 
 describe("A SvelteKit remote form as a form owner", () => {
+  it("submits empty required fields to the remote form without native validation blocking", async () => {
+    const form = createRemoteForm<RemoteOwnedInput>({
+      contacts: [{ email: "" }],
+    });
+    const onsubmit = vi.fn(() => {
+      form.setIssues([{ message: "Name is required", path: ["name"] }]);
+    });
+    const page = await render(RemoteOwnedForm, {
+      fields: form.fields,
+      onsubmit,
+    });
+    const element = page.container.querySelector("form") as HTMLFormElement;
+    const nameInput = page.getByLabelText("Name").element() as HTMLInputElement;
+    expect(element.noValidate).toBe(true);
+    expect(nameInput.required).toBe(true);
+    expect(nameInput.getAttribute("aria-required")).toBe("true");
+    element.requestSubmit();
+    expect(onsubmit).toHaveBeenCalledOnce();
+    await expect.element(page.getByText("Name is required")).toBeVisible();
+  });
   it("binds fields by name, nested and prefixed ones too", async () => {
     const form = createRemoteForm<RemoteOwnedInput>({
       contacts: [{ email: "" }],

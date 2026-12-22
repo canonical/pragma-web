@@ -315,6 +315,71 @@ describe("Form", () => {
       .toEqual([[{ email: "ada@example.com" }]]);
     expect(onsubmit).toHaveBeenCalledTimes(2);
   });
+
+  it("disables native validation for an owned form while keeping requiredness markers", async () => {
+    const owner = createFormState({
+      defaultValues: { email: "" },
+      validate: (values) => ({
+        email: values.email ? undefined : "Email is required",
+      }),
+    });
+    const page = await render(OwnedForm, { owner, fields: [email] });
+    const form = page.container.querySelector("form") as HTMLFormElement;
+    const input = page.getByLabelText("Email").element() as HTMLInputElement;
+    const label = page.container.querySelector("label") as HTMLLabelElement;
+
+    expect(form.noValidate).toBe(true);
+    expect(label.getAttribute("data-required")).toBe("true");
+    expect(input.getAttribute("aria-required")).toBe("true");
+    expect(input.required).toBe(true);
+
+    form.requestSubmit();
+    await expect.element(page.getByText("Email is required")).toBeVisible();
+  });
+
+  it("restores native validation on an owned form when novalidate={false} is passed", async () => {
+    const validate = vi.fn(() => ({ email: "Owner error" }));
+    const onsubmit = vi.fn();
+    const owner = createFormState({
+      defaultValues: { email: "" },
+      validate,
+    });
+    const page = await render(OwnedForm, {
+      owner,
+      novalidate: false,
+      onsubmit,
+      fields: [email],
+    });
+    const form = page.container.querySelector("form") as HTMLFormElement;
+    const input = page.getByLabelText("Email").element() as HTMLInputElement;
+
+    expect(form.noValidate).toBe(false);
+    form.requestSubmit();
+    await expect
+      .poll(() => page.container.querySelector('[role="alert"]')?.textContent)
+      .toBe(input.validationMessage);
+    expect(validate).not.toHaveBeenCalled();
+    expect(onsubmit).not.toHaveBeenCalled();
+  });
+
+  it("keeps native validation on an ownerless form and honours explicit novalidate", async () => {
+    const onsubmit = vi.fn();
+    const page = await render(OwnedForm, { onsubmit, fields: [email] });
+    const form = page.container.querySelector("form") as HTMLFormElement;
+    const input = page.getByLabelText("Email").element() as HTMLInputElement;
+
+    expect(form.noValidate).toBe(false);
+    form.requestSubmit();
+    await expect
+      .poll(() => page.container.querySelector('[role="alert"]')?.textContent)
+      .toBe(input.validationMessage);
+    expect(onsubmit).not.toHaveBeenCalled();
+
+    await page.rerender({ novalidate: true, onsubmit, fields: [email] });
+    expect(form.noValidate).toBe(true);
+    form.requestSubmit();
+    expect(onsubmit).toHaveBeenCalledOnce();
+  });
 });
 
 describe("Form with nested names", () => {

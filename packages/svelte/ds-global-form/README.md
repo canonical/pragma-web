@@ -96,9 +96,11 @@ values, errors and touched fields in `$state`, with react-hook-form's options:
 
 Every mode validates on submit, and after the first submit a field again on
 its every change. An invalid submit does not post and focuses the first
-invalid control. The browser's own validation runs first; add `novalidate` to
-show the owner's message for a missing required value. The owner also exposes
-`errors`, `touched`, `isSubmitted`, `isSubmitting`, `isValidating` and `reset()`.
+invalid control. An owned `Form` disables native browser validation on the
+client so the owner's message shows for empty required fields while SSR HTML
+keeps native constraints without JavaScript; pass `novalidate={false}` to let
+the browser validate first. The owner also exposes `errors`, `touched`,
+`isSubmitted`, `isSubmitting`, `isValidating` and `reset()`.
 
 The owner sees each submit before the form's other listeners, and a submit it
 stops reaches `onsubmit` but none of them, so `<Form method="POST" owner={…}

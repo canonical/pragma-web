@@ -8,7 +8,12 @@
   let {
     fields,
     formId,
-  }: { fields: RemoteFormFields<RemoteOwnedInput>; formId?: string } = $props();
+    onsubmit,
+  }: {
+    fields: RemoteFormFields<RemoteOwnedInput>;
+    formId?: string;
+    onsubmit?: (event: SubmitEvent) => void;
+  } = $props();
 
   const owner = bindRemoteForm({
     get fields() {
@@ -20,7 +25,13 @@
     formId !== undefined && !name.includes("/") ? `${name}/${formId}` : name;
 </script>
 
-<Form {owner}>
+<Form
+  {owner}
+  onsubmit={(event) => {
+    event.preventDefault();
+    onsubmit?.(event);
+  }}
+>
   <Field inputType="text" name={withFormId("name")} label="Name" />
   <Field
     inputType="text"

@@ -141,11 +141,11 @@ and reads them reactively. Its options follow react-hook-form's `useForm`:
 - `onSubmit(values)`: called on a valid submit instead of posting. Leave it
   unset and a valid form posts natively, for example to a SvelteKit action.
 
-An invalid submit does not post, and its first invalid control is focused. The
-browser's own validation runs before the owner's, so a missing required value
-shows the browser's message; add `novalidate` to the `Form` to show the owner's
-message instead. The owner also exposes `isSubmitted`, `isSubmitting` and
-`isValidating`.
+An invalid submit does not post, and its first invalid control is focused. An
+owned `Form` disables native browser validation on the client so the owner's
+message shows for empty required fields while SSR HTML keeps native constraints
+without JavaScript; pass `novalidate={false}` to let the browser validate
+first. The owner also exposes `isSubmitted`, `isSubmitting` and `isValidating`.
 
 The owner sees each submit before the form's other submit listeners, and a
 submit it stops reaches `onsubmit` but none of them. So with SvelteKit's
