@@ -2,14 +2,19 @@ import { createRawSnippet } from "svelte";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { Bound, readBound } from "../../testing/index.js";
+import {
+  Bound,
+  expectNoAxeViolations,
+  NativeValidity,
+  readBound,
+} from "../../testing/index.js";
 import { Form } from "../pattern/Form/index.js";
 import { CheckboxField } from "./CheckboxField/index.js";
-import { Choices } from "./ChoicesField/index.js";
+import { Choices, ChoicesField } from "./ChoicesField/index.js";
 import { DateTimeField } from "./DateTimeField/index.js";
 import { HiddenField } from "./HiddenField/index.js";
 import { RangeField } from "./RangeField/index.js";
-import { RichChoices } from "./RichChoicesField/index.js";
+import { RichChoices, RichChoicesField } from "./RichChoicesField/index.js";
 import { SwitchField } from "./SwitchField/index.js";
 import { TextField } from "./TextField/index.js";
 
@@ -170,6 +175,91 @@ describe("Choices", () => {
       page.container.querySelector("fieldset")?.hasAttribute("style"),
     ).toBe(false);
   });
+
+  it("wires validity ARIA, rest props and native required on single-choice groups", async () => {
+    const page = await render(NativeValidity, {
+      fields: [
+        {
+          inputType: "choices",
+          name: "size",
+          label: "Size",
+          description: "Pick one",
+          error: "Pick a size",
+          options,
+          "data-testid": "size-fieldset",
+        } as never,
+      ],
+    });
+    const fieldset = page.container.querySelector(
+      '[data-testid="size-fieldset"]',
+    ) as HTMLFieldSetElement;
+    const alert = page.container.querySelector('[role="alert"]') as HTMLElement;
+    expect(fieldset.tagName).toBe("FIELDSET");
+    expect(fieldset.getAttribute("role")).toBe("radiogroup");
+    expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+    expect(fieldset.getAttribute("aria-required")).toBe("true");
+    expect(fieldset.getAttribute("aria-errormessage")).toBe(alert.id);
+    expect(fieldset.getAttribute("aria-describedby")).toContain(alert.id);
+
+    const form = page.container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    for (const radio of page.container.querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]',
+    )) {
+      expect(radio.required).toBe(true);
+    }
+    (page.getByRole("radio", { name: "A" }).element() as HTMLElement).click();
+    await expect.poll(() => form.checkValidity()).toBe(true);
+    await expectNoAxeViolations(page.container);
+  });
+
+  it("forwards validity ARIA to checkboxes and omits aria-required on multiple-choice groups", async () => {
+    const valid = await render(ChoicesField, {
+      name: "sizes",
+      label: "Sizes",
+      options,
+      isMultiple: true,
+    });
+    await expectNoAxeViolations(valid.container);
+
+    const invalid = await render(ChoicesField, {
+      name: "sizes",
+      label: "Sizes",
+      options,
+      isMultiple: true,
+      error: "Pick at least one size",
+      "data-testid": "sizes-fieldset",
+    });
+    const fieldset = invalid.container.querySelector(
+      '[data-testid="sizes-fieldset"]',
+    ) as HTMLFieldSetElement;
+    const alert = invalid.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(fieldset.hasAttribute("role")).toBe(false);
+    expect(fieldset.hasAttribute("aria-required")).toBe(false);
+    expect(fieldset.hasAttribute("aria-invalid")).toBe(false);
+    expect(fieldset.hasAttribute("aria-errormessage")).toBe(false);
+    for (const checkbox of invalid.container.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )) {
+      expect(checkbox.required).toBe(false);
+      expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+      expect(checkbox.getAttribute("aria-errormessage")).toBe(alert.id);
+      expect(checkbox.getAttribute("aria-describedby")).toBe(alert.id);
+    }
+    await expectNoAxeViolations(invalid.container);
+  });
+
+  it("has no axe violation as a valid single-choice field", async () => {
+    const page = await render(ChoicesField, {
+      name: "size",
+      label: "Size",
+      description: "Pick one",
+      options,
+    });
+    await expectNoAxeViolations(page.container);
+  });
 });
 
 describe("RichChoices", () => {
@@ -194,6 +284,74 @@ describe("RichChoices", () => {
       multiple.getByRole("checkbox", { name: "A" }).element() as HTMLElement
     ).click();
     await expect.poll(() => readBound(multiple.container)).toEqual(["a"]);
+  });
+
+  it("wires validity ARIA, rest props, native required and passes axe", async () => {
+    const single = await render(NativeValidity, {
+      fields: [
+        {
+          inputType: "rich-choices",
+          name: "plan",
+          label: "Plan",
+          error: "Pick a plan",
+          options,
+          "data-testid": "plan-fieldset",
+        } as never,
+      ],
+    });
+    const fieldset = single.container.querySelector(
+      '[data-testid="plan-fieldset"]',
+    ) as HTMLFieldSetElement;
+    const alert = single.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(fieldset.getAttribute("role")).toBe("radiogroup");
+    expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+    expect(fieldset.getAttribute("aria-required")).toBe("true");
+    expect(fieldset.getAttribute("aria-errormessage")).toBe(alert.id);
+    const form = single.container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    await expectNoAxeViolations(single.container);
+
+    const validSingle = await render(RichChoicesField, {
+      name: "plan",
+      label: "Plan",
+      options,
+    });
+    await expectNoAxeViolations(validSingle.container);
+
+    const validMultiple = await render(RichChoicesField, {
+      name: "plans",
+      label: "Plans",
+      options,
+      isMultiple: true,
+    });
+    await expectNoAxeViolations(validMultiple.container);
+
+    const invalidMultiple = await render(RichChoicesField, {
+      name: "plans",
+      label: "Plans",
+      options,
+      isMultiple: true,
+      error: "Pick at least one plan",
+    });
+    const multiFieldset = invalidMultiple.container.querySelector(
+      "fieldset",
+    ) as HTMLFieldSetElement;
+    const multiAlert = invalidMultiple.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(multiFieldset.hasAttribute("role")).toBe(false);
+    expect(multiFieldset.hasAttribute("aria-required")).toBe(false);
+    for (const checkbox of invalidMultiple.container.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )) {
+      expect(checkbox.required).toBe(false);
+      expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+      expect(checkbox.getAttribute("aria-errormessage")).toBe(multiAlert.id);
+      expect(checkbox.getAttribute("aria-describedby")).toBe(multiAlert.id);
+    }
+    await expectNoAxeViolations(invalidMultiple.container);
   });
 });
 

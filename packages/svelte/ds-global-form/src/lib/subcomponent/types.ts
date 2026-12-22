@@ -20,12 +20,15 @@ export type OptionsProps = {
 
 /**
  * ARIA wiring for an option group's fieldset. The field tier supplies these, so
- * the group is named by the field label and described by its description and
- * error.
+ * the group is named by the field label and conveys its description, required
+ * state and validity.
  */
 export type GroupAriaProps = {
   "aria-labelledby"?: string;
   "aria-describedby"?: string;
+  "aria-invalid"?: boolean | "true" | "false" | "grammar" | "spelling";
+  "aria-required"?: boolean | "true" | "false";
+  "aria-errormessage"?: string;
 };
 
 /** Native text-like input types associated with a text input. */

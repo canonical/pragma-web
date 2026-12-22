@@ -1,11 +1,8 @@
 /* @canonical/generator-ds 0.9.0-experimental.9 */
 
+import type { ComponentProps } from "react";
 import type { InputProps } from "../../common/types.js";
-import type {
-  BaseProps,
-  GroupAriaProps,
-  OptionsProps,
-} from "../../subcomponent/types.js";
+import type { OptionsProps } from "../../subcomponent/types.js";
 
 type AdditionalChoicesProps = OptionsProps & {
   /** Field name shared by every option input in the group */
@@ -16,6 +13,9 @@ type AdditionalChoicesProps = OptionsProps & {
 
   /** Whether the input is disabled */
   disabled?: boolean;
+
+  /** Whether a selection is required (applied to radio inputs in single-choice mode) */
+  required?: boolean;
 
   /**
    * Layout of the option group:
@@ -39,9 +39,8 @@ type AdditionalChoicesProps = OptionsProps & {
 };
 
 /** Props for the presentational Choices (controlled, no react-hook-form). */
-export type ChoicesPresentationProps = BaseProps &
-  GroupAriaProps &
-  AdditionalChoicesProps;
+export type ChoicesPresentationProps = AdditionalChoicesProps &
+  Omit<ComponentProps<"fieldset">, keyof AdditionalChoicesProps>;
 
 /** Props for the react-hook-form-bound Choices field. */
 export type ChoicesFieldProps = InputProps<ChoicesPresentationProps>;

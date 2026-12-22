@@ -29,10 +29,92 @@ describe("ChoicesField", () => {
         options={options}
       />,
     );
-    const group = screen.getByRole("group", { name: "Colour" });
+    const group = screen.getByRole("radiogroup", { name: "Colour" });
     expect(group).toHaveAccessibleDescription("Pick one");
     expect(container.querySelector("legend")).toBeNull();
     expect(screen.getByText("Colour").tagName).toBe("SPAN");
+  });
+
+  it("wires validity ARIA and native required on single-choice groups", () => {
+    const { container } = renderWithForm(
+      <ChoicesField name="color" label="Colour" options={options} />,
+      {
+        formProps: {
+          errors: { color: { type: "manual", message: "Pick a colour" } },
+        },
+      },
+    );
+    const group = screen.getByRole("radiogroup", { name: "Colour" });
+    const alert = screen.getByRole("alert");
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    expect(group).toHaveAttribute("aria-required", "true");
+    expect(group).toHaveAttribute("aria-errormessage", alert.id);
+    expect(group).toHaveAccessibleDescription("Pick a colour");
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toBeRequired();
+    }
+    fireEvent.click(screen.getAllByRole("radio")[0]);
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("omits required on optional single-choice groups", () => {
+    const { container } = renderWithForm(
+      <ChoicesField name="color" label="Colour" options={options} isOptional />,
+    );
+    const group = screen.getByRole("radiogroup", { name: "Colour" });
+    expect(group).not.toHaveAttribute("aria-required");
+    expect(group).toHaveAttribute("aria-invalid", "false");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).not.toBeRequired();
+    }
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("forwards validity ARIA to checkboxes and omits aria-required on multiple-choice groups", () => {
+    renderWithForm(
+      <ChoicesField
+        name="colors"
+        label="Colours"
+        options={options}
+        isMultiple
+      />,
+      {
+        formProps: {
+          errors: {
+            colors: { type: "manual", message: "Pick at least one colour" },
+          },
+        },
+      },
+    );
+    const group = screen.getByRole("group", { name: "Colours" });
+    const alert = screen.getByRole("alert");
+    expect(group).not.toHaveAttribute("role");
+    expect(group).not.toHaveAttribute("aria-required");
+    expect(group).not.toHaveAttribute("aria-invalid");
+    expect(group).not.toHaveAttribute("aria-errormessage");
+    expect(group).toHaveAccessibleDescription("Pick at least one colour");
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).not.toBeRequired();
+      expect(checkbox).toHaveAttribute("aria-invalid", "true");
+      expect(checkbox).toHaveAttribute("aria-errormessage", alert.id);
+      expect(checkbox).toHaveAttribute("aria-describedby", alert.id);
+    }
+  });
+
+  it("forwards rest attributes onto the fieldset", () => {
+    renderWithForm(
+      <ChoicesField
+        name="color"
+        label="Colour"
+        options={options}
+        data-testid="colour-fieldset"
+      />,
+    );
+    expect(screen.getByTestId("colour-fieldset").tagName).toBe("FIELDSET");
   });
 
   it("gives options no aria-describedby pointing at a missing id", () => {

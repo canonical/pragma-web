@@ -21,19 +21,35 @@ export const RichChoices = ({
   name,
   isMultiple = false,
   disabled = false,
+  required,
   options,
   value,
   onChange,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
+  "aria-errormessage": ariaErrorMessage,
+  ...rest
 }: RichChoicesPresentationProps): React.ReactElement => {
   const type = isMultiple ? "checkbox" : "radio";
 
+  const groupAria = isMultiple
+    ? undefined
+    : {
+        role: "radiogroup",
+        "aria-invalid": ariaInvalid,
+        "aria-required": ariaRequired,
+        "aria-errormessage": ariaErrorMessage,
+      };
+
   return (
     <fieldset
+      {...rest}
       id={id}
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
+      {...groupAria}
       style={style}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
@@ -61,6 +77,10 @@ export const RichChoices = ({
             option={option}
             checked={checked}
             disabled={disabled || Boolean(option.disabled)}
+            required={isMultiple ? undefined : required}
+            aria-invalid={isMultiple ? ariaInvalid : undefined}
+            aria-errormessage={isMultiple ? ariaErrorMessage : undefined}
+            aria-describedby={isMultiple ? ariaErrorMessage : undefined}
             onChange={handleChange}
           />
         );

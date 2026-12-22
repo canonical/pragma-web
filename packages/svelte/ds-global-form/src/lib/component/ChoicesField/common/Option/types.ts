@@ -1,3 +1,4 @@
+import type { AriaAttributes } from "svelte/elements";
 import type { Option } from "../../../../subcomponent/types.js";
 
 export interface OptionProps {
@@ -11,4 +12,12 @@ export interface OptionProps {
   checked?: boolean;
   /** Whether this option is disabled. */
   disabled: boolean;
+  /** Whether a choice in the radio group is required. */
+  required?: boolean;
+  /** Invalid state forwarded to checkbox options. */
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
+  /** Error message ID forwarded to checkbox options. */
+  "aria-errormessage"?: AriaAttributes["aria-errormessage"];
+  /** Description/error IDs forwarded to checkbox options. */
+  "aria-describedby"?: AriaAttributes["aria-describedby"];
 }

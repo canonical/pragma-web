@@ -229,6 +229,16 @@ export const goldenCases: Record<string, GoldenCase> = {
     props: { inputType: "choices", name: "size", label: "Size", options },
     error: "Pick a size",
   },
+  "choices-multiple-error": {
+    props: {
+      inputType: "choices",
+      name: "size",
+      label: "Size",
+      options,
+      isMultiple: true,
+    },
+    error: "Pick at least one size",
+  },
   "choices-disabled": {
     props: {
       inputType: "choices",
@@ -268,6 +278,16 @@ export const goldenCases: Record<string, GoldenCase> = {
       description: "Billed monthly",
     },
     error: "Pick a plan",
+  },
+  "rich-choices-multiple-error": {
+    props: {
+      inputType: "rich-choices",
+      name: "plan",
+      label: "Plan",
+      options,
+      isMultiple: true,
+    },
+    error: "Pick at least one plan",
   },
   range: {
     props: {
