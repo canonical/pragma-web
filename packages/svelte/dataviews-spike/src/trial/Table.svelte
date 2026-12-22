@@ -113,7 +113,7 @@
 <!-- First: what each column draws is known before the header is drawn. -->
 {@render children?.()}
 <div class="ds data-table">
-  <table class="table" aria-label={label} style:--data-table-columns={template}>
+  <table class="table dense" aria-label={label} style:--data-table-columns={template}>
     <thead class="header">
       <tr class="row">
         {#each columns as { id, header, field } (id)}
