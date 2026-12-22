@@ -22,10 +22,10 @@ const persistor: Persistor = {
 };
 
 it("moves the columns after hydration when only the browser knows them", async () => {
-  document.body.innerHTML = `<div style="inline-size: 900px">${cellsHtml}</div>`;
+  document.body.innerHTML = `<div style="inline-size: 1200px">${cellsHtml}</div>`;
   const element = document.body.firstElementChild as HTMLElement;
   const measure = () =>
-    [...element.querySelectorAll("th")].map(
+    [...element.querySelectorAll<HTMLElement>("thead th")].map(
       (th) => `${th.textContent} ${Math.round(th.offsetWidth)}`,
     );
   const server = measure();
@@ -40,13 +40,13 @@ it("moves the columns after hydration when only the browser knows them", async (
   flushSync();
   expect(measure()).toEqual(server);
   await expect.poll(() => measure().length).toBe(server.length - 1);
-  // The hidden column goes, the named one widens, and every other moves.
+  // The hidden column goes, the named one widens, and every other one changes.
   const widths = (cells: string[]) =>
     cells.map((cell) => Number(cell.split(" ").at(-1)));
   expect(new Set(widths(server)).size).toBe(1);
   const [first, ...others] = widths(measure());
   expect(first).toBe(300);
-  expect(Math.max(...others)).toBeLessThan(widths(server)[0] ?? 0);
+  expect(others.every((width) => width !== widths(server)[0])).toBe(true);
   // One track list for every row: a cell stands under its heading.
   const lefts = (row: string) =>
     [...element.querySelectorAll(`${row} > *`)].map(

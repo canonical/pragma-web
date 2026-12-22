@@ -35,5 +35,9 @@
 >
 <DataViews {provider}>
   <Controls />
-  <Table {columns} label="Machines" />
+  <Table {columns} label="Machines">
+    <columns.Content column="act">
+      {#snippet cell({ record })}Stop {record.name}{/snippet}
+    </columns.Content>
+  </Table>
 </DataViews>
