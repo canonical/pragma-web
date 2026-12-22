@@ -1,7 +1,12 @@
+import type { ReactElement } from "react";
 import bindField from "../../common/bindField/index.js";
 import withWrapper from "../../common/Wrapper/withWrapper.js";
 import { Choices } from "./Choices.js";
-import type { ChoicesFieldProps } from "./types.js";
+import type { ChoicesFieldComponentProps, ChoicesFieldProps } from "./types.js";
+
+type ChoicesFieldComponent = <Value extends string = string>(
+  props: ChoicesFieldComponentProps<Value>,
+) => ReactElement | null;
 
 /**
  * Choices bound to react-hook-form (controlled), wrapped with field
@@ -16,4 +21,4 @@ import type { ChoicesFieldProps } from "./types.js";
 export default withWrapper<ChoicesFieldProps>(
   bindField<ChoicesFieldProps>(Choices, "controlled"),
   { mockLabel: true },
-);
+) as ChoicesFieldComponent;

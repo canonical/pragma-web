@@ -11,10 +11,10 @@
   const t = $derived(createAppTranslator($locale));
   // The select owns the value once rendered; the prop only seeds it.
   // svelte-ignore state_referenced_locally
-  let value = $state<string>(preference);
+  let value = $state<ThemePreference>(preference);
 
   function handleChange() {
-    setTheme(value as ThemePreference);
+    setTheme(value);
   }
 </script>
 

@@ -3,13 +3,13 @@
 import type React from "react";
 import type { Option as ChoiceOption } from "../../../../subcomponent/types.js";
 
-export interface OptionProps {
+export interface OptionProps<Value extends string = string> {
   /** Field name shared by every option input in the group */
   name: string;
   /** Native input type backing the option (radios vs checkboxes) */
   type: "checkbox" | "radio";
   /** The option to render */
-  option: ChoiceOption;
+  option: ChoiceOption<Value>;
   /** Whether this option is currently selected */
   checked: boolean;
   /** Whether this option is disabled */

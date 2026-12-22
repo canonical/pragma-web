@@ -1,29 +1,25 @@
 import type { Snippet } from "svelte";
 import type { HTMLAttributes } from "svelte/elements";
-import type { Option } from "../types.js";
+import type { Option, OptionGroup } from "../types.js";
 
 /** A single selectable option displayed inside a ComboboxPopover. */
-export type ComboboxOption = Option & {
+export type ComboboxOption<Value extends string = string> = Option<Value> & {
   /** Optional trailing count shown in muted text at the end of the row. */
   count?: number;
 };
 
 /** A collapsible category group containing options inside a ComboboxPopover. */
-export type ComboboxOptionGroup = {
+export type ComboboxOptionGroup<Value extends string = string> = OptionGroup<
+  ComboboxOption<Value>
+> & {
   /** Stable identifier for the group. Falls back to `label` when omitted. */
   id?: string;
-  /** Visible category name shown in the group header. */
-  label: string;
-  /** Options belonging to this category group. */
-  options: ComboboxOption[];
   /**
    * Whether the group header renders a tri-state checkbox to select or deselect
    * all enabled options in the group. Applies only when `multiple` is true.
    * @default true
    */
   selectable?: boolean;
-  /** Whether the entire group and its options are unavailable for interaction. */
-  disabled?: boolean;
   /**
    * Whether the group starts expanded when expansion state is uncontrolled.
    * @default true
@@ -38,7 +34,8 @@ export type ComboboxOptionGroup = {
 };
 
 /** An entry in a ComboboxPopover list: either a standalone option or a category group. */
-export type ComboboxItem = ComboboxOption | ComboboxOptionGroup;
+export type ComboboxItem<Value extends string = string> =
+  ComboboxOption<Value> | ComboboxOptionGroup<Value>;
 
 /** Selection state of a category group's options. */
 export type ComboboxGroupSelectionState =
@@ -66,15 +63,15 @@ export type ComboboxPopoverMessages = {
   selectGroup?: (groupLabel: string) => string;
 };
 
-type OwnProps = {
+type OwnProps<Value extends string = string> = {
   /** Options and/or category groups to render in the popover list. */
-  items: readonly ComboboxItem[];
+  items: readonly ComboboxItem<Value>[];
   /** Currently selected option values. Bindable. */
-  selectedValues?: string[];
+  selectedValues?: NoInfer<Value>[];
   /** Called with the updated selection whenever an option, group, or footer action changes it. */
-  onselectedvalueschange?: (values: string[]) => void;
+  onselectedvalueschange?: (values: NoInfer<Value>[]) => void;
   /** Called when an individual option row is activated. */
-  onoptionselect?: (option: ComboboxOption) => void;
+  onoptionselect?: (option: ComboboxOption<NoInfer<Value>>) => void;
   /**
    * Whether multiple options can be selected. Enables checkboxes on option rows
    * and tri-state checkboxes on selectable category group headers.
@@ -107,7 +104,10 @@ type OwnProps = {
   /** Called when the user types in the popover's search input. */
   onsearchchange?: (query: string) => void;
   /** Custom filter predicate used when `showSearch` is true and filtering locally. */
-  filterOption?: (option: ComboboxOption, query: string) => boolean;
+  filterOption?: (
+    option: ComboboxOption<NoInfer<Value>>,
+    query: string,
+  ) => boolean;
   /**
    * Whether to show a live selected-count badge on group headers that do not
    * specify an explicit `group.count`.
@@ -123,7 +123,7 @@ type OwnProps = {
    * Starting selection restored by the footer Reset action. Providing this or
    * `onreset` shows the Reset action in the footer.
    */
-  initialSelectedValues?: readonly string[];
+  initialSelectedValues?: readonly NoInfer<Value>[];
   /** Called when the footer Reset action is activated. */
   onreset?: () => void;
   /** Custom text or snippet rendered in place of the default empty state message when no options match. */
@@ -137,5 +137,5 @@ type OwnProps = {
 /**
  * Props for ComboboxPopover, extending the native props of its `<div>` root.
  */
-export type ComboboxPopoverProps = OwnProps &
-  Omit<HTMLAttributes<HTMLDivElement>, keyof OwnProps>;
+export type ComboboxPopoverProps<Value extends string = string> =
+  OwnProps<Value> & Omit<HTMLAttributes<HTMLDivElement>, keyof OwnProps<Value>>;

@@ -1,10 +1,10 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import splitChromeProps from "../../common/splitChromeProps.js";
   import Wrapper from "../../common/Wrapper/Wrapper.svelte";
   import { ComboboxInput } from "../../subcomponent/ComboboxInput/index.js";
   import type { ComboboxFieldProps } from "./types.js";
 
-  let { value = $bindable(), ...props }: ComboboxFieldProps = $props();
+  let { value = $bindable(), ...props }: ComboboxFieldProps<Value> = $props();
 
   const { chrome, control } = $derived(splitChromeProps(props));
 </script>

@@ -1,8 +1,8 @@
 import type { Snippet } from "svelte";
 
 /** A selectable option for choice-style inputs (Select, Choices, Combobox). */
-export type Option = {
-  value: string;
+export type Option<Value extends string = string> = {
+  value: Value;
   label: string;
   disabled?: boolean;
   /**
@@ -13,19 +13,23 @@ export type Option = {
   lang?: string;
 };
 
-/** A labelled group of options rendered as an `<optgroup>` in a select. */
-export type OptionGroup = {
+/**
+ * A labelled group of options, rendered as an `<optgroup>` in a select. An input
+ * whose options carry more fields passes its own option type.
+ */
+export type OptionGroup<OptionType extends Option = Option> = {
   label: string;
   disabled?: boolean;
-  options: readonly Option[];
+  options: readonly OptionType[];
 };
 
 /** An entry in a select's `options` list: a single option or a labelled group. */
-export type SelectOption = Option | OptionGroup;
+export type SelectOption<Value extends string = string> =
+  Option<Value> | OptionGroup<Option<Value>>;
 
 /** The options of a choice-style input. */
-export type OptionsProps = {
-  options: readonly Option[];
+export type OptionsProps<Value extends string = string> = {
+  options: readonly Option<Value>[];
 };
 
 /**

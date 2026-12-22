@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import { humanizeNumber, pluralize } from "@canonical/ds-utils";
   import {
     type ComboboxOption,
@@ -24,7 +24,7 @@
     style,
     name,
     options,
-    value = $bindable<string | string[] | undefined>(undefined),
+    value = $bindable(undefined),
     onchange,
     onclick,
     onblur,
@@ -47,7 +47,7 @@
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledBy,
     ...restInputProps
-  }: ComboboxInputProps = $props();
+  }: ComboboxInputProps<Value> = $props();
 
   const generatedId = $props.id();
   const inputId = $derived(id ?? `${generatedId}-input`);
@@ -60,29 +60,30 @@
 
   let rootEl = $state<HTMLDivElement | undefined>(undefined);
   let inputEl = $state<HTMLInputElement | undefined>(undefined);
-  const chipEls = new Map<string, HTMLButtonElement>();
+  const chipEls = new Map<Value, HTMLButtonElement>();
   let pendingFocusChipIndex: number | null = null;
 
-  const selectedValues = $derived.by((): string[] => {
+  const selectedValues = $derived.by((): Value[] => {
     if (value === undefined) {
       return [];
     }
-    if (Array.isArray(value)) {
-      return multiple ? [...new Set(value)] : value.slice(0, 1);
+    if (typeof value === "string") {
+      return value === "" ? [] : [value];
     }
-    return value === "" ? [] : [value];
+    const values = value.filter((entry) => entry !== undefined);
+    return multiple ? [...new Set(values)] : values.slice(0, 1);
   });
 
   const flatOptions = $derived(flattenComboboxOptions(options));
   const optionByValue = $derived.by(() => {
-    const map = new Map<string, ComboboxOption>();
+    const map = new Map<Value, ComboboxOption<Value>>();
     for (const option of flatOptions) {
       map.set(option.value, option);
     }
     return map;
   });
 
-  const getOptionLabel = (val: string): string =>
+  const getOptionLabel = (val: Value): string =>
     optionByValue.get(val)?.label ?? resolveOptionLabel?.(val) ?? val;
 
   const selectedSingleLabel = $derived(
@@ -111,7 +112,7 @@
   );
   const hasGroups = $derived(filteredItems.some(isComboboxOptionGroup));
 
-  const registerChipEl = (val: string) => (node: HTMLButtonElement) => {
+  const registerChipEl = (val: Value) => (node: HTMLButtonElement) => {
     chipEls.set(val, node);
     return () => {
       chipEls.delete(val);
@@ -136,7 +137,7 @@
     chipEls.get(values[clampedIndex])?.focus();
   });
 
-  const commitValues = (nextValues: string[]) => {
+  const commitValues = (nextValues: Value[]) => {
     const emitted = multiple ? nextValues : nextValues[0];
     value = emitted;
     onchange?.(emitted);
@@ -181,7 +182,7 @@
     }
   };
 
-  const handleSelectedValuesChange = (nextValues: string[]) => {
+  const handleSelectedValuesChange = (nextValues: Value[]) => {
     if (disabled || readOnly) {
       return;
     }

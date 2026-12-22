@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "@canonical/svelte-ds-global";
-  import { SelectInput } from "@canonical/svelte-ds-global-form";
+  import { type Option, SelectInput } from "@canonical/svelte-ds-global-form";
   import {
     createAppTranslator,
     getLocaleSource,
@@ -22,11 +22,13 @@
     return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag;
   }
 
-  const options = i18nConfig.locales.map((tag) => ({
-    value: tag,
-    label: endonymOf(tag),
-    lang: tag,
-  }));
+  const options = i18nConfig.locales.map(
+    (tag): Option => ({
+      value: tag,
+      label: endonymOf(tag),
+      lang: tag,
+    }),
+  );
 
   function handleChange(event: Event & { currentTarget: HTMLSelectElement }) {
     locale.set(event.currentTarget.value);

@@ -1,10 +1,10 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import splitChromeProps from "../../common/splitChromeProps.js";
   import Wrapper from "../../common/Wrapper/Wrapper.svelte";
   import Choices from "./Choices.svelte";
   import type { ChoicesFieldProps } from "./types.js";
 
-  let { value = $bindable(), ...props }: ChoicesFieldProps = $props();
+  let { value = $bindable(), ...props }: ChoicesFieldProps<Value> = $props();
 
   const { chrome, control } = $derived(splitChromeProps(props));
 </script>

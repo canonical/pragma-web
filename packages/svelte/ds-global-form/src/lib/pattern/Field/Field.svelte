@@ -1,4 +1,4 @@
-<script lang="ts" generics="Extra extends Record<string, unknown> = Record<string, never>, Value = unknown">
+<script lang="ts" generics="Extra extends Record<string, unknown> = Record<string, never>, Value = unknown, OptionValue extends string = string">
   import { untrack } from "svelte";
   import { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
   import { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
@@ -22,7 +22,8 @@
   import { getFormOwnerContext, readOwnerValue } from "../../utils/index.js";
   import type { FieldProps } from "./types.js";
 
-  let { value = $bindable(), ...props }: FieldProps<Extra, Value> = $props();
+  let { value = $bindable(), ...props }: FieldProps<Extra, Value, OptionValue> =
+    $props();
 
   const readOwner = getFormOwnerContext();
   const owner = $derived(readOwner());

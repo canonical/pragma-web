@@ -1,14 +1,15 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import { untrack } from "svelte";
   import readEditedSelection from "../../utils/readEditedSelection.js";
-  import type { OptionGroup, SelectOption } from "../types.js";
+  import type { Option, OptionGroup, SelectOption } from "../types.js";
   import type { SelectInputProps } from "./types.js";
   import "@canonical/styles-ds-global-form/subcomponent/SelectInput/styles.css";
 
   const componentCssClassName = "ds input select chrome";
 
-  const isOptionGroup = (entry: SelectOption): entry is OptionGroup =>
-    "options" in entry;
+  const isOptionGroup = (
+    entry: SelectOption<Value>,
+  ): entry is OptionGroup<Option<Value>> => "options" in entry;
 
   let {
     id,
@@ -20,7 +21,7 @@
     onchange,
     value = $bindable(),
     ...rest
-  }: SelectInputProps = $props();
+  }: SelectInputProps<Value> = $props();
 
   // Captures the initial selection for SSR and native form reset: updating the
   // `selected` attribute on later edits would move `defaultSelected` to the
@@ -28,7 +29,7 @@
   const initialValue = untrack(() => value);
 
   const matchesValue = (
-    current: string | string[] | undefined,
+    current: string | readonly (string | undefined)[] | undefined,
     option: string,
   ) =>
     multiple
@@ -38,7 +39,7 @@
   // Runs as the select hydrates, before the bound value is written into the
   // DOM, so a choice made before hydration is kept.
   const adoptEditedSelection = (select: HTMLSelectElement) => {
-    const edited = readEditedSelection(select);
+    const edited = readEditedSelection(select) as Value[] | undefined;
     if (edited) value = untrack(() => (multiple ? edited : edited.at(0)));
   };
 
@@ -77,7 +78,7 @@
       queueMicrotask(() => {
         const defaults = [...select.options]
           .filter((option) => option.defaultSelected)
-          .map((option) => option.value);
+          .map((option) => option.value as Value);
         value =
           initialValue === undefined
             ? undefined
@@ -94,8 +95,10 @@
     event: Event & { currentTarget: EventTarget & HTMLSelectElement },
   ) => {
     value = multiple
-      ? [...event.currentTarget.selectedOptions].map((option) => option.value)
-      : event.currentTarget.value;
+      ? [...event.currentTarget.selectedOptions].map(
+          (option) => option.value as Value,
+        )
+      : (event.currentTarget.value as Value);
     onchange?.(event);
   };
 </script>

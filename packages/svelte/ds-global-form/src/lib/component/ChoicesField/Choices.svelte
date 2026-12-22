@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import { untrack } from "svelte";
   import {
     isChoiceChecked,
@@ -29,7 +29,7 @@
     "aria-required": ariaRequired,
     "aria-errormessage": ariaErrorMessage,
     ...rest
-  }: ChoicesProps = $props();
+  }: ChoicesProps<Value> = $props();
 
   // In the "columns" layout the column count drives a CSS grid; the variable
   // is left unset in the other layouts.
@@ -45,7 +45,9 @@
   $effect.pre(() => {
     untrack(() => {
       const groupElement = id ? document.getElementById(id) : null;
-      const edited = groupElement ? readEditedChoices(groupElement) : undefined;
+      const edited = (
+        groupElement ? readEditedChoices(groupElement) : undefined
+      ) as Value[] | undefined;
       if (edited) value = isMultiple ? edited : edited.at(0);
     });
   });

@@ -1,13 +1,13 @@
 import type { AriaAttributes } from "svelte/elements";
 import type { Option } from "../../../../subcomponent/types.js";
 
-export interface OptionProps {
+export interface OptionProps<Value extends string = string> {
   /** Field name shared by every option input in the group. */
   name: string;
   /** Native input type backing the option (radios or checkboxes). */
   type: "checkbox" | "radio";
   /** The option to render. */
-  option: Option;
+  option: Option<Value>;
   /** Whether this option is selected. Bindable. */
   checked?: boolean;
   /** Whether this option is disabled. */

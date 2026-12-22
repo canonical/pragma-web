@@ -1,15 +1,18 @@
 import { Icon } from "@canonical/react-ds-global";
-import { forwardRef, type ReactElement } from "react";
+import { type ComponentProps, forwardRef, type ReactElement } from "react";
 import type { Option, OptionGroup, SelectOption } from "../types.js";
 import type { SelectInputProps } from "./types.js";
 import "@canonical/styles-ds-global-form/subcomponent/SelectInput/styles.css";
 
 const componentCssClassName = "ds input select chrome";
 
-const isOptionGroup = (entry: SelectOption): entry is OptionGroup =>
-  "options" in entry;
+const isOptionGroup = <Value extends string>(
+  entry: SelectOption<Value>,
+): entry is OptionGroup<Option<Value>> => "options" in entry;
 
-const renderOption = (option: Option): ReactElement => (
+const renderOption = <Value extends string>(
+  option: Option<Value>,
+): ReactElement => (
   <option
     key={option.value}
     value={option.value}
@@ -19,6 +22,11 @@ const renderOption = (option: Option): ReactElement => (
     {option.label}
   </option>
 );
+
+type SelectInputComponent = {
+  <Value extends string = string>(props: SelectInputProps<Value>): ReactElement;
+  displayName?: string;
+};
 
 /**
  * Presentational select input — pure markup, no react-hook-form.
@@ -44,7 +52,15 @@ export const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(
       >
         {/* `id` goes on the <select> (not the wrapper) so the Field label's
          * `htmlFor` targets a labelable element. */}
-        <select id={id} className="p" ref={ref} {...nativeProps}>
+        <select
+          id={id}
+          className="p"
+          ref={ref}
+          {...(nativeProps as Omit<
+            ComponentProps<"select">,
+            "options" | "children"
+          >)}
+        >
           {children !== undefined
             ? children
             : options.map((entry) =>
@@ -69,6 +85,6 @@ export const SelectInput = forwardRef<HTMLSelectElement, SelectInputProps>(
       </div>
     );
   },
-);
+) as SelectInputComponent;
 
 export default SelectInput;

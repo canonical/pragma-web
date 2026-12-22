@@ -24,8 +24,8 @@ export type GroupAriaProps = Pick<
 >;
 
 /** A selectable option for choice-style inputs (Select, Combobox, Choices…). */
-export type Option = {
-  value: string;
+export type Option<Value extends string = string> = {
+  value: Value;
   label: string;
   disabled?: boolean;
   /**
@@ -36,18 +36,22 @@ export type Option = {
   lang?: string;
 };
 
-/** A labelled group of options rendered as an `<optgroup>` in a select. */
-export type OptionGroup = {
+/**
+ * A labelled group of options, rendered as an `<optgroup>` in a select. An input
+ * whose options carry more fields passes its own option type.
+ */
+export type OptionGroup<OptionType extends Option = Option> = {
   label: string;
   disabled?: boolean;
-  options: readonly Option[];
+  options: readonly OptionType[];
 };
 
 /** An entry in a select's `options` list: a single option or a labelled group. */
-export type SelectOption = Option | OptionGroup;
+export type SelectOption<Value extends string = string> =
+  Option<Value> | OptionGroup<Option<Value>>;
 
-export type OptionsProps = {
-  options: Option[];
+export type OptionsProps<Value extends string = string> = {
+  options: readonly Option<Value>[];
 };
 
 /** Native text-like input types associated with a text input. */

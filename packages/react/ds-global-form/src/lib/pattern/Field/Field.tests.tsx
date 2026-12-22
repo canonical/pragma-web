@@ -3,11 +3,26 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { useFormContext } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
 import {
+  ComboboxInput,
+  type ComboboxItem,
   Field,
   type FieldProps,
   Form,
   type InputProps,
+  type Option,
+  type OptionGroup,
+  SelectInput,
+  type SelectOption,
 } from "../../../index.js";
+import { Choices } from "../../component/ChoicesField/Choices.js";
+import { ChoicesField } from "../../component/ChoicesField/index.js";
+import { ComboboxField } from "../../component/ComboboxField/index.js";
+import {
+  type RichChoiceOption,
+  RichChoicesField,
+} from "../../component/RichChoicesField/index.js";
+import { RichChoices } from "../../component/RichChoicesField/RichChoices.js";
+import { SelectField } from "../../component/SelectField/index.js";
 
 type CodeProps = InputProps<{ label: string; maxCharacters: number }>;
 
@@ -94,6 +109,348 @@ function MappedField({ definition }: { definition: Definition }) {
       return <Field {...definition.field} />;
   }
 }
+
+type Plan = "basic" | "pro";
+
+const planOptions = [
+  { value: "basic", label: "Basic" },
+  { value: "pro", label: "Pro" },
+] as const;
+
+const typedPlanOptions: readonly Option<Plan>[] = [
+  { value: "basic", label: "Basic" },
+  { value: "pro", label: "Pro" },
+];
+
+const groupedPlanOptions: readonly SelectOption<Plan>[] = [
+  {
+    label: "Plans",
+    options: [
+      { value: "basic", label: "Basic" },
+      { value: "pro", label: "Pro" },
+    ],
+  } satisfies OptionGroup<Option<Plan>>,
+];
+
+const comboboxPlanOptions: readonly ComboboxItem<Plan>[] = [
+  { value: "basic", label: "Basic", count: 3 },
+  {
+    id: "paid",
+    label: "Paid",
+    options: [{ value: "pro", label: "Pro", count: 1 }],
+  },
+];
+
+const richPlanOptions: readonly RichChoiceOption<Plan>[] = [
+  { value: "basic", label: "Basic" },
+  { value: "pro", label: "Pro" },
+];
+
+const plainOptions: Option[] = [
+  { value: "a", label: "A" },
+  { value: "b", label: "B" },
+];
+
+// Compile-time verification of generic option value inference and rejections.
+function _optionValueTypeChecks(
+  singlePlan: Plan,
+  multiplePlans: Plan[],
+  partialPlans: (Plan | undefined)[],
+  plainString: string,
+  plainStrings: string[],
+  onPlanChange: (value: Plan | Plan[]) => void,
+) {
+  return (
+    <>
+      <SelectInput name="plan" options={planOptions} value={singlePlan} />
+      <SelectInput
+        name="plans"
+        options={planOptions}
+        multiple
+        value={multiplePlans}
+      />
+      <SelectInput
+        name="partial"
+        options={planOptions}
+        multiple
+        value={partialPlans}
+      />
+      <SelectInput
+        name="grouped"
+        options={groupedPlanOptions}
+        defaultValue={singlePlan}
+      />
+      <SelectInput name="plain" options={plainOptions} value={plainString} />
+      <SelectInput
+        name="plainMany"
+        options={plainOptions}
+        multiple
+        value={plainStrings}
+      />
+      <SelectInput
+        name="wrong"
+        options={typedPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+      <SelectInput
+        name="wrongMulti"
+        options={planOptions}
+        multiple
+        // @ts-expect-error: "other" is not in Plan
+        value={["other"]}
+      />
+      <SelectInput
+        name="wrongGrouped"
+        options={groupedPlanOptions}
+        // @ts-expect-error: "enterprise" is not in grouped Plan options
+        defaultValue="enterprise"
+      />
+
+      <SelectField name="plan" options={planOptions} value={singlePlan} />
+      <SelectField
+        name="plans"
+        options={groupedPlanOptions}
+        multiple
+        value={multiplePlans}
+      />
+      <SelectField name="plain" options={plainOptions} value={plainString} />
+      <SelectField
+        name="wrong"
+        options={typedPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+      <SelectField
+        name="wrongMulti"
+        options={groupedPlanOptions}
+        multiple
+        // @ts-expect-error: "other" is not in Plan
+        value={["other"]}
+      />
+
+      <ComboboxInput
+        options={comboboxPlanOptions}
+        value={singlePlan}
+        onChange={(next) => {
+          const chosen: Plan | Plan[] | undefined = next;
+          void chosen;
+        }}
+        filterOption={(option) => {
+          const candidate: Plan = option.value;
+          return candidate === "pro";
+        }}
+      />
+      <ComboboxInput
+        options={comboboxPlanOptions}
+        multiple
+        value={partialPlans}
+      />
+      <ComboboxInput options={plainOptions} value={plainString} />
+      <ComboboxInput
+        options={comboboxPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+      <ComboboxInput
+        options={comboboxPlanOptions}
+        multiple
+        // @ts-expect-error: "other" is not in Plan
+        defaultValue={["other"]}
+      />
+
+      <ComboboxField
+        name="plan"
+        options={comboboxPlanOptions}
+        value={singlePlan}
+      />
+      <ComboboxField name="plain" options={plainOptions} value={plainString} />
+      <ComboboxField
+        name="wrong"
+        options={comboboxPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+
+      <Choices
+        name="plan"
+        options={planOptions}
+        value={singlePlan}
+        onChange={onPlanChange}
+      />
+      <Choices
+        name="plans"
+        options={planOptions}
+        isMultiple
+        value={multiplePlans}
+        onChange={(next) => {
+          const checked: Plan | Plan[] = next;
+          void checked;
+        }}
+      />
+      <Choices
+        name="partial"
+        options={planOptions}
+        isMultiple
+        value={partialPlans}
+      />
+      <Choices name="plain" options={plainOptions} value={plainString} />
+      <Choices
+        name="wrong"
+        options={typedPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+      <Choices
+        name="wrongMulti"
+        options={planOptions}
+        isMultiple
+        // @ts-expect-error: "other" is not in Plan
+        value={["other"]}
+      />
+
+      <ChoicesField name="plan" options={planOptions} value={singlePlan} />
+      <ChoicesField
+        name="plans"
+        options={planOptions}
+        isMultiple
+        value={multiplePlans}
+      />
+      <ChoicesField name="plain" options={plainOptions} value={plainString} />
+      <ChoicesField
+        name="wrong"
+        options={typedPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+
+      <RichChoices
+        name="plan"
+        options={richPlanOptions}
+        value={singlePlan}
+        onChange={onPlanChange}
+      />
+      <RichChoices
+        name="plans"
+        options={richPlanOptions}
+        isMultiple
+        value={multiplePlans}
+      />
+      <RichChoices name="plain" options={plainOptions} value={plainString} />
+      <RichChoices
+        name="wrong"
+        options={richPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+
+      <RichChoicesField
+        name="plan"
+        options={richPlanOptions}
+        value={singlePlan}
+      />
+      <RichChoicesField
+        name="plans"
+        options={richPlanOptions}
+        isMultiple
+        value={partialPlans}
+      />
+      <RichChoicesField
+        name="plain"
+        options={plainOptions}
+        value={plainString}
+      />
+      <RichChoicesField
+        name="wrong"
+        options={richPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+
+      <Field
+        inputType="select"
+        name="plan"
+        options={planOptions}
+        value={singlePlan}
+      />
+      <Field
+        inputType="select"
+        name="plans"
+        options={groupedPlanOptions}
+        multiple
+        value={partialPlans}
+      />
+      <Field
+        inputType="choices"
+        name="plan"
+        options={planOptions}
+        value={singlePlan}
+      />
+      <Field
+        inputType="choices"
+        name="plans"
+        options={planOptions}
+        isMultiple
+        value={multiplePlans}
+      />
+      <Field
+        inputType="rich-choices"
+        name="plan"
+        options={richPlanOptions}
+        value={singlePlan}
+      />
+      <Field
+        inputType="rich-choices"
+        name="plans"
+        options={richPlanOptions}
+        isMultiple
+        value={partialPlans}
+      />
+      <Field
+        inputType="select"
+        name="plain"
+        options={plainOptions}
+        value={plainString}
+      />
+      <Field
+        inputType="select"
+        name="wrong"
+        options={typedPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+      <Field
+        inputType="combobox"
+        name="plans"
+        options={comboboxPlanOptions}
+        multiple
+        value={multiplePlans}
+      />
+      <Field
+        inputType="combobox"
+        name="wrong"
+        options={comboboxPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+      <Field
+        inputType="choices"
+        name="wrong"
+        options={typedPlanOptions}
+        // @ts-expect-error: "other" is not in Plan
+        value="other"
+      />
+      <Field
+        inputType="rich-choices"
+        name="wrong"
+        options={richPlanOptions}
+        // @ts-expect-error: "enterprise" is not in Plan
+        value="enterprise"
+      />
+    </>
+  );
+}
+void _optionValueTypeChecks;
 
 describe("Field component", () => {
   it("keeps built-in native types on the server when extra props supply a type", () => {

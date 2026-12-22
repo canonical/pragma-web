@@ -1,7 +1,15 @@
+import type { ReactElement } from "react";
 import bindField from "../../common/bindField/index.js";
 import withWrapper from "../../common/Wrapper/withWrapper.js";
 import { RichChoices } from "./RichChoices.js";
-import type { RichChoicesFieldProps } from "./types.js";
+import type {
+  RichChoicesFieldComponentProps,
+  RichChoicesFieldProps,
+} from "./types.js";
+
+type RichChoicesFieldComponent = <Value extends string = string>(
+  props: RichChoicesFieldComponentProps<Value>,
+) => ReactElement | null;
 
 /**
  * RichChoices bound to react-hook-form (controlled), wrapped with field chrome.
@@ -15,4 +23,4 @@ import type { RichChoicesFieldProps } from "./types.js";
 export default withWrapper<RichChoicesFieldProps>(
   bindField<RichChoicesFieldProps>(RichChoices, "controlled"),
   { mockLabel: true },
-);
+) as RichChoicesFieldComponent;
