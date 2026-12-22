@@ -1,7 +1,9 @@
+import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { Bound, readBound } from "../../testing/index.js";
+import { Bound, OwnedForm, readBound } from "../../testing/index.js";
+import { createFormState } from "../utils/index.js";
 import { CheckboxInput } from "./CheckboxInput/index.js";
 import { RadioInput } from "./RadioInput/index.js";
 import { SelectInput } from "./SelectInput/index.js";
@@ -70,6 +72,56 @@ describe("SelectInput without a value", () => {
     const page = await render(SelectInput, { options, multiple: true });
     const select = page.container.querySelector("select") as HTMLSelectElement;
     expect(select.selectedOptions).toHaveLength(0);
+  });
+
+  it("restores initial values on native form reset and programmatic reset", async () => {
+    const owner = createFormState<Record<string, unknown>>({
+      defaultValues: { plan: "a", tags: ["a"] },
+    });
+    const page = await render(OwnedForm, {
+      owner,
+      fields: [
+        { inputType: "select", name: "plan", label: "Plan", options },
+        {
+          inputType: "select",
+          name: "tags",
+          label: "Tags",
+          multiple: true,
+          options,
+        },
+        { inputType: "select", name: "unset", label: "Unset", options },
+      ],
+    });
+    const form = page.container.querySelector("form") as HTMLFormElement;
+    const plan = page.getByLabelText("Plan").element() as HTMLSelectElement;
+    const tags = page.getByLabelText("Tags").element() as HTMLSelectElement;
+    const unset = page.getByLabelText("Unset").element() as HTMLSelectElement;
+
+    await userEvent.selectOptions(plan, "b");
+    await userEvent.selectOptions(tags, ["a", "b"]);
+    await userEvent.selectOptions(unset, "b");
+    await expect.poll(() => owner.values.plan).toBe("b");
+    await expect.poll(() => owner.values.tags).toEqual(["a", "b"]);
+    await expect.poll(() => owner.values.unset).toBe("b");
+
+    form.reset();
+    await expect.poll(() => owner.values.plan).toBe("a");
+    await expect.poll(() => owner.values.tags).toEqual(["a"]);
+    await expect.poll(() => owner.values.unset).toBeUndefined();
+    expect(plan.value).toBe("a");
+    expect([...tags.selectedOptions].map((o) => o.value)).toEqual(["a"]);
+    expect(unset.value).toBe("a");
+
+    owner.setValue("plan", "b");
+    owner.setValue("unset", "b");
+    flushSync();
+    expect(plan.value).toBe("b");
+    expect(unset.value).toBe("b");
+
+    owner.reset();
+    flushSync();
+    expect(plan.value).toBe("a");
+    expect(unset.value).toBe("a");
   });
 });
 

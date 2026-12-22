@@ -14,7 +14,9 @@
 </script>
 
 <!-- `type` and `role` follow the spread, so they cannot be overridden. A native
-     checkbox exposes its checked state, so role="switch" needs no aria-checked. --><input {id} {style} class={[componentCssClassName, className]} bind:checked {...rest} type="checkbox" role="switch" />
+     checkbox exposes its checked state, so role="switch" needs no aria-checked.
+     Defaulting an unset `checked` to `false` keeps `bind:checked` from writing
+     `false` back to the binding on mount. --><input {id} {style} class={[componentCssClassName, className]} bind:checked={() => checked ?? false, (next) => (checked = next)} {...rest} type="checkbox" role="switch" />
 
 <!-- @component
 Presentational switch: a checkbox with `role="switch"`, styled as a sliding

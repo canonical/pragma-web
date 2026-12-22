@@ -19,11 +19,15 @@
 
   // With a `group`, the checkbox is checked while the group holds its value,
   // and checking it adds the value to the group, as Svelte's `bind:group`.
+  // Defaulting an unset `checked` to `false` keeps `bind:checked` from writing
+  // `false` back to the binding on mount.
   const readChecked = () =>
-    group === undefined ? checked : isChoiceChecked(group, choice, true);
-  const writeChecked = (next: boolean | undefined) => {
+    group === undefined
+      ? (checked ?? false)
+      : isChoiceChecked(group, choice, true);
+  const writeChecked = (next: boolean) => {
     if (group === undefined) checked = next;
-    else group = toggleChoice(group, choice, Boolean(next), true) as string[];
+    else group = toggleChoice(group, choice, next, true) as string[];
   };
 </script>
 

@@ -19,10 +19,10 @@ describe("CheckboxField", () => {
   it("removes its value from the group when it hides", async () => {
     const page = await render(ChoiceGroup, {
       kind: "field",
-      choices: ["cheese", undefined],
+      choices: ["cheese", "ham", undefined],
       selected: ["cheese", "on"],
     });
-    await page.rerender({ hidden: ["cheese", "default"] });
+    await page.rerender({ hidden: ["cheese", "ham", "default"] });
     await expect.poll(() => readBound(page.container)).toEqual([]);
   });
 

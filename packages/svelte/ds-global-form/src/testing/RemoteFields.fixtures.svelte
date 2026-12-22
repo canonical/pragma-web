@@ -7,7 +7,10 @@
 
   // Every `Field` kind spread from a remote form field: svelte-check checks
   // that each binding fits its field, and the tests read the posted names.
-  let { fields }: { fields: RemoteFormFields<RemoteFieldsInput> } = $props();
+  let {
+    fields,
+    show = true,
+  }: { fields: RemoteFormFields<RemoteFieldsInput>; show?: boolean } = $props();
 
   const options = [
     { value: "a", label: "A" },
@@ -15,7 +18,7 @@
   ];
 </script>
 
-<form>
+<form>{#if show}
   <Field {...bindRemoteField(fields.text, "text")} label="Text" />
   <Field {...bindRemoteField(fields.email, "email")} label="Email" />
   <Field {...bindRemoteField(fields.tel, "tel")} label="Tel" />
@@ -44,4 +47,4 @@
   <Field {...bindRemoteField(fields.color, "color")} label="Color" />
   <Field {...bindRemoteField(fields.phone, "phone")} label="Phone" />
   <Field {...bindRemoteField(fields.custom, "custom", { type: "number" })} label="Custom" component={CustomScore} step={1} />
-</form>
+{/if}</form>

@@ -1,4 +1,5 @@
 <script lang="ts" generics="Extra extends Record<string, unknown> = Record<string, never>, Value = unknown">
+  import { untrack } from "svelte";
   import { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
   import { ComboboxField } from "../../_work_in_progress/component/ComboboxField/index.js";
   import { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
@@ -65,6 +66,7 @@
   const getValue = () =>
     (valueOwner ? readOwnerValue(valueOwner, props.name) : value) as never;
   const setValue = (next: unknown) => {
+    if (Object.is(next, untrack(getValue))) return;
     if (valueOwner) valueOwner.setValue(props.name, next);
     else value = next as typeof value;
   };

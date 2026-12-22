@@ -10,15 +10,17 @@
     fields,
     bound,
     value = $bindable(),
+    show = true,
   }: {
     owner?: FormOwner;
     fields: FieldProps[];
     bound?: FieldProps;
     value?: unknown;
+    show?: boolean;
   } = $props();
 </script>
 
 <Form {owner} onsubmit={(event) => event.preventDefault()}>
-  {#each fields as field (field)}<Field {...field} />{/each}
+  {#if show}{#each fields as field (field)}<Field {...field} />{/each}{/if}
   {#if bound}<Bound of={Field} {...bound} bind:value />{/if}
 </Form>

@@ -11,6 +11,7 @@ type Issue = { message: string; path: (string | number)[] };
  */
 export default function createRemoteForm<Input extends RemoteFormInput>(
   initial: Input,
+  onSet?: (path: (string | number)[], value: unknown) => void,
 ) {
   let input = $state<Record<string, unknown>>(initial);
   let issues = $state<Issue[]>([]);
@@ -18,6 +19,7 @@ export default function createRemoteForm<Input extends RemoteFormInput>(
     {},
     () => input,
     (path, value) => {
+      onSet?.(path, value);
       if (path.length === 0) input = value as Record<string, unknown>;
       else kit.deep_set(input, path.map(String), value);
     },
