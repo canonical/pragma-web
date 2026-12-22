@@ -1,7 +1,8 @@
 import { MotionScene } from "@canonical/react-motion-control";
 import { act, cleanup, render } from "@testing-library/react";
+import { Channel } from "storybook/internal/channels";
 import type { Renderer, StoryContext } from "storybook/internal/types";
-import { addons, mockChannel } from "storybook/preview-api";
+import { addons } from "storybook/preview-api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   EVENT_LISTEN,
@@ -14,7 +15,7 @@ import { frames, TURN_ON } from "../testing/fixtures.js";
 import type { MotionControlGlobals, SceneReport } from "./types.js";
 import withMotionControl from "./withMotionControl.js";
 
-let channel: ReturnType<typeof mockChannel>;
+let channel: Channel;
 let told: SceneReport[][];
 let ready: number;
 
@@ -46,7 +47,7 @@ const listen = (): void =>
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  channel = mockChannel();
+  channel = new Channel({});
   told = [];
   ready = 0;
   channel.on(EVENT_SCENES, (reports: SceneReport[]) => told.push(reports));

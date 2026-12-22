@@ -1,8 +1,8 @@
+import { Channel } from "storybook/internal/channels";
 import {
   CURRENT_STORY_WAS_SET,
   STORY_CHANGED,
 } from "storybook/internal/core-events";
-import { mockChannel } from "storybook/preview-api";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   EVENT_LISTEN,
@@ -16,13 +16,13 @@ import keepTelling from "./keepTelling.js";
 import type { SceneReport } from "./types.js";
 
 const reports = [makeReport(TURN_ON, { pose: "settings.gone" })];
-let channel: ReturnType<typeof mockChannel>;
+let channel: Channel;
 let told: SceneReport[][];
 const listen = (listener: string): void =>
   channel.emit(EVENT_LISTEN, { listener, ticks: false });
 
 beforeEach(() => {
-  channel = mockChannel();
+  channel = new Channel({});
   told = [];
   channel.on(EVENT_SCENES, (scenes: SceneReport[]) => told.push(scenes));
 });

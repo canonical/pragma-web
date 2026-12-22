@@ -2,7 +2,7 @@ import { IN_VIEW, recordGif, saveFile } from "@canonical/motion-control/dom";
 import { MotionScene } from "@canonical/react-motion-control";
 import { act, cleanup, render } from "@testing-library/react";
 import { Component, type ReactNode, StrictMode } from "react";
-import { mockChannel } from "storybook/preview-api";
+import { Channel } from "storybook/internal/channels";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   EVENT_COMMAND,
@@ -33,7 +33,7 @@ vi.mock("@canonical/motion-control/dom", async (load) => ({
   saveFile: vi.fn(),
 }));
 
-let channel: ReturnType<typeof mockChannel>;
+let channel: Channel;
 let scenes: SceneReport[][];
 let ticks: SceneTick[][];
 let frame: ReturnType<typeof vi.spyOn>;
@@ -158,7 +158,7 @@ const standInViewport = () => {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  channel = mockChannel();
+  channel = new Channel({});
   scenes = [];
   ticks = [];
   channel.on(EVENT_SCENES, (told: SceneReport[]) => scenes.push(told));

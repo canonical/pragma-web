@@ -1,6 +1,6 @@
 import { MotionScene } from "@canonical/react-motion-control";
 import { act, cleanup, render } from "@testing-library/react";
-import { mockChannel } from "storybook/preview-api";
+import { Channel } from "storybook/internal/channels";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   EVENT_LISTEN,
@@ -28,7 +28,7 @@ afterEach(() => {
 describe("Bridge, with a @canonical/react-motion-control that has no MotionProvider", () => {
   it("leaves the story as it is, and tells a listener it cannot reach the scenes", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const channel = mockChannel();
+    const channel = new Channel({});
     const heard: string[] = [];
     for (const event of [EVENT_READY, EVENT_SCENES, EVENT_UNSUPPORTED]) {
       channel.on(event, () => heard.push(event));

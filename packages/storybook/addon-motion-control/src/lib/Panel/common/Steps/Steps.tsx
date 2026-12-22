@@ -6,7 +6,7 @@
 import { formatTime } from "@canonical/motion-control/dom";
 import * as React from "react";
 import { Badge } from "storybook/internal/components";
-import { type StorybookTheme, useTheme } from "storybook/theming";
+import { type StorybookTheme, useTheme } from "storybook/theming/emotion";
 import nameStep from "../../../nameStep.js";
 import type { StepsProps } from "./types.js";
 

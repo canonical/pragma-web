@@ -27,7 +27,7 @@ import {
   ToggleButton,
   Toolbar,
 } from "storybook/internal/components";
-import { type StorybookTheme, useTheme } from "storybook/theming";
+import { type StorybookTheme, useTheme } from "storybook/theming/emotion";
 import { NEEDS_PROVIDER } from "../../constants.js";
 import nameStep from "../nameStep.js";
 import readCaption from "../readCaption.js";
