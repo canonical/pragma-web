@@ -15,7 +15,6 @@
         control: { type: "boolean" },
         description: "Disables the select, preventing user interaction",
         type: "boolean",
-        defaultValue: false,
         table: {
           category: "properties",
         },
@@ -34,7 +33,6 @@
         control: { type: "boolean" },
         description: "Whether the select allows multiple selections",
         type: "boolean",
-        defaultValue: false,
         table: {
           category: "properties",
         },
@@ -42,7 +40,6 @@
       importance: {
         control: { type: "radio" },
         options: ["tertiary"],
-        defaultValue: "tertiary",
         table: {
           category: "properties",
         },
