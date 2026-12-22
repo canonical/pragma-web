@@ -1,16 +1,18 @@
+import { ContextProvider } from "@lit/context";
 import { LitElementRenderer, render } from "@lit-labs/ssr";
 import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
-import { ContextProvider } from "@lit/context";
 import { html, type TemplateResult } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import rootContext from "../src/lib/context/rootContext.js";
 import { createItems, items, otherItems } from "../src/lab/lab.js";
+import rootContext from "../src/lib/context/rootContext.js";
 
 const draw = (value: TemplateResult, info = {}): string =>
   collectResultSync(render(value, info)).replaceAll(/<!--.*?-->/g, "");
 
 const connects = (element: Element) =>
-  /^(ds|lab)-/.test(element.localName) ? { connectedCallback: true } : undefined;
+  /^(ds|lab)-/.test(element.localName)
+    ? { connectedCallback: true }
+    : undefined;
 
 describe("context while rendering on the server", () => {
   describe("by default, nothing connected", () => {

@@ -9,8 +9,8 @@ import {
 import { ContextConsumer } from "@lit/context";
 import { html, LitElement, nothing } from "lit";
 import { customElement } from "lit/decorators.js";
-import rootContext, { type AnyProvider } from "../lib/context/rootContext.js";
 import { DataViewsController } from "../lib/context/RootConsumer.js";
+import rootContext, { type AnyProvider } from "../lib/context/rootContext.js";
 import ProviderElement from "../lib/ProviderElement.js";
 
 type Item = { readonly id: string; readonly kind: string };

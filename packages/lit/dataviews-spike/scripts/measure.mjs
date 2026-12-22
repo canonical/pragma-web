@@ -26,6 +26,11 @@ for (const [name, [input, external]] of Object.entries(cases)) {
       },
     },
   });
-  const code = [result].flat()[0].output.map((chunk) => chunk.code ?? "").join("");
-  console.log(`${name}: ${Buffer.byteLength(code)} B, ${gzipSync(code).length} B gzipped`);
+  const code = [result]
+    .flat()[0]
+    .output.map((chunk) => chunk.code ?? "")
+    .join("");
+  console.log(
+    `${name}: ${Buffer.byteLength(code)} B, ${gzipSync(code).length} B gzipped`,
+  );
 }

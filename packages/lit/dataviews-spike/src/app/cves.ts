@@ -1,7 +1,6 @@
 import {
   createCollection,
   declareCapabilities,
-
 } from "@canonical/dataviews-core";
 
 export const PRIORITIES = [
@@ -46,4 +45,3 @@ export const capabilities = declareCapabilities(cves, {
   },
   counts: { pageable: "exact", matched: "exact" },
 });
-

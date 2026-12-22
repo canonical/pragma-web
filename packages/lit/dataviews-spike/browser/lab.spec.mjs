@@ -9,8 +9,17 @@ describe("custom elements inside a table", () => {
       const table = document.querySelector("#row-elements");
       const shadow = document.querySelector("#shadow").shadowRoot;
       return {
-        light: { inTable: table.querySelectorAll("lab-row").length, impliedRows: table.rows.length, before: table.previousElementSibling?.outerHTML ?? null },
-        shadow: { inTable: shadow.querySelectorAll("table lab-row").length, before: shadow.querySelector("table").previousElementSibling?.localName ?? null },
+        light: {
+          inTable: table.querySelectorAll("lab-row").length,
+          impliedRows: table.rows.length,
+          before: table.previousElementSibling?.outerHTML ?? null,
+        },
+        shadow: {
+          inTable: shadow.querySelectorAll("table lab-row").length,
+          before:
+            shadow.querySelector("table").previousElementSibling?.localName ??
+            null,
+        },
       };
     });
     console.log(JSON.stringify(seen));
@@ -22,16 +31,32 @@ describe("custom elements inside a table", () => {
   it("cannot be attached to a tr, and `is` is not everywhere", async () => {
     const view = await open("/lab/empty");
     const seen = await view.page.evaluate(() => {
-      const attempt = (run) => { try { return String(run()); } catch (error) { return error.name; } };
-      class Row extends HTMLTableRowElement { connectedCallback() { this.upgraded = true; } }
-      attempt(() => customElements.define("lab-is-row", Row, { extends: "tr" }));
+      const attempt = (run) => {
+        try {
+          return String(run());
+        } catch (error) {
+          return error.name;
+        }
+      };
+      class Row extends HTMLTableRowElement {
+        connectedCallback() {
+          this.upgraded = true;
+        }
+      }
+      attempt(() =>
+        customElements.define("lab-is-row", Row, { extends: "tr" }),
+      );
       const body = document.createElement("tbody");
       body.innerHTML = '<tr is="lab-is-row"></tr>';
       document.body.append(Object.assign(document.createElement("table"), {}));
       document.querySelector("table").append(body);
       return {
-        trShadow: attempt(() => document.createElement("tr").attachShadow({ mode: "open" })),
-        tdShadow: attempt(() => document.createElement("td").attachShadow({ mode: "open" })),
+        trShadow: attempt(() =>
+          document.createElement("tr").attachShadow({ mode: "open" }),
+        ),
+        tdShadow: attempt(() =>
+          document.createElement("td").attachShadow({ mode: "open" }),
+        ),
         isUpgraded: body.firstElementChild.upgraded === true,
       };
     });
@@ -41,19 +66,32 @@ describe("custom elements inside a table", () => {
     await view.close();
   });
 
-  it("lose the row role when a script places them, unless given it by ARIA", { skip: browserName !== "chromium" }, async () => {
+  it("lose the row role when a script places them, unless given it by ARIA", {
+    skip: browserName !== "chromium",
+  }, async () => {
     const view = await open("/lab/empty");
     await view.page.evaluate(() => {
-      const styles = { native: null, plain: "", contents: "display: contents", row: "display: table-row", aria: "display: table-row" };
+      const styles = {
+        native: null,
+        plain: "",
+        contents: "display: contents",
+        row: "display: table-row",
+        aria: "display: table-row",
+      };
       for (const [name, style] of Object.entries(styles)) {
         const table = document.createElement("table");
         table.setAttribute("aria-label", name);
-        table.innerHTML = "<thead><tr><th scope=col>Name</th><th scope=col>Value</th></tr></thead><tbody></tbody>";
+        table.innerHTML =
+          "<thead><tr><th scope=col>Name</th><th scope=col>Value</th></tr></thead><tbody></tbody>";
         const row = document.createElement(style === null ? "tr" : "lab-row");
         if (style) row.style = style;
         if (name === "aria") row.setAttribute("role", "row");
         row.innerHTML = "<p></p><p></p>";
-        row.replaceChildren(...["one", "two"].map((text) => Object.assign(document.createElement("td"), { textContent: text })));
+        row.replaceChildren(
+          ...["one", "two"].map((text) =>
+            Object.assign(document.createElement("td"), { textContent: text }),
+          ),
+        );
         table.tBodies[0].append(row);
         document.body.append(table);
       }
@@ -63,7 +101,8 @@ describe("custom elements inside a table", () => {
     let current;
     for (const { role, name } of nodes) {
       if (role === "table") trees[(current = name)] = {};
-      else if (current && /row|cell|columnheader/i.test(role)) trees[current][role] = (trees[current][role] ?? 0) + 1;
+      else if (current && /row|cell|columnheader/i.test(role))
+        trees[current][role] = (trees[current][role] ?? 0) + 1;
     }
     console.log(JSON.stringify(trees));
     assert.equal(trees.native.row, 2);
@@ -81,33 +120,58 @@ describe("ids and forms across two roots", () => {
       root("controls").getElementById("across-popover-button").click();
       root("together").querySelector("[popovertarget]").click();
       return {
-        across: { labels: across.labels.length, form: across.form?.id ?? null, popover: root("fields").querySelector("[popover]").matches(":popover-open") },
-        within: { labels: within.labels.length, form: within.form?.id ?? null, popover: root("together").querySelector("[popover]").matches(":popover-open") },
+        across: {
+          labels: across.labels.length,
+          form: across.form?.id ?? null,
+          popover: root("fields")
+            .querySelector("[popover]")
+            .matches(":popover-open"),
+        },
+        within: {
+          labels: within.labels.length,
+          form: within.form?.id ?? null,
+          popover: root("together")
+            .querySelector("[popover]")
+            .matches(":popover-open"),
+        },
         referenceTarget: "referenceTarget" in ShadowRoot.prototype,
       };
     });
     console.log(browserName, JSON.stringify(seen));
     assert.deepEqual(seen.across, { labels: 0, form: null, popover: false });
-    assert.deepEqual(seen.within, { labels: 1, form: "within-form", popover: true });
+    assert.deepEqual(seen.within, {
+      labels: 1,
+      form: "within-form",
+      popover: true,
+    });
     if (browserName === "chromium") {
-      const inputs = (await readAccessibility(view.page)).filter(({ role }) => role === "textbox");
-      console.log(JSON.stringify(inputs.map(({ name, description }) => ({ name, description }))));
+      const inputs = (await readAccessibility(view.page)).filter(
+        ({ role }) => role === "textbox",
+      );
+      console.log(
+        JSON.stringify(
+          inputs.map(({ name, description }) => ({ name, description })),
+        ),
+      );
     }
     await view.close();
   });
 });
 
-const texts = (page) => page.evaluate(() => {
-  const out = [];
-  const walk = (node) => {
-    for (const child of node.querySelectorAll("*")) {
-      if (child.localName === "lab-part") out.push(child.shadowRoot?.textContent.trim() ?? "");
-      if (child.shadowRoot && child.localName !== "lab-part") walk(child.shadowRoot);
-    }
-  };
-  walk(document);
-  return out;
-});
+const texts = (page) =>
+  page.evaluate(() => {
+    const out = [];
+    const walk = (node) => {
+      for (const child of node.querySelectorAll("*")) {
+        if (child.localName === "lab-part")
+          out.push(child.shadowRoot?.textContent.trim() ?? "");
+        if (child.shadowRoot && child.localName !== "lab-part")
+          walk(child.shadowRoot);
+      }
+    };
+    walk(document);
+    return out;
+  });
 
 describe("provider context in the browser", () => {
   it("hydrates parts in light DOM, in another shadow root and under nested roots, once the provider is there", async () => {
@@ -118,13 +182,27 @@ describe("provider context in the browser", () => {
     await view.page.waitForTimeout(50);
     assert.deepEqual(await texts(view.page), drawn);
     assert.deepEqual(view.errors, []);
-    const before = await view.page.evaluateHandle(() => document.querySelector("lab-part").shadowRoot.querySelector("p"));
-    await view.page.evaluate(() => { window.connect(); });
+    const before = await view.page.evaluateHandle(() =>
+      document.querySelector("lab-part").shadowRoot.querySelector("p"),
+    );
+    await view.page.evaluate(() => {
+      window.connect();
+    });
     await view.page.waitForTimeout(50);
     assert.deepEqual(await texts(view.page), drawn);
-    assert.deepEqual([...drawn].sort(), ["a1,a2,a3", "a1,a2,a3", "b1,b2,b3", "c1,c2,c3"]);
+    assert.deepEqual([...drawn].sort(), [
+      "a1,a2,a3",
+      "a1,a2,a3",
+      "b1,b2,b3",
+      "c1,c2,c3",
+    ]);
     assert.ok(await before.evaluate((node) => node.isConnected));
-    assert.equal(await view.page.evaluate(() => document.querySelector("lab-part").renders), 2);
+    assert.equal(
+      await view.page.evaluate(
+        () => document.querySelector("lab-part").renders,
+      ),
+      2,
+    );
     assert.deepEqual(view.errors, []);
     await view.close();
   });
@@ -133,19 +211,31 @@ describe("provider context in the browser", () => {
     const view = await open("/lab/ungated", { held: true });
     const { page } = view;
     await page.evaluate(() => {
-      window.served = [...document.querySelectorAll("lab-ungated")].map((part) => part.shadowRoot.querySelector("p"));
+      window.served = [...document.querySelectorAll("lab-ungated")].map(
+        (part) => part.shadowRoot.querySelector("p"),
+      );
     });
     await view.ready();
     await page.waitForTimeout(20);
-    const read = () => page.evaluate(() => [...document.querySelectorAll("lab-ungated")].map((part, at) => ({
-      kept: window.served[at].isConnected,
-      drawn: [...part.shadowRoot.querySelectorAll("p, em")].map((node) => node.textContent),
-    })));
+    const read = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("lab-ungated")].map((part, at) => ({
+          kept: window.served[at].isConnected,
+          drawn: [...part.shadowRoot.querySelectorAll("p, em")].map(
+            (node) => node.textContent,
+          ),
+        })),
+      );
     const waiting = await read();
-    await page.evaluate(() => { window.connect(); });
+    await page.evaluate(() => {
+      window.connect();
+    });
     await page.waitForTimeout(50);
     const [empty, placeholder] = await read();
-    console.log(browserName, JSON.stringify({ waiting, empty, placeholder, errors: view.errors }));
+    console.log(
+      browserName,
+      JSON.stringify({ waiting, empty, placeholder, errors: view.errors }),
+    );
     assert.equal(empty.kept, false);
     assert.ok(view.errors.length > 0);
     await view.close();
@@ -155,7 +245,10 @@ describe("provider context in the browser", () => {
     const view = await open("/lab/empty");
     await view.ready();
     const seen = await view.page.evaluate(async () => {
-      const make = (prefix) => Object.assign(document.createElement("ds-data-views"), { provider: window.lab.createItems(prefix) });
+      const make = (prefix) =>
+        Object.assign(document.createElement("ds-data-views"), {
+          provider: window.lab.createItems(prefix),
+        });
       const [a, b] = [make("a"), make("b")];
       document.body.append(a, b);
       const settle = () => new Promise((done) => setTimeout(done, 10));
@@ -165,7 +258,9 @@ describe("provider context in the browser", () => {
       a.append(part);
       await settle();
       const late = read(part);
-      const popover = Object.assign(document.createElement("div"), { popover: "auto" });
+      const popover = Object.assign(document.createElement("div"), {
+        popover: "auto",
+      });
       const dialog = document.createElement("dialog");
       a.append(popover, dialog);
       const inPopover = document.createElement("lab-part");
@@ -181,7 +276,11 @@ describe("provider context in the browser", () => {
       await settle();
       return { late, topLayer, moved: read(part) };
     });
-    assert.deepEqual(seen, { late: "a1,a2,a3", topLayer: ["a1,a2,a3", "a1,a2,a3"], moved: "b1,b2,b3" });
+    assert.deepEqual(seen, {
+      late: "a1,a2,a3",
+      topLayer: ["a1,a2,a3", "a1,a2,a3"],
+      moved: "b1,b2,b3",
+    });
     assert.deepEqual(view.errors, []);
     await view.close();
   });
@@ -192,8 +291,13 @@ describe("provider context in the browser", () => {
     const seen = await view.page.evaluate(async () => {
       const settle = () => new Promise((done) => setTimeout(done, 10));
       const provider = window.lab.createItems("a");
-      const root = Object.assign(document.createElement("ds-data-views"), { provider });
-      const [lost, given] = [document.createElement("lab-part"), document.createElement("lab-part")];
+      const root = Object.assign(document.createElement("ds-data-views"), {
+        provider,
+      });
+      const [lost, given] = [
+        document.createElement("lab-part"),
+        document.createElement("lab-part"),
+      ];
       root.append(lost, given);
       document.body.append(root);
       await settle();
@@ -203,7 +307,9 @@ describe("provider context in the browser", () => {
       return given.shadowRoot.textContent.trim();
     });
     assert.equal(seen, "a1,a2,a3");
-    assert.deepEqual(view.errors, ["<lab-part> must be used inside a <ds-data-views> root, or be given a provider"]);
+    assert.deepEqual(view.errors, [
+      "<lab-part> must be used inside a <ds-data-views> root, or be given a provider",
+    ]);
     await view.close();
   });
 
@@ -213,7 +319,9 @@ describe("provider context in the browser", () => {
     const kept = await view.page.evaluate(async () => {
       const settle = () => new Promise((done) => setTimeout(done, 10));
       const { LabPlain, createItems } = window.lab;
-      const root = Object.assign(document.createElement("ds-data-views"), { provider: createItems("a") });
+      const root = Object.assign(document.createElement("ds-data-views"), {
+        provider: createItems("a"),
+      });
       const plain = new LabPlain();
       root.append(plain);
       document.body.append(root);
@@ -234,7 +342,9 @@ describe("provider context in the browser", () => {
       const { createItems, otherItems } = window.lab;
       const typed = [];
       for (const collection of [undefined, otherItems]) {
-        const root = Object.assign(document.createElement("ds-data-views"), { provider: createItems("a", collection) });
+        const root = Object.assign(document.createElement("ds-data-views"), {
+          provider: createItems("a", collection),
+        });
         const element = document.createElement("lab-typed");
         root.append(element);
         document.body.append(root);
@@ -245,7 +355,10 @@ describe("provider context in the browser", () => {
     });
     assert.deepEqual(seen, ["a", ""]);
     assert.equal(view.errors.length, 1);
-    assert.match(view.errors[0], /not the one the enclosing <ds-data-views>'s provider was built over/);
+    assert.match(
+      view.errors[0],
+      /not the one the enclosing <ds-data-views>'s provider was built over/,
+    );
     await view.close();
   });
 
@@ -254,12 +367,18 @@ describe("provider context in the browser", () => {
     await view.ready();
     const seen = await view.page.evaluate(async () => {
       const provider = window.lab.createItems("a");
-      const roots = [0, 1].map(() => Object.assign(document.createElement("ds-data-views"), { provider }));
+      const roots = [0, 1].map(() =>
+        Object.assign(document.createElement("ds-data-views"), { provider }),
+      );
       document.body.append(...roots);
       const [one, two] = roots.map((root) => root.scope);
       roots[0].remove();
       provider.setSort([{ field: "id", direction: "desc" }]);
-      return { provider: one.provider === two.provider, inputs: one.inputs === two.inputs, live: provider.rows.get().ids.join(",") };
+      return {
+        provider: one.provider === two.provider,
+        inputs: one.inputs === two.inputs,
+        live: provider.rows.get().ids.join(","),
+      };
     });
     assert.deepEqual(seen, { provider: true, inputs: false, live: "a3,a2,a1" });
     await view.close();
@@ -270,7 +389,9 @@ describe("provider context in the browser", () => {
     await view.ready();
     const seen = await view.page.evaluate(async () => {
       const provider = window.lab.createItems("a");
-      const root = Object.assign(document.createElement("ds-data-views"), { provider });
+      const root = Object.assign(document.createElement("ds-data-views"), {
+        provider,
+      });
       const part = document.createElement("lab-part");
       root.append(part);
       document.body.append(root);
@@ -283,7 +404,10 @@ describe("provider context in the browser", () => {
       }
       provider.selection.toggle("a1");
       await settle();
-      return { before, after: { context: part.contextCalls, renders: part.renders } };
+      return {
+        before,
+        after: { context: part.contextCalls, renders: part.renders },
+      };
     });
     console.log(JSON.stringify(seen));
     assert.equal(seen.after.context, 1);
@@ -311,7 +435,10 @@ describe("provider context in the browser", () => {
         await settle();
         return plain.root.value?.provider.rows.get().ids.join(",") ?? null;
       };
-      return { alone: await run("lab-late-alone", false), helped: await run("lab-late-helped", true) };
+      return {
+        alone: await run("lab-late-alone", false),
+        helped: await run("lab-late-helped", true),
+      };
     });
     assert.deepEqual(seen, { alone: null, helped: "a1,a2,a3" });
     await view.close();

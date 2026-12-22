@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { browserName, open, readAccessibility } from "./harness.mjs";
 
-const firstId = (page) => page.locator("tbody tr").first().locator("td").nth(1).innerText();
-const cells = (page, at) => page.locator(`tbody tr td:nth-child(${at})`).allInnerTexts();
-
 for (const path of ["/", "/one"]) {
   describe(`with scripts off, ${path}`, () => {
     it("filters, sorts, resizes and pages, each keeping the rest", async () => {
-      const { page, requests, close } = await open(path, { javaScriptEnabled: false });
+      const { page, requests, close } = await open(path, {
+        javaScriptEnabled: false,
+      });
       assert.equal(await page.locator("tbody tr").count(), 50);
       await page.getByLabel("high").check();
       await page.getByLabel("low").check();
@@ -28,7 +27,10 @@ for (const path of ["/", "/one"]) {
       assert.equal(await page.locator("tbody tr").count(), 25);
       assert.ok(await page.getByLabel("high").isChecked());
       assert.ok(!(await page.getByLabel("critical").isChecked()));
-      assert.equal(await page.locator('th[aria-sort="ascending"]').innerText(), "CVE▲");
+      assert.equal(
+        await page.locator('th[aria-sort="ascending"]').innerText(),
+        "CVE▲",
+      );
       assert.equal(requests.length, 0);
       await close();
     });
@@ -52,7 +54,11 @@ for (const path of ["/", "/one"]) {
       const view = await open(path, { held: true });
       await view.page.locator("#header-score").focus();
       await view.hydrated();
-      assert.ok(await view.page.locator("#header-score").evaluate((node) => node.matches(":focus")));
+      assert.ok(
+        await view.page
+          .locator("#header-score")
+          .evaluate((node) => node.matches(":focus")),
+      );
       await view.close();
     });
   });
@@ -63,12 +69,20 @@ describe("with scripts on", () => {
     const view = await open("/");
     const { page, requests } = view;
     await view.hydrated();
-    await page.evaluate(() => { window.sameDocument = true; });
+    await page.evaluate(() => {
+      window.sameDocument = true;
+    });
     await page.getByLabel("high").check();
     await page.getByText("out of 80").waitFor();
     await page.locator("#header-score").click();
-    await page.locator('th[aria-sort="ascending"]', { hasText: "Score" }).waitFor();
-    assert.ok(await page.locator("#header-score").evaluate((node) => node.matches(":focus")));
+    await page
+      .locator('th[aria-sort="ascending"]', { hasText: "Score" })
+      .waitFor();
+    assert.ok(
+      await page
+        .locator("#header-score")
+        .evaluate((node) => node.matches(":focus")),
+    );
     await page.getByRole("link", { name: "Next page" }).click();
     await page.getByText("51–80").waitFor();
     assert.match(page.url(), /priority=high.*sort=score__asc.*page=2/);
@@ -88,7 +102,11 @@ describe("with scripts on", () => {
     await view.page.locator("a#header-score").focus();
     await view.hydrated();
     await view.page.locator("button#header-score").waitFor();
-    assert.ok(await view.page.locator("button#header-score").evaluate((node) => node.matches(":focus")));
+    assert.ok(
+      await view.page
+        .locator("button#header-score")
+        .evaluate((node) => node.matches(":focus")),
+    );
     await view.close();
   });
 
@@ -106,15 +124,24 @@ describe("with scripts on", () => {
 
   it("draws a part again when it hydrates after the provider moved", async () => {
     const view = await open("/", {
-      change: (body) => body.replace("<ds-pagination-bar", "<ds-pagination-bar defer-hydration"),
+      change: (body) =>
+        body.replace(
+          "<ds-pagination-bar",
+          "<ds-pagination-bar defer-hydration",
+        ),
     });
     const { page } = view;
     await view.hydrated();
     await page.getByLabel("high").check();
-    await page.waitForFunction(() => window.spike.provider.state.get().result.counts.matched.value === 80);
+    await page.waitForFunction(
+      () =>
+        window.spike.provider.state.get().result.counts.matched.value === 80,
+    );
     const status = page.locator("ds-pagination-bar").getByRole("status");
     assert.match(await status.innerText(), /out of 400/);
-    await page.locator("ds-pagination-bar").evaluate((bar) => { bar.removeAttribute("defer-hydration"); });
+    await page.locator("ds-pagination-bar").evaluate((bar) => {
+      bar.removeAttribute("defer-hydration");
+    });
     await page.getByText("out of 80").waitFor();
     assert.equal(await page.locator("ds-pagination-bar nav").count(), 1);
     assert.deepEqual(view.errors, []);
@@ -129,15 +156,27 @@ describe("with scripts on", () => {
       },
     });
     await view.hydrated();
-    const held = await view.page.evaluate(() => window.spike.provider.rows.get().entries.find(({ record }) => record.package === "changed")?.id);
+    const held = await view.page.evaluate(
+      () =>
+        window.spike.provider.rows
+          .get()
+          .entries.find(({ record }) => record.package === "changed")?.id,
+    );
     assert.ok(held);
-    const drawn = await view.page.locator("tbody tr", { hasText: held }).innerText();
-    console.log(`mismatch: provider says changed, page says ${JSON.stringify(drawn)}, errors ${view.errors.length}`);
+    const drawn = await view.page
+      .locator("tbody tr", { hasText: held })
+      .innerText();
+    console.log(
+      `mismatch: provider says changed, page says ${JSON.stringify(drawn)}, errors ${view.errors.length}`,
+    );
     assert.match(drawn, /nfdump/);
     await view.close();
   });
 
-  for (const [path, renders, rows] of [["/", 0, 0], ["/host", 1, 50]]) {
+  for (const [path, renders, rows] of [
+    ["/", 0, 0],
+    ["/host", 1, 50],
+  ]) {
     it(`selecting one row on ${path} runs ${renders} element renders and ${rows} row templates`, async () => {
       const view = await open(path);
       await view.hydrated();
@@ -145,8 +184,15 @@ describe("with scripts on", () => {
         const table = document.querySelector("ds-data-table");
         await table.updateComplete;
         let mutations = 0;
-        const observer = new MutationObserver((records) => { mutations += records.length; });
-        observer.observe(table.shadowRoot, { subtree: true, attributes: true, childList: true, characterData: true });
+        const observer = new MutationObserver((records) => {
+          mutations += records.length;
+        });
+        observer.observe(table.shadowRoot, {
+          subtree: true,
+          attributes: true,
+          childList: true,
+          characterData: true,
+        });
         const { stats, provider } = window.spike;
         const before = { ...stats };
         const [, id] = provider.rows.get().ids;
@@ -158,9 +204,13 @@ describe("with scripts on", () => {
         return {
           tableRenders: stats.tableRenders - before.tableRenders,
           rowTemplates: stats.rowTemplates - before.rowTemplates,
-          mutations, ms,
-          selected: table.shadowRoot.querySelectorAll('tr[aria-selected="true"]').length,
-          checked: table.shadowRoot.querySelectorAll("tbody input:checked").length,
+          mutations,
+          ms,
+          selected: table.shadowRoot.querySelectorAll(
+            'tr[aria-selected="true"]',
+          ).length,
+          checked: table.shadowRoot.querySelectorAll("tbody input:checked")
+            .length,
           mixed: table.shadowRoot.querySelector("thead input").indeterminate,
         };
       });
@@ -175,13 +225,24 @@ describe("with scripts on", () => {
   it("draws a custom cell through slots only as fast as the page redraws them", async () => {
     const view = await open("/slots");
     await view.hydrated();
-    const light = () => view.page.evaluate(() => ({
-      children: document.querySelector("ds-data-table").children.length,
-      filled: [...document.querySelector("ds-data-table").shadowRoot.querySelectorAll("slot")].filter((slot) => slot.assignedElements().length === 1).length,
-    }));
+    const light = () =>
+      view.page.evaluate(() => ({
+        children: document.querySelector("ds-data-table").children.length,
+        filled: [
+          ...document
+            .querySelector("ds-data-table")
+            .shadowRoot.querySelectorAll("slot"),
+        ].filter((slot) => slot.assignedElements().length === 1).length,
+      }));
     assert.deepEqual(await light(), { children: 50, filled: 50 });
-    await view.page.evaluate(() => { window.spike.provider.navigateWindow({ page: 2, cursor: null }); });
-    await view.page.waitForFunction(() => window.spike.provider.state.get().result.status === "ready" && window.spike.provider.state.get().window.page === 2);
+    await view.page.evaluate(() => {
+      window.spike.provider.navigateWindow({ page: 2, cursor: null });
+    });
+    await view.page.waitForFunction(
+      () =>
+        window.spike.provider.state.get().result.status === "ready" &&
+        window.spike.provider.state.get().window.page === 2,
+    );
     await view.page.waitForTimeout(50);
     assert.deepEqual(await light(), { children: 50, filled: 50 });
     assert.deepEqual(view.errors, []);
@@ -195,16 +256,38 @@ describe("accessibility", { skip: browserName !== "chromium" }, () => {
     await view.hydrated();
     const nodes = await readAccessibility(view.page);
     const count = (role) => nodes.filter((node) => node.role === role).length;
-    console.log(JSON.stringify({ table: count("table"), row: count("row"), columnheader: count("columnheader"), cell: count("cell") }));
+    console.log(
+      JSON.stringify({
+        table: count("table"),
+        row: count("row"),
+        columnheader: count("columnheader"),
+        cell: count("cell"),
+      }),
+    );
     assert.equal(nodes.find(({ role }) => role === "table").name, "CVEs");
-    assert.deepEqual([count("row"), count("columnheader"), count("cell")], [26, 6, 150]);
-    const score = nodes.find(({ role, name }) => role === "link" && name.startsWith("Score"));
+    assert.deepEqual(
+      [count("row"), count("columnheader"), count("cell")],
+      [26, 6, 150],
+    );
+    const score = nodes.find(
+      ({ role, name }) => role === "link" && name.startsWith("Score"),
+    );
     assert.equal(score.description, "descending");
-    const header = nodes.find(({ role, name }) => role === "columnheader" && name.startsWith("Score"));
+    const header = nodes.find(
+      ({ role, name }) => role === "columnheader" && name.startsWith("Score"),
+    );
     console.log(JSON.stringify(header));
-    assert.ok(nodes.some(({ role, name }) => role === "group" && name === "Priority"));
-    assert.ok(nodes.some(({ role, name }) => role === "checkbox" && name === "high"));
-    assert.ok(nodes.some(({ role, name }) => role === "combobox" && name === "Rows per page"));
+    assert.ok(
+      nodes.some(({ role, name }) => role === "group" && name === "Priority"),
+    );
+    assert.ok(
+      nodes.some(({ role, name }) => role === "checkbox" && name === "high"),
+    );
+    assert.ok(
+      nodes.some(
+        ({ role, name }) => role === "combobox" && name === "Rows per page",
+      ),
+    );
     await view.close();
   });
 });

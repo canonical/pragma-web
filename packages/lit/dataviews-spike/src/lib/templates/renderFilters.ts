@@ -11,8 +11,8 @@ import {
 } from "@canonical/dataviews-core/bindings";
 import { html } from "lit";
 import type { AnyProvider } from "../context/rootContext.js";
-import type { ChoiceFilter } from "../types.js";
 import flag from "../directives/flag.js";
+import type { ChoiceFilter } from "../types.js";
 import renderHiddenFields from "./renderHiddenFields.js";
 
 export type FiltersView = {
@@ -27,8 +27,8 @@ export type FiltersView = {
 /** One closed-set filter as a GET form that applies in place under scripts. */
 export default function renderFilters(view: FiltersView): unknown {
   const { filter, inputs, messages, provider, state } = view;
-  const handle: FilterHandle<ReadonlySet<string>> =
-    inputs.handles[filter.field].isAny as FilterHandle<ReadonlySet<string>>;
+  const handle: FilterHandle<ReadonlySet<string>> = inputs.handles[filter.field]
+    .isAny as FilterHandle<ReadonlySet<string>>;
   const read = (): ReadonlySet<string> => {
     const applied = handle.applied.get();
     return applied.kind === "value" ? applied.value : new Set();

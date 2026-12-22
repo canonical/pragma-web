@@ -10,8 +10,8 @@ import {
 } from "@canonical/dataviews-core/bindings";
 import { html } from "lit";
 import type { AnyProvider } from "../context/rootContext.js";
-import { isPlainClick } from "../utils/index.js";
 import flag from "../directives/flag.js";
+import { isPlainClick } from "../utils/index.js";
 import renderHiddenFields from "./renderHiddenFields.js";
 
 export type PaginationView = {

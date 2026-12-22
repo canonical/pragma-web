@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
-import { LitElementRenderer, render } from "@lit-labs/ssr";
-import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
 import {
   createArraySource,
   createDataViewsProvider,
   createMemoryLocation,
   decodeQuery,
 } from "@canonical/dataviews-core";
+import { LitElementRenderer, render } from "@lit-labs/ssr";
+import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
 import "../lib/index.js";
 import "../lib/OneRoot/OneRoot.js";
 import records from "../../data/cves.json" with { type: "json" };
@@ -20,7 +20,9 @@ import labPages from "../lab/pages.js";
 // Context is an event sent on connection, and the server connects nothing
 // unless told to. Configuration, not state: nothing here is per request.
 LitElementRenderer.renderOptions.push((element) =>
-  /^(ds|lab)-/.test(element.localName) ? { connectedCallback: true } : undefined,
+  /^(ds|lab)-/.test(element.localName)
+    ? { connectedCallback: true }
+    : undefined,
 );
 
 const source = createArraySource<typeof cves.schema.fields, Cve>({
@@ -71,9 +73,7 @@ export async function renderPage(url: URL): Promise<string | null> {
 }
 
 const client = (name: string): Buffer =>
-  readFileSync(
-    fileURLToPath(new URL(`../client/${name}`, import.meta.url)),
-  );
+  readFileSync(fileURLToPath(new URL(`../client/${name}`, import.meta.url)));
 
 export const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", "http://localhost");
@@ -100,9 +100,7 @@ export const server = createServer((request, response) => {
     answer(
       200,
       "application/json",
-      JSON.stringify(
-        delivery?.status === "succeeded" ? delivery.page : null,
-      ),
+      JSON.stringify(delivery?.status === "succeeded" ? delivery.page : null),
     );
     return;
   }

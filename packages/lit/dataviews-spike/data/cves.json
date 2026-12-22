@@ -1,2802 +1,2802 @@
 [
- {
-  "id": "CVE-2026-146221",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146177",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145924",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.4,
-  "published": "2026-12-10"
- },
- {
-  "id": "CVE-2026-143490",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-12-07"
- },
- {
-  "id": "CVE-2026-143346",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143290",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143253",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.8,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143234",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.8,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143205",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.4,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143201",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.4,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143137",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143136",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-143099",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-99896",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-99890",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-99852",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139801",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.3,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139590",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139565",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139316",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139281",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139159",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139150",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139115",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139113",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139112",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139103",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139096",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-138816",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-138814",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.4,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-100100",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-100026",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-99676",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-20"
- },
- {
-  "id": "CVE-2026-99590",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-20"
- },
- {
-  "id": "CVE-2026-99540",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99460",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99441",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99366",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99362",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99355",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99344",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99343",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.1,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99310",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-16"
- },
- {
-  "id": "CVE-2026-99306",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-11-16"
- },
- {
-  "id": "CVE-2026-99287",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-11-10"
- },
- {
-  "id": "CVE-2026-99064",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-10-23"
- },
- {
-  "id": "CVE-2026-98911",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.5,
-  "published": "2026-10-23"
- },
- {
-  "id": "CVE-2026-109619",
-  "package": "php5",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-10-21"
- },
- {
-  "id": "CVE-2026-109618",
-  "package": "php5",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-10-21"
- },
- {
-  "id": "CVE-2026-98805",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98725",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98621",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98571",
-  "package": "linux",
-  "priority": "critical",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98432",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-10-15"
- },
- {
-  "id": "CVE-2026-98365",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98357",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98323",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98282",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98239",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-100075",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-98096",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.4,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-97957",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-97570",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-97413",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-24"
- },
- {
-  "id": "CVE-2026-93221",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.1,
-  "published": "2026-09-24"
- },
- {
-  "id": "CVE-2026-90173",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90172",
-  "package": "linux",
-  "priority": "critical",
-  "score": 7.5,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90162",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90037",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-16"
- },
- {
-  "id": "CVE-2026-89970",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-16"
- },
- {
-  "id": "CVE-2026-89708",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89689",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89688",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89662",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89659",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89656",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89652",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89530",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89513",
-  "package": "linux",
-  "priority": "critical",
-  "score": 8.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89494",
-  "package": "linux",
-  "priority": "critical",
-  "score": 9.8,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-146237",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146236",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146235",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146234",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146233",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146232",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146231",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146227",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146226",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146224",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146218",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.5,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146217",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146213",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146212",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.5,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146209",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146206",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146199",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146197",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146195",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146186",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146184",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146183",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146182",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146180",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146179",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146178",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146174",
-  "package": "linux",
-  "priority": "high",
-  "score": 9.4,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146167",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146166",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146163",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146153",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146152",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146151",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146147",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146141",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146140",
-  "package": "linux",
-  "priority": "high",
-  "score": 8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146132",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146131",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146123",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146117",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146116",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146107",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146105",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.5,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146100",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146090",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146083",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146082",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146079",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146074",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146066",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146063",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146062",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146061",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146055",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146050",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146045",
-  "package": "linux",
-  "priority": "high",
-  "score": 9.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146038",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146036",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146027",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146025",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146021",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146014",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146010",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.2,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145997",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145992",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145989",
-  "package": "linux",
-  "priority": "high",
-  "score": 9.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145967",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145964",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145963",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145951",
-  "package": "linux",
-  "priority": "high",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145931",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145930",
-  "package": "linux",
-  "priority": "high",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-150246",
-  "package": "shadow",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-15"
- },
- {
-  "id": "CVE-2026-3886",
-  "package": "qemu",
-  "priority": "high",
-  "score": 6.5,
-  "published": "2026-12-12"
- },
- {
-  "id": "CVE-2026-145927",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-10"
- },
- {
-  "id": "CVE-2026-145926",
-  "package": "linux",
-  "priority": "high",
-  "score": null,
-  "published": "2026-12-10"
- },
- {
-  "id": "CVE-2026-145925",
-  "package": "linux",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-10"
- },
- {
-  "id": "CVE-2026-145923",
-  "package": "linux",
-  "priority": "high",
-  "score": 9.3,
-  "published": "2026-12-10"
- },
- {
-  "id": "CVE-2026-137827",
-  "package": "apache2",
-  "priority": "high",
-  "score": 9.8,
-  "published": "2026-12-10"
- },
- {
-  "id": "CVE-2026-143951",
-  "package": "dbus",
-  "priority": "high",
-  "score": 8.8,
-  "published": "2026-12-08"
- },
- {
-  "id": "CVE-2026-94556",
-  "package": "nfdump",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-94555",
-  "package": "nfdump",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-94554",
-  "package": "nfdump",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-94553",
-  "package": "nfdump",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-92292",
-  "package": "libnet-ssleay-perl",
-  "priority": "medium",
-  "score": null,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-91978",
-  "package": "freerdp",
-  "priority": "medium",
-  "score": 5.9,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-86036",
-  "package": "weechat",
-  "priority": "medium",
-  "score": 10,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156418",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 2.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156417",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156416",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156415",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156414",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7.8,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156413",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 6.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156412",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 6.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156411",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156410",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156409",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156408",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156407",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 6.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156406",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156405",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156404",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156403",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156402",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156401",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156400",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156399",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156398",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156397",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 2.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156396",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156395",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156394",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 2.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156393",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 2.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156392",
-  "package": "ffmpeg",
-  "priority": "medium",
-  "score": 7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156335",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 6.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156334",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156333",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 3.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156332",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 6.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156331",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 3.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156330",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 3.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156329",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156328",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156327",
-  "package": "sqlite",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156326",
-  "package": "dolibarr",
-  "priority": "medium",
-  "score": null,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156314",
-  "package": "proftpd-dfsg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156313",
-  "package": "proftpd-dfsg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156312",
-  "package": "proftpd-dfsg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156311",
-  "package": "proftpd-dfsg",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156266",
-  "package": "docker-registry",
-  "priority": "medium",
-  "score": 6.8,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156242",
-  "package": "gpac",
-  "priority": "medium",
-  "score": 7.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156229",
-  "package": "gpac",
-  "priority": "medium",
-  "score": 4.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156228",
-  "package": "gpac",
-  "priority": "medium",
-  "score": 4.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156204",
-  "package": "kore",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156203",
-  "package": "kore",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156195",
-  "package": "starlette",
-  "priority": "medium",
-  "score": 5.9,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156183",
-  "package": "pypdf",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156182",
-  "package": "libxml2",
-  "priority": "medium",
-  "score": 5.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156180",
-  "package": "php-web-token-jwt-framework",
-  "priority": "medium",
-  "score": 5.9,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156179",
-  "package": "php-web-token-jwt-framework",
-  "priority": "medium",
-  "score": 5.9,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156178",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156177",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156176",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156175",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156174",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156173",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156172",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 4.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156171",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 7.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156170",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156169",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 6.4,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156168",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156167",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156166",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156165",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.1,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156164",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156163",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156162",
-  "package": "rust-wasmtime",
-  "priority": "medium",
-  "score": 3.7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156150",
-  "package": "python-tornado",
-  "priority": "medium",
-  "score": 3.7,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156149",
-  "package": "python-tornado",
-  "priority": "medium",
-  "score": 5.3,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156148",
-  "package": "python-tornado",
-  "priority": "medium",
-  "score": 6.8,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-156110",
-  "package": "node-nodemailer",
-  "priority": "medium",
-  "score": 6.5,
-  "published": "2026-12-21"
- },
- {
-  "id": "CVE-2026-146239",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146222",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146210",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146205",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146204",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146201",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146194",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146193",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146192",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146190",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146189",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146188",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146185",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146175",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146173",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146171",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146170",
-  "package": "linux",
-  "priority": "low",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146168",
-  "package": "linux",
-  "priority": "low",
-  "score": 7.5,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146159",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146158",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146154",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146149",
-  "package": "linux",
-  "priority": "low",
-  "score": 8.4,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146148",
-  "package": "linux",
-  "priority": "low",
-  "score": 8.4,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146146",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146143",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146142",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146138",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146137",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146136",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146133",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146130",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146128",
-  "package": "linux",
-  "priority": "low",
-  "score": 7.1,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146126",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146125",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146119",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146115",
-  "package": "linux",
-  "priority": "low",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146114",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146112",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146111",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146110",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146109",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146103",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146099",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146098",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146097",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146096",
-  "package": "linux",
-  "priority": "low",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146095",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146087",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146081",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146080",
-  "package": "linux",
-  "priority": "low",
-  "score": 7,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146078",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146076",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146072",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146071",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146070",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146069",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146068",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146058",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146057",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146056",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146054",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146053",
-  "package": "linux",
-  "priority": "low",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146042",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146039",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146037",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146034",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146033",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146032",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146022",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146020",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146018",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146017",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146016",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146015",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146004",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146003",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146002",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146001",
-  "package": "linux",
-  "priority": "low",
-  "score": 7.8,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145988",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145987",
-  "package": "linux",
-  "priority": "low",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-146161",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-145972",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-16"
- },
- {
-  "id": "CVE-2026-143533",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-07"
- },
- {
-  "id": "CVE-2026-143432",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-05"
- },
- {
-  "id": "CVE-2026-142851",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-142818",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-142789",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-12-03"
- },
- {
-  "id": "CVE-2026-99817",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-99952",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-99839",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139210",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-139033",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-100069",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-30"
- },
- {
-  "id": "CVE-2026-137540",
-  "package": "python-tornado",
-  "priority": "negligible",
-  "score": 5.3,
-  "published": "2026-11-26"
- },
- {
-  "id": "CVE-2026-134347",
-  "package": "rust-actix-files",
-  "priority": "negligible",
-  "score": 7.5,
-  "published": "2026-11-21"
- },
- {
-  "id": "CVE-2026-99325",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-19"
- },
- {
-  "id": "CVE-2026-99285",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-11-10"
- },
- {
-  "id": "CVE-2026-99088",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-26"
- },
- {
-  "id": "CVE-2026-98934",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-23"
- },
- {
-  "id": "CVE-2026-98920",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-23"
- },
- {
-  "id": "CVE-2026-98912",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-23"
- },
- {
-  "id": "CVE-2026-98835",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98636",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98484",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-18"
- },
- {
-  "id": "CVE-2026-98402",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-14"
- },
- {
-  "id": "CVE-2026-98396",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-14"
- },
- {
-  "id": "CVE-2026-98247",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98183",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98169",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-10-06"
- },
- {
-  "id": "CVE-2026-98117",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.8,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-98077",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-97930",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-97614",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-97560",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-25"
- },
- {
-  "id": "CVE-2026-93147",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.8,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-93146",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90235",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 9.8,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90226",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90068",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-90055",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-17"
- },
- {
-  "id": "CVE-2026-89838",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-09-16"
- },
- {
-  "id": "CVE-2026-89632",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 8.2,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89616",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.5,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89515",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-89483",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.5,
-  "published": "2026-09-11"
- },
- {
-  "id": "CVE-2026-80873",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-04"
- },
- {
-  "id": "CVE-2026-80749",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-09-03"
- },
- {
-  "id": "CVE-2026-80733",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-09-03"
- },
- {
-  "id": "CVE-2026-80696",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.8,
-  "published": "2026-08-28"
- },
- {
-  "id": "CVE-2026-62384",
-  "package": "nltk",
-  "priority": "negligible",
-  "score": 7.5,
-  "published": "2026-08-22"
- },
- {
-  "id": "CVE-2026-74544",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.8,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-74489",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 8.8,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-74473",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 9.8,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-74336",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-72471",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-72366",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 9.8,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-72310",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 8.1,
-  "published": "2026-08-15"
- },
- {
-  "id": "CVE-2026-68402",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-08-10"
- },
- {
-  "id": "CVE-2026-68277",
-  "package": "linux",
-  "priority": "negligible",
-  "score": null,
-  "published": "2026-08-10"
- },
- {
-  "id": "CVE-2026-68184",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-08-10"
- },
- {
-  "id": "CVE-2026-64604",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-08-06"
- },
- {
-  "id": "CVE-2026-64448",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 8.2,
-  "published": "2026-07-25"
- },
- {
-  "id": "CVE-2026-64403",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-07-25"
- },
- {
-  "id": "CVE-2026-64253",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-07-24"
- },
- {
-  "id": "CVE-2026-64131",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-07-20"
- },
- {
-  "id": "CVE-2026-63900",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-07-20"
- },
- {
-  "id": "CVE-2026-63869",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.6,
-  "published": "2026-07-19"
- },
- {
-  "id": "CVE-2026-63814",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.8,
-  "published": "2026-07-19"
- },
- {
-  "id": "CVE-2026-11979",
-  "package": "libxml2",
-  "priority": "negligible",
-  "score": 7.8,
-  "published": "2026-06-29"
- },
- {
-  "id": "CVE-2026-53311",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-06-26"
- },
- {
-  "id": "CVE-2026-53225",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 9.1,
-  "published": "2026-06-25"
- },
- {
-  "id": "CVE-2026-53023",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-06-24"
- },
- {
-  "id": "CVE-2026-52928",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-06-24"
- },
- {
-  "id": "CVE-2026-46329",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-06-09"
- },
- {
-  "id": "CVE-2025-71306",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-05-27"
- },
- {
-  "id": "CVE-2026-7258",
-  "package": "php5",
-  "priority": "negligible",
-  "score": 7.5,
-  "published": "2026-05-10"
- },
- {
-  "id": "CVE-2026-43453",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.1,
-  "published": "2026-05-08"
- },
- {
-  "id": "CVE-2026-43405",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 7.5,
-  "published": "2026-05-08"
- },
- {
-  "id": "CVE-2026-43197",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 9.1,
-  "published": "2026-05-06"
- },
- {
-  "id": "CVE-2026-43108",
-  "package": "linux",
-  "priority": "negligible",
-  "score": 5.5,
-  "published": "2026-05-06"
- }
+  {
+    "id": "CVE-2026-146221",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146177",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145924",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.4,
+    "published": "2026-12-10"
+  },
+  {
+    "id": "CVE-2026-143490",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-12-07"
+  },
+  {
+    "id": "CVE-2026-143346",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143290",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143253",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.8,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143234",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.8,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143205",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.4,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143201",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.4,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143137",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143136",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-143099",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-99896",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-99890",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-99852",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139801",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.3,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139590",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139565",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139316",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139281",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139159",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139150",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139115",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139113",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139112",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139103",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139096",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-138816",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-138814",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.4,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-100100",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-100026",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-99676",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-20"
+  },
+  {
+    "id": "CVE-2026-99590",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-20"
+  },
+  {
+    "id": "CVE-2026-99540",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99460",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99441",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99366",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99362",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99355",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99344",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99343",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.1,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99310",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-16"
+  },
+  {
+    "id": "CVE-2026-99306",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-11-16"
+  },
+  {
+    "id": "CVE-2026-99287",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-11-10"
+  },
+  {
+    "id": "CVE-2026-99064",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-10-23"
+  },
+  {
+    "id": "CVE-2026-98911",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.5,
+    "published": "2026-10-23"
+  },
+  {
+    "id": "CVE-2026-109619",
+    "package": "php5",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-10-21"
+  },
+  {
+    "id": "CVE-2026-109618",
+    "package": "php5",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-10-21"
+  },
+  {
+    "id": "CVE-2026-98805",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98725",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98621",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98571",
+    "package": "linux",
+    "priority": "critical",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98432",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-10-15"
+  },
+  {
+    "id": "CVE-2026-98365",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98357",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98323",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98282",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98239",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-100075",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-98096",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.4,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-97957",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-97570",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-97413",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-24"
+  },
+  {
+    "id": "CVE-2026-93221",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.1,
+    "published": "2026-09-24"
+  },
+  {
+    "id": "CVE-2026-90173",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90172",
+    "package": "linux",
+    "priority": "critical",
+    "score": 7.5,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90162",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90037",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-16"
+  },
+  {
+    "id": "CVE-2026-89970",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-16"
+  },
+  {
+    "id": "CVE-2026-89708",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89689",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89688",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89662",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89659",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89656",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89652",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89530",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89513",
+    "package": "linux",
+    "priority": "critical",
+    "score": 8.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89494",
+    "package": "linux",
+    "priority": "critical",
+    "score": 9.8,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-146237",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146236",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146235",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146234",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146233",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146232",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146231",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146227",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146226",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146224",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146218",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.5,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146217",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146213",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146212",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.5,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146209",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146206",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146199",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146197",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146195",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146186",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146184",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146183",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146182",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146180",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146179",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146178",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146174",
+    "package": "linux",
+    "priority": "high",
+    "score": 9.4,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146167",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146166",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146163",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146153",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146152",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146151",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146147",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146141",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146140",
+    "package": "linux",
+    "priority": "high",
+    "score": 8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146132",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146131",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146123",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146117",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146116",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146107",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146105",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.5,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146100",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146090",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146083",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146082",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146079",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146074",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146066",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146063",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146062",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146061",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146055",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146050",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146045",
+    "package": "linux",
+    "priority": "high",
+    "score": 9.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146038",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146036",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146027",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146025",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146021",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146014",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146010",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.2,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145997",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145992",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145989",
+    "package": "linux",
+    "priority": "high",
+    "score": 9.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145967",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145964",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145963",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145951",
+    "package": "linux",
+    "priority": "high",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145931",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145930",
+    "package": "linux",
+    "priority": "high",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-150246",
+    "package": "shadow",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-15"
+  },
+  {
+    "id": "CVE-2026-3886",
+    "package": "qemu",
+    "priority": "high",
+    "score": 6.5,
+    "published": "2026-12-12"
+  },
+  {
+    "id": "CVE-2026-145927",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-10"
+  },
+  {
+    "id": "CVE-2026-145926",
+    "package": "linux",
+    "priority": "high",
+    "score": null,
+    "published": "2026-12-10"
+  },
+  {
+    "id": "CVE-2026-145925",
+    "package": "linux",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-10"
+  },
+  {
+    "id": "CVE-2026-145923",
+    "package": "linux",
+    "priority": "high",
+    "score": 9.3,
+    "published": "2026-12-10"
+  },
+  {
+    "id": "CVE-2026-137827",
+    "package": "apache2",
+    "priority": "high",
+    "score": 9.8,
+    "published": "2026-12-10"
+  },
+  {
+    "id": "CVE-2026-143951",
+    "package": "dbus",
+    "priority": "high",
+    "score": 8.8,
+    "published": "2026-12-08"
+  },
+  {
+    "id": "CVE-2026-94556",
+    "package": "nfdump",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-94555",
+    "package": "nfdump",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-94554",
+    "package": "nfdump",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-94553",
+    "package": "nfdump",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-92292",
+    "package": "libnet-ssleay-perl",
+    "priority": "medium",
+    "score": null,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-91978",
+    "package": "freerdp",
+    "priority": "medium",
+    "score": 5.9,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-86036",
+    "package": "weechat",
+    "priority": "medium",
+    "score": 10,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156418",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 2.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156417",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156416",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156415",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156414",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7.8,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156413",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 6.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156412",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 6.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156411",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156410",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156409",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156408",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156407",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 6.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156406",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156405",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156404",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156403",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156402",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156401",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156400",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156399",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156398",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156397",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 2.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156396",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156395",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156394",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 2.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156393",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 2.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156392",
+    "package": "ffmpeg",
+    "priority": "medium",
+    "score": 7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156335",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 6.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156334",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156333",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 3.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156332",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 6.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156331",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 3.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156330",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 3.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156329",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156328",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156327",
+    "package": "sqlite",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156326",
+    "package": "dolibarr",
+    "priority": "medium",
+    "score": null,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156314",
+    "package": "proftpd-dfsg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156313",
+    "package": "proftpd-dfsg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156312",
+    "package": "proftpd-dfsg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156311",
+    "package": "proftpd-dfsg",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156266",
+    "package": "docker-registry",
+    "priority": "medium",
+    "score": 6.8,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156242",
+    "package": "gpac",
+    "priority": "medium",
+    "score": 7.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156229",
+    "package": "gpac",
+    "priority": "medium",
+    "score": 4.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156228",
+    "package": "gpac",
+    "priority": "medium",
+    "score": 4.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156204",
+    "package": "kore",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156203",
+    "package": "kore",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156195",
+    "package": "starlette",
+    "priority": "medium",
+    "score": 5.9,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156183",
+    "package": "pypdf",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156182",
+    "package": "libxml2",
+    "priority": "medium",
+    "score": 5.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156180",
+    "package": "php-web-token-jwt-framework",
+    "priority": "medium",
+    "score": 5.9,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156179",
+    "package": "php-web-token-jwt-framework",
+    "priority": "medium",
+    "score": 5.9,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156178",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156177",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156176",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156175",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156174",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156173",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156172",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 4.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156171",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 7.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156170",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156169",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 6.4,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156168",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156167",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156166",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156165",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.1,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156164",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156163",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156162",
+    "package": "rust-wasmtime",
+    "priority": "medium",
+    "score": 3.7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156150",
+    "package": "python-tornado",
+    "priority": "medium",
+    "score": 3.7,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156149",
+    "package": "python-tornado",
+    "priority": "medium",
+    "score": 5.3,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156148",
+    "package": "python-tornado",
+    "priority": "medium",
+    "score": 6.8,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-156110",
+    "package": "node-nodemailer",
+    "priority": "medium",
+    "score": 6.5,
+    "published": "2026-12-21"
+  },
+  {
+    "id": "CVE-2026-146239",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146222",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146210",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146205",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146204",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146201",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146194",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146193",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146192",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146190",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146189",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146188",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146185",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146175",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146173",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146171",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146170",
+    "package": "linux",
+    "priority": "low",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146168",
+    "package": "linux",
+    "priority": "low",
+    "score": 7.5,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146159",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146158",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146154",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146149",
+    "package": "linux",
+    "priority": "low",
+    "score": 8.4,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146148",
+    "package": "linux",
+    "priority": "low",
+    "score": 8.4,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146146",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146143",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146142",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146138",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146137",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146136",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146133",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146130",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146128",
+    "package": "linux",
+    "priority": "low",
+    "score": 7.1,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146126",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146125",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146119",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146115",
+    "package": "linux",
+    "priority": "low",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146114",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146112",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146111",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146110",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146109",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146103",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146099",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146098",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146097",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146096",
+    "package": "linux",
+    "priority": "low",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146095",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146087",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146081",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146080",
+    "package": "linux",
+    "priority": "low",
+    "score": 7,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146078",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146076",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146072",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146071",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146070",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146069",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146068",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146058",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146057",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146056",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146054",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146053",
+    "package": "linux",
+    "priority": "low",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146042",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146039",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146037",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146034",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146033",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146032",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146022",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146020",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146018",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146017",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146016",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146015",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146004",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146003",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146002",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146001",
+    "package": "linux",
+    "priority": "low",
+    "score": 7.8,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145988",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145987",
+    "package": "linux",
+    "priority": "low",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-146161",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-145972",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-16"
+  },
+  {
+    "id": "CVE-2026-143533",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-07"
+  },
+  {
+    "id": "CVE-2026-143432",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-05"
+  },
+  {
+    "id": "CVE-2026-142851",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-142818",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-142789",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-12-03"
+  },
+  {
+    "id": "CVE-2026-99817",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-99952",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-99839",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139210",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-139033",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-100069",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-30"
+  },
+  {
+    "id": "CVE-2026-137540",
+    "package": "python-tornado",
+    "priority": "negligible",
+    "score": 5.3,
+    "published": "2026-11-26"
+  },
+  {
+    "id": "CVE-2026-134347",
+    "package": "rust-actix-files",
+    "priority": "negligible",
+    "score": 7.5,
+    "published": "2026-11-21"
+  },
+  {
+    "id": "CVE-2026-99325",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-19"
+  },
+  {
+    "id": "CVE-2026-99285",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-11-10"
+  },
+  {
+    "id": "CVE-2026-99088",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-26"
+  },
+  {
+    "id": "CVE-2026-98934",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-23"
+  },
+  {
+    "id": "CVE-2026-98920",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-23"
+  },
+  {
+    "id": "CVE-2026-98912",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-23"
+  },
+  {
+    "id": "CVE-2026-98835",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98636",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98484",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-18"
+  },
+  {
+    "id": "CVE-2026-98402",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-14"
+  },
+  {
+    "id": "CVE-2026-98396",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-14"
+  },
+  {
+    "id": "CVE-2026-98247",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98183",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98169",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-10-06"
+  },
+  {
+    "id": "CVE-2026-98117",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.8,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-98077",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-97930",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-97614",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-97560",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-25"
+  },
+  {
+    "id": "CVE-2026-93147",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.8,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-93146",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90235",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 9.8,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90226",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90068",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-90055",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-17"
+  },
+  {
+    "id": "CVE-2026-89838",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-09-16"
+  },
+  {
+    "id": "CVE-2026-89632",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 8.2,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89616",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.5,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89515",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-89483",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.5,
+    "published": "2026-09-11"
+  },
+  {
+    "id": "CVE-2026-80873",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-04"
+  },
+  {
+    "id": "CVE-2026-80749",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-09-03"
+  },
+  {
+    "id": "CVE-2026-80733",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-09-03"
+  },
+  {
+    "id": "CVE-2026-80696",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.8,
+    "published": "2026-08-28"
+  },
+  {
+    "id": "CVE-2026-62384",
+    "package": "nltk",
+    "priority": "negligible",
+    "score": 7.5,
+    "published": "2026-08-22"
+  },
+  {
+    "id": "CVE-2026-74544",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.8,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-74489",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 8.8,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-74473",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 9.8,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-74336",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-72471",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-72366",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 9.8,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-72310",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 8.1,
+    "published": "2026-08-15"
+  },
+  {
+    "id": "CVE-2026-68402",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-08-10"
+  },
+  {
+    "id": "CVE-2026-68277",
+    "package": "linux",
+    "priority": "negligible",
+    "score": null,
+    "published": "2026-08-10"
+  },
+  {
+    "id": "CVE-2026-68184",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-08-10"
+  },
+  {
+    "id": "CVE-2026-64604",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-08-06"
+  },
+  {
+    "id": "CVE-2026-64448",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 8.2,
+    "published": "2026-07-25"
+  },
+  {
+    "id": "CVE-2026-64403",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-07-25"
+  },
+  {
+    "id": "CVE-2026-64253",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-07-24"
+  },
+  {
+    "id": "CVE-2026-64131",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-07-20"
+  },
+  {
+    "id": "CVE-2026-63900",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-07-20"
+  },
+  {
+    "id": "CVE-2026-63869",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.6,
+    "published": "2026-07-19"
+  },
+  {
+    "id": "CVE-2026-63814",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.8,
+    "published": "2026-07-19"
+  },
+  {
+    "id": "CVE-2026-11979",
+    "package": "libxml2",
+    "priority": "negligible",
+    "score": 7.8,
+    "published": "2026-06-29"
+  },
+  {
+    "id": "CVE-2026-53311",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-06-26"
+  },
+  {
+    "id": "CVE-2026-53225",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 9.1,
+    "published": "2026-06-25"
+  },
+  {
+    "id": "CVE-2026-53023",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-06-24"
+  },
+  {
+    "id": "CVE-2026-52928",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-06-24"
+  },
+  {
+    "id": "CVE-2026-46329",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-06-09"
+  },
+  {
+    "id": "CVE-2025-71306",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-05-27"
+  },
+  {
+    "id": "CVE-2026-7258",
+    "package": "php5",
+    "priority": "negligible",
+    "score": 7.5,
+    "published": "2026-05-10"
+  },
+  {
+    "id": "CVE-2026-43453",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.1,
+    "published": "2026-05-08"
+  },
+  {
+    "id": "CVE-2026-43405",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 7.5,
+    "published": "2026-05-08"
+  },
+  {
+    "id": "CVE-2026-43197",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 9.1,
+    "published": "2026-05-06"
+  },
+  {
+    "id": "CVE-2026-43108",
+    "package": "linux",
+    "priority": "negligible",
+    "score": 5.5,
+    "published": "2026-05-06"
+  }
 ]

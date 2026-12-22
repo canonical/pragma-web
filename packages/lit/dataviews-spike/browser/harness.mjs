@@ -47,7 +47,8 @@ export async function open(path, { held = false, change, ...options } = {}) {
     });
   }
   await page.goto(origin + path, { waitUntil: held ? "commit" : "load" });
-  if (held) await page.locator("body > script[src]").waitFor({ state: "attached" });
+  if (held)
+    await page.locator("body > script[src]").waitFor({ state: "attached" });
   return {
     page,
     errors,
@@ -76,7 +77,9 @@ export async function readAccessibility(page) {
   const byId = new Map(nodes.map((node) => [node.nodeId, node]));
   const walk = (node) => [
     node,
-    ...(node.childIds ?? []).flatMap((id) => (byId.has(id) ? walk(byId.get(id)) : [])),
+    ...(node.childIds ?? []).flatMap((id) =>
+      byId.has(id) ? walk(byId.get(id)) : [],
+    ),
   ];
   return walk(nodes[0])
     .filter((node) => !node.ignored)

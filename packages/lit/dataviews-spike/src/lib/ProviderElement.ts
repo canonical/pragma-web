@@ -10,9 +10,7 @@ import "./DataViews/DataViews.js";
 import ChannelController from "./controllers/ChannelController.js";
 
 /** One replay for each control the reader moved from what the server sent. */
-const listEarlyEdits = (
-  root: ShadowRoot | null,
-): readonly (() => void)[] => {
+const listEarlyEdits = (root: ShadowRoot | null): readonly (() => void)[] => {
   const replays: (() => void)[] = [];
   const change = () => new Event("change", { bubbles: true });
   for (const input of root?.querySelectorAll("input") ?? []) {

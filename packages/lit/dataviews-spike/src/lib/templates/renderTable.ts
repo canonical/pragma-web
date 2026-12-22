@@ -14,8 +14,8 @@ import { html, nothing } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { AnyProvider } from "../context/rootContext.js";
-import observe from "../directives/observe.js";
 import flag from "../directives/flag.js";
+import observe from "../directives/observe.js";
 import stats from "../stats.js";
 import type { AnyColumn } from "../types.js";
 import {

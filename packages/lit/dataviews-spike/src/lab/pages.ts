@@ -13,7 +13,11 @@ const labPages: Readonly<Record<string, (() => TemplateResult) | string>> = {
   "/lab/empty": "",
   "/lab/roots": () =>
     html`${root("a", html`${part}<lab-wrapper></lab-wrapper>${root("b", part)}`)}${root("c", part)}`,
-  "/lab/ungated": () => root("a", html`<lab-ungated></lab-ungated><lab-ungated placeholder></lab-ungated>`),
+  "/lab/ungated": () =>
+    root(
+      "a",
+      html`<lab-ungated></lab-ungated><lab-ungated placeholder></lab-ungated>`,
+    ),
   // Question 1: what the parser makes of custom elements inside a table.
   "/lab/rows": `
 <table id="native"><tbody>${row("one")}${row("two")}</tbody></table>

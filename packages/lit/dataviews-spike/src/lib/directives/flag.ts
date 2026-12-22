@@ -7,7 +7,6 @@ import { live } from "lit/directives/live.js";
  * (@lit-labs/ssr 4.1.0, renderPropertyPart), so false is left out there. The
  * browser compares with the control itself, which the reader may have moved.
  */
-const flag = (on: boolean): unknown =>
-  isServer ? on || nothing : live(on);
+const flag = (on: boolean): unknown => (isServer ? on || nothing : live(on));
 
 export default flag;

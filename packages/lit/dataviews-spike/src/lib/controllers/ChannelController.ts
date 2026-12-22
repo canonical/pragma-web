@@ -22,7 +22,10 @@ export default class ChannelController<T, TSelected = T>
     private readonly readChannel: () => ReadonlyChannel<T> | undefined,
     private readonly select: (value: T) => TSelected = (value) =>
       value as unknown as TSelected,
-    private readonly isEqual: (a: TSelected, b: TSelected) => boolean = Object.is,
+    private readonly isEqual: (
+      a: TSelected,
+      b: TSelected,
+    ) => boolean = Object.is,
   ) {
     host.addController(this);
   }

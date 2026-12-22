@@ -1,5 +1,5 @@
-import { html } from "lit";
 import type { ReadonlyChannel, RowModel } from "@canonical/dataviews-core";
+import { html } from "lit";
 import type { AnyProvider } from "../lib/context/rootContext.js";
 import type { ChoiceFilter } from "../lib/types.js";
 import { columns, slottedColumns } from "./columns.js";
