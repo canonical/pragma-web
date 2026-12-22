@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createRemoteForm } from "../../../testing/index.js";
+import { userEvent } from "vitest/browser";
+import { render } from "vitest-browser-svelte";
+import {
+  createRemoteForm,
+  RemoteDefaults,
+  type RemoteFieldsInput,
+} from "../../../testing/index.js";
 import bindRemoteField from "./bindRemoteField.js";
 
 type Input = {
@@ -93,5 +99,127 @@ describe("bindRemoteField", () => {
     const form = createRemoteForm<Input>({ id: 7 });
     expectPostedName(bindRemoteField(form.fields.id, "hidden").name, "n:id");
     expectPostedName(bindRemoteField(form.fields.name, "hidden").name, "name");
+  });
+
+  it("prefixes a hidden field from defaultValue without calling set() first", () => {
+    const form = createRemoteForm<Input>({});
+    const numeric = bindRemoteField(form.fields.id, "hidden", {
+      defaultValue: 0,
+    });
+    expectPostedName(numeric.name, "n:id");
+    expect(numeric.value).toBe(0);
+    expect("defaultValue" in numeric).toBe(false);
+
+    const flag = bindRemoteField(form.fields.agree, "custom", {
+      type: "hidden",
+      defaultValue: false,
+    });
+    expectPostedName(flag.name, "b:agree");
+    expect(flag.value).toBe(false);
+  });
+
+  it("exposes defaultValue and falls back to it while the remote field is unset", () => {
+    const form = createRemoteForm<Input>({});
+    const name = bindRemoteField(form.fields.name, "text", {
+      defaultValue: "Ada",
+    });
+    expect(name.defaultValue).toBe("Ada");
+    expect(name.value).toBe("Ada");
+    name.value = "";
+    expect(name.value).toBe("");
+    name.value = undefined;
+    expect(name.value).toBe("Ada");
+
+    const age = bindRemoteField(form.fields.age, "number", {
+      defaultValue: 36,
+    });
+    expect(age.defaultValue).toBe(36);
+    expect(age.value).toBe(36);
+    age.value = 0;
+    expect(age.value).toBe(0);
+  });
+
+  it("exposes defaultChecked for checkbox and switch fields", () => {
+    const form = createRemoteForm<Input>({});
+    const checkbox = bindRemoteField(form.fields.agree, "checkbox", {
+      defaultValue: true,
+    });
+    expectPostedName(checkbox.name, "b:agree");
+    expect(checkbox.defaultChecked).toBe(true);
+    expect(checkbox.value).toBe(true);
+    checkbox.value = false;
+    expect(checkbox.value).toBe(false);
+
+    const toggle = bindRemoteField(form.fields.agree, "switch", {
+      defaultValue: false,
+    });
+    expect(toggle.defaultChecked).toBe(false);
+  });
+
+  it("omits native defaultValue on composite fields while keeping the fallback value", () => {
+    const form = createRemoteForm<Input>({});
+    const rating = bindRemoteField(form.fields.age, "rating", {
+      defaultValue: 4,
+    });
+    expect(rating.value).toBe(4);
+    expect("defaultValue" in rating).toBe(false);
+
+    const color = bindRemoteField(form.fields.name, "color", {
+      defaultValue: "#e95420",
+    });
+    expect(color.value).toBe("#e95420");
+    expect("defaultValue" in color).toBe(false);
+
+    const select = bindRemoteField(form.fields.tags, "select", {
+      multiple: true,
+      defaultValue: ["a"],
+    });
+    expect(select.value).toEqual(["a"]);
+    expect("defaultValue" in select).toBe(false);
+  });
+
+  it("restores defaultValue and defaultChecked on native HTML form reset", async () => {
+    const form = createRemoteForm<RemoteFieldsInput>({});
+    const page = await render(RemoteDefaults, { fields: form.fields });
+    const text = page.getByLabelText("Text").element() as HTMLInputElement;
+    const number = page.getByLabelText("Number").element() as HTMLInputElement;
+    const textarea = page
+      .getByLabelText("Textarea")
+      .element() as HTMLTextAreaElement;
+    const checkbox = page
+      .getByLabelText("Checkbox")
+      .element() as HTMLInputElement;
+    const toggle = page.getByLabelText("Switch").element() as HTMLInputElement;
+
+    expect(text.value).toBe("Ada");
+    expect(text.defaultValue).toBe("Ada");
+    expect(number.value).toBe("42");
+    expect(number.defaultValue).toBe("42");
+    expect(textarea.value).toBe("Hello");
+    expect(textarea.defaultValue).toBe("Hello");
+    expect(checkbox.checked).toBe(true);
+    expect(checkbox.defaultChecked).toBe(true);
+    expect(toggle.checked).toBe(true);
+    expect(toggle.defaultChecked).toBe(true);
+
+    await userEvent.clear(page.getByLabelText("Text"));
+    await userEvent.type(page.getByLabelText("Text"), "Grace");
+    await userEvent.clear(page.getByLabelText("Number"));
+    await userEvent.type(page.getByLabelText("Number"), "99");
+    checkbox.click();
+    toggle.click();
+
+    await expect.poll(() => text.value).toBe("Grace");
+    await expect.poll(() => number.value).toBe("99");
+    await expect.poll(() => checkbox.checked).toBe(false);
+    await expect.poll(() => toggle.checked).toBe(false);
+
+    (page.container.querySelector("form") as HTMLFormElement).reset();
+
+    expect(text.value).toBe("Ada");
+    expect(number.value).toBe("42");
+    expect(textarea.value).toBe("Hello");
+    expect(checkbox.checked).toBe(true);
+    expect(toggle.checked).toBe(true);
   });
 });

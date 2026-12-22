@@ -20,6 +20,7 @@ export { default as NativeValidity } from "./NativeValidity.fixtures.svelte";
 export { default as normalizeMarkup } from "./normalizeMarkup.js";
 export { default as OwnedActionForm } from "./OwnedActionForm.fixtures.svelte";
 export { default as OwnedForm } from "./OwnedForm.fixtures.svelte";
+export { default as RemoteDefaults } from "./RemoteDefaults.fixtures.svelte";
 export { default as RemoteFields } from "./RemoteFields.fixtures.svelte";
 export { default as RemoteOptions } from "./RemoteOptions.fixtures.svelte";
 export { default as RemoteOwnedForm } from "./RemoteOwnedForm.fixtures.svelte";

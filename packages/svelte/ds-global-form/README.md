@@ -292,6 +292,10 @@ for the rest:
   including those that fire no `input` event (a combobox, a dropped file). A
   single file is bound as a list of one.
 - `error` is the field's first issue.
+- Pass `{ defaultValue }` for an initial and HTML reset value: it is forwarded
+  to `.as(type, defaultValue)`, emits `defaultValue` (or `defaultChecked` for
+  `checkbox` and `switch`) so `<form>.reset()` restores it, and prefixes a
+  `hidden` field (`n:`, `b:`) without calling `fields.set()` first.
 - The `inputType` must post the field's value type: a number field takes
   `number`, `range`, `rating` or `hidden`, and TypeScript rejects `text`. A kind that
   holds several values (`select`, `choices`, `rich-choices`, `combobox`,
@@ -327,7 +331,7 @@ Caveats:
   replaces the field's own.
 - The native spread gives a number or date field a string value, which
   TypeScript rejects; use `bindRemoteField`.
-- A hidden field's prefix follows its value's type, so give it a value.
+- A hidden field's prefix follows its value's type, so set it with `fields.set()` or `{ defaultValue }`.
 - SvelteKit resets the form after a successful submit, and shows a field's
   issues once it was changed or the form submitted.
 - Without JavaScript the form posts natively and the server validates; the

@@ -146,9 +146,29 @@ export type FittingInputType<Value> = {
   [Kind in FieldInputType]: Fits<Kind, Value> extends true ? Kind : never;
 }[FieldInputType];
 
+/** Whether a remote field value type supports a `defaultValue` option. */
+type SupportsDefaultValue<Value> = [Value] extends [
+  File | readonly File[] | KitImageValue,
+]
+  ? false
+  : true;
+
+/** Optional `defaultValue` setting for field values that support one. */
+type DefaultValueOption<Value> =
+  SupportsDefaultValue<Value> extends true
+    ? {
+        /**
+         * Initial and HTML reset value for the field, passed through to
+         * SvelteKit's `.as(type, value)`.
+         */
+        defaultValue?: Value;
+      }
+    : unknown;
+
 /**
- * The options `bindRemoteField` needs: the SvelteKit type of a custom field,
- * and `multiple` for a kind that holds an array.
+ * The options `bindRemoteField` accepts: the SvelteKit type of a custom field,
+ * `multiple` for a kind that holds an array, and an optional `defaultValue`
+ * for non-file fields.
  */
 export type RemoteFieldOptions<
   Kind extends FieldInputType,
@@ -160,11 +180,18 @@ export type RemoteFieldOptions<
         type: RemoteFormFieldType<Value>;
         /** Is the value an array of checkbox values. */
         multiple?: true;
-      },
+      } & DefaultValueOption<Value>,
     ]
   : [Value] extends [readonly unknown[]]
-    ? [options: { /** The value is an array. */ multiple: true }]
-    : [];
+    ? [
+        options: {
+          /** The value is an array. */
+          multiple: true;
+        } & DefaultValueOption<Value>,
+      ]
+    : SupportsDefaultValue<Value> extends true
+      ? [options?: DefaultValueOption<Value>]
+      : [];
 
 /** The prop that makes a `Field` of `Kind` hold several values. */
 type MultipleProp<Kind extends FieldInputType> = Kind extends "select" | "file"
@@ -173,9 +200,40 @@ type MultipleProp<Kind extends FieldInputType> = Kind extends "select" | "file"
     ? { readonly isMultiple: true }
     : unknown;
 
+/** The `inputType`s whose control accepts a native `defaultValue` attribute. */
+type NativeDefaultValueKind =
+  | "text"
+  | "email"
+  | "tel"
+  | "url"
+  | "password"
+  | "number"
+  | "range"
+  | "date"
+  | "time"
+  | "datetime"
+  | "textarea"
+  | "phone";
+
+/** The native default prop a `Field` of `Kind` forwards for HTML reset. */
+type DefaultProp<Kind extends FieldInputType, Value> = Kind extends
+  | "checkbox"
+  | "switch"
+  ? { readonly defaultChecked?: boolean }
+  : Kind extends NativeDefaultValueKind
+    ? { readonly defaultValue?: Value }
+    : Kind extends "custom"
+      ? Value extends boolean
+        ? { readonly defaultChecked?: boolean }
+        : Value extends string | number
+          ? { readonly defaultValue?: Value }
+          : unknown
+      : unknown;
+
 /**
  * A remote form field's state, to spread onto a `Field`: its `inputType`, the
- * name SvelteKit decodes, the bound value and the first issue's message.
+ * name SvelteKit decodes, the bound value, the first issue's message, and any
+ * native `defaultValue` or `defaultChecked` prop when `defaultValue` is given.
  */
 export type RemoteFieldBinding<Kind extends FieldInputType, Value> = {
   /** The field kind `Field` routes on. */
@@ -186,7 +244,8 @@ export type RemoteFieldBinding<Kind extends FieldInputType, Value> = {
   value: BoundValue<Kind, Value> | undefined;
   /** The first validation issue's message, if any. */
   readonly error: string | undefined;
-} & ([Value] extends [readonly unknown[]] ? MultipleProp<Kind> : unknown);
+} & ([Value] extends [readonly unknown[]] ? MultipleProp<Kind> : unknown) &
+  DefaultProp<Kind, Value>;
 
 /**
  * A SvelteKit remote form that takes input, as `bindRemoteForm` reads it.

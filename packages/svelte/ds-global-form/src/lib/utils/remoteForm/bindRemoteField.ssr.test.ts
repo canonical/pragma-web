@@ -2,6 +2,7 @@ import { render } from "@canonical/svelte-ssr-test";
 import { describe, expect, it } from "vitest";
 import {
   createRemoteForm,
+  RemoteDefaults,
   RemoteFields,
   type RemoteFieldsInput,
 } from "../../../testing/index.js";
@@ -75,6 +76,38 @@ describe("bindRemoteField (SSR)", () => {
     expect(findByPostedName(container, "n:hidden")?.getAttribute("value")).toBe(
       "7",
     );
+    expect(
+      findByPostedName(container, "choices", '[value="b"]')?.hasAttribute(
+        "checked",
+      ),
+    ).toBe(true);
+    expect(
+      findByPostedName(container, "choicesMany[]", '[value="a"]')?.hasAttribute(
+        "checked",
+      ),
+    ).toBe(true);
+  });
+
+  it("renders defaultValue and typed hidden prefixes without fields.set()", () => {
+    const form = createRemoteForm<RemoteFieldsInput>({});
+    const { container } = render(RemoteDefaults, {
+      props: { fields: form.fields },
+    });
+    expect(findByPostedName(container, "text")?.getAttribute("value")).toBe(
+      "Ada",
+    );
+    expect(findByPostedName(container, "n:number")?.getAttribute("value")).toBe(
+      "42",
+    );
+    expect(findByPostedName(container, "n:hidden")?.getAttribute("value")).toBe(
+      "7",
+    );
+    expect(
+      findByPostedName(container, "b:checkbox")?.hasAttribute("checked"),
+    ).toBe(true);
+    expect(
+      findByPostedName(container, "b:switch")?.hasAttribute("checked"),
+    ).toBe(true);
     expect(
       findByPostedName(container, "choices", '[value="b"]')?.hasAttribute(
         "checked",
