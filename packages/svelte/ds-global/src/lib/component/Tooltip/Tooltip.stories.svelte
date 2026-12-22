@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { InformationIcon } from "@canonical/svelte-icons";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import Component from "./Tooltip.svelte";
 
   const { Story } = defineMeta({
