@@ -1,9 +1,11 @@
 <script lang="ts">
   import type { CustomControlProps } from "../lib/pattern/Field/types.js";
 
-  let { name, value = $bindable() }: CustomControlProps<number> = $props();
+  // `Field` hands a custom component an untyped `value`, so the rating reads it
+  // as a number rather than declaring it one.
+  let { name, value = $bindable() }: CustomControlProps = $props();
 
-  const rating = $derived(value ?? 0);
+  const rating = $derived(typeof value === "number" ? value : 0);
 </script>
 
 <fieldset>
