@@ -245,7 +245,15 @@
    * direct-chrome inputs (date, time, datetime, textarea), which set it
    * locally. Only the block padding (baseline-grid height) is shared here.
    */
-  .ds.input.chrome {
+  /* Shared base chrome sits at zero specificity (`:where()`) inside
+   * `ds.components.global` so component-specific rules (`.ds.input.text`,
+   * `.ds.input.number`, `.ds.input.password`, `.ds.input.phone`,
+   * `.ds.input.select`, `.ds.input.date`, `.ds.range-control > .range-number`)
+   * always win over these defaults regardless of stylesheet load order.
+   * Layer rank still places this block above `normalize`, `ds.reset` and
+   * `ds.typography`. Interactive and disabled states stay at `.ds.input.chrome`
+   * specificity below so they continue to override resting component rules. */
+  :where(.ds.input.chrome) {
     display: block;
     box-sizing: border-box;
     width: 100%;
@@ -306,7 +314,9 @@
     transition:
       border-color var(--motion-duration-fast) ease,
       box-shadow var(--motion-duration-fast) ease;
+  }
 
+  .ds.input.chrome {
     &:hover:not(:disabled, :has(input:disabled), :has(select:disabled)) {
       background-color: var(
         --hover--color-foreground-input,
