@@ -12,6 +12,7 @@ export {
   DataViewsController,
   DataViewsResetController,
   DataViewsValueController,
+  observe,
 } from "./controllers.js";
 export type { default as DataTableSettingsMenu } from "./elements/DataTableSettingsMenu.js";
 export type { default as DataViews } from "./elements/DataViews.js";
@@ -36,6 +37,5 @@ export type {
   DataViewsSortPanelProps,
   DataViewsTableProps,
   DeclaredColumns,
-  DisplayField,
   DisplayFieldCellProps,
 } from "./types.js";

@@ -25,8 +25,12 @@ export async function open(path, { held = false, change, ...options } = {}) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
   const errors = [];
+  const logged = [];
   const requests = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") logged.push(message.text());
+  });
   page.on("request", (request) => {
     if (request.url().includes("/api/")) requests.push(request.url());
   });
@@ -35,7 +39,7 @@ export async function open(path, { held = false, change, ...options } = {}) {
     const gate = new Promise((done) => {
       release = done;
     });
-    await page.route("**/{client,lab}.js", async (route) => {
+    await page.route("**/{client,lab,early}.js", async (route) => {
       await gate;
       await route.continue();
     });
@@ -52,6 +56,7 @@ export async function open(path, { held = false, change, ...options } = {}) {
   return {
     page,
     errors,
+    logged,
     requests,
     hydrated: async () => {
       release();
@@ -63,7 +68,9 @@ export async function open(path, { held = false, change, ...options } = {}) {
     },
     ready: async () => {
       release();
-      await page.waitForFunction(() => window.lab !== undefined);
+      await page.waitForFunction(
+        () => (window.lab ?? window.early) !== undefined,
+      );
     },
     close: () => context.close(),
   };

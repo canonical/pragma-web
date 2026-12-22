@@ -6,3 +6,5 @@ export declare function virtualizeRows(options: {
   /** In pixels, until the row is measured. */
   readonly estimatedRowHeight: number;
 }): DataTableVirtualization;
+
+export type { DataTableVirtualization } from "./types.js";

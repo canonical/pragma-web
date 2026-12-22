@@ -5,7 +5,11 @@ import { litCss } from "../ds-prototype/vite-plugin-lit-css.js";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
-/** `vite build` builds the client, `vite build --mode server` the server. */
+/**
+ * `vite build` builds the client, `--mode early` the page that defines its
+ * elements one by one, `--mode server` the server. The early page is built
+ * alone, so that its split chunks leave the client's as they are.
+ */
 export default defineConfig(({ mode }) => ({
   plugins: [litCss({ include: (id) => id.startsWith(at("./src/")) })],
   // The lockfile holds @lit-labs/ssr-dom-shim twice: 1.6.0 under ssr, 1.5.1
@@ -24,15 +28,20 @@ export default defineConfig(({ mode }) => ({
         }
       : {
           outDir: "dist/client",
+          emptyOutDir: mode !== "early",
           target: "es2022",
           rollupOptions: {
-            input: {
-              client: at("./src/app/client.ts"),
-              lab: at("./src/lab/client.ts"),
-            },
+            input:
+              mode === "early"
+                ? { early: at("./src/lab/early.ts") }
+                : {
+                    client: at("./src/app/client.ts"),
+                    lab: at("./src/lab/client.ts"),
+                  },
             output: {
               entryFileNames: "[name].js",
-              chunkFileNames: "[name].js",
+              chunkFileNames:
+                mode === "early" ? "early-[name].js" : "[name].js",
             },
           },
         },

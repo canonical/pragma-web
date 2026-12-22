@@ -3,7 +3,6 @@
  * row scopes hold the rows; this element decides only the markup.
  */
 
-import { resolveDisplayStatus } from "@canonical/dataviews-core/bindings";
 import {
   DataViewsController,
   DataViewsValueController,
@@ -11,6 +10,7 @@ import {
 import { html, LitElement } from "lit";
 import { customElement } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
+import { resolveDisplayStatus } from "../coreMissing.js";
 import { machineCollection } from "./machines.js";
 
 @customElement("app-machine-list")

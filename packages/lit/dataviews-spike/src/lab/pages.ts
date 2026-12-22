@@ -8,9 +8,14 @@ const part = html`<lab-part></lab-part>`;
 const row = (name: string): string =>
   `<tr><td>${name}</td><td>${name} value</td></tr>`;
 
+const settingsColumns = [{ field: "id", header: "Id" }];
+
 /** Pages that ask one question each; the strings are plain markup. */
 const labPages: Readonly<Record<string, (() => TemplateResult) | string>> = {
   "/lab/empty": "",
+  "/early/empty": "",
+  "/early/settings": () =>
+    html`<ds-data-table id="one" settings label="Items" .provider=${createItems("a")} .columns=${settingsColumns}></ds-data-table>`,
   "/lab/roots": () =>
     html`${root("a", html`${part}<lab-wrapper></lab-wrapper>${root("b", part)}`)}${root("c", part)}`,
   "/lab/ungated": () =>

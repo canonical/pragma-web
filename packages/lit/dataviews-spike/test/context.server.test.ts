@@ -1,27 +1,89 @@
 import { ContextProvider } from "@lit/context";
 import { LitElementRenderer, render } from "@lit-labs/ssr";
 import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
-import { html, type TemplateResult } from "lit";
+import { html, LitElement, type TemplateResult } from "lit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createItems, items, otherItems } from "../src/lab/lab.js";
+import { DataViewsController } from "../src/lib/context/RootConsumer.js";
 import rootContext from "../src/lib/context/rootContext.js";
+import connectDataViews from "../src/lib/server.js";
 
 const draw = (value: TemplateResult, info = {}): string =>
   collectResultSync(render(value, info)).replaceAll(/<!--.*?-->/g, "");
 
-const connects = (element: Element) =>
-  /^(ds|lab)-/.test(element.localName)
-    ? { connectedCallback: true }
-    : undefined;
+let connected = 0;
+const define = (name: string, element: typeof LitElement) =>
+  customElements.define(name, element);
+define(
+  "app-layout",
+  class extends LitElement {
+    override render() {
+      return html`<main><slot></slot></main>`;
+    }
+  },
+);
+define(
+  "app-reader",
+  class extends LitElement {
+    private readonly dataViews = new DataViewsController(this, items);
+    override render() {
+      return html`${this.dataViews.scope?.provider.rows.get().ids.length} rows`;
+    }
+  },
+);
+define(
+  "app-frame",
+  class extends LitElement {
+    override render() {
+      return html`<app-reader></app-reader>`;
+    }
+  },
+);
+define(
+  "app-listener",
+  class extends LitElement {
+    override connectedCallback() {
+      connected += 1;
+      super.connectedCallback();
+      window.addEventListener("resize", () => {});
+    }
+    override render() {
+      return html`<slot></slot>`;
+    }
+  },
+);
+define(
+  "app-odd-root",
+  class extends LitElement {
+    protected override createRenderRoot(): HTMLElement {
+      return document.querySelector("body") as HTMLElement;
+    }
+    override render() {
+      return html`odd`;
+    }
+  },
+);
+
+define(
+  "app-light",
+  class extends LitElement {
+    protected override createRenderRoot(): HTMLElement {
+      return this;
+    }
+    override render() {
+      return html`<app-reader></app-reader>`;
+    }
+  },
+);
 
 describe("context while rendering on the server", () => {
-  describe("by default, nothing connected", () => {
+  describe("without connectDataViews()", () => {
     it("reaches no consumer: the part finds no root", () => {
       expect(() =>
         draw(
           html`<ds-data-views .provider=${createItems("a")}><lab-part></lab-part></ds-data-views>`,
         ),
-      ).toThrow(/must be used inside a <ds-data-views> root/);
+      ).toThrow(/<lab-part> has no provider/);
     });
 
     it("draws a part given its provider as a property", () => {
@@ -31,9 +93,9 @@ describe("context while rendering on the server", () => {
     });
   });
 
-  describe("with elements connected through renderOptions", () => {
+  describe("after connectDataViews()", () => {
     beforeEach(() => {
-      LitElementRenderer.renderOptions.push(connects);
+      connectDataViews();
     });
     afterEach(() => {
       LitElementRenderer.renderOptions.length = 0;
@@ -55,6 +117,56 @@ describe("context while rendering on the server", () => {
       ).toContain("a1,a2,a3");
     });
 
+    it("reaches a part through an ordinary layout element", () => {
+      expect(
+        draw(
+          html`<ds-data-views .provider=${createItems("a")}><app-layout><lab-part></lab-part></app-layout></ds-data-views>`,
+        ),
+      ).toContain("a1,a2,a3");
+    });
+
+    it("reaches an application's own element, whatever its tag, there too", () => {
+      expect(
+        draw(
+          html`<ds-data-views .provider=${createItems("a")}><app-layout><app-reader></app-reader></app-layout><app-frame></app-frame></ds-data-views>`,
+        ).match(/3 rows/g),
+      ).toHaveLength(2);
+    });
+
+    it("runs no connectedCallback, which may need a browser", () => {
+      expect(
+        draw(
+          html`<ds-data-views .provider=${createItems("a")}><app-listener><app-reader></app-reader></app-listener></ds-data-views>`,
+        ),
+      ).toContain("3 rows");
+      expect(connected).toBe(0);
+    });
+
+    it("leaves alone an element whose own render root needs a browser", () => {
+      expect(draw(html`<app-odd-root></app-odd-root>`)).toContain("odd");
+    });
+
+    it("reaches the children of an element that draws itself in light DOM", () => {
+      expect(
+        draw(
+          html`<ds-data-views .provider=${createItems("a")}><app-light></app-light></ds-data-views>`,
+        ),
+      ).toContain("3 rows");
+    });
+
+    it("comes before an application's option that answers for every element", () => {
+      LitElementRenderer.renderOptions.length = 0;
+      LitElementRenderer.renderOptions.push(() => ({}));
+      connectDataViews();
+      connectDataViews();
+      expect(LitElementRenderer.renderOptions).toHaveLength(2);
+      expect(
+        draw(
+          html`<ds-data-views .provider=${createItems("a")}><app-layout><lab-part></lab-part></app-layout></ds-data-views>`,
+        ),
+      ).toContain("a1,a2,a3");
+    });
+
     it("gives a part the nearest of two nested roots", () => {
       const page = draw(
         html`<ds-data-views .provider=${createItems("a")}><ds-data-views .provider=${createItems("b")}><lab-part></lab-part></ds-data-views><lab-part></lab-part></ds-data-views>`,
@@ -67,7 +179,7 @@ describe("context while rendering on the server", () => {
 
     it("throws for a part outside any root", () => {
       expect(() => draw(html`<lab-part></lab-part>`)).toThrow(
-        /<lab-part> must be used inside a <ds-data-views> root/,
+        /<lab-part> has no provider/,
       );
     });
 
@@ -82,7 +194,7 @@ describe("context while rendering on the server", () => {
     it("keeps two requests rendered in turns apart", () => {
       const chunks = (prefix: string) =>
         render(
-          html`<ds-data-views .provider=${createItems(prefix)}><p></p><lab-part></lab-part></ds-data-views>`,
+          html`<ds-data-views .provider=${createItems(prefix)}><p></p><app-layout><lab-part></lab-part></app-layout></ds-data-views>`,
         )[Symbol.iterator]();
       const requests = [chunks("a"), chunks("b")] as const;
       const pages = ["", ""];
@@ -120,7 +232,7 @@ describe("context while rendering on the server", () => {
       });
 
     beforeEach(() => {
-      LitElementRenderer.renderOptions.push(connects);
+      connectDataViews();
     });
     afterEach(() => {
       LitElementRenderer.renderOptions.length = 0;

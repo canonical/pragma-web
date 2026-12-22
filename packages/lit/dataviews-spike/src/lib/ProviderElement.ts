@@ -1,13 +1,13 @@
 import type { DataViewsState } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
-import { adoptStyles, isServer, LitElement, type PropertyValues } from "lit";
+import { adoptStyles, LitElement, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import RootConsumer from "./context/RootConsumer.js";
 import type { AnyProvider, RootScope } from "./context/rootContext.js";
 // The root is defined before any part: a part upgraded first asks a parent
 // that is not listening yet, and is never answered.
 import "./DataViews/DataViews.js";
-import ChannelController from "./controllers/ChannelController.js";
+import DataViewsValueController from "./controllers/DataViewsValueController.js";
 
 /** One replay for each control the reader moved from what the server sent. */
 const listEarlyEdits = (root: ShadowRoot | null): readonly (() => void)[] => {
@@ -41,28 +41,21 @@ const listEarlyEdits = (root: ShadowRoot | null): readonly (() => void)[] => {
 export default class ProviderElement extends LitElement {
   /**
    * An explicit provider wins over the root's: a part used on its own.
-   * Assigning it undefined says that it will come later, so the part waits.
+   * Undefined reads the root around it.
    */
-  @property({ attribute: false, noAccessor: true })
-  set provider(provider: AnyProvider | undefined) {
-    const previous = this.given;
-    this.given = provider;
-    this.assigned = true;
-    this.requestUpdate("provider", previous);
-  }
-  get provider(): AnyProvider | undefined {
-    return this.given;
-  }
-  private given: AnyProvider | undefined;
-  private assigned = false;
+  @property({ attribute: false })
+  provider?: AnyProvider;
 
   /** Whether scripts have taken over; false in the render that hydrates. */
   @state()
   protected hydrated = false;
 
-  private readonly inherited = new RootConsumer(this);
+  private readonly inherited = new RootConsumer(
+    this,
+    () => this.provider !== undefined,
+  );
 
-  protected readonly query = new ChannelController<DataViewsState>(
+  protected readonly query = new DataViewsValueController<DataViewsState>(
     this,
     () => this.source?.state,
   );
@@ -88,25 +81,16 @@ export default class ProviderElement extends LitElement {
 
   /**
    * Nothing is drawn, and above all nothing is hydrated, before a provider
-   * arrives: hydrating an empty render over a full table throws.
+   * arrives: hydrating an empty render over a full table throws. A part that
+   * lost its provider is drawn once more, empty.
    */
   protected override shouldUpdate(_changed: PropertyValues): boolean {
-    this.assertProvided();
-    return this.source !== undefined;
+    return this.source !== undefined || this.hasUpdated;
   }
 
   /** The server runs this one alone, and would draw nothing without a word. */
   protected override willUpdate(_changed: PropertyValues): void {
-    this.assertProvided();
-  }
-
-  private assertProvided(): void {
-    // Nothing comes later on a server, so there an unset provider throws too.
-    if (
-      this.provider === undefined &&
-      this.isConnected !== false &&
-      (isServer || !this.assigned)
-    ) {
+    if (this.provider === undefined) {
       this.inherited.assertAnswered();
     }
   }

@@ -4,13 +4,18 @@ import {
   createArraySource,
   createCollection,
   createDataViewsProvider,
+  type ReadonlyChannel,
   type Source,
 } from "@canonical/dataviews-core";
 import { ContextConsumer } from "@lit/context";
 import { html, LitElement, nothing } from "lit";
-import { customElement } from "lit/decorators.js";
-import { DataViewsController } from "../lib/context/RootConsumer.js";
+import { customElement, property } from "lit/decorators.js";
+import RootConsumer, {
+  DataViewsController,
+} from "../lib/context/RootConsumer.js";
 import rootContext, { type AnyProvider } from "../lib/context/rootContext.js";
+import DataViewsValueController from "../lib/controllers/DataViewsValueController.js";
+import observe from "../lib/directives/observe.js";
 import ProviderElement from "../lib/ProviderElement.js";
 
 type Item = { readonly id: string; readonly kind: string };
@@ -121,13 +126,10 @@ export class LabPlain extends LitElement {
 /** The root's class, for a test to define under a tag of its own, late. */
 export { default as LabRoot } from "../lib/DataViews/DataViews.js";
 
-/** Draws by a plain consumer and does not wait: what the gate prevents. */
+/** Draws by a consumer and does not wait: what the gate prevents. */
 @customElement("lab-ungated")
 export class LabUngated extends LitElement {
-  private readonly root = new ContextConsumer(this, {
-    context: rootContext,
-    subscribe: true,
-  });
+  private readonly root = new RootConsumer(this);
 
   override render() {
     const { value } = this.root;
@@ -139,3 +141,97 @@ export class LabUngated extends LitElement {
       : html`<p>${value.provider.rows.get().ids.join(",")}</p>`;
   }
 }
+
+/** Many rows on one page, for the measurement. */
+export const createMany = (count: number): AnyProvider => {
+  const provider = createDataViewsProvider({
+    collection: items,
+    source: createArraySource({
+      collection: items,
+      rows: Array.from({ length: count }, (_, at) => ({
+        id: `r${String(at).padStart(5, "0")}`,
+        kind: at % 2 === 0 ? "a" : "b",
+      })),
+    }),
+  });
+  provider.navigateWindow({ size: count });
+  provider.refresh();
+  return provider;
+};
+
+/** Reads a channel by a property, declared above the member that holds it. */
+@customElement("lab-value")
+export class LabValue extends LitElement {
+  @property({ type: Number }) row = 0;
+  provider?: AnyProvider;
+  reads: string[] = [];
+
+  private readonly picked = new DataViewsValueController(
+    this,
+    () => {
+      this.reads.push(this.hasUpdated ? "later" : "first");
+      return this.holder.read();
+    },
+    {
+      select: (rows: { readonly ids: readonly string[] }) => rows.ids[this.row],
+    },
+  );
+  private readonly holder = {
+    read: ():
+      | ReadonlyChannel<{ readonly ids: readonly string[] }>
+      | undefined => this.provider?.rows,
+  };
+  renders = 0;
+
+  override render() {
+    this.renders += 1;
+    return html`${this.picked.value}`;
+  }
+}
+
+/** A cell's mark: an element that is handed its row's channel. */
+@customElement("lab-mark")
+export class LabMark extends LitElement {
+  static renders = 0;
+  @property({ attribute: false }) selected?: ReadonlyChannel<boolean>;
+  private readonly held = new DataViewsValueController(
+    this,
+    () => this.selected,
+  );
+  override render() {
+    LabMark.renders += 1;
+    return html`${this.held.value ? "yes" : "no"}`;
+  }
+}
+
+/** The first round's mark: it reads the root's whole selection. */
+@customElement("lab-old-mark")
+export class LabOldMark extends LitElement {
+  @property({ attribute: false }) rowId = "";
+  private readonly root = new DataViewsController(this, items);
+  private readonly held = new DataViewsValueController(
+    this,
+    () => this.root.scope?.provider.selection.state,
+    { select: ({ ids }) => ids.has(this.rowId) },
+  );
+  override render() {
+    return html`${this.held.value ? "yes" : "no"}`;
+  }
+}
+
+type Mark = {
+  readonly rowId: string;
+  readonly selected: ReadonlyChannel<boolean>;
+};
+const marks = {
+  none: () => "no",
+  observe: ({ selected }: Mark) =>
+    html`<b>${observe(selected, (is) => (is ? "yes" : "no"))}</b>`,
+  element: ({ selected }: Mark) =>
+    html`<lab-mark .selected=${selected}></lab-mark>`,
+  old: ({ rowId }: Mark) => html`<lab-old-mark .rowId=${rowId}></lab-old-mark>`,
+};
+export const markColumns = (mark: keyof typeof marks) => [
+  { field: "id", header: "Id", sortable: true },
+  { field: "kind", header: "Kind", cell: marks[mark] },
+];

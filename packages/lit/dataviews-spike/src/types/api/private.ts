@@ -1,6 +1,5 @@
 /**
- * What the package keeps to itself: the query bar's blocks (D83) and the
- * directive behind every row. Nothing here is exported or has a tag.
+ * What the package keeps to itself: the query bar's blocks (D83). Nothing here is exported or has a tag.
  *
  * A block is a template function, drawn inside its host's shadow root with
  * its sheet in the host's styles: labels, forms, popovers and the
@@ -8,9 +7,7 @@
  * host of their own.
  */
 
-import type { ReadonlyChannel } from "@canonical/dataviews-core";
 import type { TemplateResult } from "lit";
-import type { DirectiveResult } from "lit/directive.js";
 
 /** The Condition family's values, which pick a mark. */
 export type Condition =
@@ -111,12 +108,3 @@ export declare function renderQueryInput(options: {
   /** The item holding the tab stop, from the host's roving controller. */
   readonly activeItem: string;
 }): TemplateResult;
-
-/**
- * Binds one place in a template to a channel: a change writes that place and
- * updates no element. The table's rows are drawn with it.
- */
-export declare function observe<T, TSelected = T>(
-  channel: ReadonlyChannel<T>,
-  select?: (value: T) => TSelected,
-): DirectiveResult;

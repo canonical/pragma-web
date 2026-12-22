@@ -7,23 +7,19 @@ import {
   createMemoryLocation,
   decodeQuery,
 } from "@canonical/dataviews-core";
-import { LitElementRenderer, render } from "@lit-labs/ssr";
+import { render } from "@lit-labs/ssr";
 import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
 import "../lib/index.js";
 import "../lib/OneRoot/OneRoot.js";
+import "../lib/DataTableSettingsMenu/DataTableSettingsMenu.js";
 import records from "../../data/cves.json" with { type: "json" };
 import { spellQuery } from "../app/createHeldSource.js";
 import { type Cve, cves, DEFAULT_SORT } from "../app/cves.js";
 import { ROUTES, renderRoute } from "../app/page.js";
 import labPages from "../lab/pages.js";
+import connectDataViews from "../lib/server.js";
 
-// Context is an event sent on connection, and the server connects nothing
-// unless told to. Configuration, not state: nothing here is per request.
-LitElementRenderer.renderOptions.push((element) =>
-  /^(ds|lab)-/.test(element.localName)
-    ? { connectedCallback: true }
-    : undefined,
-);
+connectDataViews();
 
 const source = createArraySource<typeof cves.schema.fields, Cve>({
   collection: cves,
@@ -111,7 +107,7 @@ export const server = createServer((request, response) => {
       answer(
         200,
         "text/html; charset=utf-8",
-        `<!DOCTYPE html><html lang="en"><title>Lab</title><body>${drawn}<script type="module" src="/lab.js"></script></body></html>`,
+        `<!DOCTYPE html><html lang="en"><title>Lab</title><body>${drawn}<script type="module" src="/${url.pathname.split("/")[1]}.js"></script></body></html>`,
       ),
     );
     return;

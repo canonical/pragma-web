@@ -285,7 +285,7 @@ describe("provider context in the browser", () => {
     await view.close();
   });
 
-  it("throws for a part moved out of every root, unless it is given a provider", async () => {
+  it("empties a part moved out of every root and says so, unless it is given a provider", async () => {
     const view = await open("/lab/empty");
     await view.ready();
     const seen = await view.page.evaluate(async () => {
@@ -304,12 +304,12 @@ describe("provider context in the browser", () => {
       given.provider = provider;
       document.body.append(lost, given);
       await settle();
-      return given.shadowRoot.textContent.trim();
+      return [given, lost].map((part) => part.shadowRoot.textContent.trim());
     });
-    assert.equal(seen, "a1,a2,a3");
-    assert.deepEqual(view.errors, [
-      "<lab-part> must be used inside a <ds-data-views> root, or be given a provider",
-    ]);
+    assert.deepEqual(seen, ["a1,a2,a3", ""]);
+    assert.deepEqual(view.errors, []);
+    assert.equal(view.logged.length, 1);
+    assert.match(view.logged[0], /^<lab-part> has no provider/);
     await view.close();
   });
 
@@ -362,61 +362,52 @@ describe("provider context in the browser", () => {
     await view.close();
   });
 
-  it("throws with no root and no provider, waits once told that one will come", async () => {
+  it("draws nothing and logs once with no root and no provider, and draws when given one", async () => {
     const view = await open("/lab/empty");
     await view.ready();
     const seen = await view.page.evaluate(async () => {
       const { createItems } = window.lab;
-      const add = async (parent, set = () => {}) => {
+      const settle = () => new Promise((done) => setTimeout(done, 10));
+      const add = (parent, provider) => {
         const part = document.createElement("lab-part");
+        part.provider = provider;
         parent.append(part);
-        set(part);
-        const outcome = await part.updateComplete.then(
-          () => "quiet",
-          (error) => error.message,
-        );
-        return { part, outcome };
+        return part;
       };
-      const read = ({ part }) =>
-        part.shadowRoot.querySelector("p")?.textContent ?? null;
-      const forgotten = await add(document.body);
-      const waiting = await add(document.body, (part) => {
-        part.provider = undefined;
-      });
-      const sameTask = await add(document.body, (part) => {
-        part.provider = createItems("s");
-      });
-      const root = document.createElement("ds-data-views");
-      root.provider = createItems("r");
-      document.body.append(root);
-      const inRoot = await add(root, (part) => {
-        part.provider = createItems("p");
-      });
-      const own = read(inRoot);
-      inRoot.part.provider = undefined;
-      const emptyRoot = document.createElement("ds-data-views");
-      document.body.append(emptyRoot);
-      const early = await add(emptyRoot);
-      const before = [waiting, early].map(read);
-      waiting.part.provider = createItems("w");
-      forgotten.part.provider = createItems("f");
+      const read = (part) =>
+        part.shadowRoot?.querySelector("p")?.textContent ?? null;
+      const make = (provider) => {
+        const root = document.createElement("ds-data-views");
+        root.provider = provider;
+        document.body.append(root);
+        return root;
+      };
+      const emptyRoot = make(undefined);
+      const forgotten = add(document.body);
+      const sameTask = add(document.body);
+      sameTask.provider = createItems("s");
+      const inRoot = add(make(createItems("r")), createItems("p"));
+      const early = add(emptyRoot);
+      await settle();
+      const before = [forgotten, sameTask, inRoot, early].map(read);
+      forgotten.remove();
+      document.body.append(forgotten);
+      await settle();
+      inRoot.provider = undefined;
+      forgotten.provider = createItems("f");
       emptyRoot.provider = createItems("e");
-      await new Promise((done) => setTimeout(done, 20));
+      await settle();
       return {
-        outcomes: [forgotten, waiting, sameTask, early].map(({ outcome }) =>
-          outcome.slice(0, 10),
-        ),
         before,
-        own,
-        after: [forgotten, waiting, sameTask, inRoot, early].map(read),
+        after: [forgotten, sameTask, inRoot, early].map(read),
       };
     });
     assert.deepEqual(seen, {
-      outcomes: ["<lab-part>", "quiet", "quiet", "quiet"],
-      before: [null, null],
-      own: "p1,p2,p3",
-      after: ["f1,f2,f3", "w1,w2,w3", "s1,s2,s3", "r1,r2,r3", "e1,e2,e3"],
+      before: [null, "s1,s2,s3", "p1,p2,p3", null],
+      after: ["f1,f2,f3", "s1,s2,s3", "r1,r2,r3", "e1,e2,e3"],
     });
+    assert.deepEqual(view.errors, []);
+    assert.equal(view.logged.length, 1);
     await view.close();
   });
 
@@ -473,7 +464,7 @@ describe("provider context in the browser", () => {
     await view.close();
   });
 
-  it("never answers a part upgraded before its root, except through a ContextRoot", async () => {
+  it("never answers a plain consumer upgraded before its root, except through a ContextRoot", async () => {
     const view = await open("/lab/empty");
     await view.ready();
     const seen = await view.page.evaluate(async () => {

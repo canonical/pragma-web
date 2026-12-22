@@ -1,8 +1,12 @@
+import type { ReadonlyChannel } from "@canonical/dataviews-core";
+
 /** What a custom cell is given: its typed value and the whole record. */
 export type CellContent<TRow, TField extends keyof TRow> = {
   readonly value: TRow[TField];
   readonly record: TRow;
   readonly rowId: string;
+  /** This row's alone: draw it with `observe`. */
+  readonly selected: ReadonlyChannel<boolean>;
 };
 
 /** One column: a field of the row, its header, and how its cell is drawn. */

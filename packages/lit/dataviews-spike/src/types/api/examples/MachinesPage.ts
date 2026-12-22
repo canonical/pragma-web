@@ -5,6 +5,7 @@ import {
   DataViewsController,
   DataViewsResetController,
   DataViewsValueController,
+  observe,
 } from "@canonical/dataviews-lit";
 import "@canonical/dataviews-lit/DataTableSettingsMenu";
 import "@canonical/dataviews-lit/DataViews";
@@ -28,10 +29,12 @@ const columns = createColumns({
       field: "status",
       header: "Status",
       // Drawn in the table's shadow root: `part` lets this page style it.
-      cell: ({ value, rowId }) =>
-        html`<span part=${value === "broken" ? "status broken" : "status"}
-            >${value}</span
-          ><app-selected-mark .rowId=${rowId}></app-selected-mark>`,
+      cell: ({ value, selected }) =>
+        html`<span
+          part=${value === "broken" ? "status broken" : "status"}
+          data-selected=${observe(selected, String)}
+          >${value}</span
+        >`,
     },
     {
       id: "summary",
@@ -72,7 +75,7 @@ export class MachinesPage extends LitElement {
         selectable
         .columns=${columns}
         .getRowLabel=${nameMachine}
-        .settings=${html`<ds-data-table-settings-menu></ds-data-table-settings-menu>`}
+        settings
       ></ds-data-views-table>
       <ds-data-views-pagination
         label="Machines pagination"
@@ -100,26 +103,6 @@ export class SelectedCount extends LitElement {
   }
 }
 
-/** What a cell adds to follow the selection: an element of its own. */
-@customElement("app-selected-mark")
-export class SelectedMark extends LitElement {
-  @property({ attribute: false }) rowId = "";
-  private readonly dataViews = new DataViewsController(this, machineCollection);
-  private readonly selected = new DataViewsValueController(
-    this,
-    () => this.dataViews.scope?.store.selection.state,
-    { select: ({ ids }) => ids.has(this.rowId) },
-  );
-
-  protected override shouldUpdate(): boolean {
-    return this.dataViews.scope !== undefined;
-  }
-
-  protected override render() {
-    return this.selected.value === true ? "selected" : nothing;
-  }
-}
-
 /** The recipe for a reset control: a link before scripts run, then a command. */
 @customElement("app-reset")
 export class Reset extends LitElement {
@@ -127,7 +110,7 @@ export class Reset extends LitElement {
   private readonly query = new DataViewsResetController(
     this,
     () => this.dataViews.scope?.store,
-    { at: "query" },
+    () => ({ at: "query" }),
   );
 
   protected override shouldUpdate(): boolean {

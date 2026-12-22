@@ -17,7 +17,7 @@ export default class OneRoot extends DataTable {
   @property({ attribute: false })
   filter?: ChoiceFilter;
 
-  private readonly inputs = new FilterInputsController(this);
+  private readonly records = new FilterInputsController(this);
 
   protected override shouldUpdate(changed: PropertyValues): boolean {
     return super.shouldUpdate(changed) && this.filter !== undefined;
@@ -33,7 +33,7 @@ export default class OneRoot extends DataTable {
     return html`${renderFilters({
       provider,
       state,
-      inputs: this.root?.inputs ?? this.inputs.read(provider),
+      inputs: this.root?.inputs ?? this.records.read(provider),
       filter: this.filter,
       messages,
     })}${super.render()}${renderPagination({ provider, state, sizes: [25, 50, 100], messages })}`;

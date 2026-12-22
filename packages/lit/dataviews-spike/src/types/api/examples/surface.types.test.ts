@@ -8,9 +8,13 @@ import {
   type DataTableColumn,
   type DataViews,
   DataViewsController,
+  type DataViewsProps,
+  DataViewsResetController,
   type DataViewsTable,
+  observe,
 } from "@canonical/dataviews-lit";
 import { html, type ReactiveElement } from "lit";
+import { map } from "lit/directives/map.js";
 import {
   createMachinesProvider,
   type Machine,
@@ -56,6 +60,38 @@ export const recordReturned = createColumns({
   columns: [{ field: "status", cell: ({ record }) => record }],
 });
 
+/* Lit's own helpers, nothing at all, and the row's selection are drawn. */
+export const drawnByHelpers = createColumns({
+  collection: machineCollection,
+  columns: [
+    {
+      field: "status",
+      cell: ({ value }) =>
+        value === "broken" ? html`<b>${value}</b>` : undefined,
+    },
+    {
+      id: "letters",
+      header: "Letters",
+      cell: ({ record }) => map(record.hostname, (one) => html`<i>${one}</i>`),
+    },
+    {
+      id: "mark",
+      header: "Selected",
+      cell: ({ selected }) => observe(selected, (is) => (is ? "yes" : "no")),
+    },
+  ],
+});
+export const falsePrinted = createColumns({
+  collection: machineCollection,
+  columns: [
+    {
+      field: "status",
+      // @ts-expect-error: Lit prints "false"
+      cell: ({ value }) => value === "broken" && html`<b>${value}</b>`,
+    },
+  ],
+});
+
 /* A column over no field brings its own id, header and cell. */
 export const extra = createColumns({
   collection: machineCollection,
@@ -88,3 +124,18 @@ export const illegalField = scope?.filters.region;
 export const byTag: DataViewsTable | null = document.querySelector(
   "ds-data-views-table",
 );
+
+/* A wrapper names only the properties it sets, and a table may lack columns. */
+export const wrapper: DataViewsProps = {};
+table.columns = undefined;
+
+/* A reset's target may follow a property. */
+declare const target: { query: string };
+export const followed = new DataViewsResetController(
+  host,
+  () => scope?.store,
+  () => ({ at: "query", to: { query: target.query } }),
+);
+
+/* Not refused: an element knows no record type, so this reads undefined. */
+table.getRowLabel = (machine: { readonly nope: string }) => machine.nope;

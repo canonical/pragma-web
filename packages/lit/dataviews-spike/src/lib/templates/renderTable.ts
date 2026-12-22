@@ -31,6 +31,7 @@ export type TableView = {
   readonly rowIds: readonly string[];
   readonly columns: readonly AnyColumn[];
   readonly label: string;
+  readonly settings: boolean;
   readonly messages: DataViewsMessages;
   readonly hydrated: boolean;
   /** Keep the sort link and take its click over, or swap in a button. */
@@ -127,7 +128,12 @@ const renderCell = (
     cell === undefined
       ? observe(field, spellPrimitiveValue)
       : observe(channels.record, (record) =>
-          cell({ value: field.get(), record, rowId }),
+          cell({
+            value: field.get(),
+            record,
+            rowId,
+            selected: channels.selected,
+          }),
         );
   return html`<td>${
     column.slotted === true
@@ -156,6 +162,7 @@ const renderRow = (view: TableView, rowId: string): unknown => {
       @change=${() => provider.selection.toggle(rowId)}
     /></td>
     ${view.columns.map((column) => renderCell(view, column, rowId))}
+    ${view.settings ? html`<td class="settings"></td>` : nothing}
   </tr>`;
 };
 
@@ -193,13 +200,14 @@ export default function renderTable(view: TableView): unknown {
       <tr>
         <th scope="col" class="selection">${renderSelectAll(view)}</th>
         ${view.columns.map((column) => renderHeader(view, column))}
+        ${view.settings ? html`<td class="settings"><ds-data-table-settings-menu></ds-data-table-settings-menu></td>` : nothing}
       </tr>
     </thead>
     <tbody>
       ${
         status === null
           ? nothing
-          : html`<tr class="status"><td colspan=${view.columns.length + 1}>${describeStatus(status, view.messages)}</td></tr>`
+          : html`<tr class="status"><td colspan=${view.columns.length + (view.settings ? 2 : 1)}>${describeStatus(status, view.messages)}</td></tr>`
       }
       ${repeat(
         view.rowIds,
