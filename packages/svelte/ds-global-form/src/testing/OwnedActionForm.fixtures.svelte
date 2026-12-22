@@ -1,5 +1,4 @@
 <script lang="ts">
-  import type { SubmitFunction } from "@sveltejs/kit";
   import { fromAction } from "svelte/attachments";
   import { Field, Form } from "../lib/pattern/index.js";
   import {
@@ -7,7 +6,7 @@
     createSchemaValidator,
   } from "../lib/utils/index.js";
   import { contactSchema } from "./fixtures.js";
-  import type { ContactInput, Enhance } from "./types.js";
+  import type { ContactInput, Enhance, SubmitFunction } from "./types.js";
 
   // An owner validates in the browser before `enhance` posts to the action.
   // It is derived from the action's answer, so each answer seeds a fresh one.

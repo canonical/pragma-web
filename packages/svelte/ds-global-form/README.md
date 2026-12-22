@@ -238,10 +238,11 @@ asynchronously throws a `TypeError`; check that rule with
 
 A SvelteKit [remote form](https://svelte.dev/docs/kit/remote-functions#form)
 holds its values, validates them with a Standard Schema on the server, and can
-check them in the browser first with `preflight`. Remote functions are
-experimental: turn on `kit.experimental.remoteFunctions` and
-`compilerOptions.experimental.async` in `svelte.config.js`. `@sveltejs/kit` is
-an optional peer dependency, read for its types only.
+check them in the browser first with `preflight`. Both SvelteKit 2 and
+SvelteKit 3 are supported (`@sveltejs/kit` is an optional peer dependency); on
+SvelteKit 2, remote functions are experimental and need
+`kit.experimental.remoteFunctions` and `compilerOptions.experimental.async` in
+`svelte.config.js` (SvelteKit 3 enables them without those flags).
 
 ```ts
 // data.remote.ts

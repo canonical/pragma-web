@@ -1,6 +1,6 @@
-import type { ActionResult } from "@sveltejs/kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import createEnhance from "./createEnhance.js";
+import type { ActionResult } from "./types.js";
 
 /** Appends a form with one text input holding `value` by default. */
 function createForm(value = "ada"): HTMLFormElement {

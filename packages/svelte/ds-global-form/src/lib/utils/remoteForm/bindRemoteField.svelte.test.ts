@@ -12,6 +12,12 @@ type Input = {
   id?: number;
 };
 
+// Matches a posted name on both SvelteKit 2 (`n:age`) and SvelteKit 3 (`n:age/<form_id>`).
+const expectPostedName = (actual: string, expected: string) => {
+  const escaped = expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  expect(actual).toMatch(new RegExp(`^${escaped}(?:/.+)?$`));
+};
+
 // The form's fields are SvelteKit's own field proxy, so the names and values
 // below are the ones a remote form gives.
 describe("bindRemoteField", () => {
@@ -19,7 +25,7 @@ describe("bindRemoteField", () => {
     const form = createRemoteForm<Input>({ age: 36 });
     const binding = bindRemoteField(form.fields.age, "number");
     expect(binding.inputType).toBe("number");
-    expect(binding.name).toBe("n:age");
+    expectPostedName(binding.name, "n:age");
     expect(binding.value).toBe(36);
     expect(binding.error).toBeUndefined();
     form.setIssues([
@@ -34,7 +40,7 @@ describe("bindRemoteField", () => {
     const binding = bindRemoteField(form.fields.agree, "switch");
     binding.value = true;
     expect(form.fields.agree.value()).toBe(true);
-    expect(binding.name).toBe("b:agree");
+    expectPostedName(binding.name, "b:agree");
   });
 
   it("binds a single file as a list of one", () => {
@@ -55,7 +61,7 @@ describe("bindRemoteField", () => {
       multiple: true,
     });
     expect(select.multiple).toBe(true);
-    expect(select.name).toBe("tags[]");
+    expectPostedName(select.name, "tags[]");
     expect(select.value).toEqual(["a"]);
     const choices = bindRemoteField(form.fields.tags, "choices", {
       multiple: true,
@@ -66,25 +72,26 @@ describe("bindRemoteField", () => {
       multiple: true,
     });
     expect(files.multiple).toBe(true);
-    expect(files.name).toBe("photos[]");
+    expectPostedName(files.name, "photos[]");
   });
 
   it("takes a custom field's SvelteKit type", () => {
     const form = createRemoteForm<Input>({ tags: [] });
-    expect(
+    expectPostedName(
       bindRemoteField(form.fields.age, "custom", { type: "range" }).name,
-    ).toBe("n:age");
+      "n:age",
+    );
     const tags = bindRemoteField(form.fields.tags, "custom", {
       type: "checkbox",
       multiple: true,
     });
-    expect(tags.name).toBe("tags[]");
+    expectPostedName(tags.name, "tags[]");
     expect("multiple" in tags).toBe(false);
   });
 
   it("prefixes a hidden field by its value's type", () => {
     const form = createRemoteForm<Input>({ id: 7 });
-    expect(bindRemoteField(form.fields.id, "hidden").name).toBe("n:id");
-    expect(bindRemoteField(form.fields.name, "hidden").name).toBe("name");
+    expectPostedName(bindRemoteField(form.fields.id, "hidden").name, "n:id");
+    expectPostedName(bindRemoteField(form.fields.name, "hidden").name, "name");
   });
 });

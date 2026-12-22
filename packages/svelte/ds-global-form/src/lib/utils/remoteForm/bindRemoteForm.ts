@@ -1,6 +1,5 @@
-import type { RemoteFormInput, RemoteFormIssue } from "@sveltejs/kit";
-import { type FormOwner, splitPath } from "../owner/index.js";
-import type { RemoteFormOf } from "./types.js";
+import { type FormOwner, type FormValues, splitPath } from "../owner/index.js";
+import type { RemoteFormIssue, RemoteFormOf } from "./types.js";
 
 /** A node of a remote form's field proxy, as far as the owner reads it. */
 type FieldNode = {
@@ -26,7 +25,7 @@ type FieldNode = {
  * validation, and marks a field touched when its control changes.
  * @note Pure: reads and writes the remote form.
  */
-export default function bindRemoteForm<Input extends RemoteFormInput>(
+export default function bindRemoteForm<Input extends FormValues>(
   form: RemoteFormOf<Input>,
 ): FormOwner<Input> {
   const root = form.fields as unknown as FieldNode;

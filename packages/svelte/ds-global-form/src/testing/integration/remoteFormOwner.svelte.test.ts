@@ -14,8 +14,8 @@ describe("A SvelteKit remote form as a form owner", () => {
     await expect.poll(() => form.fields.name.value()).toBe("Ada");
     await userEvent.type(page.getByLabelText("Age"), "36");
     await expect.poll(() => form.fields.age.value()).toBe(36);
-    expect(page.getByLabelText("Age").element().getAttribute("name")).toBe(
-      "n:age",
+    expect(page.getByLabelText("Age").element().getAttribute("name")).toMatch(
+      /^n:age(?:\/.+)?$/,
     );
     await userEvent.type(page.getByLabelText("City"), "Rye");
     await expect.poll(() => form.fields.address.city.value()).toBe("Rye");

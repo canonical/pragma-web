@@ -1,9 +1,8 @@
 <script lang="ts">
-  import type { RemoteFormFields } from "@sveltejs/kit";
   import { Field } from "../lib/pattern/index.js";
   import { bindRemoteField } from "../lib/utils/index.js";
   import CustomScore from "./CustomScore.svelte";
-  import type { RemoteFieldsInput } from "./types.js";
+  import type { RemoteFieldsInput, RemoteFormFields } from "./types.js";
 
   // Every `Field` kind spread from a remote form field: svelte-check checks
   // that each binding fits its field, and the tests read the posted names.
