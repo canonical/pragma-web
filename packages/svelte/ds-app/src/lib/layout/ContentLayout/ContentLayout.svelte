@@ -22,7 +22,7 @@ span them via `grid-column`/`grid-row` where a card needs more room.
 
 <script lang="ts">
   import type { ContentLayoutProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-app/layout/ContentLayout/styles.css";
 
   const componentCssClassName = "ds content-layout";
 

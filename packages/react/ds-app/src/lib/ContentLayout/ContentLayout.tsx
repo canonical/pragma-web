@@ -2,7 +2,7 @@
 
 import type React from "react";
 import type { ContentLayoutProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-app/layout/ContentLayout/styles.css";
 
 const componentCssClassName = "ds content-layout";
 

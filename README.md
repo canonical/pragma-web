@@ -305,6 +305,7 @@ The following tables list all workspace packages with their location and purpose
 | `@canonical/styles` | `packages/styles/main` | Global stylesheet: the reset, typography, and design tokens, in named cascade layers |
 | `@canonical/styles-typography` | `packages/styles/typography` | Typography baseline alignment engines and scale tokens |
 | `@canonical/styles-debug` | `packages/styles/debug` | Development aids including baseline grid overlay |
+| `@canonical/styles-ds-app` | `packages/styles/ds-app` | The stylesheets of the app tier's components, for React and Svelte |
 | `@canonical/styles-markdown` | `packages/styles/markdown` | The stylesheets of the Markdown elements, for React and Svelte |
 
 ### Runtime

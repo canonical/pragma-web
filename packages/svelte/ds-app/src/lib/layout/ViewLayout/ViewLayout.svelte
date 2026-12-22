@@ -23,7 +23,7 @@ instance `apps.layout.view_layout`.
 
 <script lang="ts">
   import type { ViewLayoutProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-app/layout/ViewLayout/styles.css";
 
   const componentCssClassName = "ds view-layout";
 
