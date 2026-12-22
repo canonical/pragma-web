@@ -40,4 +40,32 @@ describe("A SvelteKit remote form as a form owner", () => {
       .element(page.getByLabelText("City"))
       .toHaveAttribute("aria-invalid", "true");
   });
+
+  it("binds fields carrying SvelteKit 3 form-id suffixes without writing junk keys", async () => {
+    const form = createRemoteForm<RemoteOwnedInput>({
+      contacts: [{ email: "" }],
+    });
+    const page = await render(RemoteOwnedForm, {
+      fields: form.fields,
+      formId: "12xqxu3/submitIntake",
+    });
+    await userEvent.type(page.getByLabelText("Name"), "Ada");
+    await userEvent.type(page.getByLabelText("Age"), "36");
+    await userEvent.type(page.getByLabelText("City"), "Rye");
+    await userEvent.type(page.getByLabelText("Contact email"), "a@b.c");
+    await expect
+      .poll(() => form.fields.value())
+      .toEqual({
+        name: "Ada",
+        age: 36,
+        address: { city: "Rye" },
+        contacts: [{ email: "a@b.c" }],
+      });
+    form.setIssues([
+      { message: "Must be under 100", path: ["age"] },
+      { message: "Bad email", path: ["contacts", 0, "email"] },
+    ]);
+    await expect.element(page.getByText("Must be under 100")).toBeVisible();
+    await expect.element(page.getByText("Bad email")).toBeVisible();
+  });
 });

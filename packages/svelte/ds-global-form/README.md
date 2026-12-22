@@ -315,7 +315,9 @@ name, nested names and field arrays included:
 It reads the values, writes through each field's `set`, and shows each field's
 first issue. It has no `submit`: the remote form submits and validates. A
 number or checkbox field still needs SvelteKit's prefixed name to post its
-type; the owner finds the field under either name.
+type, and on SvelteKit 3 every owner-bound field should take its `name` from
+`.as(type).name` (plain names without SvelteKit's `/<id>` suffix are rejected);
+the owner finds the field under either name.
 
 Caveats:
 
