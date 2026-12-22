@@ -5,6 +5,7 @@ import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
 import { css, html, LitElement, type TemplateResult, unsafeCSS } from "lit";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createItems } from "../src/lab/lab.js";
+import rootContext from "../src/lib/context/rootContext.js";
 
 const settings = createContext<{ readonly table: string }>("lab-settings");
 
@@ -100,5 +101,58 @@ describe("a sheet repeated by nested elements", () => {
     );
     expect(nested.split(".part-0 ").length - 1).toBe(20);
     expect(single.split(".part-0 ").length - 1).toBe(1);
+  });
+});
+
+describe("connecting only the elements that ask for a root", () => {
+  const readers = new WeakSet<object>();
+  /** An application's element: any tag, marked by its controller. */
+  class AppCount extends LitElement {
+    private readonly root = new ContextConsumer(this, {
+      context: rootContext,
+      subscribe: true,
+    });
+    constructor() {
+      super();
+      readers.add(this);
+    }
+    override render() {
+      return html`<b>${this.root.value?.provider.rows.get().ids.length}</b>`;
+    }
+  }
+  customElements.define("app-count", AppCount);
+  let connected = 0;
+  class AppOther extends LitElement {
+    override connectedCallback() {
+      connected += 1;
+      super.connectedCallback();
+    }
+    override render() {
+      return html`<i>other</i>`;
+    }
+  }
+  customElements.define("app-other", AppOther);
+
+  afterEach(() => {
+    LitElementRenderer.renderOptions.length = 0;
+  });
+
+  it("is decided per instance, whatever the tag, and leaves the rest alone", () => {
+    LitElementRenderer.renderOptions.push((element: Element) =>
+      readers.has(element) || element.localName === "ds-data-views"
+        ? { connectedCallback: true }
+        : undefined,
+    );
+    const page = draw(
+      html`<ds-data-views .provider=${createItems("a")}><app-count></app-count><app-other></app-other></ds-data-views>`,
+    );
+    expect(page).toContain("<b>3</b>");
+    expect(connected).toBe(0);
+  });
+
+  it("throws on the server for a part told to wait, since nothing comes later", () => {
+    expect(() =>
+      draw(html`<lab-part .provider=${undefined}></lab-part>`),
+    ).toThrow(/must be used inside/);
   });
 });
