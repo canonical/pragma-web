@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.54.0](https://github.com/canonical/pragma-web/compare/v0.53.0...v0.54.0) (2026-12-22)
+
+### Bug Fixes
+
+* **dataviews-react:** types the spare machines for TypeScript 7.1 ([3195dd4](https://github.com/canonical/pragma-web/commit/3195dd43e31cf80348a027c7c22b3567189018f2))
+
+
 # [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
 
 **Note:** Version bump only for package @canonical/dataviews-react

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.54.0](https://github.com/canonical/pragma-web/compare/v0.53.0...v0.54.0) (2026-12-22)
+
+### Bug Fixes
+
+* **svelte-ds-global-form:** types the story args the built-in Svelte CSF infers ([178b0d9](https://github.com/canonical/pragma-web/commit/178b0d9c8b1d56879cf49489313369f614ad58a0))
+
+
 # [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
 
 **Note:** Version bump only for package @canonical/svelte-ds-global-form

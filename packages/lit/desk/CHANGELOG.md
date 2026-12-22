@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.54.0](https://github.com/canonical/pragma-web/compare/v0.53.0...v0.54.0) (2026-12-22)
+
+### Bug Fixes
+
+* **lit-desk:** declares DeskItem without a self-referencing conditional type ([729e813](https://github.com/canonical/pragma-web/commit/729e813806178e47ee453c7dd914e8ca029d6c0c))
+
+### Features
+
+* **lit-desk:** adds an anatomy stack that draws an anatomy in 2D and 3D ([#1929](https://github.com/canonical/pragma-web/issues/1929)) ([eebf7d3](https://github.com/canonical/pragma-web/commit/eebf7d3887c5df33012ffca91d4d63959bea5d4e))
+* **lit-desk:** keeps plan chart headings at their size when zooming ([#1940](https://github.com/canonical/pragma-web/issues/1940)) ([c7c74c7](https://github.com/canonical/pragma-web/commit/c7c74c73131b83ceb37f529606aeb508d15e92d6))
+* **lit-desk:** support nested, collapsible bands in the plan chart ([#1936](https://github.com/canonical/pragma-web/issues/1936)) ([d416355](https://github.com/canonical/pragma-web/commit/d41635550766097b12bf33cd7794a9a0917186eb))
+
+
 # [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
 
 **Note:** Version bump only for package @canonical/lit-desk

@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.54.0](https://github.com/canonical/pragma-web/compare/v0.53.0...v0.54.0) (2026-12-22)
+
+### Bug Fixes
+
+* **dataviews-react:** types the spare machines for TypeScript 7.1 ([3195dd4](https://github.com/canonical/pragma-web/commit/3195dd43e31cf80348a027c7c22b3567189018f2))
+* **lit-desk:** declares DeskItem without a self-referencing conditional type ([729e813](https://github.com/canonical/pragma-web/commit/729e813806178e47ee453c7dd914e8ca029d6c0c))
+* **storybook-addon-msw:** names the toolbar toggle with ariaLabel ([3f43c81](https://github.com/canonical/pragma-web/commit/3f43c8182d6c6f5081b5b2bc801bebb73c504393))
+* **storybook-addon-utils:** names the baseline and outlines toggles with ariaLabel ([55f4583](https://github.com/canonical/pragma-web/commit/55f45834fa4d91b531b7a65a51a5084752d1685e))
+* **storybook-config,storybook-addon-utils:** switch light and dark with the scheme, not backgrounds ([#1796](https://github.com/canonical/pragma-web/issues/1796)) ([ee5c398](https://github.com/canonical/pragma-web/commit/ee5c39810a37525bc9894e090c1b4a8db3b4f61f))
+* **storybook-config:** resolves the framework from the project it runs in ([a3b4423](https://github.com/canonical/pragma-web/commit/a3b44236ede233f8cc16cbe4f6333ce8d751f32c))
+* **styles:** keeps table words whole in the desk stylesheet ([#1930](https://github.com/canonical/pragma-web/issues/1930)) ([d4bd63b](https://github.com/canonical/pragma-web/commit/d4bd63b0a7b6a6f3284983a25ab60d76e657fce4))
+* **svelte-ds-app-launchpad:** drops the argTypes defaultValue Storybook 11 removed ([1da5f0e](https://github.com/canonical/pragma-web/commit/1da5f0eef631458904496262f60e49b63f743511))
+* **svelte-ds-global-form:** types the story args the built-in Svelte CSF infers ([178b0d9](https://github.com/canonical/pragma-web/commit/178b0d9c8b1d56879cf49489313369f614ad58a0))
+* **svelte-ds-global:** imports the Tooltip stories' defineMeta from the Svelte framework ([bf1f2a6](https://github.com/canonical/pragma-web/commit/bf1f2a67f1d41d862ab7046cc91a429a725cb80f))
+
+### Features
+
+* **lit-desk:** adds an anatomy stack that draws an anatomy in 2D and 3D ([#1929](https://github.com/canonical/pragma-web/issues/1929)) ([eebf7d3](https://github.com/canonical/pragma-web/commit/eebf7d3887c5df33012ffca91d4d63959bea5d4e))
+* **lit-desk:** keeps plan chart headings at their size when zooming ([#1940](https://github.com/canonical/pragma-web/issues/1940)) ([c7c74c7](https://github.com/canonical/pragma-web/commit/c7c74c73131b83ceb37f529606aeb508d15e92d6))
+* **lit-desk:** support nested, collapsible bands in the plan chart ([#1936](https://github.com/canonical/pragma-web/issues/1936)) ([d416355](https://github.com/canonical/pragma-web/commit/d41635550766097b12bf33cd7794a9a0917186eb))
+
+
 # [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
 
 **Note:** Version bump only for package ds25

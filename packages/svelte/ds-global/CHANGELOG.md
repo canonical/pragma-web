@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.54.0](https://github.com/canonical/pragma-web/compare/v0.53.0...v0.54.0) (2026-12-22)
+
+### Bug Fixes
+
+* **svelte-ds-global:** imports the Tooltip stories' defineMeta from the Svelte framework ([bf1f2a6](https://github.com/canonical/pragma-web/commit/bf1f2a67f1d41d862ab7046cc91a429a725cb80f))
+
+
 # [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
 
 **Note:** Version bump only for package @canonical/svelte-ds-global

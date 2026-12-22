@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [0.54.0](https://github.com/canonical/pragma-web/compare/v0.53.0...v0.54.0) (2026-12-22)
+
+### Bug Fixes
+
+* **storybook-config,storybook-addon-utils:** switch light and dark with the scheme, not backgrounds ([#1796](https://github.com/canonical/pragma-web/issues/1796)) ([ee5c398](https://github.com/canonical/pragma-web/commit/ee5c39810a37525bc9894e090c1b4a8db3b4f61f))
+
+
 # [0.53.0](https://github.com/canonical/pragma-web/compare/v0.53.0-experimental.0...v0.53.0) (2026-12-20)
 
 **Note:** Version bump only for package @canonical/react-ds-global
