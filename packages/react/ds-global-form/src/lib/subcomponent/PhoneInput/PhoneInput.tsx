@@ -10,7 +10,7 @@ import createPatternFormatter from "../../utils/formatter/createPatternFormatter
 import useFormattedValue from "../../utils/hooks/useFormattedValue.js";
 import mergeRefs from "../../utils/mergeRefs.js";
 import type { PhoneInputProps, PhoneValue } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/PhoneInput/styles.css";
 
 const componentCssClassName = "ds input phone chrome";
 

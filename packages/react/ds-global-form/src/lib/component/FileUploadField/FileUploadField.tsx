@@ -9,7 +9,7 @@ import {
 import defaultMessages from "../../subcomponent/FileUploadInput/messages.js";
 import fileUploadRules from "./fileUploadRules.js";
 import type { FileUploadFieldProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/component/FileUploadField/styles.css";
 
 /**
  * Binds the FileUploadInput to react-hook-form. The form value is the

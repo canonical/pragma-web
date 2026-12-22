@@ -1,7 +1,7 @@
 /* @canonical/generator-ds 0.9.0-experimental.4 */
 import type React from "react";
 import type { DescriptionProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/Field/Description/styles.css";
 
 const componentCssClassName = "ds field-description";
 

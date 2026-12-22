@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { DateInputProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/DateInput/styles.css";
 
   const componentCssClassName = "ds input date chrome";
 

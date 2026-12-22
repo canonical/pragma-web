@@ -50,6 +50,7 @@
     "@canonical/ds-utils": "^0.54.0",
     "@canonical/react-ds-global": "^0.54.0",
     "@canonical/styles": "^0.54.0",
+    "@canonical/styles-ds-global-form": "^0.54.0",
     "@canonical/utils": "^0.51.0",
     "downshift": "^9.3.2",
     "react": "^19.2.4",

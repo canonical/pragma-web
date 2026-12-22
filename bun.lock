@@ -842,6 +842,7 @@
         "@canonical/ds-utils": "^0.54.0",
         "@canonical/react-ds-global": "^0.54.0",
         "@canonical/styles": "^0.54.0",
+        "@canonical/styles-ds-global-form": "^0.54.0",
         "@canonical/utils": "^0.51.0",
         "downshift": "^9.3.2",
         "react": "^19.2.4",
@@ -1584,6 +1585,18 @@
         "@canonical/webarchitect": "^0.51.0",
       },
     },
+    "packages/styles/ds-global-form": {
+      "name": "@canonical/styles-ds-global-form",
+      "version": "0.54.0",
+      "dependencies": {
+        "@canonical/styles": "^0.54.0",
+      },
+      "devDependencies": {
+        "@biomejs/biome": "2.6.11",
+        "@canonical/biome-config": "^0.51.0",
+        "@canonical/webarchitect": "^0.51.0",
+      },
+    },
     "packages/styles/main": {
       "name": "@canonical/styles",
       "version": "0.54.0",
@@ -1823,6 +1836,7 @@
       "dependencies": {
         "@canonical/ds-utils": "^0.54.0",
         "@canonical/styles": "^0.54.0",
+        "@canonical/styles-ds-global-form": "^0.54.0",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.11",
@@ -2098,6 +2112,8 @@
     "@canonical/styles-debug": ["@canonical/styles-debug@workspace:packages/styles/debug"],
 
     "@canonical/styles-ds-app": ["@canonical/styles-ds-app@workspace:packages/styles/ds-app"],
+
+    "@canonical/styles-ds-global-form": ["@canonical/styles-ds-global-form@workspace:packages/styles/ds-global-form"],
 
     "@canonical/styles-markdown": ["@canonical/styles-markdown@workspace:packages/styles/markdown"],
 

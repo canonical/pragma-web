@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { RangeInputProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/RangeInput/styles.css";
 
   const componentCssClassName = "ds range";
 

@@ -23,8 +23,8 @@ import buttonCss from "../../../../react/ds-global/src/lib/component/Button/styl
 import cardCss from "../../../../react/ds-global/src/lib/component/Card/styles.css?inline";
 import formCss from "../../../../react/ds-global-form/src/index.css?inline";
 import selectCss from "../../../../react/ds-global-form/src/lib/subcomponent/SelectInput/styles.css?inline";
-import textareaCss from "../../../../react/ds-global-form/src/lib/subcomponent/TextareaInput/styles.css?inline";
-import textInputCss from "../../../../react/ds-global-form/src/lib/subcomponent/TextInput/styles.css?inline";
+import textareaCss from "../../../ds-global-form/src/subcomponent/TextareaInput/styles.css?inline";
+import textInputCss from "../../../ds-global-form/src/subcomponent/TextInput/styles.css?inline";
 import adapterResolved from "../../src/adapter.css?inline";
 import adapterCss from "../../src/adapter.css?raw";
 import elementsCss from "../../src/elements.css?raw";

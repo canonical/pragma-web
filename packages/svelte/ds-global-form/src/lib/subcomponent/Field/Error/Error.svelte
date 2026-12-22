@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ErrorProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/Field/Error/styles.css";
 
   const componentCssClassName = "ds field-error";
 

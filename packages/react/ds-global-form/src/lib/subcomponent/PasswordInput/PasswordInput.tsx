@@ -2,7 +2,7 @@
 
 import { forwardRef, type ReactElement, useId, useState } from "react";
 import type { PasswordInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/PasswordInput/styles.css";
 
 const componentCssClassName = "ds input password chrome";
 
