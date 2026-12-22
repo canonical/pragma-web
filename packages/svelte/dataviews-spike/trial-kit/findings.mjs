@@ -138,23 +138,20 @@ for (const mode of ["load", "shallow"]) {
     },
   );
   await check(
-    `overtaken ${mode}: a filter then a keystroke, then Back`,
+    `overtaken ${mode}: a filter edited before it landed, then Back`,
     `/${mode}?page=1&size=5`,
     async (page, settle) => {
-      await page.evaluate(() => {
-        document.querySelector("#sort").click();
-        const input = document.querySelector("#search");
-        input.value = "node-1";
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      });
+      // The first edit enters history; the second replaces it, in flight.
+      await page.fill("#search", "slow-a");
+      await page.waitForTimeout(100);
+      await page.fill("#search", "node-1");
       await settle();
-      equal(await first(page), "node-19", "both");
-      for (let step = 0; step < 3; step += 1) {
-        if (search(page) === "?page=1&size=5") break;
-        await page.goBack();
-        await settle();
-      }
-      equal(await first(page), "node-00", "all the way Back");
+      await page.waitForTimeout(600);
+      equal(await first(page), "node-10", "the second edit");
+      await page.goBack();
+      await settle();
+      equal(search(page), "?page=1&size=5", "one step Back");
+      equal(await first(page), "node-00", "rows one step Back");
     },
   );
   await check(
