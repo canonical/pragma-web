@@ -1,4 +1,4 @@
-import type { Option } from "../lib/subcomponent/types.js";
+import type { Option, SelectOption } from "../lib/subcomponent/types.js";
 
 export const continents: Option[] = [
   { value: "africa", label: "Africa" },
@@ -51,4 +51,31 @@ export const fruits: Option[] = [
   { value: "pear", label: "Pear" },
   { value: "plum", label: "Plum" },
   { value: "pomegranate", label: "Pomegranate", disabled: true },
+];
+
+export const fruitGroups: SelectOption[] = [
+  {
+    label: "Citrus",
+    options: [
+      { value: "lemon", label: "Lemon" },
+      { value: "lime", label: "Lime" },
+      { value: "orange", label: "Orange" },
+    ],
+  },
+  {
+    label: "Berries",
+    options: [
+      { value: "blueberry", label: "Blueberry" },
+      { value: "raspberry", label: "Raspberry" },
+      { value: "strawberry", label: "Strawberry" },
+    ],
+  },
+  {
+    label: "Out of season",
+    disabled: true,
+    options: [
+      { value: "fig", label: "Fig" },
+      { value: "quince", label: "Quince" },
+    ],
+  },
 ];

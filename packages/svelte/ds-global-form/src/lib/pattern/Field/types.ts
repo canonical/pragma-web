@@ -28,7 +28,9 @@ export type {
 export type {
   NativeInputType,
   Option,
+  OptionGroup,
   OptionsProps,
+  SelectOption,
 } from "../../subcomponent/types.js";
 
 /** Native input types rendered by the TextField. */

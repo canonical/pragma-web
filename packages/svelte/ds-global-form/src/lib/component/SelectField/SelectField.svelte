@@ -1,15 +1,19 @@
 <script lang="ts">
   import splitChromeProps from "../../common/splitChromeProps.js";
   import Wrapper from "../../common/Wrapper/Wrapper.svelte";
-  import { SelectInput } from "../../subcomponent/SelectInput/index.js";
+  import {
+    SelectInput,
+    type SelectInputProps,
+  } from "../../subcomponent/SelectInput/index.js";
   import type { SelectFieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: SelectFieldProps = $props();
 
   const { chrome, control } = $derived(splitChromeProps(props));
+  const selectProps = $derived(control as SelectInputProps);
 </script>
 
-<Wrapper {...chrome} onhide={() => (value = undefined)}>{#snippet children(controlProps)}<SelectInput {...controlProps} {...control} required={controlProps.required} name={chrome.name} bind:value />{/snippet}</Wrapper>
+<Wrapper {...chrome} onhide={() => (value = undefined)}>{#snippet children(controlProps)}<SelectInput {...controlProps} {...selectProps} required={controlProps.required} name={chrome.name} bind:value />{/snippet}</Wrapper>
 
 <!-- @component
 SelectInput wrapped with field chrome (label, description, error) and conditional display.

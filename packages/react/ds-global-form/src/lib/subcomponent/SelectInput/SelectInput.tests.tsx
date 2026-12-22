@@ -1,12 +1,29 @@
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { SelectOption } from "../types.js";
 import { SelectInput } from "./SelectInput.js";
 
 const options = [
   { label: "Red", value: "red" },
   { label: "Blue", value: "blue" },
   { label: "Green", value: "green" },
+];
+
+const groupedOptions: readonly SelectOption[] = [
+  { label: "Any", value: "" },
+  {
+    label: "Citrus",
+    options: [
+      { label: "Lemon", value: "lemon" },
+      { label: "Lime", value: "lime", lang: "en" },
+    ],
+  },
+  {
+    label: "Out of season",
+    disabled: true,
+    options: [{ label: "Fig", value: "fig" }],
+  },
 ];
 
 // These tests render the presentational input with NO FormProvider, proving it
@@ -99,5 +116,71 @@ describe("SelectInput (presentational)", () => {
   it("supports the disabled state", () => {
     render(<SelectInput name="color" options={options} disabled />);
     expect(screen.getByRole("combobox")).toBeDisabled();
+  });
+
+  it("renders option groups mixed with flat options, including disabled groups", () => {
+    const { container } = render(
+      <SelectInput name="fruit" options={groupedOptions} />,
+    );
+    const groups = container.querySelectorAll("optgroup");
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toHaveAttribute("label", "Citrus");
+    expect(groups[0]).not.toBeDisabled();
+    expect(groups[1]).toHaveAttribute("label", "Out of season");
+    expect(groups[1]).toBeDisabled();
+    expect(screen.getByRole("option", { name: "Any" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Lime" })).toHaveAttribute(
+      "lang",
+      "en",
+    );
+    expect(screen.getAllByRole("option")).toHaveLength(4);
+  });
+
+  it("supports multiple selection across option groups", () => {
+    render(
+      <SelectInput
+        name="fruits"
+        options={groupedOptions}
+        multiple
+        value={["lemon", "lime"]}
+        onChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("listbox")).toHaveValue(["lemon", "lime"]);
+  });
+
+  it("renders custom children without requiring options", () => {
+    const { container } = render(
+      <SelectInput name="fruit">
+        <optgroup label="Custom">
+          <option value="mango">Mango</option>
+        </optgroup>
+      </SelectInput>,
+    );
+    expect(container.querySelectorAll("optgroup")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: "Mango" })).toBeInTheDocument();
+  });
+
+  it("prefers children over options when both are supplied at runtime", () => {
+    const { container } = render(
+      // @ts-expect-error exercise runtime precedence from JavaScript
+      <SelectInput name="fruit" options={options}>
+        <optgroup label="Custom">
+          <option value="mango">Mango</option>
+        </optgroup>
+      </SelectInput>,
+    );
+    expect(container.querySelectorAll("optgroup")).toHaveLength(1);
+    expect(screen.getByRole("option", { name: "Mango" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "Red" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders an empty select when neither options nor children are provided at runtime", () => {
+    // @ts-expect-error exercise missing options/children from JavaScript
+    render(<SelectInput name="empty" />);
+    expect(screen.getByRole("combobox")).toBeInTheDocument();
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
   });
 });

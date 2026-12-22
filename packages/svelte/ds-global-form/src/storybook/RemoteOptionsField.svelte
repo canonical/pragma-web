@@ -8,7 +8,7 @@
     url,
     transformData,
     ...props
-  }: Omit<SelectFieldProps, "options"> & {
+  }: Omit<SelectFieldProps, "options" | "children"> & {
     url: string;
     transformData?: (data: Data) => Option[];
   } = $props();

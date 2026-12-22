@@ -1,16 +1,21 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import readEditedSelection from "../../utils/readEditedSelection.js";
+  import type { OptionGroup, SelectOption } from "../types.js";
   import type { SelectInputProps } from "./types.js";
   import "./styles.css";
 
   const componentCssClassName = "ds input select chrome";
 
+  const isOptionGroup = (entry: SelectOption): entry is OptionGroup =>
+    "options" in entry;
+
   let {
     id,
     class: className,
     style,
-    options,
+    options = [],
+    children,
     multiple,
     onchange,
     value = $bindable(),
@@ -35,6 +40,24 @@
   const adoptEditedSelection = (select: HTMLSelectElement) => {
     const edited = readEditedSelection(select);
     if (edited) value = untrack(() => (multiple ? edited : edited.at(0)));
+  };
+
+  // A `<select>` rendering a `children` snippet triggers Svelte's
+  // customizable-select hydration path, which clears the server DOM in
+  // browsers without customizable-select support before attachments run.
+  $effect.pre(() => {
+    const select = untrack(() =>
+      children && id ? document.getElementById(id) : null,
+    );
+    if (select instanceof HTMLSelectElement) adoptEditedSelection(select);
+  });
+
+  // Marks the initial selection on `children` options, which the component does
+  // not render itself, so a native form reset returns to it.
+  const markInitialOptions = (select: HTMLSelectElement) => {
+    if (initialValue === undefined) return;
+    for (const option of select.options)
+      option.defaultSelected = matchesValue(initialValue, option.value);
   };
 
   // Writes the bound selection into the select whenever `value` or `options`
@@ -79,11 +102,16 @@
 
 <!-- Option attributes are spread so an option's value is written as given.
      Driving both single and multiple selects without `bind:value` keeps an
-     unset single select from writing the browser's first option back on mount. --><select {id} class={[componentCssClassName, className]} {style} {multiple} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions} {@attach syncFormReset}>{#each options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: matchesValue(initialValue, option.value) }}>{option.label}</option>{/each}</select>
+     unset single select from writing the browser's first option back on mount.
+     `children` is branched outside `<select>` so `options`-driven selects keep
+     standard `<select>` hydration instead of Svelte's customizable-select path.
+     A snippet for the options would take that path too, so they are inline.
+     Its `value` selects the option in the server's markup. -->{#if children}<select {id} class={[componentCssClassName, className]} {style} {multiple} {value} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach markInitialOptions} {@attach writeSelectedOptions} {@attach syncFormReset}>{@render children()}</select>{:else}<select {id} class={[componentCssClassName, className]} {style} {multiple} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions} {@attach syncFormReset}>{#each options as entry (isOptionGroup(entry) ? `group:${entry.label}` : `option:${entry.value}`)}{#if isOptionGroup(entry)}<optgroup label={entry.label} disabled={entry.disabled}>{#each entry.options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: matchesValue(initialValue, option.value) }}>{option.label}</option>{/each}</optgroup>{:else}<option {...{ value: entry.value, disabled: entry.disabled, lang: entry.lang, selected: matchesValue(initialValue, entry.value) }}>{entry.label}</option>{/if}{/each}</select>{/if}
 
 <!-- @component
 Presentational select. Bind `value` for two-way binding: a string, or a string
-array when `multiple`.
+array when `multiple`. Accepts flat `Option`s, grouped `OptionGroup`s, or
+custom `children`.
 
 `import { SelectInput } from "@canonical/svelte-ds-global-form";`
 

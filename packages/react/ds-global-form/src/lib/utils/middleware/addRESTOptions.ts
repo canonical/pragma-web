@@ -11,7 +11,7 @@ import createMiddleware, {
   type ConfiguredMiddleware,
   type MiddlewareBuilder,
 } from "../../common/Wrapper/createMiddleware.js";
-import type { Option } from "../../subcomponent/types.js";
+import type { Option, SelectOption } from "../../subcomponent/types.js";
 
 /** The error type the middleware sets, so it only ever clears its own error. */
 const REST_OPTIONS_ERROR_TYPE = "restOptions";
@@ -30,7 +30,7 @@ interface OptionsFetchOptions<Data> {
 
 /** Props the options middleware reads from, and writes to, the field. */
 type OptionsFieldProps = BaseInputProps & {
-  options?: Option[];
+  options?: readonly SelectOption[];
   disabled?: boolean;
 };
 

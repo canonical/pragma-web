@@ -36,6 +36,16 @@ export type Option = {
   lang?: string;
 };
 
+/** A labelled group of options rendered as an `<optgroup>` in a select. */
+export type OptionGroup = {
+  label: string;
+  disabled?: boolean;
+  options: readonly Option[];
+};
+
+/** An entry in a select's `options` list: a single option or a labelled group. */
+export type SelectOption = Option | OptionGroup;
+
 export type OptionsProps = {
   options: Option[];
 };
