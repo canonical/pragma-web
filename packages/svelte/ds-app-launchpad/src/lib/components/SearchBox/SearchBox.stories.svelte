@@ -14,7 +14,6 @@
           category: "properties",
           type: { summary: "string" },
         },
-        defaultValue: "",
       },
       placeholder: {
         control: { type: "text" },
@@ -24,7 +23,6 @@
           category: "properties",
           type: { summary: "string" },
         },
-        defaultValue: "",
       },
     },
     args: {

@@ -12,20 +12,17 @@
         control: { type: "boolean" },
         description: "Whether the checkbox is checked\n\n**@bindable**",
         type: "boolean",
-        defaultValue: false,
       },
       disabled: {
         control: { type: "boolean" },
         description: "Disables the checkbox, preventing user interaction",
         type: "boolean",
-        defaultValue: false,
       },
       indeterminate: {
         control: { type: "boolean" },
         description:
           "Visually displays the checkbox in an indeterminate state (does not affect the actual checked value)",
         type: "boolean",
-        defaultValue: false,
       },
       group: {
         control: { disable: true },

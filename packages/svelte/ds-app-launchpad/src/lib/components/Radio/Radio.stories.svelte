@@ -12,13 +12,11 @@
         control: { type: "boolean" },
         description: "Whether the radio is checked",
         type: "boolean",
-        defaultValue: false,
       },
       disabled: {
         control: { type: "boolean" },
         description: "Disables the radio, preventing user interaction",
         type: "boolean",
-        defaultValue: false,
       },
       group: {
         control: { disable: true },
