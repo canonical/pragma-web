@@ -1,0 +1,23 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /* Component tokens */
+  :root {
+    --icon-size: 1em;
+  }
+
+  /**
+   * Icon styles
+   * @implements ds:global.component.icon
+   *
+   * An inline box sized by `--icon-size`, falling back to the icon size
+   * token.
+   */
+  .ds.icon {
+    display: inline-block;
+    vertical-align: middle;
+
+    width: var(--icon-size, var(--size-icon-default, 1rem));
+    height: var(--icon-size, var(--size-icon-default, 1rem));
+  }
+}

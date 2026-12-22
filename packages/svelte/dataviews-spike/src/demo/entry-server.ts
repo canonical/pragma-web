@@ -42,7 +42,11 @@ export const readPage = (params: URLSearchParams): SourcePage<Block> => {
 export const renderPage = (
   href: string,
   control: "checkboxes" | "field",
-): { readonly head: string; readonly body: string; readonly handoff: Handoff } => {
+): {
+  readonly head: string;
+  readonly body: string;
+  readonly handoff: Handoff;
+} => {
   const provider = createDataViewsProvider({
     collection: blocks,
     source,

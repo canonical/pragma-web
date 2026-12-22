@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { blocks } from "../../demo/collection.js";
   import createColumns from "../../lib/columns/createColumns.js";
   import type { CellOf } from "../../lib/columns/types.js";
-  import { blocks } from "../../demo/collection.js";
 
   // A snippet declared in the markup and named in a script needs its type written.
   const columns = createColumns({

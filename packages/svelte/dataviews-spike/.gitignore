@@ -1,3 +1,4 @@
 .demo
 .build-cache
 .svelte-kit
+.vitest

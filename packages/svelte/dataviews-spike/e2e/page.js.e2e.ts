@@ -10,7 +10,8 @@ const listen = (page: Page) => {
   page.on("console", (message) => said.push(message.text()));
   page.on("pageerror", (error) => said.push(String(error)));
   page.on("request", (request) => {
-    if (request.url().includes("/api/")) asked.push(new URL(request.url()).search);
+    if (request.url().includes("/api/"))
+      asked.push(new URL(request.url()).search);
   });
   return { said, asked };
 };
@@ -39,7 +40,17 @@ test("hydration keeps the server's rows, warns of nothing and asks nothing", asy
   await page.waitForSelector("tbody tr");
   await page.evaluate(() => {
     const rows = [...document.querySelectorAll("tbody tr")];
-    Object.assign(window, { rows });
+    const replaced: string[] = [];
+    new MutationObserver((records) => {
+      for (const { removedNodes } of records) {
+        for (const node of removedNodes) {
+          if (node instanceof Element) {
+            replaced.push(`${node.tagName}.${node.className}`);
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    Object.assign(window, { rows, replaced });
   });
   release();
   await hydrated(page);
@@ -51,6 +62,12 @@ test("hydration keeps the server's rows, warns of nothing and asks nothing", asy
       return rows.length === 10 && rows.every((row, at) => row === now[at]);
     }),
   ).toBe(true);
+  // Only the four sort links, each replaced by its button once scripts run.
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { replaced: string[] }).replaced,
+    ),
+  ).toEqual(["A.sort", "A.sort", "A.sort", "A.sort"]);
   expect(asked).toEqual([]);
   expect(said).toEqual([]);
 });
@@ -63,17 +80,19 @@ test("a sort, a filter and a page are one request each, and Back returns", async
   await hydrated(page);
   await page.getByRole("button", { name: "Name" }).click();
   await expect(page).toHaveURL("/?sort=name__asc&page=1&size=10");
-  await page.getByRole("checkbox", { name: "layout" }).check();
+  await page.getByRole("checkbox", { name: "layout", exact: true }).check();
   await expect(page).toHaveURL("/?kind=layout&sort=name__asc&page=1&size=10");
-  await expect(page.getByRole("status").last()).toHaveText(/of 20/);
+  await expect(page.locator(".summary")).toHaveText(/of 20/);
   await page.getByRole("link", { name: "next page" }).click();
   await expect(page).toHaveURL(/page=2/);
   expect(asked).toHaveLength(3);
   await page.goBack();
   await page.goBack();
-  await expect(page.getByRole("checkbox", { name: "layout" })).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "layout", exact: true }),
+  ).not.toBeChecked();
   await expect(page).toHaveURL("/?sort=name__asc&page=1&size=10");
-  await expect(page.getByRole("status").last()).toHaveText(/of 366/);
+  await expect(page.locator(".summary")).toHaveText(/of 366/);
   expect(asked).toHaveLength(3);
   expect(said).toEqual([]);
 });
@@ -95,15 +114,16 @@ test("a box ticked before hydration keeps the focus and is applied", async ({
   const { said } = listen(page);
   const release = await holdScript(page);
   await page.goto("/?size=10", { waitUntil: "commit" });
-  const box = page.getByRole("checkbox", { name: "layout" });
+  const box = page.getByRole("checkbox", { name: "layout", exact: true });
+  await page.getByRole("checkbox", { name: "group", exact: true }).check();
   await box.check();
   await box.focus();
   release();
   await hydrated(page);
   await expect(box).toBeFocused();
   await expect(box).toBeChecked();
-  await expect(page).toHaveURL(/kind=layout/);
-  await expect(page.locator("tbody tr").first()).toContainText("layout");
+  await expect(page).toHaveURL(/kind=group&kind=layout/);
+  await expect(page.locator(".summary")).toHaveText(/of 30/);
   expect(said).toEqual([]);
 });
 
@@ -118,7 +138,9 @@ test("selecting one row touches that row, the select-all box and the count", asy
     new MutationObserver((records) => {
       for (const { target } of records) {
         const element =
-          target instanceof Element ? target : (target.parentElement as Element);
+          target instanceof Element
+            ? target
+            : (target.parentElement as Element);
         const row = element.closest("tbody tr");
         touched.add(
           row === null
@@ -156,7 +178,9 @@ test("the form package's ChoicesField applies through the handle", async ({
   await page.getByRole("checkbox", { name: /^layout/ }).check();
   await expect(page).toHaveURL(/kind=layout/);
   await page.goBack();
-  await expect(page.getByRole("checkbox", { name: /^layout/ })).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: /^layout/ }),
+  ).not.toBeChecked();
   expect(said).toEqual([]);
 });
 
@@ -175,4 +199,22 @@ test("requests rendered at once share no state", async ({ request }) => {
     );
     expect([...shown]).toEqual([kind]);
   }
+});
+
+test("a source with no readDelivery loses the server's rows at hydration", async ({
+  page,
+}) => {
+  const { said, asked } = listen(page);
+  await page.addInitScript(() => Object.assign(window, { coldSource: true }));
+  const release = await holdScript(page);
+  await page.goto("/?size=10", { waitUntil: "commit" });
+  const first = await page.waitForSelector("tbody tr");
+  release();
+  await hydrated(page);
+  await expect(page.locator("tbody tr")).toHaveCount(10);
+  expect(await first.evaluate((row) => row.isConnected)).toBe(false);
+  // Svelte repairs the block and says nothing, so silence proves no match:
+  // the first test compares the elements themselves.
+  expect(said).toEqual([]);
+  expect(asked).toEqual([]);
 });

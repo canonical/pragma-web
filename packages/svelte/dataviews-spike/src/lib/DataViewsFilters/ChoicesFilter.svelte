@@ -1,7 +1,11 @@
 <script lang="ts">
-  import type { FilterHandle, PredicateOperand } from "@canonical/dataviews-core";
+  import type {
+    FilterHandle,
+    PredicateOperand,
+  } from "@canonical/dataviews-core";
   import { spellWireKey } from "@canonical/dataviews-core/bindings";
   import { CheckboxInput, Field } from "@canonical/svelte-ds-global-form";
+  import { getDataViewsRoot } from "../DataViews/context.js";
   import useDataViewsValue from "../reactivity/useDataViewsValue.svelte.js";
 
   let {
@@ -21,18 +25,27 @@
     control: "checkboxes" | "field";
   } = $props();
 
+  const root = getDataViewsRoot("DataViewsFilters");
   const uid = $props.id();
   const applied = useDataViewsValue(() => handle.applied);
   const selected = $derived(
     applied.current.kind === "value"
       ? options.filter((option) =>
-          (applied.current as { value: ReadonlySet<PredicateOperand> }).value.has(option),
+          (
+            applied.current as { value: ReadonlySet<PredicateOperand> }
+          ).value.has(option),
         )
       : [],
   );
   const name = $derived(spellWireKey(field, "isAny"));
-  const apply = (next: readonly string[]) =>
-    next.length === 0 ? handle.clear() : handle.set(next);
+  // The selection is read when the edit runs, so two boxes ticked before
+  // hydration both apply.
+  const apply = (readNext: () => readonly string[]) =>
+    root.applyEdit(() => {
+      const next = readNext();
+      if (next.length === 0) handle.clear();
+      else handle.set(next);
+    });
 </script>
 
 {#if control === "field"}
@@ -47,7 +60,7 @@
       value: option,
       label: `${option} (${counts.get(option) ?? 0})`,
     }))}
-    bind:value={() => selected, (next) => apply((next ?? []) as string[])}
+    bind:value={() => selected, (next) => apply(() => (next ?? []) as string[])}
   />
 {:else}
   <fieldset class="ds data-views-filters-choices">
@@ -62,7 +75,7 @@
             bind:checked={
               () => selected.includes(option),
               (checked) =>
-                apply(
+                apply(() =>
                   options.filter((each) =>
                     each === option ? checked : selected.includes(each),
                   ),

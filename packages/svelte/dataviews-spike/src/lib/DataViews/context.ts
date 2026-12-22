@@ -13,6 +13,12 @@ export type DataViewsRoot = {
   readonly messages: DataViewsMessages;
   /** Whether scripts run: false on the server and until the root mounts. */
   readonly hydrated: boolean;
+  /**
+   * Run an edit once the provider is observed. A control changed before
+   * hydration reports it while it hydrates, and the provider's first observer
+   * reads the location over any query set before it.
+   */
+  readonly applyEdit: (edit: () => void) => void;
 };
 
 const KEY = Symbol("dataviews");

@@ -1,4 +1,7 @@
-import type { DataViewsMessages, DisplayStatus } from "@canonical/dataviews-core";
+import type {
+  DataViewsMessages,
+  DisplayStatus,
+} from "@canonical/dataviews-core";
 
 /** The text of one status, in the root's words. */
 export default function describeStatus(

@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { blocks, type Block } from "../../demo/collection.js";
+  import { type Block, blocks } from "../../demo/collection.js";
   import ColumnStub from "../ColumnStub.svelte";
+
   const takesKind = (kind: Block["kind"]) => kind;
 </script>
 

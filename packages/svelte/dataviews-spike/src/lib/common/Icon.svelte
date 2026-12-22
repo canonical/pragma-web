@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { SVGAttributes } from "svelte/elements";
+  import "./icon.css";
 
   // The React Icon's markup: the Svelte library has no `.ds.icon` yet.
   let { icon, ...rest }: { icon: string } & SVGAttributes<SVGSVGElement> =

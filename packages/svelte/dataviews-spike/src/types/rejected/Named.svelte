@@ -1,13 +1,19 @@
 <script lang="ts">
-  import createColumns from "../../lib/columns/createColumns.js";
   import { blocks } from "../../demo/collection.js";
+  import createColumns from "../../lib/columns/createColumns.js";
   import TableStub from "../TableStub.svelte";
 
   const columns = createColumns({
     collection: blocks,
-    columns: [{ field: "nmae", header: "Name" }, { field: "kind", header: "Kind" }],
+    columns: [
+      { field: "nmae", header: "Name" },
+      { field: "kind", header: "Kind" },
+    ],
   });
-  const right = createColumns({ collection: blocks, columns: [{ field: "kind", header: "Kind" }] });
+  const right = createColumns({
+    collection: blocks,
+    columns: [{ field: "kind", header: "Kind" }],
+  });
 </script>
 
 <TableStub {columns} label="1: the misspelled field above" />

@@ -6,6 +6,12 @@
     "noEmit": true,
     "types": ["node", "svelte", "vitest/globals", "vite/client"]
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "scripts/**/*.ts", "e2e/**/*.ts", "*.config.ts"],
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.svelte",
+    "scripts/**/*.ts",
+    "e2e/**/*.ts",
+    "*.config.ts"
+  ],
   "exclude": ["src/types/rejected"]
 }

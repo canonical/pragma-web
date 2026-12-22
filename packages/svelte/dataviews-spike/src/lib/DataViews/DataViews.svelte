@@ -32,6 +32,8 @@
   );
   const words = $derived(resolveMessages(messages ?? {}));
   let hydrated = $state(false);
+  // Edits made before the provider is observed; null once it is.
+  let waiting: (() => void)[] | null = [];
 
   setDataViewsRoot({
     get provider() {
@@ -45,6 +47,10 @@
     },
     get hydrated() {
       return hydrated;
+    },
+    applyEdit(edit) {
+      if (waiting === null) edit();
+      else waiting.push(edit);
     },
   });
 
@@ -61,12 +67,17 @@
     return untrack(observe);
   });
 
-  // Tells the parts that scripts run, once: links become buttons and boxes
+  // Tells the parts that scripts run, once, and applies what was edited before: links become buttons and boxes
   // are enabled. A link swapped for its button hands over the focus by the id
   // both carry, so a reader who tabbed to it before hydration keeps it.
   $effect(() => {
     const { id } = document.activeElement ?? {};
     hydrated = true;
+    const edits = waiting ?? [];
+    waiting = null;
+    untrack(() => {
+      for (const edit of edits) edit();
+    });
     if (id) {
       tick().then(() => {
         if (document.activeElement === document.body) {

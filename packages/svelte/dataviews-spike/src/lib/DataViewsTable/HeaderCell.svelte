@@ -23,7 +23,9 @@
   } = $props();
 
   const root = getDataViewsRoot("DataViewsTable");
-  const term = $derived(ordering.at(position === -1 ? ordering.length : position));
+  const term = $derived(
+    ordering.at(position === -1 ? ordering.length : position),
+  );
   const describedBy = $derived(term === undefined ? undefined : `${id}-sort`);
 </script>
 
