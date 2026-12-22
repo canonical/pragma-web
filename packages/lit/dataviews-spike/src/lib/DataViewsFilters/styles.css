@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+.ds.data-views-filters {
+  & label {
+    margin-inline-end: 1rem;
+  }
+  @media (scripting: enabled) {
+    & .submit {
+      display: none;
+    }
+  }
+}

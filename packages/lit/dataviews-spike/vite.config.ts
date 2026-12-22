@@ -1,0 +1,37 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+// Debt: reaches into the prototype for its CSS plugin instead of a shared one.
+import { litCss } from "../ds-prototype/vite-plugin-lit-css.js";
+
+const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+/** `vite build` builds the client, `vite build --mode server` the server. */
+export default defineConfig(({ mode }) => ({
+  plugins: [litCss({ include: (id) => id.startsWith(at("./src/")) })],
+  // The lockfile holds @lit-labs/ssr-dom-shim twice: 1.6.0 under ssr, 1.5.1
+  // under reactive-element. ssr 4.1.0 calls what only 1.6.0's elements have,
+  // so with both, rendering any element inside another's root throws, and so
+  // does context. One copy, and Lit bundled so that it uses it.
+  resolve: { dedupe: ["@lit-labs/ssr-dom-shim"] },
+  ssr: { noExternal: true },
+  build:
+    mode === "server"
+      ? {
+          ssr: at("./src/server/main.ts"),
+          outDir: "dist/server",
+          target: "node24",
+          minify: false,
+        }
+      : {
+          outDir: "dist/client",
+          target: "es2022",
+          rollupOptions: {
+            input: at("./src/app/client.ts"),
+            output: {
+              entryFileNames: "client.js",
+              chunkFileNames: "[name].js",
+            },
+          },
+        },
+  test: { include: ["test/**/*.test.ts"], environment: "node" },
+}));

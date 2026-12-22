@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+.ds.data-table {
+  border-collapse: collapse;
+  inline-size: 100%;
+  & th,
+  & td {
+    border-block-end: 1px solid #ccc;
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+  }
+  & tr[aria-selected="true"] {
+    background: #e8f0fe;
+  }
+  & .sort {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+  }
+}

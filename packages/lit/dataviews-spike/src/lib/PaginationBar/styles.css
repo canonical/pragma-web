@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+.ds.data-table-pagination-bar {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  @media (scripting: enabled) {
+    & .submit {
+      display: none;
+    }
+  }
+}
