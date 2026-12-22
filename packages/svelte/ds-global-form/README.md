@@ -1,7 +1,7 @@
 # @canonical/svelte-ds-global-form
 
 Svelte 5 form fields for the Pragma design system. The markup, class names and
-stylesheets are the same as `@canonical/react-ds-global-form`; the API is
+stylesheets follow `@canonical/react-ds-global-form`; the API is
 Svelte's: every value is `$bindable`, and native attributes, handlers and
 attachments are spread onto the real control.
 
@@ -98,7 +98,7 @@ Every mode validates on submit, and after the first submit a field again on
 its every change. An invalid submit does not post and focuses the first
 invalid control. The browser's own validation runs first; add `novalidate` to
 show the owner's message for a missing required value. The owner also exposes
-`errors`, `touched`, `isSubmitted`, `isSubmitting` and `reset()`.
+`errors`, `touched`, `isSubmitted`, `isSubmitting`, `isValidating` and `reset()`.
 
 The owner sees each submit before the form's other listeners, and a submit it
 stops reaches `onsubmit` but none of them, so `<Form method="POST" owner={…}
@@ -229,10 +229,14 @@ const owner = createFormState({
 
 The values are typed from the schema. Messages are keyed by the issue's path
 joined with `.` (`address.city`), and the first message for a path wins.
-`createFormState` validates synchronously, so a schema that validates
-asynchronously throws a `TypeError`; check that rule with
-`createValidatedBinding`. The same schema validates a SvelteKit action through
-`schema.safeParse(…)`, and TanStack Form through its own `validators`.
+`validate` and `createSchemaValidator` may return a promise (for example a Zod
+schema with an `async` refinement): `isValidating` is `true` while it runs,
+only the latest validation counts, `reset()` cancels it, and a submit pauses
+until validation settles, replaying with the same submitter (or calling
+`onSubmit`) when valid and focusing the first invalid control when invalid; use
+`createValidatedBinding` for per-field abortable asynchronous checks. The same
+schema validates a SvelteKit action through `schema.safeParse(…)`, and TanStack
+Form through its own `validators`.
 
 ### SvelteKit remote forms
 

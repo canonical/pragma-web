@@ -337,7 +337,7 @@ optional `reindex(name, toIndex)` method, which `createFormState` implements. Wi
 
 Checkboxes that share a `name` and give a `controlValue` hold an array of the
 checked ones' values, as react-hook-form's checkboxes do. Mark them
-`isOptional`, or the browser requires every one:
+`isOptional` so each checkbox is not marked required:
 
 ```svelte
 <Form owner={createFormState({ defaultValues: { toppings: ["cheese"] } })}>
@@ -611,6 +611,7 @@ Custom components render their own label, description and error, and bind their 
     <tr><td><code>"datetime"</code></td><td>DateTimeField</td><td>HTML5 datetime-local picker</td></tr>
     <tr><td><code>"file"</code></td><td>FileUploadField</td><td>File picker with validation (<code>accept</code>, <code>maxSize</code>, <code>maxFiles</code>)</td></tr>
     <tr><td><code>"color"</code></td><td>ColorField</td><td>Color picker with swatches and optional hex input (work in progress)</td></tr>
+    <tr><td><code>"rating"</code></td><td>RatingField</td><td>Star rating with optional half-star precision (work in progress)</td></tr>
     <tr><td><code>"phone"</code></td><td>PhoneField</td><td>International phone with country selector</td></tr>
     <tr><td><code>"hidden"</code></td><td>HiddenField</td><td>Hidden form value (no visible UI)</td></tr>
     <tr><td><code>"custom"</code></td><td>Your component</td><td>Custom input via the <code>component</code> prop</td></tr>
