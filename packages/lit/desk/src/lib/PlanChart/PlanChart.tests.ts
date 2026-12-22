@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { componentReleases, instrument } from "./portfolios.example.js";
 import "./PlanChart.js";
+import computeStripRoom from "./computeStripRoom.js";
 import { api, build, buildWithApi, spec } from "./graphs.example.js";
 import { composePlan, enter, expand } from "./graphs.js";
 import layout from "./layout.js";
@@ -200,6 +202,44 @@ describe("desk-plan-chart", () => {
     root.querySelector<HTMLButtonElement>(".zoom button")!.click();
     expect(range.value).toBe("100");
     expect(scale()).toBe("1");
+  });
+  it("keeps the headings at their size and the lines on their tasks at every zoom", async () => {
+    const chart = await mount(
+      tasks.map((task, i) => ({
+        ...task,
+        groups: i < 4 ? ["Apps"] : undefined,
+        period: i < 2 ? "0.1" : "0.2",
+      })),
+    );
+    chart.byPeriod = true;
+    await chart.updateComplete;
+    const root = chart.shadowRoot!;
+    const range = root.querySelector<HTMLInputElement>(".zoom input")!;
+    const node = root.querySelector<HTMLElement>('[title="Launch"]')!;
+    const button = root.querySelector(".section button");
+    const paths = () =>
+      Array.from(root.querySelectorAll(".edge"), (p) => p.getAttribute("d"));
+    const before = paths();
+    // The group, then the lanes Design, Product and Release stand above it.
+    expect(node.style.top).toContain("4 * var(--room");
+    range.value = "25";
+    range.dispatchEvent(new Event("input"));
+    const small = paths();
+    expect(small.every((d, i) => d !== before[i])).toBe(true);
+    // The zoom redraws the lines in place. A later render agrees with it.
+    expect(root.querySelector(".section button")).toBe(button);
+    chart.requestUpdate();
+    await chart.updateComplete;
+    expect(paths()).toEqual(small);
+    range.value = "175";
+    range.dispatchEvent(new Event("input"));
+    expect(paths()).toEqual(before);
+    // happy-dom has no layout: the rule that undoes the zoom is all it can show.
+    const styles = readFileSync(import.meta.dirname + "/styles.css", "utf8");
+    for (const heading of [".section button", ".periods", ".band span"])
+      expect(styles.replace(/\s+/g, " ")).toContain(
+        heading + " { zoom: calc(1 / var(--zoom));",
+      );
   });
   it("keeps the selection while the inspector is closed and combines toggles", async () => {
     const chart = await mount(
@@ -829,6 +869,20 @@ describe("layout", () => {
     expect(
       new Set(short.tasks.slice(1, 3).map((t) => flat.nodes.get(t.id)?.x)).size,
     ).toBe(1);
+  });
+  it("keeps every line on the middle of its task at every zoom", () => {
+    const { graph, tasks: rows } = analysePlan(tasks);
+    if (!graph) throw new Error("No graph");
+    const { strips, countStripsAbove, nodes, links } = layout(graph, rows);
+    expect(strips).toHaveLength(3);
+    for (const zoom of [0.25, 0.5, 1, 1.75]) {
+      const room = computeStripRoom(zoom);
+      for (const link of links) {
+        const y = nodes.get(link.to)?.y ?? 0;
+        const end = Number(link.draw(room).split(" ").at(-1));
+        expect(end).toBeCloseTo(y + countStripsAbove(y) * room + 24, 0);
+      }
+    }
   });
   it("draws every edge as one line of straight stretches and rounded turns", () => {
     const { graph, tasks } = analysePlan(many(5));

@@ -1,4 +1,5 @@
 import { bandRows } from "./bands.js";
+import { HEADING_HEIGHT } from "./constants.js";
 import type { PlanGraph, Task } from "./plan.js";
 
 /**
@@ -11,7 +12,9 @@ const frame = {
   /** From the top of one row to the top of the next. */
   row: 72,
   /** The strip at the top of a lane, where its name sits. */
-  heading: 30,
+  heading: HEADING_HEIGHT,
+  /** The row of period names over the plot. */
+  header: 34,
   /** Between the two columns of a step. */
   gap: 24,
   /** A step with more tasks than this in one lane is set in two columns. */
@@ -510,6 +513,13 @@ export default function layout(
       );
   }
 
+  // Each heading strip above a height moves it down by the strip's extra room.
+  const strips = [...sections, ...lanes]
+    .map(({ top }) => top)
+    .sort((a, b) => a - b);
+  const countStripsAbove = (y: number) =>
+    strips.filter((top) => top < y).length;
+
   const nodes = new Map<string, Position>();
   for (const place of places.values())
     nodes.set(place.task.id, position(place));
@@ -519,20 +529,18 @@ export default function layout(
     const way = along + (offset.get(along + "\n" + source.task.id) ?? 0);
     const out = trunkAt.get(source.task.id) ?? x + lead;
     const into = stemAt.get(target.task.id) ?? tx - lead;
-    return {
-      from: source.task.id,
-      to: target.task.id,
-      d: line(
-        bends([
-          [x, y],
-          [out, y],
-          [out, way],
-          [into, way],
-          [into, ty],
-          [tx - 5, ty],
-        ]),
-      ),
-    };
+    const points: Point[] = [
+      [x, y],
+      [out, y],
+      [out, way],
+      [into, way],
+      [into, ty],
+      [tx - 5, ty],
+    ];
+    /** The line once every heading strip has this much extra room. */
+    const draw = (room: number) =>
+      line(bends(points.map(([x, y]) => [x, y + countStripsAbove(y) * room])));
+    return { from: source.task.id, to: target.task.id, d: draw(0), draw };
   });
   const groups = spansOf.map(({ period, start, end, count }) => ({
     period: period ?? "Unscheduled",
@@ -549,13 +557,16 @@ export default function layout(
       top,
       tasks,
     })),
+    strips,
+    countStripsAbove,
     links,
     width,
     height: bottom,
     groups,
     // Keep the period row outside the node coordinate system. Toggling a
     // heading alone should never invalidate every node and dependency path.
-    headerHeight: grouped ? heading : 0,
+    headerHeight: grouped ? frame.header : 0,
+    heading,
     nodeWidth,
     nodeHeight,
   };
