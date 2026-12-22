@@ -1,6 +1,6 @@
 import type { DataViewsState } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
-import { adoptStyles, LitElement, type PropertyValues } from "lit";
+import { adoptStyles, isServer, LitElement, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import RootConsumer from "./context/RootConsumer.js";
 import type { AnyProvider, RootScope } from "./context/rootContext.js";
@@ -39,9 +39,22 @@ const listEarlyEdits = (root: ShadowRoot | null): readonly (() => void)[] => {
  * else from the root around it, observed while the element is connected.
  */
 export default class ProviderElement extends LitElement {
-  /** An explicit provider wins over the root's: a part used on its own. */
-  @property({ attribute: false })
-  provider?: AnyProvider;
+  /**
+   * An explicit provider wins over the root's: a part used on its own.
+   * Assigning it undefined says that it will come later, so the part waits.
+   */
+  @property({ attribute: false, noAccessor: true })
+  set provider(provider: AnyProvider | undefined) {
+    const previous = this.given;
+    this.given = provider;
+    this.assigned = true;
+    this.requestUpdate("provider", previous);
+  }
+  get provider(): AnyProvider | undefined {
+    return this.given;
+  }
+  private given: AnyProvider | undefined;
+  private assigned = false;
 
   /** Whether scripts have taken over; false in the render that hydrates. */
   @state()
@@ -88,7 +101,12 @@ export default class ProviderElement extends LitElement {
   }
 
   private assertProvided(): void {
-    if (this.provider === undefined && this.isConnected !== false) {
+    // Nothing comes later on a server, so there an unset provider throws too.
+    if (
+      this.provider === undefined &&
+      this.isConnected !== false &&
+      (isServer || !this.assigned)
+    ) {
       this.inherited.assertAnswered();
     }
   }

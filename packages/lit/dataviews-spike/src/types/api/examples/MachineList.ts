@@ -18,7 +18,7 @@ export class MachineList extends LitElement {
   private readonly dataViews = new DataViewsController(this, machineCollection);
   private readonly answer = new DataViewsValueController(
     this,
-    () => this.dataViews.scope?.store.answer.state,
+    () => this.dataViews.scope?.store.result.state,
   );
   private readonly query = new DataViewsValueController(
     this,
@@ -43,7 +43,7 @@ export class MachineList extends LitElement {
           ({ id }) => id,
           ({ id, record }) =>
             html`<li>
-              <button @click=${() => scope.store.visit.selection.toggle(id)}>
+              <button @click=${() => scope.store.selection.toggle(id)}>
                 ${record.hostname}
               </button>
             </li>`,

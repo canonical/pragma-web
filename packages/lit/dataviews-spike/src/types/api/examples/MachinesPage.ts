@@ -3,13 +3,13 @@
 import {
   createColumns,
   DataViewsController,
+  DataViewsResetController,
   DataViewsValueController,
 } from "@canonical/dataviews-lit";
 import "@canonical/dataviews-lit/DataTableSettingsMenu";
 import "@canonical/dataviews-lit/DataViews";
 import "@canonical/dataviews-lit/DataViewsPagination";
 import "@canonical/dataviews-lit/DataViewsQueryBar";
-import "@canonical/dataviews-lit/DataViewsReset";
 import "@canonical/dataviews-lit/DataViewsTable";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
@@ -64,9 +64,7 @@ export class MachinesPage extends LitElement {
   protected override render() {
     return html`<ds-data-views .provider=${this.provider}>
       <ds-data-views-query-bar></ds-data-views-query-bar>
-      <ds-data-views-reset at="query"
-        ><span slot="label">Clear</span></ds-data-views-reset
-      >
+      <app-reset></app-reset>
       <app-selected-count></app-selected-count>
       <ds-data-views-table
         id="machines"
@@ -75,12 +73,10 @@ export class MachinesPage extends LitElement {
         .columns=${columns}
         .getRowLabel=${nameMachine}
         .settings=${html`<ds-data-table-settings-menu></ds-data-table-settings-menu>`}
-      >
-        <ds-data-views-pagination
-          slot="footer"
-          label="Machines pagination"
-        ></ds-data-views-pagination>
-      </ds-data-views-table>
+      ></ds-data-views-table>
+      <ds-data-views-pagination
+        label="Machines pagination"
+      ></ds-data-views-pagination>
     </ds-data-views>`;
   }
 }
@@ -91,8 +87,8 @@ export class SelectedCount extends LitElement {
   private readonly dataViews = new DataViewsController(this, machineCollection);
   private readonly count = new DataViewsValueController(
     this,
-    () => this.dataViews.scope?.store.visit.state,
-    { select: ({ selection }) => selection.ids.size },
+    () => this.dataViews.scope?.store.selection.state,
+    { select: ({ ids }) => ids.size },
   );
 
   protected override shouldUpdate(): boolean {
@@ -111,8 +107,8 @@ export class SelectedMark extends LitElement {
   private readonly dataViews = new DataViewsController(this, machineCollection);
   private readonly selected = new DataViewsValueController(
     this,
-    () => this.dataViews.scope?.store.visit.state,
-    { select: ({ selection }) => selection.ids.has(this.rowId) },
+    () => this.dataViews.scope?.store.selection.state,
+    { select: ({ ids }) => ids.has(this.rowId) },
   );
 
   protected override shouldUpdate(): boolean {
@@ -121,5 +117,33 @@ export class SelectedMark extends LitElement {
 
   protected override render() {
     return this.selected.value === true ? "selected" : nothing;
+  }
+}
+
+/** The recipe for a reset control: a link before scripts run, then a command. */
+@customElement("app-reset")
+export class Reset extends LitElement {
+  private readonly dataViews = new DataViewsController(this, machineCollection);
+  private readonly query = new DataViewsResetController(
+    this,
+    () => this.dataViews.scope?.store,
+    { at: "query" },
+  );
+
+  protected override shouldUpdate(): boolean {
+    return this.dataViews.scope !== undefined;
+  }
+
+  protected override render() {
+    const { href, reset, resettable } = this.query;
+    const run = (event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      reset();
+    };
+    if (!resettable) return nothing;
+    return href === null
+      ? html`<button @click=${reset}>Clear</button>`
+      : html`<a href=${href} @click=${run}>Clear</a>`;
   }
 }

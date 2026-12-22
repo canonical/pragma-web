@@ -2,7 +2,7 @@ import { LitElement } from "lit";
 import type { DataViewsPaginationProps } from "../types.js";
 
 /**
- * The pagination bar inside a root.
+ * The pages, beside the table: inside a root or over a provider.
  *
  * @implements ds:apps.subcomponent.data_table-pagination_bar
  */

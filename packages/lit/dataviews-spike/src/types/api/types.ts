@@ -9,15 +9,14 @@ import type {
   DisplayStatus,
   FieldNameOf,
   FilterHandles,
-  InitialState,
   PredicateOperand,
   PredicateOperator,
-  ResetConfig,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { ColumnSizing } from "@canonical/dataviews-core/bindings";
 import type { nothing, TemplateResult } from "lit";
+import type { DataViewsStore } from "./core.js";
 
 /**
  * What a cell may return. Narrower than Lit's own `unknown`, so a record is
@@ -181,8 +180,9 @@ export type DataViewsScope<
   TRow extends object = RowRecord,
 > = Pick<
   DataViewsProvider<TFields, TRow>,
-  "collection" | "capabilities" | "store" | "views" | "refresh" | "runAction"
+  "collection" | "capabilities" | "views" | "refresh" | "runAction"
 > & {
+  readonly store: DataViewsStore<TRow>;
   /** This root's filter handles, one per field and legal operator. */
   readonly filters: FilterHandles<TFields>;
 };
@@ -200,14 +200,25 @@ export type DataViewsProps = {
   labels: DataViewsLabels | undefined;
 };
 
-/** What a standalone element takes and its connected twin reads from the root. */
-type StandaloneProps = DataViewsProps;
+/**
+ * Where a part finds its provider when it can stand alone. Given, `provider`
+ * wins over the root's, and brings the part its own words and live region.
+ * Assign it undefined to say that it will come later: the part waits. Never
+ * assigned, and with no root around, the part throws at its first update.
+ */
+type ProvidedProps = {
+  provider: AnyProvider | undefined;
+  /** Read only with `provider`: inside a root, the words are the root's. */
+  messages: Partial<DataViewsMessages> | undefined;
+  /** Read only with `provider`, as `messages`. */
+  labels: DataViewsLabels | undefined;
+};
 
-/** `ds-data-views-table`: the connected table. */
-export type DataViewsTableProps = {
+/** `ds-data-views-table`: the table, inside a root or over a provider. */
+export type DataViewsTableProps = ProvidedProps & {
   /**
-   * From `createColumns`, over the root's collection: the element has no type
-   * parameter, so it compares the two when it draws.
+   * From `createColumns`, over the provider's collection: the element has no
+   * type parameter, so it compares the two when it draws.
    */
   columns: DeclaredColumns<never>;
   /** The table's accessible name. Attribute `label`. */
@@ -218,7 +229,7 @@ export type DataViewsTableProps = {
   getRowLabel: ((record: never, rowId: string) => string) | undefined;
   /** Replaces a status's words. */
   renderStatus: ((status: DisplayStatus) => Renderable) | undefined;
-  /** From `virtualizeRows`. */
+  /** What `virtualizeRows` returns. */
   virtualization: DataTableVirtualization | undefined;
   /**
    * What the settings cell draws: a `<ds-data-table-settings-menu>`. A
@@ -230,19 +241,13 @@ export type DataViewsTableProps = {
   id: string;
 };
 
-/** `ds-data-table`: the same table over a provider, reading no root. */
-export type DataTableProps = DataViewsTableProps & StandaloneProps;
-
-/** `ds-data-views-pagination`. */
-export type DataViewsPaginationProps = {
+/** `ds-data-views-pagination`: beside the table, in a root or over a provider. */
+export type DataViewsPaginationProps = ProvidedProps & {
   /** Defaults to the messages' `pagination`. */
   label: string | undefined;
   /** Defaults to 50, 75 and 100; the applied size is always offered. */
   sizes: readonly number[] | undefined;
 };
-
-/** `ds-pagination-bar`: the same bar over a provider, reading no root. */
-export type PaginationBarProps = DataViewsPaginationProps & StandaloneProps;
 
 /** `ds-data-views-search`. */
 export type DataViewsSearchProps = {
@@ -274,17 +279,6 @@ export type DataViewsActionBarProps = {
 
 /** `ds-data-table-settings-menu`: the words are the root's, so it takes none. */
 export type DataTableSettingsMenuProps = Readonly<Record<never, never>>;
-
-/** `ds-data-views-reset`. Slot `label`: its words. Depends on D84. */
-export type DataViewsResetProps = {
-  /**
-   * What returns to where it started; left out, everything. Attribute `at`,
-   * for one path.
-   */
-  at: ResetConfig["at"];
-  /** The query to land on in place of the first. Only with "query" in `at`. */
-  to: InitialState | undefined;
-};
 
 /** `ds-data-views-query-bar`. */
 export type DataViewsQueryBarProps = {

@@ -362,6 +362,64 @@ describe("provider context in the browser", () => {
     await view.close();
   });
 
+  it("throws with no root and no provider, waits once told that one will come", async () => {
+    const view = await open("/lab/empty");
+    await view.ready();
+    const seen = await view.page.evaluate(async () => {
+      const { createItems } = window.lab;
+      const add = async (parent, set = () => {}) => {
+        const part = document.createElement("lab-part");
+        parent.append(part);
+        set(part);
+        const outcome = await part.updateComplete.then(
+          () => "quiet",
+          (error) => error.message,
+        );
+        return { part, outcome };
+      };
+      const read = ({ part }) =>
+        part.shadowRoot.querySelector("p")?.textContent ?? null;
+      const forgotten = await add(document.body);
+      const waiting = await add(document.body, (part) => {
+        part.provider = undefined;
+      });
+      const sameTask = await add(document.body, (part) => {
+        part.provider = createItems("s");
+      });
+      const root = document.createElement("ds-data-views");
+      root.provider = createItems("r");
+      document.body.append(root);
+      const inRoot = await add(root, (part) => {
+        part.provider = createItems("p");
+      });
+      const own = read(inRoot);
+      inRoot.part.provider = undefined;
+      const emptyRoot = document.createElement("ds-data-views");
+      document.body.append(emptyRoot);
+      const early = await add(emptyRoot);
+      const before = [waiting, early].map(read);
+      waiting.part.provider = createItems("w");
+      forgotten.part.provider = createItems("f");
+      emptyRoot.provider = createItems("e");
+      await new Promise((done) => setTimeout(done, 20));
+      return {
+        outcomes: [forgotten, waiting, sameTask, early].map(({ outcome }) =>
+          outcome.slice(0, 10),
+        ),
+        before,
+        own,
+        after: [forgotten, waiting, sameTask, inRoot, early].map(read),
+      };
+    });
+    assert.deepEqual(seen, {
+      outcomes: ["<lab-part>", "quiet", "quiet", "quiet"],
+      before: [null, null],
+      own: "p1,p2,p3",
+      after: ["f1,f2,f3", "w1,w2,w3", "s1,s2,s3", "r1,r2,r3", "e1,e2,e3"],
+    });
+    await view.close();
+  });
+
   it("shares one provider between two roots, each with its own filter records", async () => {
     const view = await open("/lab/empty");
     await view.ready();

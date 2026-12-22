@@ -17,8 +17,33 @@ import type {
   Source,
   SourcePage,
   SourceRequest,
+  DataViewsStore as StoreOf1800,
 } from "@canonical/dataviews-core";
 import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+// Not on the core's root, so read from the copy.
+import type { SelectionState } from "./core-1800/lib/selection/index.js";
+import type { AnswerGroup, VisitGroup } from "./core-1800/lib/store/index.js";
+
+/**
+ * The store after React's clean-up: `visit` is `selection`, its state and
+ * commands on one level; `answer` is `result`; a reset spells its address.
+ */
+export type DataViewsStore<TRow extends object = RowRecord> = Pick<
+  StoreOf1800<TRow>,
+  | "query"
+  | "preferences"
+  | "reset"
+  | "listChanges"
+  | "listResetRefusals"
+  | "readSnapshot"
+> & {
+  readonly selection: VisitGroup["selection"] & {
+    readonly state: ReadonlyChannel<SelectionState>;
+  };
+  readonly result: AnswerGroup<TRow>;
+  /** Where a reset leads without scripts; null without an adapter. */
+  readonly spellResetHref: (config?: ResetConfig) => string | null;
+};
 
 /** A message topic with one latest answer: a later one replaces it. */
 export type AnnouncerTopic = "ordering";
@@ -134,9 +159,6 @@ export declare function readLoadedPage<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object,
 >(provider: DataViewsProvider<TFields, TRow>): LoadedPage<TRow> | null;
-
-/** DT.235's one new store member: where a reset leads without scripts. */
-export type SpellResetHref = (config?: ResetConfig) => string | null;
 
 /**
  * Columns checked against a collection. React's `createColumns` and

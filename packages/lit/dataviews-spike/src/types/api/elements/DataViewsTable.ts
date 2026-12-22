@@ -2,8 +2,8 @@ import { LitElement } from "lit";
 import type { DataViewsTableProps } from "../types.js";
 
 /**
- * The table inside a root. Slot `footer`. Parts `table`, `footer`, and any
- * part a cell names. `--data-table-max-block-size` caps its scroll viewport.
+ * The table, inside a root or over a provider of its own. Part `table`, and
+ * any part a cell names. `--data-table-max-block-size` caps its viewport.
  *
  * @implements ds:apps.pattern.datatable
  */

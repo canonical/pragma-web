@@ -1,6 +1,7 @@
 import type {
   Collection,
   ReadonlyChannel,
+  ResetConfig,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
@@ -9,6 +10,7 @@ import type {
   ReactiveControllerHost,
   ReactiveElement,
 } from "lit";
+import type { DataViewsStore } from "./core.js";
 import type { DataViewsScope, DeclaredColumns, TypedColumn } from "./types.js";
 
 /**
@@ -48,6 +50,34 @@ export declare class DataViewsValueController<T, TSelected = T>
   );
   /** Undefined only while `readChannel` returns no channel. */
   get value(): TSelected | undefined;
+  hostConnected(): void;
+  hostUpdate(): void;
+  hostDisconnected(): void;
+}
+
+/**
+ * Whether a reset would change anything, the reset, and where it leads. A
+ * reset control is a recipe over it: a link with `href`, else a button.
+ */
+export declare class DataViewsResetController implements ReactiveController {
+  constructor(
+    host: ReactiveControllerHost,
+    /** Read on every update, as a value controller's channel. */
+    readStore: () =>
+      | Pick<
+          DataViewsStore,
+          "query" | "preferences" | "reset" | "listChanges" | "spellResetHref"
+        >
+      | undefined,
+    /** What returns, and to which query; left out, everything. */
+    config?: ResetConfig,
+  );
+  /** False while `readStore` returns no store. */
+  get resettable(): boolean;
+  /** Null without an adapter that spells addresses. */
+  get href(): string | null;
+  /** False when nothing changed. */
+  readonly reset: () => boolean;
   hostConnected(): void;
   hostUpdate(): void;
   hostDisconnected(): void;
