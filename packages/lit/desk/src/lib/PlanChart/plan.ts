@@ -1,3 +1,4 @@
+import { DEFAULT_BAND } from "./constants.js";
 import type { PlanTask, TaskState } from "./types.js";
 
 export type Progress = TaskState | "waiting";
@@ -146,7 +147,7 @@ export function analysePlan(input: readonly PlanTask[]) {
   const issues: string[] = [];
   const tasks: Task[] = input.map((task) => ({
     ...task,
-    band: task.band || "Work",
+    band: task.band || DEFAULT_BAND,
     period: task.period?.trim() || undefined,
     state: task.state === undefined ? "planned" : status(task.state),
     needs: [...new Set(task.needs)],

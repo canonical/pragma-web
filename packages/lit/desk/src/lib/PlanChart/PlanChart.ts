@@ -10,8 +10,10 @@ import { customElement, property, state } from "lit/decorators.js";
 import { guard } from "lit/directives/guard.js";
 import { repeat } from "lit/directives/repeat.js";
 import { styleMap } from "lit/directives/style-map.js";
-import { ancestors, bandLabel } from "./bands.js";
+import assignSteps from "./assignSteps.js";
+import { ancestors, bandLabel, bandRows } from "./bands.js";
 import computeStripRoom from "./computeStripRoom.js";
+import { DEFAULT_BAND, UNSCHEDULED } from "./constants.js";
 import {
   composePlan,
   enter,
@@ -33,7 +35,15 @@ import rescale from "./rescale.js";
 import styles from "./styles.css?inline";
 import type { PlanChartProps, PlanTask, PlanView, TaskKind } from "./types.js";
 
-const views = { graph: "Graph", now: "What now", table: "Table" } as const;
+const views = {
+  graph: "Graph",
+  steps: "Steps",
+  now: "What now",
+  table: "Table",
+} as const;
+
+/** The least room a step needs, in pixels, before the steps fold. */
+const stepWidth = 100;
 
 function linkTo(source?: string) {
   if (!source) return;
@@ -46,7 +56,7 @@ function linkTo(source?: string) {
 }
 
 /**
- * Explore a plan as a dependency graph, prioritised work or a table.
+ * Explore a plan as a dependency graph, steps, prioritised work or a table.
  * Set an element ID to enable links to individual tasks.
  */
 @customElement("desk-plan-chart")
@@ -272,7 +282,36 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (task?.state === "done") this.hideDone = false;
     if (!this.plan.graph?.critical.has(id)) this.criticalOnly = false;
   }
+  /**
+   * Fold the steps when the canvas cannot hold them side by side.
+   *
+   * @note This method is impure: it sets the `folded` class on the canvas
+   * outside a render. How many steps there are depends on the plan, so a
+   * container query cannot tell, and the width is known only once the canvas
+   * is laid out.
+   */
+  private foldSteps(canvas: Element) {
+    const count = canvas
+      .querySelector<HTMLElement>(".steps")
+      ?.style.getPropertyValue("--steps");
+    canvas.classList.toggle(
+      "folded",
+      canvas.clientWidth < Number(count) * stepWidth,
+    );
+  }
+  private stepsObserver =
+    typeof ResizeObserver === "undefined"
+      ? undefined
+      : new ResizeObserver(([{ target }]) => this.foldSteps(target));
+
   protected updated(changed: PropertyValues) {
+    this.stepsObserver?.disconnect();
+    const steps = this.renderRoot.querySelector(".steps")?.parentElement;
+    if (steps) {
+      // Fold before the selection is revealed, which measures the cards.
+      this.foldSteps(steps);
+      this.stepsObserver?.observe(steps);
+    }
     // Start at the content origin, leaving half a viewport of travel on every side.
     const viewport = this.renderRoot.querySelector<HTMLElement>(".viewport");
     const canvas = viewport?.parentElement;
@@ -327,11 +366,11 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       active.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     const box = container.getBoundingClientRect();
     const item = active.getBoundingClientRect();
-    if (
-      item.top < box.top + (this.byPeriod ? 40 : 0) ||
-      item.bottom > box.bottom
-    )
-      container.scrollTop += item.top - box.top - 48;
+    const legend =
+      container.querySelector<HTMLElement>(".periods, .step-legend")
+        ?.offsetHeight ?? 0;
+    if (item.top < box.top + legend + 6 || item.bottom > box.bottom)
+      container.scrollTop += item.top - box.top - Math.max(48, legend + 14);
     if (item.left < box.left || item.right > box.right)
       container.scrollLeft += item.left - box.left - 18;
   }
@@ -501,7 +540,8 @@ export default class PlanChart extends LitElement implements PlanChartProps {
           !graph.critical.size && !this.criticalOnly,
         )}
         ${
-          this.view === "graph" && this.plan.tasks.some((t) => t.period)
+          (this.view === "graph" || this.view === "steps") &&
+          this.plan.tasks.some((t) => t.period)
             ? this.toggle("period-toggle", "By period", this.byPeriod, () => {
                 this.byPeriod = !this.byPeriod;
               })
@@ -570,6 +610,27 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     if (this.drag?.id !== event.pointerId) return;
     this.drag = undefined;
     (event.currentTarget as HTMLElement).classList.remove("panning");
+  }
+
+  private renderGroupToggle(
+    key: string,
+    path: readonly string[],
+    count: number,
+  ) {
+    const open = !this.folded.has(key);
+    const label = path.join(" / ");
+    return html`<button type="button" aria-expanded=${open} aria-label=${label} title=${label} @click=${() => this.toggleGroup(key)}>
+      <span aria-hidden="true">${open ? "▾" : "▸"}</span> <strong>${path.at(-1)}</strong> · ${count}
+    </button>`;
+  }
+
+  private renderLaneName({ band, tasks }: { band: string; tasks: Task[] }) {
+    const expanded = this.expanded.filter((name) =>
+      tasks.some((task) => task.id.startsWith(name + ":")),
+    );
+    return html`<span title=${band}><strong>${band}</strong> · ${tasks.length}
+      ${expanded.map((name) => html`<button type="button" class="collapse" aria-label=${"Collapse " + name} title=${"Collapse " + name + " to one node"} @click=${() => this.unfold(name)}>−</button>`)}
+    </span>`;
   }
 
   private geometry?: {
@@ -644,25 +705,10 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         sections,
         (section) => section.key,
         ({ key, path, count, top }) => {
-          const open = !this.folded.has(key);
-          const label = path.join(" / ");
-          return html`<div class="section" style=${styleMap({ top: lower(top), "--indent": String(path.length - 1) })}>
-          <button type="button" aria-expanded=${open} aria-label=${label} title=${label} @click=${() => this.toggleGroup(key)}>
-            <span aria-hidden="true">${open ? "▾" : "▸"}</span> <strong>${path.at(-1)}</strong> · ${count}
-          </button>
-        </div>`;
+          return html`<div class="section" style=${styleMap({ top: lower(top), "--indent": String(path.length - 1) })}>${this.renderGroupToggle(key, path, count)}</div>`;
         },
       )}
-      ${lanes.map((lane) => {
-        const expanded = this.expanded.filter((name) =>
-          lane.tasks.some((task) => task.id.startsWith(name + ":")),
-        );
-        return html`<div class="band" style=${styleMap({ top: lower(lane.top), "--indent": String(lane.indent) })}>
-          <span title=${lane.band}><strong>${lane.band}</strong> · ${lane.tasks.length}
-          ${expanded.map((name) => html`<button type="button" class="collapse" aria-label=${"Collapse " + name} title=${"Collapse " + name + " to one node"} @click=${() => this.unfold(name)}>−</button>`)}
-          </span>
-        </div>`;
-      })}
+      ${lanes.map((lane) => html`<div class="band" style=${styleMap({ top: lower(lane.top), "--indent": String(lane.indent) })}>${this.renderLaneName(lane)}</div>`)}
       <svg width=${width} aria-hidden="true">
         <defs>
           <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L6 3 L0 6Z" /></marker>
@@ -699,6 +745,73 @@ export default class PlanChart extends LitElement implements PlanChartProps {
     </div></div></div></div>`;
   }
 
+  private renderSteps(graph: PlanGraph, tasks: Task[], active: string) {
+    // Count over the whole plan, so that a filter never renumbers a step.
+    const { steps, periods } = assignSteps(
+      graph,
+      this.plan.tasks,
+      this.byPeriod,
+    );
+    const getStep = (task: Task) => {
+      const step = steps.get(task.id);
+      if (step === undefined)
+        throw new Error("Task " + task.id + " has no step.");
+      return step;
+    };
+    const visible = new Set(tasks);
+    // A step without a visible task takes no column.
+    const columns = [...new Set(tasks.map(getStep))]
+      .sort((a, b) => a - b)
+      .map((step) => {
+        const period = periods.find((p) => step >= p.start && step < p.end);
+        return {
+          step,
+          period,
+          name: "Step " + (step - (period?.start ?? 0) + 1),
+        };
+      });
+    // The totals follow the critical path, as in the graph, and no other filter.
+    const counted = this.criticalOnly ? tasks : this.plan.tasks;
+    const rows = bandRows(counted, this.folded);
+    const only = rows.at(0);
+    const named =
+      rows.length > 1 || only?.kind === "group" || only?.band !== DEFAULT_BAND;
+    return html`<div class="steps" style=${styleMap({ "--steps": String(columns.length) })}>
+      <div class="step-legend" aria-hidden="true">
+        ${periods.map((period) => {
+          const own = columns.filter((column) => column.period === period);
+          const first = own.at(0);
+          if (!first) return nothing;
+          return html`<div class="step-period" title=${period.period} style=${styleMap({ "grid-column": `${columns.indexOf(first) + 1} / span ${own.length}` })}><strong>${period.period}</strong> · ${counted.filter((task) => (task.period ?? UNSCHEDULED) === period.period).length}</div>`;
+        })}
+        ${columns.map(({ name }, index) => html`<div style=${styleMap({ "grid-column": String(index + 1) })}>${name}</div>`)}
+      </div>
+      ${rows.map((row) => {
+        if (row.kind === "group")
+          return html`<div class="step-group" style=${styleMap({ "--indent": String(row.path.length - 1) })}>${this.renderGroupToggle(row.key, row.path, row.count)}</div>`;
+        const shown = row.tasks.filter((task) => visible.has(task));
+        const lead = shown.at(0);
+        return html`${named ? html`<div class="step-band" style=${styleMap({ "--indent": String(row.indent) })}>${this.renderLaneName(row)}</div>` : nothing}
+        ${
+          lead
+            ? html`<ol role="list" aria-label=${named ? bandLabel(lead) : "Steps"}>${columns.map(
+                ({ step, period, name }, index) => {
+                  const cards = shown.filter((task) => getStep(task) === step);
+                  if (!cards.length) return nothing;
+                  return html`<li style=${styleMap({ "--column": String(index + 1) })}>
+                  <span class="step-name">${period ? period.period + " · " : nothing}${name}</span>
+                  ${cards.map((task) => {
+                    const progress = graph.progress(task);
+                    return html`<button type="button" class="card" data-state=${progress} aria-pressed=${active === task.id} @click=${() => this.choose(task.id)}><span><code>${task.id}</code> <span class="card-name">${task.label}</span></span> ${this.badge(progress)}</button>`;
+                  })}</li>`;
+                },
+              )}</ol>`
+            : nothing
+        }`;
+      })}
+    </div>`;
+  }
+
   private priorities(graph: PlanGraph, tasks: Task[], active: string) {
     return html`<div class="priorities">
     ${(Object.keys(progressLabels) as Progress[]).map((progress) => {
@@ -733,7 +846,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
       <tbody>${tasks.map(
         (task) => html`<tr>
         <th scope="row">${graph ? html`<button type="button" aria-pressed=${active === task.id} @click=${() => this.choose(task.id)}><code>${task.id}</code> ${task.label}</button>` : html`${task.id} ${task.label}`}</th>
-        <td>${bandLabel(task)}</td>${periods ? html`<td>${task.period ?? "Unscheduled"}</td>` : nothing}<td>${this.kind(task).label}</td>
+        <td>${bandLabel(task)}</td>${periods ? html`<td>${task.period ?? UNSCHEDULED}</td>` : nothing}<td>${this.kind(task).label}</td>
         <td>${graph ? this.badge(graph.progress(task)) : task.state}</td><td>${task.needs.join(", ") || "—"}</td>
       </tr>`,
       )}</tbody>
@@ -861,7 +974,7 @@ export default class PlanChart extends LitElement implements PlanChartProps {
         task
           ? html`<div class="workspace" style=${styleMap({ "--details-width": this.detailsWidth + "%" })}>
         <div class="canvas" style=${styleMap({ "--graph-zoom": String(this.zoom / 100) })} tabindex="0" role="region" @wheel=${this.view === "graph" ? this.wheelZoom : nothing} @pointerdown=${this.view === "graph" ? this.startPan : nothing} @pointermove=${this.pan} @pointerup=${this.endPan} @pointercancel=${this.endPan} @lostpointercapture=${this.endPan} aria-label=${`${this.label} tasks`}>
-          ${this.view === "now" ? this.priorities(graph, visible, task.id) : this.view === "table" ? this.table(visible, graph, task.id) : this.diagram(graph, visible, task.id)}
+          ${this.view === "steps" ? this.renderSteps(graph, visible, task.id) : this.view === "now" ? this.priorities(graph, visible, task.id) : this.view === "table" ? this.table(visible, graph, task.id) : this.diagram(graph, visible, task.id)}
         </div>
         ${this.hideInspector ? nothing : html`${this.divider()}${this.inspector(graph, task)}`}
       </div>`

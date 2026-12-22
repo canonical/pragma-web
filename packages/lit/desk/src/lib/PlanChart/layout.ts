@@ -1,3 +1,4 @@
+import assignSteps from "./assignSteps.js";
 import { bandRows } from "./bands.js";
 import { HEADING_HEIGHT } from "./constants.js";
 import type { PlanGraph, Task } from "./plan.js";
@@ -129,37 +130,11 @@ export default function layout(
   byPeriod = false,
   folded: ReadonlySet<string> = new Set(),
 ) {
-  const ids = new Set(visible.map((t) => t.id));
-  const depth = new Map<string, number>();
-  const grouped = byPeriod && visible.some((t) => t.period);
-  const periods = grouped ? [...new Set(visible.map((t) => t.period))] : [];
-  // Array.sort moves undefined (unscheduled) to the end.
-  const numeric = periods.every((p) => !p || /^v?\d+(?:\.\d+)*$/.test(p));
-  periods.sort((a, b) =>
-    numeric && a && b ? a.localeCompare(b, "en", { numeric: true }) : 0,
-  );
-  const spans = new Map<string | undefined, number>();
-  let levels = 0;
-  for (const task of graph.ordered) {
-    if (!ids.has(task.id)) continue;
-    let level = 0;
-    for (const id of task.needs) {
-      if (grouped && graph.byId.get(id)?.period !== task.period) continue;
-      level = Math.max(level, (depth.get(id) ?? -1) + 1);
-    }
-    spans.set(task.period, Math.max(spans.get(task.period) ?? 0, level + 1));
-    depth.set(task.id, level);
-    levels = Math.max(levels, level + 1);
-  }
-  if (grouped) levels = 0;
-  const spansOf = periods.map((period) => {
-    const start = levels;
-    levels += spans.get(period) ?? 1;
-    const tasks = visible.filter((t) => t.period === period);
-    for (const task of tasks)
-      depth.set(task.id, start + (depth.get(task.id) ?? 0));
-    return { period, start, end: levels, count: tasks.length };
-  });
+  const {
+    steps: depth,
+    periods,
+    count: levels,
+  } = assignSteps(graph, visible, byPeriod);
 
   // A step is as wide as its fullest lane needs: one column, or two for a tall pile.
   // Fold only after calculating steps and periods, so hidden prerequisites still count.
@@ -542,8 +517,8 @@ export default function layout(
       line(bends(points.map(([x, y]) => [x, y + countStripsAbove(y) * room])));
     return { from: source.task.id, to: target.task.id, d: draw(0), draw };
   });
-  const groups = spansOf.map(({ period, start, end, count }) => ({
-    period: period ?? "Unscheduled",
+  const groups = periods.map(({ period, start, end, count }) => ({
+    period,
     left: left[start],
     width: left[end] - left[start],
     count,
@@ -565,7 +540,7 @@ export default function layout(
     groups,
     // Keep the period row outside the node coordinate system. Toggling a
     // heading alone should never invalidate every node and dependency path.
-    headerHeight: grouped ? frame.header : 0,
+    headerHeight: groups.length ? frame.header : 0,
     heading,
     nodeWidth,
     nodeHeight,

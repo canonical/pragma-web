@@ -381,46 +381,47 @@ svg {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.node[data-state="done"] {
+:is(.node, .card)[data-state="done"] {
   background: color-mix(in srgb, var(--quiet) 15%, var(--paper));
   border-color: color-mix(in srgb, var(--kind, var(--quiet)) 25%, var(--paper));
   color: color-mix(in srgb, var(--quiet) 75%, var(--ink));
 }
-.node[data-state="done"] :is(.node-name, .status, code, .kind) {
+:is(.node, .card)[data-state="done"]
+  :is(.node-name, .card-name, .status, code, .kind) {
   color: inherit;
   font-weight: 400;
 }
 .node[data-state="planned"] .status {
   font-weight: 650;
 }
-.node[data-state="doing"] .status {
+:is(.node, .card)[data-state="doing"] .status {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .status[data-state="done"] {
   color: var(--quiet);
 }
-.node[data-state="waiting"] {
+:is(.node, .card)[data-state="waiting"] {
   background: color-mix(in srgb, var(--quiet) 8%, var(--paper));
 }
-.node[data-state="owner"] {
+:is(.node, .card)[data-state="owner"] {
   background: color-mix(in srgb, var(--warning) 12%, var(--paper));
 }
-.node[data-state="doing"] {
+:is(.node, .card)[data-state="doing"] {
   background: color-mix(in srgb, var(--accent) 23%, var(--paper));
 }
 .node[data-state="doing"] .node-name {
   font-weight: 700;
 }
-.node:hover {
+:is(.node, .card):hover {
   outline: 1px solid var(--accent);
   outline-offset: 2px;
 }
-.node[aria-pressed="true"] {
+:is(.node, .card)[aria-pressed="true"] {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.node:focus-visible {
+:is(.node, .card):focus-visible {
   outline-offset: 3px;
 }
 .status {
@@ -483,6 +484,123 @@ dd .status {
       box-shadow: 0 0 0 6px transparent;
     }
   }
+}
+/* One column per step. The names repeat inside each step for a screen reader
+   and for the folded view, where the legend's columns no longer apply. */
+.canvas:has(.steps) {
+  scroll-padding-block-start: 4.5rem;
+}
+.steps {
+  padding: 0 var(--gap) var(--gap);
+}
+.step-legend,
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 16rem));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.step-legend {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* The outline of a selected card stands 4px out. */
+  margin-block-end: 4px;
+  padding-block: 8px 4px;
+  font-size: 0.8125rem;
+  color: var(--quiet);
+  background: var(--backdrop);
+}
+.step-period {
+  padding-block-end: 4px;
+  border-block-end: 1px solid var(--line);
+  font-size: 0.875rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.step-period strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+.step-group,
+.step-band {
+  margin-block-start: 6px;
+  padding: 6px calc(var(--indent) * 16px);
+  font-size: 13px;
+  color: var(--quiet);
+}
+.step-group {
+  background: var(--tint);
+  color: var(--ink);
+}
+.step-group button {
+  padding-inline: 4px;
+}
+.step-group button:hover {
+  text-decoration: underline;
+}
+:is(.step-group, .step-band) strong {
+  font-weight: 550;
+}
+.steps li {
+  /* Holds the hidden name of the step, which would otherwise leave the canvas. */
+  position: relative;
+  grid-column: var(--column);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.step-name {
+  font-size: 0.8125rem;
+  color: var(--quiet);
+}
+.canvas:not(.folded) .step-name {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.canvas.folded .step-legend {
+  display: none;
+}
+.canvas.folded .steps {
+  padding-block-start: var(--gap);
+}
+.canvas.folded .steps ol {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8rem), 1fr));
+}
+.canvas.folded .steps li {
+  grid-column: auto;
+}
+.card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 6px 5px;
+  border: 1px solid var(--line);
+  border-block-start-width: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  hyphens: auto;
+}
+.card code {
+  font-size: 0.75rem;
+}
+.card-name {
+  font-weight: 550;
+}
+.card .status {
+  gap: 4px;
+  font-size: 0.6875rem;
+  white-space: normal;
+  overflow-wrap: normal;
 }
 .priorities {
   display: grid;

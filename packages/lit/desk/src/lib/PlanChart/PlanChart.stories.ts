@@ -89,7 +89,10 @@ const meta = {
   title: "Visualisations/Plan chart",
   component: "desk-plan-chart",
   argTypes: {
-    view: { control: "inline-radio", options: ["graph", "now", "table"] },
+    view: {
+      control: "inline-radio",
+      options: ["graph", "steps", "now", "table"],
+    },
     hideInspector: { control: "boolean" },
     hideDone: { control: "boolean" },
     byPeriod: { control: "boolean" },
@@ -154,6 +157,28 @@ export const Quarters: Story = {
       period: ["Q1", "Q2", "Q3", "Q1", "Q1", "Q3", "Q2", "Q3"][i],
     })),
   },
+};
+/** One column per step and no lines, under the same names as the graph. */
+export const Steps: Story = { args: { view: "steps" } };
+/** Each period counts its own steps, as in the graph. */
+export const StepsByPeriod: Story = { args: { view: "steps", byPeriod: true } };
+/** Groups head their bands, as in the graph. Press a group to fold it in both views. */
+export const StepsInGroups: Story = {
+  args: {
+    view: "steps",
+    tasks: tasks.map((task) => ({
+      ...task,
+      groups: task.band === "Design" ? undefined : ["Delivery"],
+    })),
+  },
+};
+/** Where the steps do not fit side by side they wrap, each under its own name. */
+export const StepsInNarrowSpace: Story = {
+  args: { view: "steps", hideInspector: true },
+  render: (args) => html`<div style="max-width:20rem">
+    <desk-plan-chart .label=${args.label} .tasks=${args.tasks} .kinds=${args.kinds}
+      .hideInspector=${args.hideInspector} .view=${args.view} .hideDone=${args.hideDone} .byPeriod=${args.byPeriod}></desk-plan-chart>
+  </div>`,
 };
 export const WhatNow: Story = { args: { view: "now", hideDone: true } };
 

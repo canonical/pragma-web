@@ -80,6 +80,25 @@ node:
                         relation: { cardinality: "1..*" }
                   relation: { cardinality: "0..1" }
                 - node:
+                    role: steps
+                    edges:
+                      - node:
+                          role: step heading
+                        relation: { cardinality: "1..*" }
+                      - node:
+                          role: period heading
+                        relation: { cardinality: "0..*" }
+                      - node:
+                          role: band group toggle
+                        relation: { cardinality: "0..*" }
+                      - node:
+                          role: lane
+                        relation: { cardinality: "0..*" }
+                      - node:
+                          role: task
+                        relation: { cardinality: "0..*" }
+                  relation: { cardinality: "0..1" }
+                - node:
                     role: priorities
                   relation: { cardinality: "0..1" }
                 - node:
