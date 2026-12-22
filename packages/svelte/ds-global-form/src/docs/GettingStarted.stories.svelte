@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { Button } from "@canonical/svelte-ds-global";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { z } from "zod";
   import { Field } from "../lib/pattern/Field/index.js";
   import { Form } from "../lib/pattern/Form/index.js";

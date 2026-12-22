@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app storybook/layouts/Composed.mdx -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import {
     ApplicationLayout,
     ContentLayout,

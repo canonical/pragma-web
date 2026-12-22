@@ -20,6 +20,9 @@ type StorybookFrameworkConfig = {
   addons: StorybookConfig["addons"];
 };
 
+// Svelte CSF ships inside `@storybook/svelte-vite` and `@storybook/sveltekit`
+// from Storybook 11, which refuses to start while `@storybook/addon-svelte-csf`
+// is still registered, so the Svelte frameworks need no extra addon.
 const frameworks = {
   react: {
     framework: getFrameworkPath("@storybook/react-vite"),
@@ -27,11 +30,11 @@ const frameworks = {
   },
   svelte: {
     framework: getFrameworkPath("@storybook/svelte-vite"),
-    addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
+    addons: [],
   },
   sveltekit: {
     framework: getFrameworkPath("@storybook/sveltekit"),
-    addons: [getAbsolutePath("@storybook/addon-svelte-csf")],
+    addons: [],
   },
   lit: {
     framework: getFrameworkPath("@storybook/web-components-vite"),

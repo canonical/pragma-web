@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { CheckboxInput } from "../lib/subcomponent/CheckboxInput/index.js";
   import { RadioInput } from "../lib/subcomponent/RadioInput/index.js";
   import { SwitchInput } from "../lib/subcomponent/SwitchInput/index.js";

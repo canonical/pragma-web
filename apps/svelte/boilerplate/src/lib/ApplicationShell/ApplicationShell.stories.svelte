@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { createHelpItem } from "@canonical/svelte-ds-app";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { expect, within } from "storybook/test";
   import Component from "./ApplicationShell.svelte";
 

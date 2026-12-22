@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import * as fixtures from "../../../../../../storybook/fixtures.options.js";
   import type { Option } from "../../../../../subcomponent/types.js";
   import Component from "./List.svelte";

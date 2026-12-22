@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { Button } from "@canonical/svelte-ds-global";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { Label } from "../../lib/subcomponent/Field/Label/index.js";
   import { TextInput } from "../../lib/subcomponent/TextInput/index.js";
   import DensityCell from "./DensityCell.svelte";

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { Card } from "../../components/Card/index.js";
   import Component from "./Cards.svelte";
 

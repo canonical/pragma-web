@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { MODIFIER_FAMILIES } from "@canonical/ds-types";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import Select from "./Select.svelte";
 
   const { Story } = defineMeta({

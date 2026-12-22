@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { Button } from "@canonical/svelte-ds-global";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import * as decorators from "../../../storybook/decorators.js";
   import * as fieldMaps from "../../../storybook/fixtures.fields.js";
   import SubmittedValues from "../../../storybook/SubmittedValues.svelte";

@@ -25,4 +25,13 @@ describe("createConfig", () => {
     const storySorts = [{ order: ["Guides", "components"] }];
     expect(createConfig("svelte", { storySorts }).storySorts).toBe(storySorts);
   });
+
+  it.each(["svelte", "sveltekit"] as const)(
+    "registers no Svelte CSF addon for %s, which Storybook 11 builds in",
+    (framework) => {
+      expect(createConfig(framework).addons).not.toContainEqual(
+        expect.stringContaining("addon-svelte-csf"),
+      );
+    },
+  );
 });

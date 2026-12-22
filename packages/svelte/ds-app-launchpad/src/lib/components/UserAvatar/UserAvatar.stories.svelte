@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import UserAvatar from "./UserAvatar.svelte";
 
   const userAvatarUrl = "https://assets.ubuntu.com/v1/fca94c45-snap+icon.png";

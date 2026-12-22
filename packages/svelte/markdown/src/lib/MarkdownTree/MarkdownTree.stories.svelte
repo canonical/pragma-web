@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { readMarkdown } from "@canonical/markdown-core";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { storyComponents, tagDocument } from "../Markdown/story.fixtures.js";
   import MarkdownTree from "./MarkdownTree.svelte";
 

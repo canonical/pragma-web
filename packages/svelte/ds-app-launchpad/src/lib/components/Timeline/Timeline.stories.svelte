@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { EditIcon, ForkIcon, SettingsIcon } from "@canonical/svelte-icons";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { DateTime } from "../DateTime/index.js";
   import { Timeline } from "./index.js";
 

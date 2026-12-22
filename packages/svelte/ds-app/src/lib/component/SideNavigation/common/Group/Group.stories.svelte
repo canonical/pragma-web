@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app SideNavigation Group -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import SideNavShell from "../../../../../storybook/navigation/SideNavShell.svelte";
   import { Item } from "../Item/index.js";
   import Group from "./Group.svelte";

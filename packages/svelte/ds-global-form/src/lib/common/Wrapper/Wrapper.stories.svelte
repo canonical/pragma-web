@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import * as decorators from "../../../storybook/decorators.js";
   import { TextareaInput } from "../../subcomponent/TextareaInput/index.js";
   import { TextInput } from "../../subcomponent/TextInput/index.js";

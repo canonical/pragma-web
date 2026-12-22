@@ -1,7 +1,7 @@
 <!-- Ported from @canonical/react-ds-app SideNavigation Content -->
 
 <script lang="ts" module>
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
   import { fn } from "storybook/test";
   import * as fixtures from "../../../../../storybook/navigation/fixtures.svelte";
   import SideNavShell from "../../../../../storybook/navigation/SideNavShell.svelte";
