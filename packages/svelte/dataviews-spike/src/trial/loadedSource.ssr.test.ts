@@ -45,8 +45,7 @@ describe("the page load hands over", () => {
   it("is drawn on the server and in the browser, without a reload", async () => {
     const reload = vi.fn(async () => {});
     const { provider, read } = setUp(reload);
-    expect(read().rows.ids).toEqual([]);
-    provider.refresh();
+    // Nobody asked: the source already held the page.
     expect(read().rows.ids).toHaveLength(5);
     provider.observe();
     await settle();

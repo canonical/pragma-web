@@ -16,6 +16,8 @@ git -C "$root" archive "$commit" "$core/src" "$core/package.json" |
 find "$out/src" -name '*.test.ts' -delete
 # What DVB10 adds, as its author prototyped it.
 patch --quiet --directory "$out" --strip 4 < "$package/core-proposal/core.patch"
+# The first page is drawn as the provider is built, where the source holds it.
+patch --quiet --directory "$out" --strip 4 < "$package/core-proposal/first-page.patch"
 cp "$package/core-proposal/createLoadedSource.ts" "$out/src/lib/source/"
 cat >> "$out/src/lib/index.ts" <<'EXPORTS'
 export type { LoadedAnswer, LoadedSource } from "./source/createLoadedSource.js";

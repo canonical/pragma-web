@@ -36,8 +36,6 @@
     source: createLoadedSource({ loaded: data.machines, source: rows }),
     navigation: useKitNavigation({ shallow: true }),
   });
-  // The first page is drawn from what the source holds, here and on the server.
-  provider.refresh();
 </script>
 
 <Page {provider} runs={data.runs} />

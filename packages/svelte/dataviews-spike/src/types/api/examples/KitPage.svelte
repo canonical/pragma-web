@@ -20,8 +20,6 @@
     source: useLoadedSource(() => data.machines, { capabilities }),
     navigation: useKitNavigation(),
   });
-  // The first page is drawn from what the source holds, here and on the server.
-  provider.refresh();
 </script>
 
 <DataViews {provider}><DataViewsTable {columns} label="Machines" /></DataViews>
