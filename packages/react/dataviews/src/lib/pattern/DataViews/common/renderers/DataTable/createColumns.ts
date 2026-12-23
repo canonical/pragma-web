@@ -94,7 +94,10 @@ type TypedColumnOf<
 > = ColumnMembers<TRow> & {
   /** The collection field the column shows. */
   readonly field: TName;
-  /** The column's heading. Left out, the field's label. */
+  /**
+   * The column's heading only, the field's label where left out: filters,
+   * the sort panel and announcements say the label whatever the heading is.
+   */
   readonly header?: ReactNode;
   /** The column's identity; the field's name unless two columns show it. */
   readonly id?: string;

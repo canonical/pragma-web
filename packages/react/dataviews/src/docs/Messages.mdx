@@ -138,7 +138,7 @@ The record holds the library's words. The names of the application's data are la
 
 - **The collection's defaults**, in one language: `createCollection({ noun })`, each field's `label`, and a choices field's `optionLabels`.
 - **The root's `labels`**, per locale: `{ noun, fields, options }`, typed by the collection's fields. Each overrides the collection's.
-- **A column's `header`**, per renderer. It overrides the label in the header cell, its menu and the settings menu.
+- **A column's `header`**, per renderer. It is a heading only: it overrides the label in the header cell, its menu and the settings menu, and nowhere else.
 
 Without a label, a field shows its name and an option its value. Filters, the sort panel, the query bar and ordering announcements use the label. A standalone part takes `labels` as it takes `messages`.
 
