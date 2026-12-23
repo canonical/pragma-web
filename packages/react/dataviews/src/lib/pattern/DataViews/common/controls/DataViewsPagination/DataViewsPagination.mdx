@@ -5,9 +5,7 @@ import * as Stories from "./DataViewsPagination.stories";
 
 # DataViewsPagination
 
-`DataViewsPagination` is the pagination bar bound to the enclosing `DataViews` root. It renders exactly what `PaginationBar` renders (its own recipes are the **subcomponents / PaginationBar / Recipes** page) — the page size, the summary, the page select and its four page controls — for the root's provider. The one difference is where the provider comes from: the part reads the root it is placed in, and throws outside one.
-
-Use the part inside a composition and the bar with a standalone table. The two never mix: the part takes no provider prop, and the bar never reads a root.
+`DataViewsPagination` is the bar beneath a collection's rows: the page size, the summary, the page select and four page controls. Inside a `DataViews` root it pages the root's provider. Given a `provider`, it pages that one and takes its own `messages` and `labels`. With neither it throws. What the bar shows, and when, is on the **subcomponents / PaginationBar / Recipes** page.
 
 ## In a composition
 

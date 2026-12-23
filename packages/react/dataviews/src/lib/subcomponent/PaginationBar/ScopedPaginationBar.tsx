@@ -65,9 +65,8 @@ const renderHiddenFields = (
   ));
 
 /**
- * The pagination bar's body within its UI scope, with its words and names
- * supplied resolved: what PaginationBar renders, and what a connected bar
- * renders with its root's. Never exported from the package.
+ * The pagination bar within its UI scope, with its words and names supplied
+ * resolved: what DataViewsPagination renders. Never exported from the package.
  *
  * @note Impure: observes the provider while mounted, and moves stranded
  * focus to the page select.

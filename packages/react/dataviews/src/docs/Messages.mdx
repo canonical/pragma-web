@@ -17,7 +17,7 @@ The English record is the default. A message the application does not give keeps
 
 ## The root's `messages` prop
 
-`DataViews` takes `messages`. Every connected part inside the root reads the root's words, so the parts take no `messages` of their own.
+`DataViews` takes `messages`. Every part inside the root reads the root's words, so the parts take no `messages` of their own.
 
 Give a **partial set** to reword a few messages. The rest stay English:
 
@@ -69,9 +69,9 @@ Three rules about the record you pass:
 - The root holds the record while its members stay the same. Strings written inline cost nothing. A function written inline is a new function on every render, and every part that reads it renders again. Define the record once, at module scope or held by the application.
 - The resolved record is frozen. No part can reword another part's messages.
 
-## Standalone parts
+## Parts given a provider
 
-A standalone part is its own root, so it takes `messages` itself. `DataViewsTable` and `PaginationBar` do, and so do the work-in-progress `DataCards` and `DataChart`:
+A part given a `provider` is its own root, so it takes `messages` itself. `DataViewsTable` and `DataViewsPagination` do, and so do the work-in-progress `DataCards` and `DataChart`:
 
 ```tsx
 <>
@@ -81,13 +81,13 @@ A standalone part is its own root, so it takes `messages` itself. `DataViewsTabl
     label="Machines"
     messages={FRENCH}
   />
-  <PaginationBar provider={provider} messages={FRENCH} />
+  <DataViewsPagination provider={provider} messages={FRENCH} />
 </>
 ```
 
 <Canvas of={Stories.StandaloneParts} sourceState="none" />
 
-Inside a root, the connected twins (`DataViewsTable`, `DataViewsPagination`) take the root's words instead.
+Without a `provider`, both take the enclosing root's words instead.
 
 ## Messages that state a fact
 
@@ -145,7 +145,7 @@ The record holds the library's words. The names of the application's data are la
 - **The root's `labels`**, per locale: `{ noun, fields, options }`, typed by the collection's fields. Each overrides the collection's.
 - **A column's `header`**, per renderer. It is a heading only: it overrides the label in the header cell, its menu and the settings menu, and nowhere else.
 
-Without a label, a field shows its name and an option its value. Filters, the sort panel, the query bar and ordering announcements use the label. A standalone part takes `labels` as it takes `messages`.
+Without a label, a field shows its name and an option its value. Filters, the sort panel, the query bar and ordering announcements use the label. A part given a `provider` takes `labels` as it takes `messages`.
 
 ```ts
 const machines = createCollection({
@@ -164,7 +164,7 @@ The names the application gives a region, such as a table's `label`, or the rend
 
 ## The announcer
 
-Each `DataViews` root renders one polite live region after its children (`aria-live="polite"`, `aria-relevant="additions"`). It draws nothing. A standalone `DataViewsTable` renders its own region last in its root.
+Each `DataViews` root renders one polite live region after its children (`aria-live="polite"`, `aria-relevant="additions"`). It draws nothing. A `DataViewsTable` given a `provider` renders its own region last in its root.
 
 It says outcomes that have no place on screen:
 

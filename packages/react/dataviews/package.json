@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-react",
-  "description": "React bindings for @canonical/dataviews-core: the DataViews root and its parts, the DataTable with its settings menu, the PaginationBar and the query chips",
+  "description": "React bindings for @canonical/dataviews-core: the DataViews root and its parts, the table with its settings menu, and the pagination",
   "version": "0.54.0",
   "type": "module",
   "module": "dist/esm/index.js",

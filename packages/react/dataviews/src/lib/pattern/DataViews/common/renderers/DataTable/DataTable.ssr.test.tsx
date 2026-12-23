@@ -24,7 +24,6 @@ import {
 } from "../../../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { createColumns } from "../DataTable/index.js";
 import { DataViewsTable } from "../DataViewsTable/index.js";
 import type { DeclaredColumns } from "./index.js";

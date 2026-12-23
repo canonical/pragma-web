@@ -35,9 +35,9 @@ import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { useDataViewsValue } from "../../../../../hooks/index.js";
-import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
 import { DataViews, useDataViews } from "../../../index.js";
+import { DataViewsPagination } from "../../controls/DataViewsPagination/index.js";
 import {
   DataViewsTable as Component,
   type DataViewsTableProps,
@@ -338,7 +338,7 @@ function MachinesWithPagination({
         columns={plainColumns}
         getRowLabel={readHostName}
       />
-      <PaginationBar
+      <DataViewsPagination
         provider={provider}
         sizes={[5, 10, 25]}
         {...pickStoryWords(args)}
@@ -350,12 +350,12 @@ function MachinesWithPagination({
 /** With pagination: the bar beside the table, over the same provider. */
 export const WithPagination: Story = {
   parameters: showConsumerCode({
-    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "DataViewsPagination", "createColumns"],
     declarations: plainColumnsCode,
     query: "page=1&size=5",
     render: `<>
   <DataViewsTable provider={provider} columns={columns} label="Machines" />
-  <PaginationBar provider={provider} sizes={[5, 10, 25]} />
+  <DataViewsPagination provider={provider} sizes={[5, 10, 25]} />
 </>`,
   }),
   render: (args) => <MachinesWithPagination {...args} />,

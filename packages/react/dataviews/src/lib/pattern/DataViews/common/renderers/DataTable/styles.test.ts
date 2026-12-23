@@ -13,11 +13,10 @@ const source = readFileSync(
 );
 
 describe("ScopedDataTable stylesheet", () => {
-  it("asks for the table's stylesheet itself, so a connected table is styled", () => {
-    // The standalone table imports the sheet too, but a connected table is
-    // rendered by the root and never passes through that module: dropping
-    // this import would leave every connected table unstyled, which no
-    // rendering test would notice, since jsdom loads no stylesheets.
+  it("asks for the table's stylesheet itself, so the table is styled", () => {
+    // No module above it imports the sheet: dropping this import would leave
+    // every table unstyled, which no rendering test would notice, since
+    // jsdom loads no stylesheets.
     expect(source).toContain('import "./styles.css";');
   });
 });

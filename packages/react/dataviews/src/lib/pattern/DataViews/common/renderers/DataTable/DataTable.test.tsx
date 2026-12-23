@@ -77,7 +77,6 @@ import {
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
 import {
   DataViews,
@@ -86,6 +85,7 @@ import {
   DataViewsTable,
   useDataViews,
 } from "../../../index.js";
+import { DataViewsPagination } from "../../controls/DataViewsPagination/index.js";
 import type { DataViewsTableProps } from "../DataViewsTable/index.js";
 import createColumns from "./createColumns.js";
 import type { DataTableColumn } from "./index.js";
@@ -3593,7 +3593,7 @@ describe("DataViewsTable", () => {
             columns={columns}
             label="Machines"
           />
-          <PaginationBar provider={provider} />
+          <DataViewsPagination provider={provider} />
         </>,
       );
       expect(screen.getByRole("navigation")).toBeInTheDocument();

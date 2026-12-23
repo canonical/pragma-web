@@ -26,9 +26,14 @@ import type { LinkComponentProps } from "@canonical/react-ds-global";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ReactElement, StrictMode } from "react";
 import { describe, expect, it } from "vitest";
-import { DataViews } from "../../pattern/DataViews/index.js";
-import PaginationBar from "./PaginationBar.js";
-import type { PaginationBarProps } from "./types.js";
+import {
+  DataViewsPagination,
+  type DataViewsPaginationProps,
+} from "../../pattern/DataViews/common/controls/DataViewsPagination/index.js";
+import {
+  DataViews,
+  type DataViewsProps,
+} from "../../pattern/DataViews/index.js";
 
 /** The default window on one page of one size, as every case reads it. */
 const buildWindow = (page: number, size: number) => ({
@@ -87,8 +92,12 @@ const load = (
 
 const mount = (
   provider: Provider,
-  props: Omit<PaginationBarProps<MachineFields, Machine>, "provider"> = {},
-) => render(<PaginationBar {...props} provider={provider} />);
+  props: Omit<
+    DataViewsPaginationProps<MachineFields, Machine>,
+    "provider" | "messages" | "labels"
+  > &
+    Pick<DataViewsProps<MachineFields, Machine>, "messages" | "labels"> = {},
+) => render(<DataViewsPagination {...props} provider={provider} />);
 
 const getSummary = () => screen.getByRole("status");
 const getPageSelect = () => screen.getByRole("combobox", { name: "Page" });
@@ -103,18 +112,18 @@ const listValues = (select: HTMLElement) =>
 const readWindow = (provider: Provider) =>
   provider.store.query.state.get().window;
 
-describe("PaginationBar", () => {
+describe("DataViewsPagination", () => {
   it("refuses anything but a provider", () => {
     // A structural copy of a provider is not one: the check is by identity.
     const counterfeit = { ...createMachineProvider().provider };
-    expect(() => render(<PaginationBar provider={counterfeit} />)).toThrow(
-      "PaginationBar requires a provider created by createDataViewsProvider",
+    expect(() =>
+      render(<DataViewsPagination provider={counterfeit} />),
+    ).toThrow(
+      "DataViewsPagination requires a provider created by createDataViewsProvider",
     );
-    // A caller the types do not reach, passing no provider at all.
-    const untyped: PaginationBarProps<MachineFields, Machine> =
-      JSON.parse("{}");
-    expect(() => render(<PaginationBar {...untyped} />)).toThrow(
-      "PaginationBar requires a provider created by createDataViewsProvider",
+    // Neither a provider nor a root.
+    expect(() => render(<DataViewsPagination />)).toThrow(
+      "DataViewsPagination must be used inside a DataViews root, or given a provider",
     );
   });
 
@@ -145,7 +154,7 @@ describe("PaginationBar", () => {
     const own = makeProvider();
     render(
       <DataViews provider={outer.provider}>
-        <PaginationBar provider={own.provider} />
+        <DataViewsPagination provider={own.provider} />
       </DataViews>,
     );
     load(own.source, buildMachines(2), 6);
@@ -489,7 +498,7 @@ describe("PaginationBar", () => {
     const { provider, source } = makeProvider();
     render(
       <StrictMode>
-        <PaginationBar provider={provider} />
+        <DataViewsPagination provider={provider} />
       </StrictMode>,
     );
     // The rehearsal mount released its hold; the live execution is the

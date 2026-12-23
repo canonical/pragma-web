@@ -8,17 +8,17 @@ import {
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import PaginationBar from "./PaginationBar.js";
+import { DataViewsPagination } from "../../pattern/DataViews/common/controls/DataViewsPagination/index.js";
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("PaginationBar SSR", () => {
+describe("DataViewsPagination SSR", () => {
   it("renders on the server, claiming nothing before results", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const { provider } = createMachineProvider();
-    const html = renderToString(<PaginationBar provider={provider} />);
+    const html = renderToString(<DataViewsPagination provider={provider} />);
     expect(html).toContain('aria-label="Pagination"');
     expect(html).toContain("Items per page");
     // No count yet, so no total and an empty summary.
@@ -29,17 +29,19 @@ describe("PaginationBar SSR", () => {
 
   it("leaves its root unmarked until the page hydrates", () => {
     const { provider } = createMachineProvider();
-    expect(renderToString(<PaginationBar provider={provider} />)).not.toContain(
-      "data-hydrated",
-    );
+    expect(
+      renderToString(<DataViewsPagination provider={provider} />),
+    ).not.toContain("data-hydrated");
   });
 
   it("renders the same markup twice and asks the source for nothing", () => {
     // No effect runs on the server, so the bar never observes the provider:
     // the source is not executed, and two renders of one provider agree.
     const { provider, source } = createMachineProvider();
-    const html = renderToString(<PaginationBar provider={provider} />);
-    expect(renderToString(<PaginationBar provider={provider} />)).toBe(html);
+    const html = renderToString(<DataViewsPagination provider={provider} />);
+    expect(renderToString(<DataViewsPagination provider={provider} />)).toBe(
+      html,
+    );
     expect(source.calls).toHaveLength(0);
     expect(provider.store.result.state.get().pendingRequestId).toBe(null);
   });
@@ -57,7 +59,7 @@ describe("PaginationBar SSR", () => {
         matched: 6,
       }),
     });
-    const html = renderToString(<PaginationBar provider={provider} />);
+    const html = renderToString(<DataViewsPagination provider={provider} />);
     // Every reachable page is a link the encoder spelled, host parameter kept.
     expect(html).toContain(
       'href="/machines?tab=overview&amp;page=1&amp;size=2"',
@@ -89,7 +91,7 @@ describe("PaginationBar SSR", () => {
         matched: 6,
       }),
     });
-    const html = renderToString(<PaginationBar provider={provider} />);
+    const html = renderToString(<DataViewsPagination provider={provider} />);
     expect(html).toContain('href="/machines?view=x&amp;page=1&amp;size=2"');
     expect(html).toContain('type="hidden" name="view" value="x"');
   });
@@ -107,7 +109,7 @@ describe("PaginationBar SSR", () => {
         matched: 5,
       }),
     });
-    const html = renderToString(<PaginationBar provider={provider} />);
+    const html = renderToString(<DataViewsPagination provider={provider} />);
     expect(html).toContain("Showing 1–2 out of 5 items");
     expect(html).toContain("of 3 pages");
     expect(source.calls).toHaveLength(0);
@@ -116,7 +118,7 @@ describe("PaginationBar SSR", () => {
   it("carries the words it is given in the server's markup", () => {
     const { provider } = createMachineProvider();
     const html = renderToString(
-      <PaginationBar
+      <DataViewsPagination
         provider={provider}
         messages={{ rowsPerPage: () => "Lignes par page", pagination: "Pages" }}
       />,

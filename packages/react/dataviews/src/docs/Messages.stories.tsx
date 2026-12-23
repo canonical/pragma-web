@@ -29,7 +29,6 @@ import {
   DataViewsTable,
 } from "../lib/pattern/DataViews/index.js";
 import Component from "../lib/pattern/DataViews/Provider.js";
-import { PaginationBar } from "../lib/subcomponent/PaginationBar/index.js";
 import { withAppScope } from "../storybook/decorators/index.js";
 import { useMachineProvider } from "../storybook/machines/index.js";
 
@@ -195,7 +194,7 @@ export const FrenchLocale: Story = {
   },
 };
 
-/** Standalone parts are their own root, so each takes `messages` itself. */
+/** A part given a provider is its own root, so each takes `messages` itself. */
 export const StandaloneParts: Story = {
   name: "Standalone parts",
   render: function RenderStandaloneParts(): ReactElement {
@@ -209,7 +208,7 @@ export const StandaloneParts: Story = {
           messages={fr}
           labels={FRENCH_LABELS}
         />
-        <PaginationBar
+        <DataViewsPagination
           provider={provider}
           sizes={[5, 10]}
           messages={fr}

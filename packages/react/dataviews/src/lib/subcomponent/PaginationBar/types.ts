@@ -1,5 +1,4 @@
 import type {
-  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   RowRecord,
@@ -15,14 +14,10 @@ type OwnProps<
 > = {
   /** The provider created by `createDataViewsProvider` whose window the bar pages. */
   readonly provider: DataViewsProvider<TFields, TRow>;
-  /**
-   * The words the bar renders, over the English record: a standalone bar is
-   * its own root. The connected bar takes its root's instead. Define a
-   * worded message once: a new function on every render re-renders the bar.
-   */
-  readonly messages?: Partial<DataViewsMessages>;
-  /** The names of the collection's data, in the reader's language. */
-  readonly labels?: DataViewsLabels<TFields>;
+  /** Every message the bar renders, resolved. */
+  readonly messages: DataViewsMessages;
+  /** The names the bar gives the data, resolved. */
+  readonly names: ResolvedLabels;
   /** The navigation's accessible name. Defaults to the messages' `pagination`. */
   readonly label?: string;
   /**
@@ -42,16 +37,14 @@ type OwnProps<
 };
 
 /**
- * Props of the pagination bar. The root is a `nav`, so it extends native nav
- * props. `children` is excluded: the bar's contents are derived from the
- * window and what the source can count. So are `role`, which would override
- * the nav's `navigation` role, and `aria-label` and `aria-labelledby`, which
- * would override the name it takes from `label`.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
+ * Props of the bar within its UI scope, with its words and names resolved.
+ * The root is a `nav`, so it extends native nav props. `children` is
+ * excluded: the bar's contents are derived from the window and what the
+ * source can count. So are `role`, which would override the nav's
+ * `navigation` role, and `aria-label` and `aria-labelledby`, which would
+ * override the name it takes from `label`. Never exported from the package.
  */
-export type PaginationBarProps<
+export type ScopedPaginationBarProps<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = OwnProps<TFields, TRow> &
@@ -63,17 +56,3 @@ export type PaginationBarProps<
     | "aria-label"
     | "aria-labelledby"
   >;
-
-/**
- * Props of the bar's body within its UI scope: the bar's own, with its
- * words and names resolved. Never exported from the package.
- */
-export type ScopedPaginationBarProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = Omit<PaginationBarProps<TFields, TRow>, "messages" | "labels"> & {
-  /** Every message the bar renders, resolved. */
-  readonly messages: DataViewsMessages;
-  /** The names the bar gives the data, resolved. */
-  readonly names: ResolvedLabels;
-};

@@ -38,7 +38,14 @@ const meta = {
 } satisfies Meta<typeof Component>;
 
 export default meta;
-type Story = StoryObj<typeof Component>;
+/** The part's own args: the story's root gives the provider, and the words come from the toolbar. */
+type StoryPaginationProps = Omit<
+  DataViewsPaginationProps,
+  "provider" | "messages" | "labels"
+> &
+  StoryWords;
+
+type Story = StoryObj<StoryPaginationProps>;
 
 const columns = createColumns({
   collection: machineCollection,
@@ -64,7 +71,10 @@ const composition = `<DataViews provider={provider}>
 </DataViews>`;
 
 /** A composed collection inside the story's root: its table and its pagination part. */
-function ComposedMachines(args: DataViewsPaginationProps): ReactElement {
+function ComposedMachines({
+  messages: _words,
+  ...args
+}: StoryPaginationProps): ReactElement {
   return (
     <>
       <DataViewsTable columns={columns} label="Machines" />
@@ -77,9 +87,7 @@ function ComposedMachines(args: DataViewsPaginationProps): ReactElement {
 const onlyFailed = "status=failed&page=1&size=5";
 
 /**
- * In a composition: the part pages the root's provider and takes no provider
- * of its own. It renders exactly what `PaginationBar` renders for that
- * provider.
+ * In a composition: the part pages the root's provider and speaks its words.
  */
 export const InAComposition: Story = {
   name: "In a composition",
@@ -140,10 +148,9 @@ function ServerRenderedPagination({
   navigation,
   messages,
   ...args
-}: DataViewsPaginationProps &
-  StoryWords & {
-    readonly navigation: () => NavigationAdapter;
-  }): ReactElement {
+}: StoryPaginationProps & {
+  readonly navigation: () => NavigationAdapter;
+}): ReactElement {
   const [markup] = useState(() => {
     const provider = createDataViewsProvider({
       collection: machineCollection,

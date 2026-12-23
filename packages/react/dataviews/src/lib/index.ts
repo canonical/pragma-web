@@ -64,9 +64,6 @@ export {
   DataViewsTable,
   useDataViews,
 } from "./pattern/index.js";
-export type {
-  DataTableSettingsMenuProps,
-  PaginationBarProps,
-} from "./subcomponent/index.js";
-export { DataTableSettingsMenu, PaginationBar } from "./subcomponent/index.js";
+export type { DataTableSettingsMenuProps } from "./subcomponent/index.js";
+export { DataTableSettingsMenu } from "./subcomponent/index.js";
 export type { DataTableVirtualization } from "./virtualization/types.js";

@@ -44,7 +44,6 @@ import {
   DataViewsSortPanel,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
-import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
 const fields = [
   { field: "name", kind: "text", label: "Host" },
@@ -422,7 +421,7 @@ describe("the data is named through one cascade", () => {
     const hosts = { noun: { singular: "host", plural: "hosts" } };
     await renderAtRest(
       <>
-        <PaginationBar provider={provide()} labels={hosts} />
+        <DataViewsPagination provider={provide()} labels={hosts} />
         <DataCards
           provider={provide()}
           fields={[{ id: "name" }, { id: "status" }]}

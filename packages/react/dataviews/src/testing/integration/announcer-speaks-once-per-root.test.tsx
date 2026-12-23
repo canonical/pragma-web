@@ -32,7 +32,6 @@ import {
   DataViewsSortPanel,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
-import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
 const columns = createColumns({
   collection: machines,
@@ -101,7 +100,7 @@ describe("the announcer speaks once per root", () => {
     render(
       <>
         <DataViewsTable provider={provider} columns={columns} label="Alone" />
-        <PaginationBar provider={provider} />
+        <DataViewsPagination provider={provider} />
       </>,
     );
     const regions = Array.from(listRegions());

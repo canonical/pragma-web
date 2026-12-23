@@ -59,7 +59,7 @@ The bindings entry is for code that binds DataViews to a UI, as a renderer does.
 
 ## Standalone and connected
 
-Each renderer comes in two forms. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataViewsTable` and `DataViewsTable` are such a pair. Step 4 builds one.
+A renderer reaches its provider in one of two ways. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataViewsTable` does both: it reads the root unless it is given a `provider`. Step 4 builds the two as a pair.
 
 ## Step 1: a plain list
 

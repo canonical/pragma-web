@@ -1,7 +1,6 @@
 /**
  * @canonical/dataviews-react — React bindings for @canonical/dataviews-core:
- * the DataViews root and its parts, the DataViewsTable with its settings menu, the
- * PaginationBar and the query chips.
+ * the DataViews root and its parts, and the hooks that read the root.
  *
  * @packageDocumentation
  */

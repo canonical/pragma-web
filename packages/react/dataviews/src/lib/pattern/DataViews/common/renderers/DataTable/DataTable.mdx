@@ -130,11 +130,11 @@ To open on an order, issue it once the provider is built, before anything observ
 Place the pagination bar beside the table, over the same provider. It sits beneath the rows and sticks to the bottom of whatever scrolls the two. A control focused in the table stops clear of it; for a taller sticky bar of your own, set `--data-table-focus-clearance` on the table's root to the bar's height.
 
 ```tsx
-import { DataViewsTable, PaginationBar } from "@canonical/dataviews-react";
+import { DataViewsPagination, DataViewsTable } from "@canonical/dataviews-react";
 
 <>
   <DataViewsTable provider={provider} columns={columns} label="Machines" />
-  <PaginationBar provider={provider} sizes={[5, 10, 25]} />
+  <DataViewsPagination provider={provider} sizes={[5, 10, 25]} />
 </>;
 ```
 
