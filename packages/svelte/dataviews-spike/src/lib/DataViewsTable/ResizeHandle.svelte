@@ -40,6 +40,10 @@
         direction:
           getComputedStyle(readCell()).direction === "rtl" ? "rtl" : "ltr",
       }),
+      requestFrame: (run) => {
+        const frame = requestAnimationFrame(run);
+        return () => cancelAnimationFrame(frame);
+      },
       onPlacing: () => root.announcer.announce(hint),
     }),
   );

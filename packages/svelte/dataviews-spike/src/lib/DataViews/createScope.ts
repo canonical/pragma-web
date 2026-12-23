@@ -92,7 +92,7 @@ export default function createScope(
       return readChannel(root.provider.store.selection.state);
     },
     get filters() {
-      const { handles } = root;
+      const { handles } = root.inputs;
       const filters = cache.get(handles) ?? createFilters(handles);
       cache.set(handles, filters);
       return filters;

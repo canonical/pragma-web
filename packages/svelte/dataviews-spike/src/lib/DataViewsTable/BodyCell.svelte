@@ -2,7 +2,7 @@
   import {
     assertInvariant,
     type RowChannels,
-    readProviderHost,
+    readApplicability,
     spellFieldValue,
   } from "@canonical/dataviews-core/bindings";
   import type { Snippet } from "svelte";
@@ -27,7 +27,8 @@
   const root = getRoot();
   const applies = $derived(
     column.field === undefined ||
-      readProviderHost(root.provider).readApplicability(
+      readApplicability(
+        root.provider,
         column.field,
         readChannel(channels.record),
       ) === "applies",

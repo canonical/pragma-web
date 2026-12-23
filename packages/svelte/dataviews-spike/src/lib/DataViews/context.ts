@@ -5,7 +5,7 @@ import type {
 } from "@canonical/dataviews-core";
 import type {
   Announcer,
-  FilterHandles,
+  FilterInputs,
   ResolvedLabels,
 } from "@canonical/dataviews-core/bindings";
 import { createContext } from "svelte";
@@ -13,9 +13,8 @@ import { createContext } from "svelte";
 /** The root's value: accessors, so a part follows a replaced provider. */
 export type DataViewsRoot = {
   readonly provider: DataViewsProvider;
-  readonly handles: FilterHandles<readonly SchemaFieldDefinition[]>;
-  /** End the filters' typing: the next text is a history step of its own. */
-  readonly endSessions: () => void;
+  /** The filters' records, shared by the form and the application's own. */
+  readonly inputs: FilterInputs<readonly SchemaFieldDefinition[]>;
   readonly messages: DataViewsMessages;
   readonly names: ResolvedLabels;
   readonly announcer: Pick<Announcer, "announce">;

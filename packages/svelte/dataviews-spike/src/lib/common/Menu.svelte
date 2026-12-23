@@ -1,11 +1,12 @@
 <script module lang="ts">
+  /** An item of the core's, with what choosing it does. */
   export type MenuEntry = {
-    readonly key: string;
+    readonly id: string;
     readonly label: string;
-    readonly disabled?: boolean;
+    readonly disabled: boolean;
     /** Where the item leads before scripts run. */
     readonly href?: string | null;
-    readonly onchoose?: () => void;
+    readonly onchoose: () => void;
   };
 </script>
 
@@ -17,12 +18,15 @@
   let {
     label,
     icon,
+    waiting,
     entries,
     disabled = false,
     class: className,
   }: {
     label: string;
     icon: string;
+    /** Why nothing can be chosen yet, said above the items. */
+    waiting: string | null;
     /** In groups, a line between two. */
     entries: readonly (readonly MenuEntry[])[];
     disabled?: boolean;
@@ -33,7 +37,21 @@
   const root = getRoot();
   let menu: HTMLElement;
   let isOpen = $state(false);
-  const groups = $derived(entries.filter((group) => group.length > 0));
+  const groups = $derived(
+    [
+      waiting === null
+        ? []
+        : [
+            {
+              id: "waiting",
+              label: waiting,
+              disabled: true,
+              onchoose: () => {},
+            },
+          ],
+      ...entries,
+    ].filter((group) => group.length > 0),
+  );
 
   // A reader may open it before scripts run, when nothing heard it.
   $effect(() => {
@@ -80,25 +98,25 @@
     else if (focusItem(event.key)) event.preventDefault();
   }}
 >
-  {#each groups as group, at (group[0]?.key)}
+  {#each groups as group, at (group[0]?.id)}
     {#if at > 0}<hr />{/if}
-    {#each group as { key, label: text, disabled: off, href, onchoose } (key)}
+    {#each group as { id, label: text, disabled: off, href, onchoose } (id)}
       {#if root.hydrated}
         <button
           type="button"
-          id="{uid}-{key}"
+          id="{uid}-{id}"
           role="menuitem"
           tabindex="-1"
           aria-disabled={off ? "true" : undefined}
           onclick={() => {
             if (off) return;
-            onchoose?.();
+            onchoose();
             menu.hidePopover();
           }}>{text}</button
         >
       {:else if href && !off}
         <!-- A plain link until a menu's keys work. -->
-        <a id="{uid}-{key}" {href}>{text}</a>
+        <a id="{uid}-{id}" {href}>{text}</a>
       {/if}
     {/each}
   {/each}

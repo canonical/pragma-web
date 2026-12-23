@@ -5,9 +5,9 @@
     type QuickFilters,
     readKeyPress,
   } from "@canonical/dataviews-core/bindings";
+  import { moveFocus } from "@canonical/dataviews-core/focus";
   import HiddenFields from "../common/HiddenFields.svelte";
   import { getRoot } from "../DataViews/context.js";
-  import { listTabbable } from "../focus/findTabbable.js";
 
   let { filter, filters }: { filter: QuickFilter; filters: QuickFilters } =
     $props();
@@ -114,7 +114,12 @@
     }}
     ontoggle={({ newState }) => {
       isOpen = newState === "open";
-      if (isOpen && panel) (listTabbable(panel)[0] ?? panel).focus();
+      if (isOpen && panel) {
+        moveFocus(
+          panel.parentElement ?? panel,
+          { kind: "control", id: filter.panelId },
+        );
+      }
       // The press that closed it can have moved focus on already.
       else if (hadFocus && document.activeElement === document.body) {
         trigger?.focus();

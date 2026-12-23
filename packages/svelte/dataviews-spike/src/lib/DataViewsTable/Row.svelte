@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
     type RowChannels,
-    readProviderHost,
+    readApplicability,
     readRowName,
     spellFieldValue,
   } from "@canonical/dataviews-core/bindings";
@@ -30,10 +30,8 @@
   const selected = $derived(readChannel(channels.selected));
   const heading = $derived(columns.find(({ rowHeader }) => rowHeader));
   const readHeader = (field: string): string | null =>
-    readProviderHost(root.provider).readApplicability(
-      field,
-      readChannel(channels.record),
-    ) === "applies" && channels.fields[field] !== undefined
+    readApplicability(root.provider, field, readChannel(channels.record)) ===
+      "applies" && channels.fields[field] !== undefined
       ? spellFieldValue(field, readChannel(channels.fields[field]), root.names)
       : null;
   const named = $derived(

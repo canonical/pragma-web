@@ -7,13 +7,13 @@
     "types": ["node", "svelte", "vitest/globals", "vite/client"],
     "paths": {
       "@canonical/dataviews-core": [
-        "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/index.ts"
+        "../../../../feat-dataviews-example-records/packages/runtime/dataviews/src/index.ts"
       ],
       "@canonical/dataviews-core/testing": [
-        "../../../../feat-dataviews-core-contract/packages/runtime/dataviews/testing/index.ts"
+        "../../../../feat-dataviews-example-records/packages/runtime/dataviews/testing/index.ts"
       ],
       "@canonical/dataviews-core/*": [
-        "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/lib/*/index.ts"
+        "../../../../feat-dataviews-example-records/packages/runtime/dataviews/src/lib/*/index.ts"
       ],
       "@canonical/dataviews-svelte": ["./src/types/api/index.ts"],
       "@canonical/dataviews-svelte/*": ["./src/types/api/*.ts"]

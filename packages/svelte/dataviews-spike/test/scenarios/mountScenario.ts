@@ -5,7 +5,7 @@ import type {
 } from "@canonical/dataviews-core/testing";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { vi } from "vitest";
-import createPageDriver from "../../../../../../feat-dataviews-core-contract/packages/react/dataviews/testing/scenarios/createPageDriver.js";
+import createPageDriver from "../../../../../../feat-dataviews-example-records/packages/react/dataviews/testing/scenarios/createPageDriver.js";
 // Built by globalSetup: the same page, compiled for a server.
 // @ts-expect-error: built without types
 import renderPage from "../../.scenarios/server.js";

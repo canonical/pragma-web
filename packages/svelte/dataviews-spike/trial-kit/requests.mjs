@@ -1,7 +1,5 @@
 /**
- * Counts what each move of the address asks of SvelteKit's `load`. Build first,
- * with `CORE=asis` for the core as it is, or `VITE_KEPT=skip` for an adapter
- * that leaves out the moves that keep the query.
+ * Counts what each move of the address asks of SvelteKit's `load`. Build first.
  */
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
@@ -66,6 +64,16 @@ const refresh = ["refresh", (page) => page.click("#refresh")];
 const sort = ["sort", (page) => page.click("#sort")];
 const reload = ["reload", (page) => page.reload({ waitUntil: "networkidle" })];
 
+const saveAs = (name) => [
+  `save as ${name}`,
+  async (page) => {
+    await page.locator("[commandfor$=save-as][command=show-modal]").click();
+    await page.keyboard.type(name);
+    await page.keyboard.press("Enter");
+  },
+];
+const clear = ["clear", (page) => page.fill("#search", "")];
+
 try {
   await visit("/load", [refresh, sort, back, refresh, forward, reload]);
   await visit("/load?size=5", [refresh, sort, back]);
@@ -77,15 +85,26 @@ try {
   const photo = ["open a photo", (page) => page.click("#modal")];
   await visit("/load", [photo, back, sort, back]);
   await visit("/initial", [refresh, sort, back]);
+  await visit("/initial", [clear, refresh, reload]);
+  await visit("/initial?size=5", [refresh]);
+  await visit("/initial?name__contains=node-1", [refresh, sort, back]);
+  await visit("/initial-read", [refresh, sort, back, clear, refresh]);
   await visit("/views?page=1&size=5", [
+    saveAs("One"),
+    saveAs("Two"),
     [
-      "save as a view",
-      async (page) => {
-        await page.locator("[commandfor$=save-as][command=show-modal]").click();
-        await page.keyboard.type("Mine");
-        await page.keyboard.press("Enter");
-      },
+      "open One",
+      (page) =>
+        page.locator(".data-views-saved-views select").selectOption({ label: "One" }),
     ],
+    refresh,
+    back,
+    back,
+    back,
+    forward,
+  ]);
+  await visit("/views?page=1&size=5", [
+    saveAs("Mine"),
     refresh,
     back,
     forward,
@@ -105,14 +124,7 @@ try {
     reload,
   ]);
   await visit("/views?page=1&size=5", [
-    [
-      "save as a view",
-      async (page) => {
-        await page.locator("[commandfor$=save-as][command=show-modal]").click();
-        await page.keyboard.type("Mine");
-        await page.keyboard.press("Enter");
-      },
-    ],
+    saveAs("Mine"),
     photo,
     back,
     reload,

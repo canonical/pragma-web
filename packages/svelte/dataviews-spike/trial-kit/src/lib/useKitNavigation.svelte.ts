@@ -100,10 +100,7 @@ export default function useKitNavigation(): NavigationAdapter {
       navigate(url, options) {
         // Over a move still loading its rows, this one has to load them.
         const isLoaded =
-          "keepsQuery" in (options ?? {}) &&
-          (options as { keepsQuery?: boolean }).keepsQuery === true &&
-          (asked === null || asked.isLoaded);
-        if (import.meta.env.VITE_KEPT === "skip" && isLoaded) return;
+          options?.keepsQuery === true && asked?.isLoaded !== false;
         const move: Move = {
           isLoaded,
           href: new URL(url, readUrl()).href,

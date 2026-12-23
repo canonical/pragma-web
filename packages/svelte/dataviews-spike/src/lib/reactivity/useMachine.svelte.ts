@@ -41,9 +41,15 @@ export default function useMachine<
     names: root.names,
     announcer: root.announcer,
   });
+  let isMounted = false;
   const machine = $derived.by((): TMachine => {
     const { provider } = root;
-    return untrack(() => create({ provider, ...readWords() }, getConfig()));
+    return untrack(() => {
+      const made = create({ provider, ...readWords() }, getConfig());
+      // One that replaces another is never drawn as before scripts ran.
+      if (isMounted) made.observe()();
+      return made;
+    });
   });
   // Hands the machine the root's words and the part's config before the
   // markup is drawn with them, whenever either changes.
@@ -55,6 +61,7 @@ export default function useMachine<
   // Has the machine follow the store while mounted; only another provider's
   // machine starts it again.
   $effect(() => {
+    isMounted = true;
     const { observe } = machine;
     return untrack(observe);
   });

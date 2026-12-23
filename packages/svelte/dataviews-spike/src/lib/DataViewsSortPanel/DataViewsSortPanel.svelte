@@ -1,18 +1,17 @@
 <script lang="ts">
-  import { createSortControls } from "@canonical/dataviews-core/bindings";
+  import { createSortPanel } from "@canonical/dataviews-core/bindings";
   import { getRoot } from "../DataViews/context.js";
-  import followFocus from "../focus/followFocus.svelte.js";
+  import { reportFocus, serveFocus } from "../focus/followFocus.svelte.js";
   import useMachine from "../reactivity/useMachine.svelte.js";
-  import useSpelled from "../reactivity/useSpelled.svelte.js";
 
   let { label }: { label?: string | undefined } = $props();
 
   const uid = $props.id();
   const root = getRoot();
-  const sort = useMachine(createSortControls, () => ({}));
+  const sort = useMachine(createSortPanel, () => ({}));
   const { stated, summary } = $derived(sort.state);
 
-  const terms = useSpelled(root, () =>
+  const terms = $derived(
     stated.map(({ field, direction }, at) => ({
       field,
       text: root.messages.sortTerm({
@@ -42,10 +41,7 @@
         ] as const
       ).map((action) => ({
         ...action,
-        href:
-          root.hydrated || !action.isOffered
-            ? null
-            : sort.machine.spellHref(action.change),
+        href: action.isOffered ? sort.machine.spellHref(action.change) : null,
       })),
     })),
   );
@@ -58,13 +54,14 @@
   data-control="panel"
   tabindex="-1"
   aria-label={label ?? root.messages.sortPanel}
-  {@attach followFocus(() => sort.machine)}
+  {@attach serveFocus(() => sort.machine)}
+  {@attach reportFocus(() => sort.machine)}
 >
   {#if stated.length === 0}
     <p>{summary}</p>
   {:else}
     <ol>
-      {#each terms.current as { field, text: term, actions } (field)}
+      {#each terms as { field, text: term, actions } (field)}
         <li>
           <span id="{uid}-{field}">{term}</span>
           {#each actions as { action, text, change, isOffered, href } (action)}

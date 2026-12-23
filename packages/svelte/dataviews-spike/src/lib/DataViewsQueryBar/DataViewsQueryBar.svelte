@@ -2,6 +2,7 @@
   import {
     createQueryBar,
     createQuickFilters,
+    ENTRY_ID,
     listHiddenFields,
     QUERY_KEYS,
     type QueryBarPreset,
@@ -13,7 +14,7 @@
   import Icon from "../common/Icon.svelte";
   import { getRoot } from "../DataViews/context.js";
   import DataViewsFilters from "../DataViewsFilters/DataViewsFilters.svelte";
-  import followFocus from "../focus/followFocus.svelte.js";
+  import { reportFocus, serveFocus } from "../focus/followFocus.svelte.js";
   import useMachine from "../reactivity/useMachine.svelte.js";
   import useSpelled from "../reactivity/useSpelled.svelte.js";
   import QueryChip from "./QueryChip.svelte";
@@ -113,13 +114,17 @@
     // An open clause applies before the press on a quick filter lands.
     if (isInQuick(relatedTarget)) bar.machine.leave();
   }}
-  {@attach followFocus(() => ({
-    ...bar.machine,
-    arrive: (id) => {
-      if (isInQuick(document.activeElement)) bar.machine.leave();
-      else bar.machine.arrive(id);
-    },
-  }))}
+  {@attach serveFocus(() => bar.machine)}
+  {@attach reportFocus(() => {
+    const { arrive, leave } = bar.machine;
+    return {
+      arrive: (id) => {
+        if (isInQuick(document.activeElement)) leave();
+        else arrive(id);
+      },
+      leave,
+    };
+  })}
 >
   <svelte:element
     this={linked ? "form" : "div"}
@@ -152,11 +157,11 @@
           </ul>
         {/if}
         <input
-          {...root.hydrated ? combobox("entry", "") : {}}
+          {...root.hydrated ? combobox(ENTRY_ID, "") : {}}
           type={root.hydrated ? "text" : "search"}
           class="ds query-input-entry"
-          data-control="entry"
-          tabindex={root.hydrated && view.tabStop !== "entry" ? -1 : 0}
+          data-control={ENTRY_ID}
+          tabindex={root.hydrated && view.tabStop !== ENTRY_ID ? -1 : 0}
           name={linked ? QUERY_KEYS.search : undefined}
           disabled={!root.hydrated && !linked}
           aria-label={name}
@@ -164,7 +169,7 @@
             ? undefined
             : messages.queryBarPlaceholder}
           bind:value={
-            () => view.text, (text) => bar.machine.type("entry", text)
+            () => view.text, (text) => bar.machine.type(ENTRY_ID, text)
           }
         />
       </div>
@@ -208,24 +213,16 @@
     <div
       bind:this={quickPart}
       class="quick-filters"
-      onfocusin={({ target }) => {
-        const id = readControl(target);
-        if (id !== undefined) quick.machine.arrive(id);
-      }}
-      onfocusoutcapture={({ target, relatedTarget }) => {
+      onfocusoutcapture={({ relatedTarget }) => {
         // Focus going to a chip arrives before what is typed here applies,
         // which can remove that very chip.
         const next = readControl(relatedTarget);
         if (next !== undefined && !isInQuick(relatedTarget)) {
           bar.machine.arrive(next);
         }
-        const id = readControl(target);
-        if (id !== undefined) quick.machine.leave(id);
       }}
-      {@attach followFocus(() => ({
-        state: quick.machine.state,
-        focused: quick.machine.focused,
-      }))}
+      {@attach serveFocus(() => quick.machine)}
+      {@attach reportFocus(() => quick.machine, { atOnce: true })}
     >
       {#each quick.state.filters as filter (filter.field)}
         <QuickFilter {filter} filters={quick.machine} />

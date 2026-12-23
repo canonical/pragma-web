@@ -9,7 +9,6 @@
   import {
     createAnnouncer,
     createFilterInputs,
-    readProviderHost,
     resolveLabels,
     resolveMessages,
   } from "@canonical/dataviews-core/bindings";
@@ -29,9 +28,7 @@
   const widest = $derived(provider as unknown as DataViewsProvider);
   const words = $derived(resolveMessages(messages));
   const names = $derived(resolveLabels(provider.collection, labels));
-  const inputs = $derived(
-    createFilterInputs({ host: readProviderHost(widest) }),
-  );
+  const inputs = $derived(createFilterInputs({ provider: widest }));
   const announcer = createAnnouncer();
   let hydrated = $state(false);
 
@@ -39,11 +36,8 @@
     get provider() {
       return widest;
     },
-    get handles() {
-      return inputs.handles;
-    },
-    get endSessions() {
-      return inputs.endSessions;
+    get inputs() {
+      return inputs;
     },
     get messages() {
       return words;

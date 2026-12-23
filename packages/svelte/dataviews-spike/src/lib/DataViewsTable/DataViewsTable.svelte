@@ -21,13 +21,14 @@
     resolveDisplayStatus,
     resolveTableGeometry,
   } from "@canonical/dataviews-core/bindings";
+  import { watchTabStops } from "@canonical/dataviews-core/focus";
   import { type Snippet, untrack } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import type { DeclaredColumns } from "../../types/api/columns.js";
   import { readDeclared } from "../columns/createColumns.js";
   import { type ColumnRegistry, setRegistry } from "../columns/types.js";
   import { getRoot } from "../DataViews/context.js";
-  import followFocus from "../focus/followFocus.svelte.js";
+  import { serveFocus } from "../focus/followFocus.svelte.js";
   import useSteadyFocus from "../focus/useSteadyFocus.svelte.js";
   import readChannel from "../reactivity/readChannel.js";
   import useMachine from "../reactivity/useMachine.svelte.js";
@@ -35,7 +36,6 @@
   import HeaderCell from "./HeaderCell.svelte";
   import Row from "./Row.svelte";
   import type { GetRowLabel, HeadedColumn } from "./types.js";
-  import watchTabbable from "./watchTabbable.js";
 
   let {
     columns,
@@ -97,22 +97,10 @@
     }),
   );
   setTable({ columns: arrangement });
-  const { shown, waiting, geometry } = $derived(arrangement.state);
+  const { shown, headings, waiting, geometry } = $derived(arrangement.state);
   useSteadyFocus(() => shown);
-  const changesOf = $derived(
-    new Map(
-      arrangement.state.settings.map(({ column, changes }) => [
-        column.id,
-        changes,
-      ]),
-    ),
-  );
-
   const sort = useMachine(createSortControls, () => ({}));
-  const { places, stated, refusal } = $derived(sort.state);
-  const primary = $derived(
-    shown.find(({ field = "" }) => places.get(field)?.position === 1),
-  );
+  const { places, primary, refusal, linked } = $derived(sort.state);
 
   // What the application draws in place of a value or a heading.
   const contents = new SvelteSet<Parameters<ColumnRegistry["register"]>[0]>();
@@ -183,14 +171,10 @@
   );
 
   // Before scripts run, only the links of a heading or the settings take Tab.
-  let hasTabbable = $state<boolean | null>(null);
-  const hasLinks = $derived.by(() => {
-    const { slice, window } = store.query.state.get();
-    return (
-      store.query.spellHref({ slice, window }) !== null &&
-      (settings !== undefined || shown.some(({ sortable }) => sortable))
-    );
-  });
+  let hasTabStop = $state<boolean | null>(null);
+  const hasLinks = $derived(
+    linked && (settings !== undefined || headings.some((one) => one.sortable)),
+  );
 </script>
 
 <!-- First: what each column draws is known before the header is drawn. -->
@@ -200,17 +184,18 @@
   <table
     {id}
     class="table dense"
-    tabindex={(hasTabbable ?? hasLinks) ? -1 : 0}
+    tabindex={(hasTabStop ?? hasLinks) ? -1 : 0}
     aria-label={label}
     aria-busy={result.pendingRequestId !== null}
     style:--data-table-columns={template}
     bind:contentRect={content}
-    {@attach watchTabbable((has) => {
-      hasTabbable = has;
-    })}
+    {@attach (table) =>
+      watchTabStops(table, (has) => {
+        hasTabStop = has;
+      })}
   >
     <thead class="header">
-      <tr class="row" {@attach followFocus(() => arrangement.machine, { onlyIfLost: true })}>
+      <tr class="row" {@attach serveFocus(() => arrangement.machine, () => ({ onlyIfLost: true }))}>
         {#if selectable}
           <th
             scope="col"
@@ -228,22 +213,19 @@
             />
           </th>
         {/if}
-        {#each shown as column, at (column.id)}
-          {@const drawn = readHeading(column)}
+        {#each headings as heading, at (heading.column.id)}
+          {@const { column, field } = heading}
           <HeaderCell
-            {column}
-            content={drawn}
-            changes={assertInvariant(
-              changesOf.get(column.id),
-              "a setting for every column",
-            )}
+            {heading}
+            content={readHeading(column)}
             {waiting}
             sort={sort.machine}
-            place={places.get(column.field ?? "")}
-            isPrimary={column === primary}
-            isStated={stated.some(({ field }) => field === column.field)}
-            refusal={refusal?.field === column.field
-              ? (refusal?.text ?? null)
+            place={places.get(field)}
+            isPrimary={column.id === primary}
+            refusal={refusal !== null &&
+            (refusal.column ?? column.id) === column.id &&
+            refusal.field === field
+              ? refusal.text
               : null}
             interaction={geometry.interaction}
             width={widths[at] ?? 0}
@@ -253,7 +235,6 @@
                 "a declared sizing for every column",
               ),
             )}
-            isLast={at === shown.length - 1}
             onchange={(change) => arrangement.machine.change(column.id, change)}
           />
         {/each}
