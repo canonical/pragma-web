@@ -90,6 +90,34 @@ describe("createSchema", () => {
     );
   });
 
+  it("rejects a label for an option the field does not declare", () => {
+    expect(() =>
+      createSchema([
+        {
+          field: "status",
+          kind: "choices",
+          options: ["running", "failed"],
+          optionLabels: { runing: "Running" },
+        },
+      ]),
+    ).toThrow(
+      'choices field "status" labels "runing", which is not one of its options',
+    );
+  });
+
+  it("takes a label for a number option, and for any value of the server's", () => {
+    const labelled = createSchema([
+      {
+        field: "priority",
+        kind: "choices",
+        options: [1, 2],
+        optionLabels: { 1: "Low" },
+      },
+      { field: "zone", kind: "choices", optionLabels: { north: "North" } },
+    ]);
+    expect(labelled.fieldNames).toEqual(["priority", "zone"]);
+  });
+
   it("rejects choices fields without options, non-finite options or colliding options", () => {
     expect(() =>
       createSchema([{ field: "status", kind: "choices", options: [] }]),

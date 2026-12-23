@@ -44,7 +44,9 @@ export type ChoicesField = {
   /**
    * Each option's default label, in one language, by its value: what a
    * filter, a cell and the scope text show for it. A root's `labels`
-   * overrides it per locale; an option without one shows its value.
+   * overrides it per locale; an option without one shows its value. A
+   * label for a value `options` does not list throws when the schema is
+   * created; where `options` is left out, any value may have one.
    */
   readonly optionLabels?: { readonly [value: string]: string };
 };
