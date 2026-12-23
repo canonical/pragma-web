@@ -255,6 +255,14 @@ export const ComboboxInput = <Value extends string = string>(
     }
   }, [isLocked]);
 
+  const handlePopoverChange = (nextValues: Value[]) => {
+    // A footer action disables its own button, which would lose the focus.
+    if (document.activeElement?.closest(".footer")) {
+      inputRef.current?.focus();
+    }
+    commitValues(nextValues);
+  };
+
   const removeChipAt = useCallback(
     (index: number, focusFallback: "next" | "previous" | "none") => {
       if (disabled || readOnly) {
@@ -508,7 +516,7 @@ export const ComboboxInput = <Value extends string = string>(
         items={filteredItems}
         multiple={multiple}
         selectedValues={selectedValues}
-        onSelectedValuesChange={commitValues}
+        onSelectedValuesChange={handlePopoverChange}
         combobox={combobox}
         listLabel={ariaLabel}
         listLabelledBy={ariaLabelledBy}

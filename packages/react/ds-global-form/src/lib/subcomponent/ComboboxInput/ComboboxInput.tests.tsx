@@ -252,6 +252,34 @@ describe("ComboboxInput", () => {
   });
 
   describe("typing and keys", () => {
+    it.each(["Select all", "Clear", "Reset"])(
+      "returns focus to the text after %s in the footer",
+      (name) => {
+        render(
+          <>
+            {/* jsdom shows no popover, and cannot focus what is not drawn. */}
+            <style>{"[popover] { display: block; }"}</style>
+            <Component
+              aria-label="Fruits"
+              multiple
+              showFooter
+              options={fruits}
+              defaultValue={["apple"]}
+              initialSelectedValues={[]}
+            />
+          </>,
+        );
+        const input = screen.getByRole("combobox");
+        fireEvent.click(input);
+        const button = screen.getByRole("button", { name, hidden: true });
+        act(() => button.focus());
+        fireEvent.click(button);
+        expect(button).toBeDisabled();
+        expect(input).toHaveFocus();
+        expect(input).toHaveAttribute("aria-expanded", "true");
+      },
+    );
+
     it("chooses nothing on Enter after a click back in the text", () => {
       const onChange = vi.fn();
       render(
