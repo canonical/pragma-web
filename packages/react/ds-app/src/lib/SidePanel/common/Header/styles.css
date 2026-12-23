@@ -66,23 +66,13 @@
     > .close {
       flex: 0 0 auto;
       /*
-        Button tightens padding-inline-start when it has an icon, which suits an
-        icon+label button but leaves an icon-only one lopsided (8px vs 16px).
-        Equalise both sides through Button's own custom-property API, as
-        Modal's header does.
-      */
-      --button-padding-inline-start: var(--dimension-100);
-      --button-padding-inline-end: var(--dimension-100);
-
-      /*
         An icon-only button has no text, so it has no baseline of its own and
         the browser would make one up from the icon's box. A zero-width
-        character gives it a line of text in its seat line, so its baseline
-        lands where a label's would. The pseudo-element is a flex item like the
-        icon, so the gap is cancelled to keep the button's size.
+        character gives it a line of text, so its baseline lands where a label's
+        would. The pseudo-element is a flex item like the icon, so the gap is
+        cancelled to keep the button's size.
 
-        Temporary: remove once icon-only buttons carry a seated baseline of
-        their own.
+        Temporary: remove once icon-only buttons carry a baseline of their own.
       */
       &::before {
         content: "\200b";

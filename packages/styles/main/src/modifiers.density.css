@@ -241,4 +241,55 @@
       2
     );
   }
+
+  /* ── Control layout ──────────────────────────────────────────────────────────
+   * Every control is one line of body text with the same padding above and
+   * below, and a margin that closes the box to the next grid line. A control
+   * applies these in its own selector:
+   *
+   *     padding-block: var(--control-padding-block);
+   *     margin-block-end: var(--control-margin-block-end);
+   *
+   * They are declared again on each context, because a var() inside a custom
+   * property is substituted where the property is declared. `1cap` stays
+   * unresolved until a control applies it, against that control's own font.
+   *
+   * --control-inset-block is the space the context gives a control beyond what
+   * puts its text on the grid. `:host` derives from the context it inherits, so
+   * it does not set the inset. */
+  :where(.site) {
+    --control-inset-block: 0px;
+  }
+  :where(.app, .docs) {
+    --control-inset-block: var(--dimension-050);
+  }
+  :where(:root, .app, .site, .docs, :host) {
+    /* From the top of a body line down to its text baseline. */
+    --control-text-baseline: calc(
+      (var(--typography-text-primary-line-height-dimension) + 1cap) /
+      2
+    );
+    /* The offset that puts that baseline on the grid is rounded to the browser's
+       1/64px layout unit, so the two edges and the margin add up exactly. */
+    --control-padding-block: calc(
+      var(--control-inset-block, 0px) +
+      round(
+        nearest,
+        calc(
+          round(up, var(--control-text-baseline), var(--spacing-baseline)) -
+          var(--control-text-baseline)
+        ),
+        0.015625px
+      )
+    );
+    --control-block-size: calc(
+      var(--typography-text-primary-line-height-dimension) +
+      2 *
+      var(--control-padding-block)
+    );
+    --control-margin-block-end: calc(
+      round(up, var(--control-block-size), var(--spacing-baseline)) -
+      var(--control-block-size)
+    );
+  }
 }

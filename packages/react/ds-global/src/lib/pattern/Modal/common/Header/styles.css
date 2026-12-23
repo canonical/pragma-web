@@ -89,13 +89,6 @@
 
     > .close {
       flex: 0 0 auto;
-      /*
-        Button tightens padding-inline-start when it has an icon, which suits an
-        icon+label button but leaves an icon-only one lopsided (8px vs 16px).
-        Equalise both sides through Button's own custom-property API.
-      */
-      --button-padding-inline-start: var(--dimension-100);
-      --button-padding-inline-end: var(--dimension-100);
     }
   }
 }

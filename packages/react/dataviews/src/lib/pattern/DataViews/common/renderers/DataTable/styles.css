@@ -192,6 +192,21 @@
     text-align: start;
   }
 
+  .ds.data-table-body-cell,
+  .ds.data-table-header-cell,
+  .ds.data-table-settings-cell {
+    /* A button in a cell fills the row's density line and adds no space of
+       its own, so it never makes the row taller. */
+    --control-padding-block: calc(
+      (
+        var(--density-line-height-effective) -
+        var(--typography-text-primary-line-height-dimension)
+      ) /
+      2
+    );
+    --control-margin-block-end: 0px;
+  }
+
   .ds.data-table-body-cell {
     /* One line: a value too long for its column ellipsizes rather than
        wrapping the row out of the shared track list — clipped without the
