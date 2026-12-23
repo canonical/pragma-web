@@ -21,6 +21,7 @@ import {
   toggleOptionSelection,
 } from "../ComboboxPopover/index.js";
 import { DEFAULT_COMBOBOX_INPUT_MESSAGES } from "./constants.js";
+import { useSelectionChips } from "./hooks/index.js";
 import type { ComboboxInputProps } from "./types.js";
 import "@canonical/styles-ds-global-form/subcomponent/ComboboxInput/styles.css";
 
@@ -98,8 +99,6 @@ export const ComboboxInput = <Value extends string = string>(
 
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const pendingFocusChipIndex = useRef<number | null>(null);
 
   const assignInputRef = useCallback(
     (node: HTMLInputElement | null) => {
@@ -149,7 +148,6 @@ export const ComboboxInput = <Value extends string = string>(
   const [isFocused, setIsFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [typedText, setTypedText] = useState("");
-  const [activeChipIndex, setActiveChipIndex] = useState(-1);
 
   const inputValue = multiple
     ? typedText
@@ -167,23 +165,6 @@ export const ComboboxInput = <Value extends string = string>(
     () => filteredItems.some(isComboboxOptionGroup),
     [filteredItems],
   );
-
-  // Restore focus after a chip is removed via keyboard or focused click.
-  useEffect(() => {
-    const targetIndex = pendingFocusChipIndex.current;
-    if (targetIndex === null) {
-      return;
-    }
-    pendingFocusChipIndex.current = null;
-    if (selectedValues.length === 0) {
-      setActiveChipIndex(-1);
-      inputRef.current?.focus();
-      return;
-    }
-    const clampedIndex = Math.min(targetIndex, selectedValues.length - 1);
-    setActiveChipIndex(clampedIndex);
-    chipRefs.current.at(clampedIndex)?.focus();
-  }, [selectedValues]);
 
   const commitValues = useCallback(
     (nextValues: Value[]) => {
@@ -263,38 +244,17 @@ export const ComboboxInput = <Value extends string = string>(
     commitValues(nextValues);
   };
 
-  const removeChipAt = useCallback(
-    (index: number, focusFallback: "next" | "previous" | "none") => {
-      if (disabled || readOnly) {
-        return;
-      }
-      const nextValues = selectedValues.filter((_, i) => i !== index);
-      if (focusFallback !== "none") {
-        if (nextValues.length === 0) {
-          pendingFocusChipIndex.current = 0;
-        } else if (focusFallback === "previous") {
-          pendingFocusChipIndex.current = Math.max(0, index - 1);
-        } else {
-          pendingFocusChipIndex.current = Math.min(
-            index,
-            nextValues.length - 1,
-          );
-        }
-      }
-      commitValues(nextValues);
-    },
-    [disabled, readOnly, selectedValues, commitValues],
-  );
+  const chips = useSelectionChips(selectedValues, commitValues, inputRef);
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTypedText(event.target.value);
     setIsTyping(true);
-    setActiveChipIndex(-1);
+    chips.reset();
   };
 
   const handleInputFocus = (event: React.FocusEvent<HTMLInputElement>) => {
     setIsFocused(true);
-    setActiveChipIndex(-1);
+    chips.reset();
     onFocus?.(event);
   };
 
@@ -303,7 +263,7 @@ export const ComboboxInput = <Value extends string = string>(
       return;
     }
     setIsFocused(false);
-    setActiveChipIndex(-1);
+    chips.reset();
     closePopover();
     if (onBlur) {
       onBlur(event as unknown as React.FocusEvent<HTMLInputElement>);
@@ -362,41 +322,11 @@ export const ComboboxInput = <Value extends string = string>(
         event.currentTarget.selectionEnd === 0;
       if (event.key === "ArrowLeft" && atStart) {
         event.preventDefault();
-        const lastIndex = selectedValues.length - 1;
-        setActiveChipIndex(lastIndex);
-        chipRefs.current.at(lastIndex)?.focus();
+        chips.focusLast();
       } else if (event.key === "Backspace" && typedText === "") {
         event.preventDefault();
-        removeChipAt(selectedValues.length - 1, "none");
+        chips.remove(selectedValues.length - 1, "none");
       }
-    }
-  };
-
-  const handleChipKeyDown = (
-    event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number,
-  ) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      const prevIndex = Math.max(0, index - 1);
-      setActiveChipIndex(prevIndex);
-      chipRefs.current.at(prevIndex)?.focus();
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      if (index < selectedValues.length - 1) {
-        const nextIndex = index + 1;
-        setActiveChipIndex(nextIndex);
-        chipRefs.current.at(nextIndex)?.focus();
-      } else {
-        setActiveChipIndex(-1);
-        inputRef.current?.focus();
-      }
-    } else if (event.key === "Backspace") {
-      event.preventDefault();
-      removeChipAt(index, "previous");
-    } else if (event.key === "Delete") {
-      event.preventDefault();
-      removeChipAt(index, "next");
     }
   };
 
@@ -476,22 +406,22 @@ export const ComboboxInput = <Value extends string = string>(
                 return (
                   <Chip
                     key={val}
-                    ref={(node: HTMLButtonElement | null) => {
-                      chipRefs.current[index] = node;
-                    }}
+                    ref={(node: HTMLButtonElement | null) =>
+                      chips.setChip(index, node)
+                    }
                     severity="information"
                     value={label}
                     className="selection-chip"
                     disabled={disabled}
-                    tabIndex={activeChipIndex === index ? 0 : -1}
+                    tabIndex={chips.activeIndex === index ? 0 : -1}
                     aria-label={messages.removeChip(label)}
                     onKeyDown={(
                       event: React.KeyboardEvent<HTMLButtonElement>,
-                    ) => handleChipKeyDown(event, index)}
+                    ) => chips.handleKeyDown(event, index)}
                     onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
                       const wasFocused =
                         event.currentTarget === document.activeElement;
-                      removeChipAt(index, wasFocused ? "next" : "none");
+                      chips.remove(index, wasFocused ? "next" : "none");
                     }}
                   />
                 );
