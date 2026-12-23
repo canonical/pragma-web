@@ -5,6 +5,7 @@
     DataViews,
     DataViewsFilters,
     DataViewsPagination,
+    DataViewsQueryBar,
     DataViewsSavedViews,
     DataViewsSortPanel,
     DataViewsTable,
@@ -40,6 +41,8 @@
       />
     {:else if name === "Filters"}
       <DataViewsFilters {...props} />
+    {:else if name === "QueryBar"}
+      <DataViewsQueryBar {...props} />
     {:else if name === "SavedViews"}
       <DataViewsSavedViews {...props} />
     {:else if name === "SortPanel"}

@@ -9,6 +9,7 @@ import createMount from "./mountScenario.js";
 
 /** What this trial draws. */
 const PARTS = [
+  "QueryBar",
   "SavedViews",
   "SortPanel",
   "Table",
@@ -30,7 +31,12 @@ describe("the parts drawn", () => {
   });
   afterAll(() => uninstall());
 
-  it.each(listScenarios(PARTS))("$id $title", async ({ run }) => {
+  // The query bar's narrow form, and the sheet it opens, are not drawn.
+  const drawn = listScenarios(PARTS).filter(
+    ({ id }) => !id.startsWith("BAR.NARROW"),
+  );
+
+  it.each(drawn)("$id $title", async ({ run }) => {
     installFakeClock("every");
     await run(createMount(observer));
   });

@@ -3,6 +3,7 @@ export { default as DataViews } from "./DataViews/DataViews.svelte";
 export { default as getDataViews } from "./DataViews/getDataViews.js";
 export { default as DataViewsFilters } from "./DataViewsFilters/DataViewsFilters.svelte";
 export { default as DataViewsPagination } from "./DataViewsPagination/DataViewsPagination.svelte";
+export { default as DataViewsQueryBar } from "./DataViewsQueryBar/DataViewsQueryBar.svelte";
 export { default as DataViewsSavedViews } from "./DataViewsSavedViews/DataViewsSavedViews.svelte";
 export { default as DataViewsSortPanel } from "./DataViewsSortPanel/DataViewsSortPanel.svelte";
 export { default as DataTableSettingsMenu } from "./DataViewsTable/DataTableSettingsMenu.svelte";
