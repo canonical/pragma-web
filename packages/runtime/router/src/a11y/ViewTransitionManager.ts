@@ -1,4 +1,5 @@
 interface ViewTransitionLike {
+  readonly ready?: Promise<void>;
   readonly finished?: Promise<void>;
 }
 
@@ -7,6 +8,15 @@ interface ViewTransitionDocumentLike {
     update: () => void | Promise<void>,
   ): ViewTransitionLike | undefined;
 }
+
+/**
+ * Intentional no-op `.catch()` handler for a transition's `ready` promise.
+ *
+ * The browser rejects it when it skips the animation, as when a second
+ * navigation follows at once.  The update itself still runs, so nothing is
+ * lost but the animation.
+ */
+function ignoreSkippedTransition(_error: unknown): void {}
 
 /** Wrap route updates in document.startViewTransition when available. */
 export default class ViewTransitionManager {
@@ -27,6 +37,8 @@ export default class ViewTransitionManager {
       updateResult = update();
       return updateResult;
     });
+
+    transition?.ready?.catch(ignoreSkippedTransition);
 
     if (updateResult !== null) {
       await updateResult;
