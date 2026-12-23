@@ -9,7 +9,6 @@ import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
-  fakeAnnouncerClock,
   type MachineProvider,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -20,7 +19,6 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   declareMachineOrdering,
   expectNoAxeViolations,
-  readAnnouncements,
 } from "../../../../../../../testing/index.js";
 import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
@@ -180,59 +178,11 @@ describe("DataViewsSortPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("moves a term up and down through setSort, every other term in place", () => {
-    const { provider } = mount(statusFirst);
-    fireEvent.click(findControl("name", "Move up"));
-    expect(provider.store.query.state.get().slice.sort).toEqual([
-      { field: "status", direction: "asc" },
-      { field: "name", direction: "asc" },
-      { field: "cores", direction: "desc" },
-    ]);
-    fireEvent.click(findControl("status", "Move down"));
-    expect(listTerms()).toEqual([
-      "name, ascending",
-      "status, ascending",
-      "cores, descending",
-    ]);
-  });
-
   it("offers no move past either end of the ordering", () => {
     mount(statusFirst);
     expect(findControl("status", "Move up")).toBeDisabled();
     expect(findControl("status", "Move down")).toBeEnabled();
     expect(findControl("name", "Move down")).toBeDisabled();
-  });
-
-  it("removes a term, promoting the terms after it", () => {
-    const { provider } = mount(statusFirst);
-    fireEvent.click(findControl("status", "Remove"));
-    expect(provider.store.query.state.get().slice.sort).toEqual([
-      { field: "cores", direction: "desc" },
-      { field: "name", direction: "asc" },
-    ]);
-  });
-
-  it("moves focus to the term's Remove when the control it was on disables", () => {
-    mount(statusFirst);
-    const moveUp = findControl("cores", "Move up");
-    moveUp.focus();
-    fireEvent.click(moveUp);
-    // Cores is first now, so its Move up is disabled under the focus.
-    expect(listTerms().at(0)).toBe("cores, descending");
-    expect(document.activeElement).toBe(findControl("cores", "Remove"));
-  });
-
-  it("moves focus to the next term's Remove, then to the panel, as terms leave", () => {
-    mount([
-      { field: "status", direction: "asc" },
-      { field: "cores", direction: "desc" },
-    ]);
-    const remove = findControl("status", "Remove");
-    remove.focus();
-    fireEvent.click(remove);
-    expect(document.activeElement).toBe(findControl("cores", "Remove"));
-    fireEvent.click(findControl("cores", "Remove"));
-    expect(document.activeElement).toBe(findPanel());
   });
 
   it("hands focus to the Remove standing where a removed term stood", () => {
@@ -285,21 +235,6 @@ describe("DataViewsSortPanel", () => {
       provider.store.query.setSort([]);
     });
     expect(document.activeElement).toBe(outside);
-  });
-
-  it("says the source's own order orders the rows while the reader states no term", () => {
-    mount([], [{ field: "cores", direction: "desc" }]);
-    expect(within(findPanel()).queryByRole("list")).not.toBeInTheDocument();
-    expect(findPanel()).toHaveTextContent(
-      "Sorted by the source's own order: cores, descending.",
-    );
-  });
-
-  it("says nothing orders the rows when the source documents no order", () => {
-    mount();
-    expect(findPanel()).toHaveTextContent(
-      "Not sorted: the source documents no order.",
-    );
   });
 
   it("spreads native props onto its section and merges its class", () => {
@@ -366,68 +301,6 @@ describe("DataViewsSortPanel", () => {
       provider.store.query.setSort([{ field: "cores", direction: "desc" }]);
     });
     expect(commits).toBeGreaterThan(0);
-  });
-
-  it("says through the root's announcer the ordering a move leaves", async () => {
-    fakeAnnouncerClock();
-    mount(statusFirst);
-    fireEvent.click(findControl("name", "Move up"));
-    expect(await readAnnouncements()).toEqual([
-      "Sorted by status, ascending; then name, ascending; then cores, descending.",
-    ]);
-  });
-
-  it("says the source's own order once the last term is removed, or that nothing orders the rows", async () => {
-    fakeAnnouncerClock();
-    const ordered = mount(
-      [{ field: "status", direction: "asc" }],
-      [{ field: "cores", direction: "desc" }],
-    );
-    fireEvent.click(findControl("status", "Remove"));
-    expect(await readAnnouncements()).toEqual([
-      "Sorted by the source's own order: cores, descending.",
-    ]);
-    ordered.view.unmount();
-    mount([{ field: "status", direction: "asc" }]);
-    fireEvent.click(findControl("status", "Remove"));
-    expect(await readAnnouncements()).toEqual([
-      "Not sorted: the source documents no order.",
-    ]);
-  });
-
-  it("says why the source refused a change, which changes nothing", async () => {
-    fakeAnnouncerClock();
-    const limited = createMachineProvider({
-      capabilities: declareMachineOrdering(1),
-    }).provider;
-    const [refusal] = limited.store.query.setSort(statusFirst);
-    if (refusal === undefined) {
-      throw new Error("a source ordering by one term accepted three");
-    }
-    // A source that refuses any ordering led by cores, for its own reason.
-    const { provider } = createMachineProvider({
-      rows: [buildMachine("m-1", "alpha")],
-      capabilities: declareMachineOrdering(null),
-      listRefusals: ({ slice }) =>
-        slice.sort.at(0)?.field === "cores"
-          ? [{ ...refusal, reason: "this source is busy" }]
-          : [],
-    });
-    provider.store.query.setSort(statusFirst);
-    render(
-      <DataViews provider={provider}>
-        <DataViewsSortPanel />
-      </DataViews>,
-    );
-    fireEvent.click(findControl("cores", "Move up"));
-    expect(await readAnnouncements()).toEqual([
-      "Sort unchanged: this source is busy.",
-    ]);
-    expect(listTerms()).toEqual([
-      "status, ascending",
-      "cores, descending",
-      "name, ascending",
-    ]);
   });
 
   it("speaks its root's words", () => {

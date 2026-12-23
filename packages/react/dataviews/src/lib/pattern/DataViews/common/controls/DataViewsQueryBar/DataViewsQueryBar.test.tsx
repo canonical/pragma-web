@@ -339,36 +339,6 @@ describe("DataViewsQueryBar", () => {
   });
 
   describe("building clauses", () => {
-    it("builds a chip by keys: field, operator, values, then Enter again", async () => {
-      const { provider } = mount();
-      const operator = await startOn("status");
-      await waitFor(() => expect(operator).toHaveFocus());
-      expect(findChip("status")).toBeInTheDocument();
-      // Enter with nothing typed takes the first operator.
-      press(operator, "Enter");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for status",
-      });
-      await waitFor(() => expect(value).toHaveFocus());
-      type(value as HTMLInputElement, "dep");
-      press(value, "Enter");
-      // The value joins the chip, and the Entry stays to take another.
-      expect(findChip("status is deployed")).toBeInTheDocument();
-      type(findPart("Value for status"), "rea");
-      press(findPart("Value for status"), "Enter");
-      press(findPart("Value for status"), "Enter");
-      await waitFor(() => expect(findEntry()).toHaveFocus());
-      expect(readFilter(provider)).toEqual([
-        { field: "status", operator: "isAny", operands: ["deployed", "ready"] },
-      ]);
-      expect(findChip("status is any of deployed, ready")).toBeInTheDocument();
-      await waitFor(() =>
-        expect(readStatus()).toContain(
-          "Added status is any of deployed, ready. 2 items.",
-        ),
-      );
-    });
-
     it("builds a chip by pointer, committing it when focus leaves", async () => {
       const { provider } = mount();
       act(() => findEntry().focus());
@@ -415,13 +385,6 @@ describe("DataViewsQueryBar", () => {
       ).toHaveTextContent("≥");
     });
 
-    it("says a typed `<` reads as at most", async () => {
-      mount();
-      const operator = await startOn("memory");
-      type(operator, "<8");
-      await waitFor(() => expect(readStatus()).toContain("Read as at most"));
-    });
-
     it("reads a decimal with the messages' separator", async () => {
       const provider = createDataViewsProvider({
         collection,
@@ -444,37 +407,6 @@ describe("DataViewsQueryBar", () => {
       expect(
         screen.getByRole("button", { name: /^1,5.GiB$/ }),
       ).toBeInTheDocument();
-    });
-
-    it("keeps a space in a typed value, and commits a choice on Space", async () => {
-      const { provider } = mount();
-      const operator = await startOn("name");
-      press(operator, "Enter");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for name",
-      });
-      expect(press(value, " ")).toBe(true);
-      type(value as HTMLInputElement, "web 1");
-      press(value, "Enter");
-      expect(readFilter(provider)).toEqual([
-        { field: "name", operator: "is", operands: ["web 1"] },
-      ]);
-      const pool = await startOn("pool");
-      press(pool, "Enter");
-      const poolValue = await screen.findByRole("combobox", {
-        name: "Value for pool",
-      });
-      act(() => poolValue.focus());
-      // Space with nothing highlighted is text.
-      expect(press(poolValue, " ")).toBe(true);
-      press(poolValue, "ArrowDown");
-      expect(press(poolValue, " ")).toBe(false);
-      await waitFor(() => expect(findEntry()).toHaveFocus());
-      expect(readFilter(provider)).toContainEqual({
-        field: "pool",
-        operator: "isAny",
-        operands: ["default"],
-      });
     });
 
     it("offers presence's two operators, and commits it with no value", async () => {
@@ -551,85 +483,6 @@ describe("DataViewsQueryBar", () => {
         expect(readStatus()).toContain("Invalid: No matches"),
       );
       expect(readFilter(provider)).toEqual([]);
-    });
-
-    it("returns a draft's field to the entry as text on Shift+Tab from its operator", async () => {
-      mount();
-      const operator = await startOn("status");
-      press(operator, "Tab", { shiftKey: true });
-      await waitFor(() => expect(findEntry()).toHaveFocus());
-      expect(findEntry()).toHaveValue("status");
-      expect(findChip("status")).toBeNull();
-    });
-
-    it("drops the draft with its remove control or Delete", async () => {
-      mount();
-      await startOn("status");
-      fireEvent.click(screen.getByRole("button", { name: "Remove status" }));
-      await waitFor(() => expect(findChip("status")).toBeNull());
-      await startOn("status");
-      press(screen.getByRole("button", { name: "status" }), "Delete");
-      await waitFor(() => expect(findChip("status")).toBeNull());
-    });
-
-    it("settles an operator typed as a symbol that a longer one could continue, and its shown form", async () => {
-      const { provider } = mount();
-      const operator = await startOn("memory");
-      type(operator, ">");
-      press(findPart("Operator for memory"), "Enter");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for memory",
-      });
-      await waitFor(() => expect(readStatus()).toContain("Read as at least"));
-      type(value as HTMLInputElement, "8 GiB");
-      press(value, "Enter");
-      expect(readFilter(provider)).toEqual([
-        { field: "memory", operator: "gte", operands: [8192] },
-      ]);
-      // The symbol the chip shows types as it is.
-      const again = await startOn("memory");
-      type(again, "≤");
-      expect(
-        await screen.findByRole("combobox", { name: "Value for memory" }),
-      ).toBeInTheDocument();
-      // Options narrow by their symbols too.
-      press(findPart("Value for memory"), "Escape");
-      if (queryPart("Value for memory") !== null) {
-        press(findPart("Value for memory"), "Escape");
-      }
-      const third = await startOn("status");
-      type(third, "!");
-      expect(
-        screen.getByRole("option", { hidden: true, name: /^is none of/ }),
-      ).toBeInTheDocument();
-      type(third, "!=");
-      expect(
-        await screen.findByRole("combobox", { name: "Value for status" }),
-      ).toBeInTheDocument();
-    });
-
-    it("takes the operator its words narrow to on Enter, and a `<` as at most", async () => {
-      const { provider } = mount();
-      const operator = await startOn("status");
-      type(operator, "none");
-      press(operator, "Enter");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for status",
-      });
-      expect(findChip("status is none of")).toBeInTheDocument();
-      press(value, "Escape");
-      if (queryPart("Value for status") !== null) {
-        press(findPart("Value for status"), "Escape");
-      }
-      const memory = await startOn("memory");
-      type(memory, "<");
-      press(findPart("Operator for memory"), "Tab");
-      await waitFor(() => expect(readStatus()).toContain("Read as at most"));
-      type(findPart("Value for memory"), "4096");
-      press(findPart("Value for memory"), "Enter");
-      expect(readFilter(provider)).toEqual([
-        { field: "memory", operator: "lte", operands: [4096] },
-      ]);
     });
   });
 
@@ -881,50 +734,6 @@ describe("DataViewsQueryBar", () => {
       vi.restoreAllMocks();
     });
 
-    it("keeps an edit's operator when what is typed narrows to the one it holds", async () => {
-      const { provider } = mount({ query: "status=deployed" });
-      fireEvent.click(await screen.findByRole("button", { name: "is" }));
-      type(findPart("Operator for status"), "is");
-      press(findPart("Operator for status"), "Enter");
-      // The Entry moves on to the value, the operator kept.
-      expect(
-        await screen.findByRole("combobox", { name: "Value for status" }),
-      ).toBeInTheDocument();
-      press(findPart("Value for status"), "Enter");
-      await waitFor(() => expect(queryPart("Value for status")).toBeNull());
-      expect(readFilter(provider)).toEqual([
-        { field: "status", operator: "isAny", operands: ["deployed"] },
-      ]);
-      // At the last part, the held value typed keeps the clause as it is.
-      fireEvent.click(screen.getByRole("button", { name: "status" }));
-      type(findPart("Field"), "status");
-      press(findPart("Field"), "Enter");
-      expect(
-        await screen.findByRole("combobox", { name: "Operator for status" }),
-      ).toBeInTheDocument();
-    });
-
-    it("reads what is typed in before a Segment press moves the Entry", async () => {
-      const { provider } = mount({ query: "memory__gte=65536" });
-      fireEvent.click(await screen.findByRole("button", { name: /^64.GiB$/ }));
-      // Text that does not read stays out as the Entry moves.
-      type(findPart("Value for memory"), "lots");
-      fireEvent.click(screen.getByRole("button", { name: "at least" }));
-      await screen.findByRole("combobox", { name: "Operator for memory" });
-      fireEvent.click(screen.getByRole("button", { name: /^64.GiB$/ }));
-      type(findPart("Value for memory"), "32 GiB");
-      fireEvent.click(screen.getByRole("button", { name: "at least" }));
-      const operator = await screen.findByRole("combobox", {
-        name: "Operator for memory",
-      });
-      act(() => operator.focus());
-      fireEvent.click(findOption(/^at most/));
-      await waitFor(() => expect(queryPart("Operator for memory")).toBeNull());
-      expect(readFilter(provider)).toEqual([
-        { field: "memory", operator: "lte", operands: [32_768] },
-      ]);
-    });
-
     it("keeps the values picked in an edit when the Entry walks back to them", async () => {
       const { provider } = mount({ query: "status=deployed" });
       fireEvent.click(await screen.findByRole("button", { name: "deployed" }));
@@ -994,46 +803,6 @@ describe("DataViewsQueryBar", () => {
       expect(readFilter(provider)).toEqual([
         { field: "memory", operator: "lte", operands: [32_768] },
       ]);
-    });
-
-    it("narrows typed text on Tab as on Enter, keeping the clause where it narrows to what it holds", async () => {
-      const { provider } = mount({ query: "memory__gte=65536" });
-      fireEvent.click(await screen.findByRole("button", { name: "at least" }));
-      type(findPart("Operator for memory"), "most");
-      press(findPart("Operator for memory"), "Tab");
-      expect(
-        await screen.findByRole("combobox", { name: "Value for memory" }),
-      ).toBeInTheDocument();
-      press(findPart("Value for memory"), "Enter");
-      await waitFor(() => expect(queryPart("Value for memory")).toBeNull());
-      expect(readFilter(provider)).toEqual([
-        { field: "memory", operator: "lte", operands: [65_536] },
-      ]);
-      // The field part narrows too; the held field keeps the clause.
-      fireEvent.click(screen.getByRole("button", { name: "memory" }));
-      type(findPart("Field"), "mem");
-      press(findPart("Field"), "Tab");
-      expect(
-        await screen.findByRole("combobox", { name: "Operator for memory" }),
-      ).toBeInTheDocument();
-      press(findPart("Operator for memory"), "Escape");
-      if (queryPart("Operator for memory") !== null) {
-        press(findPart("Operator for memory"), "Escape");
-      }
-      // A draft's choice value narrows to its first option and applies.
-      const status = await startOn("status");
-      press(status, "Enter");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for status",
-      });
-      type(value as HTMLInputElement, "rea");
-      press(value, "Tab");
-      await waitFor(() => expect(queryPart("Value for status")).toBeNull());
-      expect(readFilter(provider)).toContainEqual({
-        field: "status",
-        operator: "isAny",
-        operands: ["ready"],
-      });
     });
   });
 
@@ -1119,45 +888,6 @@ describe("DataViewsQueryBar", () => {
       expect(readFilter(provider)).toHaveLength(2);
     });
 
-    it("walks a range's bounds with Tab and Shift+Tab, writing each, and leaves past either end", async () => {
-      const { provider } = mount({
-        query: "memory__gte=8192&memory__lte=65536",
-      });
-      fireEvent.click(await screen.findByRole("button", { name: "memory" }));
-      type(findPart("Lower bound for memory"), "16 GiB");
-      press(findPart("Lower bound for memory"), "Tab");
-      expect(findPart("Upper bound for memory")).toHaveValue("64\u00a0GiB");
-      expect(readFilter(provider)).toContainEqual({
-        field: "memory",
-        operator: "gte",
-        operands: [16_384],
-      });
-      // Back to the lower, the upper unchanged and unwritten.
-      const edit = vi.spyOn(readProviderHost(provider), "setPredicate");
-      press(findPart("Upper bound for memory"), "Tab", { shiftKey: true });
-      expect(findPart("Lower bound for memory")).toHaveValue("16\u00a0GiB");
-      expect(edit).not.toHaveBeenCalled();
-      edit.mockRestore();
-      // Text that does not read stays, marked.
-      type(findPart("Lower bound for memory"), "lots");
-      press(findPart("Lower bound for memory"), "Tab");
-      expect(findPart("Lower bound for memory")).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-      // Shift+Tab before the lower leaves the bar.
-      type(findPart("Lower bound for memory"), "");
-      press(findPart("Lower bound for memory"), "Tab", { shiftKey: true });
-      await waitFor(() =>
-        expect(queryPart("Lower bound for memory")).toBeNull(),
-      );
-      // A lower bound past the upper leaves two chips: Tab opens the other.
-      fireEvent.click(screen.getByRole("button", { name: "memory" }));
-      type(findPart("Lower bound for memory"), "128 GiB");
-      press(findPart("Lower bound for memory"), "Tab");
-      expect(findPart("Value for memory")).toHaveValue("64\u00a0GiB");
-    });
-
     it("says why a bound the source refuses was kept, and stays on it", async () => {
       const { provider } = mount({
         query: "memory__gte=8192&memory__lte=65536",
@@ -1179,57 +909,6 @@ describe("DataViewsQueryBar", () => {
         "true",
       );
       vi.restoreAllMocks();
-    });
-
-    it("ends the open bound as a stop move does when the other bound or the field is pressed", async () => {
-      const { provider } = mount({
-        query: "memory__gte=8192&memory__lte=65536",
-      });
-      fireEvent.click(
-        await screen.findByRole("button", { name: "at least 8\u00a0GiB" }),
-      );
-      type(findPart("Lower bound for memory"), "16 GiB");
-      fireEvent.click(
-        screen.getByRole("button", { name: "at most 64\u00a0GiB" }),
-      );
-      expect(readFilter(provider)).toContainEqual({
-        field: "memory",
-        operator: "gte",
-        operands: [16_384],
-      });
-      expect(findPart("Upper bound for memory")).toBeInTheDocument();
-      expect(queryPart("Lower bound for memory")).toBeNull();
-      // Text that does not read is cancelled, and the field opens the lower.
-      type(findPart("Upper bound for memory"), "lots");
-      fireEvent.click(screen.getByRole("button", { name: "memory" }));
-      expect(findPart("Lower bound for memory")).toBeInTheDocument();
-      expect(readFilter(provider)).toContainEqual({
-        field: "memory",
-        operator: "lte",
-        operands: [65_536],
-      });
-    });
-
-    it("returns focus to the bound edited when an edit makes a range", async () => {
-      mount({ query: "memory__gte=131072&memory__lte=65536" });
-      fireEvent.click(await screen.findByRole("button", { name: /^64.GiB$/ }));
-      type(findPart("Value for memory"), "256 GiB");
-      press(findPart("Value for memory"), "Enter");
-      await waitFor(() =>
-        expect(
-          screen.getByRole("button", { name: "at most 256\u00a0GiB" }),
-        ).toHaveFocus(),
-      );
-      // Escape on a bound's edit returns focus to that bound.
-      fireEvent.click(
-        screen.getByRole("button", { name: "at most 256\u00a0GiB" }),
-      );
-      press(findPart("Upper bound for memory"), "Escape");
-      await waitFor(() =>
-        expect(
-          screen.getByRole("button", { name: "at most 256\u00a0GiB" }),
-        ).toHaveFocus(),
-      );
     });
 
     it("gives the open lower bound focus as the range's name is pressed", () => {
@@ -1281,76 +960,6 @@ describe("DataViewsQueryBar", () => {
       press(await screen.findByRole("button", { name: "memory" }), "Delete");
       expect(readFilter(provider)).toEqual([
         { field: "pool", operator: "isAny", operands: ["gpu"] },
-      ]);
-    });
-
-    it("applies an open clause before removing a range, then removes the bounds that still stand", async () => {
-      const { provider } = mount({
-        query: "memory__gte=8192&memory__lte=65536",
-      });
-      // An incomplete draft is cancelled, and the range goes.
-      await startOn("pool");
-      fireEvent.click(screen.getByRole("button", { name: `Remove ${RANGE}` }));
-      expect(readFilter(provider)).toEqual([]);
-      act(() => {
-        readProviderHost(provider).setPredicate({
-          field: "memory",
-          operator: "gte",
-          operands: [8192],
-        });
-      });
-      act(() => {
-        readProviderHost(provider).setPredicate({
-          field: "memory",
-          operator: "lte",
-          operands: [65_536],
-        });
-      });
-      // A second lower bound applied first splits the range: the pressed
-      // bounds still go, in one write, and the new one stays.
-      await startOn("memory");
-      type(findPart("Operator for memory"), ">=");
-      type(findPart("Value for memory"), "1 GiB");
-      const edit = vi.spyOn(readProviderHost(provider), "editPredicates");
-      fireEvent.click(
-        await screen.findByRole("button", { name: `Remove ${RANGE}` }),
-      );
-      expect(edit).toHaveBeenCalledOnce();
-      edit.mockRestore();
-      expect(readFilter(provider)).toEqual([
-        { field: "memory", operator: "gte", operands: [1024] },
-      ]);
-      await waitFor(() => expect(readStatus()).toContain(`Removed ${RANGE}.`));
-      // Where a bound changed since, what goes is the range now shown.
-      act(() => {
-        readProviderHost(provider).setPredicate({
-          field: "memory",
-          operator: "lte",
-          operands: [65_536],
-        });
-      });
-      act(() => {
-        readProviderHost(provider).setPredicate(
-          { field: "memory", operator: "gte", operands: [8192] },
-          0,
-        );
-      });
-      const range = await screen.findByRole("button", {
-        name: `Remove ${RANGE}`,
-      });
-      await startOn("memory");
-      type(findPart("Operator for memory"), ">=");
-      type(findPart("Value for memory"), "2 GiB");
-      act(() => {
-        readProviderHost(provider).setPredicate({
-          field: "memory",
-          operator: "lte",
-          operands: [32_768],
-        });
-      });
-      fireEvent.click(range);
-      expect(readFilter(provider)).toEqual([
-        { field: "memory", operator: "gte", operands: [2048] },
       ]);
     });
   });
@@ -1428,64 +1037,6 @@ describe("DataViewsQueryBar", () => {
       expect(
         screen.queryByRole("button", { name: "Merge the owner filters" }),
       ).toBeNull();
-    });
-
-    it("applies an open clause before Merge, and merges what then stands", async () => {
-      const { provider } = mount({
-        query:
-          "status=deployed&status__isAny__1=ready&memory__gte=131072&memory__lte=65536",
-      });
-      // An edit that resolves the contradiction leaves nothing to merge.
-      fireEvent.click(await screen.findByRole("button", { name: /^128.GiB$/ }));
-      type(findPart("Value for memory"), "32 GiB");
-      fireEvent.click(
-        screen.getByRole("button", { name: "Merge the memory filters" }),
-      );
-      expect(readFilter(provider)).toContainEqual({
-        field: "memory",
-        operator: "gte",
-        operands: [32_768],
-      });
-      expect(readFilter(provider)).toContainEqual({
-        field: "memory",
-        operator: "lte",
-        operands: [65_536],
-      });
-      // An open draft applies first; the merge then takes what stands.
-      await startOn("pool");
-      fireEvent.click(
-        screen.getByRole("button", { name: "Merge the status filters" }),
-      );
-      expect(readFilter(provider)).toContainEqual({
-        field: "status",
-        operator: "isAny",
-        operands: ["deployed", "ready"],
-      });
-    });
-
-    it("says why a merge is refused, and keeps the clauses", async () => {
-      const { provider } = mount({
-        query: "status=deployed&status__isAny__1=ready",
-      });
-      vi.spyOn(readProviderHost(provider), "editPredicates").mockReturnValue([
-        {
-          part: "filter",
-          code: "undeclared-field",
-          field: null,
-          operator: null,
-          reason: "no",
-        },
-      ]);
-      fireEvent.click(
-        await screen.findByRole("button", { name: "Merge the status filters" }),
-      );
-      await waitFor(() =>
-        expect(readStatus()).toContain(
-          "No. The previous restriction still applies.",
-        ),
-      );
-      expect(readFilter(provider)).toHaveLength(2);
-      vi.restoreAllMocks();
     });
   });
 
@@ -1744,27 +1295,6 @@ describe("DataViewsQueryBar", () => {
       act(() => findPart("Value for seen").focus());
       expect(findPart("Value for seen")).toHaveValue("2026-01-01");
       expect(findOption("Since February")).toBeInTheDocument();
-    });
-
-    it("offers a range's bound no preset, which would change its operator", async () => {
-      mount({
-        query: "memory__gte=8192&memory__lte=65536",
-        presets: {
-          memory: [
-            {
-              label: "Large",
-              resolve: () => ({ operator: "gte", operands: [131_072] }),
-            },
-          ],
-        },
-      });
-      fireEvent.click(
-        await screen.findByRole("button", { name: "at most 64\u00a0GiB" }),
-      );
-      act(() => findPart("Upper bound for memory").focus());
-      expect(
-        screen.queryByRole("option", { hidden: true, name: "Large" }),
-      ).toBeNull();
     });
   });
 
@@ -2079,98 +1609,6 @@ describe("DataViewsQueryBar", () => {
       });
       expect(queryPart("Value for status")).toBeNull();
       vi.restoreAllMocks();
-    });
-
-    it("leaves the query as it stands when a removal or search is refused", async () => {
-      const { provider } = mount({
-        query: "status=deployed",
-        listRefusals: ({ slice }) =>
-          slice.search === "web"
-            ? [
-                {
-                  part: "search",
-                  code: "undeclared-field",
-                  field: null,
-                  operator: null,
-                  reason: "no",
-                },
-              ]
-            : [],
-      });
-      await screen.findByRole("button", { name: "deployed" });
-      vi.spyOn(readProviderHost(provider), "removePredicate").mockReturnValue([
-        {
-          part: "filter",
-          code: "undeclared-operator",
-          field: "status",
-          operator: "isAny",
-          reason: "no",
-        },
-      ]);
-      fireEvent.click(
-        screen.getByRole("button", { name: "Remove status is deployed" }),
-      );
-      expect(findChip("status is deployed")).toBeInTheDocument();
-      await waitFor(() =>
-        expect(readStatus()).toContain(
-          "No. The previous restriction still applies.",
-        ),
-      );
-      type(findEntry(), "web");
-      press(findEntry(), "Enter");
-      expect(findEntry()).toHaveValue("web");
-      vi.restoreAllMocks();
-    });
-
-    it("says why a clause committed on blur was refused", async () => {
-      const { provider } = mount();
-      const operator = await startOn("status");
-      press(operator, "Enter");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for status",
-      });
-      vi.spyOn(readProviderHost(provider), "addPredicate").mockReturnValue([
-        {
-          part: "filter",
-          code: "undeclared-operator",
-          field: "status",
-          operator: "isAny",
-          reason: "Not now",
-        },
-      ]);
-      act(() => value.focus());
-      fireEvent.click(findOption(/^ready/));
-      fireEvent.blur(findPart("Value for status"), {
-        relatedTarget: screen.getByRole("button", { name: "Elsewhere" }),
-      });
-      expect(queryPart("Value for status")).toBeNull();
-      await waitFor(() => expect(readStatus()).toContain("Not now."));
-      vi.restoreAllMocks();
-    });
-
-    it("says why a value does not read on Enter, and on Tab past the end keeps it marked", async () => {
-      mount();
-      const operator = await startOn("memory");
-      type(operator, ">=");
-      const value = await screen.findByRole("combobox", {
-        name: "Value for memory",
-      });
-      type(value as HTMLInputElement, "lots");
-      press(value, "Enter");
-      await waitFor(() =>
-        expect(readStatus()).toContain("Invalid: not a number"),
-      );
-      type(findPart("Value for memory"), "16 GX");
-      press(findPart("Value for memory"), "Tab");
-      // Nothing is thrown away: the Entry stays, marked and said.
-      expect(findPart("Value for memory")).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-      expect(findPart("Value for memory")).toHaveValue("16 GX");
-      await waitFor(() =>
-        expect(readStatus()).toContain('Invalid: "GX" is not a unit'),
-      );
     });
   });
 

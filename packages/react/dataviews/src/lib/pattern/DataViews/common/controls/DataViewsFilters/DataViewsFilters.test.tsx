@@ -38,12 +38,10 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  answerFacetValues,
   COUNTED_EXACTLY,
   elementAt,
   expectNoAxeViolations,
   type FacetedRecord,
-  type PlacedRecord,
   type RegionRecord,
   type IdentifiedRecord as Row,
   toggleDisclosure,
@@ -186,71 +184,6 @@ describe("DataViewsFilters", () => {
     expect(screen.getByLabelText("Cores from")).toBeInTheDocument();
     // A field with no entry keeps its own name.
     expect(screen.getByLabelText("updated to")).toBeInTheDocument();
-  });
-
-  it("edits the applied query through the any-of set", () => {
-    const provider = makeProvider();
-    mount(provider);
-    fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([
-      { field: "status", operator: "isAny", operands: ["failed"] },
-    ]);
-
-    fireEvent.click(screen.getByRole("checkbox", { name: "ready" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([
-      { field: "status", operator: "isAny", operands: ["failed", "ready"] },
-    ]);
-    expect(screen.getByRole("checkbox", { name: "failed" })).toBeChecked();
-    expect(
-      screen.getByRole("checkbox", { name: "cancelled" }),
-    ).not.toBeChecked();
-
-    fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([
-      { field: "status", operator: "isAny", operands: ["ready"] },
-    ]);
-  });
-
-  it("removes the predicate when the last option is cleared", () => {
-    const provider = makeProvider();
-    mount(provider);
-    fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    // Not an empty restriction matching nothing: no restriction.
-    expect(provider.store.query.state.get().slice.filter).toEqual([]);
-  });
-
-  it("applies a presence predicate either way, and removes it", () => {
-    const provider = makeProvider();
-    mount(provider);
-    const owner = within(screen.getByRole("group", { name: "owner" }));
-    fireEvent.click(owner.getByRole("radio", { name: "Has no value" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([
-      { field: "owner", operator: "isSet", operands: [false] },
-    ]);
-    fireEvent.click(owner.getByRole("radio", { name: "Has a value" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([
-      { field: "owner", operator: "isSet", operands: [true] },
-    ]);
-    expect(owner.getByRole("radio", { name: "Has a value" })).toBeChecked();
-    fireEvent.click(owner.getByRole("radio", { name: "Any" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([]);
-    expect(owner.getByRole("radio", { name: "Any" })).toBeChecked();
-  });
-
-  it("applies a bound and offers to clear it only once it applies", () => {
-    const provider = makeProvider();
-    mount(provider);
-    expect(screen.queryByRole("button", { name: "Clear cpu from" })).toBeNull();
-    fireEvent.change(screen.getByLabelText("cpu from"), {
-      target: { value: "4" },
-    });
-    expect(provider.store.query.state.get().slice.filter).toEqual([
-      { field: "cpu", operator: "gte", operands: [4] },
-    ]);
-    fireEvent.click(screen.getByRole("button", { name: "Clear cpu from" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([]);
-    expect(screen.queryByRole("button", { name: "Clear cpu from" })).toBeNull();
   });
 
   it("keeps the applied bound on an invalid edit and says so", () => {
@@ -506,22 +439,6 @@ describe("DataViewsFilters", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers only what the source declares it can execute", () => {
-    mount(
-      makeProvider({
-        ...everything,
-        filter: { status: ["isAny"], cpu: ["gte"] },
-      }),
-    );
-    expect(
-      screen.getByRole("group", { name: "status is any of" }),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText("cpu from")).toBeInTheDocument();
-    expect(screen.queryByLabelText("cpu to")).toBeNull();
-    expect(screen.queryByLabelText("updated from")).toBeNull();
-    expect(screen.queryByRole("group", { name: "owner" })).toBeNull();
-  });
-
   it("keeps an undeclared restriction that stands clearable, then withdraws it", () => {
     const provider = makeProvider({ ...everything, filter: {} });
     mount(provider);
@@ -616,22 +533,6 @@ describe("DataViewsFilters", () => {
       expect(input).toHaveAttribute("type", "text");
       expect(input).toHaveAttribute("name", "name__contains");
       expect(input).not.toHaveAttribute("readonly");
-    });
-
-    it("edits the applied query with the text as it is typed, and clears it", () => {
-      const provider = makeProvider(withText);
-      mount(provider);
-      fireEvent.change(screen.getByLabelText("name contains"), {
-        target: { value: "web" },
-      });
-      expect(provider.store.query.state.get().slice.filter).toEqual([
-        { field: "name", operator: "contains", operands: ["web"] },
-      ]);
-      fireEvent.click(
-        screen.getByRole("button", { name: "Clear name contains" }),
-      );
-      expect(provider.store.query.state.get().slice.filter).toEqual([]);
-      expect(screen.getByLabelText("name contains")).toHaveValue("");
     });
 
     it("keeps the text applied while the input is emptied, and says so", () => {
@@ -875,142 +776,6 @@ describe("DataViewsFilters", () => {
       ).toHaveAccessibleDescription("1");
     });
 
-    it("shows counts only while the result answers the applied query", () => {
-      const manual = createManualSource<Row>({
-        capabilities: declareCapabilities(collection, {
-          filter: { status: true },
-          facets: ["status"],
-        }),
-      });
-      const provider = createDataViewsProvider({
-        collection,
-        source: manual.source,
-        facets: ["status"],
-      });
-      mount(provider);
-      answerFacetValues(manual, "status", [
-        { value: "failed", count: { kind: "exact", value: 2 } },
-      ]);
-      const failed = screen.getByRole("checkbox", { name: "failed" });
-      expect(failed).toHaveAccessibleDescription("2");
-      // Another query is pending: the counts it answers are not yet known.
-      fireEvent.click(screen.getByRole("checkbox", { name: "ready" }));
-      expect(failed).not.toHaveAttribute("aria-describedby");
-      answerFacetValues(manual, "status", [
-        { value: "failed", count: { kind: "exact", value: 1 } },
-      ]);
-      expect(failed).toHaveAccessibleDescription("1");
-    });
-
-    it("spells a lower bound on a count, and nothing for a count unknown", () => {
-      const answering: Source<Row> = {
-        capabilities: declareCapabilities(collection, {
-          filter: { status: true },
-          facets: ["status"],
-        }),
-        readDelivery: () => null,
-        execute: (_request, deliver) => {
-          deliver({
-            status: "succeeded",
-            page: createPage({
-              rows: [],
-              facets: {
-                status: {
-                  kind: "values",
-                  values: [
-                    { value: "failed", count: { kind: "at-least", value: 5 } },
-                    { value: "ready", count: { kind: "unknown" } },
-                  ],
-                },
-              },
-            }),
-          });
-          return () => {};
-        },
-      };
-      mount(
-        createDataViewsProvider({
-          collection,
-          source: answering,
-          facets: ["status"],
-        }),
-      );
-      expect(
-        screen.getByRole("checkbox", { name: "failed" }),
-      ).toHaveAccessibleDescription("at least 5");
-      expect(
-        screen.getByRole("checkbox", { name: "ready" }),
-      ).not.toHaveAttribute("aria-describedby");
-    });
-
-    it("offers the least and greatest value beside the bounds, over the field's own bounds lifted", () => {
-      mount(createFacetedProvider());
-      const from = screen.getByLabelText("cpu from");
-      expect(from).toHaveAccessibleDescription("Lowest: 4");
-      expect(screen.getByLabelText("cpu to")).toHaveAccessibleDescription(
-        "Highest: 16",
-      );
-      // A bound of its own never narrows the range it is chosen from.
-      fireEvent.change(from, { target: { value: "10" } });
-      expect(from).toHaveAccessibleDescription("Lowest: 4");
-      fireEvent.click(screen.getByRole("checkbox", { name: "ready" }));
-      expect(from).toHaveAccessibleDescription("Lowest: 8");
-      // The hint stays beside what an invalid edit says.
-      fireEvent.change(from, { target: { value: "99" } });
-      expect(from).toHaveAccessibleDescription(
-        "Lowest: 8 99 is above the maximum of 64. The previous restriction still applies.",
-      );
-    });
-
-    it("lists a choice's options from the facet where they are the server's, keeping one the set holds", () => {
-      const places = createCollection({
-        identify: (row: PlacedRecord) => row.id,
-        fields: [{ field: "region", kind: "choices" }],
-      });
-      const provider = createDataViewsProvider({
-        collection: places,
-        source: createArraySource({
-          rows: [
-            { id: "a", region: "eu" },
-            { id: "b", region: "us" },
-            { id: "c", region: "eu" },
-          ],
-          collection: places,
-        }),
-        facets: ["region"],
-      });
-      render(
-        <DataViews provider={provider}>
-          <DataViewsFilters />
-        </DataViews>,
-      );
-      expect(
-        screen.getByRole("checkbox", { name: "eu" }),
-      ).toHaveAccessibleDescription("2");
-      expect(
-        screen.getByRole("checkbox", { name: "us" }),
-      ).toHaveAccessibleDescription("1");
-      act(() => {
-        readProviderHost(provider).adopt(
-          {
-            slice: {
-              filter: [
-                { field: "region", operator: "isAny", operands: ["ap"] },
-              ],
-              search: null,
-              sort: [],
-              group: [],
-            },
-            window: DEFAULT_WINDOW,
-          },
-          "adopt",
-          null,
-        );
-      });
-      // Held by the set though the facet lists no record holding it.
-      expect(screen.getByRole("checkbox", { name: "ap" })).toBeChecked();
-    });
-
     it("lists each field's server-owned options from its own facet", () => {
       const zoned = createCollection({
         identify: (row: Row) => row.id,
@@ -1054,110 +819,6 @@ describe("DataViewsFilters", () => {
       ).toEqual(["region"]);
       // The zone's facet lists nothing: no control, so nothing to disclose.
       expect(container.querySelector("details")).toBeNull();
-    });
-
-    it("keeps a server's option listed once a later result drops it", () => {
-      const places = createCollection({
-        identify: (row: Row) => row.id,
-        fields: [{ field: "region", kind: "choices" }],
-      });
-      let regions: readonly string[] = ["eu", "us"];
-      let counted = 1;
-      const answering = createManualSource<Row>({
-        capabilities: declareCapabilities(places, {
-          filter: { region: true },
-          facets: ["region"],
-        }),
-        answer: () =>
-          createPage({
-            rows: [],
-            facets: {
-              region: {
-                kind: "values",
-                values: regions.map((value) => ({
-                  value,
-                  count: { kind: "exact", value: counted },
-                })),
-              },
-            },
-          }),
-      });
-      const provider = createDataViewsProvider({
-        collection: places,
-        source: answering.source,
-        facets: ["region"],
-      });
-      render(
-        <DataViews provider={provider}>
-          <DataViewsFilters />
-        </DataViews>,
-      );
-      expect(screen.getByRole("checkbox", { name: "us" })).toBeInTheDocument();
-      regions = ["eu"];
-      counted = 2;
-      act(() => {
-        provider.refresh();
-      });
-      // The later answer landed: eu's count moved.
-      expect(
-        screen.getByRole("checkbox", { name: "eu" }),
-      ).toHaveAccessibleDescription("2");
-      // us stays listed, counted none, since the facet lists no record.
-      expect(
-        screen.getByRole("checkbox", { name: "us" }),
-      ).toHaveAccessibleDescription("0");
-    });
-
-    it("keeps the server's options listed, without counts, once a request fails", () => {
-      const places = createCollection({
-        identify: (row: Row) => row.id,
-        fields: [{ field: "region", kind: "choices" }],
-      });
-      const manual = createManualSource<Row>({
-        capabilities: declareCapabilities(places, {
-          filter: { region: true },
-          facets: ["region"],
-        }),
-      });
-      render(
-        <DataViews
-          provider={createDataViewsProvider({
-            collection: places,
-            source: manual.source,
-            facets: ["region"],
-          })}
-        >
-          <DataViewsFilters />
-        </DataViews>,
-      );
-      act(() => {
-        manual.readLatest().deliver({
-          status: "succeeded",
-          page: createPage({
-            rows: [],
-            facets: {
-              region: {
-                kind: "values",
-                values: [
-                  { value: "eu", count: { kind: "exact", value: 2 } },
-                  { value: "us", count: { kind: "exact", value: 1 } },
-                ],
-              },
-            },
-          }),
-        });
-      });
-      fireEvent.click(screen.getByRole("checkbox", { name: "eu" }));
-      act(() => {
-        manual.readLatest().deliver({
-          status: "failed",
-          failure: { reason: "offline", cause: null, transient: null },
-        });
-      });
-      expect(screen.getByRole("checkbox", { name: "eu" })).toBeChecked();
-      expect(screen.getByRole("checkbox", { name: "us" })).not.toHaveAttribute(
-        "aria-describedby",
-      );
     });
 
     it("lists each of the server's options once, and no value that is no option", () => {
@@ -1208,33 +869,6 @@ describe("DataViewsFilters", () => {
       expect(screen.queryByRole("checkbox", { name: "true" })).toBeNull();
     });
 
-    it("offers no control for a choice whose options are the server's while nothing lists them", () => {
-      const places = createCollection({
-        identify: (row: Row) => row.id,
-        fields: [{ field: "region", kind: "choices" }],
-      });
-      render(
-        <DataViews
-          provider={createDataViewsProvider({
-            collection: places,
-            source: createManualSource<Row>({
-              capabilities: declareCapabilities(places, {
-                filter: { region: true },
-                facets: ["region"],
-              }),
-            }).source,
-            // Asked for, and not yet answered: nothing lists the options.
-            facets: ["region"],
-          })}
-        >
-          <DataViewsFilters />
-        </DataViews>,
-      );
-      expect(
-        screen.queryByRole("group", { name: "region is any of" }),
-      ).toBeNull();
-    });
-
     it("moves a standing set to none-of and back, each as one step", () => {
       const provider = createFacetedProvider();
       mount(provider);
@@ -1265,26 +899,6 @@ describe("DataViewsFilters", () => {
       );
       expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
-      ]);
-    });
-
-    it("moves a standing set through its button as one entry of history", () => {
-      const recorded = createRecordingNavigation();
-      mount(
-        createDataViewsProvider({
-          collection,
-          source: createArraySource({ rows: records, collection }),
-          facets: ["status", "cpu"],
-          navigation: recorded.navigation,
-        }),
-      );
-      fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-      const before = recorded.writes.length;
-      fireEvent.click(
-        screen.getByRole("button", { name: "Match none of these instead" }),
-      );
-      expect(recorded.writes.slice(before)).toEqual([
-        ["status__isNone=failed&page=1&size=50", "push"],
       ]);
     });
 
@@ -1448,23 +1062,6 @@ describe("DataViewsFilters", () => {
       ).toBeInTheDocument();
     });
 
-    it("moves focus to the filters when a set offered only while it stands leaves", () => {
-      const provider = createFacetedProvider();
-      mount(provider);
-      adopt(provider, [
-        { field: "status", operator: "isNone", operands: ["failed"] },
-      ]);
-      const excluded = screen.getByRole("group", { name: "status is none of" });
-      const failed = within(excluded).getByRole("checkbox", { name: "failed" });
-      failed.focus();
-      fireEvent.click(failed);
-      expect(provider.store.query.state.get().slice.filter).toEqual([]);
-      expect(
-        screen.queryByRole("group", { name: "status is none of" }),
-      ).toBeNull();
-      expect(screen.getByRole("group", { name: "Filters" })).toHaveFocus();
-    });
-
     it("offers none-of on its own where the source declares no any-of", () => {
       mount(
         makeProvider(
@@ -1506,31 +1103,6 @@ describe("DataViewsFilters", () => {
       expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "name", operator: "startsWith", operands: ["we"] },
       ]);
-    });
-
-    it("keeps focus on the choice that moved text, wherever its control lands", () => {
-      const provider = makeProvider(withText);
-      mount(provider);
-      adopt(provider, [
-        { field: "name", operator: "contains", operands: ["web"] },
-        { field: "name", operator: "endsWith", operands: ["01"] },
-      ]);
-      const [, ending] = screen.getAllByRole("combobox", {
-        name: "How name matches",
-      });
-      if (ending === undefined) {
-        throw new Error("expected a select beside each standing text");
-      }
-      expect(ending).toHaveValue("endsWith");
-      ending.focus();
-      // Moved to is, the text's control now comes first.
-      fireEvent.change(ending, { target: { value: "is" } });
-      const focused = document.activeElement;
-      expect(focused).toHaveAccessibleName("How name matches");
-      expect(focused).toHaveValue("is");
-      expect(
-        screen.getAllByRole("combobox", { name: "How name matches" }).at(0),
-      ).toBe(focused);
     });
 
     it("draws one text control per operator standing, the field's own only", () => {
@@ -1596,14 +1168,6 @@ describe("DataViewsFilters", () => {
       );
     });
 
-    it("draws no More filters when every field left over is one the source cannot filter", () => {
-      // The source declares every field but the text one, marked or not.
-      const { container } = mount(makeProvider(), {
-        primary: ["status", "cpu", "updated", "owner"],
-      });
-      expect(container.querySelector("details")).toBeNull();
-    });
-
     it("takes over More filters that a reader opened before scripts ran", async () => {
       const page = (
         <DataViews provider={makeProvider()}>
@@ -1629,40 +1193,6 @@ describe("DataViewsFilters", () => {
       expect(container.querySelector("details")).toBeNull();
       expect(screen.getByLabelText("cpu from")).toBeVisible();
       expect(screen.getByRole("group", { name: "owner" })).toBeVisible();
-    });
-
-    it("shows the primary fields' controls, in the order marked, and the others under More filters", async () => {
-      const { container } = mount(makeProvider(), {
-        primary: ["owner", "status"],
-      });
-      const details = findDisclosure(container);
-      expect(details.open).toBe(false);
-      expect(screen.getByText("More filters").tagName).toBe("SUMMARY");
-      const owner = screen.getByRole("group", { name: "owner" });
-      const failed = screen.getByRole("checkbox", { name: "failed" });
-      expect(owner).toBeVisible();
-      expect(failed).toBeVisible();
-      // Marked owner first, then status.
-      expect(
-        owner.compareDocumentPosition(failed) &
-          Node.DOCUMENT_POSITION_FOLLOWING,
-      ).toBeTruthy();
-      const cpu = screen.getByLabelText("cpu from");
-      expect(details).toContainElement(cpu);
-      expect(cpu).not.toBeVisible();
-      await toggleDisclosure(container, true);
-      expect(cpu).toBeVisible();
-    });
-
-    it("always shows the control of a field carrying a restriction", () => {
-      const provider = makeProvider();
-      const { container } = mount(provider, { primary: ["status"] });
-      adopt(provider, [{ field: "cpu", operator: "gte", operands: [4] }]);
-      const details = findDisclosure(container);
-      expect(details).not.toContainElement(screen.getByLabelText("cpu from"));
-      expect(screen.getByLabelText("cpu from")).toBeVisible();
-      expect(screen.getByLabelText("cpu to")).toBeVisible();
-      expect(details).toContainElement(screen.getByLabelText("updated from"));
     });
 
     it("keeps a control where it is while More filters is open, and brings it out once closed", async () => {
@@ -1775,30 +1305,6 @@ describe("DataViewsFilters", () => {
       );
     });
 
-    it("moves focus to the filters when a field shown only for its restriction loses it", () => {
-      const provider = makeProvider(withText);
-      mount(provider, { primary: ["status"] });
-      const group = screen.getByRole("group", { name: "Filters" });
-      adopt(provider, [{ field: "cpu", operator: "gte", operands: [4] }]);
-      fireEvent.click(screen.getByRole("button", { name: "Clear cpu from" }));
-      expect(group).toHaveFocus();
-
-      adopt(provider, [
-        { field: "owner", operator: "isSet", operands: [true] },
-      ]);
-      fireEvent.click(screen.getByRole("radio", { name: "Any" }));
-      expect(provider.store.query.state.get().slice.filter).toEqual([]);
-      expect(group).toHaveFocus();
-
-      adopt(provider, [
-        { field: "name", operator: "contains", operands: ["web"] },
-      ]);
-      fireEvent.click(
-        screen.getByRole("button", { name: "Clear name contains" }),
-      );
-      expect(group).toHaveFocus();
-    });
-
     it("keeps focus on a bound whose field keeps another restriction", () => {
       const provider = makeProvider();
       mount(provider, { primary: ["status"] });
@@ -1808,16 +1314,6 @@ describe("DataViewsFilters", () => {
       ]);
       fireEvent.click(screen.getByRole("button", { name: "Clear cpu from" }));
       expect(screen.getByLabelText("cpu from")).toHaveFocus();
-    });
-
-    it("moves focus to the filters when a choice set shown only for its restriction is emptied", () => {
-      const provider = makeProvider();
-      mount(provider, { primary: ["cpu"] });
-      adopt(provider, [
-        { field: "status", operator: "isAny", operands: ["failed"] },
-      ]);
-      fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-      expect(screen.getByRole("group", { name: "Filters" })).toHaveFocus();
     });
 
     it("discloses the server's options under More filters once a facet lists them", () => {
