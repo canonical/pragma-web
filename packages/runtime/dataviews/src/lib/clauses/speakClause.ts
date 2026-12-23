@@ -15,9 +15,6 @@ import type { QueryBarDraft } from "./types.js";
  * @param names - The words the data is named by.
  * @param messages - The root's messages.
  * @returns The clause in words.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function speakClause(
   draft: QueryBarDraft,

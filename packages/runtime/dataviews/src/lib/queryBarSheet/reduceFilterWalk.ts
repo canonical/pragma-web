@@ -28,9 +28,6 @@ const goBack = (state: FilterWalkState): FilterWalkState => {
  * @param state - Where the walk stands; closed when left out.
  * @param action - What happened.
  * @returns Where it stands next.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function reduceFilterWalk(
   state: FilterWalkState = CLOSED_WALK,

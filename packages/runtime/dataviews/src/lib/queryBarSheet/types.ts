@@ -166,9 +166,6 @@ export type QueryBarSheet = Machine<QueryBarSheetState> &
 /**
  * Where "Add filter" stands: its step, and what was chosen so far, kept as the
  * walk goes back.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export type FilterWalkState = {
   readonly step: FilterWalkStep;

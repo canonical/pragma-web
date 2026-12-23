@@ -11,9 +11,6 @@ import type { QueryClause } from "./types.js";
  *
  * @param state - The query state.
  * @returns The chips' clauses.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function listChipClauses(
   state: QueryState,
