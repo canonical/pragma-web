@@ -4,7 +4,6 @@ import {
 } from "@canonical/dataviews-core/bindings";
 import { readFieldName } from "../../../../../../../utils/index.js";
 import type { AnyDataTableColumn } from "../types.js";
-import readSizing from "./readSizing.js";
 
 /**
  * Whether two column arrays say the same thing about the model everything
@@ -24,6 +23,9 @@ export default function areColumnModelsEqual(
     (column, other) =>
       column.id === other.id &&
       readFieldName(column) === readFieldName(other) &&
-      areSizingsEqual(readSizing(column), readSizing(other)),
+      (column.sizing === other.sizing ||
+        (column.sizing !== undefined &&
+          other.sizing !== undefined &&
+          areSizingsEqual(column.sizing, other.sizing))),
   );
 }
