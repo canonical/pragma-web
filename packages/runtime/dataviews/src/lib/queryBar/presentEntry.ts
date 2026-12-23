@@ -40,7 +40,7 @@ export default function presentEntry(
     value: typed,
     format: format.formatDescription ?? null,
     template: format.template ?? null,
-    suffix: "suffix" in format ? format.suffix : null,
+    suffix: format.template === undefined ? (format.suffix ?? null) : null,
     fault: invalid === null ? null : messages.clauseInvalid(invalid),
   };
 }
