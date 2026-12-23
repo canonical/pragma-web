@@ -44,11 +44,14 @@ const createHarness = ({
   readonly hasAddress?: boolean;
   readonly viewStore?: ViewStore;
 } = {}) => {
+  const { navigation, move } = createRecordingNavigation(
+    hasAddress ? { href } : {},
+  );
+  const spell = vi.fn(navigation.spellHref);
   const provider = createDataViewsProvider({
     collection: machines,
     source: createManualSource().source,
-    navigation: createRecordingNavigation(hasAddress ? { href } : {})
-      .navigation,
+    navigation: hasAddress ? { ...navigation, spellHref: spell } : navigation,
     ...(viewStore === undefined ? {} : { views: createSavedViews(viewStore) }),
   });
   const announce = vi.fn();
@@ -72,7 +75,9 @@ const createHarness = ({
     context,
     controls,
     heard,
+    move,
     provider,
+    spell,
     read: controls.state.get,
     listShown: () => controls.state.get().shown.map(({ id }) => id),
     arrange: provider.store.preferences.arrange,
@@ -416,6 +421,18 @@ describe("createColumnControls", () => {
       expect(
         controls.spellHref({ column: "status", change: "show" }),
       ).not.toContain("hidden=status");
+    });
+
+    it("spells the page's address once for every change, until it moves", () => {
+      const { controls, move, provider, spell } = createHarness();
+      controls.spellHref({ column: "status", change: "hide" });
+      controls.spellHref({ column: "cores", change: "hide" });
+      controls.spellHref("reset");
+      expect(spell).toHaveBeenCalledOnce();
+      move("tab=inventory");
+      expect(controls.spellHref("reset")).toContain("tab=inventory");
+      provider.store.query.navigateWindow({ size: 25 });
+      expect(controls.spellHref("reset")).toContain("size=25");
     });
 
     it("spells nothing once observed, even after the last observer stopped", () => {

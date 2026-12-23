@@ -21,8 +21,10 @@ import {
   spellColumnArrangement,
   type ViewPresentation,
 } from "../presentation/index.js";
+import { watchDestinations } from "../provider/index.js";
 import { areListsEqual } from "../query/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
+import type { QueryState } from "../store/index.js";
 import { spellTableId } from "../wire/index.js";
 import assertOneRowHeader from "./assertOneRowHeader.js";
 import { DEFAULT_SIZING, UNNAMED_TABLE } from "./constants.js";
@@ -210,6 +212,25 @@ export default function createColumnControls<
     return areListsEqual(settings, next, Object.is) ? settings : next;
   };
 
+  const destinations = watchDestinations(context.provider);
+  /** The address of the query as it stands, spelled last. */
+  let address: {
+    readonly query: QueryState;
+    readonly ticks: number;
+    readonly href: string | null;
+  } | null = null;
+  /** The query's address, spelled once for every link a menu offers. */
+  const readAddress = (): string | null => {
+    const query = store.query.state.get();
+    const ticks = destinations.get();
+    if (address?.query !== query || address.ticks !== ticks) {
+      const { slice, window } = query;
+      const href = store.query.spellHref({ slice, window });
+      address = { query, ticks, href };
+    }
+    return address.href;
+  };
+
   const machine = createMachine({
     read: () => {
       const showing = listShown();
@@ -318,8 +339,7 @@ export default function createColumnControls<
     }),
     spellHref: (change) => {
       if (!table.isNamed || machine.wasObserved()) return null;
-      const { slice, window } = store.query.state.get();
-      const href = store.query.spellHref({ slice, window });
+      const href = readAddress();
       if (href === null) return null;
       const patch =
         change === "reset" ? null : plan(change.column, change.change);
