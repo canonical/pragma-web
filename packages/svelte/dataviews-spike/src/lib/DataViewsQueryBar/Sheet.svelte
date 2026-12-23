@@ -66,7 +66,7 @@
   // What the sheet itself changes says its own outcome; what the filters
   // inside change says the count they bring.
   let isOwn = false;
-  const own = <TAnswer>(write: () => TAnswer): TAnswer => {
+  const own = <TAnswer,>(write: () => TAnswer): TAnswer => {
     isOwn = true;
     try {
       return write();
