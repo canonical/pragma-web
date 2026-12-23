@@ -81,6 +81,7 @@ describe("regression 0042 — a snapshot's refusals went unreported when observe
     const release = provider.observe();
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(readRefused()).toEqual([]);
     release();
@@ -111,6 +112,7 @@ describe("regression 0042 — a snapshot's refusals went unreported when observe
     release();
     navigation.navigate(new URLSearchParams("status=running"), {
       history: "replace",
+      keepsQuery: false,
     });
     observeUntilFinished(provider);
     expect(readStatus()).toEqual([["running"]]);

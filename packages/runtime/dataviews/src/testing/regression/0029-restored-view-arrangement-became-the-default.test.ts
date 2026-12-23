@@ -80,6 +80,7 @@ describe("regression 0029 — a restored view arrangement became the default", (
     // Back, to before the view was opened.
     navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
       history: "replace",
+      keepsQuery: false,
     });
 
     expect(session.state.get().current).toBeNull();

@@ -332,6 +332,7 @@ export default function createDataViewsProvider<
     keepsViews,
     // Frozen, as every report the channel publishes is.
     issues: Object.freeze([...starting.issues]),
+    hasInitialQuery: starting.hasInitialQuery,
     arrange: (arranged) => {
       presentation.adoptLink(arranged);
     },

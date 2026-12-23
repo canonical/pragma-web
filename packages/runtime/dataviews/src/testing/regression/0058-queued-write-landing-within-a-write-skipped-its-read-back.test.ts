@@ -57,7 +57,7 @@ describe("regression 0058 — a queued write landing within a write skipped its 
         const earlier = pending.shift();
         pending.push(next);
         if (earlier !== undefined) {
-          memory.navigate(earlier, { history: "replace" });
+          memory.navigate(earlier, { history: "replace", keepsQuery: false });
         }
       },
     };

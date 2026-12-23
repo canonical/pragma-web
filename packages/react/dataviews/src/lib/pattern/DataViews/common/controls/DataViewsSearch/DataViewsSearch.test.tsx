@@ -122,6 +122,7 @@ describe("DataViewsSearch", () => {
     act(() => {
       navigation.navigate(new URLSearchParams("q=alder&page=1&size=50"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
     expect(getSearchbox()).toHaveValue("alder");
@@ -213,7 +214,7 @@ describe("DataViewsSearch", () => {
     act(() => {
       navigation.navigate(
         new URLSearchParams("tab=details&status=failed&page=1&size=50"),
-        { history: "replace" },
+        { history: "replace", keepsQuery: false },
       );
     });
     expect(provider.store.query.state.get().slice.filter).toHaveLength(1);

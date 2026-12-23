@@ -428,6 +428,11 @@ export type LocationSyncConfig<
    */
   readonly issues: readonly QueryIssue[];
   /**
+   * Whether the initial state carries a query, which a router's loader may
+   * read an address without one as.
+   */
+  readonly hasInitialQuery: boolean;
+  /**
    * Move a table's order and hidden columns a read carries into the
    * preferences of the view it names: every read after the construction's.
    */
@@ -446,6 +451,8 @@ export type StartingPoint = {
    * returns to; none without one, when it starts on the empty query.
    */
   readonly start: Query | undefined;
+  /** Whether the initial state carries a query, read as a location's is. */
+  readonly hasInitialQuery: boolean;
   /** The location's query, when it carries one. */
   readonly initial: Query | undefined;
   /**

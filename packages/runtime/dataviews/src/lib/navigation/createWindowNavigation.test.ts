@@ -22,7 +22,10 @@ const go = (
   params: string | URLSearchParams,
   history: "push" | "replace" = "replace",
 ): void => {
-  navigation.navigate(new URLSearchParams(params), { history });
+  navigation.navigate(new URLSearchParams(params), {
+    history,
+    keepsQuery: false,
+  });
 };
 
 /**
@@ -126,6 +129,22 @@ describe("createWindowNavigation", () => {
       adapter.forward();
       expect(navigation.read().getAll("status")).toEqual(["deployed"]);
     });
+
+    it.each([true, false])(
+      "tells the platform whether the query is kept: %s",
+      (keepsQuery) => {
+        const adapter = createMemoryAdapter();
+        const navigate = vi.spyOn(adapter, "navigate");
+        createWindowNavigation({ platform: adapter }).navigate(
+          new URLSearchParams("q=yak"),
+          { history: "push", keepsQuery },
+        );
+        expect(navigate).toHaveBeenCalledWith("/?q=yak", {
+          replace: false,
+          keepsQuery,
+        });
+      },
+    );
 
     it("navigates to an empty query as a clean href", () => {
       const { adapter, navigation } = createHarness();
@@ -263,6 +282,7 @@ describe("createWindowNavigation", () => {
       );
       expect(navigate).toHaveBeenCalledWith("/machines?q=two", {
         replace: true,
+        keepsQuery: false,
       });
     });
 
@@ -285,6 +305,7 @@ describe("createWindowNavigation", () => {
       );
       expect(navigate).toHaveBeenCalledWith("/machines?q=two", {
         replace: true,
+        keepsQuery: false,
       });
     });
   });

@@ -310,7 +310,7 @@ describe("createFilterInputs", () => {
       // is a fresh reading, and the first conjunct is the handle's again.
       navigation.navigate(
         new URLSearchParams("cpu__gte=5&cpu__gte__1=9&page=1&size=50"),
-        { history: "replace" },
+        { history: "replace", keepsQuery: false },
       );
       expect(bound.state.get()).toEqual({
         input: "5",
@@ -353,6 +353,7 @@ describe("createFilterInputs", () => {
     // Back to the same bound on another page: the half-typed value goes.
     navigation.navigate(new URLSearchParams("cpu__gte=4&page=2&size=50"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(inputs.handles.cpu.gte.state.get()).toEqual({
       input: "4",
@@ -366,6 +367,7 @@ describe("createFilterInputs", () => {
     // Released: a later move leaves the records alone.
     navigation.navigate(new URLSearchParams("cpu__gte=4&page=1&size=50"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4e");
     release();

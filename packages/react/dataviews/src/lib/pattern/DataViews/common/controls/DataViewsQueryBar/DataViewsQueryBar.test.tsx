@@ -2868,6 +2868,7 @@ describe("DataViewsQueryBar", () => {
       act(() => {
         navigation.navigate(new URLSearchParams("q=web"), {
           history: "replace",
+          keepsQuery: false,
         });
       });
       await waitFor(() => expect(findChip("status")).toBeNull());

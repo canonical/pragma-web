@@ -625,6 +625,7 @@ describe("DataViewsPagination", () => {
     act(() => {
       navigation.navigate(new URLSearchParams("tab=details&page=1&size=2"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
     expect(readHref("Next page")).toBe("/machines?tab=details&page=2&size=2");

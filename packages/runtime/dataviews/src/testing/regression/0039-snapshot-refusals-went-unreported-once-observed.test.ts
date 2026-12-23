@@ -51,6 +51,7 @@ describe("regression 0039 — a snapshot's refusals went unreported once observe
     expect(readRefused()).toEqual(["owner__isSet"]);
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(readRefused()).toEqual([]);
   });

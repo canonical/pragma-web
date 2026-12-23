@@ -60,7 +60,10 @@ describe("every navigation adapter keeps one contract", () => {
         const release = navigation.subscribe(() => {
           heard.push(navigation.read().toString());
         });
-        navigation.navigate(new URLSearchParams("sort=b&sort=a"), { history });
+        navigation.navigate(new URLSearchParams("sort=b&sort=a"), {
+          history,
+          keepsQuery: false,
+        });
         expect(navigation.read().toString()).toBe("sort=b&sort=a");
         expect(heard).toEqual(["sort=b&sort=a"]);
         release();
@@ -73,7 +76,10 @@ describe("every navigation adapter keeps one contract", () => {
       const listening = vi.fn();
       navigation.subscribe(released)();
       const release = navigation.subscribe(listening);
-      navigation.navigate(new URLSearchParams("q=c"), { history: "push" });
+      navigation.navigate(new URLSearchParams("q=c"), {
+        history: "push",
+        keepsQuery: false,
+      });
       expect(released).not.toHaveBeenCalled();
       expect(listening).toHaveBeenCalledTimes(1);
       release();

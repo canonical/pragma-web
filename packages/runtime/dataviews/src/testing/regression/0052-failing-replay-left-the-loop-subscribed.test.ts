@@ -67,6 +67,7 @@ describe("regression 0052 — a failing replay left the loop subscribed", () => 
     // Moved while nothing observed, so the first pass adopts.
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     const host = readProviderHost(provider);
     let commanded = false;

@@ -48,7 +48,7 @@ export default function syncLocation<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(config: LocationSyncConfig<TFields, TRow>): LocationSync {
-  const { host, navigation, keepsViews } = config;
+  const { host, navigation, keepsViews, hasInitialQuery } = config;
   const { schema } = host.collection;
   const issues = createChannel<readonly QueryIssue[]>(config.issues, {
     equals: areQueryIssuesEqual,
@@ -152,6 +152,13 @@ export default function syncLocation<
    * moves the location to its spelling at once lands every write made before
    * it, and stays awaited itself; one to where the location already stood waits
    * for its echo like any other.
+   *
+   * Each write says whether it keeps the query of the newest spelling before
+   * it, awaited or standing, by what the two addresses decode to: the host's
+   * own query is no part of it, since a router loads by the address alone. A
+   * router's loader may read an address without a query, or naming only a view,
+   * as the initial state's, so leaving one keeps nothing where the initial
+   * state carries a query.
    */
   const writeLocation = (next: URLSearchParams, history: HistoryMode): void => {
     const spelling = next.toString();
@@ -159,9 +166,17 @@ export default function syncLocation<
     if (awaited.at(0) === before) {
       landThrough(0);
     }
+    const left = new URLSearchParams(awaited.at(-1) ?? before);
+    const from = decodeAt(left);
+    const to = decodeAt(next);
+    const keepsQuery =
+      (!hasInitialQuery ||
+        isCarryingQuery({ params: left, schema, keepsViews: false })) &&
+      isSameQuery(from, to) &&
+      areQueryIssuesEqual(listNarrowing(from), listNarrowing(to));
     awaited.push(spelling);
     try {
-      navigation.navigate(next, { history });
+      navigation.navigate(next, { history, keepsQuery });
     } catch (error) {
       if (navigation.read().toString() !== spelling) {
         const thrown = awaited.lastIndexOf(spelling);
@@ -282,7 +297,7 @@ export default function syncLocation<
     params: URLSearchParams,
   ): {
     readonly spelled: URLSearchParams;
-    readonly keepsQuery: boolean;
+    readonly placesViewOnly: boolean;
     readonly here: DecodedQuery;
   } => {
     const view = host.view.get();
@@ -290,15 +305,15 @@ export default function syncLocation<
     const withheld = readWithheld(host.state.get());
     // A refused clause removed is a move of the query, though the slice
     // reads the same.
-    const keepsQuery =
+    const placesViewOnly =
       transition.cause !== "reset" &&
       isSameQuery(here, transition.query) &&
       areQueryIssuesEqual(listNarrowing(here), withheld);
     return {
-      spelled: keepsQuery
+      spelled: placesViewOnly
         ? placeView(omitArrangementParams(params), view)
         : spell(transition.query, view, params, withheld),
-      keepsQuery,
+      placesViewOnly,
       here,
     };
   };
@@ -349,8 +364,11 @@ export default function syncLocation<
       return;
     }
     const params = readSpellingBase();
-    const { spelled, keepsQuery, here } = chooseSpelling(transition, params);
-    if (!keepsQuery) {
+    const { spelled, placesViewOnly, here } = chooseSpelling(
+      transition,
+      params,
+    );
+    if (!placesViewOnly) {
       keptIssues = null;
     }
     const spelledText = spelled.toString();
@@ -372,7 +390,7 @@ export default function syncLocation<
         return;
       }
     }
-    readLocation(spelled, keepsQuery ? here : decodeAt(spelled));
+    readLocation(spelled, placesViewOnly ? here : decodeAt(spelled));
   };
 
   /**

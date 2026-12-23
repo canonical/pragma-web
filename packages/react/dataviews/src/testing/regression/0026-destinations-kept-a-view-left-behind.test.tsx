@@ -56,6 +56,7 @@ describe("regression 0026 — destinations kept a view left behind", () => {
     act(() => {
       navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
 

@@ -523,7 +523,7 @@ describe("createDataViewsProvider", () => {
       // The location loop is stopped too: an external change is not adopted.
       navigation.navigate(
         new URLSearchParams(`status=failed&${DEFAULT_PARAMS}`),
-        { history: "replace" },
+        { history: "replace", keepsQuery: false },
       );
       expect(provider.store.query.state.get().slice.filter).toEqual([]);
       expect(calls).toHaveLength(2);
@@ -772,7 +772,7 @@ describe("createDataViewsProvider", () => {
       );
       recording.navigation.navigate(
         new URLSearchParams("table.t.hidden=status&page=1&size=50"),
-        { history: "push" },
+        { history: "push", keepsQuery: false },
       );
       expect(provider.store.preferences.state.get().own).toEqual({
         ...ARRANGED,
@@ -1665,6 +1665,7 @@ describe("createDataViewsProvider", () => {
       const stop = side.subscribe(heard);
       navigation.navigate(new URLSearchParams("tab=details"), {
         history: "replace",
+        keepsQuery: false,
       });
       expect(heard).toHaveBeenCalledTimes(1);
       stop();

@@ -39,6 +39,7 @@ describe("createRequestNavigation", () => {
     expect(() =>
       navigation.navigate(new URLSearchParams("status=failed"), {
         history: "push",
+        keepsQuery: false,
       }),
     ).toThrow("a server render never navigates");
   });

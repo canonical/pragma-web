@@ -83,9 +83,8 @@ export default function readStartingPoint<
           view: readOpenView(params),
         };
   const { query, preferences } = parseInitialState(initialState);
-  const fromInitial = readParams(
-    query === null ? null : new URLSearchParams(query),
-  );
+  const initialParams = query === null ? null : new URLSearchParams(query);
+  const fromInitial = readParams(initialParams);
   const params = navigation.read();
   const fromLocation = readParams(
     isCarryingQuery({ params, schema, keepsViews }) ? params : null,
@@ -103,6 +102,9 @@ export default function readStartingPoint<
             slice: fromInitial.decoded.slice,
             window: fromInitial.decoded.window,
           },
+    hasInitialQuery:
+      initialParams !== null &&
+      isCarryingQuery({ params: initialParams, schema, keepsViews }),
     initial:
       fromLocation === null
         ? undefined

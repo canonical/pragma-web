@@ -48,12 +48,14 @@ describe("regression 0054 — a replayed reset erased a later refused clause", (
     // Moved while nothing observed, so the first pass adopts.
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     const steps = [
       () => provider.store.reset(),
       () =>
         navigation.navigate(new URLSearchParams("status=melted&size=25"), {
           history: "replace",
+          keepsQuery: false,
         }),
     ];
     readProviderHost(provider).state.subscribe(() => {

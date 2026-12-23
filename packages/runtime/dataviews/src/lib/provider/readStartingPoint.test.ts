@@ -61,6 +61,7 @@ describe("readStartingPoint", () => {
       }),
     ).toEqual({
       start: undefined,
+      hasInitialQuery: false,
       initial: undefined,
       issues: [],
       withheld: [],

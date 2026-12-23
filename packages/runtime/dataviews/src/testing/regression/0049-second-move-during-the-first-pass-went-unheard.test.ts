@@ -44,13 +44,17 @@ describe("regression 0049 — a second move during the first pass went unheard",
     // Moved while nothing observed, so the first pass adopts.
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     // The first move already canonical, the second respelled when read.
     const moves = ["page=1&size=25", "size=10"];
     readProviderHost(provider).state.subscribe(() => {
       const next = moves.shift();
       if (next !== undefined) {
-        navigation.navigate(new URLSearchParams(next), { history: "replace" });
+        navigation.navigate(new URLSearchParams(next), {
+          history: "replace",
+          keepsQuery: false,
+        });
       }
     });
     observeUntilFinished(provider);

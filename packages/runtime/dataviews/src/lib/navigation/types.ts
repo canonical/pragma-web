@@ -21,7 +21,20 @@ export type HistoryMode = "push" | "replace";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type NavigateOptions = { readonly history: HistoryMode };
+export type NavigateOptions = {
+  readonly history: HistoryMode;
+  /**
+   * Whether the new address asks for the same query as the newest one before
+   * it: that query spelled in full, a table's arrangement taken out of it, a
+   * saved view named or left. A router may then move there without loading the
+   * rows again, but must still move there: Back and the spelling the provider
+   * awaits depend on it. It compares two addresses, so a router whose earlier
+   * move is still loading must load for this one, which overtakes it. When in
+   * doubt it is false, as where an address without a query is left and the
+   * provider has an initial one: that costs a load and never keeps wrong rows.
+   */
+  readonly keepsQuery: boolean;
+};
 
 /**
  * The navigation port: where the provider projects the query and reads it back.
@@ -111,7 +124,14 @@ export type PlatformLocation = {
   readonly getLocation: () => string | URL;
   readonly navigate: (
     url: string,
-    options?: { readonly replace?: boolean },
+    options?: {
+      readonly replace?: boolean;
+      /**
+       * Whether the new address asks for the same query, so a platform that
+       * loads may move without loading, unless an earlier move is still loading.
+       */
+      readonly keepsQuery?: boolean;
+    },
   ) => void;
   /** Its listener is handed the address moved to, as `getLocation` spells it. */
   readonly subscribe: (

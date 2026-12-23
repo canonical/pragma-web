@@ -55,6 +55,7 @@ export default function createWindowNavigation(
         `${spellPath(current.pathname, params)}${current.hash}`,
         {
           replace: options.history === "replace",
+          keepsQuery: options.keepsQuery,
         },
       );
     },

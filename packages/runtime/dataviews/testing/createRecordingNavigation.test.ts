@@ -6,9 +6,11 @@ describe("createRecordingNavigation", () => {
     const recording = createRecordingNavigation();
     recording.navigation.navigate(new URLSearchParams("q=a"), {
       history: "replace",
+      keepsQuery: false,
     });
     recording.navigation.navigate(new URLSearchParams("q=b"), {
       history: "push",
+      keepsQuery: false,
     });
     expect(recording.writes).toEqual([
       ["q=a", "replace"],
@@ -34,6 +36,7 @@ describe("createRecordingNavigation", () => {
     const recording = createRecordingNavigation({ params: "q=a" });
     recording.navigation.navigate(new URLSearchParams("q=b"), {
       history: "push",
+      keepsQuery: false,
     });
     expect(recording.back()).toBe(true);
     expect(recording.navigation.read().toString()).toBe("q=a");
