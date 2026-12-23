@@ -7,7 +7,7 @@ import {
   Label,
 } from "../../subcomponent/Field/index.js";
 import type { BaseInputProps, WrapperProps } from "../types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/common/Wrapper/styles.css";
 import { useFieldWrapper } from "./hooks/index.js";
 
 const componentCssClassName = "ds field";

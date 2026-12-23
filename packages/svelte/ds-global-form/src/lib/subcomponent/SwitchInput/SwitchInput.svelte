@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { SwitchInputProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/SwitchInput/styles.css";
 
   const componentCssClassName = "ds form-switch";
 

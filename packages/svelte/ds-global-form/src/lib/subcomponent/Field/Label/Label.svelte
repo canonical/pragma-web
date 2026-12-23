@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { LabelMessages, LabelProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/Field/Label/styles.css";
 
   const componentCssClassName = "ds field-label";
 

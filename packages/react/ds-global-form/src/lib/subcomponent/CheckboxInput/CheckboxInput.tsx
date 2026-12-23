@@ -1,6 +1,6 @@
 import { forwardRef, type ReactElement } from "react";
 import type { CheckboxInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/CheckboxInput/styles.css";
 
 const componentCssClassName = "ds form-checkbox";
 
