@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
 /** The announcer's stylesheet, without its comments. */
 const sheet = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), "styles.css"),
+  createRequire(import.meta.url).resolve(
+    "@canonical/styles-dataviews/common/Announcer/styles.css",
+  ),
   "utf8",
 ).replace(/\/\*[\s\S]*?\*\//g, "");
 

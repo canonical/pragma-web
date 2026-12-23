@@ -52,7 +52,7 @@ const bundle = async (
         preserveEntrySignatures: "strict",
         external: (id) =>
           /^(react|react-dom)(\/|$)/.test(id) ||
-          /^@canonical\/(?!dataviews-core)/.test(id),
+          /^@canonical\/(?!dataviews-core|styles-dataviews)/.test(id),
       },
     },
   })) as Output | Output[];

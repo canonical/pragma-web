@@ -20,7 +20,7 @@ import useTooltipState from "./hooks/useTooltipState.js";
 import Tooltip from "./Tooltip.js";
 import type { TooltipEngineProps } from "./types.js";
 
-import "./styles.css";
+import "@canonical/styles-ds-global/component/Tooltip/styles.css";
 
 const componentCssClassName = "ds tooltip-area";
 

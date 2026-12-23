@@ -9,14 +9,13 @@
  */
 
 import { readFileSync } from "node:fs";
-import path from "node:path";
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
-// Resolved from the package root, which is where the suite runs; the
-// comments are dropped, so prose about the fix is not taken for a rule.
+// The comments are dropped, so prose about the fix is not taken for a rule.
 const sheet = readFileSync(
-  path.resolve(
-    "src/lib/pattern/DataViews/common/renderers/DataTable/styles.css",
+  createRequire(import.meta.url).resolve(
+    "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css",
   ),
   "utf8",
 ).replace(/\/\*[\s\S]*?\*\//g, "");

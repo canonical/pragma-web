@@ -41,7 +41,7 @@
    * rule below) and must keep its multi-row min-height. `.ds.input.file-upload`
    * is EXCLUDED too: it is a stack of a drop area and a file list, not one
    * control box, so it takes no density cell. */
-  :is(.comfortable, .dense, .app, .site, .docs)
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
     .ds.input:not(.textarea, .file-upload) {
     box-sizing: border-box;
     /* Same effective line-height the target-baseline uses (single source of the
@@ -60,15 +60,16 @@
   /* The input WRAPPER is the box (like the button element): don't stretch its
    * child, top-reference it so the input's own space-before governs. Needs to beat
    * the TextInput's `.ds.input.text { align-items: stretch }` (0,3,0). */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input.text,
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input:not(.file-upload) {
+  :is(.comfortable, .dense, .app, .site, .docs, :host) .ds.input.text,
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
+    .ds.input:not(.file-upload) {
     align-items: flex-start;
   }
 
   /* The <input> is the text carrier — treat it exactly like the button label:
    * same body font tier, and normalised so only the space-before (below) positions
    * its text. (It's content-box with an intrinsic height, so reset that.) */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input > input {
+  :is(.comfortable, .dense, .app, .site, .docs, :host) .ds.input > input {
     box-sizing: border-box;
     min-block-size: 0;
     block-size: auto;
@@ -107,13 +108,13 @@
      which lost `.p`. The description and the error read the secondary ramp,
      so they stay out of this seat. Scoped to just these (NOT the headings,
      which keep their own tier). */
-  :is(.comfortable, .dense, .app, .site, .docs)
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
     :is(.ds.field-label, .ds.field-toggle, .ds.option) {
     font-size: var(--typography-text-primary-font-size);
     font-family: var(--typography-text-primary-font-family);
   }
 
-  :is(.comfortable, .dense, .app, .site, .docs)
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
     :is(
       .ds.field-label,
       .ds.field-description,
@@ -151,7 +152,7 @@
    * rule wins for the composite family. Direct chromes (date/time/datetime)
    * and the textarea keep the previous model until their own cutover pass —
    * their multi-part UA internals need their own measurement. */
-  :is(.comfortable, .dense, .app, .site, .docs)
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
     .ds.input:is(.text, .number, .password, .phone, .select) {
     /* The COMPOSITE chrome family — every wrapper with an inner form-element
        leaf (text, number, password, phone hold an <input>; select holds a
@@ -217,7 +218,7 @@
        seats itself, so stretch is safe again. */
     align-items: stretch;
   }
-  :is(.comfortable, .dense, .app, .site, .docs)
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
     .ds.input:is(.text, .number, .password, .phone)
     > input {
     line-height: var(--seat-line-floored);
@@ -229,7 +230,10 @@
      because the leaf tag differs — folding it into the input rule above (via
      `> :is(input, select)`) would also seat the phone wrapper's inner country
      <select>, which is a separate leaf of that composite. */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input.select > select {
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
+    .ds.input.select
+    > select {
+    font-size: var(--typography-text-primary-font-size);
     line-height: var(--seat-line-floored);
     padding-block-start: var(--seat-before);
     padding-block-end: 0;
@@ -257,7 +261,7 @@
    * cell line-height puts the natural baseline below the target), which left the
    * textarea unseated entirely. The interior line box makes the target reachable
    * again. */
-  :is(.comfortable, .dense, .app, .site, .docs) .ds.input.textarea {
+  :is(.comfortable, .dense, .app, .site, .docs, :host) .ds.input.textarea {
     line-height: var(--control-seat-line);
     font-size: var(--typography-text-primary-font-size);
     font-family: var(--typography-text-primary-font-family);
@@ -307,7 +311,7 @@
    * partition above), so its box is its OWN snapped line-height and the engine's
    * --end-nudge already lands its bottom on the grid. Adding a density fill on top
    * would double-pad. Prose bottom rhythm belongs to the engine / `.editorial`. */
-  :is(.comfortable, .dense, .app, .site, .docs)
+  :is(.comfortable, .dense, .app, .site, .docs, :host)
     :is(.ds.field-label, .ds.field-description, .ds.field-error) {
     padding-block-end: max(
       0px,

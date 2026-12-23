@@ -18,6 +18,7 @@ import { ItemLabel } from "./common/ItemLabel/index.js";
 import LabelsContext from "./LabelsContext.js";
 import SettingsMenuContext from "./SettingsMenuContext.js";
 import type { DataTableSettingsMenuProps, SettingsMenuFacts } from "./types.js";
+import "@canonical/styles-dataviews/subcomponent/DataTableSettingsMenu/styles.css";
 
 const componentCssClassName = "ds data-table-settings-menu";
 

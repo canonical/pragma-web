@@ -11,8 +11,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { installFakeClock } from "@canonical/dataviews-core/testing";
 import { fireEvent } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -49,9 +48,8 @@ describe("regression 0010 — a repeated refusal not announced", () => {
 
   it("shows the reason rather than clipping it out of sight", () => {
     const sheet = readFileSync(
-      path.join(
-        path.dirname(fileURLToPath(import.meta.url)),
-        "../../lib/pattern/DataViews/common/renderers/DataTable/styles.css",
+      createRequire(import.meta.url).resolve(
+        "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css",
       ),
       "utf8",
     ).replace(/\/\*[\s\S]*?\*\//g, "");

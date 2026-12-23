@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { IconProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global/component/Icon/styles.css";
 
 const componentCssClassName = "ds icon";
 

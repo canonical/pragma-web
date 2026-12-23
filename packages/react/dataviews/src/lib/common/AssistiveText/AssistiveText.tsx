@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { AssistiveTextProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/AssistiveText/styles.css";
 
 const componentCssClassName = "ds assistive-text";
 

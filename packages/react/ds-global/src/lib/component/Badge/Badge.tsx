@@ -1,6 +1,6 @@
 import type React from "react";
 import type { BadgeProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global/component/Badge/styles.css";
 import useBadge from "./hooks/useBadge.js";
 
 const componentCssClassName = "ds badge";

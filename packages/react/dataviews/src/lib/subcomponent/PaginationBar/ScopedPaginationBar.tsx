@@ -21,7 +21,7 @@ import {
 import { interceptSubmit } from "../../utils/index.js";
 import { PageControl } from "./common/index.js";
 import type { ScopedPaginationBarProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/subcomponent/PaginationBar/styles.css";
 
 const componentCssClassName = "ds data-table-pagination-bar";
 

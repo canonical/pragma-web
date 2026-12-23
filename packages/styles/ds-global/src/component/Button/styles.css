@@ -329,7 +329,7 @@
    * scope, so outside one the seat has no numbers to work with — measured, an
    * ungated seat left an unscoped button at `align-items: flex-start` with a
    * `normal` line box and no block padding. */
-  :where(.comfortable, .dense, .app, .site, .docs) .ds.button {
+  :where(.comfortable, .dense, .app, .site, .docs, :host) .ds.button {
     /* Fold the button's own border into the shared basis HERE (a var() inside a
        custom property substitutes at its declaring element, so the shared layer
        cannot read this border). `1cap` in the basis resolves against the button's

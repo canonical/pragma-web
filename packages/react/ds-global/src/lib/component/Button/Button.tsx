@@ -2,7 +2,7 @@ import type React from "react";
 import { Spinner } from "../../subcomponent/Spinner/index.js";
 import { Icon } from "../Icon/index.js";
 import type Props from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global/component/Button/styles.css";
 
 const componentCssClassName = "ds button";
 

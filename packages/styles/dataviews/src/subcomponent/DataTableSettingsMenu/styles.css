@@ -1,0 +1,19 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /* The button's ring is inset, as the header menu's is. */
+  .ds.data-table-settings-menu {
+    --focus-outline-offset: calc(-1 * var(--focus-outline-width, 2px));
+
+    /* With no location there is no link, so only scripts can drive the
+       button: drawn disabled until they run, it shows once scripting is
+       enabled, and a page whose script never runs offers no dead button. */
+    &:disabled {
+      display: none;
+
+      @media (scripting: enabled) {
+        display: inline-flex;
+      }
+    }
+  }
+}
