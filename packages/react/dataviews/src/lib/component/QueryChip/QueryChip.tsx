@@ -35,7 +35,6 @@ export default function QueryChip({
   removeHref,
   removeLabel,
   className,
-  ref,
   ...props
 }: QueryChipProps): React.ReactElement {
   const {
@@ -45,10 +44,8 @@ export default function QueryChip({
     removeProps,
     isRemoveLink,
     isRemoveInert,
-    rootRef,
   } = useQueryChip(children, {
     disabled,
-    ref,
     id,
     label,
     severity,
@@ -61,7 +58,6 @@ export default function QueryChip({
   return (
     <span
       {...props}
-      ref={rootRef}
       id={id}
       data-disabled={disabled || undefined}
       className={[componentCssClassName, severity, unity, className]

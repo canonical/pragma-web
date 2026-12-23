@@ -8,13 +8,11 @@ import useQueryChip from "./useQueryChip.js";
 
 /** A roving toolbar whose stop is elsewhere. */
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <RovingProvider activeItem="other" onActiveItemChange={vi.fn()}>
-    {children}
-  </RovingProvider>
+  <RovingProvider activeItem="other">{children}</RovingProvider>
 );
 
 describe("useQueryChip", () => {
-  it("makes the Entry the item, and the group named by the label", () => {
+  it("names the group by the label, its remove control out of the tab order", () => {
     const { result } = renderHook(
       () =>
         useQueryChip(
@@ -28,10 +26,6 @@ describe("useQueryChip", () => {
         ),
       { wrapper },
     );
-    expect(result.current.parts.map((part) => part.context.isItem)).toEqual([
-      false,
-      true,
-    ]);
     expect(result.current.groupProps).toMatchObject({
       role: "group",
       "aria-label": "status",
@@ -39,7 +33,7 @@ describe("useQueryChip", () => {
     expect(result.current.removeProps.tabIndex).toBe(-1);
   });
 
-  it("makes a read-only chip's remove control the item, with its reason", () => {
+  it("describes a read-only chip's remove control by its reason", () => {
     const { result } = renderHook(
       () =>
         useQueryChip(<Segment description="Refused: no">cpu</Segment>, {
@@ -49,7 +43,7 @@ describe("useQueryChip", () => {
         }),
       { wrapper },
     );
-    expect(result.current.removeProps["data-roving-item"]).toBe("chip:remove");
+    expect(result.current.removeProps["data-control"]).toBe("chip:remove");
     expect(result.current.groupProps).toEqual({});
     const [description] = result.current.descriptions;
     expect(description?.isReferenced).toBe(true);

@@ -34,9 +34,14 @@ const FIELDS: QueryInputOption[] = [
 const DEPLOYED = "status=deployed";
 const DEPLOYED_AND_GPU = "status=deployed&pool=gpu";
 
-/** A host that holds the text and shows a fixed list of suggestions. */
+/**
+ * A host that holds the text and shows a fixed list of suggestions while the
+ * entry has focus.
+ */
 const TextHost = (props: Partial<QueryInputProps>): ReactElement => {
   const [value, setValue] = useState("");
+  const [isOpen, setOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState<string>();
   return (
     <Component
       label="Filter machines"
@@ -44,6 +49,11 @@ const TextHost = (props: Partial<QueryInputProps>): ReactElement => {
       {...(props as Record<string, unknown>)}
       value={value}
       onValueChange={setValue}
+      open={isOpen}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+      highlighted={highlighted}
+      onHighlightChange={setHighlighted}
     />
   );
 };
@@ -422,7 +432,7 @@ LeaveToThePage.play = async ({ canvasElement }) => {
 export const Suggestions: StoryFn = () => <TextHost options={FIELDS} />;
 Suggestions.play = async ({ canvasElement }) => {
   await userEvent.click(findEntry(canvasElement));
-  await userEvent.keyboard("{ArrowDown}");
+  await userEvent.hover(await findOption(canvasElement, /^pool/));
   await expect(findEntry(canvasElement)).toHaveAttribute(
     "aria-activedescendant",
     expect.stringMatching(/./),

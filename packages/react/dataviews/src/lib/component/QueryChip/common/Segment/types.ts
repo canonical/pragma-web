@@ -6,9 +6,9 @@ type OwnProps = {
   /** The part's text, such as `status` or `≥`. */
   children: ReactNode;
   /** Spoken in place of the text when it differs, such as "at least" for `≥`. */
-  label?: string;
+  label?: string | undefined;
   /** The operator's Condition value; set on the operator Segment only. */
-  condition?: Condition;
+  condition?: Condition | undefined;
 } & QueryChipFault;
 
 /**

@@ -341,14 +341,14 @@ test.describe("QueryBar, in Chromium", () => {
     const chips = await readChips(page);
     await page.keyboard.press("Backspace");
     const last = page.locator("#storybook-root .ds.query-chip").last();
-    await expect(last.locator("[data-part=field]")).toBeFocused();
+    await expect(last.locator("[data-control$=':field']")).toBeFocused();
     await page.keyboard.press("Backspace");
     expect(await readChips(page)).toEqual(chips.slice(0, -1));
     await expect(
       page
         .locator("#storybook-root .ds.query-chip")
         .last()
-        .locator("[data-part=field]"),
+        .locator("[data-control$=':field']"),
     ).toBeFocused();
     // With none left, focus is on the entry.
     for (const _ of chips.slice(0, -1)) await page.keyboard.press("Backspace");
@@ -369,7 +369,7 @@ test.describe("QueryBar, in Chromium", () => {
       page
         .locator("#storybook-root .ds.query-chip")
         .first()
-        .locator("[data-part=field]"),
+        .locator("[data-control$=':field']"),
     ).toBeFocused();
   });
 

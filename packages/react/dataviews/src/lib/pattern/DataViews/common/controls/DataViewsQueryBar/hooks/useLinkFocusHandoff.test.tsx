@@ -75,7 +75,7 @@ describe("useLinkFocusHandoff", () => {
       ({ hydrated }) => useLinkFocusHandoff({ current: root }, hydrated),
       { initialProps: { hydrated: false } },
     );
-    root.innerHTML = '<input data-roving-item="entry" aria-label="Filter">';
+    root.innerHTML = '<input data-control="entry" aria-label="Filter">';
     rerender({ hydrated: true });
     expect(document.activeElement).toBe(root.querySelector("input"));
   });

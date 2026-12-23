@@ -4,10 +4,9 @@ import type { UseRovingStopResult } from "./types.js";
 
 /**
  * Reads the nearest composite's roving stop, for a component that holds
- * items: whether it roves at all, which item holds the stop, how to claim
- * it, and how to join the composite as a member.
+ * controls: whether it roves at all, and which control holds the stop.
  *
- * @returns The composite's stop, or `undefined` outside a roving context.
+ * @returns The id of the control, or `undefined` outside a roving context.
  */
 export default function useRovingStop(): UseRovingStopResult {
   return useContext(Context);

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RovingProvider } from "../../../../common/Roving/index.js";
 import Entry from "./Entry.js";
 
-const getEntryProps = vi.fn((_entry, props) => ({
+const getEntryProps = vi.fn((props) => ({
   ...props,
   role: "combobox",
 }));
@@ -14,6 +14,7 @@ describe("Entry", () => {
     const html = renderToString(
       <Entry
         isMounted={false}
+        control="entry"
         getEntryProps={getEntryProps}
         name="q"
         aria-label="Filter"
@@ -28,6 +29,7 @@ describe("Entry", () => {
     render(
       <Entry
         isMounted={false}
+        control="entry"
         getEntryProps={getEntryProps}
         aria-label="Filter"
       />,
@@ -35,15 +37,20 @@ describe("Entry", () => {
     expect(screen.getByRole("searchbox")).toBeDisabled();
   });
 
-  it("is the combobox and the entry item once scripts run", () => {
+  it("is the combobox, one of the toolbar's controls, once scripts run", () => {
     render(
-      <RovingProvider activeItem="entry" onActiveItemChange={() => {}}>
-        <Entry isMounted getEntryProps={getEntryProps} aria-label="Filter" />
+      <RovingProvider activeItem="entry">
+        <Entry
+          isMounted
+          control="entry"
+          getEntryProps={getEntryProps}
+          aria-label="Filter"
+        />
       </RovingProvider>,
     );
     const entry = screen.getByRole("combobox", { name: "Filter" });
     expect(entry).toHaveAttribute("type", "text");
     expect(entry).toHaveAttribute("tabindex", "0");
-    expect(getEntryProps).toHaveBeenCalledWith("own", expect.any(Object));
+    expect(entry).toHaveAttribute("data-control", "entry");
   });
 });

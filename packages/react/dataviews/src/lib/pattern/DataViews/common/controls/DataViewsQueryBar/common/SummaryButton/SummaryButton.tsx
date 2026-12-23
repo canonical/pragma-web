@@ -1,21 +1,11 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import {
-  countAppliedFilters,
-  listChipClauses,
-} from "@canonical/dataviews-core/bindings";
 import { Badge, Button } from "@canonical/react-ds-global";
 import type { MouseEvent, ReactElement } from "react";
-import { useDataViewsValue } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { runInvokerFallback, spellInvoker } from "../../utils/index.js";
 import type { SummaryButtonProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-summary-button";
-
-/** How many filter chips apply, as the query state stands. */
-const countApplied = (state: QueryState): number =>
-  countAppliedFilters(listChipClauses(state));
 
 /**
  * The narrow bar's summary of its filters, "Filters" with a Badge
@@ -24,19 +14,17 @@ const countApplied = (state: QueryState): number =>
  * first paint, before scripts run. Its name carries the count the Badge
  * shows, "Filters, 2 applied", in one visually hidden span, and the
  * Badge is hidden from assistive technology, so the visible label stays a
- * prefix of the name. The count is read narrowly, so a commit
- * renders only this.
+ * prefix of the name.
  */
 export default function SummaryButton({
   sheetId,
-  group,
+  applied,
   onShow,
   onClick,
   className,
   ...rest
 }: SummaryButtonProps): ReactElement {
   const { messages } = useDataViewsRoot("DataViewsQueryBar");
-  const applied = useDataViewsValue(group.state, { select: countApplied });
   const handleClick = (event: MouseEvent<HTMLButtonElement>): void => {
     onClick?.(event);
     // WebKit focuses no button it presses: focused, the summary is what

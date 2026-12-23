@@ -1,104 +1,95 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import {
-  listConjuncts,
-  type QueryBarDraft,
-  spellCommandHref,
+import type {
+  QueryBarClause,
+  QueryBarState,
 } from "@canonical/dataviews-core/bindings";
-import { memo, type ReactElement, useMemo } from "react";
+import { memo, type ReactElement, useCallback } from "react";
+import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
 import {
   useDataViewsValue,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
-import { DraftChip } from "../DraftChip/index.js";
 import type { QueryBarChipProps } from "./types.js";
 
-/** What one reading of a clause says, as text to compare. */
-const readKey = (reading: QueryBarDraft): string =>
-  JSON.stringify(
-    reading.kind === "search"
-      ? reading.text
-      : [reading.field, reading.operator, reading.operands],
-  );
-
-/** Two readings of one clause that say the same. */
-const isSameReading = (
-  a: QueryBarDraft | null,
-  b: QueryBarDraft | null,
-): boolean =>
-  a === b || (a !== null && b !== null && readKey(a) === readKey(b));
+/** The format an Entry shows behind its text, and speaks. */
+const readFormat = ({
+  format,
+  template,
+}: NonNullable<QueryBarClause["entry"]>) =>
+  format === null || template === null
+    ? { formatDescription: format ?? undefined }
+    : { formatDescription: format, template };
 
 /**
- * One applied clause's chip. It reads its own conjunct, or the search,
- * from the query state, so a commit on another clause renders nothing
- * here; while the session's Entry stands in it, it shows the edit instead.
- * Activating a part or removing the chip hands the bar the clause as it
- * applies.
+ * One clause of the query as a chip, applied, refused, being built or being
+ * edited: a Segment for each part it shows, each editing its part, and an
+ * Entry where one is typed in. It reads its own clause, so a commit on
+ * another renders nothing here. A refused clause is read-only, in the error
+ * tone, with the reason as its description. Before scripts run, its remove
+ * control is a link to the query without it.
  */
 const QueryBarChip = ({
-  clause,
-  group,
-  edit,
-  onActivate,
-  onRemove,
-  onTypedChange,
-  onEntryKeyDown,
+  id,
+  bar,
   ...rest
 }: QueryBarChipProps): ReactElement | null => {
-  const read = useMemo(() => {
-    if (clause.kind === "search") {
-      const origin = { id: clause.id, ref: null };
-      return (state: QueryState): QueryBarDraft | null => ({
-        kind: "search",
-        origin,
-        text: state.slice.search ?? "",
-      });
-    }
-    const [ref] = clause.refs;
-    return (state: QueryState): QueryBarDraft | null => {
-      const conjunct = listConjuncts(state.slice, ref.field, ref.operator).at(
-        ref.nth,
-      );
-      return conjunct === undefined
-        ? null
-        : {
-            kind: "predicate",
-            origin: { id: clause.id, ref, held: conjunct },
-            field: conjunct.field,
-            operator: conjunct.operator,
-            operands: conjunct.operands,
-          };
-    };
-  }, [clause]);
-  const applied = useDataViewsValue(group.state, {
-    select: read,
-    isEqual: isSameReading,
-  });
+  const select = useCallback(
+    ({ clauses }: QueryBarState) => clauses.find((clause) => clause.id === id),
+    [id],
+  );
+  const clause = useDataViewsValue(bar.state, { select });
   const hydrated = useIsHydrated();
-  // A clause removed reads nothing until the bar drops its chip.
-  if (applied === null) return null;
-  // Before scripts, removal is a link to the query without the clause.
-  const removeHref = hydrated
-    ? null
-    : spellCommandHref(
-        group,
-        clause.kind === "search"
-          ? { kind: "setSearch", search: "" }
-          : { kind: "removePredicate", ...clause.refs[0] },
-      );
+  // A clause removed shows nothing until the bar drops its chip.
+  if (clause === undefined) return null;
+  const { label, removeLabel, removeHref, refusal, entry } = clause;
+  const handleRemove = (): void => {
+    bar.remove(id);
+    // Another clause that takes this one's id keeps focus on its control.
+    if (bar.state.get().clauses.some((one) => one.id === id)) bar.focused();
+  };
+  const parts = clause.parts.map((part) => (
+    <QueryChip.Segment
+      key={part.id}
+      data-control={part.id}
+      condition={part.condition ?? undefined}
+      label={part.spoken ?? undefined}
+      onActivate={refusal === null ? () => bar.edit(part.id) : undefined}
+      invalid={false}
+      description={refusal ?? undefined}
+    >
+      {part.shown}
+    </QueryChip.Segment>
+  ));
+  if (entry !== null) {
+    parts.splice(
+      entry.position,
+      0,
+      // Keyed by its name, so each part's Entry is a new focus, which screen
+      // readers announce, and a value picked before it leaves it in place.
+      <QueryChip.Entry
+        key={entry.label}
+        label={entry.label}
+        value={entry.value}
+        onValueChange={(text) => bar.type(entry.id, text)}
+        {...readFormat(entry)}
+        suffix={entry.suffix ?? undefined}
+        {...(entry.fault === null
+          ? { invalid: false }
+          : { invalid: true, description: entry.fault })}
+      />,
+    );
+  }
   return (
-    <DraftChip
+    <QueryChip
       {...rest}
-      id={clause.id}
-      draft={edit?.draft ?? applied}
-      part={edit?.part ?? null}
-      typed={edit?.typed ?? ""}
-      invalid={edit?.invalid ?? null}
-      onActivate={(part) => onActivate(applied, part)}
-      onRemove={() => onRemove(applied)}
-      {...(removeHref === null ? {} : { removeHref })}
-      onTypedChange={onTypedChange}
-      onEntryKeyDown={onEntryKeyDown}
-    />
+      id={id}
+      label={label}
+      severity={refusal === null ? undefined : "error"}
+      onRemove={handleRemove}
+      removeLabel={removeLabel}
+      removeHref={hydrated ? undefined : (removeHref ?? undefined)}
+    >
+      {parts}
+    </QueryChip>
   );
 };
 

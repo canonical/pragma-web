@@ -3,6 +3,8 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
@@ -39,9 +41,8 @@ const isCaretMove = (event: KeyboardEvent): boolean => {
 };
 
 /**
- * Hosts its chips in one roving toolbar, as a query input does: each chip is
- * one item, its first Segment or its Entry, and the arrow keys move the tab
- * stop from chip to chip in document order.
+ * Hosts its chips in one roving toolbar, as a query input does: the arrow
+ * keys move the tab stop, and focus, over the controls its chips name.
  */
 const Toolbar = ({
   initial,
@@ -55,24 +56,21 @@ const Toolbar = ({
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (step === undefined || isCaretMove(event)) return;
     event.preventDefault();
-    const items = [
+    const controls = [
       ...event.currentTarget.querySelectorAll<HTMLElement>(
-        "[data-roving-item]:not(:disabled)",
+        "[data-control]:not(.remove, :disabled)",
       ),
-    ].map((item) => item.dataset["rovingItem"] ?? "");
-    const next = items.at(
-      (items.indexOf(activeItem) + step + items.length) % items.length,
+    ];
+    const at = controls.findIndex(
+      ({ dataset }) => dataset["control"] === activeItem,
     );
-    if (next) setActiveItem(next);
+    const next = controls.at((at + step) % controls.length);
+    setActiveItem(next?.dataset["control"] ?? initial);
+    next?.focus();
   };
   return (
     <div role="toolbar" aria-label="Query" style={row} onKeyDown={moveStop}>
-      <RovingProvider
-        activeItem={activeItem}
-        onActiveItemChange={setActiveItem}
-      >
-        {children}
-      </RovingProvider>
+      <RovingProvider activeItem={activeItem}>{children}</RovingProvider>
     </div>
   );
 };
@@ -238,17 +236,24 @@ export const Edited: Story = {
   render: () => {
     const EditedChip = () => {
       const [value, setValue] = useState("deployed, ready");
-      const [activeItem, setActiveItem] = useState("edited");
-      // The host edits a part by moving the stop onto the Entry it swaps in.
+      const [activeItem, setActiveItem] = useState<string>();
+      const toolbarRef = useRef<HTMLDivElement>(null);
+      // The host edits a part by moving the stop, and focus, onto the Entry
+      // it swaps in.
       const isEditing = activeItem === "edited:entry";
+      useEffect(() => {
+        if (activeItem === undefined) return;
+        toolbarRef.current
+          ?.querySelector<HTMLElement>(`[data-control="${activeItem}"]`)
+          ?.focus();
+      }, [activeItem]);
       return (
-        <div role="toolbar" aria-label="Query" style={row}>
-          <RovingProvider
-            activeItem={activeItem}
-            onActiveItemChange={setActiveItem}
-          >
+        <div ref={toolbarRef} role="toolbar" aria-label="Query" style={row}>
+          <RovingProvider activeItem={activeItem ?? "edited:field"}>
             <Component id="edited" label={`status is any of ${value}`}>
-              <Segment onActivate={fn()}>status</Segment>
+              <Segment data-control="edited:field" onActivate={fn()}>
+                status
+              </Segment>
               <Segment condition="inclusion" onActivate={fn()}>
                 is any of
               </Segment>
@@ -258,7 +263,7 @@ export const Edited: Story = {
                   onValueChange={setValue}
                   label="Value for status is any of"
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") setActiveItem("edited");
+                    if (event.key === "Enter") setActiveItem("edited:field");
                   }}
                 />
               ) : (
@@ -314,13 +319,15 @@ export const States: Story = {
   render: () => (
     <div style={column}>
       {(["separated", "joined"] as const).map((unity) => (
-        <Toolbar key={unity} initial={`${unity}-selected`}>
+        <Toolbar key={unity} initial={`${unity}-selected:field`}>
           <Component
             id={`${unity}-selected`}
             unity={unity}
             label="status is any of deployed, ready"
           >
-            <Segment onActivate={fn()}>status</Segment>
+            <Segment data-control={`${unity}-selected:field`} onActivate={fn()}>
+              status
+            </Segment>
             <Segment condition="inclusion" onActivate={fn()}>
               is any of
             </Segment>
@@ -331,7 +338,9 @@ export const States: Story = {
             unity={unity}
             label="status is deploying"
           >
-            <Segment onActivate={fn()}>status</Segment>
+            <Segment data-control={`${unity}-invalid:field`} onActivate={fn()}>
+              status
+            </Segment>
             <Segment condition="inclusion" onActivate={fn()}>
               is
             </Segment>
@@ -350,6 +359,7 @@ export const States: Story = {
             label="cpu is 4"
           >
             <Segment
+              data-control={`${unity}-refused:field`}
               description="Refused: the source cannot filter on cpu"
               onActivate={fn()}
             >
@@ -411,14 +421,16 @@ export const Removable: Story = {
 export const InRovingContext: Story = {
   name: "In roving context",
   render: () => (
-    <Toolbar initial="status">
+    <Toolbar initial="status:field">
       <Component
         id="status"
         label="status is any of deployed, ready"
         onRemove={fn()}
         removeLabel="Remove status is any of deployed, ready"
       >
-        <Segment onActivate={fn()}>status</Segment>
+        <Segment data-control="status:field" onActivate={fn()}>
+          status
+        </Segment>
         <Segment condition="inclusion" onActivate={fn()}>
           is any of
         </Segment>
@@ -487,7 +499,7 @@ export const WithoutScripts: Story = {
       >
         {clause}
       </Component>
-      <RovingProvider activeItem="draft:entry" onActiveItemChange={() => {}}>
+      <RovingProvider activeItem="draft:entry">
         <Component
           id="draft"
           unity="joined"

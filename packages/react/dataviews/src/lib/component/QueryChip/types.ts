@@ -49,7 +49,7 @@ type RemoveProps =
        * Makes the remove control a link to this address, so that removal
        * works before scripts run; a click still calls `onRemove`.
        */
-      removeHref?: string;
+      removeHref?: string | undefined;
       /** The remove control's accessible name, such as "Remove status is deployed". */
       removeLabel: string;
     }
@@ -70,7 +70,8 @@ type OwnProps = {
   /** The chip's segments and at most one entry, in order. */
   children: ReactNode;
   /**
-   * The chip's id, which also prefixes its parts' roving ids. Required
+   * The chip's id, which prefixes its Entry's and its remove control's
+   * `data-control`; the host gives each Segment its own. Required
    * inside a roving toolbar.
    */
   id?: string;
@@ -82,7 +83,7 @@ type OwnProps = {
    * and the first segment shows Error's glyph and gives the reason in its
    * `description`.
    */
-  severity?: QueryChipSeverity;
+  severity?: QueryChipSeverity | undefined;
   /**
    * How the parts hold together: `separated` makes each segment its own
    * target, `joined` makes the chip one target.

@@ -1,4 +1,4 @@
-import type { FocusEvent, ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import type { QueryChipPartContextValue } from "../common/types.js";
 import type { QueryChipRemoveEvent, QueryChipSeverity } from "../types.js";
 
@@ -20,8 +20,6 @@ export type UseQueryChipProps = readonly [
     removeHref?: string | undefined;
     /** The remove control's accessible name. */
     removeLabel?: string | undefined;
-    /** The host's ref to the chip's root. */
-    ref?: Ref<HTMLSpanElement> | undefined;
   },
 ];
 
@@ -53,23 +51,18 @@ export type UseQueryChipResult = {
   parts: UseQueryChipPart[];
   /** The plain-text Segments' descriptions, rendered after the last part. */
   descriptions: UseQueryChipDescription[];
-  /** The body's group role, name and focus claim, while a part is interactive. */
+  /** The body's group role and name, while a part is interactive. */
   groupProps: {
     role?: "group";
     "aria-label"?: string | undefined;
-    onFocus?: (event: FocusEvent<HTMLElement>) => void;
   };
-  /** The chip's root ref: the host's, and the chip's place in the composite. */
-  rootRef: (node: HTMLSpanElement) => () => void;
   /** The remove control's props, shared by its link and button forms. */
   removeProps: {
     className: string;
     "aria-label": string | undefined;
     "aria-describedby": string | undefined;
-    tabIndex: 0 | -1 | undefined;
-    "data-roving-item"?: string;
-    ref?: (node: HTMLElement | null) => void;
-    onFocus: (event: FocusEvent<HTMLElement>) => void;
+    tabIndex?: 0 | -1;
+    "data-control"?: string | undefined;
     onClick: (event: QueryChipRemoveEvent) => void;
   };
   /** Whether the remove control is a link: an address, and enabled. */

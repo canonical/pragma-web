@@ -7,7 +7,7 @@ import type { QueryChipProps } from "./types.js";
 /** The server markup of a chip hosted in a roving toolbar. */
 const renderRoving = (props: Partial<QueryChipProps>) =>
   renderToString(
-    <RovingProvider activeItem="chip:entry" onActiveItemChange={vi.fn()}>
+    <RovingProvider activeItem="chip:entry">
       <Component id="chip" label="status is" {...(props as object)}>
         <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
         <Component.Segment condition="inclusion" onActivate={vi.fn()}>
@@ -24,7 +24,7 @@ describe("QueryChip SSR", () => {
     expect(html).not.toContain("<button");
     expect(html).not.toContain('role="group"');
     expect(html).not.toContain("tabindex");
-    expect(html).not.toContain("data-roving-item");
+    expect(html).not.toContain("data-control");
     expect(html).toContain('<span class="text">status</span>');
   });
 
@@ -61,7 +61,7 @@ describe("QueryChip SSR", () => {
 
   it("sends a refused interactive chip's reason on its remove link", () => {
     const html = renderToString(
-      <RovingProvider activeItem="other" onActiveItemChange={vi.fn()}>
+      <RovingProvider activeItem="other">
         <Component
           id="chip"
           severity="error"

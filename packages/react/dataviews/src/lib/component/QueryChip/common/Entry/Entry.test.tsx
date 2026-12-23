@@ -10,9 +10,7 @@ import type { EntryProps } from "./types.js";
 
 /** A roving toolbar whose stop is elsewhere, where interactive chips live. */
 const Toolbar = ({ children }: { children: ReactNode }) => (
-  <RovingProvider activeItem="other" onActiveItemChange={vi.fn()}>
-    {children}
-  </RovingProvider>
+  <RovingProvider activeItem="other">{children}</RovingProvider>
 );
 
 /** An Entry in a mounted chip. */
@@ -60,18 +58,14 @@ describe("Entry", () => {
     expect(input).toHaveClass("input", "mine");
   });
 
-  it("keeps the host's ref, handlers and description on the toolbar item", () => {
+  it("keeps the host's ref, handlers and description in a toolbar", () => {
     const ref = createRef<HTMLInputElement>();
     const onFocus = vi.fn();
     const onClick = vi.fn();
-    const onActiveItemChange = vi.fn();
     render(
       <>
         <span id="hint">Press Enter to apply</span>
-        <RovingProvider
-          activeItem="other"
-          onActiveItemChange={onActiveItemChange}
-        >
+        <RovingProvider activeItem="other">
           <QueryChip id="chip" label="status">
             <QueryChip.Segment onActivate={vi.fn()}>status</QueryChip.Segment>
             <Entry
@@ -91,7 +85,7 @@ describe("Entry", () => {
     );
     const input = screen.getByRole("textbox");
     expect(ref.current).toBe(input);
-    expect(input).toHaveAttribute("data-roving-item", "chip:entry");
+    expect(input).toHaveAttribute("data-control", "chip:entry");
     expect(input).toHaveAccessibleDescription(
       "Invalid: empty Press Enter to apply",
     );
@@ -99,7 +93,6 @@ describe("Entry", () => {
     fireEvent.click(input);
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(onClick).toHaveBeenCalledTimes(1);
-    expect(onActiveItemChange).toHaveBeenCalledWith("chip:entry");
   });
 
   it("passes its input's props through the combobox host", () => {

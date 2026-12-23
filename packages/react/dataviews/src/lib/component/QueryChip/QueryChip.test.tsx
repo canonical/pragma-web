@@ -1,27 +1,15 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RovingProvider } from "../../common/Roving/index.js";
 import Entry from "./common/Entry/Entry.js";
 import Segment from "./common/Segment/Segment.js";
 import Component from "./QueryChip.js";
 
-/** A roving toolbar whose stop starts on `initial` and follows every claim. */
-const Toolbar = ({
-  initial,
-  children,
-}: {
-  initial: string;
-  children: ReactNode;
-}) => {
-  const [activeItem, setActiveItem] = useState(initial);
-  return (
-    <RovingProvider activeItem={activeItem} onActiveItemChange={setActiveItem}>
-      {children}
-      <output>{activeItem}</output>
-    </RovingProvider>
-  );
-};
+/** A roving toolbar whose stop is on `stop`. */
+const Toolbar = ({ stop, children }: { stop: string; children: ReactNode }) => (
+  <RovingProvider activeItem={stop}>{children}</RovingProvider>
+);
 
 const clause = (
   <>
@@ -30,12 +18,6 @@ const clause = (
     <Component.Segment>deployed</Component.Segment>
   </>
 );
-
-/** The roving ids the chip's parts register, in document order. */
-const listItems = (container: HTMLElement) =>
-  [...container.querySelectorAll("[data-roving-item]")].map((item) =>
-    item.getAttribute("data-roving-item"),
-  );
 
 describe("QueryChip", () => {
   afterEach(() => {
@@ -123,7 +105,7 @@ describe("QueryChip", () => {
 
     it("keeps a keyed Entry, and its focus, as parts settle before it", () => {
       const Draft = ({ settled }: { settled: string[] }) => (
-        <Toolbar initial="chip:entry">
+        <Toolbar stop="chip:entry">
           <Component id="chip" label="status">
             <Component.Segment key="field" onActivate={vi.fn()}>
               status
@@ -157,7 +139,7 @@ describe("QueryChip", () => {
   describe("group", () => {
     it("names a group by the whole clause while a part is interactive", () => {
       render(
-        <Toolbar initial="other">
+        <Toolbar stop="other">
           <Component id="chip" label="status is deployed">
             <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
             <Component.Segment>is deployed</Component.Segment>
@@ -171,7 +153,7 @@ describe("QueryChip", () => {
 
     it("is no group while no part is interactive, even in a toolbar", () => {
       render(
-        <Toolbar initial="x">
+        <Toolbar stop="x">
           <Component id="chip" label="status is deployed">
             {clause}
           </Component>
@@ -184,7 +166,7 @@ describe("QueryChip", () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       expect(() =>
         render(
-          <Toolbar initial="other">
+          <Toolbar stop="other">
             <Component id="chip">
               <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
             </Component>
@@ -195,147 +177,63 @@ describe("QueryChip", () => {
   });
 
   describe("in a roving toolbar", () => {
-    it("is one item: its first Segment, as <id>", () => {
-      const { container } = render(
-        <Toolbar initial="chip">
+    it("puts the part that holds the stop in the tab order, and no other", () => {
+      const renderChip = (stop: string) => (
+        <Toolbar stop={stop}>
           <Component
             id="chip"
             label="status is deployed"
             onRemove={vi.fn()}
             removeLabel="Remove"
           >
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-            <Component.Segment onActivate={vi.fn()}>is</Component.Segment>
-            <Component.Segment onActivate={vi.fn()}>deployed</Component.Segment>
-          </Component>
-        </Toolbar>,
-      );
-      expect(listItems(container)).toEqual(["chip"]);
-      expect(
-        screen.getAllByRole("button").map((button) => button.tabIndex),
-      ).toEqual([0, -1, -1, -1]);
-    });
-
-    it("is its Entry, as <id>:entry, while it holds one", () => {
-      const { container } = render(
-        <Toolbar initial="chip:entry">
-          <Component id="chip" label="status">
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
+            <Component.Segment data-control="chip:field" onActivate={vi.fn()}>
+              status
+            </Component.Segment>
+            <Component.Segment data-control="chip:value" onActivate={vi.fn()}>
+              deployed
+            </Component.Segment>
             <Component.Entry value="" onValueChange={vi.fn()} label="Value" />
           </Component>
-        </Toolbar>,
+        </Toolbar>
       );
-      expect(listItems(container)).toEqual(["chip:entry"]);
+      const { container, rerender } = render(renderChip("chip:field"));
+      const readStops = () =>
+        [...container.querySelectorAll<HTMLElement>("[data-control]")].map(
+          ({ dataset, tabIndex }) => [dataset["control"], tabIndex],
+        );
+      expect(readStops()).toEqual([
+        ["chip:field", 0],
+        ["chip:value", -1],
+        ["chip:entry", -1],
+        ["chip:remove", -1],
+      ]);
+      rerender(renderChip("chip:entry"));
+      expect(screen.getByRole("textbox")).toHaveAttribute("tabindex", "0");
       expect(screen.getByRole("button", { name: "status" })).toHaveAttribute(
         "tabindex",
         "-1",
       );
-      expect(screen.getByRole("textbox")).toHaveAttribute("tabindex", "0");
     });
 
-    it("is its remove control, as <id>:remove, while it is read-only", () => {
+    it("gives a read-only chip's remove control the stop, as <id>:remove", () => {
       const onRemove = vi.fn();
-      const { container } = render(
-        <Toolbar initial="other">
+      render(
+        <Toolbar stop="chip:remove">
           <Component id="chip" onRemove={onRemove} removeLabel="Remove">
             {clause}
           </Component>
         </Toolbar>,
       );
-      expect(listItems(container)).toEqual(["chip:remove"]);
       const remove = screen.getByRole("button", { name: "Remove" });
-      expect(remove).toHaveAttribute("tabindex", "-1");
-      fireEvent.focus(remove);
-      expect(screen.getByRole("status")).toHaveTextContent("chip:remove");
       expect(remove).toHaveAttribute("tabindex", "0");
       fireEvent.click(remove);
       expect(onRemove).toHaveBeenCalledTimes(1);
     });
 
-    it("keeps an interactive chip's remove control out of the tab order", () => {
-      render(
-        <Toolbar initial="chip">
-          <Component
-            id="chip"
-            label="status"
-            onRemove={vi.fn()}
-            removeLabel="Remove"
-          >
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-          </Component>
-        </Toolbar>,
-      );
-      expect(screen.getByRole("button", { name: "Remove" })).toHaveAttribute(
-        "tabindex",
-        "-1",
-      );
-    });
-
-    it("reports one claim when its item takes focus", () => {
-      const onActiveItemChange = vi.fn();
-      render(
-        <RovingProvider
-          activeItem="other"
-          onActiveItemChange={onActiveItemChange}
-        >
-          <Component id="chip" label="status">
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-          </Component>
-        </RovingProvider>,
-      );
-      fireEvent.focus(screen.getByRole("button", { name: "status" }));
-      expect(onActiveItemChange).toHaveBeenCalledTimes(1);
-      expect(onActiveItemChange).toHaveBeenCalledWith("chip");
-    });
-
-    it("reports one claim when a read-only chip's remove control takes focus", () => {
-      const onActiveItemChange = vi.fn();
-      render(
-        <RovingProvider
-          activeItem="other"
-          onActiveItemChange={onActiveItemChange}
-        >
-          <Component id="chip" onRemove={vi.fn()} removeLabel="Remove">
-            {clause}
-          </Component>
-        </RovingProvider>,
-      );
-      fireEvent.focus(screen.getByRole("button", { name: "Remove" }));
-      expect(onActiveItemChange).toHaveBeenCalledTimes(1);
-    });
-
-    it("joins the composite, so a move from one of its parts takes focus", () => {
-      const Host = () => {
-        const [activeItem, setActiveItem] = useState("first");
-        return (
-          <RovingProvider
-            activeItem={activeItem}
-            onActiveItemChange={setActiveItem}
-          >
-            <Component id="first" label="cpu is 4">
-              <Component.Segment onActivate={vi.fn()}>cpu</Component.Segment>
-              <Component.Segment onActivate={vi.fn()}>is 4</Component.Segment>
-            </Component>
-            <Component id="second" label="ram">
-              <Component.Segment onActivate={vi.fn()}>ram</Component.Segment>
-            </Component>
-            <button type="button" onClick={() => setActiveItem("second")}>
-              next
-            </button>
-          </RovingProvider>
-        );
-      };
-      render(<Host />);
-      // Focus on a part that is not the item, then the host's move.
-      screen.getByRole("button", { name: "is 4" }).focus();
-      fireEvent.click(screen.getByRole("button", { name: "next" }));
-      expect(screen.getByRole("button", { name: "ram" })).toHaveFocus();
-    });
-
-    it("claims the stop for its first Segment when it is activated", () => {
+    it("runs a Segment's onActivate on a click", () => {
       const onActivate = vi.fn();
       render(
-        <Toolbar initial="other">
+        <Toolbar stop="other">
           <Component id="chip" label="status">
             <Component.Segment onActivate={onActivate}>
               status
@@ -344,159 +242,14 @@ describe("QueryChip", () => {
         </Toolbar>,
       );
       fireEvent.click(screen.getByRole("button", { name: "status" }));
-      expect(onActivate).toHaveBeenCalledTimes(1);
-      expect(screen.getByRole("status").textContent).toBe("chip");
-    });
-
-    it("registers no item while it is disabled", () => {
-      const { container } = render(
-        <Toolbar initial="chip">
-          <Component
-            id="chip"
-            label="status"
-            disabled
-            onRemove={vi.fn()}
-            removeLabel="Remove"
-          >
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-          </Component>
-          <Component
-            id="read-only"
-            disabled
-            onRemove={vi.fn()}
-            removeLabel="Remove read-only"
-          >
-            {clause}
-          </Component>
-        </Toolbar>,
-      );
-      expect(listItems(container)).toEqual([]);
-    });
-
-    it("focuses a chip added with its Entry holding the moved stop", () => {
-      const Host = () => {
-        const [activeItem, setActiveItem] = useState("first");
-        return (
-          <RovingProvider
-            activeItem={activeItem}
-            onActiveItemChange={setActiveItem}
-          >
-            <Component id="first" label="cpu">
-              <Component.Segment onActivate={vi.fn()}>cpu</Component.Segment>
-            </Component>
-            {activeItem === "draft:entry" && (
-              <Component id="draft" label="status">
-                <Component.Segment onActivate={vi.fn()}>
-                  status
-                </Component.Segment>
-                <Component.Entry
-                  value=""
-                  onValueChange={vi.fn()}
-                  label="Value"
-                />
-              </Component>
-            )}
-            <button type="button" onClick={() => setActiveItem("draft:entry")}>
-              add
-            </button>
-          </RovingProvider>
-        );
-      };
-      render(<Host />);
-      fireEvent.click(screen.getByRole("button", { name: "add" }));
-      expect(screen.getByRole("textbox", { name: "Value" })).toHaveFocus();
-    });
-
-    it("focuses a chip added with its first Segment holding the moved stop", () => {
-      const Host = () => {
-        const [activeItem, setActiveItem] = useState("first");
-        return (
-          <RovingProvider
-            activeItem={activeItem}
-            onActiveItemChange={setActiveItem}
-          >
-            <Component id="first" label="cpu">
-              <Component.Segment onActivate={vi.fn()}>cpu</Component.Segment>
-            </Component>
-            {activeItem === "added" && (
-              <Component id="added" label="status">
-                <Component.Segment onActivate={vi.fn()}>
-                  status
-                </Component.Segment>
-              </Component>
-            )}
-            <button type="button" onClick={() => setActiveItem("added")}>
-              add
-            </button>
-          </RovingProvider>
-        );
-      };
-      render(<Host />);
-      fireEvent.click(screen.getByRole("button", { name: "add" }));
-      expect(screen.getByRole("button", { name: "status" })).toHaveFocus();
-    });
-
-    it("gives its item the stop when another part takes focus by pointer", () => {
-      render(
-        <Toolbar initial="other">
-          <Component
-            id="chip"
-            label="status is deployed"
-            onRemove={vi.fn()}
-            removeLabel="Remove"
-          >
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-            <Component.Segment onActivate={vi.fn()}>deployed</Component.Segment>
-          </Component>
-        </Toolbar>,
-      );
-      const deployed = screen.getByRole("button", { name: "deployed" });
-      // Focus moves to the part, then its focus event runs.
-      deployed.focus();
-      fireEvent.focus(deployed);
-      expect(screen.getByRole("status").textContent).toBe("chip");
-      // The stop moves, but focus stays on the part the pointer chose.
-      expect(deployed).toHaveFocus();
-    });
-
-    it("gives its Entry the stop when its remove control takes focus", () => {
-      render(
-        <Toolbar initial="other">
-          <Component
-            id="chip"
-            label="status"
-            onRemove={vi.fn()}
-            removeLabel="Remove"
-          >
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-            <Component.Entry value="" onValueChange={vi.fn()} label="Value" />
-          </Component>
-        </Toolbar>,
-      );
-      const remove = screen.getByRole("button", { name: "Remove" });
-      remove.focus();
-      fireEvent.focus(remove);
-      expect(screen.getByRole("status")).toHaveTextContent("chip:entry");
-      expect(remove).toHaveFocus();
-    });
-
-    it("claims no stop while it is disabled", () => {
-      render(
-        <Toolbar initial="other">
-          <Component id="chip" label="status" disabled>
-            <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
-          </Component>
-        </Toolbar>,
-      );
-      fireEvent.focus(screen.getByRole("button", { name: "status" }));
-      expect(screen.getByRole("status")).toHaveTextContent("other");
+      expect(onActivate).toHaveBeenCalledExactlyOnceWith();
     });
 
     it("requires an id", () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       expect(() =>
         render(
-          <Toolbar initial="x">
+          <Toolbar stop="x">
             <Component>{clause}</Component>
           </Toolbar>,
         ),
@@ -520,7 +273,7 @@ describe("QueryChip", () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       expect(() =>
         render(
-          <Toolbar initial="other">
+          <Toolbar stop="other">
             <Component id="chip" label="status">
               <Component.Entry value="" onValueChange={vi.fn()} label="A" />
             </Component>
@@ -533,7 +286,7 @@ describe("QueryChip", () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       expect(() =>
         render(
-          <Toolbar initial="other">
+          <Toolbar stop="other">
             <Component id="chip" label="status">
               <Component.Segment onActivate={vi.fn()}>status</Component.Segment>
               <Component.Entry value="" onValueChange={vi.fn()} label="A" />
@@ -548,7 +301,7 @@ describe("QueryChip", () => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       expect(() =>
         render(
-          <Toolbar initial="other">
+          <Toolbar stop="other">
             <Component id="chip" label="status is deployed">
               <Component.Segment>status</Component.Segment>
               <Component.Segment onActivate={vi.fn()}>
@@ -564,7 +317,7 @@ describe("QueryChip", () => {
   describe("descriptions", () => {
     it("describes the first Segment by every other part at fault", () => {
       render(
-        <Toolbar initial="other">
+        <Toolbar stop="other">
           <Component id="chip" label="status is deploying">
             <Component.Segment description="The field" onActivate={vi.fn()}>
               status
@@ -611,7 +364,7 @@ describe("QueryChip", () => {
 
     it("leaves the reason to the first Segment while a part is interactive", () => {
       render(
-        <Toolbar initial="other">
+        <Toolbar stop="other">
           <Component
             id="chip"
             severity="error"
@@ -688,7 +441,7 @@ describe("QueryChip", () => {
 
     it("gives a disabled chip's first Segment no fault to speak", () => {
       render(
-        <Toolbar initial="other">
+        <Toolbar stop="other">
           <Component id="chip" label="cpu is x" disabled>
             <Component.Segment onActivate={vi.fn()}>cpu</Component.Segment>
             <Component.Segment invalid description="Invalid: x">
@@ -720,7 +473,7 @@ describe("QueryChip", () => {
 
     it("reads a fault inline while every part is disabled", () => {
       render(
-        <Toolbar initial="other">
+        <Toolbar stop="other">
           <Component id="chip" label="cpu is x" disabled>
             <Component.Segment onActivate={vi.fn()}>cpu</Component.Segment>
             <Component.Segment invalid description="Invalid: x">
@@ -854,7 +607,7 @@ describe("QueryChip", () => {
   describe("disabled", () => {
     it("disables the parts and the remove control, link or not", () => {
       const { container } = render(
-        <Toolbar initial="chip:entry">
+        <Toolbar stop="chip:entry">
           <Component
             id="chip"
             label="status is"

@@ -7,9 +7,7 @@ import Segment from "./Segment.js";
 
 /** A roving toolbar whose stop is elsewhere, where interactive chips live. */
 const Toolbar = ({ children }: { children: ReactNode }) => (
-  <RovingProvider activeItem="other" onActiveItemChange={vi.fn()}>
-    {children}
-  </RovingProvider>
+  <RovingProvider activeItem="other">{children}</RovingProvider>
 );
 
 describe("Segment", () => {
@@ -36,6 +34,7 @@ describe("Segment", () => {
       <Toolbar>
         <QueryChip id="chip" label="at least">
           <Segment
+            data-control="chip:operator"
             label="at least"
             onActivate={onActivate}
             className="mine"
@@ -51,7 +50,7 @@ describe("Segment", () => {
     expect(button).toHaveAttribute("title", "Operator");
     expect(button).toHaveClass("ds", "query-chip-segment", "mine");
     expect(button).toHaveAttribute("tabindex", "-1");
-    expect(button).toHaveAttribute("data-roving-item", "chip");
+    expect(button).toHaveAttribute("data-control", "chip:operator");
     fireEvent.click(button);
     expect(onActivate).toHaveBeenCalledTimes(1);
   });
@@ -136,17 +135,13 @@ describe("Segment", () => {
     expect(description).toHaveAttribute("hidden");
   });
 
-  it("keeps the host's ref, focus handler and description on the toolbar item", () => {
+  it("keeps the host's ref, focus handler and description in a toolbar", () => {
     const ref = createRef<HTMLButtonElement>();
     const onFocus = vi.fn();
-    const onActiveItemChange = vi.fn();
     render(
       <>
         <span id="hint">Press Enter to edit</span>
-        <RovingProvider
-          activeItem="other"
-          onActiveItemChange={onActiveItemChange}
-        >
+        <RovingProvider activeItem="other">
           <QueryChip id="chip" label="status">
             <Segment
               ref={ref}
@@ -165,7 +160,6 @@ describe("Segment", () => {
     expect(button).toHaveAccessibleDescription("Press Enter to edit");
     fireEvent.focus(button);
     expect(onFocus).toHaveBeenCalledTimes(1);
-    expect(onActiveItemChange).toHaveBeenCalledWith("chip");
   });
 
   it("keeps a button's ref off its plain-text form", () => {

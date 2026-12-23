@@ -25,7 +25,7 @@ export type QueryChipFault =
        * The part's accessible description; on a refused chip's first
        * segment, the reason, such as "Refused: …".
        */
-      description?: string;
+      description?: string | undefined;
     }
   | {
       /** Marks the part at fault. */
@@ -36,14 +36,12 @@ export type QueryChipFault =
 
 /** What a chip shares with each of its parts. */
 export type QueryChipPartContextValue = {
-  /** The chip's id, which names its toolbar item. */
+  /** The chip's id, which prefixes its Entry's. */
   id?: string | undefined;
   /** Whether scripts have run. */
   isMounted: boolean;
   /** Whether the chip is disabled. */
   disabled: boolean;
-  /** Whether this part is the chip's toolbar item. */
-  isItem: boolean;
   /** Whether this part is the first Segment of a refused chip, which shows Error's glyph. */
   isRefusedReason: boolean;
   /** The id this part gives its description, stable across server and client. */

@@ -1,34 +1,28 @@
-import { createMemoryNavigation } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { createMachineProvider } from "@canonical/dataviews-core/testing";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DataViews from "../../../../../Provider.js";
 import SummaryButton from "./SummaryButton.js";
 import type { SummaryButtonProps } from "./types.js";
 
-/** The button over the root's query group, beside the dialog it shows. */
-function Harness(
-  props: Omit<SummaryButtonProps, "group" | "sheetId">,
-): React.ReactElement {
+/** The button beside the dialog it shows. */
+function Harness({
+  applied = 0,
+  ...props
+}: Omit<SummaryButtonProps, "applied" | "sheetId"> & {
+  readonly applied?: number;
+}): React.ReactElement {
+  const [{ provider }] = useState(createMachineProvider);
   return (
-    <DataViews provider={fixture.provider}>
-      <Connected {...props} />
+    <DataViews provider={provider}>
+      <SummaryButton {...props} applied={applied} sheetId="sheet" />
       <dialog id="sheet">
         <button type="button">Inside</button>
       </dialog>
     </DataViews>
   );
 }
-
-function Connected(
-  props: Omit<SummaryButtonProps, "group" | "sheetId">,
-): React.ReactElement {
-  const group = fixture.provider.store.query;
-  return <SummaryButton {...props} group={group} sheetId="sheet" />;
-}
-
-let fixture = createMachineProvider();
 
 /**
  * Make the page a browser that runs no invoker command: the shared dialog
@@ -58,7 +52,6 @@ describe("SummaryButton", () => {
   });
 
   it("reads Filters alone while none applies", () => {
-    fixture = createMachineProvider();
     render(<Harness onShow={() => {}} />);
     const button = screen.getByRole("button", { name: "Filters" });
     expect(button).toHaveAttribute("commandfor", "sheet");
@@ -72,41 +65,22 @@ describe("SummaryButton", () => {
     );
   });
 
-  it("names the count its Badge shows, a range once and a refusal not at all", () => {
-    fixture = createMachineProvider({
-      navigation: createMemoryNavigation({
-        params: "status=melted&cores__gte=2&cores__lte=8",
-      }),
-    });
-    render(<Harness onShow={() => {}} className="summary" />);
-    // The refused status is no filter that applies.
+  it("names the count its Badge shows", () => {
+    const { rerender } = render(<Harness onShow={() => {}} applied={1} />);
     expect(
       screen.getByRole("button", { name: "Filters, 1 applied" }),
     ).toBeInTheDocument();
-    act(() => {
-      readProviderHost(fixture.provider).setPredicate({
-        field: "status",
-        operator: "isAny",
-        operands: ["running"],
-      });
-    });
+    rerender(<Harness onShow={() => {}} applied={2} className="summary" />);
     const button = screen.getByRole("button", { name: "Filters, 2 applied" });
     expect(button).toHaveClass("summary");
     expect(button.querySelector(".ds.badge")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
-    act(() => {
-      fixture.provider.store.query.setSearch("alder");
-    });
-    expect(
-      screen.getByRole("button", { name: "Filters, 2 applied" }),
-    ).toBeInTheDocument();
   });
 
   it("calls onShow, then shows the sheet, on a click", () => {
     uninstall = withoutInvokers();
-    fixture = createMachineProvider();
     const onShow = vi.fn();
     const onClick = vi.fn();
     const { container } = render(<Harness onShow={onShow} onClick={onClick} />);
