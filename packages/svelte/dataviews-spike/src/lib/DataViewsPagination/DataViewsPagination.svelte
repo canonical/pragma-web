@@ -1,155 +1,108 @@
 <script lang="ts">
-  import type { ResultWindow } from "@canonical/dataviews-core";
   import {
+    type PaginationView,
     QUERY_KEYS,
-    readProviderHost,
-    resolvePagination,
+    readPagination,
   } from "@canonical/dataviews-core/bindings";
-  import { Button } from "@canonical/svelte-ds-global";
-  import { SelectInput } from "@canonical/svelte-ds-global-form";
   import HiddenFields from "../common/HiddenFields.svelte";
-  import { getDataViewsRoot } from "../DataViews/context.js";
-  import useDataViewsValue from "../reactivity/useDataViewsValue.svelte.js";
-  import useDestination from "../reactivity/useDestination.svelte.js";
+  import { getRoot } from "../DataViews/context.js";
+  import rescueFocus from "../focus/rescueFocus.js";
+  import useSpelled from "../reactivity/useSpelled.svelte.js";
   import PageControl from "./PageControl.svelte";
 
-  let { sizes = [10, 25, 50] }: { sizes?: readonly number[] } = $props();
+  let {
+    sizes,
+    label,
+  }: { sizes?: readonly number[] | undefined; label?: string | undefined } =
+    $props();
 
   const uid = $props.id();
-  const root = getDataViewsRoot("DataViewsPagination");
-  const state = useDataViewsValue(() => root.provider.state);
-  const facts = $derived(
-    resolvePagination(
-      state.current,
-      root.provider.capabilities.pagination,
-      sizes,
-    ),
-  );
-  // Watched for the location's other parameters; the windows below respell it.
-  const here = useDestination(
-    () => root.provider,
-    ({ slice, window }) => ({ slice, window: { ...window, cursor: null } }),
-  );
-  const spell = (moved: Partial<ResultWindow>): string | null => {
-    if (here.current === null) return null;
-    const { slice, window } = state.current;
-    return String(
-      readProviderHost(root.provider).spellQuery({
-        slice,
-        window: { ...window, ...moved },
-      }),
-    );
-  };
-  const go = (page: number, cursor: string | null) => () => {
-    root.provider.navigateWindow({ page, cursor });
-  };
-  const listed = $derived(facts.pages ?? facts.page);
-  const pageOptions = $derived(
-    Array.from({ length: Math.max(listed, facts.page) }, (_, at) => ({
-      value: String(at + 1),
-      label: String(at + 1),
-    })),
-  );
-  const sizeOptions = $derived(
-    facts.sizes.map((size) => ({ value: String(size), label: String(size) })),
-  );
+  const root = getRoot();
+  const spelled = useSpelled(root, () => readPagination(root, sizes));
+  const view = $derived(spelled.current);
+  const { navigateWindow } = $derived(root.provider.store.query);
+  const forms = $derived(view.forms);
+  const method = $derived(forms === null ? undefined : "get");
   const submit = (event: SubmitEvent) => event.preventDefault();
+
+  const MOVES = [
+    { name: "first", icon: "skip-to-start" },
+    { name: "previous", icon: "chevron-left" },
+    { name: "next", icon: "chevron-right" },
+    { name: "last", icon: "skip-to-end" },
+  ] as const satisfies readonly {
+    readonly name: keyof PaginationView["moves"];
+    readonly icon: string;
+  }[];
+  let pageSelect: HTMLSelectElement;
 </script>
 
 <nav
   class="ds data-table-pagination-bar dense"
-  aria-label={root.messages.pagination}
+  aria-label={label ?? root.messages.pagination}
   data-hydrated={root.hydrated ? "" : undefined}
 >
   <div class="sizing">
-    <form method="get" class="page-size" onsubmit={submit}>
-      <label for={`${uid}-size`}>{root.messages.rowsPerPage}</label>
-      <SelectInput
-        id={`${uid}-size`}
-        name={QUERY_KEYS.size}
-        options={sizeOptions}
-        bind:value={
-          () => String(facts.size),
-          (size) =>
-            root.provider.navigateWindow({
-              page: 1,
-              size: Number(size),
-              cursor: null,
-            })
-        }
-      />
-      <HiddenFields
-        spelled={here.current}
-        omit={[QUERY_KEYS.page, QUERY_KEYS.size, QUERY_KEYS.cursor]}
-      />
-      <Button type="submit" importance="secondary" class="submit"
-        >{root.messages.submitPageSize}</Button
+    <form {method} class="page-size" onsubmit={submit}>
+      <label for="{uid}-size"
+        >{root.messages.rowsPerPage({ noun: root.names.noun })}</label
       >
+      <select
+        id="{uid}-size"
+        name={forms ? QUERY_KEYS.size : undefined}
+        bind:value={
+          () => view.size,
+          (size) => navigateWindow({ page: 1, size, cursor: null })
+        }
+      >
+        {#each view.sizeOptions as size (size)}
+          <option value={size}>{size}</option>
+        {/each}
+      </select>
+      {#if forms}
+        <HiddenFields fields={forms.size} />
+        <button type="submit" class="submit"
+          >{root.messages.submitPageSize}</button
+        >
+      {/if}
     </form>
-    <span class="divider"></span>
-    <span role="status" class="summary"
-      >{facts.shown === null
-        ? ""
-        : root.messages.rowsShown({
-            first: (facts.page - 1) * facts.size + 1,
-            shown: facts.shown,
-            total: facts.total,
-          })}</span
-    >
+    <span role="status" class="summary">{view.summary}</span>
   </div>
   <div class="paging">
-    <form method="get" class="page" onsubmit={submit}>
-      <SelectInput
-        id={`${uid}-page`}
-        name={QUERY_KEYS.page}
+    <form {method} class="page" onsubmit={submit}>
+      <select
+        bind:this={pageSelect}
+        name={forms ? QUERY_KEYS.page : undefined}
         aria-label={root.messages.page}
-        options={pageOptions}
+        aria-describedby={view.pageCountLabel === null
+          ? undefined
+          : `${uid}-total`}
         bind:value={
-          () => String(facts.page), (page) => go(Number(page), null)()
+          () => view.page, (page) => navigateWindow({ page, cursor: null })
         }
-      />
-      {#if facts.pages !== null}
-        <span class="total">{root.messages.pageCount(facts.pages)}</span>
-      {/if}
-      <HiddenFields spelled={here.current} omit={[QUERY_KEYS.page]} />
-      <Button type="submit" importance="secondary" class="submit"
-        >{root.messages.submitPage}</Button
       >
+        {#each view.pageOptions as page (page)}
+          <option value={page}>{page}</option>
+        {/each}
+      </select>
+      {#if view.pageCountLabel !== null}
+        <span id="{uid}-total" class="total">{view.pageCountLabel}</span>
+      {/if}
+      {#if forms}
+        <HiddenFields fields={forms.page} />
+        <button type="submit" class="submit">{root.messages.submitPage}</button>
+      {/if}
     </form>
-    <span class="divider"></span>
-    <div class="navigation">
-      <PageControl
-        icon="skip-to-start"
-        class="first"
-        label={root.messages.goToFirstPage}
-        destination={spell({ page: 1, cursor: null })}
-        reachable={facts.page > 1}
-        onnavigate={go(1, null)}
-      />
-      <PageControl
-        icon="chevron-left"
-        class="previous"
-        label={root.messages.goToPreviousPage}
-        destination={spell({ page: facts.back, cursor: facts.backCursor })}
-        reachable={facts.page > 1}
-        onnavigate={go(facts.back, facts.backCursor)}
-      />
-      <PageControl
-        icon="chevron-right"
-        class="next"
-        label={root.messages.goToNextPage}
-        destination={spell({ page: facts.page + 1, cursor: facts.nextCursor })}
-        reachable={facts.hasNext}
-        onnavigate={go(facts.page + 1, facts.nextCursor)}
-      />
-      <PageControl
-        icon="skip-to-end"
-        class="last"
-        label={root.messages.goToLastPage}
-        destination={spell({ page: listed, cursor: null })}
-        reachable={facts.pages !== null && facts.page !== facts.pages}
-        onnavigate={go(listed, null)}
-      />
+    <div class="navigation" {@attach rescueFocus(() => pageSelect)}>
+      {#each MOVES as { name, icon } (name)}
+        {@const { window, ...move } = view.moves[name]}
+        <PageControl
+          {...move}
+          {icon}
+          class={name}
+          onnavigate={() => navigateWindow(window)}
+        />
+      {/each}
     </div>
   </div>
 </nav>

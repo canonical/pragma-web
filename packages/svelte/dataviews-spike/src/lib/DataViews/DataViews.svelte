@@ -3,89 +3,92 @@
   generics="TFields extends readonly SchemaFieldDefinition[], TRow extends object"
 >
   import type {
-    DataViewsMessages,
     DataViewsProvider,
     SchemaFieldDefinition,
   } from "@canonical/dataviews-core";
   import {
+    createAnnouncer,
     createFilterInputs,
     readProviderHost,
+    resolveLabels,
     resolveMessages,
   } from "@canonical/dataviews-core/bindings";
-  import { type Snippet, tick, untrack } from "svelte";
-  import { setDataViewsRoot } from "./context.js";
+  import { tick, untrack } from "svelte";
+  import type { DataViewsProps } from "../../types/api/root.js";
+  import readChannel from "../reactivity/readChannel.js";
+  import { setRoot } from "./context.js";
 
   let {
     provider,
-    messages,
+    messages = {},
+    labels,
     children,
-  }: {
-    provider: DataViewsProvider<TFields, TRow>;
-    messages?: Partial<DataViewsMessages>;
-    children: Snippet;
-  } = $props();
+  }: DataViewsProps<TFields, TRow> = $props();
 
   // The parts read the widest provider; getDataViews narrows it back.
   const widest = $derived(provider as unknown as DataViewsProvider);
+  const words = $derived(resolveMessages(messages));
+  const names = $derived(resolveLabels(provider.collection, labels));
   const inputs = $derived(
     createFilterInputs({ host: readProviderHost(widest) }),
   );
-  const words = $derived(resolveMessages(messages ?? {}));
+  const announcer = createAnnouncer();
   let hydrated = $state(false);
-  // Edits made before the provider is observed; null once it is.
-  let waiting: (() => void)[] | null = [];
 
-  setDataViewsRoot({
+  setRoot({
     get provider() {
       return widest;
     },
-    get filters() {
+    get handles() {
       return inputs.handles;
+    },
+    get endSessions() {
+      return inputs.endSessions;
     },
     get messages() {
       return words;
     },
+    get names() {
+      return names;
+    },
+    announcer,
     get hydrated() {
       return hydrated;
     },
-    applyEdit(edit) {
-      if (waiting === null) edit();
-      else waiting.push(edit);
-    },
   });
 
-  // Runs the provider's ports (source, location, views) while the root is
-  // mounted. Only a replaced provider starts it again.
+  // Runs the provider's ports and keeps the filters in step with the query
+  // while the root is mounted. Only a replaced provider starts them again.
   $effect(() => {
-    const { observe } = widest;
-    return untrack(observe);
+    const observers = [widest.observe, inputs.observe];
+    const stops = untrack(() => observers.map((observe) => observe()));
+    return () => {
+      for (const stop of stops) stop();
+    };
   });
-
-  // Keeps the filter records in step with the query while mounted.
-  $effect(() => {
-    const { observe } = inputs;
-    return untrack(observe);
-  });
-
-  // Tells the parts that scripts run, once, and applies what was edited before: links become buttons and boxes
-  // are enabled. A link swapped for its button hands over the focus by the id
-  // both carry, so a reader who tabbed to it before hydration keeps it.
+  // Lets the announcer speak while the root is mounted.
+  $effect(announcer.observe);
+  // Tells the parts, once, that scripts run: links become buttons. The
+  // button takes the focus of the link it replaces, by the id both carry.
   $effect(() => {
     const { id } = document.activeElement ?? {};
     hydrated = true;
-    const edits = waiting ?? [];
-    waiting = null;
-    untrack(() => {
-      for (const edit of edits) edit();
+    if (!id) return;
+    tick().then(() => {
+      if (document.activeElement === document.body) {
+        document.getElementById(id)?.focus();
+      }
     });
-    if (id) {
-      tick().then(() => {
-        if (document.activeElement === document.body) {
-          document.getElementById(id)?.focus();
-        }
-      });
-    }
   });
 </script>
 
-{@render children()}
+{@render children?.()}
+<div
+  class="ds data-views-announcer"
+  aria-live="polite"
+  aria-relevant="additions"
+>
+  {#each readChannel(announcer.state) as { id, words: said } (id)}
+    <p>{said.join(" ")}</p>
+  {/each}
+</div>

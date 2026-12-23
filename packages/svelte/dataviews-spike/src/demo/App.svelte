@@ -12,29 +12,27 @@
 
   type Fields = (typeof blocks)["schema"]["fields"];
 
-  let {
-    provider,
-    control,
-  }: {
-    provider: DataViewsProvider<Fields, Block>;
-    control: "checkboxes" | "field";
-  } = $props();
+  let { provider }: { provider: DataViewsProvider<Fields, Block> } = $props();
 </script>
 
 <h1>Design system blocks</h1>
 <DataViews {provider}>
-  <DataViewsFilters labels={{ kind: "Kind" }} {control} />
+  <DataViewsFilters />
   <DataViewsTable
     {columns}
     label="Blocks"
     selectable
     getRowLabel={(block) => block.name}
   >
-    {#snippet kind({ value })}<strong class={`kind-${value}`}>{value}</strong
-      >{/snippet}
-    {#snippet implementations({ value, record })}{value === 0
-        ? "Nowhere"
-        : record.libraries.join(", ")}{/snippet}
+    <columns.Content column="kind">
+      {#snippet cell({ value })}<strong class="kind-{value}">{value}</strong
+        >{/snippet}
+    </columns.Content>
+    <columns.Content column="implementations">
+      {#snippet cell({ value, record })}{value === 0
+          ? "Nowhere"
+          : record.libraries.join(", ")}{/snippet}
+    </columns.Content>
   </DataViewsTable>
   <DataViewsPagination />
   <SelectedCount />

@@ -1,52 +1,17 @@
-import type {
-  Collection,
-  DataViewsProvider,
-  FilterHandles,
-  RowRecord,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import { getDataViewsRoot } from "./context.js";
+import type { GetDataViews } from "../../types/api/scope.js";
+import { getRoot } from "./context.js";
+import createScope from "./createScope.js";
 
-/** The enclosing root as its collection types it. */
-export type DataViewsScope<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = {
-  readonly provider: Omit<
-    DataViewsProvider<TFields, TRow>,
-    "observe" | "reset"
-  >;
-  readonly filters: FilterHandles<TFields>;
+/** The enclosing root's scope, typed by its collection. */
+const getDataViews: GetDataViews = (collection) => {
+  const root = getRoot();
+  // By reference: the witness proves the types the cast below restores.
+  if ((root.provider.collection as object) !== collection) {
+    throw new Error(
+      "getDataViews was passed a collection that is not the enclosing root's",
+    );
+  }
+  return createScope(root) as never;
 };
 
-/**
- * Read the enclosing root's typed scope. It holds no rune and starts nothing:
- * a context read, so `get`, as Svelte spells `getContext`. The members are
- * accessors: read them where they are used, never destructured.
- *
- * @throws Outside a root, or over another collection than the root's.
- */
-export default function getDataViews<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->(collection: Collection<TFields, TRow>): DataViewsScope<TFields, TRow> {
-  const root = getDataViewsRoot("getDataViews");
-  const read = (): typeof root => {
-    // By reference: the witness proves the types the cast below restores.
-    if ((root.provider.collection as object) !== collection) {
-      throw new Error(
-        "getDataViews was passed a collection that is not the enclosing root's",
-      );
-    }
-    return root;
-  };
-  read();
-  return {
-    get provider() {
-      return read().provider as unknown as DataViewsProvider<TFields, TRow>;
-    },
-    get filters() {
-      return read().filters as unknown as FilterHandles<TFields>;
-    },
-  };
-}
+export default getDataViews;

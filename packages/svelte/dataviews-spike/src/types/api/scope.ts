@@ -3,20 +3,22 @@ import type {
   Collection,
   DataViewsProvider,
   DisplayStatus,
-  EmptyOr,
-  FilterFeedback,
   FilterHandle,
-  FilterHandles,
   PredicateOperand,
   QueryState,
   ReadonlyChannel,
   ResetConfig,
-  RowModel,
   RowRecord,
   SchemaFieldDefinition,
-  SelectionState,
   SourceRefusal,
 } from "@canonical/dataviews-core";
+import type {
+  EmptyOr,
+  FilterFeedback,
+  FilterHandles,
+  RowModel,
+  SelectionState,
+} from "@canonical/dataviews-core/bindings";
 import type { CleanStore } from "./coreAdditions.js";
 
 /** What every filter carries. */

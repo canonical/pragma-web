@@ -1,16 +1,11 @@
 <script lang="ts">
-  // A custom filter control, with no `bindDataViewsFilter`: the handle is a
-  // member of the scope, and a function binding routes writes through `edit`.
-  import { getDataViews, useDataViewsValue } from "../lib/index.js";
+  // A filter of the application's own, bound to its member of the scope.
+  import { getDataViews } from "../lib/index.js";
   import { blocks } from "./collection.js";
 
-  const scope = getDataViews(blocks);
-  const handle = $derived(scope.filters.name.contains);
-  const state = useDataViewsValue(() => handle.state);
+  const dv = getDataViews(blocks);
 </script>
 
 <label
-  >Name contains <input
-    bind:value={() => state.current.input, (text) => handle.edit(text)}
-  /></label
+  >Name contains <input bind:value={dv.filters.name.contains.input} /></label
 >

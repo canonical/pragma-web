@@ -1,13 +1,9 @@
 <script lang="ts">
-  let { spelled, omit }: { spelled: string | null; omit: readonly string[] } =
-    $props();
-  const fields = $derived(
-    [...new URLSearchParams(spelled ?? "")].filter(
-      ([name]) => !omit.includes(name),
-    ),
-  );
+  import type { listHiddenFields } from "@canonical/dataviews-core/bindings";
+
+  let { fields }: { fields: ReturnType<typeof listHiddenFields> } = $props();
 </script>
 
-{#each fields as [name, value], at (at)}
+{#each fields as { key, name, value } (key)}
   <input type="hidden" {name} {value} />
 {/each}

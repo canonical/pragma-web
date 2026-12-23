@@ -1,45 +1,41 @@
 <script lang="ts">
+  import { isPlainClick } from "@canonical/dataviews-core/bindings";
   import Icon from "../common/Icon.svelte";
-  import isPlainClick from "../utils/isPlainClick.js";
 
   let {
     label,
     icon,
     class: className,
-    destination,
+    href,
     reachable,
     onnavigate,
   }: {
     label: string;
     icon: string;
     class: string;
-    destination: string | null;
+    href: string | null;
     reachable: boolean;
     onnavigate: () => void;
   } = $props();
 </script>
 
-{#if reachable && destination !== null}
+{#if reachable && href !== null}
   <a
     class={["ds page-control", className]}
-    href={`?${destination}`}
+    {href}
+    aria-label={label}
     onclick={(event) => {
-      if (isPlainClick(event)) {
-        event.preventDefault();
-        onnavigate();
-      }
-    }}><span class="icon"><Icon {icon} aria-label={label} /></span></a
+      if (!isPlainClick(event)) return;
+      event.preventDefault();
+      onnavigate();
+    }}><Icon {icon} /></a
   >
 {:else}
   <button
     type="button"
-    class={[
-      "ds button icon-button tertiary",
-      destination === null && "scripted",
-      className,
-    ]}
+    class={["ds button icon-button tertiary", className]}
     aria-label={label}
     disabled={!reachable}
-    onclick={onnavigate}><span class="icon"><Icon {icon} /></span></button
+    onclick={onnavigate}><Icon {icon} /></button
   >
 {/if}

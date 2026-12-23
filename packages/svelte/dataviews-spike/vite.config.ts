@@ -1,9 +1,11 @@
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import { coreAliases } from "./heldCore.js";
 
 export default defineConfig({
   plugins: [svelte()],
+  resolve: { alias: coreAliases },
   test: {
     projects: [
       {

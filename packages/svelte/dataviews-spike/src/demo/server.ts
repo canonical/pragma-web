@@ -23,11 +23,8 @@ const types: Readonly<Record<string, string>> = {
 const server = createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", "http://localhost");
   try {
-    if (url.pathname === "/" || url.pathname === "/field") {
-      const page = renderPage(
-        url.pathname + url.search,
-        url.pathname === "/field" ? "field" : "checkboxes",
-      );
+    if (url.pathname === "/") {
+      const page = renderPage(url.pathname + url.search);
       response.setHeader("content-type", "text/html; charset=utf-8");
       response.end(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Blocks</title>
@@ -39,7 +36,7 @@ const server = createServer(async (request, response) => {
     }
     if (url.pathname === "/api/blocks") {
       response.setHeader("content-type", "application/json");
-      response.end(JSON.stringify(readPage(url.searchParams)));
+      response.end(JSON.stringify(readPage(url.searchParams).page));
       return;
     }
     const path = normalize(url.pathname);

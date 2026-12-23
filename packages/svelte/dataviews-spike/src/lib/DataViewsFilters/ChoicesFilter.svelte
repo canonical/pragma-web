@@ -1,93 +1,141 @@
 <script lang="ts">
   import type {
-    FilterHandle,
+    Facet,
     PredicateOperand,
+    SchemaFieldDefinition,
   } from "@canonical/dataviews-core";
-  import { spellWireKey } from "@canonical/dataviews-core/bindings";
-  import { CheckboxInput, Field } from "@canonical/svelte-ds-global-form";
-  import { getDataViewsRoot } from "../DataViews/context.js";
-  import useDataViewsValue from "../reactivity/useDataViewsValue.svelte.js";
+  import {
+    spellCommandHref,
+    spellWireKey,
+  } from "@canonical/dataviews-core/bindings";
+  import { getRoot } from "../DataViews/context.js";
+  import readChannel from "../reactivity/readChannel.js";
+  import useSpelled from "../reactivity/useSpelled.svelte.js";
+  import { phraseOperator } from "./filterWords.js";
+  import findHandle from "./findHandle.js";
 
   let {
-    field,
-    label,
-    options,
-    counts,
-    handle,
-    control,
+    definition,
+    operator,
+    offered,
+    facet,
+    serverOptions,
+    linked,
   }: {
-    field: string;
-    label: string;
-    options: readonly string[];
-    counts: ReadonlyMap<string, string>;
-    handle: FilterHandle<ReadonlySet<PredicateOperand>>;
-    /** Which control draws it: its own checkboxes, or the form's field. */
-    control: "checkboxes" | "field";
+    definition: Extract<SchemaFieldDefinition, { readonly kind: "choices" }>;
+    operator: "isAny" | "isNone";
+    /** The operators the source declares for the field. */
+    offered: readonly string[];
+    facet: Facet | undefined;
+    serverOptions: readonly string[];
+    linked: boolean;
   } = $props();
 
-  const root = getDataViewsRoot("DataViewsFilters");
   const uid = $props.id();
-  const applied = useDataViewsValue(() => handle.applied);
-  const selected = $derived(
-    applied.current.kind === "value"
-      ? options.filter((option) =>
-          (
-            applied.current as { value: ReadonlySet<PredicateOperand> }
-          ).value.has(option),
-        )
-      : [],
+  const root = getRoot();
+  const { field } = $derived(definition);
+  const alternative = $derived<"isAny" | "isNone">(
+    operator === "isAny" ? "isNone" : "isAny",
   );
-  const name = $derived(spellWireKey(field, "isAny"));
-  // The selection is read when the edit runs, so two boxes ticked before
-  // hydration both apply.
-  const apply = (readNext: () => readonly string[]) =>
-    root.applyEdit(() => {
-      const next = readNext();
-      if (next.length === 0) handle.clear();
-      else handle.set(next);
-    });
+  const read = (one: "isAny" | "isNone") =>
+    findHandle<ReadonlySet<PredicateOperand>>(root, field, one);
+  const handle = $derived(read(operator));
+  const applied = $derived(readChannel(handle.applied));
+  const selected = $derived(
+    applied.kind === "value" ? applied.value : new Set<PredicateOperand>(),
+  );
+  const isDeclared = $derived(offered.includes(operator));
+  // Any-of wherever it is declared; none-of is reached by moving a set.
+  const isOffered = $derived(
+    isDeclared && (operator === "isAny" || !offered.includes(alternative)),
+  );
+  // Each option once as its text, the set's own after those listed.
+  const options = $derived<readonly PredicateOperand[]>(
+    definition.options ?? [
+      ...new Set([...serverOptions, ...Array.from(selected, String)]),
+    ],
+  );
+  const counts = $derived(
+    facet?.kind === "values"
+      ? new Map(facet.values.map(({ value, count }) => [String(value), count]))
+      : null,
+  );
+  const readCount = (option: PredicateOperand): string | null => {
+    if (counts === null) return null;
+    // A facet that lists no record holding an option counts none.
+    const count = counts.get(String(option)) ?? { kind: "exact", value: 0 };
+    return count.kind === "unknown" ? null : root.messages.facetCount(count);
+  };
+  const toggle = (option: PredicateOperand): void => {
+    const next = options.filter(
+      (one) => (one === option) !== selected.has(one),
+    );
+    if (next.length === 0) handle.clear();
+    else handle.set(next);
+  };
+  // A set moves only onto an empty one, never over a restriction in force.
+  const isMovable = $derived(
+    applied.kind === "value" &&
+      offered.includes(alternative) &&
+      readChannel(read(alternative).applied).kind !== "value",
+  );
+  const move = $derived({
+    remove: [{ field, operator, nth: readChannel(handle.nth) }],
+    add: [{ field, operator: alternative, operands: [...selected] }],
+  });
+  const moveHref = useSpelled(root, () =>
+    root.hydrated
+      ? null
+      : spellCommandHref(root.provider.store.query, {
+          kind: "editPredicates",
+          ...move,
+        }),
+  );
+  const moveText = $derived(
+    alternative === "isAny"
+      ? root.messages.matchAnyInstead
+      : root.messages.matchNoneInstead,
+  );
 </script>
 
-{#if control === "field"}
-  <Field
-    inputType="choices"
-    {name}
-    {label}
-    isMultiple
-    isOptional
-    layout="stacked"
-    options={options.map((option) => ({
-      value: option,
-      label: `${option} (${counts.get(option) ?? 0})`,
-    }))}
-    bind:value={() => selected, (next) => apply(() => (next ?? []) as string[])}
-  />
-{:else}
+{#if (isOffered || applied.kind === "value") && options.length > 0}
   <fieldset class="ds data-views-filters-choices">
-    <legend class="legend">{label}</legend>
-    {#each options as option, place (option)}
+    <legend class="legend"
+      >{phraseOperator(
+        root.messages,
+        operator,
+        root.names.readFieldLabel(field),
+      )}</legend
+    >
+    {#each options as option, at (String(option))}
+      {@const count = readCount(option)}
       <div class="option">
-        <label
-          ><CheckboxInput
-            {name}
-            value={option}
-            aria-describedby={`${uid}-${place}`}
-            bind:checked={
-              () => selected.includes(option),
-              (checked) =>
-                apply(() =>
-                  options.filter((each) =>
-                    each === option ? checked : selected.includes(each),
-                  ),
-                )
-            }
+        <label>
+          <input
+            type="checkbox"
+            name={linked ? spellWireKey(field, operator) : undefined}
+            value={String(option)}
+            disabled={!isDeclared && !selected.has(option)}
+            aria-describedby={count === null ? undefined : `${uid}-${at}`}
+            bind:checked={() => selected.has(option), () => toggle(option)}
           />
-          {option}</label
-        >
-        <span id={`${uid}-${place}`} class="count"
-          >{counts.get(option) ?? 0}</span
-        >
+          {root.names.readOptionLabel(field, option)}
+        </label>
+        {#if count !== null}
+          <span id="{uid}-{at}" class="count">{count}</span>
+        {/if}
       </div>
     {/each}
+    {#if isMovable && root.hydrated}
+      <button
+        type="button"
+        id={uid}
+        class="ds button tertiary switch"
+        onclick={() => root.provider.store.query.editPredicates(move)}
+        >{moveText}</button
+      >
+    {:else if isMovable && moveHref.current !== null}
+      <a id={uid} class="switch" href={moveHref.current}>{moveText}</a>
+    {/if}
   </fieldset>
 {/if}

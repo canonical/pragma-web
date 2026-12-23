@@ -1,48 +1,60 @@
-<script lang="ts" generics="TRow extends object">
-  import type {
-    ProviderHost,
-    RowChannels,
+<script lang="ts">
+  import {
+    assertInvariant,
+    type RowChannels,
+    readProviderHost,
+    spellFieldValue,
   } from "@canonical/dataviews-core/bindings";
-  import { assertInvariant } from "@canonical/dataviews-core/bindings";
   import type { Snippet } from "svelte";
-  import type { CellProps, DataTableColumn } from "../columns/types.js";
-  import useDataViewsValue from "../reactivity/useDataViewsValue.svelte.js";
+  import type { DisplayFieldCellProps } from "../../types/api/columns.js";
+  import NotApplicable from "../common/NotApplicable.svelte";
+  import { getRoot } from "../DataViews/context.js";
+  import readChannel from "../reactivity/readChannel.js";
+  import type { HeadedColumn } from "./types.js";
 
   let {
+    id,
     channels,
     column,
     cell,
-    readApplicability,
   }: {
-    channels: RowChannels<TRow>;
-    column: DataTableColumn<TRow>;
-    cell: Snippet<[CellProps<unknown, TRow>]> | undefined;
-    readApplicability: (
-      field: string,
-      row: TRow,
-    ) => ReturnType<ProviderHost["readApplicability"]>;
+    id: string | undefined;
+    channels: RowChannels;
+    column: HeadedColumn;
+    cell: Snippet<[DisplayFieldCellProps]> | undefined;
   } = $props();
 
-  const value = useDataViewsValue(() =>
-    assertInvariant(
-      channels.fields[column.field],
-      "a channel for every column's field",
-    ),
+  const root = getRoot();
+  const applies = $derived(
+    column.field === undefined ||
+      readProviderHost(root.provider).readApplicability(
+        column.field,
+        readChannel(channels.record),
+      ) === "applies",
   );
-  const record = useDataViewsValue(() => channels.record);
-  const applicability = $derived(
-    readApplicability(column.field, record.current),
+  const value = $derived(
+    column.field !== undefined && applies
+      ? readChannel(
+          assertInvariant(
+            channels.fields[column.field],
+            "a channel for every column's field",
+          ),
+        )
+      : undefined,
   );
-  // Accessors, so a snippet that reads only the value never hears the record.
-  const cellProps: CellProps<unknown, TRow> = {
+  // Getters, so a snippet that reads only the value never hears the record.
+  const cellProps: DisplayFieldCellProps = {
     get value() {
-      return applicability === "applies" ? value.current : undefined;
+      return value;
     },
     get record() {
-      return record.current;
+      return readChannel(channels.record);
     },
     get applicability() {
-      return applicability;
+      return applies ? "applies" : "not-applicable";
+    },
+    get selected() {
+      return readChannel(channels.selected);
     },
     get rowId() {
       return channels.id;
@@ -51,14 +63,17 @@
       return column.id;
     },
   };
-  const text = $derived.by(() => {
-    const shown = cellProps.value;
-    return ["string", "number", "bigint", "boolean"].includes(typeof shown)
-      ? String(shown)
-      : "";
-  });
 </script>
 
-<td class="ds data-table-body-cell"
-  >{#if cell}{@render cell(cellProps)}{:else if applicability === "applies"}{text}{:else}—{/if}</td
+<svelte:element
+  this={column.rowHeader ? "th" : "td"}
+  {id}
+  scope={column.rowHeader ? "row" : undefined}
+  class={["ds data-table-body-cell", { "row-header": column.rowHeader }]}
+  >{#if cell}{@render cell(cellProps)}{:else if !applies}<NotApplicable
+    />{:else if column.field !== undefined}{spellFieldValue(
+      column.field,
+      value,
+      root.names,
+    )}{/if}</svelte:element
 >

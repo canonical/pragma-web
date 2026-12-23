@@ -1,61 +1,76 @@
-<script lang="ts" generics="TRow extends object">
-  import type { DataViewsProvider } from "@canonical/dataviews-core";
-  import type { RowChannels } from "@canonical/dataviews-core/bindings";
-  import { readProviderHost } from "@canonical/dataviews-core/bindings";
-  import { CheckboxInput } from "@canonical/svelte-ds-global-form";
+<script lang="ts">
+  import {
+    type RowChannels,
+    readProviderHost,
+    readRowName,
+    spellFieldValue,
+  } from "@canonical/dataviews-core/bindings";
   import type { Snippet } from "svelte";
-  import type { CellProps, DataTableColumn } from "../columns/types.js";
-  import { getDataViewsRoot } from "../DataViews/context.js";
-  import useDataViewsValue from "../reactivity/useDataViewsValue.svelte.js";
+  import { getRoot } from "../DataViews/context.js";
+  import readChannel from "../reactivity/readChannel.js";
   import BodyCell from "./BodyCell.svelte";
+  import type { GetRowLabel, HeadedColumn } from "./types.js";
 
   let {
-    provider,
     channels,
     columns,
     selectable,
     getRowLabel,
     readCell,
   }: {
-    provider: DataViewsProvider;
-    channels: RowChannels<TRow>;
-    columns: readonly DataTableColumn<TRow>[];
+    channels: RowChannels;
+    columns: readonly HeadedColumn[];
     selectable: boolean;
-    getRowLabel: (row: TRow, rowId: string) => string;
-    readCell: (
-      column: DataTableColumn<TRow>,
-    ) => Snippet<[CellProps<unknown, TRow>]> | undefined;
+    getRowLabel: GetRowLabel | undefined;
+    readCell: (columnId: string) => Snippet<[unknown]> | undefined;
   } = $props();
 
-  const root = getDataViewsRoot("DataViewsTable");
-  const selected = useDataViewsValue(() => channels.selected);
-  const record = useDataViewsValue(() => channels.record);
-  const readApplicability = $derived(
-    readProviderHost(provider).readApplicability as unknown as (
-      field: string,
-      row: TRow,
-    ) => "applies" | "not-applicable",
+  const uid = $props.id();
+  const root = getRoot();
+  const selected = $derived(readChannel(channels.selected));
+  const heading = $derived(columns.find(({ rowHeader }) => rowHeader));
+  const readHeader = (field: string): string | null =>
+    readProviderHost(root.provider).readApplicability(
+      field,
+      readChannel(channels.record),
+    ) === "applies" && channels.fields[field] !== undefined
+      ? spellFieldValue(field, readChannel(channels.fields[field]), root.names)
+      : null;
+  const named = $derived(
+    readRowName({
+      id: channels.id,
+      label: getRowLabel?.(readChannel(channels.record), channels.id) ?? null,
+      header: heading?.field === undefined ? null : readHeader(heading.field),
+      drawsHeader: heading !== undefined && readCell(heading.id) !== undefined,
+    }),
   );
 </script>
 
 <tr
   class="ds data-table-row"
-  aria-selected={selectable && root.hydrated ? selected.current : undefined}
+  aria-selected={selectable && root.hydrated ? selected : undefined}
+  aria-labelledby={named.fromHeader ? uid : undefined}
+  aria-label={heading && !named.fromHeader ? named.name : undefined}
 >
   {#if selectable}
     <td class="ds data-table-selection-cell">
-      <CheckboxInput
+      <input
+        type="checkbox"
         bind:checked={
-          () => selected.current, () => provider.selection.toggle(channels.id)
+          () => selected,
+          () => root.provider.store.selection.toggle(channels.id)
         }
         disabled={!root.hydrated}
-        aria-label={root.messages.selectRow(
-          getRowLabel(record.current, channels.id),
-        )}
+        aria-label={root.messages.selectRow(named.name)}
       />
     </td>
   {/if}
   {#each columns as column (column.id)}
-    <BodyCell {channels} {column} cell={readCell(column)} {readApplicability} />
+    <BodyCell
+      id={column === heading ? uid : undefined}
+      {channels}
+      {column}
+      cell={readCell(column.id)}
+    />
   {/each}
 </tr>
