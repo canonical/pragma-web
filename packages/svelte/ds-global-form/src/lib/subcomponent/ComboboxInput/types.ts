@@ -12,19 +12,19 @@ export type ComboboxInputMessages = ComboboxPopoverMessages & {
   removeChip?: (label: string) => string;
 };
 
-type OwnProps = {
+type OwnProps<Value extends string = string> = {
   /** Options and/or category groups available to filter and choose from. */
-  options: readonly ComboboxItem[];
+  options: readonly ComboboxItem<Value>[];
   /**
    * Selected value: a single option value string when `multiple` is false, or
    * an array of option values when `multiple` is true. Bindable.
    */
-  value?: string | string[];
+  value?: NoInfer<Value> | (NoInfer<Value> | undefined)[];
   /**
-   * Called whenever the selection changes. Emits `string | undefined` in single
-   * mode and `string[]` in multiple mode.
+   * Called whenever the selection changes. Emits `Value | undefined` in single
+   * mode and `Value[]` in multiple mode.
    */
-  onchange?: (value: string | string[] | undefined) => void;
+  onchange?: (value: NoInfer<Value> | NoInfer<Value>[] | undefined) => void;
   /**
    * Whether multiple options can be selected and displayed as removable chips
    * inside the trigger.
@@ -37,12 +37,15 @@ type OwnProps = {
    */
   name?: string;
   /** Custom filter predicate matching typed query text against an option. */
-  filterOption?: (option: ComboboxOption, query: string) => boolean;
+  filterOption?: (
+    option: ComboboxOption<NoInfer<Value>>,
+    query: string,
+  ) => boolean;
   /**
    * Resolves a display label for a selected value not present in `options`
    * (for example while remote options load). Defaults to the raw value string.
    */
-  resolveOptionLabel?: (value: string) => string;
+  resolveOptionLabel?: (value: NoInfer<Value>) => string;
   /**
    * Whether to show a live selected-count badge on category group headers in
    * the popover.
@@ -58,7 +61,7 @@ type OwnProps = {
    * Starting selection restored by the popover footer Reset action. Providing
    * this or `onreset` shows the Reset action when `showFooter` is true.
    */
-  initialSelectedValues?: readonly string[];
+  initialSelectedValues?: readonly NoInfer<Value>[];
   /** Called when the popover footer Reset action is activated. */
   onreset?: () => void;
   /** Custom text or snippet rendered in the popover when no options match the query. */
@@ -79,5 +82,6 @@ type OwnProps = {
  * `style` target the outer wrapper; `id`, `disabled`, `readonly`,
  * `placeholder`, and ARIA attributes target the native `<input>`.
  */
-export type ComboboxInputProps = OwnProps &
-  Omit<HTMLInputAttributes, keyof OwnProps | "type" | "multiple">;
+export type ComboboxInputProps<Value extends string = string> =
+  OwnProps<Value> &
+    Omit<HTMLInputAttributes, keyof OwnProps<Value> | "type" | "multiple">;

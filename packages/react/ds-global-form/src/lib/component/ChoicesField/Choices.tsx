@@ -15,7 +15,7 @@ const componentCssClassName = "ds form-choices";
  *
  * `import { Choices } from "@canonical/react-ds-global-form";`
  */
-export const Choices = ({
+export const Choices = <Value extends string = string>({
   id,
   className,
   style,
@@ -34,7 +34,7 @@ export const Choices = ({
   "aria-required": ariaRequired,
   "aria-errormessage": ariaErrorMessage,
   ...rest
-}: ChoicesPresentationProps): React.ReactElement => {
+}: ChoicesPresentationProps<Value>): React.ReactElement => {
   const type = isMultiple ? "checkbox" : "radio";
 
   // In the "columns" layout the column count drives a CSS grid; the variable is
@@ -74,7 +74,9 @@ export const Choices = ({
           : value === option.value;
         const handleChange = () => {
           if (isMultiple) {
-            const arr = Array.isArray(value) ? value : [];
+            const arr = Array.isArray(value)
+              ? value.filter((v): v is Value => v !== undefined)
+              : [];
             onChange?.(
               arr.includes(option.value)
                 ? arr.filter((v) => v !== option.value)

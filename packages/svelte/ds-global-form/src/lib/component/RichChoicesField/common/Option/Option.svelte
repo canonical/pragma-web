@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import Adornment from "../../../../common/Adornment/Adornment.svelte";
   import type { OptionProps } from "./types.js";
 
@@ -14,7 +14,7 @@
     "aria-invalid": ariaInvalid,
     "aria-errormessage": ariaErrorMessage,
     "aria-describedby": ariaDescribedBy,
-  }: OptionProps = $props();
+  }: OptionProps<Value> = $props();
 
   const uid = $props.id();
   const baseId = $derived(`${uid}-${name}`);

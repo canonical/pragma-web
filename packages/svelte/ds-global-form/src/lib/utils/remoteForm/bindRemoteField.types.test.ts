@@ -3,6 +3,8 @@
 import { createRemoteForm } from "../../../testing/index.js";
 import bindRemoteField from "./bindRemoteField.js";
 
+type Plan = "basic" | "pro";
+
 type Input = {
   name?: string;
   age?: number;
@@ -10,6 +12,8 @@ type Input = {
   tags?: string[];
   avatar?: File;
   photos?: File[];
+  plan?: Plan;
+  plans?: Plan[];
 };
 
 const form = createRemoteForm<Input>({});
@@ -80,3 +84,14 @@ bindRemoteField(form.fields.photos, "file", {
   // @ts-expect-error: a multiple file input takes no defaultValue
   defaultValue: [],
 });
+
+bindRemoteField(form.fields.plan, "select");
+bindRemoteField(form.fields.plan, "choices");
+bindRemoteField(form.fields.plan, "rich-choices");
+bindRemoteField(form.fields.plans, "select", { multiple: true });
+bindRemoteField(form.fields.plans, "choices", { multiple: true });
+bindRemoteField(form.fields.plans, "rich-choices", { multiple: true });
+// @ts-expect-error: an array of union literals still requires `multiple`
+bindRemoteField(form.fields.plans, "choices");
+// @ts-expect-error: a union literal string does not post as a number
+bindRemoteField(form.fields.plan, "number");

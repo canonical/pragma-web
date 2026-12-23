@@ -49,8 +49,11 @@ const withoutRoutingProps = <T extends { inputType: string }>(
  *
  * @implements ds:global.pattern.field
  */
-const Field = <P extends { name: string } = { name: string }>(
-  props: FieldProps<P>,
+const Field = <
+  P extends { name: string } = { name: string },
+  OptionValue extends string = string,
+>(
+  props: FieldProps<P, OptionValue>,
 ): React.ReactElement => {
   switch (props.inputType) {
     case "textarea":

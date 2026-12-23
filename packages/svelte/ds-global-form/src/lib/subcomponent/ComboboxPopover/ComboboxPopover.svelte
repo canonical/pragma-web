@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import { humanizeNumber, pluralize } from "@canonical/ds-utils";
   import { DEFAULT_COMBOBOX_POPOVER_MESSAGES } from "./constants.js";
   import type {
@@ -27,7 +27,7 @@
 
   let {
     items,
-    selectedValues = $bindable<string[]>([]),
+    selectedValues = $bindable([]),
     onselectedvalueschange,
     onoptionselect,
     multiple = false,
@@ -35,7 +35,7 @@
     listLabel,
     listLabelledBy,
     listId,
-    highlightedValue = $bindable<string | undefined>(undefined),
+    highlightedValue = $bindable(undefined),
     onhighlightchange,
     showSearch = false,
     searchValue = $bindable(""),
@@ -52,7 +52,7 @@
     popover,
     hidden,
     ...rest
-  }: ComboboxPopoverProps = $props();
+  }: ComboboxPopoverProps<Value> = $props();
 
   const generatedId = $props.id();
   const resolvedListId = $derived(listId ?? `${generatedId}-list`);
@@ -125,7 +125,7 @@
     onhighlightchange?.(next);
   };
 
-  const updateSelection = (next: string[]) => {
+  const updateSelection = (next: Value[]) => {
     selectedValues = next;
     onselectedvalueschange?.(next);
   };
@@ -140,7 +140,7 @@
   };
 
   const handleOptionActivate = (
-    option: ComboboxOption,
+    option: ComboboxOption<Value>,
     isDisabled: boolean,
   ) => {
     if (isDisabled) {
@@ -196,7 +196,7 @@
     }
   };
 
-  const handleToggleGroupExpand = (group: ComboboxOptionGroup) => {
+  const handleToggleGroupExpand = (group: ComboboxOptionGroup<Value>) => {
     const key = getComboboxGroupKey(group);
     groupExpansionOverrides = {
       ...groupExpansionOverrides,
@@ -204,7 +204,7 @@
     };
   };
 
-  const handleToggleGroupSelection = (group: ComboboxOptionGroup) => {
+  const handleToggleGroupSelection = (group: ComboboxOptionGroup<Value>) => {
     updateSelection(toggleGroupSelection(selectedValues, group));
   };
 
@@ -277,9 +277,9 @@
 
 {#snippet badge(count: number)}{@const formatted = formatBadge(count)}<span title={formatted.title} class="ds badge">{formatted.displayValue}</span>{/snippet}
 
-{#snippet optionRow(option: ComboboxOption, isIndented: boolean, inheritedDisabled: boolean)}{@const isDisabled = Boolean(inheritedDisabled || option.disabled)}{@const isSelected = selectedSet.has(option.value)}{@const isHighlighted = !isDisabled && highlightedValue === option.value}{@const optionId = getComboboxOptionId(resolvedListId, option.value)}<!-- Keyboard activation is owned by the combobox input via aria-activedescendant. --><!-- svelte-ignore a11y_click_events_have_key_events --><div id={optionId} role="option" tabindex={-1} aria-selected={isSelected} aria-disabled={isDisabled || undefined} class={["option", isIndented && "indented", isHighlighted && "highlighted"]} onmousedown={(event) => event.preventDefault()} onclick={() => handleOptionActivate(option, isDisabled)}>{#if multiple}<span class="checkbox" aria-hidden="true">{#if isSelected}{@render icon("checkmark")}{/if}</span>{/if}<span class="label" lang={option.lang}>{option.label}</span>{#if option.count !== undefined}<span class="count">{option.count}</span>{/if}</div>{/snippet}
+{#snippet optionRow(option: ComboboxOption<Value>, isIndented: boolean, inheritedDisabled: boolean)}{@const isDisabled = Boolean(inheritedDisabled || option.disabled)}{@const isSelected = selectedSet.has(option.value)}{@const isHighlighted = !isDisabled && highlightedValue === option.value}{@const optionId = getComboboxOptionId(resolvedListId, option.value)}<!-- Keyboard activation is owned by the combobox input via aria-activedescendant. --><!-- svelte-ignore a11y_click_events_have_key_events --><div id={optionId} role="option" tabindex={-1} aria-selected={isSelected} aria-disabled={isDisabled || undefined} class={["option", isIndented && "indented", isHighlighted && "highlighted"]} onmousedown={(event) => event.preventDefault()} onclick={() => handleOptionActivate(option, isDisabled)}>{#if multiple}<span class="checkbox" aria-hidden="true">{#if isSelected}{@render icon("checkmark")}{/if}</span>{/if}<span class="label" lang={option.lang}>{option.label}</span>{#if option.count !== undefined}<span class="count">{option.count}</span>{/if}</div>{/snippet}
 
-{#snippet groupSection(group: ComboboxOptionGroup, index: number)}{@const groupKey = getComboboxGroupKey(group)}{@const isExpanded = hasActiveSearch || expandedGroups.has(groupKey)}{@const isDisabled = Boolean(group.disabled)}{@const isSelectable = multiple && group.selectable !== false}{@const groupSelection = getGroupSelectionState(group, selectedSet)}{@const isCheckboxDisabled = isDisabled || groupSelection.enabledCount === 0}{@const isHeaderActive = groupSelection.state !== "unchecked"}{@const groupLabelId = `${resolvedListId}-group-label-${index}`}{@const groupCheckboxId = `${resolvedListId}-group-checkbox-${index}`}{@const groupOptionsId = `${resolvedListId}-group-options-${index}`}{@const badgeCount = group.count !== undefined ? group.count : showGroupCounts && groupSelection.selectedCount > 0 ? groupSelection.selectedCount : undefined}<fieldset class="group" aria-labelledby={groupLabelId}>{#if isSelectable}<div class="group-header" aria-disabled={isDisabled || undefined}><button type="button" class="group-toggle" disabled={isDisabled} aria-expanded={isExpanded} aria-controls={groupOptionsId} aria-label={isExpanded ? messages.collapseGroup(group.label) : messages.expandGroup(group.label)} onclick={() => handleToggleGroupExpand(group)}><span class={["chevron", !isExpanded && "collapsed"]} aria-hidden="true">{@render icon(isExpanded ? "chevron-down" : "chevron-right")}</span></button><label for={groupCheckboxId} class="group-checkbox-label"><span class="checkbox-control"><input id={groupCheckboxId} type="checkbox" class="checkbox-input" checked={groupSelection.state === "checked"} indeterminate={groupSelection.state === "indeterminate"} disabled={isCheckboxDisabled} aria-label={messages.selectGroup(group.label)} onchange={() => handleToggleGroupSelection(group)} />{#if groupSelection.state === "checked"}<span class="checkbox-glyph" aria-hidden="true">{@render icon("checkmark")}</span>{:else if groupSelection.state === "indeterminate"}<span class="checkbox-glyph" aria-hidden="true">{@render icon("minus")}</span>{/if}</span><span id={groupLabelId} class={["label", isHeaderActive && "selected"]}>{group.label}</span></label>{#if badgeCount !== undefined}{@render badge(badgeCount)}{/if}</div>{:else}<button type="button" class="group-header-button" disabled={isDisabled} aria-expanded={isExpanded} aria-controls={groupOptionsId} onclick={() => handleToggleGroupExpand(group)}><span class={["chevron", !isExpanded && "collapsed"]} aria-hidden="true">{@render icon(isExpanded ? "chevron-down" : "chevron-right")}</span><span id={groupLabelId} class={["label", isHeaderActive && "selected"]}>{group.label}</span>{#if badgeCount !== undefined}{@render badge(badgeCount)}{/if}</button>{/if}{#if isExpanded}<div id={groupOptionsId} class="group-options" role="listbox" aria-labelledby={groupLabelId} aria-multiselectable={multiple || undefined}>{#each group.options as option (option.value)}{@render optionRow(option, true, isDisabled)}{/each}</div>{/if}</fieldset>{/snippet}
+{#snippet groupSection(group: ComboboxOptionGroup<Value>, index: number)}{@const groupKey = getComboboxGroupKey(group)}{@const isExpanded = hasActiveSearch || expandedGroups.has(groupKey)}{@const isDisabled = Boolean(group.disabled)}{@const isSelectable = multiple && group.selectable !== false}{@const groupSelection = getGroupSelectionState(group, selectedSet)}{@const isCheckboxDisabled = isDisabled || groupSelection.enabledCount === 0}{@const isHeaderActive = groupSelection.state !== "unchecked"}{@const groupLabelId = `${resolvedListId}-group-label-${index}`}{@const groupCheckboxId = `${resolvedListId}-group-checkbox-${index}`}{@const groupOptionsId = `${resolvedListId}-group-options-${index}`}{@const badgeCount = group.count !== undefined ? group.count : showGroupCounts && groupSelection.selectedCount > 0 ? groupSelection.selectedCount : undefined}<fieldset class="group" aria-labelledby={groupLabelId}>{#if isSelectable}<div class="group-header" aria-disabled={isDisabled || undefined}><button type="button" class="group-toggle" disabled={isDisabled} aria-expanded={isExpanded} aria-controls={groupOptionsId} aria-label={isExpanded ? messages.collapseGroup(group.label) : messages.expandGroup(group.label)} onclick={() => handleToggleGroupExpand(group)}><span class={["chevron", !isExpanded && "collapsed"]} aria-hidden="true">{@render icon(isExpanded ? "chevron-down" : "chevron-right")}</span></button><label for={groupCheckboxId} class="group-checkbox-label"><span class="checkbox-control"><input id={groupCheckboxId} type="checkbox" class="checkbox-input" checked={groupSelection.state === "checked"} indeterminate={groupSelection.state === "indeterminate"} disabled={isCheckboxDisabled} aria-label={messages.selectGroup(group.label)} onchange={() => handleToggleGroupSelection(group)} />{#if groupSelection.state === "checked"}<span class="checkbox-glyph" aria-hidden="true">{@render icon("checkmark")}</span>{:else if groupSelection.state === "indeterminate"}<span class="checkbox-glyph" aria-hidden="true">{@render icon("minus")}</span>{/if}</span><span id={groupLabelId} class={["label", isHeaderActive && "selected"]}>{group.label}</span></label>{#if badgeCount !== undefined}{@render badge(badgeCount)}{/if}</div>{:else}<button type="button" class="group-header-button" disabled={isDisabled} aria-expanded={isExpanded} aria-controls={groupOptionsId} onclick={() => handleToggleGroupExpand(group)}><span class={["chevron", !isExpanded && "collapsed"]} aria-hidden="true">{@render icon(isExpanded ? "chevron-down" : "chevron-right")}</span><span id={groupLabelId} class={["label", isHeaderActive && "selected"]}>{group.label}</span>{#if badgeCount !== undefined}{@render badge(badgeCount)}{/if}</button>{/if}{#if isExpanded}<div id={groupOptionsId} class="group-options" role="listbox" aria-labelledby={groupLabelId} aria-multiselectable={multiple || undefined}>{#each group.options as option (option.value)}{@render optionRow(option, true, isDisabled)}{/each}</div>{/if}</fieldset>{/snippet}
 
 <div {...rest} {popover} hidden={hidden ?? (isInlineHidden || undefined)} class={[componentCssClassName, className]} {@attach syncPopover}>{#if showSearch}<div class="search">{#if hasGroups}<input type="search" class="search-input" value={searchValue} placeholder={messages.searchPlaceholder} aria-label={messages.searchLabel} aria-controls={isEmpty ? undefined : resolvedListId} oninput={handleSearchInput} onkeydown={handleSearchKeyDown} />{:else}<input type="search" role="combobox" class="search-input" value={searchValue} placeholder={messages.searchPlaceholder} aria-label={messages.searchLabel} aria-autocomplete="list" aria-expanded={!isEmpty} aria-controls={isEmpty ? undefined : resolvedListId} aria-activedescendant={activeDescendantId} oninput={handleSearchInput} onkeydown={handleSearchKeyDown} />{/if}<span class="search-icon" aria-hidden="true">{@render icon("search")}</span></div>{/if}{#if isEmpty}<div id={resolvedListId} class="empty" role="status">{#if typeof emptyState === "function"}{@render emptyState()}{:else}{emptyState ?? messages.emptyState}{/if}</div>{:else if hasGroups}<div id={resolvedListId} class="list">{#each groupedSections as section (section.key)}{#if section.kind === "group"}{@render groupSection(section.group, section.index)}{:else}<div class="ungrouped-options" role="listbox" aria-label={resolvedListLabel} aria-labelledby={listLabelledBy} aria-multiselectable={multiple || undefined}>{#each section.options as option (option.value)}{@render optionRow(option, false, false)}{/each}</div>{/if}{/each}</div>{:else}<div id={resolvedListId} class="list" role="listbox" aria-label={resolvedListLabel} aria-labelledby={listLabelledBy} aria-multiselectable={multiple || undefined}>{#each visibleFlatOptions as option (option.value)}{@render optionRow(option, false, false)}{/each}</div>{/if}{#if showFooter}<div class="footer"><div class="actions-start">{#if multiple}<button type="button" class="action" disabled={isSelectAllDisabled} onclick={handleSelectAll}>{messages.selectAll}</button>{/if}</div><div class="actions-end"><button type="button" class="action" disabled={isClearDisabled} onclick={handleClear}>{messages.clear}</button>{#if showReset}<button type="button" class="action" disabled={isResetDisabled} onclick={handleReset}>{messages.reset}</button>{/if}</div></div>{/if}</div>
 

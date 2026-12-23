@@ -15,7 +15,7 @@ const componentCssClassName = "ds option";
  * `checked`/`onChange`.
  * @returns {React.ReactElement} - Rendered Option
  */
-const Option = ({
+const Option = <Value extends string = string>({
   name,
   type,
   option,
@@ -26,7 +26,7 @@ const Option = ({
   "aria-invalid": ariaInvalid,
   "aria-errormessage": ariaErrorMessage,
   "aria-describedby": ariaDescribedBy,
-}: OptionProps): React.ReactElement => {
+}: OptionProps<Value>): React.ReactElement => {
   const ariaProps = useOptionAriaProperties(name, option.value);
   return (
     <div

@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import { CheckboxInput } from "../../../../subcomponent/CheckboxInput/index.js";
   import { Label } from "../../../../subcomponent/Field/index.js";
   import { RadioInput } from "../../../../subcomponent/RadioInput/index.js";
@@ -16,7 +16,7 @@
     "aria-invalid": ariaInvalid,
     "aria-errormessage": ariaErrorMessage,
     "aria-describedby": ariaDescribedBy,
-  }: OptionProps = $props();
+  }: OptionProps<Value> = $props();
 
   const uid = $props.id();
   const baseId = $derived(`${uid}-${name}`);

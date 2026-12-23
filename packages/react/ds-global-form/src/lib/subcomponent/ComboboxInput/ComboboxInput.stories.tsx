@@ -39,15 +39,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const ControlledTemplate: StoryFn<ComboboxInputProps> = (args) => {
-  const [value, setValue] = useState<string | readonly string[] | undefined>(
-    () =>
-      args.value !== undefined
-        ? Array.isArray(args.value)
-          ? [...args.value]
-          : args.value
-        : args.multiple
-          ? []
-          : undefined,
+  const [value, setValue] = useState<ComboboxInputProps["value"]>(
+    args.value ?? (args.multiple ? [] : undefined),
   );
   return <Component {...args} value={value} onChange={setValue} />;
 };

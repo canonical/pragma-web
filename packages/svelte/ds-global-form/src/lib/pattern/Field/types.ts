@@ -37,7 +37,7 @@ export type {
 type TextInputType = "text" | "email" | "tel" | "url";
 
 /** Every built-in field, discriminated by `inputType`. */
-type BuiltinFields =
+type BuiltinFields<OptionValue extends string = string> =
   | ({ inputType: TextInputType } & Omit<TextFieldProps, "inputType">)
   | ({ inputType: "password" } & PasswordFieldProps)
   | ({ inputType: "number" } & NumberFieldProps)
@@ -46,9 +46,9 @@ type BuiltinFields =
   | ({ inputType: "hidden" } & HiddenFieldProps)
   | ({ inputType: "range" } & RangeFieldProps)
   | ({ inputType: "rating" } & RatingFieldProps)
-  | ({ inputType: "select" } & SelectFieldProps)
-  | ({ inputType: "combobox" } & ComboboxFieldProps)
-  | ({ inputType: "choices" } & ChoicesFieldProps)
+  | ({ inputType: "select" } & SelectFieldProps<OptionValue>)
+  | ({ inputType: "combobox" } & ComboboxFieldProps<OptionValue>)
+  | ({ inputType: "choices" } & ChoicesFieldProps<OptionValue>)
   | ({ inputType: "textarea" } & TextareaFieldProps)
   | ({ inputType: "date" } & DateFieldProps)
   | ({ inputType: "time" } & TimeFieldProps)
@@ -56,7 +56,7 @@ type BuiltinFields =
   | ({ inputType: "file" } & FileUploadFieldProps)
   | ({ inputType: "color" } & ColorFieldProps)
   | ({ inputType: "phone" } & PhoneFieldProps)
-  | ({ inputType: "rich-choices" } & RichChoicesFieldProps);
+  | ({ inputType: "rich-choices" } & RichChoicesFieldProps<OptionValue>);
 
 /**
  * What a custom component receives from `Field`: every field prop but
@@ -91,4 +91,5 @@ export type CustomFieldProps<
 export type FieldProps<
   Extra extends Record<string, unknown> = Record<string, never>,
   Value = unknown,
-> = BuiltinFields | CustomFieldProps<Extra, Value>;
+  OptionValue extends string = string,
+> = BuiltinFields<OptionValue> | CustomFieldProps<Extra, Value>;

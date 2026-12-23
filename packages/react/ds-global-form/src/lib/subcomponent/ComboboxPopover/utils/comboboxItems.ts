@@ -6,14 +6,16 @@ import type {
 } from "../types.js";
 
 /** Returns whether a ComboboxItem is a category group rather than a standalone option. */
-export function isComboboxOptionGroup(
-  item: ComboboxItem,
-): item is ComboboxOptionGroup {
+export function isComboboxOptionGroup<Value extends string = string>(
+  item: ComboboxItem<Value>,
+): item is ComboboxOptionGroup<Value> {
   return "options" in item;
 }
 
 /** Returns the stable key for a category group. */
-export function getComboboxGroupKey(group: ComboboxOptionGroup): string {
+export function getComboboxGroupKey<Value extends string = string>(
+  group: ComboboxOptionGroup<Value>,
+): string {
   return group.id ?? group.label;
 }
 
@@ -33,8 +35,8 @@ export function getComboboxOptionId(listId: string, value: string): string {
 }
 
 /** Default case-insensitive substring match against an option's label. */
-export function matchComboboxOption(
-  option: ComboboxOption,
+export function matchComboboxOption<Value extends string = string>(
+  option: ComboboxOption<Value>,
   query: string,
 ): boolean {
   const normalized = query.trim().toLowerCase();
@@ -49,20 +51,20 @@ export function matchComboboxOption(
  * no matching options are omitted; matching groups keep only their matching
  * options.
  */
-export function filterComboboxItems(
-  items: readonly ComboboxItem[],
+export function filterComboboxItems<Value extends string = string>(
+  items: readonly ComboboxItem<Value>[],
   query: string,
   predicate: (
-    option: ComboboxOption,
+    option: ComboboxOption<Value>,
     query: string,
   ) => boolean = matchComboboxOption,
-): ComboboxItem[] {
+): ComboboxItem<Value>[] {
   const trimmed = query.trim();
   if (trimmed === "") {
     return [...items];
   }
 
-  const filtered: ComboboxItem[] = [];
+  const filtered: ComboboxItem<Value>[] = [];
   for (const item of items) {
     if (isComboboxOptionGroup(item)) {
       const matchingOptions = item.options.filter((option) =>
@@ -82,10 +84,10 @@ export function filterComboboxItems(
  * Flattens all options from a mixed list of standalone options and category
  * groups in render order. Options inside a disabled group inherit `disabled`.
  */
-export function flattenComboboxOptions(
-  items: readonly ComboboxItem[],
-): ComboboxOption[] {
-  const result: ComboboxOption[] = [];
+export function flattenComboboxOptions<Value extends string = string>(
+  items: readonly ComboboxItem<Value>[],
+): ComboboxOption<Value>[] {
+  const result: ComboboxOption<Value>[] = [];
   for (const item of items) {
     if (isComboboxOptionGroup(item)) {
       for (const option of item.options) {
@@ -103,12 +105,12 @@ export function flattenComboboxOptions(
  * Options inside a collapsed group are excluded unless `forceExpandAll` is true
  * (for example while a search query is active).
  */
-export function collectNavigableOptions(
-  items: readonly ComboboxItem[],
+export function collectNavigableOptions<Value extends string = string>(
+  items: readonly ComboboxItem<Value>[],
   expandedGroups: ReadonlySet<string>,
   forceExpandAll = false,
-): ComboboxOption[] {
-  const result: ComboboxOption[] = [];
+): ComboboxOption<Value>[] {
+  const result: ComboboxOption<Value>[] = [];
   for (const item of items) {
     if (isComboboxOptionGroup(item)) {
       if (item.disabled) {
@@ -131,8 +133,8 @@ export function collectNavigableOptions(
 }
 
 /** Computes the checked / indeterminate / unchecked state of a category group. */
-export function getGroupSelectionState(
-  group: ComboboxOptionGroup,
+export function getGroupSelectionState<Value extends string = string>(
+  group: ComboboxOptionGroup<Value>,
   selectedSet: ReadonlySet<string>,
 ): {
   state: ComboboxGroupSelectionState;
@@ -178,11 +180,11 @@ export function getGroupSelectionState(
 }
 
 /** Computes the next selection when a single option is toggled or chosen. */
-export function toggleOptionSelection(
-  currentValues: readonly string[],
-  value: string,
+export function toggleOptionSelection<Value extends string = string>(
+  currentValues: readonly Value[],
+  value: Value,
   multiple: boolean,
-): string[] {
+): Value[] {
   if (!multiple) {
     return [value];
   }
@@ -197,10 +199,10 @@ export function toggleOptionSelection(
  * If all enabled options in the group are already selected, deselects them;
  * otherwise selects every enabled option in the group.
  */
-export function toggleGroupSelection(
-  currentValues: readonly string[],
-  group: ComboboxOptionGroup,
-): string[] {
+export function toggleGroupSelection<Value extends string = string>(
+  currentValues: readonly Value[],
+  group: ComboboxOptionGroup<Value>,
+): Value[] {
   if (group.disabled) {
     return [...currentValues];
   }
@@ -233,10 +235,10 @@ export function toggleGroupSelection(
 }
 
 /** Adds every enabled option in `items` to the current selection. */
-export function selectAllOptions(
-  currentValues: readonly string[],
-  items: readonly ComboboxItem[],
-): string[] {
+export function selectAllOptions<Value extends string = string>(
+  currentValues: readonly Value[],
+  items: readonly ComboboxItem<Value>[],
+): Value[] {
   const selectedSet = new Set(currentValues);
   const next = [...currentValues];
   for (const option of flattenComboboxOptions(items)) {
@@ -252,10 +254,10 @@ export function selectAllOptions(
  * Removes all enabled option values from the current selection while preserving
  * any disabled pre-selected values that cannot be changed by the user.
  */
-export function clearSelectableOptions(
-  currentValues: readonly string[],
-  items: readonly ComboboxItem[],
-): string[] {
+export function clearSelectableOptions<Value extends string = string>(
+  currentValues: readonly Value[],
+  items: readonly ComboboxItem<Value>[],
+): Value[] {
   const disabledValues = new Set<string>();
   for (const option of flattenComboboxOptions(items)) {
     if (option.disabled) {
@@ -284,8 +286,8 @@ export function areValueSetsEqual(
 }
 
 /** Builds the initial set of expanded group keys from each group's `defaultExpanded`. */
-export function createInitialExpandedGroups(
-  items: readonly ComboboxItem[],
+export function createInitialExpandedGroups<Value extends string = string>(
+  items: readonly ComboboxItem<Value>[],
 ): Set<string> {
   const expanded = new Set<string>();
   for (const item of items) {

@@ -95,7 +95,9 @@ const GroupCheckbox = ({
  *
  * @implements ds:global.subcomponent.combobox_popover
  */
-const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
+const ComboboxPopover = <Value extends string = string>(
+  props: ComboboxPopoverProps<Value>,
+): React.ReactElement => {
   const isHighlightControlled = "highlightedValue" in props;
   const {
     items,
@@ -257,7 +259,7 @@ const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
   };
 
   const handleOptionActivate = useCallback(
-    (option: ComboboxOption) => {
+    (option: ComboboxOption<Value>) => {
       if (option.disabled) {
         return;
       }
@@ -325,7 +327,7 @@ const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
     }
   };
 
-  const handleToggleGroupExpand = (group: ComboboxOptionGroup) => {
+  const handleToggleGroupExpand = (group: ComboboxOptionGroup<Value>) => {
     const key = getComboboxGroupKey(group);
     setGroupExpansionOverrides((prev) => ({
       ...prev,
@@ -333,7 +335,7 @@ const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
     }));
   };
 
-  const handleToggleGroupSelection = (group: ComboboxOptionGroup) => {
+  const handleToggleGroupSelection = (group: ComboboxOptionGroup<Value>) => {
     const next = toggleGroupSelection(selectedValues, group);
     onSelectedValuesChange?.(next);
   };
@@ -384,7 +386,7 @@ const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
     : (listLabel ?? "Options");
 
   const renderOptionRow = (
-    option: ComboboxOption,
+    option: ComboboxOption<Value>,
     isIndented: boolean,
     inheritedDisabled = false,
   ): React.ReactElement => {
@@ -435,7 +437,7 @@ const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
   };
 
   const renderGroup = (
-    group: ComboboxOptionGroup,
+    group: ComboboxOptionGroup<Value>,
     index: number,
   ): React.ReactElement => {
     const groupKey = getComboboxGroupKey(group);
@@ -556,7 +558,7 @@ const ComboboxPopover = (props: ComboboxPopoverProps): React.ReactElement => {
 
   const renderGroupedListItems = (): React.ReactNode => {
     const nodes: React.ReactNode[] = [];
-    let ungroupedBuffer: ComboboxOption[] = [];
+    let ungroupedBuffer: ComboboxOption<Value>[] = [];
     let ungroupedChunk = 0;
 
     const flushUngrouped = () => {

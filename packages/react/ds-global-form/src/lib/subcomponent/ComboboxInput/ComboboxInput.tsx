@@ -23,17 +23,18 @@ import "@canonical/styles-ds-global-form/subcomponent/ComboboxInput/styles.css";
 
 const componentCssClassName = "ds combobox-input";
 
-const normalizeSelection = (
-  value: string | readonly string[] | undefined,
+const normalizeSelection = <Value extends string>(
+  value: Value | readonly (Value | undefined)[] | undefined,
   multiple: boolean,
-): string[] => {
+): Value[] => {
   if (value === undefined) {
     return [];
   }
-  if (Array.isArray(value)) {
-    return multiple ? [...new Set(value)] : value.slice(0, 1);
+  if (typeof value === "string") {
+    return value === "" ? [] : [value];
   }
-  return value === "" ? [] : [String(value)];
+  const values = value.filter((entry) => entry !== undefined);
+  return multiple ? [...new Set(values)] : values.slice(0, 1);
 };
 
 const buildAnchorName = (reactId: string): string =>
@@ -49,8 +50,8 @@ const buildAnchorName = (reactId: string): string =>
  *
  * @implements ds:global.subcomponent.combobox_input
  */
-export const ComboboxInput = (
-  props: ComboboxInputProps,
+export const ComboboxInput = <Value extends string = string>(
+  props: ComboboxInputProps<Value>,
 ): React.ReactElement => {
   const isControlled = "value" in props;
   const {
@@ -111,7 +112,7 @@ export const ComboboxInput = (
     [consumerRef],
   );
 
-  const [uncontrolledValues, setUncontrolledValues] = useState<string[]>(() =>
+  const [uncontrolledValues, setUncontrolledValues] = useState<Value[]>(() =>
     normalizeSelection(defaultValue, multiple),
   );
 
@@ -125,7 +126,7 @@ export const ComboboxInput = (
 
   const flatOptions = useMemo(() => flattenComboboxOptions(options), [options]);
   const optionByValue = useMemo(() => {
-    const map = new Map<string, ComboboxOption>();
+    const map = new Map<Value, ComboboxOption<Value>>();
     for (const option of flatOptions) {
       map.set(option.value, option);
     }
@@ -133,7 +134,7 @@ export const ComboboxInput = (
   }, [flatOptions]);
 
   const getOptionLabel = useCallback(
-    (val: string): string =>
+    (val: Value): string =>
       optionByValue.get(val)?.label ?? resolveOptionLabel?.(val) ?? val,
     [optionByValue, resolveOptionLabel],
   );
@@ -148,7 +149,7 @@ export const ComboboxInput = (
   const [isFocused, setIsFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [typedText, setTypedText] = useState("");
-  const [highlightedValue, setHighlightedValue] = useState<string | undefined>(
+  const [highlightedValue, setHighlightedValue] = useState<Value | undefined>(
     undefined,
   );
   const [activeChipIndex, setActiveChipIndex] = useState(-1);
@@ -196,7 +197,7 @@ export const ComboboxInput = (
   }, [selectedValues]);
 
   const commitValues = useCallback(
-    (nextValues: string[]) => {
+    (nextValues: Value[]) => {
       if (!isControlled) {
         setUncontrolledValues(nextValues);
       }
@@ -235,7 +236,7 @@ export const ComboboxInput = (
   }, [isOpen, closePopover]);
 
   const handleOptionSelect = useCallback(
-    (option: ComboboxOption) => {
+    (option: ComboboxOption<Value>) => {
       if (disabled || readOnly || option.disabled) {
         return;
       }
@@ -252,7 +253,7 @@ export const ComboboxInput = (
   );
 
   const handleSelectedValuesChange = useCallback(
-    (nextValues: string[]) => {
+    (nextValues: Value[]) => {
       if (disabled || readOnly) {
         return;
       }

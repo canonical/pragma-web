@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Value extends string = string">
   import { untrack } from "svelte";
   import {
     isChoiceChecked,
@@ -27,7 +27,7 @@
     "aria-required": ariaRequired,
     "aria-errormessage": ariaErrorMessage,
     ...rest
-  }: RichChoicesProps = $props();
+  }: RichChoicesProps<Value> = $props();
 
   // Keeps a choice made before hydration: a pre-effect runs once, in the
   // browser, before the options write their checked state to the
@@ -35,7 +35,9 @@
   $effect.pre(() => {
     untrack(() => {
       const groupElement = id ? document.getElementById(id) : null;
-      const edited = groupElement ? readEditedChoices(groupElement) : undefined;
+      const edited = (
+        groupElement ? readEditedChoices(groupElement) : undefined
+      ) as Value[] | undefined;
       if (edited) value = isMultiple ? edited : edited.at(0);
     });
   });

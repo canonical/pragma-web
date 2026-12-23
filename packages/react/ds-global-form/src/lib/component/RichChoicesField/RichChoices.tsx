@@ -14,7 +14,7 @@ const componentCssClassName = "ds form-rich-choices";
  *
  * `import { RichChoices } from "@canonical/react-ds-global-form";`
  */
-export const RichChoices = ({
+export const RichChoices = <Value extends string = string>({
   id,
   className,
   style,
@@ -31,7 +31,7 @@ export const RichChoices = ({
   "aria-required": ariaRequired,
   "aria-errormessage": ariaErrorMessage,
   ...rest
-}: RichChoicesPresentationProps): React.ReactElement => {
+}: RichChoicesPresentationProps<Value>): React.ReactElement => {
   const type = isMultiple ? "checkbox" : "radio";
 
   const groupAria = isMultiple
@@ -59,7 +59,9 @@ export const RichChoices = ({
           : value === option.value;
         const handleChange = () => {
           if (isMultiple) {
-            const arr = Array.isArray(value) ? value : [];
+            const arr = Array.isArray(value)
+              ? value.filter((v): v is Value => v !== undefined)
+              : [];
             onChange?.(
               arr.includes(option.value)
                 ? arr.filter((v) => v !== option.value)
