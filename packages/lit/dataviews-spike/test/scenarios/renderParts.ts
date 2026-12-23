@@ -17,6 +17,11 @@ const renderPart = (part: Part): unknown => {
       ></ds-data-table>`;
     case "Pagination":
       return html`<ds-pagination-bar></ds-pagination-bar>`;
+    case "QueryBar":
+      return html`<ds-data-views-query-bar
+        .quickFilters=${part.quickFilters}
+        .presets=${part.presets}
+      ></ds-data-views-query-bar>`;
     default:
       throw new Error(`no part ${part.part} in Lit`);
   }

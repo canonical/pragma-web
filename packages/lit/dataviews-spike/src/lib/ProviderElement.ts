@@ -14,7 +14,13 @@ const listEarlyEdits = (root: ShadowRoot | null): readonly (() => void)[] => {
   const replays: (() => void)[] = [];
   const change = () => new Event("change", { bubbles: true });
   for (const input of root?.querySelectorAll("input") ?? []) {
-    const { checked } = input;
+    const { checked, value } = input;
+    if (value !== input.defaultValue && input.type !== "checkbox") {
+      replays.push(() => {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    }
     if (checked !== input.defaultChecked) {
       replays.push(() => {
         input.checked = checked;

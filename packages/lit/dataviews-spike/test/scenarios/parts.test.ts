@@ -6,11 +6,19 @@ import {
 import { afterAll, beforeAll, describe, it } from "vitest";
 import mountScenario from "./mountScenario.js";
 
-/** What this trial does not draw: the edge of a column, and the filters. */
+/**
+ * What this trial does not draw: the edge of a column, the filters,
+ * and the query bar's sheet and narrow form.
+ */
 const UNDRAWN = ["TABLE.SIZE.6", "DATA.REST.1"];
 
-const drawn = listScenarios(["Table", "Pagination", "SettingsMenu"]).filter(
-  ({ id }) => !UNDRAWN.includes(id),
+const drawn = listScenarios([
+  "Table",
+  "Pagination",
+  "SettingsMenu",
+  "QueryBar",
+]).filter(
+  ({ id }) => !UNDRAWN.includes(id) && !id.startsWith("BAR.NARROW"),
 );
 
 describe("the parts drawn", () => {

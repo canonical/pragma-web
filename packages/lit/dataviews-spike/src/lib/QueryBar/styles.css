@@ -1,0 +1,21 @@
+.assistive {
+  clip-path: inset(50%);
+  position: absolute;
+}
+.toolbar,
+.quick-filters {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+ul {
+  display: contents;
+  list-style: none;
+}
+.chip {
+  border: 1px solid #ccc;
+}
+[role="option"][aria-selected="true"] {
+  background: #e8f0fe;
+}
