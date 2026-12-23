@@ -8,7 +8,7 @@ import {
 } from "react";
 import { NumberInput } from "../../../../subcomponent/NumberInput/index.js";
 import type { RangeControlProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/component/RangeField/common/RangeControl/styles.css";
 
 const componentCssClassName = "ds range-control";
 

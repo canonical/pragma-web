@@ -1,6 +1,6 @@
 import { forwardRef, type ReactElement } from "react";
 import type { TimeInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/TimeInput/styles.css";
 
 const componentCssClassName = "ds input time chrome";
 

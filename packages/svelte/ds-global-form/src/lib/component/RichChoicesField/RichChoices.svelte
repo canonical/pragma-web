@@ -7,7 +7,7 @@
   } from "../../utils/index.js";
   import { Option } from "./common/index.js";
   import type { RichChoicesProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/component/RichChoicesField/styles.css";
 
   const componentCssClassName = "ds form-rich-choices";
 

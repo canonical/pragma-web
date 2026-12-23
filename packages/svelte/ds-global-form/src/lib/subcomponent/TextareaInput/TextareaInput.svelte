@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { TextareaInputProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/TextareaInput/styles.css";
 
   const componentCssClassName = "ds input textarea chrome";
 

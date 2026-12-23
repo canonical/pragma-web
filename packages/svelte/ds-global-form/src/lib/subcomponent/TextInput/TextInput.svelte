@@ -1,7 +1,7 @@
 <script lang="ts">
   import Adornment from "../../common/Adornment/Adornment.svelte";
   import type { TextInputProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/TextInput/styles.css";
 
   const componentCssClassName = "ds input text chrome";
 

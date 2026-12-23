@@ -3,7 +3,7 @@
 import { Icon } from "@canonical/react-ds-global";
 import type React from "react";
 import type { ErrorProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/Field/Error/styles.css";
 
 const componentCssClassName = "ds field-error";
 

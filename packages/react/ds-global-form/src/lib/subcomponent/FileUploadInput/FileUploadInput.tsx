@@ -13,7 +13,7 @@ import { useFileUploads } from "./hooks/index.js";
 import defaultMessages from "./messages.js";
 import type { FileUploadInputProps } from "./types.js";
 import { getFileMessage } from "./utils/index.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/FileUploadInput/styles.css";
 
 const componentCssClassName = "ds input file-upload";
 

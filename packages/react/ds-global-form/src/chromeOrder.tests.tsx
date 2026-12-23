@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
@@ -13,6 +14,12 @@ import { TextInput } from "./lib/subcomponent/TextInput/index.js";
 const srcDir = import.meta.dirname;
 const readCss = (rel: string): string =>
   readFileSync(resolve(srcDir, rel), "utf8");
+const require = createRequire(import.meta.url);
+const readSharedCss = (path: string): string =>
+  readFileSync(
+    require.resolve(`@canonical/styles-ds-global-form/${path}`),
+    "utf8",
+  );
 
 const densityCss = readCss("density.css");
 const sharedChromeCss = readCss("index.css").replace(
@@ -21,13 +28,13 @@ const sharedChromeCss = readCss("index.css").replace(
 );
 
 const componentCss = [
-  readCss("lib/subcomponent/TextInput/styles.css"),
-  readCss("lib/subcomponent/NumberInput/styles.css"),
-  readCss("lib/subcomponent/PasswordInput/styles.css"),
-  readCss("lib/subcomponent/PhoneInput/styles.css"),
+  readSharedCss("subcomponent/TextInput/styles.css"),
+  readSharedCss("subcomponent/NumberInput/styles.css"),
+  readSharedCss("subcomponent/PasswordInput/styles.css"),
+  readSharedCss("subcomponent/PhoneInput/styles.css"),
   readCss("lib/subcomponent/SelectInput/styles.css"),
-  readCss("lib/subcomponent/DateInput/styles.css"),
-  readCss("lib/component/RangeField/common/RangeControl/styles.css"),
+  readSharedCss("subcomponent/DateInput/styles.css"),
+  readSharedCss("component/RangeField/common/RangeControl/styles.css"),
 ].join("\n");
 
 const tokenProbeCss = `

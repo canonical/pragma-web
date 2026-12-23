@@ -2,7 +2,7 @@
 
 import { forwardRef, type ReactElement } from "react";
 import type { NumberInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/NumberInput/styles.css";
 
 const componentCssClassName = "ds input number chrome";
 

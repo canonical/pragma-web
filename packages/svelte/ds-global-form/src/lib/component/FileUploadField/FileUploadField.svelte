@@ -10,7 +10,7 @@
   import defaultMessages from "../../subcomponent/FileUploadInput/messages.js";
   import findFileUploadError from "./findFileUploadError.js";
   import type { FileUploadFieldProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/component/FileUploadField/styles.css";
 
   let { value = $bindable(), ...props }: FileUploadFieldProps = $props();
 

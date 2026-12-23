@@ -11,7 +11,7 @@
   } from "../../utils/phone/index.js";
   import readEditedSelection from "../../utils/readEditedSelection.js";
   import type { PhoneCountry, PhoneInputProps, PhoneValue } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/PhoneInput/styles.css";
 
   const componentCssClassName = "ds input phone chrome";
 

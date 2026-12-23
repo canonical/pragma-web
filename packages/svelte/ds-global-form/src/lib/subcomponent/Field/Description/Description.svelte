@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { DescriptionProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/Field/Description/styles.css";
 
   const componentCssClassName = "ds field-description";
 
