@@ -33,9 +33,11 @@ describe("listFilters", () => {
   });
 
   it("refuses a field it cannot show", () => {
-    expect(() => listArrangements(["nope"])).toThrow('no field "nope"');
+    expect(() => listArrangements(["nope"])).toThrow(
+      'DataViewsQueryBar: the schema has no field "nope"',
+    );
     expect(() => listArrangements(["name", "name"])).toThrow(
-      '"name" is listed twice',
+      'DataViewsQueryBar: the quick filter "name" is listed twice',
     );
     expect(() =>
       listArrangements([{ field: "name", arrangement: "words" }]),
