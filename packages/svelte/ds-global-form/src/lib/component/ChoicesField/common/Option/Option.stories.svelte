@@ -23,3 +23,15 @@
 <Story name="Checked" args={{ ...defaultArgs, checked: true }} />
 
 <Story name="Disabled" args={{ ...defaultArgs, disabled: true }} />
+
+<Story
+  name="With Description"
+  args={{
+    ...defaultArgs,
+    option: {
+      value: "a",
+      label: "Option A",
+      description: "What this choice means",
+    },
+  }}
+/>

@@ -297,6 +297,97 @@ describe("Choices", () => {
     });
     await expectNoAxeViolations(page.container);
   });
+
+  it("renders option descriptions in every layout and wires aria-describedby", async () => {
+    const described = [
+      { value: "a", label: "A", description: "First choice" },
+      ...options.slice(1),
+    ];
+    for (const layout of ["inline", "columns", "stacked"] as const) {
+      const page = await render(Choices, {
+        name: "size",
+        options: described,
+        layout,
+      });
+      const describedInput = page.container.querySelector(
+        'input[value="a"]',
+      ) as HTMLInputElement;
+      const undescribedInput = page.container.querySelector(
+        'input[value="b"]',
+      ) as HTMLInputElement;
+      const descriptionElements = page.container.querySelectorAll(
+        "p.ds.field-description.p",
+      );
+      expect(descriptionElements).toHaveLength(1);
+      expect(descriptionElements[0].textContent).toBe("First choice");
+      expect(describedInput.getAttribute("aria-describedby")).toBe(
+        descriptionElements[0].id,
+      );
+      expect(undescribedInput.hasAttribute("aria-describedby")).toBe(false);
+      await page.unmount();
+    }
+
+    const fieldPage = await render(ChoicesField, {
+      name: "size",
+      label: "Size",
+      options: described,
+      layout: "stacked",
+    });
+    await expectNoAxeViolations(fieldPage.container);
+  });
+
+  it("combines option description and group error in checkbox aria-describedby", async () => {
+    const described = [
+      { value: "a", label: "A", description: "First choice" },
+      ...options.slice(1),
+    ];
+    const valid = await render(ChoicesField, {
+      name: "sizes",
+      label: "Sizes",
+      options: described,
+      isMultiple: true,
+    });
+    const validDescribed = valid.container.querySelector(
+      'input[value="a"]',
+    ) as HTMLInputElement;
+    const validUndescribed = valid.container.querySelector(
+      'input[value="b"]',
+    ) as HTMLInputElement;
+    const validDescription = valid.container.querySelector(
+      "p.ds.field-description.p",
+    ) as HTMLElement;
+    expect(validDescribed.getAttribute("aria-describedby")).toBe(
+      validDescription.id,
+    );
+    expect(validUndescribed.hasAttribute("aria-describedby")).toBe(false);
+    await expectNoAxeViolations(valid.container);
+    await valid.unmount();
+
+    const invalid = await render(ChoicesField, {
+      name: "sizes",
+      label: "Sizes",
+      options: described,
+      isMultiple: true,
+      error: "Pick at least one size",
+    });
+    const alert = invalid.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    const invalidDescribed = invalid.container.querySelector(
+      'input[value="a"]',
+    ) as HTMLInputElement;
+    const invalidUndescribed = invalid.container.querySelector(
+      'input[value="b"]',
+    ) as HTMLInputElement;
+    const invalidDescription = invalid.container.querySelector(
+      "p.ds.field-description.p",
+    ) as HTMLElement;
+    expect(invalidDescribed.getAttribute("aria-describedby")).toBe(
+      `${invalidDescription.id} ${alert.id}`,
+    );
+    expect(invalidUndescribed.getAttribute("aria-describedby")).toBe(alert.id);
+    await expectNoAxeViolations(invalid.container);
+  });
 });
 
 describe("RichChoices", () => {

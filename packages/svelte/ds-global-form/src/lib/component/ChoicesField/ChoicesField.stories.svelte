@@ -49,6 +49,16 @@
   }}
 />
 
+<Story
+  name="Stacked With Descriptions"
+  args={{
+    name: "select_stacked_descriptions",
+    label: "Choose update frequency",
+    options: fixtures.describedOptions,
+    layout: "stacked",
+  }}
+/>
+
 <!-- Column layout: options are laid out in a grid of equal-width columns, so each
 option's width is column-based rather than sized to its content. The
 `grid: "responsive"` parameter (from @canonical/storybook-addon-utils) renders
@@ -76,5 +86,17 @@ tracks — matching how a form is laid out in a real page. -->
     isMultiple: true,
     layout: "columns",
     columns: 2,
+  }}
+/>
+
+<Story
+  name="Columns With Descriptions"
+  parameters={{ grid: "responsive" }}
+  args={{
+    name: "select_columns_descriptions",
+    label: "Choose update frequency",
+    options: fixtures.describedOptions,
+    layout: "columns",
+    columns: 3,
   }}
 />
