@@ -84,6 +84,9 @@
       position-area: block-end span-inline-end;
       position-try-fallbacks: flip-block;
       inline-size: anchor-size(inline);
+      /* Half the window without the trigger, so that one side always has room
+         for the list and its footer, even at 400% zoom. */
+      max-block-size: calc((100dvh - anchor-size(block)) / 2);
       opacity: 0;
       transition:
         opacity var(--motion-duration-fast) var(--motion-easing-standard),
@@ -146,9 +149,7 @@
     & .label {
       flex: 1 1 0%;
       min-inline-size: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
 
       &.selected {
         font-weight: var(--typography-text-primary-bold-font-weight);
