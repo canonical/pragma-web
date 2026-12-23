@@ -1,5 +1,6 @@
 :host {
   display: block;
+  grid-column: 1 / -1;
   min-inline-size: 0;
   container-type: inline-size;
   --ink: var(--color-text, light-dark(#191d22, #f2f3f5));

@@ -242,6 +242,13 @@ describe("desk-plan-chart", () => {
         heading + " { zoom: calc(1 / var(--zoom));",
       );
   });
+  it("asks for every column of the grid it stands in", () => {
+    // happy-dom has no layout: the declaration on the host is all it can show.
+    const styles = readFileSync(import.meta.dirname + "/styles.css", "utf8");
+    expect(styles.split(":host {")[1]?.split("}")[0]).toContain(
+      "grid-column: 1 / -1;",
+    );
+  });
   it("shows the steps without renumbering them when a filter hides tasks", async () => {
     const chart = await mount(tasks.map((task) => ({ ...task, band: "Work" })));
     chart.view = "steps";
