@@ -79,6 +79,7 @@ export type {
   ScenarioDriver,
 } from "../scenarios/index.js";
 export {
+  attachMarkup,
   createPageDriver,
   installLayoutStandIn,
   listScenarios,

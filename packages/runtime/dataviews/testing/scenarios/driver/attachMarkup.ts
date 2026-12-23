@@ -14,9 +14,13 @@ const attachRoots = (tree: ParentNode): void => {
 
 /**
  * Put markup in the document for one test, with its declarative shadow
- * roots attached, one inside another too, and hand back what holds it.
+ * roots attached, one inside another too, and hand back what holds it: a
+ * server's page, before scripts start over it. `innerHTML` attaches none.
  *
  * @note Impure: adds to the document, and removes it as the test ends.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function attachMarkup(markup: string): HTMLElement {
   const container = document.createElement("div");
