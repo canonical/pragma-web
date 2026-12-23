@@ -96,8 +96,8 @@ export function Machines() {
         label="Machines"
         selectable
         getRowLabel={nameMachine}
-        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
+      <DataViewsPagination sizes={[5, 10]} />
       <DataViewsActionBar>
         <SelectionAction action="archive">Archive</SelectionAction>
         <SelectionAction action="delete" anticipation="destructive" icon="delete">

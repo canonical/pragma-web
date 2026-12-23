@@ -92,8 +92,8 @@ function Collection({
         label="Machines"
         selectable
         getRowLabel={(row) => row.name}
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
+      <DataViewsPagination sizes={[5, 10, 25]} />
       <DataViewsActionBar />
     </Component>
   );
@@ -141,8 +141,8 @@ ${nameMachineCode}`,
     label="Machines"
     selectable
     getRowLabel={nameMachine}
-    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
   />
+  <DataViewsPagination sizes={[5, 10, 25]} />
   <DataViewsActionBar />
 </DataViews>`,
   }),
@@ -195,8 +195,8 @@ ${nameMachineCode}`,
     label="Machines"
     selectable
     getRowLabel={nameMachine}
-    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
   />
+  <DataViewsPagination sizes={[5, 10, 25]} />
   <DataViewsActionBar />
 </DataViews>`,
 });

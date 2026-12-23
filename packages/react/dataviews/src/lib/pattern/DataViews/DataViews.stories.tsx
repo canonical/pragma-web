@@ -56,20 +56,16 @@ export const Default: Story = {
     declarations: columnsCode,
     query: "page=1&size=5",
     render: `<DataViews provider={provider}>
-  <DataViewsTable
-    columns={columns}
-    label="Machines"
-    footer={<DataViewsPagination label="Machines pagination" />}
-  />
+  <DataViewsTable columns={columns} label="Machines" />
+  <DataViewsPagination label="Machines pagination" />
 </DataViews>`,
   }),
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: () => (
-    <DataViewsTable
-      columns={columns}
-      label="Machines"
-      footer={<DataViewsPagination label="Machines pagination" />}
-    />
+    <>
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination label="Machines pagination" />
+    </>
   ),
   play: async ({ canvas }) => {
     const table = await canvas.findByRole("table", { name: "Machines" });

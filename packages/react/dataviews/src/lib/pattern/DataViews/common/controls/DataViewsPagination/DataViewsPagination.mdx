@@ -51,15 +51,10 @@ export function Machines() {
   );
   return (
     <DataViews provider={provider}>
-      <DataViewsTable
-        columns={columns}
-        label="Machines"
-        footer={
-          <DataViewsPagination
-            label="Machines pagination"
-            sizes={[5, 10, 25]}
-          />
-        }
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination
+        label="Machines pagination"
+        sizes={[5, 10, 25]}
       />
     </DataViews>
   );

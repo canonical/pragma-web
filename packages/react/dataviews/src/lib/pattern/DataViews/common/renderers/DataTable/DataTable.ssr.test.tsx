@@ -86,18 +86,13 @@ describe("DataViewsTable SSR", () => {
     expect(html).toContain("alpha");
   });
 
-  it("sends the frame: the table, then the footer, then the announcer", () => {
+  it("sends the frame: the table, then the announcer", () => {
     const { provider } = createMachineProvider();
     const html = renderToString(
-      <DataViewsTable
-        provider={provider}
-        label="Machines"
-        columns={columns}
-        footer={<PaginationBar provider={provider} />}
-      />,
+      <DataViewsTable provider={provider} label="Machines" columns={columns} />,
     );
     expect(html).toMatch(
-      /^<div class="ds data-table"><table[^>]*>.*<\/table><div class="footer"><nav[^>]*class="ds data-table-pagination-bar[^"]*".*<\/nav><\/div><div class="ds data-views-announcer"[^>]*><\/div><\/div>$/s,
+      /^<div class="ds data-table"><table[^>]*>.*<\/table><div class="ds data-views-announcer"[^>]*><\/div><\/div>$/s,
     );
   });
 

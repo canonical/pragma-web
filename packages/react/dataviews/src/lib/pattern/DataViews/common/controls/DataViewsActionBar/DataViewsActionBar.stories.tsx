@@ -123,8 +123,8 @@ function ManagedMachines({
         label="Machines"
         selectable
         getRowLabel={(row) => row.name}
-        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
+      <DataViewsPagination sizes={[5, 10]} />
       <Component indicator={indicator}>
         <SelectionAction action="archive">Archive</SelectionAction>
         <SelectionAction
@@ -214,8 +214,8 @@ ${declarations}`,
     label="Machines"
     selectable
     getRowLabel={nameMachine}
-    footer={<DataViewsPagination sizes={[5, 10]} />}
   />
+  <DataViewsPagination sizes={[5, 10]} />
   <DataViewsActionBar${indicator}>
     <SelectionAction action="archive">Archive</SelectionAction>
     <SelectionAction action="delete" anticipation="destructive" icon="delete">

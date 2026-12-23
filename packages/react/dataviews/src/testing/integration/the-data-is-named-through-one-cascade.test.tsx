@@ -224,12 +224,8 @@ describe("the data is named through one cascade", () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <DataViewsQueryBar />
-        <DataViewsTable
-          columns={columns}
-          label="Machines"
-          selectable
-          footer={<DataViewsPagination sizes={[2]} />}
-        />
+        <DataViewsTable columns={columns} label="Machines" selectable />
+        <DataViewsPagination sizes={[2]} />
         <DataViewsActionBar />
       </DataViews>,
     );

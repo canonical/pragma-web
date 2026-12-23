@@ -121,8 +121,8 @@ const Composition = ({
       label="Machines"
       selectable
       settings={<DataTableSettingsMenu />}
-      footer={<DataViewsPagination />}
     />
+    <DataViewsPagination />
   </DataViews>
 );
 

@@ -67,8 +67,8 @@ const composition = `<DataViews provider={provider}>
     provider={provider}
     columns={columns}
     label="Machines"
-    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
   />
+  <DataViewsPagination sizes={[5, 10, 25]} />
 </DataViews>`;
 
 const failedMachines: ViewDraft = {
@@ -110,8 +110,8 @@ function Collection({
         columns={columns}
         label="Machines"
         {...words}
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
+      <DataViewsPagination sizes={[5, 10, 25]} />
     </DataViews>
   );
 }

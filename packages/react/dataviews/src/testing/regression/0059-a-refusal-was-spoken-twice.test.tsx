@@ -62,12 +62,8 @@ const refuseInComposition = async (): Promise<{
     <DataViews provider={provider}>
       <DataViewsFilters />
       <DataViewsSavedViews />
-      <DataViewsTable
-        id="t"
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination />}
-      />
+      <DataViewsTable id="t" columns={columns} label="Machines" />
+      <DataViewsPagination />
     </DataViews>,
   );
   const table = within(screen.getByRole("table", { name: "Machines" }));

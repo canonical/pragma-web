@@ -41,11 +41,8 @@ export function Machines({ provider }: { readonly provider: MachineProvider }) {
   return (
     <DataViews provider={provider} messages={OWN_WORDS}>
       <DataViewsSearch />
-      <DataViewsTable
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination sizes={[5, 10]} />}
-      />
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination sizes={[5, 10]} />
     </DataViews>
   );
 }
@@ -77,13 +74,15 @@ Three rules about the record you pass:
 A standalone part is its own root, so it takes `messages` itself. `DataViewsTable` and `PaginationBar` do, and so do the work-in-progress `DataCards` and `DataChart`:
 
 ```tsx
-<DataViewsTable
-  provider={provider}
-  columns={columns}
-  label="Machines"
-  messages={FRENCH}
-  footer={<PaginationBar provider={provider} messages={FRENCH} />}
-/>
+<>
+  <DataViewsTable
+    provider={provider}
+    columns={columns}
+    label="Machines"
+    messages={FRENCH}
+  />
+  <PaginationBar provider={provider} messages={FRENCH} />
+</>
 ```
 
 <Canvas of={Stories.StandaloneParts} sourceState="none" />
@@ -165,7 +164,7 @@ The names the application gives a region, such as a table's `label`, or the rend
 
 ## The announcer
 
-Each `DataViews` root renders one polite live region after its children (`aria-live="polite"`, `aria-relevant="additions"`). It draws nothing. A standalone `DataViewsTable` renders its own region last in its root, after the footer.
+Each `DataViews` root renders one polite live region after its children (`aria-live="polite"`, `aria-relevant="additions"`). It draws nothing. A standalone `DataViewsTable` renders its own region last in its root.
 
 It says outcomes that have no place on screen:
 
@@ -197,12 +196,8 @@ Mark the language of the region where the record speaks, with `lang`. The packag
   <DataViews provider={provider} messages={FRENCH} labels={FRENCH_LABELS}>
     <DataViewsSearch />
     <DataViewsFilters />
-    <DataViewsTable
-      columns={columns}
-      label="Machines"
-      selectable
-      footer={<DataViewsPagination sizes={[5, 10]} />}
-    />
+    <DataViewsTable columns={columns} label="Machines" selectable />
+    <DataViewsPagination sizes={[5, 10]} />
     <DataViewsActionBar />
   </DataViews>
 </div>

@@ -36,12 +36,8 @@ export default function MachineComposition({
     <DataViews provider={provider}>
       <DataViewsSearch label="Search machines" />
       <DataViewsFilters />
-      <DataViewsTable
-        id="t"
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination sizes={[25, 50, 100]} />}
-      />
+      <DataViewsTable id="t" columns={columns} label="Machines" />
+      <DataViewsPagination sizes={[25, 50, 100]} />
     </DataViews>
   );
 }

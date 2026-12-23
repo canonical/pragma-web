@@ -20,8 +20,8 @@ import type { DataViewsTableProps } from "./types.js";
  * Reads the enclosing root, whose announcer says what its controls did, or the
  * `provider` it is given: a table given one is its own root, with its own words
  * and its own announcer. This implementation renders the provider's rows as a
- * native table, with sorting, selection, resizing, column settings, a footer and
- * optional virtualization; no inline editing or grouping yet.
+ * native table, with sorting, selection, resizing, column settings and optional
+ * virtualization; no inline editing or grouping yet.
  *
  * `import { DataViewsTable } from "@canonical/dataviews-react";`
  *

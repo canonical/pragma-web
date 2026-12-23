@@ -47,8 +47,6 @@ type OwnProps<
    * as none.
    */
   readonly id?: string | undefined;
-  /** Beneath the rows, inside the table's border; sticky, its content flush. */
-  readonly footer?: ReactNode;
   /**
    * The `<table>`'s own attributes, less what the table sets itself: its
    * id, name, role, busy state, row count, tab stop and ref. `className`

@@ -70,11 +70,8 @@ export function MachinesPage({ machines }: { readonly machines: readonly Machine
   return (
     <DataViews provider={provider}>
       <DataViewsQueryBar />
-      <DataViewsTable
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination label="Machines pagination" />}
-      />
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination label="Machines pagination" />
     </DataViews>
   );
 }

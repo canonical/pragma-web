@@ -50,12 +50,8 @@ const Composition = ({
   <DataViews provider={provider}>
     <DataViewsFilters />
     <DataViewsSavedViews />
-    <DataViewsTable
-      id="t"
-      columns={columns}
-      label="Machines"
-      footer={<DataViewsPagination sizes={[1, 5]} />}
-    />
+    <DataViewsTable id="t" columns={columns} label="Machines" />
+    <DataViewsPagination sizes={[1, 5]} />
   </DataViews>
 );
 

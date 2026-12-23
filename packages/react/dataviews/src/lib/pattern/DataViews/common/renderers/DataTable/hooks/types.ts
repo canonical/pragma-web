@@ -217,16 +217,6 @@ export type UseTableArrangementResult = {
 };
 
 /**
- * What the footer reserve hook reads: the frame it writes to, the footer it
- * measures, and whether the footer is drawn.
- */
-export type UseFooterReserveProps = readonly [
-  frame: RefObject<HTMLDivElement | null>,
-  footer: RefObject<HTMLDivElement | null>,
-  drawn: boolean,
-];
-
-/**
  * What `useRowName` takes: the row's channels, the field of the column
  * heading it, applicability, the caller's `getRowLabel` if any, and
  * whether the header draws its own cell.

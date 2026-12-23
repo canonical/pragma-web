@@ -5,7 +5,7 @@ import * as Stories from "./Composition.stories";
 
 # DataViews composition recipes
 
-A `DataViews` root mounts one provider for the parts inside it. The parts read the root: they take presentation choices — a name, visible field labels, the page sizes to offer — and never a second copy of the query, the window or the selection the provider already owns. Ordinary wrappers and your own components sit between them. The table's slots are `settings` and `footer`.
+A `DataViews` root mounts one provider for the parts inside it. The parts read the root: they take presentation choices — a name, visible field labels, the page sizes to offer — and never a second copy of the query, the window or the selection the provider already owns. Ordinary wrappers and your own components sit between them. The table's slot is `settings`.
 
 ## A whole screen
 
@@ -84,8 +84,8 @@ export function Machines() {
         label="Machines"
         selectable
         getRowLabel={nameMachine}
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
+      <DataViewsPagination sizes={[5, 10, 25]} />
       <DataViewsActionBar />
     </DataViews>
   );
@@ -126,7 +126,7 @@ The filters and the table's sortable columns offer nothing the source did not de
 
 ## One wrapper for every table
 
-Wrap the part to set `settings` and `footer` once:
+Wrap the parts to set the column settings and the page sizes once:
 
 ```tsx
 import {
@@ -138,19 +138,18 @@ import {
 import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 
-/** Every table in the app: column settings in its header, pages in its footer. */
+/** Every table in the app: column settings in its header, its pages beneath. */
 export default function AppTable<TRow extends object>(
   props: Omit<
     DataViewsTableProps<readonly SchemaFieldDefinition[], TRow>,
-    "provider" | "messages" | "labels" | "settings" | "footer" | "id"
+    "provider" | "messages" | "labels" | "settings" | "id"
   > & { readonly id: string },
 ): ReactElement {
   return (
-    <DataViewsTable
-      {...props}
-      settings={<DataTableSettingsMenu />}
-      footer={<DataViewsPagination sizes={[25, 50, 100]} />}
-    />
+    <>
+      <DataViewsTable {...props} settings={<DataTableSettingsMenu />} />
+      <DataViewsPagination sizes={[25, 50, 100]} />
+    </>
   );
 }
 ```
@@ -282,11 +281,8 @@ export function MachinesPage({
     <DataViews provider={provider}>
       <DataViewsSearch label="Search machines" />
       <DataViewsFilters />
-      <DataViewsTable
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
-      />
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination sizes={[5, 10, 25]} />
     </DataViews>
   );
 }

@@ -80,7 +80,7 @@ describe("DataViewsTable", () => {
     expect(screen.getByRole("cell", { name: "alpha" })).toBeInTheDocument();
   });
 
-  it("frames the table with no footer and no announcer of its own", () => {
+  it("frames the table with no announcer of its own", () => {
     const { provider } = createMachineProvider();
     render(
       <DataViews provider={provider}>
@@ -93,30 +93,6 @@ describe("DataViewsTable", () => {
     }
     expect(frame).toHaveClass("ds", "data-table");
     expect(frame.children).toHaveLength(1);
-  });
-
-  it("draws the footer it is given beneath the table", () => {
-    const { provider } = createMachineProvider();
-    render(
-      <DataViews provider={provider}>
-        <DataViewsTable
-          columns={columns}
-          label="Machines"
-          footer={<DataViewsPagination />}
-        />
-      </DataViews>,
-    );
-    const table = screen.getByRole("table", { name: "Machines" });
-    const footer = table.nextElementSibling;
-    if (!(footer instanceof HTMLElement)) {
-      throw new Error("expected a footer after the table");
-    }
-    expect(footer).toHaveClass("footer");
-    expect(within(footer).getByRole("navigation")).toHaveClass(
-      "ds",
-      "data-table-pagination-bar",
-    );
-    expect(footer.nextElementSibling).toBeNull();
   });
 
   it("names each row from a record typed by its columns", () => {

@@ -140,11 +140,8 @@ export const PartialOverride: Story = {
     return (
       <Component provider={provider} messages={OWN_WORDS}>
         <DataViewsSearch />
-        <DataViewsTable
-          columns={columns}
-          label="Machines"
-          footer={<DataViewsPagination sizes={[5, 10]} />}
-        />
+        <DataViewsTable columns={columns} label="Machines" />
+        <DataViewsPagination sizes={[5, 10]} />
       </Component>
     );
   },
@@ -178,8 +175,8 @@ export const FrenchLocale: Story = {
             label="Machines"
             selectable
             getRowLabel={readHostName}
-            footer={<DataViewsPagination sizes={[5, 10]} />}
           />
+          <DataViewsPagination sizes={[5, 10]} />
           <DataViewsActionBar />
         </Component>
       </div>
@@ -211,14 +208,12 @@ export const StandaloneParts: Story = {
           label="Machines"
           messages={fr}
           labels={FRENCH_LABELS}
-          footer={
-            <PaginationBar
-              provider={provider}
-              sizes={[5, 10]}
-              messages={fr}
-              labels={FRENCH_LABELS}
-            />
-          }
+        />
+        <PaginationBar
+          provider={provider}
+          sizes={[5, 10]}
+          messages={fr}
+          labels={FRENCH_LABELS}
         />
       </div>
     );
@@ -253,12 +248,8 @@ export const ArabicLocale: Story = {
       <div lang="ar" dir={getDirection(LOCALE_CONFIG, "ar")}>
         <Component provider={provider} messages={ar} labels={ARABIC_LABELS}>
           <DataViewsSearch />
-          <DataViewsTable
-            columns={headedColumns}
-            label="الأجهزة"
-            selectable
-            footer={<DataViewsPagination sizes={[5, 100]} />}
-          />
+          <DataViewsTable columns={headedColumns} label="الأجهزة" selectable />
+          <DataViewsPagination sizes={[5, 100]} />
           <DataViewsActionBar />
         </Component>
       </div>
@@ -363,12 +354,8 @@ function LocalizedMachines(): ReactElement {
       </fieldset>
       <Component provider={provider} messages={messages} labels={labels}>
         <DataViewsSearch />
-        <DataViewsTable
-          columns={headedColumns}
-          label={own.table}
-          selectable
-          footer={<DataViewsPagination sizes={[5, 10]} />}
-        />
+        <DataViewsTable columns={headedColumns} label={own.table} selectable />
+        <DataViewsPagination sizes={[5, 10]} />
       </Component>
     </div>
   );

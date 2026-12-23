@@ -287,7 +287,7 @@ describe("ScopedDataTable", () => {
     );
   });
 
-  it("frames the table, then the footer, then the announcer it is handed", () => {
+  it("frames the table, then the announcer it is handed", () => {
     const { provider } = createMachineProvider({ rows: [] });
     const { container } = render(
       <ScopedDataTable
@@ -297,7 +297,6 @@ describe("ScopedDataTable", () => {
         messages={resolveMessages()}
         names={NAMES}
         announce={() => {}}
-        footer="1 of 1"
         announcer={<output>said</output>}
       />,
     );
@@ -308,41 +307,8 @@ describe("ScopedDataTable", () => {
     expect(frame).toHaveClass("ds", "data-table");
     expect(Array.from(frame.children, (part) => part.tagName)).toEqual([
       "TABLE",
-      "DIV",
       "OUTPUT",
     ]);
-    expect(frame.children.item(1)).toHaveTextContent("1 of 1");
-  });
-
-  it("writes its footer's measured height on the frame while it has one", () => {
-    const standIn = installResizeObserverStandIn();
-    onTestFinished(standIn.uninstall);
-    const { provider } = createMachineProvider({ rows: [] });
-    const draw = (footer: string | null) => (
-      <ScopedDataTable
-        provider={provider}
-        columns={columns}
-        label="Machines"
-        messages={resolveMessages()}
-        names={NAMES}
-        announce={() => {}}
-        footer={footer}
-      />
-    );
-    const { container, rerender } = render(draw("1 of 1"));
-    const frame = container.firstElementChild;
-    const footer = frame?.querySelector(":scope > .footer");
-    if (!(frame instanceof HTMLElement) || !(footer instanceof HTMLElement)) {
-      throw new Error("expected the frame and its footer");
-    }
-    act(() => standIn.resize(footer, 320, 41));
-    expect(frame.style.getPropertyValue("--data-table-footer-reserve")).toBe(
-      "41px",
-    );
-    rerender(draw(null));
-    expect(frame.style.getPropertyValue("--data-table-footer-reserve")).toBe(
-      "",
-    );
   });
 
   it("takes its root's native props, merging the class name, style and ref, and the table's from tableProps", () => {

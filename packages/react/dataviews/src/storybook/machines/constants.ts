@@ -64,6 +64,6 @@ export const SERVER_BACKED_RENDER_CODE = `<DataViews provider={provider}>
     columns={columns}
     label=${JSON.stringify(SERVER_BACKED_PARTS.tableLabel)}
     getRowLabel={nameMachine}
-    footer={<DataViewsPagination sizes={[${SERVER_BACKED_PARTS.sizes.join(", ")}]} />}
   />
+  <DataViewsPagination sizes={[${SERVER_BACKED_PARTS.sizes.join(", ")}]} />
 </DataViews>`;

@@ -824,10 +824,10 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await expect(checkbox).toBeFocused();
   });
 
-  test("WithPaginationFooter: Shift+Tab from the footer's first control lands in the table, Tab returns", async ({
+  test("WithPagination: Shift+Tab from the bar's first control lands in the table, Tab returns", async ({
     page,
   }) => {
-    await openStory(page, findStory(TABLE, "With Pagination Footer").id);
+    await openStory(page, findStory(TABLE, "With Pagination").id);
     const table = page.getByRole("table", { name: "Machines" });
     const bar = page.getByRole("navigation", { name: "Pagination" });
     const first = bar.locator("select").first();
@@ -836,6 +836,33 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await expect(table.locator(":focus")).toHaveCount(1);
     await page.keyboard.press("Tab");
     await expect(first).toBeFocused();
+  });
+
+  test("Composition ConnectedParts: Tab to a row's checkbox behind the stuck pagination bar brings it clear of the bar", async ({
+    page,
+  }) => {
+    await openStory(page, findStory(COMPOSITION, "Connected parts").id);
+    const boxes = page.getByRole("table").getByRole("checkbox");
+    const bar = page.getByRole("navigation", { name: "Pagination" });
+    await tabTo(page, boxes.nth(2));
+    const behind = await boxes.nth(3).evaluate((box) => {
+      window.scrollTo(0, 0);
+      return Math.ceil(box.getBoundingClientRect().bottom);
+    });
+    // The page now ends just under the next checkbox, so the bar covers it.
+    await page.setViewportSize({ width: 1280, height: behind + 4 });
+    const readGap = async (): Promise<number> => {
+      const box = await boxes.nth(3).boundingBox();
+      const over = await bar.boundingBox();
+      if (box === null || over === null) {
+        throw new Error("expected the checkbox and the bar on the page");
+      }
+      return over.y - (box.y + box.height);
+    };
+    expect(await readGap()).toBeLessThan(0);
+    await page.keyboard.press("Tab");
+    await expect(boxes.nth(3)).toBeFocused();
+    expect(await readGap()).toBeGreaterThanOrEqual(0);
   });
 
   test("DataCards Selectable: Space checks a card's checkbox, and the page's, focus stays", async ({

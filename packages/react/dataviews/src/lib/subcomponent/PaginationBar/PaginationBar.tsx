@@ -19,7 +19,7 @@ import type { PaginationBarProps } from "./types.js";
  * is the core's `cursor` pagination kind. What this implementation covers:
  * the page size, which rows are on screen out of how many, and the way to
  * every other page. It takes its provider explicitly, as DataViewsTable does, so
- * a standalone table gets the same footer as a composed one, and its words
+ * a standalone table gets the same bar as a composed one, and its words
  * from `messages`, over English. It offers only
  * pages the collection can reach, and a focused control that becomes
  * unavailable hands the focus to the page select.

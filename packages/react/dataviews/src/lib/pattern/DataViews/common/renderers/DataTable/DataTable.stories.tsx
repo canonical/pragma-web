@@ -60,7 +60,6 @@ const meta = {
     getRowLabel: { control: false },
     renderStatus: { control: false },
     virtualization: { control: false },
-    footer: { control: false },
   },
 } satisfies Meta<typeof Component>;
 
@@ -321,8 +320,8 @@ export const Default: Story = {
   render: renderMachines(plainColumns),
 };
 
-/** The table with the pagination bar in its footer, five rows a page. */
-function MachinesWithFooter({
+/** The table with the pagination bar beside it, five rows a page. */
+function MachinesWithPagination({
   query = "page=1&size=5",
   options,
   ...args
@@ -332,150 +331,40 @@ function MachinesWithFooter({
 }): ReactElement {
   const provider = useMachineProvider(options ?? { query });
   return (
-    <Component
-      {...args}
-      provider={provider}
-      columns={plainColumns}
-      getRowLabel={readHostName}
-      footer={
-        <PaginationBar
-          provider={provider}
-          sizes={[5, 10, 25]}
-          {...pickStoryWords(args)}
-        />
-      }
-    />
+    <>
+      <Component
+        {...args}
+        provider={provider}
+        columns={plainColumns}
+        getRowLabel={readHostName}
+      />
+      <PaginationBar
+        provider={provider}
+        sizes={[5, 10, 25]}
+        {...pickStoryWords(args)}
+      />
+    </>
   );
 }
 
-/** A box's edges and the widths of its block borders, in pixels. */
-const measureBox = (element: Element) => {
-  const { top, bottom } = element.getBoundingClientRect();
-  const style = getComputedStyle(element);
-  return {
-    top,
-    bottom,
-    borderTop: Number.parseFloat(style.borderTopWidth),
-    borderBottom: Number.parseFloat(style.borderBottomWidth),
-  };
-};
-
-/** With a pagination footer: the bar passed as `footer`. */
-export const WithPaginationFooter: Story = {
+/** With pagination: the bar beside the table, over the same provider. */
+export const WithPagination: Story = {
   parameters: showConsumerCode({
     parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: plainColumnsCode,
     query: "page=1&size=5",
-    render: `<DataViewsTable
-  provider={provider}
-  columns={columns}
-  label="Machines"
-  footer={<PaginationBar provider={provider} sizes={[5, 10, 25]} />}
-/>`,
+    render: `<>
+  <DataViewsTable provider={provider} columns={columns} label="Machines" />
+  <PaginationBar provider={provider} sizes={[5, 10, 25]} />
+</>`,
   }),
-  render: (args) => <MachinesWithFooter {...args} />,
+  render: (args) => <MachinesWithPagination {...args} />,
   play: async ({ canvas }) => {
     const table = await canvas.findByRole("table", { name: "Machines" });
     const bar = canvas.getByRole("navigation", { name: "Pagination" });
     await expect(within(table).queryByRole("navigation")).toBeNull();
-    const frameElement = table.parentElement;
-    const footerElement = bar.parentElement;
-    if (frameElement === null || footerElement === null) {
-      throw new Error("expected the frame and its footer");
-    }
-    const frame = measureBox(frameElement);
-    const rows = measureBox(table);
-    const footer = measureBox(footerElement);
-    // No gap: the footer starts where the table ends.
-    await expect(Math.abs(footer.top - rows.bottom)).toBeLessThanOrEqual(1);
-    // One border: the frame's, with one rule between rows and footer.
-    await expect(frame.borderTop).toBeGreaterThan(0);
-    await expect(rows.borderTop + rows.borderBottom).toBe(0);
-    await expect(footer.borderTop).toBeGreaterThan(0);
-    await expect(measureBox(bar).borderTop).toBe(0);
-  },
-};
-
-/** Renders nothing, as a footer part with nothing to show. */
-function Nothing(): null {
-  return null;
-}
-
-/** The table with a footer whose content renders nothing. */
-function MachinesWithEmptyFooter(args: StoryTableProps): ReactElement {
-  const provider = useMachineProvider({ query: "page=1&size=5" });
-  return (
-    <Component
-      {...args}
-      provider={provider}
-      columns={plainColumns}
-      getRowLabel={readHostName}
-      footer={<Nothing />}
-    />
-  );
-}
-
-/** With an empty footer: content that renders nothing draws no rule. */
-export const WithEmptyFooter: Story = {
-  tags: ["!dev", "!autodocs"],
-  render: (args) => <MachinesWithEmptyFooter {...args} />,
-  play: async ({ canvas }) => {
-    const table = await canvas.findByRole("table", { name: "Machines" });
-    const frameElement = table.parentElement;
-    if (frameElement === null) {
-      throw new Error("expected the frame");
-    }
-    await expect(
-      frameElement.querySelector(":scope > .footer"),
-    ).not.toBeVisible();
-    // The frame ends where the rows do, with its own border the only rule.
-    const frame = measureBox(frameElement);
-    const rows = measureBox(table);
-    await expect(
-      Math.abs(frame.bottom - frame.borderBottom - rows.bottom),
-    ).toBeLessThan(0.5);
-    // An empty footer covers nothing, so focus keeps no margin for it.
-    const cell = table.querySelector("td");
-    if (cell === null) {
-      throw new Error("expected a cell");
-    }
-    await expect(getComputedStyle(cell).scrollMarginBlockEnd).toBe("0px");
-  },
-};
-
-/** Footer in a scrolling frame: the footer holds to the frame's bottom. */
-export const FooterInAScrollingFrame: Story = {
-  tags: ["!dev", "!autodocs"],
-  decorators: [withScrollingFrame("16rem")],
-  render: (args) => <MachinesWithFooter {...args} query="page=1&size=25" />,
-  play: async ({ canvas }) => {
-    const table = await canvas.findByRole("table", { name: "Machines" });
-    // Every machine on one page: twelve rows under the header.
-    await waitFor(() =>
-      expect(within(table).getAllByRole("row")).toHaveLength(13),
-    );
-    const footer = table.nextElementSibling;
-    const scroller = table.parentElement?.parentElement;
-    if (
-      !(footer instanceof HTMLElement) ||
-      !(scroller instanceof HTMLElement)
-    ) {
-      throw new Error("expected the footer and the scrolling frame");
-    }
-    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
-    await expect(
-      Math.abs(
-        footer.getBoundingClientRect().bottom -
-          scroller.getBoundingClientRect().bottom,
-      ),
-    ).toBeLessThanOrEqual(1);
-    // The table itself, a tab stop when nothing inside takes focus, keeps
-    // the footer's reserve as its own scroll margin.
-    await waitFor(() =>
-      expect(getComputedStyle(table).scrollMarginBlockEnd).toBe(
-        `${footer.getBoundingClientRect().height}px`,
-      ),
-    );
+    // Outside the table's frame, and right after it.
+    await expect(table.parentElement?.nextElementSibling).toBe(bar);
   },
 };
 
@@ -527,33 +416,11 @@ export const InAShortFlexColumn: Story = {
   },
 };
 
-/** A table in a tall grid track: the footer keeps to the frame's bottom. */
-export const FooterInATallGrid: Story = {
-  tags: ["!dev", "!autodocs"],
-  decorators: [withGridTrack("40rem", "40rem")],
-  render: (args) => <MachinesWithFooter {...args} />,
-  play: async ({ canvas }) => {
-    const table = await canvas.findByRole("table", { name: "Machines" });
-    const frameElement = table.parentElement;
-    const footerElement = table.nextElementSibling;
-    if (frameElement === null || footerElement === null) {
-      throw new Error("expected the frame and its footer");
-    }
-    const frame = measureBox(frameElement);
-    await expect(
-      Math.abs(
-        footerElement.getBoundingClientRect().bottom -
-          (frame.bottom - frame.borderBottom),
-      ),
-    ).toBeLessThanOrEqual(1);
-  },
-};
-
-/** A bounded table with a footer: the two fit in the viewport together. */
-export const BoundedWithFooter: Story = {
+/** A bounded table, with its frame's borders, fits in the viewport. */
+export const BoundedInTheViewport: Story = {
   tags: ["!dev", "!autodocs"],
   render: (args) => (
-    <MachinesWithFooter
+    <MachinesWithPagination
       {...args}
       options={tenThousand}
       virtualization={virtualization}
@@ -564,172 +431,9 @@ export const BoundedWithFooter: Story = {
     await waitFor(() =>
       expect(table).toHaveAttribute("aria-rowcount", "10001"),
     );
-    const frame = table.parentElement;
-    const footer = table.nextElementSibling;
-    if (frame === null || footer === null) {
-      throw new Error("expected the frame and its footer");
-    }
-    // Once the footer is measured, the cap takes it and the frame's
-    // borders off: the whole frame fits the viewport.
-    await waitFor(() =>
-      expect(frame.getBoundingClientRect().height).toBeLessThanOrEqual(
-        window.innerHeight + 0.5,
-      ),
-    );
-    frame.scrollIntoView({ block: "start" });
-    await expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      window.innerHeight + 1,
-    );
-    // The footer starts where the rows end: it covers none of them.
     await expect(
-      Math.abs(
-        table.getBoundingClientRect().bottom -
-          footer.getBoundingClientRect().top,
-      ),
-    ).toBeLessThanOrEqual(1);
-  },
-};
-
-/**
- * A row control under the stuck footer takes focus, and must end above
- * the footer, however tall the footer has grown.
- */
-const playFocusClearsTheFooter: NonNullable<Story["play"]> = async ({
-  canvas,
-}) => {
-  const table = await canvas.findByRole("table", { name: "Machines" });
-  await waitFor(() =>
-    expect(within(table).getAllByRole("row")).toHaveLength(13),
-  );
-  const footer = table.nextElementSibling;
-  const scroller = table.parentElement?.parentElement;
-  if (!(footer instanceof HTMLElement) || !(scroller instanceof HTMLElement)) {
-    throw new Error("expected the footer and the scrolling frame");
-  }
-  // The first row the stuck footer covers or hides below it.
-  const footerTop = footer.getBoundingClientRect().top;
-  const target = within(table)
-    .getAllByRole("checkbox")
-    .find((box) => box.getBoundingClientRect().bottom > footerTop);
-  if (target === undefined) {
-    throw new Error("expected a row beneath the footer");
-  }
-  // Scroll so the target sits inside the scroller but under the footer.
-  scroller.scrollTop +=
-    target.getBoundingClientRect().bottom -
-    (scroller.getBoundingClientRect().bottom - 4);
-  await expect(target.getBoundingClientRect().bottom).toBeGreaterThan(
-    footer.getBoundingClientRect().top,
-  );
-  // Focus once the frame carries the footer's measured height.
-  const frame = table.parentElement;
-  await waitFor(() =>
-    expect(frame?.style.getPropertyValue("--data-table-footer-reserve")).toBe(
-      `${footer.getBoundingClientRect().height}px`,
-    ),
-  );
-  target.focus();
-  await waitFor(() =>
-    expect(target.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      footer.getBoundingClientRect().top,
-    ),
-  );
-};
-
-/**
- * A row control under the footer takes focus: it scrolls clear of the
- * footer instead of staying covered.
- */
-export const FocusClearsTheFooter: Story = {
-  tags: ["!dev", "!autodocs"],
-  args: { selectable: true },
-  decorators: [withScrollingFrame("16rem")],
-  render: (args) => <MachinesWithFooter {...args} query="page=1&size=25" />,
-  play: playFocusClearsTheFooter,
-};
-
-/**
- * The same in a narrow frame, where the bar wraps onto more lines than the
- * stylesheet's own reserve: the measured height is what focus clears.
- */
-export const FocusClearsAWrappedFooter: Story = {
-  tags: ["!dev", "!autodocs"],
-  args: { selectable: true },
-  decorators: [withScrollingFrame("16rem"), withFrame("16rem")],
-  render: (args) => <MachinesWithFooter {...args} query="page=1&size=25" />,
-  play: async (context) => {
-    const table = await context.canvas.findByRole("table", {
-      name: "Machines",
-    });
-    const footer = table.nextElementSibling;
-    if (footer === null) {
-      throw new Error("expected the footer");
-    }
-    // Wrapped: taller than the 3rem reserved before scripts measure it.
-    const rem = Number.parseFloat(
-      getComputedStyle(document.documentElement).fontSize,
-    );
-    await expect(footer.getBoundingClientRect().height).toBeGreaterThan(
-      3 * rem,
-    );
-    await playFocusClearsTheFooter(context);
-  },
-};
-
-/**
- * A row control at a bounded table's bottom edge takes focus: the table
- * scrolls it up, keeping the footer's reserve below it. The reserve
- * is kept in a bounded table too, since its frame can run past the
- * viewport, under the stuck footer.
- */
-export const FocusInABoundedTable: Story = {
-  tags: ["!dev", "!autodocs"],
-  args: { selectable: true },
-  render: (args) => (
-    <MachinesWithFooter
-      {...args}
-      options={tenThousand}
-      virtualization={virtualization}
-    />
-  ),
-  play: async ({ canvas }) => {
-    const table = await canvas.findByRole("table", { name: "Machines" });
-    await waitFor(() =>
-      expect(table).toHaveAttribute("aria-rowcount", "10001"),
-    );
-    const frame = table.parentElement;
-    const footer = table.nextElementSibling;
-    if (frame === null || footer === null) {
-      throw new Error("expected the frame and its footer");
-    }
-    // Once the footer is measured, the whole frame fits the viewport.
-    await waitFor(() =>
-      expect(frame.getBoundingClientRect().height).toBeLessThanOrEqual(
-        window.innerHeight + 0.5,
-      ),
-    );
-    frame.scrollIntoView({ block: "start" });
-    const visibleBottom = (): number =>
-      table.getBoundingClientRect().top + table.clientHeight;
-    // The first row control the table's bottom edge cuts or hides, scrolled
-    // into the table's view, just above that edge.
-    const target = within(table)
-      .getAllByRole("checkbox")
-      .find((box) => box.getBoundingClientRect().bottom > visibleBottom());
-    if (target === undefined) {
-      throw new Error("expected a row at the table's bottom edge");
-    }
-    table.scrollTop +=
-      target.getBoundingClientRect().bottom - (visibleBottom() - 4);
-    target.focus();
-    const reserve = footer.getBoundingClientRect().height;
-    await waitFor(() =>
-      expect(
-        Math.abs(
-          visibleBottom() - target.getBoundingClientRect().bottom - reserve,
-        ),
-      ).toBeLessThanOrEqual(1.5),
-    );
+      table.parentElement?.getBoundingClientRect().height,
+    ).toBeLessThanOrEqual(window.innerHeight + 0.5);
   },
 };
 
@@ -739,7 +443,7 @@ export const BorderColourFromTheRoot: Story = {
   args: {
     style: { "--data-table-border-color": "rgb(255, 0, 0)" } as CSSProperties,
   },
-  render: (args) => <MachinesWithFooter {...args} />,
+  render: (args) => <MachinesWithPagination {...args} />,
   play: async ({ canvas }) => {
     const table = await canvas.findByRole("table", { name: "Machines" });
     const header = table.querySelector(":scope > .header");
@@ -757,7 +461,7 @@ export const CallerMaximumWins: Story = {
   tags: ["!dev", "!autodocs"],
   args: { tableProps: { style: { maxBlockSize: "150svh" } } },
   render: (args) => (
-    <MachinesWithFooter
+    <MachinesWithPagination
       {...args}
       options={tenThousand}
       virtualization={virtualization}
@@ -771,64 +475,6 @@ export const CallerMaximumWins: Story = {
     await expect(
       Math.abs(table.getBoundingClientRect().height - 1.5 * window.innerHeight),
     ).toBeLessThanOrEqual(2);
-  },
-};
-
-/**
- * A row control under the stuck footer, in a bounded table taller than the
- * screen, takes focus: the page scrolls it clear of the footer.
- */
-export const FocusClearsAFooterUnderATallTable: Story = {
-  tags: ["!dev", "!autodocs"],
-  args: {
-    selectable: true,
-    tableProps: { style: { maxBlockSize: "150svh" } },
-  },
-  render: (args) => (
-    <MachinesWithFooter
-      {...args}
-      options={tenThousand}
-      virtualization={virtualization}
-    />
-  ),
-  play: async ({ canvas }) => {
-    const table = await canvas.findByRole("table", { name: "Machines" });
-    await waitFor(() =>
-      expect(table).toHaveAttribute("aria-rowcount", "10001"),
-    );
-    const frame = table.parentElement;
-    const footer = table.nextElementSibling;
-    if (frame === null || footer === null) {
-      throw new Error("expected the frame and its footer");
-    }
-    await waitFor(() =>
-      expect(frame.style.getPropertyValue("--data-table-footer-reserve")).toBe(
-        `${footer.getBoundingClientRect().height}px`,
-      ),
-    );
-    window.scrollTo(0, 0);
-    // The first row control the stuck footer covers or hides below it.
-    const footerTop = footer.getBoundingClientRect().top;
-    const target = within(table)
-      .getAllByRole("checkbox")
-      .find((box) => box.getBoundingClientRect().bottom > footerTop);
-    if (target === undefined) {
-      throw new Error("expected a row beneath the footer");
-    }
-    // Scroll the page so it sits in the viewport, under the footer.
-    window.scrollBy(
-      0,
-      target.getBoundingClientRect().bottom - (window.innerHeight - 4),
-    );
-    await expect(target.getBoundingClientRect().bottom).toBeGreaterThan(
-      footer.getBoundingClientRect().top,
-    );
-    target.focus();
-    await waitFor(() =>
-      expect(target.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        footer.getBoundingClientRect().top,
-      ),
-    );
   },
 };
 

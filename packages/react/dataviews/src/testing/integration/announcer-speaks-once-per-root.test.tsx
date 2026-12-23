@@ -82,12 +82,8 @@ describe("the announcer speaks once per root", () => {
       <>
         <DataViews provider={provider}>
           <DataViewsTable id="t" columns={columns} label="First" />
-          <DataViewsTable
-            id="t"
-            columns={columns}
-            label="Second"
-            footer={<DataViewsPagination />}
-          />
+          <DataViewsTable id="t" columns={columns} label="Second" />
+          <DataViewsPagination />
         </DataViews>
         <DataViewsTable
           id="t"
@@ -100,21 +96,21 @@ describe("the announcer speaks once per root", () => {
     expect(listRegions()).toHaveLength(2);
   });
 
-  it("puts a standalone table's region in its frame, after its footer, the page's only one", () => {
+  it("puts a standalone table's region in its frame, after the table, the page's only one", () => {
     const provider = createProvider();
     render(
-      <DataViewsTable
-        provider={provider}
-        columns={columns}
-        label="Alone"
-        footer={<PaginationBar provider={provider} />}
-      />,
+      <>
+        <DataViewsTable provider={provider} columns={columns} label="Alone" />
+        <PaginationBar provider={provider} />
+      </>,
     );
     const regions = Array.from(listRegions());
     expect(regions).toHaveLength(1);
     const region = elementAt(regions, 0);
     expect(region.parentElement).toHaveClass("ds", "data-table");
-    expect(region.previousElementSibling).toHaveClass("footer");
+    expect(region.previousElementSibling).toBe(
+      screen.getByRole("table", { name: "Alone" }),
+    );
   });
 
   it("says a sort in the root that commanded it, and nothing in a second root over the provider", async () => {

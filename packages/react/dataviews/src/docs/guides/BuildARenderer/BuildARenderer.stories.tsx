@@ -204,8 +204,8 @@ function ConnectedMachines(words: StoryWords): ReactElement {
         label="Machine table"
         selectable
         getRowLabel={(row) => row.name}
-        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
+      <DataViewsPagination sizes={[5, 10]} />
     </>
   );
 }

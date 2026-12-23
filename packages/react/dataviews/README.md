@@ -33,7 +33,7 @@ Under active development; the public surface grows change by change. Prototype r
 - **`FilterOptions`** — one filter's values as words beside its name, for a filter of few values: each word a link where the host gives it an address, a button once scripts run where it does not, and inert text before them, the word that applies marked current, or pressed among several at once. `FilterOptions.Grid` lines several up, one per line, their names in one column.
 - **`QueryInput`** — the field where people type text beside a group of query chips: a toolbar of the chips and the free-text entry with one tab stop, suggestions from downshift's combobox that a chip's Entry borrows, and a clear control. Without scripts it is a plain search input in the host's GET form when given a `name`.
 - **`DataTableSettingsMenu`** — the table's column settings, passed as `settings` to a table with an `id`: each column's visibility, its place, and a reset, kept under that id, URI-encoded (`table.<id>.order`, `table.<id>.hidden`, `table.<id>.width.<column>`; `a.b` gives `table.a%2Eb.order`, `order` gives `table.%6Frder.order`).
-- **`DataViewsTable`** — the table, over the enclosing root's provider or the one it is given as `provider`: a native table whose rows share one column track list, sorting, selection and resizing, with an optional `footer`, such as the pagination bar. It observes its provider for as long as it is mounted, so a table given its own is a complete screen, with its own `messages`, `labels` and announcer. Its `columns` come from `createColumns`. Each table keeps which columns it shows, in what order and at what width under its `id` in the provider's presentation, and a column may declare `hideable: false`. A column's `sortable` is honoured only on a field the provider's source declares sortable — the same declaration `DataViewsFilters` reads — so the table never offers an ordering the source would refuse. Activating a header sorts by that column alone, cycling ascending, descending and back to the source's own order; Shift with a click, Enter or Space adds it as a further term. The headers show the ordering in force, the source's default included, and exactly one carries `aria-sort`. Without scripting each sortable header is a real link to the next ordering. Once scripts run, a menu beside each sortable header sorts it ascending or descending, or removes it from the ordering.
+- **`DataViewsTable`** — the table, over the enclosing root's provider or the one it is given as `provider`: a native table whose rows share one column track list, sorting, selection and resizing. It observes its provider for as long as it is mounted, so a table given its own is a complete screen, with its own `messages`, `labels` and announcer. Its `columns` come from `createColumns`. Each table keeps which columns it shows, in what order and at what width under its `id` in the provider's presentation, and a column may declare `hideable: false`. A column's `sortable` is honoured only on a field the provider's source declares sortable — the same declaration `DataViewsFilters` reads — so the table never offers an ordering the source would refuse. Activating a header sorts by that column alone, cycling ascending, descending and back to the source's own order; Shift with a click, Enter or Space adds it as a further term. The headers show the ordering in force, the source's default included, and exactly one carries `aria-sort`. Without scripting each sortable header is a real link to the next ordering. Once scripts run, a menu beside each sortable header sorts it ascending or descending, or removes it from the ordering.
 
 The remaining connected part, Summary, lands in a later change. The pagination bar already carries the result summary and the action bar the selection count, so `Summary` is designed not to repeat either.
 
@@ -109,8 +109,8 @@ export function MachinesPage({ rows }: { rows: readonly Machine[] }) {
         label="Machines"
         selectable
         getRowLabel={nameMachine}
-        footer={<DataViewsPagination label="Machines pagination" />}
       />
+      <DataViewsPagination label="Machines pagination" />
       <ExportNames />
     </DataViews>
   );
@@ -174,7 +174,7 @@ The recipes, with consumer code and the live stories beside them, are the Storyb
 - **A table over a provider** — build the provider once, over the collection and its source, and mount: the table observes it.
 - **Columns and sizing** — fixed and flexible widths, bounds, and the last column taking the rest.
 - **Sorting** — `sortable` takes effect where the source's declaration, read by the provider, names the field sortable; on any other field the heading is plain, and nothing throws.
-- **A footer** — `footer={<PaginationBar provider={provider} />}`.
+- **Pagination** — `<PaginationBar provider={provider} />` beside the table.
 - **Selection** — the design system's checkboxes in a 32px column, named by `getRowLabel`, else by the row header's text, else by the record's identity; select-all acts on the displayed rows.
 - **Row headers** — one column may declare `rowHeader`: its cell is a `th scope="row"` that names the row, and it is never hidden.
 - **Resizing and its limits** — held to the declared bounds; no control on the last column; two tables with one id on one provider agree on every width, and nothing is passed between them.

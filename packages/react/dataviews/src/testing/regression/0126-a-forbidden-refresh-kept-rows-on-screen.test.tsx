@@ -42,8 +42,8 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
             columns: [{ field: "name", header: "Name" }],
           })}
           label="Machines"
-          footer={<DataViewsPagination />}
         />
+        <DataViewsPagination />
       </DataViews>,
     );
     // More rows match than one page shows, so the bar offers the next one.

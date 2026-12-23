@@ -59,21 +59,17 @@ const columnsCode = `const columns = createColumns({
 });`;
 
 const composition = `<DataViews provider={provider}>
-  <DataViewsTable
-    columns={columns}
-    label="Machines"
-    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
-  />
+  <DataViewsTable columns={columns} label="Machines" />
+  <DataViewsPagination sizes={[5, 10, 25]} />
 </DataViews>`;
 
 /** A composed collection inside the story's root: its table and its pagination part. */
 function ComposedMachines(args: DataViewsPaginationProps): ReactElement {
   return (
-    <DataViewsTable
-      columns={columns}
-      label="Machines"
-      footer={<Component {...args} />}
-    />
+    <>
+      <DataViewsTable columns={columns} label="Machines" />
+      <Component {...args} />
+    </>
   );
 }
 
