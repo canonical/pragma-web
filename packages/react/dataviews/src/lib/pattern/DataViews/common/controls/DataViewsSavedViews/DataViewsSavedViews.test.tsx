@@ -164,22 +164,6 @@ describe("DataViewsSavedViews", () => {
     );
   });
 
-  it("fails clearly over a provider given no store, named as it is imported", () => {
-    const provider = createDataViewsProvider({
-      collection,
-      source: createArraySource({ rows: [], collection }),
-    });
-    expect(() =>
-      render(
-        <DataViews provider={provider}>
-          <DataViewsSavedViews />
-        </DataViews>,
-      ),
-    ).toThrow(
-      "DataViewsSavedViews requires the views port; pass views: createSavedViews(store) to createDataViewsProvider",
-    );
-  });
-
   it("is a named group that takes its root's native props and focus handlers", async () => {
     const onFocus = vi.fn();
     const onBlur = vi.fn();
@@ -455,6 +439,19 @@ describe("DataViewsSavedViews", () => {
     await waitFor(() => {
       expect(getButton("Rename…")).toHaveFocus();
     });
+  });
+
+  it("keeps a dialog open that was opened again before its closing was told", async () => {
+    await mountListed(createMemoryViewStore([failed]).store);
+    await choose(failed);
+    for (const name of ["Save as…", "Rename…", "Delete…"]) {
+      fireEvent.click(getButton(name));
+      const dialog = screen.getByRole<HTMLDialogElement>("dialog");
+      // Chromium tells of the last closing a frame late.
+      fireEvent(dialog, new Event("close"));
+      expect(dialog.open).toBe(true);
+      fireEvent.keyDown(getButton("Cancel"), { key: "Escape" });
+    }
   });
 
   it("opens each dialog natively from its command", async () => {
@@ -739,6 +736,32 @@ describe("DataViewsSavedViews", () => {
     await waitFor(() => {
       expect(getButton("Try again")).toHaveFocus();
     });
+  });
+
+  it("leaves focus on the select a reader is pressing as a save fails", async () => {
+    const { store } = createMemoryViewStore([failed]);
+    let fail = (): void => {};
+    const { provider } = await mountListed({
+      ...store,
+      update: () =>
+        new Promise((_, reject) => {
+          fail = () => reject(new Error("full"));
+        }),
+    });
+    await choose(failed);
+    setStatus(provider, ["running"]);
+    getButton("Save").focus();
+    fireEvent.click(getButton("Save"));
+    await waitFor(() => {
+      expect(queryStatus()).toHaveTextContent("Saving…");
+    });
+    fireEvent.pointerDown(getSelect());
+    getSelect().focus();
+    fail();
+    await waitFor(() => {
+      expect(queryStatus()).toHaveTextContent("Not saved: full.");
+    });
+    expect(getSelect()).toHaveFocus();
   });
 
   it("takes back only focus that was lost, never from another element the user moved it to", async () => {

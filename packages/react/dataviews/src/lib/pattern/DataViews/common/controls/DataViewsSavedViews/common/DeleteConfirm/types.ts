@@ -9,17 +9,20 @@ type OwnProps = {
   readonly cancel: string;
   /** Whether a command is in flight; deleting waits for it. */
   readonly pending: boolean;
+  /** Whether the dialog stands open: it closes once it should not. */
+  readonly open: boolean;
   /** Delete the view the question names. */
-  readonly onSubmit: () => void;
+  readonly onAnswer: () => void;
 };
 
 /**
  * Props of the delete dialog. The root is a `dialog`, so it extends native
  * dialog props; `children` is excluded, since the dialog renders its own
- * answers, and so is `aria-labelledby`, which the question gives.
+ * answers, and so are `aria-labelledby`, which the question gives, and `ref`,
+ * which the dialog closes itself by.
  */
 export type DeleteConfirmProps = OwnProps &
   Omit<
     ComponentProps<"dialog">,
-    keyof OwnProps | "children" | "aria-labelledby"
+    keyof OwnProps | "children" | "aria-labelledby" | "ref"
   >;
