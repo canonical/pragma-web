@@ -1,4 +1,4 @@
-import type { PlacedConjunct } from "../../../types.js";
+import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
 
 /**
  * Whether two readings of a field's conjuncts hold the same, in the same

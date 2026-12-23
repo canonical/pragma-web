@@ -1,4 +1,4 @@
-import type { QueryClause } from "../../../../types.js";
+import type { QueryClause } from "@canonical/dataviews-core/bindings";
 
 /** Props of one read-only chip in the sheet. */
 export type SheetChipProps = {

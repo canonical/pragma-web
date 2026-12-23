@@ -1,5 +1,7 @@
 import type { QueryState } from "@canonical/dataviews-core";
 import {
+  listChipClauses,
+  nameRefused,
   type QueryIssue,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
@@ -10,7 +12,6 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import { listChipClauses, nameRefused } from "../../utils/index.js";
 import type { RefusedChipProps } from "./types.js";
 
 /** Two readings of a refusal that say the same. */

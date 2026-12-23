@@ -3,6 +3,7 @@
  * reads its own refusal from the query state.
  */
 
+import type { QueryRefusedClause } from "@canonical/dataviews-core/bindings";
 import {
   createMachineProvider,
   createRecordingNavigation,
@@ -13,7 +14,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import type { QueryRefusedClause } from "../../types.js";
 import RefusedChip from "./RefusedChip.js";
 
 let uninstall: () => void;

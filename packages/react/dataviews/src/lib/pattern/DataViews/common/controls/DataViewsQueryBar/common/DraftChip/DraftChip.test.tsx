@@ -2,6 +2,7 @@
  * The chip a clause is shown, built or edited in: its Segments in order,
  * the Entry where the part being typed stands, and its words.
  */
+import type { QueryBarDraft } from "@canonical/dataviews-core/bindings";
 import {
   createMachineProvider,
   installPopoverStandIn,
@@ -12,7 +13,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import type { QueryBarDraft } from "../../types.js";
 import DraftChip from "./DraftChip.js";
 import type { DraftChipProps } from "./types.js";
 

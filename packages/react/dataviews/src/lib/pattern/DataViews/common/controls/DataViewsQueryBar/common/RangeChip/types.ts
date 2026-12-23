@@ -1,11 +1,11 @@
 import type { QueryGroup } from "@canonical/dataviews-core";
-import type { KeyboardEvent } from "react";
-import type { QueryChipProps } from "../../../../../../../component/QueryChip/index.js";
 import type {
   QueryBarDraft,
-  QueryBarPart,
   QueryRangeClause,
-} from "../../types.js";
+} from "@canonical/dataviews-core/bindings";
+import type { KeyboardEvent } from "react";
+import type { QueryChipProps } from "../../../../../../../component/QueryChip/index.js";
+import type { QueryBarPart } from "../../types.js";
 import type { QueryBarChipEdit } from "../QueryBarChip/index.js";
 
 type OwnProps = {

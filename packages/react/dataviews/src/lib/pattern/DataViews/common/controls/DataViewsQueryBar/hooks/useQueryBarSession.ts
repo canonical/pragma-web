@@ -2,12 +2,13 @@ import type { Predicate } from "@canonical/dataviews-core";
 import {
   assertInvariant,
   listConjuncts,
+  type QueryBarSession,
+  readDraftId,
   readProviderHost,
+  reduceSession,
 } from "@canonical/dataviews-core/bindings";
 import { useEffect, useReducer, useRef } from "react";
 import { ENTRY_ITEM_ID } from "../../../../../../component/QueryInput/common/constants.js";
-import type { QueryBarSession } from "../types.js";
-import { readDraftId, reduceSession } from "../utils/index.js";
 import type {
   UseQueryBarSessionProps,
   UseQueryBarSessionResult,

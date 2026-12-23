@@ -1,5 +1,5 @@
+import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import type { PlacedConjunct } from "../../../types.js";
 import isSameConjuncts from "./isSameConjuncts.js";
 
 const ready: PlacedConjunct = {

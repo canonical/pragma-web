@@ -1,20 +1,21 @@
 /** The query bar's hook types: each hook's props and result. */
+
 import type {
   Count,
   DataViewsProvider,
   QueryGroup,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type {
+  QueryBarSession,
+  QueryBarSessionAction,
+  QueryClause,
+} from "@canonical/dataviews-core/bindings";
 import type { Dispatch, RefCallback, RefObject } from "react";
 import type { AnnouncerHandle } from "../../../../../../common/index.js";
 import type { FilterButtonPanelHandle } from "../../../../../../component/FilterButton/index.js";
 import type { UseFacetsResult } from "../../../../../../hooks/index.js";
 import type { ContextOptions } from "../../../../types.js";
-import type {
-  QueryBarSession,
-  QueryBarSessionAction,
-  QueryClause,
-} from "../types.js";
 
 /** What the edit session reads: the root's provider and the bar's root. */
 export type UseQueryBarSessionProps = readonly [

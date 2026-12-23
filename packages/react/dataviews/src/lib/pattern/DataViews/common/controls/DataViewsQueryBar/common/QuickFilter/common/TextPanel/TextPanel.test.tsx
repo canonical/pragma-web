@@ -8,13 +8,14 @@ import type {
   QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useMemo } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
+import { isSameConjuncts } from "../../utils/index.js";
 import TextPanel from "./TextPanel.js";
 import type { TextPanelProps } from "./types.js";
 

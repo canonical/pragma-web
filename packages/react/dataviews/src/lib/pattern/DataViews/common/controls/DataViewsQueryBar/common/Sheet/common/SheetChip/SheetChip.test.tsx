@@ -2,6 +2,7 @@
  * One applied clause in the sheet, read-only, its remove control its one
  * stop.
  */
+import type { QueryClause } from "@canonical/dataviews-core/bindings";
 import {
   createMachineProvider,
   createRecordingNavigation,
@@ -9,7 +10,6 @@ import {
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import DataViews from "../../../../../../../Provider.js";
-import type { QueryClause } from "../../../../types.js";
 import SheetChip from "./SheetChip.js";
 
 /** Each kind of clause the sheet lists. */

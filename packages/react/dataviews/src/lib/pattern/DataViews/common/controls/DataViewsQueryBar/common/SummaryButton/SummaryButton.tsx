@@ -1,14 +1,13 @@
 import type { QueryState } from "@canonical/dataviews-core";
+import {
+  countAppliedFilters,
+  listChipClauses,
+} from "@canonical/dataviews-core/bindings";
 import { Badge, Button } from "@canonical/react-ds-global";
 import type { MouseEvent, ReactElement } from "react";
 import { useDataViewsValue } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import {
-  countAppliedFilters,
-  listChipClauses,
-  runInvokerFallback,
-  spellInvoker,
-} from "../../utils/index.js";
+import { runInvokerFallback, spellInvoker } from "../../utils/index.js";
 import type { SummaryButtonProps } from "./types.js";
 import "./styles.css";
 

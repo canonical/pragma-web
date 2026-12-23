@@ -1,9 +1,9 @@
+import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
 import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import type { PlacedConjunct } from "../../../../types.js";
 import PanelForm from "./PanelForm.js";
 
 /** The status panel's first any-of set. */

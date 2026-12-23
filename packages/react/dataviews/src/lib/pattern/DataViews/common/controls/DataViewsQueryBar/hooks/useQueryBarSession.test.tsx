@@ -5,12 +5,14 @@
  */
 
 import { createMemoryNavigation } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import {
+  type QueryBarDraft,
+  readProviderHost,
+} from "@canonical/dataviews-core/bindings";
 import { installFakeClock } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderInRoot } from "../../../../../../../../testing/index.js";
-import type { QueryBarDraft } from "../types.js";
 import useQueryBarSession from "./useQueryBarSession.js";
 
 const draft: QueryBarDraft = {

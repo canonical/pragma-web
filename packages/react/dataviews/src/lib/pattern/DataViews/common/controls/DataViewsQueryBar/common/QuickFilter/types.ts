@@ -7,12 +7,12 @@ import type {
 } from "@canonical/dataviews-core";
 import type {
   FieldKind,
+  PlacedConjunct,
   PredicateCondition,
   PredicateEdit,
 } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, Ref } from "react";
 import type { FilterButtonPanelHandle } from "../../../../../../../component/FilterButton/index.js";
-import type { PlacedConjunct } from "../../types.js";
 
 /**
  * How a quick filter shows its field: its values as words beside its name,

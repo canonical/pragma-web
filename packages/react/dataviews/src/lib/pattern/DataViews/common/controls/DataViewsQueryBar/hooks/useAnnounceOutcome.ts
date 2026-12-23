@@ -1,6 +1,6 @@
 import type { Count } from "@canonical/dataviews-core";
+import { readAnswerCount } from "@canonical/dataviews-core/bindings";
 import { useCallback, useEffect, useRef } from "react";
-import { readAnswerCount } from "../utils/index.js";
 import type {
   UseAnnounceOutcomeProps,
   UseAnnounceOutcomeResult,

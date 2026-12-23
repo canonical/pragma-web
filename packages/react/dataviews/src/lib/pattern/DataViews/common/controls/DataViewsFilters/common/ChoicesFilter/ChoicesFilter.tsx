@@ -1,6 +1,7 @@
 import type { PredicateOperand } from "@canonical/dataviews-core";
 import {
   readProviderHost,
+  spellCommandHref,
   spellWireKey,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
@@ -23,7 +24,6 @@ import {
   NO_RECORDS,
   SET_OPERATOR_SWITCH_MESSAGES,
 } from "../../../../constants.js";
-import { spellCommandHref } from "../../../../utils/index.js";
 import { phraseOperator } from "../utils/index.js";
 import type { ChoicesFilterProps } from "./types.js";
 

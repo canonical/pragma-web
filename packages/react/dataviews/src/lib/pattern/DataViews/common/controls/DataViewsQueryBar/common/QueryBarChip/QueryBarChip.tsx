@@ -1,12 +1,14 @@
 import type { QueryState } from "@canonical/dataviews-core";
-import { listConjuncts } from "@canonical/dataviews-core/bindings";
+import {
+  listConjuncts,
+  type QueryBarDraft,
+  spellCommandHref,
+} from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useMemo } from "react";
 import {
   useDataViewsValue,
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
-import { spellCommandHref } from "../../../../utils/index.js";
-import type { QueryBarDraft } from "../../types.js";
 import { DraftChip } from "../DraftChip/index.js";
 import type { QueryBarChipProps } from "./types.js";
 

@@ -1,15 +1,15 @@
-import { readCondition } from "@canonical/dataviews-core/bindings";
+import {
+  entryFormat,
+  listParts,
+  readCondition,
+  showOperand,
+  speakClause,
+  spellOperator,
+} from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import type { QueryBarPart } from "../../types.js";
-import {
-  entryFormat,
-  listParts,
-  showOperand,
-  speakClause,
-  spellOperator,
-} from "../../utils/index.js";
 import type { DraftChipProps } from "./types.js";
 
 /**

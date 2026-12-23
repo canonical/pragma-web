@@ -1,7 +1,7 @@
 import type { Count, ResultGroupState } from "@canonical/dataviews-core";
+import { readAnswerCount } from "@canonical/dataviews-core/bindings";
 import { useDataViewsValue } from "../../../../../../hooks/index.js";
 import { UNCOUNTED } from "../constants.js";
-import { readAnswerCount } from "../utils/index.js";
 import type { UseAnswerCountProps, UseAnswerCountResult } from "./types.js";
 
 /** The count answering the applied query; unknown while pending. */
