@@ -1,6 +1,3 @@
-import isInside from "./isInside.js";
-import readActiveElement from "./readActiveElement.js";
-
 /**
  * Give the focus back as a popover of one shadow root closes: the platform
  * compares the document's active element, which there is the host. It goes
@@ -16,19 +13,18 @@ export default function returnFocus(root: ShadowRoot): () => void {
     "beforetoggle",
     (event) => {
       const { target: layer } = event;
-      if (
-        !(layer instanceof Element) ||
-        layer instanceof HTMLDialogElement
-      ) {
+      if (!(layer instanceof Element) || layer instanceof HTMLDialogElement) {
         return;
       }
-      const active = readActiveElement();
       if ((event as ToggleEvent).newState === "open") {
-        openers.set(layer, active);
+        openers.set(layer, root.activeElement);
         return;
       }
       const opener = openers.get(layer);
-      if (opener instanceof HTMLElement && isInside(active, layer)) {
+      if (
+        opener instanceof HTMLElement &&
+        layer.contains(root.activeElement)
+      ) {
         opener.focus();
       }
     },

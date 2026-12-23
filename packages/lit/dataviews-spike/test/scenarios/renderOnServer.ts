@@ -3,11 +3,13 @@ import { createRequire } from "node:module";
 import vm from "node:vm";
 import * as core from "@canonical/dataviews-core";
 import * as bindings from "@canonical/dataviews-core/bindings";
+import * as focus from "@canonical/dataviews-core/focus";
 import type { Setup } from "./renderParts.js";
 
 const SHARED: Readonly<Record<string, object>> = {
   "@canonical/dataviews-core": core,
   "@canonical/dataviews-core/bindings": bindings,
+  "@canonical/dataviews-core/focus": focus,
 };
 const requireBuiltIn = createRequire("/");
 

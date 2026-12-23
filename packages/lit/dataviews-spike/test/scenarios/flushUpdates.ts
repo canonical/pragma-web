@@ -7,7 +7,7 @@ type Pending = Pick<LitElement, "isUpdatePending"> & {
 const isPending = (element: Element): element is Element & Pending =>
   "isUpdatePending" in element && element.isUpdatePending === true;
 
-function* listDeep(root: ParentNode): Generator<Element> {
+export function* listDeep(root: ParentNode): Generator<Element> {
   for (const element of root.querySelectorAll("*")) {
     yield element;
     if (element.shadowRoot !== null) {

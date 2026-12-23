@@ -1,4 +1,5 @@
 import {
+  ENTRY_ID,
   listHiddenFields,
   QUERY_KEYS,
   type QueryBar,
@@ -20,7 +21,6 @@ export type QueryBarView = {
   readonly quickFilters: unknown;
 };
 
-const ENTRY = "entry";
 const spellOptionId = (id: string): string =>
   `option-${encodeURIComponent(id)}`;
 
@@ -180,7 +180,7 @@ export default function renderQueryBar(view: QueryBarView): unknown {
     window: { ...window, page: 1, cursor: null },
   });
   const label = messages.queryBar({ noun: names.noun });
-  const combobox = readCombobox(state, state.tabStop === ENTRY);
+  const combobox = readCombobox(state, state.tabStop === ENTRY_ID);
   const { clauses, clearHref } = state;
 
   const field = html`<div
@@ -210,11 +210,11 @@ export default function renderQueryBar(view: QueryBarView): unknown {
         aria-describedby=${combobox.footer ?? nothing}
         aria-label=${label}
         placeholder=${clauses.length === 0 ? messages.queryBarPlaceholder : nothing}
-        data-control=${ENTRY}
-        tabindex=${hydrated ? (state.tabStop === ENTRY ? "0" : "-1") : nothing}
+        data-control=${ENTRY_ID}
+        tabindex=${hydrated ? (state.tabStop === ENTRY_ID ? "0" : "-1") : nothing}
         ?disabled=${!hydrated && carried === null}
         .value=${live(state.text)}
-        @input=${({ target }: Event) => bar.type(ENTRY, (target as HTMLInputElement).value)}
+        @input=${({ target }: Event) => bar.type(ENTRY_ID, (target as HTMLInputElement).value)}
       />
     </div>
     ${

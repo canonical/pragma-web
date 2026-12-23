@@ -1,49 +1,34 @@
 import type { FocusTarget, Machine } from "@canonical/dataviews-core/bindings";
+import {
+  type FocusListener,
+  moveFocus,
+  type MoveFocusOptions,
+  watchFocus,
+  type WatchFocusOptions,
+} from "@canonical/dataviews-core/focus";
 import { isServer, type ReactiveController, type ReactiveElement } from "lit";
 import type { RootScope } from "../context/rootContext.js";
-import findFlatParent from "../focus/findFlatParent.js";
-import isInside from "../focus/isInside.js";
-import moveFocus, { findControl, focusControl } from "../focus/moveFocus.js";
-import readActiveElement from "../focus/readActiveElement.js";
 import returnFocus from "../focus/returnFocus.js";
 
 /** What some machines also do; each is looked for on the machine itself. */
-type Focusing = {
-  readonly focused?: () => void;
-  readonly arrive?: (controlId: string) => void;
-  readonly leave?: (controlId: string) => void;
-};
+type Focusing = Partial<FocusListener> & { readonly focused?: () => void };
 
-type Options<TConfig> = {
-  readonly scope: () => RootScope | undefined;
-  /** What the machine takes beside the scope: the same object until it moves. */
-  readonly config: () => TConfig;
-  /** What the machine's controls are in; the host when left out. */
-  readonly part?: () => Element | null;
-  /** Move the focus only where a redraw lost it. */
-  readonly onlyIfLost?: boolean;
-  /** Say each control the focus leaves, not only when it leaves the part. */
-  readonly leavesControls?: boolean;
-};
+type Options<TConfig> = MoveFocusOptions &
+  WatchFocusOptions & {
+    readonly scope: () => RootScope | undefined;
+    /** What the machine takes beside the scope: the same object until it moves. */
+    readonly config: () => TConfig;
+    /** What the machine's controls are in; the host when left out. */
+    readonly part?: () => Element | null;
+  };
 
-const isFocusLost = (active: Element | null): boolean =>
-  active === null || active === document.body;
-
-/** The nearest control around an element, and its id. */
-const readControlId = (element: Element | null): string | null => {
-  let at = element;
-  while (at !== null) {
-    const id = at.getAttribute("data-control");
-    if (id !== null) {
-      return id;
-    }
-    at = findFlatParent(at);
-  }
-  return null;
-};
+const isListener = (
+  machine: Partial<FocusListener>,
+): machine is FocusListener =>
+  machine.arrive !== undefined && machine.leave !== undefined;
 
 /** One listener a shadow root, however many machines its element has. */
-const returning = new WeakMap<ReactiveElement, object>();
+const returning = new WeakSet<ReactiveElement>();
 
 /**
  * One of the core's machines, for as long as its provider: read as the host
@@ -52,10 +37,7 @@ const returning = new WeakMap<ReactiveElement, object>();
  */
 export default class MachineController<
   TConfig extends object,
-  TMachine extends Machine<
-    { readonly focus?: FocusTarget | null },
-    TConfig
-  >,
+  TMachine extends Machine<object, TConfig>,
 > implements ReactiveController
 {
   private held:
@@ -66,11 +48,12 @@ export default class MachineController<
       }
     | undefined;
   private release: (() => void) | undefined;
-  private listening: AbortController | undefined;
-  private pressing: AbortController | undefined;
-  /** What has the focus as the host draws, which may move it or draw another. */
-  private focused: { readonly element: Element; readonly id: string } | null =
-    null;
+  private watched:
+    | { readonly part: Element; readonly stop: () => void }
+    | undefined;
+  private stopReturning: (() => void) | undefined;
+  /** The control with the focus as the host draws, which may replace it. */
+  private focused: string | undefined;
 
   constructor(
     private readonly host: ReactiveElement,
@@ -113,22 +96,25 @@ export default class MachineController<
     if (isServer) {
       return;
     }
-    this.listen();
-    // Not before the first draw, which must be the server's: a machine that
-    // was observed gives no links.
-    if (this.host.hasUpdated) {
-      this.host.requestUpdate();
+    const { host } = this;
+    const { renderRoot: root } = host;
+    if (root instanceof ShadowRoot && !returning.has(host)) {
+      returning.add(host);
+      this.stopReturning = returnFocus(root);
+    }
+    // Not observed before the first draw, which must be the server's: a
+    // machine that was observed gives no links.
+    if (host.hasUpdated) {
+      host.requestUpdate();
     }
   }
 
   hostUpdate(): void {
-    const active = readActiveElement();
-    const part = this.readPart();
-    const id = readControlId(active);
+    const active = (this.host.renderRoot as ShadowRoot).activeElement;
     this.focused =
-      part !== null && active !== null && id !== null && isInside(active, part)
-        ? { element: active, id }
-        : null;
+      active != null && this.readPart()?.contains(active)
+        ? active.closest<HTMLElement>("[data-control]")?.dataset["control"]
+        : undefined;
   }
 
   hostUpdated(): void {
@@ -143,24 +129,33 @@ export default class MachineController<
         stop();
         rest();
       };
-      // Observing publishes nothing, yet takes the links away.
-      this.host.requestUpdate();
     }
-    this.serveFocus(machine);
+    const part = this.readPart();
+    this.watch(machine, part);
+    if (part !== null) {
+      this.serveFocus(machine, part);
+    }
   }
 
   hostDisconnected(): void {
+    this.rest();
+    if (this.stopReturning !== undefined) {
+      this.stopReturning();
+      this.stopReturning = undefined;
+      returning.delete(this.host);
+    }
+  }
+
+  /** Watching stops first: a machine is told nothing once it rests. */
+  private rest(): void {
+    this.watched?.stop();
+    this.watched = undefined;
     this.release?.();
     this.release = undefined;
-    this.listening?.abort();
-    this.listening = undefined;
-    this.pressing?.abort();
-    this.pressing = undefined;
   }
 
   private drop(): void {
-    this.release?.();
-    this.release = undefined;
+    this.rest();
     this.held = undefined;
   }
 
@@ -168,137 +163,35 @@ export default class MachineController<
     return this.options.part === undefined ? this.host : this.options.part();
   }
 
-  private serveFocus(machine: TMachine): void {
-    const target = machine.state.get().focus ?? null;
-    const part = this.readPart();
-    const active = readActiveElement();
-    if (part !== null) {
-      const isLost = isFocusLost(active);
-      if (target !== null) {
-        const isHere = !this.options.onlyIfLost && isInside(active, part);
-        if (isLost || isHere) {
-          moveFocus(part, target);
-        }
-      } else if (isLost && this.focused !== null) {
-        // A node moved among its siblings loses it, and so does a link drawn
-        // again as a button.
-        const { element, id } = this.focused;
-        const same =
-          element.isConnected && element instanceof HTMLElement
-            ? element
-            : findControl(part, [id]);
-        if (same !== undefined) {
-          focusControl(same);
-        }
-      }
-    }
-    if (target !== null) {
-      (machine as Focusing).focused?.();
-    }
-  }
-
-  private listen(): void {
-    const root = this.host.renderRoot;
-    if (this.listening !== undefined) {
+  private watch(
+    machine: TMachine & Partial<FocusListener>,
+    part: Element | null,
+  ): void {
+    if (part === (this.watched?.part ?? null) || !isListener(machine)) {
       return;
     }
-    this.listening = new AbortController();
-    const { signal } = this.listening;
-    // On the root: a move within it never reaches the host.
-    root.addEventListener("focusin", () => this.report(), { signal });
-    root.addEventListener(
-      "focusout",
-      (event) => this.follow(event as FocusEvent),
-      { signal },
-    );
-    root.addEventListener("pointerdown", () => this.press(), {
-      capture: true,
-      signal,
-    });
-    if (root instanceof ShadowRoot && !returning.has(this.host)) {
-      returning.set(this.host, this);
-      const stop = returnFocus(root);
-      signal.addEventListener("abort", () => {
-        returning.delete(this.host);
-        stop();
-      });
-    }
+    this.watched?.stop();
+    this.watched =
+      part === null
+        ? undefined
+        : { part, stop: watchFocus(part, machine, this.options) };
   }
 
-  private report(): void {
-    const machine = this.held?.machine as (TMachine & Focusing) | undefined;
-    const part = this.readPart();
-    if (
-      machine?.arrive === undefined ||
-      part === null ||
-      this.release === undefined ||
-      this.pressing !== undefined
-    ) {
-      return;
-    }
-    const active = readActiveElement();
-    if (!isInside(active, part)) {
-      this.leave(null);
-      return;
-    }
-    const id = readControlId(active);
-    if (id !== null) {
-      machine.arrive(id);
-    }
-  }
-
-  private leave(from: Element | null): void {
-    const machine = this.held?.machine as (TMachine & Focusing) | undefined;
-    if (this.release === undefined || machine?.leave === undefined) {
-      return;
-    }
-    if (!this.options.leavesControls) {
-      // Only a machine told of each control reads the id.
-      machine.leave("");
-      return;
-    }
-    const id = readControlId(from);
-    if (id !== null) {
-      machine.leave(id);
-    }
-  }
-
-  private follow(event: FocusEvent): void {
-    const [from] = event.composedPath();
-    const to = event.relatedTarget;
-    if (this.options.leavesControls) {
-      this.leave(from instanceof Element ? from : null);
-    } else if (to === null) {
-      // The window lost it, or a moved control takes it back: a task later.
-      setTimeout(() => this.report());
-    } else if (this.pressing === undefined) {
-      const part = this.readPart();
-      if (part !== null && !(to instanceof Element && isInside(to, part))) {
-        this.leave(null);
-      }
-    }
-  }
-
-  /**
-   * A move during a press is told once the press ended: the machine could
-   * otherwise take the pressed control from under the pointer.
-   */
-  private press(): void {
-    const press = new AbortController();
-    this.pressing?.abort();
-    this.pressing = press;
-    const end = (): void => {
-      press.abort();
-      // The click that ends a press runs first.
-      setTimeout(() => {
-        if (this.pressing === press) {
-          this.pressing = undefined;
-          this.report();
-        }
-      });
+  private serveFocus(machine: TMachine & Focusing, part: Element): void {
+    const { focus } = machine.state.get() as {
+      readonly focus?: FocusTarget | null;
     };
-    for (const type of ["pointerup", "pointercancel"]) {
-      document.addEventListener(type, end, { signal: press.signal });
+    if (focus != null) {
+      moveFocus(part, focus, this.options);
+      machine.focused?.();
+    } else if (this.focused !== undefined) {
+      // A node moved among its siblings loses it, and so does a link drawn
+      // again as a button.
+      moveFocus(
+        part,
+        { kind: "control", id: this.focused },
+        { onlyIfLost: true },
+      );
     }
   }
 }

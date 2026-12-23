@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 // Debt: reaches into the prototype for its CSS plugin instead of a shared one.
 import { litCss } from "../ds-prototype/vite-plugin-lit-css.js";
 
@@ -7,50 +7,8 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /** The core's own branch, read from its source: this trial never builds it. */
 const core = at(
-  "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/",
+  "../../../../feat-dataviews-table-machines/packages/runtime/dataviews/",
 );
-
-/** The shared scenarios and the page driver, from the contract's branch. */
-const contract = at("../../../../feat-dataviews-core-contract/packages/");
-
-/** The scenarios over the core this trial draws, not the one beside them. */
-const shareCore: Plugin = {
-  name: "share-core",
-  enforce: "pre",
-  /**
-   * The contract's branch keeps the selection elsewhere in the store, and its
-   * stand-in source may leave out the `readDelivery` this core requires.
-   */
-  transform: (code, id) => {
-    if (id.endsWith("testing/createManualSource.ts")) {
-      return code.replace(
-        /answer === undefined\s*\?\s*\{\}/,
-        "answer === undefined ? { readDelivery: () => null }",
-      );
-    }
-    return id.endsWith("runner/createScenarioStage.ts")
-      ? code
-          .replaceAll("store.visit.selection", "store.selection")
-          .replace(
-            "store.visit.state.get().selection",
-            "store.selection.state.get()",
-          )
-      : null;
-  },
-  async resolveId(source, importer, options) {
-    const beside = `${contract}runtime/dataviews/src/`;
-    if (!importer?.startsWith(contract) || !source.startsWith(".")) {
-      return null;
-    }
-    const found = await this.resolve(source, importer, {
-      ...options,
-      skipSelf: true,
-    });
-    return found?.id.startsWith(beside)
-      ? { id: found.id.replace(beside, core) }
-      : found;
-  },
-};
 
 /**
  * `vite build` builds the client, `--mode early` the page that defines its
@@ -68,11 +26,11 @@ export default defineConfig(({ mode }) => ({
     alias: [
       {
         find: /^@canonical\/dataviews-core$/,
-        replacement: `${core}index.ts`,
+        replacement: `${core}src/index.ts`,
       },
       {
         find: /^@canonical\/dataviews-core\/(\w+)$/,
-        replacement: `${core}lib/$1/index.ts`,
+        replacement: `${core}src/lib/$1/index.ts`,
       },
     ],
   },
@@ -117,13 +75,12 @@ export default defineConfig(({ mode }) => ({
       },
       {
         extends: true,
-        plugins: [shareCore],
         resolve: {
           conditions: ["browser", "development", "module", "import"],
           alias: [
             {
               find: /^@canonical\/dataviews-core\/testing$/,
-              replacement: `${contract}runtime/dataviews/testing/index.ts`,
+              replacement: `${core}testing/index.ts`,
             },
             { find: /^vitest$/, replacement: at("./node_modules/vitest/") },
           ],

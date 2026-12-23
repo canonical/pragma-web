@@ -1,3 +1,4 @@
+import { moveFocus } from "@canonical/dataviews-core/focus";
 import { customElement, property } from "lit/decorators.js";
 import ProviderElement from "../ProviderElement.js";
 import renderPagination from "../templates/renderPagination.js";
@@ -30,7 +31,7 @@ export default class PaginationBar extends ProviderElement {
     super.updated();
     const active = this.shadowRoot?.activeElement;
     if (this.hadFocus && (active == null || active.matches(":disabled"))) {
-      this.renderRoot.querySelector<HTMLElement>("#page")?.focus();
+      moveFocus(this, { kind: "control", id: "page" });
     }
   }
 }

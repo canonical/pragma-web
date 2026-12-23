@@ -1,11 +1,13 @@
 import {
   type ColumnControls,
+  type ColumnHeading,
   DISPLAY_STATUS_PHASES,
   describeStatus,
   isPlainClick,
   listDisplayEntries,
   type RowScopes,
   readPageSelection,
+  readApplicability,
   readRowName,
   resolveDisplayStatus,
   type SortControls,
@@ -18,7 +20,7 @@ import type { RootScope } from "../context/rootContext.js";
 import observe from "../directives/observe.js";
 import stats from "../stats.js";
 import type { DrawnColumn } from "../types.js";
-import renderMenu, { type MenuItem } from "./renderMenu.js";
+import renderMenu, { type DrawnItem } from "./renderMenu.js";
 
 export type TableView = {
   readonly scope: RootScope;
@@ -29,117 +31,47 @@ export type TableView = {
   readonly selectable: boolean;
   readonly settings: boolean;
   readonly hydrated: boolean;
+  /** Whether Tab reaches anything in the table, which scrolls by itself if not. */
+  readonly hasTabStop: boolean;
 };
+
+type Heading = ColumnHeading<DrawnColumn>;
 
 const ariaSort = { asc: "ascending", desc: "descending" } as const;
 
-/** The one column whose heading says what orders the rows first. */
-const findPrimary = ({ controls, sort }: TableView): string | undefined => {
-  const { places } = sort.state.get();
-  return controls.state
-    .get()
-    .shown.find(({ field, id }) => places.get(field ?? id)?.position === 1)?.id;
-};
-
-const isSortable = ({ scope }: TableView, column: DrawnColumn): boolean => {
-  const { fields, terms } = scope.provider.capabilities.sort;
-  return (
-    column.sortable === true &&
-    terms !== 0 &&
-    fields.includes(column.field ?? column.id)
-  );
-};
-
 const listHeaderItems = (
-  view: TableView,
+  { controls, sort }: TableView,
   column: DrawnColumn,
-): readonly MenuItem[] => {
-  const { controls, scope, sort } = view;
-  const { messages } = scope;
-  const { settings, waiting } = controls.state.get();
-  const setting = settings.find((one) => one.column.id === column.id);
-  const field = column.field ?? column.id;
-  const item = (
-    label: string,
-    choose: () => void,
-    disabled = false,
-  ): MenuItem => ({ label, choose, disabled, href: null });
-  const isStated = sort.state
-    .get()
-    .stated.some((term) => term.field === field);
-  const sorts = isSortable(view, column)
-    ? [
-        item(messages.sortAscending, () =>
-          sort.change({ kind: "place", field, direction: "asc" }),
-        ),
-        item(messages.sortDescending, () =>
-          sort.change({ kind: "place", field, direction: "desc" }),
-        ),
-        ...(isStated
-          ? [
-              item(messages.removeFromSort, () =>
-                sort.change({ kind: "remove", field }),
-              ),
-            ]
-          : []),
-      ]
-    : [];
-  // Which columns may be hidden at all is the core's rule, not in its state.
-  const isHideable = column.hideable !== false && column.rowHeader !== true;
-  const changes = (
-    [
-      ["hide", messages.hideColumn],
-      ["move-left", messages.moveColumnLeft],
-      ["move-right", messages.moveColumnRight],
-    ] as const
-  )
-    .filter(([change]) => change !== "hide" || isHideable)
-    .map(([change, label]) =>
-      item(
-        label,
-        () => controls.change(column.id, change),
-        waiting !== null || setting?.changes[change] !== true,
-      ),
-    );
-  return [
-    ...(waiting === null ? [] : [item(waiting, () => {}, true)]),
-    ...sorts,
-    ...changes,
-  ];
-};
+  { sort: sorts, column: changes }: NonNullable<ColumnHeading["menu"]>,
+): readonly DrawnItem[] => [
+  ...sorts.map(({ change, ...item }) => ({
+    ...item,
+    choose: () => sort.change(change),
+  })),
+  ...changes.map(({ change, ...item }) => ({
+    ...item,
+    choose: () => controls.change(column.id, change),
+  })),
+];
 
-const listSettings = ({ controls, scope }: TableView): readonly MenuItem[] => {
-  const { messages } = scope;
+const listSettings = ({
+  controls,
+  scope,
+}: TableView): readonly DrawnItem[] => {
   const { settings, resettable, waiting } = controls.state.get();
-  const words = {
-    hide: messages.hideNamedColumn,
-    show: messages.showNamedColumn,
-    "move-left": messages.moveNamedColumnLeft,
-    "move-right": messages.moveNamedColumnRight,
-  };
   return [
-    ...(waiting === null
-      ? []
-      : [{ label: waiting, disabled: true, href: null, choose: () => {} }]),
-    ...settings.flatMap(({ column, hidden, changes }) =>
-      ([hidden ? "show" : "hide", "move-left", "move-right"] as const).map(
-        (change) => {
-          const isFixed =
-            change === "hide" &&
-            (column.hideable === false || column.rowHeader === true);
-          return {
-            label: isFixed
-              ? messages.columnAlwaysShown(column.header)
-              : words[change](column.header),
-            disabled: waiting !== null || (!isFixed && !changes[change]),
-            href: controls.spellHref({ column: column.id, change }),
-            choose: () => controls.change(column.id, change),
-          };
-        },
-      ),
+    ...settings.flatMap(({ column, items }) =>
+      items.map(({ id, disabled, change, write }) => ({
+        id: `${column.id}:${id}`,
+        label: write(column.header),
+        disabled,
+        href: controls.spellHref({ column: column.id, change }),
+        choose: () => controls.change(column.id, change),
+      })),
     ),
     {
-      label: messages.resetTableSettings,
+      id: "reset",
+      label: scope.messages.resetTableSettings,
       disabled: waiting !== null || !resettable,
       href: controls.spellHref("reset"),
       choose: controls.reset,
@@ -148,30 +80,35 @@ const listSettings = ({ controls, scope }: TableView): readonly MenuItem[] => {
 };
 
 const renderSettings = (view: TableView): unknown => {
-  const items = listSettings(view);
-  return html`<td class="settings" data-control="settings">${renderMenu(
-    {
-      id: "table-settings",
-      label: view.scope.messages.tableSettings,
-      // Before scripts run, with no address, nothing in it would work.
-      disabled: !view.hydrated && items.every(({ href }) => href === null),
-      items,
-    },
-  )}</td>`;
+  const { linked, waiting } = view.controls.state.get();
+  return html`<td class="settings" data-control="settings">${renderMenu({
+    id: "table-settings",
+    label: view.scope.messages.tableSettings,
+    // Before scripts run, with no address, nothing in it would work.
+    disabled: !view.hydrated && !linked,
+    linked,
+    waiting,
+    items: listSettings(view),
+  })}</td>`;
 };
 
-const renderHeader = (view: TableView, column: DrawnColumn): unknown => {
-  const { scope, sort, hydrated } = view;
+const renderHeader = (view: TableView, heading: Heading): unknown => {
+  const { controls, scope, sort, hydrated } = view;
   const { messages } = scope;
-  const { places, refusal } = sort.state.get();
-  const field = column.field ?? column.id;
+  const { linked, places, primary, refusal } = sort.state.get();
+  const { waiting } = controls.state.get();
+  const { appliesTo, column, field, menu } = heading;
+  const change = { kind: "cycle", column: column.id, field } as const;
   const place = places.get(field);
   const labelId = `header-${column.id}`;
-  const describedBy = ifDefined(
-    place === undefined ? undefined : `${labelId}-sort`,
-  );
-  const href = hydrated ? null : sort.spellHref({ kind: "cycle", field });
-  const sortable = isSortable(view, column) && (hydrated || href !== null);
+  const describedBy =
+    [
+      place === undefined ? null : `${labelId}-sort`,
+      appliesTo === null ? null : `${labelId}-scope`,
+    ]
+      .filter((id) => id !== null)
+      .join(" ") || nothing;
+  const sortable = heading.sortable && (hydrated || linked);
   const mark =
     place === undefined
       ? nothing
@@ -181,24 +118,23 @@ const renderHeader = (view: TableView, column: DrawnColumn): unknown => {
       return html`<span id=${labelId}>${column.header}</span>${mark}`;
     }
     // A link before scripts run, a button after; neither without an address.
-    return href === null
+    return hydrated
       ? html`<button
           type="button"
           id=${labelId}
           class="sort"
           aria-describedby=${describedBy}
           @click=${({ shiftKey }: MouseEvent) =>
-            sort.change({ kind: "cycle", field, additive: shiftKey })}
+            sort.change({ ...change, additive: shiftKey })}
         >${column.header}${mark}</button>`
       : html`<a
           id=${labelId}
           class="sort"
-          href=${href}
+          href=${sort.spellHref(change)}
           aria-describedby=${describedBy}
         >${column.header}${mark}</a>`;
   };
 
-  const items = hydrated ? listHeaderItems(view, column) : [];
   return html`<th
     scope="col"
     data-control=${`heading:${column.id}`}
@@ -213,7 +149,7 @@ const renderHeader = (view: TableView, column: DrawnColumn): unknown => {
     }}
     aria-labelledby=${labelId}
     aria-describedby=${sortable ? nothing : describedBy}
-    aria-sort=${ifDefined(place !== undefined && findPrimary(view) === column.id ? ariaSort[place.direction] : undefined)}
+    aria-sort=${place !== undefined && primary === column.id ? ariaSort[place.direction] : nothing}
   >${renderControl()}${
     place === undefined
       ? nothing
@@ -222,12 +158,17 @@ const renderHeader = (view: TableView, column: DrawnColumn): unknown => {
           position: place.position,
           total: place.count,
         })}</span>`
-  }${refusal?.field === field ? html`<span class="refusal">${refusal.text}</span>` : nothing}${
-    items.some(({ disabled }) => !disabled)
+  }${
+    appliesTo === null
+      ? nothing
+      : html`<span id=${`${labelId}-scope`} hidden>${appliesTo}</span>`
+  }${refusal?.column === column.id ? html`<span class="refusal">${refusal.text}</span>` : nothing}${
+    hydrated && menu !== null
       ? renderMenu({
           id: `menu-${column.id}`,
           label: messages.columnOptions(column.header),
-          items,
+          waiting,
+          items: listHeaderItems(view, column, menu),
         })
       : nothing
   }</th>`;
@@ -248,19 +189,21 @@ const renderCell = (
     throw new Error(`no channel observes the field "${name}"`);
   }
   const { cell } = column;
-  const content =
-    cell === undefined
-      ? observe(field, (value) =>
-          spellFieldValue(name, value, view.scope.names),
-        )
-      : observe(channels.record, (record) =>
-          cell({
-            value: field.get(),
-            record,
-            rowId,
-            selected: channels.selected,
-          }),
-        );
+  const { messages, names, provider } = view.scope;
+  // The record moves with its field, and says whether the field applies.
+  const content = observe(channels.record, (record) => {
+    if (readApplicability(provider, name, record) !== "applies") {
+      return html`<span class="not-applicable">${messages.cellNotApplicable}</span>`;
+    }
+    return cell === undefined
+      ? spellFieldValue(name, field.get(), names)
+      : cell({
+          value: field.get(),
+          record,
+          rowId,
+          selected: channels.selected,
+        });
+  });
   const drawn =
     column.slotted === true
       ? html`<slot name=${`${name}:${rowId}`}></slot>`
@@ -324,32 +267,6 @@ const renderSelectAll = ({ hydrated, scope, scopes }: TableView): unknown => {
   />`;
 };
 
-/** Whether Tab reaches anything of the table's own: it scrolls by itself if not. */
-const hasTabStop = (view: TableView): boolean => {
-  const { controls, hydrated, selectable, settings, sort } = view;
-  const { shown } = controls.state.get();
-  if (!hydrated) {
-    return (
-      shown.some(
-        (column) =>
-          isSortable(view, column) &&
-          sort.spellHref({
-            kind: "cycle",
-            field: column.field ?? column.id,
-          }) !== null,
-      ) ||
-      (settings && controls.spellHref("reset") !== null)
-    );
-  }
-  return (
-    selectable ||
-    settings ||
-    shown.some((column) =>
-      listHeaderItems(view, column).some(({ disabled }) => !disabled),
-    )
-  );
-};
-
 /** The whole native table, so every row is parsed inside a table. */
 export default function renderTable(view: TableView): unknown {
   stats.tableRenders += 1;
@@ -359,11 +276,11 @@ export default function renderTable(view: TableView): unknown {
     rowIds: view.scopes.ids.get(),
     status: resolveDisplayStatus(provider.store.query.state.get(), result),
   });
-  const { shown } = view.controls.state.get();
+  const { headings, shown } = view.controls.state.get();
   const span = shown.length + Number(view.selectable) + Number(view.settings);
   return html`<table
     class="ds data-table"
-    tabindex=${hasTabStop(view) ? nothing : "0"}
+    tabindex=${view.hasTabStop ? nothing : "0"}
     aria-label=${view.label}
     aria-busy=${String(result.pendingRequestId !== null)}
   >
@@ -371,9 +288,9 @@ export default function renderTable(view: TableView): unknown {
       <tr>
         ${view.selectable ? html`<th scope="col" class="selection">${renderSelectAll(view)}</th>` : nothing}
         ${repeat(
-          shown,
-          ({ id }) => id,
-          (column) => renderHeader(view, column),
+          headings,
+          ({ column }) => column.id,
+          (heading) => renderHeader(view, heading),
         )}
         ${view.settings ? renderSettings(view) : nothing}
       </tr>

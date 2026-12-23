@@ -54,7 +54,7 @@ export default class QueryBar extends ProviderElement {
       scope: () => this.scope,
       config: () => this.quickConfig,
       part: () => this.renderRoot.querySelector(".quick-filters"),
-      leavesControls: true,
+      atOnce: true,
     },
   );
 

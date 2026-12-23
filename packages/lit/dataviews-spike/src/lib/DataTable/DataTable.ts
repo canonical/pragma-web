@@ -4,9 +4,10 @@ import {
   createColumnControls,
   createSortControls,
 } from "@canonical/dataviews-core/bindings";
+import { watchTabStops } from "@canonical/dataviews-core/focus";
 import { ContextProvider } from "@lit/context";
 import type { CSSResultGroup, PropertyValues } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import rootContext from "../context/rootContext.js";
 import MachineController from "../controllers/MachineController.js";
 import RowScopesController from "../controllers/RowScopesController.js";
@@ -46,16 +47,6 @@ export default class DataTable extends ProviderElement {
     context: rootContext,
   });
   private readonly rows = new RowScopesController(this);
-  private readonly sort = new MachineController(
-    this,
-    (scope) => createSortControls(scope),
-    {
-      scope: () => this.scope,
-      config: () => NO_CONFIG,
-      part: () => this.renderRoot.querySelector("thead"),
-      onlyIfLost: true,
-    },
-  );
   private readonly controls = new MachineController(
     this,
     (scope, config: Config) =>
@@ -68,6 +59,22 @@ export default class DataTable extends ProviderElement {
       onlyIfLost: true,
     },
   );
+  private readonly sort = new MachineController(
+    this,
+    (scope) => {
+      const controls = assertInvariant(this.controls.machine, "the same scope");
+      return createSortControls(scope, { columns: controls.state });
+    },
+    {
+      scope: () => this.scope,
+      config: () => NO_CONFIG,
+      part: () => this.renderRoot.querySelector("thead"),
+    },
+  );
+  /** Measured once drawn; before, only links are tab stops. */
+  @state()
+  private hasTabStop: boolean | undefined;
+  private stopWatching: (() => void) | undefined;
   private config: (Config & { readonly read: readonly unknown[] }) | undefined;
 
   static override get observedAttributes(): string[] {
@@ -114,6 +121,22 @@ export default class DataTable extends ProviderElement {
     this.shared.setValue(this.scope);
   }
 
+  protected override updated(): void {
+    super.updated();
+    const table = this.renderRoot.querySelector("table");
+    if (table !== null && this.isConnected) {
+      this.stopWatching ??= watchTabStops(table, (hasTabStop) => {
+        this.hasTabStop = hasTabStop;
+      });
+    }
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.stopWatching?.();
+    this.stopWatching = undefined;
+  }
+
   /** The columns as the machine takes them, under their labels in force. */
   private readConfig(): Config {
     const { columns = [], id, scope } = this;
@@ -148,7 +171,7 @@ export default class DataTable extends ProviderElement {
       "a scope was given",
     );
     // Every column's, hidden ones too: showing one mints no scopes again.
-    const { settings: declared } = controls.state.get();
+    const { headings, linked, settings: declared } = controls.state.get();
     const scopes = this.rows.read(
       scope.provider,
       declared.map(({ column: { field, id } }) => field ?? id),
@@ -162,6 +185,11 @@ export default class DataTable extends ProviderElement {
       settings,
       label,
       hydrated,
+      hasTabStop:
+        this.hasTabStop ??
+        ((settings && linked) ||
+          (sort.state.get().linked &&
+            headings.some(({ sortable }) => sortable))),
     });
   }
 }

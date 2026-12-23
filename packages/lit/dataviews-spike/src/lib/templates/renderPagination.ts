@@ -75,6 +75,7 @@ export default function renderPagination(
     ${renderForm(
       html`<select
         id="page"
+        data-control="page"
         name=${QUERY_KEYS.page}
         aria-label=${messages.page}
         aria-describedby=${ifDefined(pageCountLabel === null ? undefined : "page-count")}

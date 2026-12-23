@@ -1,11 +1,11 @@
 import { html, nothing } from "lit";
-import { ifDefined } from "lit/directives/if-defined.js";
 
 /** One item: a link before scripts run, a button after. */
-export type MenuItem = {
+export type DrawnItem = {
+  readonly id: string;
   readonly label: string;
   readonly disabled: boolean;
-  readonly href: string | null;
+  readonly href?: string | null;
   readonly choose: () => void;
 };
 
@@ -13,7 +13,11 @@ type Menu = {
   readonly id: string;
   readonly label: string;
   readonly disabled?: boolean;
-  readonly items: readonly MenuItem[];
+  /** Whether its items are links, for want of scripts. */
+  readonly linked?: boolean;
+  /** Why nothing can change yet, above the items. */
+  readonly waiting: string | null;
+  readonly items: readonly DrawnItem[];
 };
 
 const ITEM = "[data-control]:not(:disabled)";
@@ -37,14 +41,16 @@ export default function renderMenu({
   id,
   label,
   disabled = false,
+  linked = false,
+  waiting,
   items,
 }: Menu): unknown {
   // Before scripts run these are plain links: no menu's keys work yet.
-  const isScripted = items.every(({ href }) => href === null);
-  const role = isScripted ? "menu" : nothing;
+  const role = linked ? nothing : "menu";
   return html`<button
       type="button"
       class="menu-trigger"
+      data-control=${id}
       popovertarget=${id}
       aria-haspopup=${role}
       aria-label=${label}
@@ -66,22 +72,22 @@ export default function renderMenu({
           menu.querySelector<HTMLElement>(ITEM)?.focus();
         }
       }}
-    >${items.map(({ label: text, disabled: isOff, href, choose }, at) =>
-      href !== null && !isOff
-        ? html`<a data-control=${`${id}:${at}`} href=${href}>${text}</a>`
-        : html`<button
-            type="button"
-            data-control=${`${id}:${at}`}
-            role="menuitem"
-            tabindex="-1"
-            ?disabled=${isOff}
-            aria-disabled=${ifDefined(isOff ? "true" : undefined)}
-            @click=${({ currentTarget }: Event) => {
-              (currentTarget as Element)
-                .closest<HTMLElement>("[popover]")
-                ?.hidePopover();
-              choose();
-            }}
-          >${text}</button>`,
+    >${waiting === null ? nothing : html`<button type="button" role="menuitem" disabled>${waiting}</button>`}${items.map(
+      ({ id: item, label: text, disabled: isOff, href, choose }) =>
+        href != null && !isOff
+          ? html`<a data-control=${`${id}:${item}`} href=${href}>${text}</a>`
+          : html`<button
+              type="button"
+              data-control=${`${id}:${item}`}
+              role="menuitem"
+              tabindex="-1"
+              ?disabled=${isOff}
+              @click=${({ currentTarget }: Event) => {
+                (currentTarget as Element)
+                  .closest<HTMLElement>("[popover]")
+                  ?.hidePopover();
+                choose();
+              }}
+            >${text}</button>`,
     )}</div>`;
 }

@@ -6,9 +6,9 @@ import {
 import { hydrate } from "@lit-labs/ssr-client";
 import { render } from "lit";
 import { vi } from "vitest";
-import createPageDriver from "../../../../../../feat-dataviews-core-contract/packages/react/dataviews/testing/scenarios/createPageDriver.js";
+import createPageDriver from "../../../../../../feat-dataviews-table-machines/packages/react/dataviews/testing/scenarios/createPageDriver.js";
 import renderOnServer from "./renderOnServer.js";
-import flushUpdates from "./flushUpdates.js";
+import flushUpdates, { listDeep } from "./flushUpdates.js";
 import renderParts, { type Setup } from "./renderParts.js";
 
 /** As long as the longest of the core's own delays between two draws. */
@@ -100,7 +100,13 @@ export default function mountScenario(setup: Setup): ScenarioDriver {
       }
       flushUpdates(container);
     },
-    resize: () => {},
+    resize: (width) => {
+      flush(() => {
+        for (const element of listDeep(container)) {
+          observer.resize(element, width);
+        }
+      });
+    },
     dispose,
   });
 }
