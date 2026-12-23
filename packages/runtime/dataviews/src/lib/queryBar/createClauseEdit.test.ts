@@ -26,6 +26,33 @@ describe("createClauseEdit", () => {
     });
   });
 
+  it.each(["enter", "forward", "backward"] as const)(
+    "keeps a refused one open and says why, committed %s",
+    (way) => {
+      const { clause, editing, readDraft, listFilter, said } =
+        createQueryBarParts("name__contains=a");
+      const draft = { ...readDraft(), field: "cores", operands: ["b"] };
+      clause.openPart(draft, "value");
+      clause.commit(draft, way);
+      expect(listFilter()).toEqual(["name contains a"]);
+      expect(editing.readOpen()).toMatchObject({ draft, part: "value" });
+      expect(editing.read().invalid).toMatch(/cores/);
+      expect(editing.readWish()).not.toHaveProperty("kind", "beyond");
+      expect(said).toEqual([expect.stringMatching(/cores/)]);
+    },
+  );
+
+  it("drops a refused one that focus leaves, and says why", () => {
+    const { clause, editing, readDraft, listFilter, said } =
+      createQueryBarParts("name__contains=a");
+    const draft = { ...readDraft(), field: "cores", operands: ["b"] };
+    clause.openPart(draft, "value");
+    clause.commit(draft, "blur");
+    expect(listFilter()).toEqual(["name contains a"]);
+    expect(editing.readOpen()).toBeNull();
+    expect(said).toEqual([expect.stringMatching(/cores/)]);
+  });
+
   it("begins a clause on the field chosen, and nothing else", () => {
     const { clause, editing } = createQueryBarParts();
     expect(() => clause.choose({ kind: "value", operand: "a" })).toThrow(
