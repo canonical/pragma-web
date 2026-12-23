@@ -18,8 +18,8 @@ ds:implementation.svelte-ds-global-form.global.component.color_field a ds:Implem
     ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/svelte/ds-global-form/src/lib/_work_in_progress/component/ColorField/ColorField.svelte".
 ds:implementation.svelte-ds-global-form.global.component.combobox_field a ds:ImplementationObject;
     ds:implementsBlock ds:global.component.combobox_field;
-    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global-form/src/lib/_work_in_progress/component/ComboboxField/ComboboxField.svelte";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/svelte/ds-global-form/src/lib/_work_in_progress/component/ComboboxField/ComboboxField.svelte".
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global-form/src/lib/component/ComboboxField/ComboboxField.svelte";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/svelte/ds-global-form/src/lib/component/ComboboxField/ComboboxField.svelte".
 ds:implementation.svelte-ds-global-form.global.component.date_field a ds:ImplementationObject;
     ds:implementsBlock ds:global.component.date_field;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global-form/src/lib/component/DateField/DateField.svelte";
@@ -102,8 +102,8 @@ ds:implementation.svelte-ds-global-form.global.subcomponent.color_input a ds:Imp
     ds:importStatement "import { ColorInput } from \"@canonical/svelte-ds-global-form\";".
 ds:implementation.svelte-ds-global-form.global.subcomponent.combobox_input a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.combobox_input;
-    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global-form/src/lib/_work_in_progress/subcomponent/ComboboxInput/ComboboxInput.svelte";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/svelte/ds-global-form/src/lib/_work_in_progress/subcomponent/ComboboxInput/ComboboxInput.svelte";
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/svelte/ds-global-form/src/lib/subcomponent/ComboboxInput/ComboboxInput.svelte";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/svelte/ds-global-form/src/lib/subcomponent/ComboboxInput/ComboboxInput.svelte";
     ds:importStatement "import { ComboboxInput } from \"@canonical/svelte-ds-global-form\";".
 ds:implementation.svelte-ds-global-form.global.subcomponent.combobox_popover a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.combobox_popover;

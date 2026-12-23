@@ -1,0 +1,83 @@
+import type { Snippet } from "svelte";
+import type { HTMLInputAttributes } from "svelte/elements";
+import type {
+  ComboboxItem,
+  ComboboxOption,
+  ComboboxPopoverMessages,
+} from "../ComboboxPopover/index.js";
+
+/** Localisable copy for ComboboxInput trigger chips and popover controls. */
+export type ComboboxInputMessages = ComboboxPopoverMessages & {
+  /** Accessible label for removing a selected chip (for example `"Remove Apple"`). */
+  removeChip?: (label: string) => string;
+};
+
+type OwnProps = {
+  /** Options and/or category groups available to filter and choose from. */
+  options: readonly ComboboxItem[];
+  /**
+   * Selected value: a single option value string when `multiple` is false, or
+   * an array of option values when `multiple` is true. Bindable.
+   */
+  value?: string | string[];
+  /**
+   * Called whenever the selection changes. Emits `string | undefined` in single
+   * mode and `string[]` in multiple mode.
+   */
+  onchange?: (value: string | string[] | undefined) => void;
+  /**
+   * Whether multiple options can be selected and displayed as removable chips
+   * inside the trigger.
+   * @default false
+   */
+  multiple?: boolean;
+  /**
+   * Name of the hidden input(s) carrying each selected value for native HTML
+   * form submission. The visible text input stays unnamed.
+   */
+  name?: string;
+  /** Custom filter predicate matching typed query text against an option. */
+  filterOption?: (option: ComboboxOption, query: string) => boolean;
+  /**
+   * Resolves a display label for a selected value not present in `options`
+   * (for example while remote options load). Defaults to the raw value string.
+   */
+  resolveOptionLabel?: (value: string) => string;
+  /**
+   * Whether to show a live selected-count badge on category group headers in
+   * the popover.
+   * @default false
+   */
+  showGroupCounts?: boolean;
+  /**
+   * Whether to render the sticky popover footer (Select all, Clear, optional Reset).
+   * @default false
+   */
+  showFooter?: boolean;
+  /**
+   * Starting selection restored by the popover footer Reset action. Providing
+   * this or `onreset` shows the Reset action when `showFooter` is true.
+   */
+  initialSelectedValues?: readonly string[];
+  /** Called when the popover footer Reset action is activated. */
+  onreset?: () => void;
+  /** Custom text or snippet rendered in the popover when no options match the query. */
+  emptyState?: string | Snippet;
+  /** Localisable labels and messages for chips and popover controls. */
+  messages?: ComboboxInputMessages;
+  /** Root path to the icon assets (default: `/icons`). */
+  rootPath?: string;
+  /** Accessible name for the combobox input and its options list. */
+  "aria-label"?: string;
+  /** ID of an element labelling the combobox input and its options list. */
+  "aria-labelledby"?: string;
+};
+
+/**
+ * Props for ComboboxInput, extending the native props of its text `<input>`
+ * (excluding `type` and `multiple`, which the combobox owns). `class` and
+ * `style` target the outer wrapper; `id`, `disabled`, `readonly`,
+ * `placeholder`, and ARIA attributes target the native `<input>`.
+ */
+export type ComboboxInputProps = OwnProps &
+  Omit<HTMLInputAttributes, keyof OwnProps | "type" | "multiple">;

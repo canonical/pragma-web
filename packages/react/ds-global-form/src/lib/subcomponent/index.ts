@@ -8,8 +8,6 @@ export type {
   HexFormat,
 } from "../_work_in_progress/subcomponent/ColorInput/index.js";
 export { ColorInput } from "../_work_in_progress/subcomponent/ColorInput/index.js";
-export type { ComboboxInputProps } from "../_work_in_progress/subcomponent/ComboboxInput/index.js";
-export { ComboboxInput } from "../_work_in_progress/subcomponent/ComboboxInput/index.js";
 export type {
   RatingInputProps,
   RatingScale,
@@ -17,6 +15,14 @@ export type {
 export { RatingInput } from "../_work_in_progress/subcomponent/RatingInput/index.js";
 export type { CheckboxInputProps } from "./CheckboxInput/index.js";
 export { CheckboxInput } from "./CheckboxInput/index.js";
+export type {
+  ComboboxInputMessages,
+  ComboboxInputProps,
+} from "./ComboboxInput/index.js";
+export {
+  ComboboxInput,
+  DEFAULT_COMBOBOX_INPUT_MESSAGES,
+} from "./ComboboxInput/index.js";
 export type {
   ComboboxGroupSelectionState,
   ComboboxItem,

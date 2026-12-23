@@ -18,8 +18,8 @@ ds:implementation.react-ds-global-form.global.component.color_field a ds:Impleme
     ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/_work_in_progress/component/ColorField/ColorField.tsx".
 ds:implementation.react-ds-global-form.global.component.combobox_field a ds:ImplementationObject;
     ds:implementsBlock ds:global.component.combobox_field;
-    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/_work_in_progress/component/ComboboxField/ComboboxField.tsx";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/_work_in_progress/component/ComboboxField/ComboboxField.tsx".
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/component/ComboboxField/ComboboxField.tsx";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/component/ComboboxField/ComboboxField.tsx".
 ds:implementation.react-ds-global-form.global.component.date_field a ds:ImplementationObject;
     ds:implementsBlock ds:global.component.date_field;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/component/DateField/DateField.tsx";
@@ -102,8 +102,8 @@ ds:implementation.react-ds-global-form.global.subcomponent.color_input a ds:Impl
     ds:importStatement "import { ColorInput } from \"@canonical/react-ds-global-form\";".
 ds:implementation.react-ds-global-form.global.subcomponent.combobox_input a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.combobox_input;
-    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/_work_in_progress/subcomponent/ComboboxInput/ComboboxInput.tsx";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/_work_in_progress/subcomponent/ComboboxInput/ComboboxInput.tsx";
+    ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/subcomponent/ComboboxInput/ComboboxInput.tsx";
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/subcomponent/ComboboxInput/ComboboxInput.tsx";
     ds:importStatement "import { ComboboxInput } from \"@canonical/react-ds-global-form\";".
 ds:implementation.react-ds-global-form.global.subcomponent.combobox_popover a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.combobox_popover;

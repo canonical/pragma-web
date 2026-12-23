@@ -13,6 +13,7 @@ export type {
   CheckboxInputProps,
   ColorInputProps,
   ComboboxGroupSelectionState,
+  ComboboxInputMessages,
   ComboboxInputProps,
   ComboboxItem,
   ComboboxOption,

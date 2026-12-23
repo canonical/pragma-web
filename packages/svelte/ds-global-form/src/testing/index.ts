@@ -2,8 +2,6 @@ export { default as ActionForm } from "./ActionForm.fixtures.svelte";
 export { default as BindFieldForm } from "./BindFieldForm.fixtures.svelte";
 export { default as Bound } from "./Bound.fixtures.svelte";
 export { default as ChoiceGroup } from "./ChoiceGroup.fixtures.svelte";
-export { default as Combobox } from "./Combobox.fixtures.svelte";
-export { default as ComboboxHarness } from "./ComboboxHarness.fixtures.svelte";
 export { default as CustomScore } from "./CustomScore.svelte";
 export { default as createEnhance } from "./createEnhance.js";
 export { default as createRemoteForm } from "./createRemoteForm.svelte.js";
@@ -15,7 +13,6 @@ export { default as HydrationAdoption } from "./HydrationAdoption.fixtures.svelt
 export { default as HydrationCombobox } from "./HydrationCombobox.fixtures.svelte";
 export { default as HydrationMultipleCombobox } from "./HydrationMultipleCombobox.fixtures.svelte";
 export { default as HydrationPhone } from "./HydrationPhone.fixtures.svelte";
-export { default as MultipleSelection } from "./MultipleSelection.fixtures.svelte";
 export { default as NativeValidity } from "./NativeValidity.fixtures.svelte";
 export { default as normalizeMarkup } from "./normalizeMarkup.js";
 export { default as OwnedActionForm } from "./OwnedActionForm.fixtures.svelte";
