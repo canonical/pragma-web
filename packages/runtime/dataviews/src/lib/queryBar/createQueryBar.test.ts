@@ -569,6 +569,21 @@ describe("createQueryBar", () => {
       });
     });
 
+    it("says what a command did before what now contradicts", () => {
+      const made = createBar("status=failed&pool=east");
+      made.bar.arrive("entry");
+      made.bar.choose("status");
+      made.press("Enter");
+      made.type("ready");
+      made.press("Enter");
+      made.said.length = 0;
+      made.bar.leave();
+      expect(made.said).toEqual([
+        "Added status is ready. 0 items.",
+        "The status filters cannot all hold, so nothing matches.",
+      ]);
+    });
+
     it("starts a clause for a field typed whole, and a search otherwise", () => {
       const made = createBar();
       made.type("Status");
@@ -591,6 +606,27 @@ describe("createQueryBar", () => {
       expect(made.said).toHaveLength(2);
       expect(made.readState().text).toBe("");
       expect(made.press("Enter")).toBe(false);
+    });
+
+    it("asks for no focus as a chip goes while focus is on another control", () => {
+      const made = createBar("status=failed&pool=east");
+      made.bar.arrive(`${POOL}:field`);
+      made.bar.leave();
+      made.bar.arrive("clear");
+      made.provider.store.query.removePredicate({
+        field: "pool",
+        operator: "isAny",
+        nth: 0,
+      });
+      expect(made.readState()).toMatchObject({ focus: null, tabStop: "entry" });
+    });
+
+    it("moves focus on from another control as it goes with the last clause", () => {
+      const made = createBar("status=failed");
+      made.bar.arrive(`${STATUS}:field`);
+      made.bar.arrive("clear");
+      made.provider.store.query.clear(["filter"]);
+      expect(made.readState().focus).toEqual({ kind: "control", id: "entry" });
     });
 
     it("goes back to typing the field from the first operator", () => {
