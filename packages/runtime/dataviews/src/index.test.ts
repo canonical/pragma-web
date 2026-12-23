@@ -144,6 +144,8 @@ describe("public surface", () => {
       "createMemoryPresentation",
       "createRowScopes",
       "cycleSortTerm",
+      "describeStatus",
+      "describeViewStatus",
       "foldText",
       "hideColumn",
       "isDataViewsProvider",

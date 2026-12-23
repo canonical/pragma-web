@@ -11,6 +11,7 @@ export type {
 export {
   areDisplayStatusesEqual,
   DISPLAY_STATUS_PHASES,
+  describeStatus,
   listDisplayEntries,
   resolveDisplayStatus,
   resolvePagination,
@@ -128,6 +129,7 @@ export type {
   ViewOutcome,
   ViewsState,
 } from "../views/index.js";
+export { describeViewStatus } from "../views/index.js";
 export {
   isNarrowingIssue,
   listHiddenFields,
