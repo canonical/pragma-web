@@ -2,9 +2,8 @@
  * A client hydrating a server render draws what the server drew. The server
  * renders the connected composition from the request's URL and hands the
  * client its provider's initial state; the client's provider starts from
- * that state over the same URL, asks its source for the page before
- * hydrating, and the hydration finds the markup it would have rendered: no
- * recoverable error, nothing on the console, and no row of another page
+ * that state over the same URL, on the page its source holds, and the
+ * hydration finds the markup it would have rendered: no recoverable error, nothing on the console, and no row of another page
  * ever reaching the document.
  */
 
