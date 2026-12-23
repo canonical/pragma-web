@@ -22,7 +22,7 @@ import {
   spellColumnArrangement,
   type ViewPresentation,
 } from "../presentation/index.js";
-import { hasAddress, watchDestinations } from "../provider/index.js";
+import { hasDestinations, watchDestinations } from "../provider/index.js";
 import { areListsEqual } from "../query/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import type { QueryState } from "../store/index.js";
@@ -313,7 +313,9 @@ export default function createColumnControls<
   };
 
   const isLinked = (): boolean =>
-    table.isNamed && !machine.wasObserved() && hasAddress(context.provider);
+    table.isNamed &&
+    !machine.wasObserved() &&
+    hasDestinations(context.provider);
 
   const machine = createMachine({
     read: () => {

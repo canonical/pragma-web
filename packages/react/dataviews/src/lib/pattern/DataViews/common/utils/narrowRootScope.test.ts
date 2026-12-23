@@ -1,7 +1,4 @@
-import {
-  createFilterInputs,
-  readProviderHost,
-} from "@canonical/dataviews-core/bindings";
+import { createFilterInputs } from "@canonical/dataviews-core/bindings";
 import {
   createMachineProvider,
   machines,
@@ -14,7 +11,7 @@ import widenRootProvider from "./widenRootProvider.js";
 /** A root's scope over a fresh machine provider, as its context holds it. */
 const buildRoot = () => {
   const provider = widenRootProvider(createMachineProvider().provider);
-  const { handles } = createFilterInputs({ host: readProviderHost(provider) });
+  const { handles } = createFilterInputs({ provider });
   return { provider, filters: handles };
 };
 

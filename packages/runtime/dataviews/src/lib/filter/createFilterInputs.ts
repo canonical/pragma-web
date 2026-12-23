@@ -1,8 +1,11 @@
+import type { BindingContext } from "../machine/index.js";
 import {
   type Channel,
+  createBatch,
   createChannel,
   protectChannel,
 } from "../observable/index.js";
+import { readProviderHost } from "../provider/index.js";
 import {
   addressPredicate,
   areListsEqual,
@@ -21,7 +24,6 @@ import type {
   FilterHandle,
   FilterInput,
   FilterInputs,
-  FilterInputsConfig,
   FurtherConjunct,
 } from "./types.js";
 
@@ -77,6 +79,9 @@ const areOthersEqual = (
  *
  * Construction reads the query once and subscribes to nothing.
  *
+ * @param context - The provider whose query the records edit.
+ * @returns The records' handles, and what follows the query for them.
+ *
  * @note Impure by design: the records hold what a person is typing, and
  * observing subscribes to the provider's state and its transitions.
  *
@@ -86,9 +91,17 @@ const areOthersEqual = (
 export default function createFilterInputs<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->(config: FilterInputsConfig<TFields, TRow>): FilterInputs<TFields> {
-  const { host } = config;
+>({
+  provider,
+}: Pick<BindingContext<TFields, TRow>, "provider">): FilterInputs<TFields> {
+  const host = readProviderHost(provider);
   const { schema } = host.collection;
+  // Whatever one edit or one move of the query changes is told of once.
+  const batch = createBatch();
+  const changes = createChannel(0, { batch });
+  const countChange = (): void => {
+    changes.set(changes.get() + 1);
+  };
   const records: AddressedInput[] = [];
   const handles: Record<string, Record<string, FilterHandle<unknown>>> = {};
   const createRecord = (
@@ -115,14 +128,16 @@ export default function createFilterInputs<
     });
     // The handle alone: the predicate, its adoption and the session's end
     // stay with the records.
-    const {
-      setApplied: _adopt,
-      predicate: _predicate,
-      endSession: _end,
-      ...handle
-    } = input;
+    const { state, applied, edit, set, clear } = input;
+    for (const channel of [state, applied, others, nth]) {
+      channel.subscribe(countChange);
+    }
     return {
-      ...handle,
+      state,
+      applied,
+      edit: (text) => batch.run(() => edit(text)),
+      set: (operands) => batch.run(() => set(operands)),
+      clear: () => batch.run(clear),
       others: protectChannel(others),
       nth: protectChannel(nth),
     };
@@ -228,6 +243,7 @@ export default function createFilterInputs<
     // own literal keys and their operators; the map type is what the walk
     // can say, and this is what the walk in fact produced.
     handles: handles as FilterInputs<TFields>["handles"],
+    changes: protectChannel(changes),
     endSessions(): void {
       for (const { input } of records) {
         input.endSession();
@@ -235,16 +251,16 @@ export default function createFilterInputs<
     },
     observe(): () => void {
       // The query may have moved while nothing was following it.
-      sync();
+      batch.run(sync);
       // Their own closures, never the shared functions: a channel holds its
       // listeners in a set, so two observations subscribing one reference
       // would register once and the first release deafen the second.
       const stopState = host.state.subscribe(() => {
-        sync();
+        batch.run(sync);
       });
       const stopTransitions = host.transitions.subscribe(() => {
         if (host.transitions.get()?.cause === "adopt") {
-          dropTypedInput();
+          batch.run(dropTypedInput);
         }
       });
       return () => {

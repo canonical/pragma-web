@@ -20,10 +20,7 @@ import {
 import { createCollection } from "../../lib/collection/index.js";
 import { createFilterInputs } from "../../lib/filter/index.js";
 import { createMemoryNavigation } from "../../lib/navigation/index.js";
-import {
-  createDataViewsProvider,
-  readProviderHost,
-} from "../../lib/provider/index.js";
+import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -43,7 +40,7 @@ describe("regression 0128 — an edit past another conjunct jumped the handle", 
       }),
     });
     const release = provider.observe();
-    const inputs = createFilterInputs({ host: readProviderHost(provider) });
+    const inputs = createFilterInputs({ provider });
     const stop = inputs.observe();
     const bound = inputs.handles.cpu.gte;
     // Canonical order reads numbers as text: 9 sorts after 8, and so does 90.

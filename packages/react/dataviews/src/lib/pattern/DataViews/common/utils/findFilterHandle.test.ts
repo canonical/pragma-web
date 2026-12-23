@@ -1,7 +1,4 @@
-import {
-  createFilterInputs,
-  readProviderHost,
-} from "@canonical/dataviews-core/bindings";
+import { createFilterInputs } from "@canonical/dataviews-core/bindings";
 import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
 import findFilterHandle from "./findFilterHandle.js";
@@ -9,7 +6,7 @@ import findFilterHandle from "./findFilterHandle.js";
 /** The filter records one root would build over the machine provider. */
 const listRootHandles = () => {
   const { provider } = createMachineProvider();
-  return createFilterInputs({ host: readProviderHost(provider) }).handles;
+  return createFilterInputs({ provider }).handles;
 };
 
 describe("findFilterHandle", () => {
