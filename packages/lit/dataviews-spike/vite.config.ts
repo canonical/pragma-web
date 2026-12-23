@@ -17,16 +17,26 @@ const contract = at("../../../../feat-dataviews-core-contract/packages/");
 const shareCore: Plugin = {
   name: "share-core",
   enforce: "pre",
-  /** The contract's branch keeps the selection elsewhere in the store. */
-  transform: (code, id) =>
-    id.endsWith("runner/createScenarioStage.ts")
+  /**
+   * The contract's branch keeps the selection elsewhere in the store, and its
+   * stand-in source may leave out the `readDelivery` this core requires.
+   */
+  transform: (code, id) => {
+    if (id.endsWith("testing/createManualSource.ts")) {
+      return code.replace(
+        /answer === undefined\s*\?\s*\{\}/,
+        "answer === undefined ? { readDelivery: () => null }",
+      );
+    }
+    return id.endsWith("runner/createScenarioStage.ts")
       ? code
           .replaceAll("store.visit.selection", "store.selection")
           .replace(
             "store.visit.state.get().selection",
             "store.selection.state.get()",
           )
-      : null,
+      : null;
+  },
   async resolveId(source, importer, options) {
     const beside = `${contract}runtime/dataviews/src/`;
     if (!importer?.startsWith(contract) || !source.startsWith(".")) {
