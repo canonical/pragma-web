@@ -1,6 +1,4 @@
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
-import type { EntryProps } from "./common/Entry/types.js";
-import type { SegmentProps } from "./common/Segment/types.js";
 
 export type {
   Condition as QueryChipCondition,
@@ -103,17 +101,3 @@ type OwnProps = {
  */
 export type QueryChipProps = OwnProps &
   Omit<ComponentProps<"span">, keyof OwnProps | "aria-label">;
-
-/**
- * QueryChip.Entry's props.
- *
- * @experimental Its block is a draft; the props may change.
- */
-export type QueryChipEntryProps = EntryProps;
-
-/**
- * QueryChip.Segment's props.
- *
- * @experimental Its block is a draft; the props may change.
- */
-export type QueryChipSegmentProps = SegmentProps;

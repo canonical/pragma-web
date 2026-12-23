@@ -16,9 +16,6 @@ import type {
 import type { RenderHookResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 import type { MachineScope } from "../src/lib/hooks/index.js";
-import type { BoundFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/types.js";
-import type { PresenceFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/types.js";
-import type { TextFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/types.js";
 import type { HeaderCellProps } from "../src/lib/pattern/DataViews/common/renderers/DataTable/common/HeaderCell/types.js";
 
 /** A channel a test publishes on: the read side plus `set`. */
@@ -111,24 +108,6 @@ export type RootedHook<TResult> = MachineFixture & {
 
 /** A record a case needs no field of but its identity. */
 export type IdentifiedRecord = { readonly id: string };
-
-/** What a bound filter case sets; the handle, label and definition follow the field. */
-export type BoundFilterHarnessProps = Partial<
-  Omit<BoundFilterProps, "handle" | "label" | "definition">
-> & { readonly field?: "cpu" | "updated" | "memory" };
-
-/** What a presence filter case sets; the handle, label and field are the root's. */
-export type PresenceFilterHarnessProps = Partial<
-  Omit<PresenceFilterProps, "handle" | "label" | "field">
->;
-
-/**
- * What a text filter case sets; the handles, label, field and host are the
- * harness's.
- */
-export type TextFilterHarnessProps = Partial<
-  Omit<TextFilterProps, "findHandle" | "label" | "field" | "host">
->;
 
 /** A record with an identity and a name. */
 export type NamedRecord = { readonly id: string; readonly name: string };

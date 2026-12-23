@@ -5,13 +5,6 @@ import type {
 import type { ComponentProps, Ref } from "react";
 import type { FilterButtonPanelHandle } from "../../../../../../../component/FilterButton/index.js";
 
-/**
- * How a quick filter shows its field: its values as words beside its name,
- * or a filter button opening a panel of controls. Public as
- * `DataViewsQueryBarQuickFilterArrangement`.
- */
-export type QuickFilterArrangement = QuickFilter["arrangement"];
-
 /** A quick filter whose controls stand in a panel. */
 export type PanelFilter = Extract<
   QuickFilter,

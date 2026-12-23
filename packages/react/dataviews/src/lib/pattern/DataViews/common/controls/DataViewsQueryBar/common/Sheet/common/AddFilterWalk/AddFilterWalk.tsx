@@ -8,6 +8,7 @@ import {
   assertInvariant,
   listChipClauses,
   type QueryBarOption,
+  type QueryBarPreset,
   readEntryFormat,
   readKeyPress,
   reduceFilterWalk,
@@ -25,7 +26,6 @@ import {
 } from "react";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import { useSuggestedFacets } from "../../../../hooks/index.js";
-import type { DataViewsQueryBarPreset } from "../../../../types.js";
 import { StepListbox } from "../StepListbox/index.js";
 import type { AddFilterWalkProps } from "./types.js";
 import "./styles.css";
@@ -33,7 +33,7 @@ import "./styles.css";
 const componentCssClassName = "ds data-views-query-bar-add-filter-walk";
 
 /** The walk offers no presets: each value is chosen or typed. */
-const NO_PRESETS: readonly DataViewsQueryBarPreset[] = Object.freeze([]);
+const NO_PRESETS: readonly QueryBarPreset[] = Object.freeze([]);
 
 /** The walk closed, nothing chosen. */
 const CLOSED = reduceFilterWalk(undefined, { type: "leave" });

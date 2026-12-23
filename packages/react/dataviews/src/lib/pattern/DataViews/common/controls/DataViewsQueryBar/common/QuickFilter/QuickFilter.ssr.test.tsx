@@ -7,12 +7,12 @@ import {
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import QuickFilter from "./QuickFilter.js";
-import type { QuickFilterArrangement } from "./types.js";
+import type { QuickFilterProps } from "./types.js";
 
 /** One quick filter as the server renders it. */
 const renderFilter = (
   field: string,
-  arrangement: QuickFilterArrangement,
+  arrangement: QuickFilterProps["filter"]["arrangement"],
   href: string | null,
 ): string => {
   const provider = createQuickFilterProvider(
