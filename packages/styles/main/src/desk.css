@@ -285,66 +285,6 @@
     overflow: auto;
     max-inline-size: 100%;
   }
-  /* Inside a section the same elements reach past the text measure, over the
-     whole page. The section itself does not change, so its prose stays put.
-     A section with a width of its own is far from --measure, and then they
-     fill that section only. So is a section with more than 12px of inline
-     padding on each side, since 100% is the width inside the padding: its
-     exhibits stay inside it. Container units count a scrollbar as room, so the
-     width grows from the section's own, and 20px are set aside before the
-     groups are counted: near a step they reach one group less, never past
-     the page. */
-  @supports (width: calc(1px / 1px * 1px)) {
-    :where(
-      main
-        > section
-        > :is(
-          figure,
-          table,
-          .wide,
-          desk-gallery,
-          desk-plan-chart,
-          desk-journey-map,
-          desk-grammar-table,
-          desk-layer-stack,
-          desk-request-stack
-        )
-    ) {
-      --room: max(
-        1,
-        round(
-          down,
-          (100cqi - 20px + var(--gap)) /
-          (4 * (var(--grid-col-min, 100px) + var(--gap))),
-          1
-        )
-      );
-      --measure: calc(
-        min(1, 2 / var(--groups)) *
-        (100cqi + var(--gap)) -
-        var(--gap)
-      );
-      --off: max(100% - var(--measure), var(--measure) - 100%);
-      --wide: calc(
-        100% +
-        clamp(
-          0px,
-          (24px - var(--off)) *
-          9999,
-          (100% + var(--gap)) *
-          max(0, var(--room) / 2 - 1)
-        )
-      );
-      box-sizing: border-box;
-      inline-size: var(--wide);
-      max-inline-size: none;
-    }
-    /* A table takes the room its text needs, so a small one stays small. */
-    :where(main > section > table:not(.wide)) {
-      inline-size: max-content;
-      max-inline-size: var(--wide);
-    }
-  }
   :where(table) {
     border-collapse: collapse;
     text-align: start;
