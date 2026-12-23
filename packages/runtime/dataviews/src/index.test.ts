@@ -141,6 +141,7 @@ describe("public surface", () => {
       "canonicalizeSlice",
       "createColumnControls",
       "createColumnLayout",
+      "createColumnResize",
       "createFilterInputs",
       "createGridInteraction",
       "createMemoryPresentation",

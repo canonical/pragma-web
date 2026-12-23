@@ -7,6 +7,7 @@ import type {
   ColumnLayoutState,
   ColumnSizing,
   GridInteraction,
+  SizingBounds,
 } from "../geometry/index.js";
 import type { KeyPress } from "../keyboard/index.js";
 import type { FocusCommands, FocusState, Machine } from "../machine/index.js";
@@ -184,6 +185,20 @@ export type ColumnControls<
         | "reset",
     ) => string | null;
   };
+
+/** What `createColumnResize` moves, and what it reads as it does. */
+export type ColumnResizeConfig = {
+  readonly column: string;
+  readonly interaction: GridInteraction;
+  /** The column as it is drawn, read as each gesture needs it. */
+  readonly read: () => {
+    readonly width: number;
+    readonly bounds: SizingBounds;
+    readonly direction: NonNullable<KeyPress["direction"]>;
+  };
+  /** Say how placing works, once it starts. */
+  readonly onPlacing?: (() => void) | undefined;
+};
 
 /**
  * Dragging, placing or nudging one column's edge, from plain numbers. It

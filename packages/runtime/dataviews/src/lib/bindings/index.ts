@@ -129,6 +129,7 @@ export type {
 export {
   assertColumnsOver,
   createColumnControls,
+  createColumnResize,
   createSortControls,
   declareColumns,
 } from "../table/index.js";
