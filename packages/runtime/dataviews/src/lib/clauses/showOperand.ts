@@ -12,9 +12,6 @@ import spellOperand from "./spellOperand.js";
  * @param names - The names the bar gives the data.
  * @param decimalSeparator - The separator a number is written with.
  * @returns The operand's text.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function showOperand(
   definition: SchemaFieldDefinition | undefined,

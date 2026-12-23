@@ -10,9 +10,6 @@ import type { QueryBarDraft, QueryRangeClause } from "./types.js";
  * @param bound - Which bound: 0 for the lower, 1 for the upper.
  * @param predicate - The bound's conjunct as it applies.
  * @returns The bound as an edit's draft.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function readRangeBound(
   clause: QueryRangeClause,

@@ -22,9 +22,6 @@ type PredicateDraft = Extract<QueryBarDraft, { readonly kind: "predicate" }>;
  * @param schema - The collection's schema.
  * @param capabilities - What the source declares, which offers operators.
  * @returns The clause with the choice written.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function writeChoice(
   draft: PredicateDraft,

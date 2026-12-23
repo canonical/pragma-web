@@ -37,8 +37,8 @@ export default function createEditSession(): EditSession {
     }
     if (action.type === "close") {
       if (before.draft !== null) list = CLOSED_LIST;
-      wish =
-        session.focus === null ? toItem : { kind: "part", ...session.focus };
+      const { item, focus: part, operator = null } = action;
+      wish = part === null ? toItem : { kind: "part", item, part, operator };
     }
     if (action.type === "moveStop") {
       if (list.at === "edit" && session.draft === null) list = CLOSED_LIST;
@@ -73,7 +73,6 @@ export default function createEditSession(): EditSession {
     },
     settleFocus: () => {
       wish = null;
-      session = reduceSession(session, { type: "focused" });
     },
     isTouched: () => isTouched,
     isSearchOnly: () => isSearchOnly,

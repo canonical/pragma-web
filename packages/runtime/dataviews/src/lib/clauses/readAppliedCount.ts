@@ -8,9 +8,6 @@ import type { PlacedConjunct, QuickFilterApplied } from "./types.js";
  *
  * @param conjuncts - The field's conjuncts.
  * @returns The count, and the shared condition.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function readAppliedCount(
   conjuncts: readonly PlacedConjunct[],

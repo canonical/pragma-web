@@ -6,10 +6,10 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   assertInvariant,
-  entryFormat,
   listChipClauses,
   listConjuncts,
   type QueryBarOption,
+  readEntryFormat,
   readKeyPress,
   reduceFilterWalk,
   speakClause,
@@ -347,7 +347,7 @@ export default function AddFilterWalk({
         : messages.chooseValue({ label });
   const invalidId = `${baseId}-invalid`;
   const formatId = `${baseId}-format`;
-  const format = entryFormat(definition, "value", walk.typed, messages);
+  const format = readEntryFormat(definition, "value", walk.typed, messages);
 
   const renderValue = (): ReactElement =>
     isListedValue ? (

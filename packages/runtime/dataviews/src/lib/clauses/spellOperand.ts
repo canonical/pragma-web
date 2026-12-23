@@ -20,9 +20,6 @@ const EDITABLE_NUMBERS = new Intl.NumberFormat("en", {
  * @param operand - The value.
  * @param decimalSeparator - The reader's decimal separator.
  * @returns The value's text.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function spellOperand(
   definition: SchemaFieldDefinition | undefined,

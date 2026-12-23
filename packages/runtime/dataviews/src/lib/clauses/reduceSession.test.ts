@@ -9,7 +9,6 @@ const idle: QueryBarSession = {
   typed: "",
   invalid: null,
   activeItem: "entry",
-  focus: null,
 };
 
 const built: QueryBarDraft = {
@@ -60,18 +59,13 @@ describe("reduceSession", () => {
     });
     // Moving on to the next part keeps the free text as it is.
     const moved = reduceSession(
-      {
-        ...open,
-        text: "kept",
-        focus: { item: "x", part: "field", operator: null },
-      },
+      { ...open, text: "kept" },
       { type: "edit", draft: built, part: "value", typed: "6" },
     );
     expect(moved).toMatchObject({
       text: "kept",
       part: "value",
       typed: "6",
-      focus: null,
     });
   });
 
@@ -92,7 +86,7 @@ describe("reduceSession", () => {
     ).toBe("not a number");
   });
 
-  it("closes the Entry onto an item, naming the part to focus for an edit", () => {
+  it("closes the Entry onto an item", () => {
     const open = { ...idle, draft: edited, part: "value", typed: "x" } as const;
     expect(
       reduceSession(open, {
@@ -100,23 +94,7 @@ describe("reduceSession", () => {
         item: "status__isAny__0",
         focus: "value",
       }),
-    ).toEqual({
-      ...idle,
-      activeItem: "status__isAny__0",
-      focus: { item: "status__isAny__0", part: "value", operator: null },
-    });
-    // A range's bound is told apart by its operator.
-    expect(
-      reduceSession(open, {
-        type: "close",
-        item: "cores__range",
-        focus: "value",
-        operator: "lte",
-      }).focus,
-    ).toEqual({ item: "cores__range", part: "value", operator: "lte" });
-    expect(
-      reduceSession(open, { type: "close", item: "entry", focus: null }).focus,
-    ).toBeNull();
+    ).toEqual({ ...idle, activeItem: "status__isAny__0" });
   });
 
   it("ends an edit when the stop leaves its chip, and keeps it within", () => {
@@ -136,20 +114,9 @@ describe("reduceSession", () => {
       part: null,
       activeItem: "entry",
     });
-    expect(
-      reduceSession(
-        { ...idle, focus: { item: "a", part: "field", operator: null } },
-        { type: "moveStop", item: "a" },
-      ),
-    ).toEqual({ ...idle, activeItem: "a" });
-  });
-
-  it("forgets the part once it has focus", () => {
-    expect(
-      reduceSession(
-        { ...idle, focus: { item: "a", part: "value", operator: null } },
-        { type: "focused" },
-      ).focus,
-    ).toBeNull();
+    expect(reduceSession(idle, { type: "moveStop", item: "a" })).toEqual({
+      ...idle,
+      activeItem: "a",
+    });
   });
 });
