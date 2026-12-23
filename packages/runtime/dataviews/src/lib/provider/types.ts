@@ -489,14 +489,13 @@ export type PortRun = {
 /** The source's run: a port, and what it can answer unobserved. */
 export type SourceRun = PortRun & {
   /**
-   * Complete the pending request while nothing observes the run, from what
-   * the source reads within the call — refused when the source cannot run
-   * it, published when the source answers, and left pending for the first
-   * observer when it cannot answer without waiting. Nothing is executed or
-   * subscribed. Does nothing while observed, where the live run executes
-   * every request, or with nothing pending.
+   * Ask for the query in force again, as the reader does. Observed, the live
+   * run executes it. Unobserved, it completes from what the source reads
+   * within the call — refused when the source cannot run it, published when
+   * the source answers, and left pending for the first observer when it
+   * cannot answer without waiting; nothing is executed or subscribed.
    */
-  readonly completePending: () => void;
+  readonly refresh: () => void;
   /**
    * Publish the first page from what the source already holds for the query
    * the provider was built on, or why there is none; a source that holds

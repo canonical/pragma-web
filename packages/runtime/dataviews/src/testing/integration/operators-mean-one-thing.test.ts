@@ -75,6 +75,7 @@ const findInArraySource = (tested: OperatorCase): unknown => {
       },
       window: { ...DEFAULT_WINDOW, size: EVERY_RECORD },
       facets: [],
+      refresh: false,
     },
     (delivery) => {
       deliveries.push(delivery);

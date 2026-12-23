@@ -171,10 +171,10 @@ type Execution = {
  * stops the live request and detaches from the host — never the source's
  * own client or cache. Rows published while nothing ran them are taken up
  * on `observe()` under the request they answer, so the source is live
- * again without asking for the page anew. Unobserved, `completePending()`
- * completes the pending request from what the source can read within the
- * call, starting and subscribing to nothing, and `publishHeld()` publishes
- * what it already holds as the first page.
+ * again without asking for the page anew. Unobserved, `refresh()` completes
+ * its request from what the source can read within the call, starting and
+ * subscribing to nothing, and `publishHeld()` publishes what it already holds
+ * as the first page.
  *
  * @note Impure by design: observing subscribes to the host and starts the
  * source executing, and completing a pending request unobserved reads the
@@ -196,6 +196,8 @@ export default function runSource<
   let unsubscribe: (() => void) | null = null;
   /** True while the run itself is issuing a request on the host. */
   let driving = false;
+  /** The latest request the reader asked for through `refresh()`. */
+  let refreshed: string | null = null;
 
   const stop = (): void => {
     if (execution === null) {
@@ -287,7 +289,12 @@ export default function runSource<
       return refusal;
     }
     try {
-      const held = source.readDelivery({ requestId, ...query, facets });
+      const held = source.readDelivery({
+        requestId,
+        ...query,
+        facets,
+        refresh: requestId === refreshed,
+      });
       return held === null ? null : settle(held);
     } catch (error) {
       return failWith(error);
@@ -298,7 +305,11 @@ export default function runSource<
    * Execute one request against the source. A refused request and a source
    * that throws complete instead, leaving no execution.
    */
-  const start = (state: DataViewsState<TRow>, requestId: string): void => {
+  const start = (
+    state: DataViewsState<TRow>,
+    requestId: string,
+    refresh: boolean,
+  ): void => {
     const query = { slice: state.slice, window: state.window };
     const refusal = refuseUnsupported(query);
     if (refusal !== null) {
@@ -309,9 +320,12 @@ export default function runSource<
     execution = started;
     let release: () => void;
     try {
-      release = source.execute({ requestId, ...query, facets }, (delivery) => {
-        publish(started, delivery);
-      });
+      release = source.execute(
+        { requestId, ...query, facets, refresh },
+        (delivery) => {
+          publish(started, delivery);
+        },
+      );
     } catch (error) {
       // A source that cannot even start is a failed request, not an
       // exception thrown back through the host's publication.
@@ -355,7 +369,7 @@ export default function runSource<
         // and its first answer, the same page, republishes nothing. One that
         // cannot start is asked for as a request, so its refusal or failure
         // is published rather than lost under a settled identity.
-        start(state, provenance.requestId);
+        start(state, provenance.requestId, false);
         if (execution === null) {
           host.refresh();
         }
@@ -366,7 +380,7 @@ export default function runSource<
       return;
     }
     stop();
-    start(state, pending);
+    start(state, pending, pending === refreshed);
   }
 
   return {
@@ -378,14 +392,25 @@ export default function runSource<
       handleHostChange();
       return detach;
     },
-    completePending(): void {
-      const { pendingRequestId: pending } = host.state.get();
-      // Observed, the live run has already executed it.
-      if (unsubscribe === null && pending !== null) {
-        const answer = answerWithin(pending);
-        if (answer !== null) {
-          host.complete(pending, answer);
-        }
+    refresh(): void {
+      driving = true;
+      try {
+        refreshed = host.refresh();
+      } finally {
+        driving = false;
+        // Observed, the live run executes it, or whatever a listener asked
+        // for since.
+        handleHostChange();
+      }
+      if (
+        unsubscribe !== null ||
+        refreshed !== host.state.get().pendingRequestId
+      ) {
+        return;
+      }
+      const answer = answerWithin(refreshed);
+      if (answer !== null) {
+        host.complete(refreshed, answer);
       }
     },
     publishHeld(): void {

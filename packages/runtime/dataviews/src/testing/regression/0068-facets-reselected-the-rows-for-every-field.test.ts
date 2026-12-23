@@ -43,6 +43,7 @@ describe("regression 0068 — facets reselected the rows for every field", () =>
       slice,
       window: DEFAULT_WINDOW,
       facets: ["status", "cpu"],
+      refresh: false,
     });
     // The page's pass reads every name; the status facet lifts status and
     // reads every name again; the cpu facet reuses the page's selection.

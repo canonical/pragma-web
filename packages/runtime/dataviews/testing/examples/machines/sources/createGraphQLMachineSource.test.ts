@@ -63,6 +63,7 @@ describe("createGraphQLMachineSource", () => {
         slice: EMPTY_SLICE,
         window: DEFAULT_WINDOW,
         facets: [],
+        refresh: false,
       },
       (
         taken,
@@ -109,6 +110,7 @@ describe("createGraphQLMachineSource", () => {
       },
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     });
     expect(bodies.at(0)).toMatchObject({
       operationName: "MachinesQuery",

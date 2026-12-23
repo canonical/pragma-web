@@ -41,6 +41,7 @@ describe("regression 0069 — another facet list selected the rows again", () =>
         slice,
         window: DEFAULT_WINDOW,
         facets,
+        refresh: false,
       });
     }
     expect(readCount()).toBe(10);

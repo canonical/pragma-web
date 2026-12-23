@@ -10,6 +10,7 @@ const REQUEST: SourceRequest = {
   slice: EMPTY_SLICE,
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 describe("createManualSource", () => {

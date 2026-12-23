@@ -43,6 +43,7 @@ describe("regression 0065 — server-owned numeric choice lost on reload", () =>
         slice,
         window: DEFAULT_WINDOW,
         facets: ["region"],
+        refresh: false,
       },
       (delivery) => {
         deliveries.push(delivery);

@@ -439,6 +439,7 @@ describe("runSource", () => {
         slice: host.state.get().slice,
         window: DEFAULT_WINDOW,
         facets: [],
+        refresh: false,
       });
       source.callAt(0).deliver(buildSucceeded(rows));
       expect(host.state.get().result).toEqual({
@@ -670,6 +671,7 @@ describe("runSource", () => {
         slice: host.state.get().slice,
         window,
         facets: [],
+        refresh: false,
       });
       release();
     });
@@ -958,20 +960,19 @@ describe("runSource", () => {
     });
   });
 
-  describe("runSource completePending", () => {
+  describe("runSource refresh", () => {
     it("starts nothing for a source that can only answer by executing", () => {
       const source = createManual();
       const { host, run } = build(source.source);
-      const requestId = host.refresh();
-      run.completePending();
+      run.refresh();
       expect(source.calls).toHaveLength(0);
-      expect(host.state.get().pendingRequestId).toBe(requestId);
+      expect(host.state.get().result.status).toBe("pending");
+      expect(host.state.get().pendingRequestId).not.toBeNull();
     });
 
     it("publishes what the source reads within the call, holding its counts", () => {
       const { host, run } = build(createLocal());
-      host.refresh();
-      run.completePending();
+      run.refresh();
       expect(listIds(host.state.get())).toEqual(["a", "b", "c"]);
       expect(host.state.get().pendingRequestId).toBeNull();
       const held = build({
@@ -981,19 +982,11 @@ describe("runSource", () => {
           counts: { pageable: "at-least", matched: "unknown" },
         },
       });
-      held.host.refresh();
-      held.run.completePending();
+      held.run.refresh();
       expect(held.host.state.get().result.counts?.pageable).toEqual({
         kind: "at-least",
         value: 3,
       });
-    });
-
-    it("leaves the request pending when the source cannot answer yet", () => {
-      const { host, run } = build(createManual().source);
-      const requestId = host.refresh();
-      run.completePending();
-      expect(host.state.get().pendingRequestId).toBe(requestId);
     });
 
     it("refuses a request the source cannot run, and fails one whose read throws", () => {
@@ -1009,7 +1002,7 @@ describe("runSource", () => {
         "view",
         null,
       );
-      refused.run.completePending();
+      refused.run.refresh();
       expect(readProblem(refused.host.state.get())?.status).toBe("refused");
       expect(refused.host.state.get().pendingRequestId).toBeNull();
       expect(unfilterable.calls).toHaveLength(0);
@@ -1019,35 +1012,74 @@ describe("runSource", () => {
           throw new Error("the rows are gone");
         },
       });
-      cannot.host.refresh();
-      cannot.run.completePending();
+      cannot.run.refresh();
       expect(readProblem(cannot.host.state.get())).toMatchObject({
         status: "failed",
         failure: { reason: "the rows are gone" },
       });
     });
 
-    it("executes nothing with nothing pending, and leaves an observed run's request to the live run", () => {
-      const idle = createManual();
-      build(idle.source).run.completePending();
-      expect(idle.calls).toHaveLength(0);
+    it("executes once while observed, reading nothing past the live run", () => {
       const source = createManual();
       const readDelivery = vi.fn(() => null);
       const { host, run, release } = startRun({
         ...source.source,
         readDelivery,
       });
-      host.refresh();
       // Building the provider read what the source held.
       readDelivery.mockClear();
+      run.refresh();
       expect(source.calls).toHaveLength(1);
-      const pending = host.state.get().pendingRequestId;
-      run.completePending();
-      // Observed, the live run answers: nothing is read past it.
+      expect(source.callAt(0).request.requestId).toBe(
+        host.state.get().pendingRequestId,
+      );
       expect(readDelivery).not.toHaveBeenCalled();
-      expect(host.state.get().pendingRequestId).toBe(pending);
-      expect(source.calls).toHaveLength(1);
-      expect(source.callAt(0).releases).toBe(0);
+      release();
+    });
+
+    it("tells the source a refresh from a new query, a first page and a take-up", () => {
+      const source = createManual();
+      const { provider, run, release } = startRun(source.source);
+      const listRefreshes = () =>
+        source.calls.map(({ request }) => request.refresh);
+      provider.store.query.setSearch("web");
+      expect(listRefreshes()).toEqual([false]);
+      run.refresh();
+      expect(listRefreshes()).toEqual([false, true]);
+      source.readLatest().deliver(buildSucceeded(rows));
+      release();
+      const again = run.observe();
+      // Taken up over its rows, though a refresh asked for them.
+      expect(listRefreshes()).toEqual([false, true, false]);
+      again();
+    });
+
+    it("keeps a refresh nobody observed one for the first observer", () => {
+      const source = createManual();
+      const readDelivery = vi.fn<Source["readDelivery"]>(() => null);
+      const { run } = build({ ...source.source, readDelivery });
+      run.refresh();
+      expect(
+        readDelivery.mock.calls.map(([request]) => request.refresh),
+      ).toEqual([false, true]);
+      const release = run.observe();
+      expect(source.callAt(0).request.refresh).toBe(true);
+      release();
+    });
+
+    it("asks for a query a listener moved to meanwhile as a new one", () => {
+      const source = createManual();
+      const { provider, host, run, release } = startRun(source.source);
+      host.state.subscribe(() => {
+        if (provider.store.query.state.get().slice.search === null) {
+          provider.store.query.setSearch("moved");
+        }
+      });
+      run.refresh();
+      expect(source.readLatest().request).toMatchObject({
+        slice: { search: "moved" },
+        refresh: false,
+      });
       release();
     });
   });
@@ -1159,8 +1191,7 @@ describe("runSource", () => {
         answer: () => buildPage(rows),
       });
       const { host, run } = build(source.source);
-      host.refresh();
-      run.completePending();
+      run.refresh();
       const drawn = host.state.get();
       const release = run.observe();
       expect(source.calls).toHaveLength(1);

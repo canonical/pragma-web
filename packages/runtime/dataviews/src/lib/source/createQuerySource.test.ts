@@ -39,6 +39,7 @@ const buildRequest = (
   slice: emptySlice,
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
   ...overrides,
 });
 

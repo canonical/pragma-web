@@ -14,6 +14,7 @@ const ask = (scenario: "live" | "first-page-only", page = 1) => {
       slice: EMPTY_SLICE,
       window: { ...DEFAULT_WINDOW, page, size: 5 },
       facets: [],
+      refresh: false,
     },
     deliver,
   );

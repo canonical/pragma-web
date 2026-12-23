@@ -31,7 +31,13 @@ export default function orderNodesByName(
   const source = createArraySource({ rows, collection: nodes, collation });
   const delivered: string[] = [];
   source.execute(
-    { requestId: "r1", slice: byName, window: DEFAULT_WINDOW, facets: [] },
+    {
+      requestId: "r1",
+      slice: byName,
+      window: DEFAULT_WINDOW,
+      facets: [],
+      refresh: false,
+    },
     (delivery) => {
       delivered.push(...readSucceededPage(delivery).rows.map(nodes.identify));
     },

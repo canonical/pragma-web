@@ -331,6 +331,7 @@ const buildRequest = (
   slice: emptySlice,
   window: buildPaged(),
   facets: [],
+  refresh: false,
   ...overrides,
 });
 

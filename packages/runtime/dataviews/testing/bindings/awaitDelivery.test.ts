@@ -14,6 +14,7 @@ const request: SourceRequest = {
   slice: EMPTY_SLICE,
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 const buildFailure = (reason: string): SourceDelivery<Machine> => ({

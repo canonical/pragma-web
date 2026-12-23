@@ -10,6 +10,7 @@ describe("answerWith", () => {
         slice: { filter: [], search: null, sort: [], group: [] },
         window: { page: 1, size: 25, cursor: null, collapsed: [] },
         facets: [],
+        refresh: false,
       }).rows,
     ).toEqual([{ id: "a" }]);
   });

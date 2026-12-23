@@ -57,6 +57,7 @@ export default function createApiExecutor(
       // One page from the first record, so any offset can start it.
       window: { page: 1, size: offset + limit, cursor: null, collapsed: [] },
       facets: query.facets,
+      refresh: false,
     });
     // v8 ignore next 7 -- the array source answers every request, counting exactly
     if (

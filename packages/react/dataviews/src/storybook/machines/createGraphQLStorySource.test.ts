@@ -8,6 +8,7 @@ const request = {
   slice: EMPTY_SLICE,
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 describe("createGraphQLStorySource", () => {

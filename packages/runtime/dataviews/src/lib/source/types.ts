@@ -44,6 +44,12 @@ export type SourceRequest = Query & {
    * declares; empty for none. The same for every request a provider issues.
    */
   readonly facets: readonly string[];
+  /**
+   * Whether the reader asked for the same query again, through the provider's
+   * `refresh()`, rather than for a new one: a source that would answer from
+   * what it holds loads again instead.
+   */
+  readonly refresh: boolean;
 };
 
 /**

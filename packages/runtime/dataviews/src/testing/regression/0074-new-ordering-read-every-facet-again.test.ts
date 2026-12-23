@@ -47,6 +47,7 @@ describe("regression 0074 — a new ordering read every facet again", () => {
       slice: reordered,
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     });
 
     const { rows, readCount } = createCountedRows(10, "status");
@@ -56,6 +57,7 @@ describe("regression 0074 — a new ordering read every facet again", () => {
       slice: restricted,
       window: DEFAULT_WINDOW,
       facets: ["status"],
+      refresh: false,
     });
     const before = readCount();
     const delivery = source.readDelivery({
@@ -63,6 +65,7 @@ describe("regression 0074 — a new ordering read every facet again", () => {
       slice: reordered,
       window: DEFAULT_WINDOW,
       facets: ["status"],
+      refresh: false,
     });
     expect(readCount() - before).toBe(bare.readCount());
     expect(

@@ -636,12 +636,9 @@ export default function createDataViewsProvider<
       if (readWithheld(coordinator.state).length > 0) {
         return;
       }
-      batch.run(() => {
-        issueRefresh();
-        // Unobserved, the source is read here: one that answers from what
-        // it holds has published before this returns.
-        run.completePending();
-      });
+      // Unobserved, the source is read here: one that answers from what it
+      // holds has published before this returns.
+      batch.run(() => run.refresh());
     },
     runAction,
     observe(): () => void {

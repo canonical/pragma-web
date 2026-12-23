@@ -23,6 +23,7 @@ export default async function readFailureReason(
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     },
     (taken): taken is Extract<SourceDelivery<Machine>, { status: "failed" }> =>
       taken.status === "failed",
