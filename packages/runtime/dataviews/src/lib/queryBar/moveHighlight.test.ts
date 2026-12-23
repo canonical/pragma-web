@@ -12,19 +12,36 @@ const listOptions = (ids: string): readonly QueryBarOption[] =>
   }));
 
 describe("moveHighlight", () => {
-  it("wraps past either end", () => {
-    expect(moveHighlight(listOptions("abc"), "c", 1)).toBe("a");
-    expect(moveHighlight(listOptions("abc"), "a", -1)).toBe("c");
-    expect(moveHighlight(listOptions("abc"), null, -1)).toBe("c");
+  it("goes round past either end where it is told to", () => {
+    expect(moveHighlight(listOptions("abc"), "c", 1, true)).toBe("a");
+    expect(moveHighlight(listOptions("abc"), "a", -1, true)).toBe("c");
+    expect(moveHighlight(listOptions("abc"), null, -1, true)).toBe("c");
+  });
+
+  it("stops at either end where it is not", () => {
+    expect(moveHighlight(listOptions("abc"), "a", 10, false)).toBe("c");
+    expect(moveHighlight(listOptions("abc"), "c", 10, false)).toBe("c");
+    expect(moveHighlight(listOptions("abc"), "c", -10, false)).toBe("a");
+    expect(moveHighlight(listOptions("abc"), "a", -10, false)).toBe("a");
+    expect(moveHighlight(listOptions("abc"), null, 10, false)).toBe("c");
+    expect(moveHighlight(listOptions("abc"), null, -10, false)).toBe("a");
+    expect(moveHighlight(listOptions("abcd"), "a", 2, false)).toBe("c");
+  });
+
+  it("turns back at an end the clause holds already", () => {
+    expect(moveHighlight(listOptions("abcD"), "a", 10, false)).toBe("c");
+    expect(moveHighlight(listOptions("Abcd"), "d", -10, false)).toBe("b");
+    expect(moveHighlight(listOptions("Abcd"), "b", -10, false)).toBe("b");
   });
 
   it("goes on over what is held, the way it moves", () => {
-    expect(moveHighlight(listOptions("aBcd"), "a", 1)).toBe("c");
-    expect(moveHighlight(listOptions("abCd"), "d", -1)).toBe("b");
+    expect(moveHighlight(listOptions("aBcd"), "a", 1, true)).toBe("c");
+    expect(moveHighlight(listOptions("abCd"), "d", -1, true)).toBe("b");
   });
 
   it("highlights nothing where nothing can be chosen", () => {
-    expect(moveHighlight(listOptions("AB"), null, 1)).toBeNull();
-    expect(moveHighlight([], null, -1)).toBeNull();
+    expect(moveHighlight(listOptions("AB"), null, 1, true)).toBeNull();
+    expect(moveHighlight([], null, -1, true)).toBeNull();
+    expect(moveHighlight([], null, 10, false)).toBeNull();
   });
 });

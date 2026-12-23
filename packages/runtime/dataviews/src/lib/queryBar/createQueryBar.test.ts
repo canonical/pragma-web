@@ -1451,16 +1451,18 @@ describe("createQueryBar", () => {
   });
 
   describe("the open list", () => {
-    it("moves over what the clause holds, by one, by ten and round", () => {
+    it("moves round by one, and by ten as far as either end", () => {
       const made = createBar();
       made.bar.arrive("entry");
       made.press("ArrowUp");
       expect(made.readHighlighted()).toBe("created");
       made.press("ArrowDown");
       expect(made.readHighlighted()).toBe("status");
-      made.press("PageDown");
-      expect(made.readHighlighted()).toBe("status");
       made.press("PageUp");
+      expect(made.readHighlighted()).toBe("status");
+      made.press("PageDown");
+      expect(made.readHighlighted()).toBe("created");
+      made.press("PageDown");
       expect(made.readHighlighted()).toBe("created");
       made.bar.highlight("pool");
       expect(made.readHighlighted()).toBe("pool");

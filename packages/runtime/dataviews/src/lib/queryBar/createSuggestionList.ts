@@ -15,13 +15,16 @@ import type {
   SuggestionList,
 } from "./types.js";
 
-/** How many options each key moves the highlight by. */
-const STEPS: Readonly<Record<string, number>> = Object.freeze({
-  ArrowDown: 1,
-  ArrowUp: -1,
-  PageDown: 10,
-  PageUp: -10,
-});
+/** How many options each key moves the highlight by, and if it goes round. */
+const MOVES: ReadonlyMap<
+  string,
+  { readonly offset: number; readonly isRound: boolean }
+> = new Map([
+  ["ArrowDown", { offset: 1, isRound: true }],
+  ["ArrowUp", { offset: -1, isRound: true }],
+  ["PageDown", { offset: 10, isRound: false }],
+  ["PageUp", { offset: -10, isRound: false }],
+]);
 
 /** A field whose values are options. */
 type ChoicesField = Extract<
@@ -139,7 +142,9 @@ export default function createSuggestionList(
       return false;
     }
     editing.moveList({
-      highlighted: modified ? null : moveHighlight(listOptions(), null, 1),
+      highlighted: modified
+        ? null
+        : moveHighlight(listOptions(), null, 1, true),
     });
     return true;
   };
@@ -163,11 +168,16 @@ export default function createSuggestionList(
         onChoose(option.choice);
         return true;
       }
-      const step = STEPS[key];
-      if (step === undefined) return false;
+      const move = MOVES.get(key);
+      if (move === undefined) return false;
       const from = findHighlighted()?.id ?? null;
       editing.moveList({
-        highlighted: moveHighlight(listOptions(), from, step),
+        highlighted: moveHighlight(
+          listOptions(),
+          from,
+          move.offset,
+          move.isRound,
+        ),
       });
       return true;
     },
