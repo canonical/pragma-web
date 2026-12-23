@@ -112,6 +112,7 @@ When adding a new Storybook-enabled package, assign it to the pool matching its 
 | Apps | 6009 | `@canonical/react-tokens` | `packages/react/tokens` |
 | Apps | 6009 | `@canonical/lit-ds-prototype` | `packages/lit/ds-prototype` |
 | Hub | 6100 | `@canonical/storybook-hub` | `apps/react/storybook-hub` |
+| Hub | 6101 | `@canonical/svelte-storybook-hub` | `apps/svelte/storybook-hub` |
 
 ## Repository Structure
 
@@ -367,6 +368,7 @@ These workspace apps are development and demo surfaces; none are published.
 | `@canonical/pragma-docs` | `apps/react/pragma-docs` | The documentation site — reads the graph through `@canonical/prism-pragma-provider` |
 | `@canonical/react-boilerplate-vite` | `apps/react/boilerplate-vite` | React application scaffold with SSR on Canonical's shared packages |
 | `@canonical/storybook-hub` | `apps/react/storybook-hub` | Aggregated Storybook hub |
+| `@canonical/svelte-storybook-hub` | `apps/svelte/storybook-hub` | Aggregated Storybook hub for the Svelte libraries |
 | `@canonical/lit-demo` | `apps/lit/demo` | Minimal SSR demo for the Lit prototype |
 
 ## Acknowledgements
