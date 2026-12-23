@@ -13,7 +13,6 @@ import {
   type NavigationAdapter,
   type Source,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
@@ -22,6 +21,7 @@ import {
   installPopoverStandIn,
   installResizeObserverStandIn,
   type ResizeObserverStandIn,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import {
   act,

@@ -227,9 +227,9 @@ export type TransitionHistory = Readonly<
 >;
 
 /**
- * The provider's internal host: what its ports and the framework bindings
- * drive, and nothing an application writes reaches. Reachable through
- * `readProviderHost` on the bindings entry point.
+ * The provider's internal host: what its ports and the core's machines
+ * drive, and nothing an application or a binding reaches. Tests drive it as
+ * a port does, through `readProviderHost` on the testing entry point.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

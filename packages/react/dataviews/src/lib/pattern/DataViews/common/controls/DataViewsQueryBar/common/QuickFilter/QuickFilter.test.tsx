@@ -11,12 +11,12 @@ import {
   type NavigationAdapter,
   type SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
   createRecordingNavigation,
   installPopoverStandIn,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import {
   act,

@@ -6,7 +6,6 @@
  */
 
 import { decodeQuery, type Persistor } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
@@ -14,6 +13,7 @@ import {
   createStandInPersistor,
   type Machine,
   machines,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";

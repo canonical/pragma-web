@@ -11,7 +11,6 @@ import {
   declareCapabilities,
   EMPTY_SLICE,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   buildPage,
@@ -19,6 +18,7 @@ import {
   createRecordingNavigation,
   type MachineProvider,
   machines,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Profiler, StrictMode } from "react";

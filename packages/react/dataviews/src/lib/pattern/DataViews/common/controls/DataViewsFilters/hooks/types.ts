@@ -1,10 +1,23 @@
 /** Hook domain types for Filters: every hook's props and result. */
-import type { Facet } from "@canonical/dataviews-core";
+import type { Filters, FiltersState } from "@canonical/dataviews-core/bindings";
+import type { RefCallback, RefObject } from "react";
+import type { ContextOptions } from "../../../../types.js";
+import type { DataViewsFiltersProps } from "../types.js";
 
-/** What `useSeenServerOptions` takes: the facets the latest result answered, or null. */
-export type UseSeenServerOptionsProps = readonly [
-  latest: Readonly<Record<string, Facet>> | null,
+/** What `useFilters` takes: the form, the root, and the fields that always show. */
+export type UseFiltersProps = readonly [
+  formRef: RefObject<HTMLFormElement | null>,
+  root: ContextOptions,
+  options: Pick<DataViewsFiltersProps, "primary">,
 ];
 
-/** Each field's server options, as every facet seen while mounted listed them. */
-export type UseSeenServerOptionsResult = (field: string) => readonly string[];
+/** What `useFilters` returns. */
+export type UseFiltersResult = {
+  /** The machine, whose commands the controls run. */
+  readonly filters: Filters;
+  readonly state: FiltersState;
+  /** The ref of "More filters", which may have opened before scripts ran. */
+  readonly moreRef: RefObject<HTMLDetailsElement | null>;
+  /** The ref of its summary, whose activation opens and closes it. */
+  readonly summaryRef: RefCallback<HTMLElement>;
+};

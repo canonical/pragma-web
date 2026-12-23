@@ -9,8 +9,9 @@ import type { UseMachineProps, UseMachineResult } from "./types.js";
  * part's config as they change. A component reads its state with
  * `useDataViewsValue`, whole or by the part it draws.
  *
- * Creating a machine subscribes to nothing, so a render React discards
- * leaves nothing listening and a server render starts nothing.
+ * A machine follows nothing until it is observed, so a render React discards
+ * leaves nothing listening and a server render starts nothing. A `create`
+ * that observes the machine it returns must release it before it returns.
  *
  * @note Impure: observes the machine in an effect, and updates it in a layout
  * effect, so new words show before the browser paints.

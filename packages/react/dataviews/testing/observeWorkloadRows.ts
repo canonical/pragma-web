@@ -1,6 +1,6 @@
 import {
   createRowScopes,
-  readProviderHost,
+  readApplicability,
 } from "@canonical/dataviews-core/bindings";
 import type { Workload } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
@@ -31,7 +31,8 @@ export default function observeWorkloadRows(rows?: readonly Workload[]) {
   return {
     provider,
     scopes,
-    readApplicability: readProviderHost(provider).readApplicability,
+    readApplicability: (field: string, row: Workload) =>
+      readApplicability(provider, field, row),
     replace,
   };
 }

@@ -10,13 +10,13 @@ import {
   createCollection,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
   installResizeObserverStandIn,
   type Machine,
   machines,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { act } from "react";

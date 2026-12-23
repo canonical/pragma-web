@@ -50,8 +50,7 @@ export default function useProviderState<
   return useMemo(
     () => ({
       provider: widest,
-      filters: inputs.handles,
-      endSessions: inputs.endSessions,
+      inputs,
       messages: words,
       names,
       announce,

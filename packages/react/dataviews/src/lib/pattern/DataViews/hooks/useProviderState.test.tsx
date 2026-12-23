@@ -1,6 +1,6 @@
 /**
  * One root's state: the provider observed while the root is mounted, the
- * root's own filter records and the sessions they type in, and the words
+ * root's own filter records, and the words
  * its parts speak.
  */
 
@@ -8,19 +8,14 @@ import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
-  type NavigationAdapter,
 } from "@canonical/dataviews-core";
-import {
-  createManualSource,
-  createRecordingNavigation,
-} from "@canonical/dataviews-core/testing";
-import { act, renderHook } from "@testing-library/react";
+import { createManualSource } from "@canonical/dataviews-core/testing";
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   COUNTED_EXACTLY,
   type IdentifiedRecord as Row,
 } from "../../../../../testing/index.js";
-import { findFilterHandle } from "../common/utils/index.js";
 import useProviderState from "./useProviderState.js";
 
 const collection = createCollection({
@@ -28,7 +23,7 @@ const collection = createCollection({
   fields: [{ field: "cpu", kind: "number", min: 0 }],
 });
 
-const makeFixture = (navigation?: NavigationAdapter) => {
+const makeFixture = () => {
   const source = createManualSource<Row>({
     capabilities: declareCapabilities(collection, {
       filter: { cpu: true },
@@ -38,7 +33,6 @@ const makeFixture = (navigation?: NavigationAdapter) => {
   const provider = createDataViewsProvider({
     collection,
     source: source.source,
-    ...(navigation === undefined ? {} : { navigation }),
   });
   return { source, provider };
 };
@@ -79,25 +73,5 @@ describe("useProviderState", () => {
     hook.rerender();
     expect(hook.result.current).toBe(first);
     expect(first.provider).toBe(provider);
-  });
-
-  it("ends the typing session of every filter record at once", () => {
-    const recorded = createRecordingNavigation();
-    const { provider } = makeFixture(recorded.navigation);
-    const hook = renderHook(() => useProviderState(provider));
-    const { filters, endSessions } = hook.result.current;
-    const from = findFilterHandle<number>(filters, "cpu", "gte");
-    const before = recorded.writes.length;
-    act(() => {
-      from.edit("4");
-      from.edit("48");
-      endSessions();
-      from.edit("8");
-    });
-    expect(recorded.writes.slice(before).map(([, mode]) => mode)).toEqual([
-      "push",
-      "replace",
-      "push",
-    ]);
   });
 });

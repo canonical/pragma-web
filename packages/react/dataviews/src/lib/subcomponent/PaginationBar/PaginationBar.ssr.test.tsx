@@ -1,10 +1,10 @@
 import { createPage } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
   createStandInViewStore,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";

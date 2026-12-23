@@ -16,7 +16,7 @@ export default function narrowRootScope<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(
-  root: Pick<ContextOptions, "provider" | "filters">,
+  root: Pick<ContextOptions, "provider" | "inputs">,
   collection: Collection<TFields, TRow>,
 ): {
   readonly provider: DataViewsProvider<TFields, TRow>;
@@ -29,6 +29,6 @@ export default function narrowRootScope<
   }
   return {
     provider: root.provider as unknown as DataViewsProvider<TFields, TRow>,
-    filters: root.filters as FilterHandles<TFields>,
+    filters: root.inputs.handles as FilterHandles<TFields>,
   };
 }

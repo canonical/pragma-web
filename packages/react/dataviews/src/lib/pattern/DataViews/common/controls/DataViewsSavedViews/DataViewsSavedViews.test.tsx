@@ -15,10 +15,10 @@ import {
   type SavedView,
   type ViewStore,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildStoredView,
   createStandInPersistor,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import {
   act,

@@ -18,10 +18,7 @@ import {
   type SortTerm,
   type SourceDelivery,
 } from "@canonical/dataviews-core";
-import {
-  assertInvariant,
-  readProviderHost,
-} from "@canonical/dataviews-core/bindings";
+import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   buildPage,
@@ -38,6 +35,7 @@ import {
   type ManualSource,
   machines,
   type MachineProvider as Provider,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import {
   act,

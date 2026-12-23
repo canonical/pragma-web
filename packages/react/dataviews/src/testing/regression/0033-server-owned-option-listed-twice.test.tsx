@@ -16,7 +16,7 @@ import {
   EMPTY_SLICE,
   type Source,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { readProviderHost } from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { IdentifiedRecord as Placed } from "../../../testing/index.js";

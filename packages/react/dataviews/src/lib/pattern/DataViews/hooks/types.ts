@@ -6,19 +6,10 @@
 import type {
   Collection,
   DataViewsProvider,
-  FilterHandle,
-  PredicateOperand,
-  PredicateOperator,
   RowRecord,
   SchemaFieldDefinition,
-  SourceRefusal,
 } from "@canonical/dataviews-core";
-import type {
-  EmptyOr,
-  FilterFeedback,
-  FilterHandles,
-} from "@canonical/dataviews-core/bindings";
-import type { RefCallback, RefObject, ToggleEvent } from "react";
+import type { FilterHandles } from "@canonical/dataviews-core/bindings";
 import type {
   ContextOptions,
   DataViewsProps,
@@ -85,60 +76,6 @@ export type UseAppliedSearchProps = readonly [
 /** What the applied-search hook returns: the applied search, empty for none. */
 export type UseAppliedSearchResult = string;
 
-/** What the restricted-fields hook takes: the provider whose query it reads. */
-export type UseRestrictedFieldsProps = readonly [
-  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "store">,
-];
-
-/**
- * What the restricted-fields hook returns: how many predicates the applied
- * query holds on each field it restricts, at one identity while that reads
- * the same.
- */
-export type UseRestrictedFieldsResult = ReadonlyMap<string, number>;
-
-/** What the standing-operators hook reads: the provider whose query it reads. */
-export type UseStandingOperatorsProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-];
-
-/**
- * What the standing-operators hook returns: the operators the applied query
- * holds a conjunct under on each field it restricts, each once, in the
- * query's order, at one identity while that reads the same.
- */
-export type UseStandingOperatorsResult = ReadonlyMap<
-  string,
-  readonly PredicateOperator[]
->;
-
-/**
- * What the More filters pin takes: the marks a pin is placed under, and the
- * fields shown by default, read as the disclosure opens.
- */
-export type UseMoreFiltersPinProps = readonly [
-  marks: string,
-  listShownFields: () => readonly string[],
-];
-
-/** What the More filters pin returns. */
-export type UseMoreFiltersPinResult = {
-  /**
-   * The fields placed outside while the disclosure is open; null while it is
-   * closed, or when the marks moved since it opened.
-   */
-  readonly pinned: ReadonlySet<string> | null;
-  /** The disclosure's element, read in the commit where the filters hydrate. */
-  readonly detailsRef: RefObject<HTMLDetailsElement | null>;
-  /**
-   * The summary's ref: its activation places or releases the pin, opening
-   * or closing the disclosure.
-   */
-  readonly summaryRef: RefCallback<HTMLElement>;
-  /** Place or release the pin as the disclosure toggles some other way. */
-  readonly handleToggle: (event: ToggleEvent<HTMLDetailsElement>) => void;
-};
-
 /**
  * What `useDataViews` takes: the module-scope collection the enclosing
  * root's provider was built over, the witness of the record's type.
@@ -172,26 +109,3 @@ export type UseDataViewsResult<
   /** This root's filter handles, one per field and legal operator. */
   readonly filters: FilterHandles<TFields>;
 };
-
-/** What `useFilterHandle` returns: one filter handle, read and edited. */
-export type UseFilterHandleResult<TApplied> = {
-  /** The text in the filter's input, as last edited. */
-  readonly input: string;
-  /** The filter's applied semantic value, or empty when no predicate stands. */
-  readonly applied: EmptyOr<TApplied>;
-  /** What the control shows beside its input: applied, incomplete, or why not. */
-  readonly feedback: FilterFeedback;
-  /** Edit through the input; an edit that cannot apply keeps the standing predicate. */
-  readonly edit: (input: string) => void;
-  /** Set the semantic operands directly, as a multi-value control does. */
-  readonly set: (
-    operands: readonly PredicateOperand[],
-  ) => readonly SourceRefusal[];
-  /** Remove the filter's predicate, distinct from an empty edit. */
-  readonly clear: () => readonly SourceRefusal[];
-};
-
-/** What `useFilterHandle` takes: the filter handle it binds to. */
-export type UseFilterHandleProps<TApplied> = readonly [
-  handle: FilterHandle<TApplied>,
-];

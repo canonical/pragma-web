@@ -13,10 +13,10 @@ import {
   EMPTY_SLICE,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
   createRecordingNavigation,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -214,7 +214,9 @@ describe("DataViewsFilters SSR", () => {
       </DataViews>,
     );
     // Inert: the standing set shows, with no name and no link.
-    expect(html).toMatch(/<input type="checkbox" checked="" value="failed"/);
+    expect(html).toMatch(
+      /<input type="checkbox"[^>]* checked="" value="failed"/,
+    );
     expect(html).not.toContain(' name="');
     expect(html).not.toContain("Match none of these instead");
   });

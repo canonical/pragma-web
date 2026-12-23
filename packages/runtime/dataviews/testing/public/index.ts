@@ -1,9 +1,11 @@
 /**
  * What another package's tests and stories read, from `./testing`: the test
- * doubles, the example records and the file-rule readers. The core's own
+ * doubles, the example records, the file-rule readers, and the provider's
+ * host, by which a test moves a provider as its ports do. The core's own
  * tests read the barrel above, which holds the rest.
  */
 
+export { readProviderHost } from "../../src/lib/provider/index.js";
 export type {
   MachineFields,
   MachineFixture,

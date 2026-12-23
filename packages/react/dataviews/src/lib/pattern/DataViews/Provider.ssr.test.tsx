@@ -15,14 +15,13 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { useDataViewsValue } from "../../hooks/index.js";
 import useDataViews from "./hooks/useDataViews.js";
-import useFilterHandle from "./hooks/useFilterHandle.js";
 import DataViews from "./Provider.js";
 
 /** A consumer reading the scope, a value channel and a filter during SSR. */
 const ScopeProbe = ({ onRead }: { onRead: () => void }) => {
   const scope = useDataViews(machines);
   const result = useDataViewsValue(scope.store.result.state);
-  const cores = useFilterHandle(useDataViews(machines).filters.cores.gte);
+  const cores = useDataViewsValue(scope.filters.cores.gte.state);
   onRead();
   return (
     <>

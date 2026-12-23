@@ -3,14 +3,12 @@
  * after the record, backed by the provider's selection.
  */
 
-import {
-  createRowScopes,
-  readProviderHost,
-} from "@canonical/dataviews-core/bindings";
+import { createRowScopes } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
   type Machine,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";

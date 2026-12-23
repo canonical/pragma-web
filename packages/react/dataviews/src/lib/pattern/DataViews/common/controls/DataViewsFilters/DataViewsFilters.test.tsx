@@ -20,10 +20,10 @@ import {
   type Source,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
   createRecordingNavigation,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -34,6 +34,7 @@ import {
   within,
 } from "@testing-library/react";
 import { StrictMode } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -1603,6 +1604,26 @@ describe("DataViewsFilters", () => {
       expect(container.querySelector("details")).toBeNull();
     });
 
+    it("takes over More filters that a reader opened before scripts ran", async () => {
+      const page = (
+        <DataViews provider={makeProvider()}>
+          <DataViewsFilters primary={["status"]} />
+        </DataViews>
+      );
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(page);
+      document.body.append(container);
+      container.querySelector("details")?.setAttribute("open", "");
+      const error = vi.spyOn(console, "error").mockReturnValue();
+      const root = await act(async () => hydrateRoot(container, page));
+      onTestFinished(() => {
+        act(() => root.unmount());
+        container.remove();
+        error.mockRestore();
+      });
+      expect(error).not.toHaveBeenCalled();
+    });
+
     it("shows every declared-filterable field when none is marked primary", () => {
       const { container } = mount(makeProvider(), { primary: [] });
       expect(container.querySelector("details")).toBeNull();
@@ -1687,6 +1708,56 @@ describe("DataViewsFilters", () => {
       expect(details.open).toBe(false);
       expect(details).not.toContainElement(screen.getByLabelText("cpu from"));
       expect(screen.getByLabelText("cpu from")).toHaveValue(4);
+    });
+
+    it("keeps More filters open and focus in it as the provider changes outside an event", async () => {
+      // React and the platform each keep their own time, as in a browser:
+      // `act` would flush both at once.
+      const environment = globalThis as {
+        IS_REACT_ACT_ENVIRONMENT?: boolean | undefined;
+      };
+      const wasActing = environment.IS_REACT_ACT_ENVIRONMENT;
+      environment.IS_REACT_ACT_ENVIRONMENT = false;
+      const container = document.createElement("div");
+      document.body.append(container);
+      const root = createRoot(container);
+      onTestFinished(() => {
+        root.unmount();
+        container.remove();
+        environment.IS_REACT_ACT_ENVIRONMENT = wasActing;
+      });
+      const draw = async (): Promise<void> => {
+        const { source, calls } = createManualSource<Row>({
+          capabilities: withText,
+        });
+        root.render(
+          <DataViews provider={createDataViewsProvider({ collection, source })}>
+            <DataViewsFilters primary={["status"]} />
+          </DataViews>,
+        );
+        // Its first request leaves once React has subscribed to it.
+        await vi.waitFor(() => expect(calls).not.toHaveLength(0));
+        // The platform tells of toggles in turn, so once it tells of this
+        // one, it has told of any the form's own disclosure made.
+        const last = document.createElement("details");
+        const told = new Promise((resolve) => {
+          last.addEventListener("toggle", resolve, { once: true });
+        });
+        last.open = true;
+        await told;
+      };
+      await draw();
+      fireEvent.click(screen.getByText("More filters"));
+      await vi.waitFor(() => expect(findDisclosure(container).open).toBe(true));
+      for (const control of [
+        screen.getByLabelText("cpu from"),
+        screen.getByRole("combobox", { name: "How name matches" }),
+      ]) {
+        control.focus();
+        await draw();
+        expect(findDisclosure(container).open).toBe(true);
+        expect(control).toHaveFocus();
+      }
     });
 
     it("closes More filters when the marks move, since its placement was pinned under the old ones", async () => {
