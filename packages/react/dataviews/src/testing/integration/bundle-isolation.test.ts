@@ -105,7 +105,7 @@ describe("bundle isolation", () => {
       true,
     );
     // The key a descriptor is read by is the table's; the implementation
-    // behind it, and the core's range, are not.
+    // behind it, and the core's virtual rows, are not.
     expect(
       modules.filter(
         (id) =>
@@ -216,7 +216,7 @@ export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     );
     expect(modules.some((id) => id.endsWith("VirtualBody.tsx"))).toBe(true);
     expect(
-      modules.filter((id) => id.endsWith("/createVirtualRange.js")),
+      modules.filter((id) => id.endsWith("/createVirtualRows.js")),
     ).toHaveLength(1);
     expect(
       modules.filter((id) => id.endsWith("/observable/createChannel.js")),
