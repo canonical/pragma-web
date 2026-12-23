@@ -65,6 +65,9 @@ export type {
   ArraySource,
   ArraySourceConfig,
   CapabilityDeclaration,
+  LoadedAnswer,
+  LoadedSource,
+  LoadedSourceConfig,
   PageConfig,
   QuerySourceConfig,
   RelaySourceConfig,
@@ -75,6 +78,7 @@ export type {
 } from "./source/index.js";
 export {
   createArraySource,
+  createLoadedSource,
   createPage,
   createQuerySource,
   createRelaySource,

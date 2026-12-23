@@ -20,6 +20,7 @@ describe("public surface", () => {
       "createArraySource",
       "createCollection",
       "createDataViewsProvider",
+      "createLoadedSource",
       "createMemoryNavigation",
       "createPage",
       "createQuerySource",

@@ -540,6 +540,58 @@ export type ArraySource<TRow extends object = RowRecord> = Source<TRow> & {
   readonly setRows: (rows: readonly TRow[]) => void;
 };
 
+/** What every loaded answer says: the question it answers. */
+type LoadedQuestion = {
+  /**
+   * The query the loader was asked, before it corrected a page past the last
+   * one; its filters may come in any order.
+   */
+  readonly query: Query;
+};
+
+/**
+ * One answer somebody else loaded: a page, or why there is none. Plain data,
+ * so a server can return it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type LoadedAnswer<TRow extends object = RowRecord> =
+  | (LoadedQuestion & { readonly page: SourcePage<TRow> })
+  | (LoadedQuestion & { readonly failure: string });
+
+/**
+ * Configuration of one source over answers the application loads.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type LoadedSourceConfig<TRow extends object = RowRecord> = {
+  /** The first answer, so the server and hydration draw it without a request. */
+  readonly loaded: LoadedAnswer<TRow>;
+  /** What the loader can do with a query; the rest is refused. */
+  readonly capabilities: SourceCapabilities;
+  /**
+   * Run the loader again, on every `provider.refresh()`, and settle when it
+   * ended: a refresh nobody answered by then ends too, with the page held if
+   * it answers the same query, else with a failure that names both. Left out,
+   * a refresh answers with the page held.
+   */
+  readonly reload?: (() => Promise<unknown>) | undefined;
+};
+
+/**
+ * A source over answers the application loads, from a server's `load`, a
+ * router's loader or its own fetch: a source plus where the next answer goes.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type LoadedSource<TRow extends object = RowRecord> = Source<TRow> & {
+  /** Hand over the next answer; whoever waits for its query is answered. */
+  readonly accept: (answer: LoadedAnswer<TRow>) => void;
+};
+
 /**
  * The structural surface of one query-library observation. TanStack
  * Query's `QueryObserverResult` satisfies it, and so does any client
