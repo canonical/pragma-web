@@ -58,7 +58,7 @@
       max-inline-size: min(24rem, calc(100vw - 16px));
       max-block-size: calc(100dvh - 16px);
       margin: var(--dimension-050, 4px) 0;
-      padding: var(--dimension-050, 4px) 0;
+      padding: 0;
       overflow-y: auto;
       overscroll-behavior: contain;
       color: var(--dropdown-button-menu-color);
@@ -73,20 +73,22 @@
       );
 
       > hr {
-        margin: var(--dimension-050, 4px) 0;
+        margin: 0;
         border: 0;
         border-block-start: var(--dimension-stroke-thickness-medium, 1px) solid
           var(--color-border-muted, rgb(0 0 0 / 20%));
       }
 
+      /* Spacing follows the React global ContextualMenu item. */
       > .item {
         display: flex;
         align-items: baseline;
-        gap: var(--dimension-100, 8px);
+        gap: var(--dimension-050, 4px);
         inline-size: 100%;
-        padding: var(--dimension-050, 4px) var(--dimension-150, 12px);
+        padding: var(--dimension-050, 4px) var(--dimension-200, 16px);
         color: inherit;
         font: inherit;
+        line-height: var(--dimension-300, 24px);
         text-align: start;
         background: transparent;
         border: 0;
