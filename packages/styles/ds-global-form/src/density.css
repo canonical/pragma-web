@@ -1,4 +1,4 @@
-/* @canonical/react-ds-global-form — density & baseline alignment (FORM APPLICATION)
+/* @canonical/styles-ds-global-form — density & baseline alignment (FORM APPLICATION)
  *
  * The GENERIC density primitives — the context/density modifier families
  * (.app/.site/.docs × .comfortable/.dense) and their --density-* outputs
@@ -11,7 +11,7 @@
  * THIS file is the FORM APPLICATION layer: it applies those primitives to the
  * form's own controls (`.ds.input`, `.ds.field-label/description/error`, the
  * textarea) — sizing their boxes to the density cell and seating their text on the
- * 4px grid. The --form-* token mapping lives in index.css.
+ * 4px grid. The --form-* token mapping lives in frame.css.
  *
  * NB the BUTTON is a ds-global component, so its density seat lives in ds-global
  * (Button/styles.css), reading the same shared --density-* primitives — an app

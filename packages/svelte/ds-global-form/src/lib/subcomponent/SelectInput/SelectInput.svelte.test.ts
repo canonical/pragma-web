@@ -1,5 +1,5 @@
 import { flushSync } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import {
@@ -132,19 +132,25 @@ describe("SelectInput with custom children", () => {
 
 describe("SelectInput form reset with optgroups and children", () => {
   it("returns children to their initial value on a native reset", async () => {
+    // The form stays apart from the printed value: WebKit resets an `<output>`
+    // inside a form along with its controls.
     const form = document.createElement("form");
+    form.id = "fruit-form";
     document.body.append(form);
+    onTestFinished(() => form.remove());
     const page = await render(SelectChildren, {
-      target: form,
-      props: { mode: "input", value: "lemon" },
+      mode: "input",
+      value: "lemon",
+      form: form.id,
     });
+    const select = page.container.querySelector("select") as HTMLSelectElement;
     await userEvent.selectOptions(page.getByRole("combobox"), "lime");
-    await expect.poll(() => readBound(form)).toBe("lime");
+    await expect.poll(() => readBound(page.container)).toBe("lime");
 
     form.reset();
 
-    await expect.poll(() => readBound(form)).toBe("lemon");
-    expect(form.querySelector("select")?.value).toBe("lemon");
+    await expect.poll(() => readBound(page.container)).toBe("lemon");
+    expect(select.value).toBe("lemon");
   });
 
   it("resets single and multiple grouped and children selects via form owner", async () => {

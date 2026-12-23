@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { RangeControl } from "./lib/component/RangeField/common/RangeControl/index.js";
@@ -11,9 +10,6 @@ import { PhoneInput } from "./lib/subcomponent/PhoneInput/index.js";
 import { SelectInput } from "./lib/subcomponent/SelectInput/index.js";
 import { TextInput } from "./lib/subcomponent/TextInput/index.js";
 
-const srcDir = import.meta.dirname;
-const readCss = (rel: string): string =>
-  readFileSync(resolve(srcDir, rel), "utf8");
 const require = createRequire(import.meta.url);
 const readSharedCss = (path: string): string =>
   readFileSync(
@@ -21,8 +17,8 @@ const readSharedCss = (path: string): string =>
     "utf8",
   );
 
-const densityCss = readCss("density.css");
-const sharedChromeCss = readCss("index.css").replace(
+const densityCss = readSharedCss("density.css");
+const sharedChromeCss = readSharedCss("frame.css").replace(
   '@import url("./density.css");',
   densityCss,
 );
@@ -32,7 +28,7 @@ const componentCss = [
   readSharedCss("subcomponent/NumberInput/styles.css"),
   readSharedCss("subcomponent/PasswordInput/styles.css"),
   readSharedCss("subcomponent/PhoneInput/styles.css"),
-  readCss("lib/subcomponent/SelectInput/styles.css"),
+  readSharedCss("subcomponent/SelectInput/styles.css"),
   readSharedCss("subcomponent/DateInput/styles.css"),
   readSharedCss("component/RangeField/common/RangeControl/styles.css"),
 ].join("\n");

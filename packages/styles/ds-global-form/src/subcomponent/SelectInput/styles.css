@@ -2,7 +2,7 @@
 
 @layer ds.components.global {
   /* Composite input: the wrapper carries the chrome (`.ds.input.chrome` in
-   * index.css paints border, background and height here) and the <select> is
+   * frame.css paints border, background and height here) and the <select> is
    * the bare text-bearing leaf. A <select> is a replaced element — no
    * ::before/::after, no children — so the chevron-down icon overlays it:
    * leaf and icon stack in one grid area, and the leaf's end padding keeps
@@ -37,6 +37,8 @@
     }
 
     & > .chevron {
+      width: var(--icon-size, 1em);
+      height: var(--icon-size, 1em);
       justify-self: end;
       /* The density seat stretches the wrapper's items; the glyph keeps its
        * own height and rides the line instead of distorting. */

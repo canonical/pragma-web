@@ -1,7 +1,7 @@
 /**
  * Testbed chrome for the baseline/density spike (WORK IN PROGRESS).
  *
- * The density + baseline MODEL now lives in the package: src/density.css
+ * The density + baseline MODEL now lives in @canonical/styles-ds-global-form: density.css
  * (imported by src/index.css), so real components consume it by default. This
  * file keeps only the TESTBED-ONLY helpers: the size-agnostic `.baseline` proof
  * class and the `.spike-baseline-boxed` prototype + their proof surfaces.

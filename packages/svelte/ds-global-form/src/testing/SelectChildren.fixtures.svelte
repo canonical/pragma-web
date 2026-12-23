@@ -10,11 +10,14 @@
     multiple = false,
     value = $bindable(),
     owner,
+    form,
   }: {
     mode?: "input" | "field" | "routed" | "form";
     multiple?: boolean;
     value?: string | string[];
     owner?: FormOwner;
+    /** The `id` of the form the bare input belongs to. */
+    form?: string;
   } = $props();
 </script>
 
@@ -30,7 +33,7 @@
 {/snippet}
 
 {#if mode === "input"}
-  <SelectInput aria-label="Fruit" {multiple} bind:value>
+  <SelectInput aria-label="Fruit" {form} {multiple} bind:value>
     {@render fruitOptions()}
   </SelectInput>
   <output data-testid="bound">{JSON.stringify(value ?? null)}</output>
