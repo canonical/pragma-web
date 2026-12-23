@@ -8,6 +8,7 @@ import {
   type BindingContext,
   createMachine,
   type FocusTarget,
+  keepContent,
 } from "../machine/index.js";
 import { areFieldsEqual } from "../observable/index.js";
 import {
@@ -28,12 +29,16 @@ import type { QueryState } from "../store/index.js";
 import { spellTableId } from "../wire/index.js";
 import assertOneRowHeader from "./assertOneRowHeader.js";
 import { DEFAULT_SIZING, UNNAMED_TABLE } from "./constants.js";
+import listHeadingMenu from "./listHeadingMenu.js";
+import listSettingItems from "./listSettingItems.js";
+import readColumnField from "./readColumnField.js";
 import type {
   ArrangedSetting,
   ColumnBase,
   ColumnChange,
   ColumnControls,
   ColumnControlsConfig,
+  ColumnHeading,
 } from "./types.js";
 
 /** The base a relative address is read against; only its path is kept. */
@@ -65,6 +70,28 @@ const applyPatch = (
 
 /** Half of a character, which no key can be spelled with. */
 const LONE_SURROGATE = /\p{Surrogate}/u;
+
+/**
+ * What is said of each column, kept while it says the same: the whole list,
+ * one column's, or a part of that. The columns themselves are compared by
+ * identity, since they may hold a framework's own objects.
+ */
+const keepByColumn = <TSaid extends { readonly column: ColumnBase }>(
+  previous: readonly TSaid[],
+  next: readonly TSaid[],
+): readonly TSaid[] => {
+  const held = new Map(previous.map((said) => [said.column.id, said]));
+  const kept = next.map((said) => {
+    const last = held.get(said.column.id);
+    if (last === undefined) return said;
+    const { column } = said;
+    return keepContent(
+      last.column === column ? last : { ...last, column },
+      said,
+    );
+  });
+  return areListsEqual(previous, kept, Object.is) ? previous : kept;
+};
 
 /** What a table's id and columns come to, worked out once for each. */
 const readTable = <TColumn extends ColumnBase>(
@@ -126,8 +153,8 @@ export default function createColumnControls<
   context: BindingContext<TFields, TRow, TWords>,
   config: ColumnControlsConfig<TColumn, TWords>,
 ): ColumnControls<TColumn, TWords> {
-  const { store, views } = context.provider;
-  let { messages, announcer } = context;
+  const { store, views, capabilities, collection } = context.provider;
+  let { messages, names, announcer } = context;
   let current = config;
   let table = readTable(config.table, config.columns);
   let focus: FocusTarget | null = null;
@@ -190,26 +217,71 @@ export default function createColumnControls<
   let settings: readonly ArrangedSetting<TColumn>[] = [];
   /** Every column's setting, each kept while what it says is the same. */
   const readSettings = (): readonly ArrangedSetting<TColumn>[] => {
-    const held = new Map(settings.map((one) => [one.column.id, one]));
     const next = arrange().map(
       ({ column: { column, hideable }, hidden }): ArrangedSetting<TColumn> => {
         const place = shown.indexOf(column);
-        const changes = {
-          hide: !hidden && hideable && shown.length > 1,
-          show: hidden,
-          "move-left": place > 0,
-          "move-right": place !== -1 && place < shown.length - 1,
+        const said = {
+          hidden,
+          hideable,
+          changes: {
+            hide: !hidden && hideable && shown.length > 1,
+            show: hidden,
+            "move-left": place > 0,
+            "move-right": place !== -1 && place < shown.length - 1,
+          },
         };
-        const last = held.get(column.id);
-        if (last === undefined || !areFieldsEqual(changes, last.changes)) {
-          return { column, hidden, hideable, changes };
-        }
-        return last.column === column
-          ? last
-          : { column, hidden, hideable, changes: last.changes };
+        const items = listSettingItems({
+          ...said,
+          id: column.id,
+          isWaiting: isWaiting(),
+          messages,
+        });
+        return { column, ...said, items };
       },
     );
-    return areListsEqual(settings, next, Object.is) ? settings : next;
+    return keepByColumn(settings, next);
+  };
+
+  /** The record types a field applies to, in words; null where every one. */
+  const describeTypes = (field: string): string | null => {
+    const { types, schema } = collection;
+    const scope = schema.findField(field)?.appliesTo;
+    if (types === null || scope === undefined) return null;
+    return messages.columnAppliesTo({
+      types: scope.map((type) => names.readOptionLabel(types.field, type)),
+    });
+  };
+  const isOrderable = (field: string): boolean =>
+    capabilities.sort.terms !== 0 && capabilities.sort.fields.includes(field);
+  let headings: readonly ColumnHeading<TColumn>[] = [];
+  /** Every shown column's heading, each kept as its setting is. */
+  const readHeadings = (): readonly ColumnHeading<TColumn>[] => {
+    const { sort } = store.query.state.get().slice;
+    const next = settings
+      .filter(({ hidden }) => !hidden)
+      .map(({ column, hideable, changes }): ColumnHeading<TColumn> => {
+        const field = readColumnField(column);
+        const sortable = column.sortable === true && isOrderable(field);
+        return {
+          column,
+          field,
+          sortable,
+          // The last shown is the one that cannot move right.
+          resizable: column.resizable === true && changes["move-right"],
+          appliesTo: describeTypes(field),
+          menu: listHeadingMenu({
+            id: column.id,
+            field,
+            sortable,
+            isStated: sort.some((term) => term.field === field),
+            hideable,
+            changes,
+            isWaiting: isWaiting(),
+            messages,
+          }),
+        };
+      });
+    return keepByColumn(headings, next);
   };
 
   const destinations = watchDestinations(context.provider);
@@ -231,16 +303,22 @@ export default function createColumnControls<
     return address.href;
   };
 
+  const isLinked = (): boolean =>
+    table.isNamed && !machine.wasObserved() && readAddress() !== null;
+
   const machine = createMachine({
     read: () => {
       const showing = listShown();
       shown = areListsEqual(shown, showing, Object.is) ? shown : showing;
       settings = readSettings();
+      headings = readHeadings();
       return {
         shown,
+        headings,
         settings,
         resettable: table.isNamed && store.listChanges(readScope()).length > 0,
         waiting: isWaiting() ? messages.columnsPending : null,
+        linked: isLinked(),
         geometry,
         focus,
       };
@@ -300,6 +378,7 @@ export default function createColumnControls<
             one.id === other.id && areSizingsEqual(one.sizing, other.sizing),
         );
       messages = next.messages ?? messages;
+      names = next.names ?? names;
       announcer = next.announcer ?? announcer;
       current = taken;
       table = read;

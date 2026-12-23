@@ -54,6 +54,11 @@ export type SortPlace = {
 
 /** The ordering, as whatever shows it reads it. */
 type SortState = {
+  /**
+   * Whether `spellHref` leads anywhere: over an address, until the machine is
+   * observed. Observing publishes it as false, so links give way to buttons.
+   */
+  readonly linked: boolean;
   /** The reader's own terms, or none. */
   readonly stated: readonly SortTerm[];
   /** The ordering in force: the reader's, else the source's. */
@@ -73,11 +78,7 @@ type SortState = {
 type SortCommands = {
   /** Change the ordering and say what became of it. */
   readonly change: (change: SortChange) => void;
-  /**
-   * Where that change leads, on page one; null without an address, and once
-   * observed. Observing alone publishes nothing for it, so a binding draws
-   * its links again on mount.
-   */
+  /** Where that change leads, on page one; null unless `linked`. */
   readonly spellHref: (change: SortChange) => string | null;
   readonly dismissRefusal: () => void;
 };
@@ -223,6 +224,12 @@ export type ArrangedSetting<TColumn extends ColumnBase> = {
   readonly hideable: boolean;
   /** What each change would do now: false where it would do nothing. */
   readonly changes: Readonly<Record<ColumnChange, boolean>>;
+  /**
+   * What the settings menu lists for the column, in order: whether it shows,
+   * then its moves. One that may not be hidden says so in that place, and
+   * choosing it says so again.
+   */
+  readonly items: readonly SettingItem[];
 };
 
 /**
@@ -242,8 +249,8 @@ export type ColumnControlsConfig<TColumn extends ColumnBase, TWords> = {
   readonly preferences?: Pick<Presentation, "state" | "arrange"> | undefined;
   readonly columns: readonly TColumn[];
   /**
-   * Put a column's heading into a sentence. React's heading may be a node;
-   * elsewhere it is `(column, write) => write(label)`.
+   * Put a column's heading into a sentence: `(column, write) => write(label)`,
+   * or the node a binding makes of it where a heading may be one.
    */
   readonly sayHeading: (
     column: TColumn,
@@ -272,12 +279,20 @@ export type ColumnControls<
   {
     /** The columns shown, in order. */
     readonly shown: readonly TColumn[];
+    /** Their headings, in the same order. */
+    readonly headings: readonly ColumnHeading<TColumn>[];
     /** Every declared column, hidden ones too. */
     readonly settings: readonly ArrangedSetting<TColumn>[];
     /** Whether a reset would change anything. */
     readonly resettable: boolean;
     /** Why nothing can change yet, in words, or null. */
     readonly waiting: string | null;
+    /**
+     * Whether `spellHref` leads anywhere: for a table with an id, over an
+     * address, until the machine is observed. Observing publishes it as
+     * false, so links give way to buttons.
+     */
+    readonly linked: boolean;
     /** The widths, their live preview, and the commands that move an edge. */
     readonly geometry: {
       readonly layout: ReadonlyChannel<ColumnLayoutState>;
@@ -291,9 +306,8 @@ export type ColumnControls<
     readonly change: (columnId: string, change: ColumnChange) => void;
     readonly reset: () => void;
     /**
-     * Where a change, or "reset", leads before scripts run; null once
-     * observed. Observing alone publishes nothing for it, so a binding draws
-     * its links again on mount.
+     * Where a change, or "reset", leads; null unless `linked`, and for a
+     * change that would do nothing.
      */
     readonly spellHref: (
       change:

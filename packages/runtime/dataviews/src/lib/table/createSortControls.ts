@@ -10,6 +10,7 @@ import {
 } from "../query/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import { resolveEffectiveOrdering } from "../source/index.js";
+import readColumnField from "./readColumnField.js";
 import type {
   ColumnBase,
   SortChange,
@@ -129,6 +130,8 @@ export default function createSortControls<
         return sort.filter(({ field }) => field !== change.field);
     }
   };
+  const isLinked = (): boolean =>
+    !machine.wasObserved() && group.spellHref(group.state.get()) !== null;
   const listShown = (): readonly ColumnBase[] => columns?.get().shown ?? [];
   /**
    * A reason stands only over the ordering it was refused for, and beside its
@@ -164,13 +167,14 @@ export default function createSortControls<
   /** The first column that shows the field the rows are ordered by first. */
   const findPrimary = (): string | null => {
     const places = readPlaces();
-    const claims = ({ field, id }: ColumnBase): boolean =>
-      places.get(field ?? id)?.position === 1;
+    const claims = (column: ColumnBase): boolean =>
+      places.get(readColumnField(column))?.position === 1;
     return listShown().find(claims)?.id ?? null;
   };
 
   const machine = createMachine({
     read: () => ({
+      linked: isLinked(),
       stated: readSort(),
       places: readPlaces(),
       primary: findPrimary(),
