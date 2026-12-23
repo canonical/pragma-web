@@ -5,10 +5,11 @@ import {
 } from "@canonical/dataviews-core";
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import App from "./App.svelte";
 import Bar from "./Bar.fixtures.svelte";
+import Filters from "./Filters.fixtures.svelte";
 import records from "./blocks.json" with { type: "json" };
 import { type Block, blocks } from "./collection.js";
 import Parts from "./Parts.fixtures.svelte";
@@ -111,5 +112,42 @@ describe("the query bar and the table, in a browser", () => {
     (handle.element() as HTMLElement).focus();
     await userEvent.keyboard("{ArrowRight}");
     await expect.poll(read).toBeGreaterThan(before);
+  });
+});
+
+describe("the filters form, in a browser", () => {
+  it("keeps how a text matches, and its focus, over another provider", async () => {
+    const screen = await render(Filters, {
+      provider: setUp().provider,
+      primary: ["kind"],
+    });
+    await screen.getByText("More filters").click();
+    const match = screen.getByRole("combobox").first();
+    (match.element() as HTMLElement).focus();
+    const before = match.element();
+    await screen.rerender({ provider: setUp().provider });
+    expect(screen.container.querySelector("details")?.open).toBe(true);
+    expect(before.isConnected).toBe(true);
+    await expect.element(match).toHaveFocus();
+  });
+});
+
+describe("the narrow bar, in a browser", () => {
+  it("gives the summary its focus back, and the entry once widened", async () => {
+    await page.viewport(400, 800);
+    const { provider } = setUp("kind=group&size=10");
+    const screen = await render(Bar, { provider });
+    const summary = screen.getByRole("button", { name: "Filters, 1 applied" });
+    await expect
+      .element(screen.getByRole("combobox", { name: "Search items" }))
+      .toBeInTheDocument();
+    await summary.click();
+    await screen.getByRole("button", { name: "Close filters" }).click();
+    await expect.element(summary).toHaveFocus();
+    await summary.click();
+    await page.viewport(1200, 800);
+    await expect
+      .element(screen.getByRole("combobox", { name: "Filter items" }))
+      .toHaveFocus();
   });
 });

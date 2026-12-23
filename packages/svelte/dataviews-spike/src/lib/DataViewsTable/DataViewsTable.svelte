@@ -99,7 +99,9 @@
   setTable({ columns: arrangement });
   const { shown, headings, waiting, geometry } = $derived(arrangement.state);
   useSteadyFocus(() => shown);
-  const sort = useMachine(createSortControls, () => ({}));
+  const sort = useMachine(createSortControls, () => ({
+    columns: arrangement.machine.state,
+  }));
   const { places, primary, refusal, linked } = $derived(sort.state);
 
   // What the application draws in place of a value or a heading.

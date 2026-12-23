@@ -1,7 +1,5 @@
 import type { RowRecord } from "@canonical/dataviews-core";
-import type {
-  ColumnControls,
-} from "@canonical/dataviews-core/bindings";
+import type { ColumnControls } from "@canonical/dataviews-core/bindings";
 import type { DataTableColumn } from "../../types/api/columns.js";
 
 /** One column with its heading as text. */

@@ -3,7 +3,7 @@ import type {
   Machine,
 } from "@canonical/dataviews-core/bindings";
 import { untrack } from "svelte";
-import { getRoot } from "../DataViews/context.js";
+import { type DataViewsRoot, getRoot } from "../DataViews/context.js";
 import readChannel from "./readChannel.js";
 
 /** A machine for the component's life, and its state as the markup reads it. */
@@ -20,6 +20,7 @@ export type HeldMachine<TState, TMachine> = {
  *
  * @param create - The core's own `createX`.
  * @param getConfig - The machine's config, read as it changes.
+ * @param root - The root's value, for a part that speaks elsewhere.
  */
 export default function useMachine<
   TState,
@@ -34,8 +35,8 @@ export default function useMachine<
     readonly state: { readonly get: () => TState };
   },
   getConfig: () => TConfig,
+  root: DataViewsRoot = getRoot(),
 ): HeldMachine<TState, TMachine> {
-  const root = getRoot();
   const readWords = () => ({
     messages: root.messages,
     names: root.names,

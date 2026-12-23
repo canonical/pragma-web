@@ -5,7 +5,6 @@
     type QuickFilters,
     readKeyPress,
   } from "@canonical/dataviews-core/bindings";
-  import { moveFocus } from "@canonical/dataviews-core/focus";
   import HiddenFields from "../common/HiddenFields.svelte";
   import { getRoot } from "../DataViews/context.js";
 
@@ -104,7 +103,6 @@
     role={root.hydrated ? "dialog" : undefined}
     aria-labelledby={root.hydrated ? uid : undefined}
     tabindex="-1"
-    data-control={filter.panelId}
     class="ds filter-button-panel surface"
     onkeydown={press}
     onbeforetoggle={({ newState }) => {
@@ -115,10 +113,11 @@
     ontoggle={({ newState }) => {
       isOpen = newState === "open";
       if (isOpen && panel) {
-        moveFocus(
-          panel.parentElement ?? panel,
-          { kind: "control", id: filter.panelId },
+        // Not `moveFocus`: it would take a radio that Tab does not reach.
+        const first = panel.querySelector<HTMLElement>(
+          ":is(input, button):not(:disabled, [type=hidden], [tabindex^='-'])",
         );
+        (first ?? panel).focus();
       }
       // The press that closed it can have moved focus on already.
       else if (hadFocus && document.activeElement === document.body) {
@@ -128,6 +127,7 @@
   >
     <form
       class="body"
+      data-control={filter.panelId}
       method={filter.hidden === null ? undefined : "get"}
       onsubmit={(event) => event.preventDefault()}
     >

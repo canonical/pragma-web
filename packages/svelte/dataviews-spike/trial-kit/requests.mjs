@@ -72,7 +72,10 @@ const saveAs = (name) => [
     await page.keyboard.press("Enter");
   },
 ];
-const clear = ["clear", (page) => page.fill("#search", "")];
+const clear = [
+  "clear",
+  (page) => page.locator(".data-views-query-bar .button.clear").click(),
+];
 
 try {
   await visit("/load", [refresh, sort, back, refresh, forward, reload]);
@@ -85,7 +88,7 @@ try {
   const photo = ["open a photo", (page) => page.click("#modal")];
   await visit("/load", [photo, back, sort, back]);
   await visit("/initial", [refresh, sort, back]);
-  await visit("/initial", [clear, refresh, reload]);
+  await visit("/initial", [clear, refresh, back, forward, reload]);
   await visit("/initial?size=5", [refresh]);
   await visit("/initial?name__contains=node-1", [refresh, sort, back]);
   await visit("/initial-read", [refresh, sort, back, clear, refresh]);
@@ -95,7 +98,9 @@ try {
     [
       "open One",
       (page) =>
-        page.locator(".data-views-saved-views select").selectOption({ label: "One" }),
+        page
+          .locator(".data-views-saved-views select")
+          .selectOption({ label: "One" }),
     ],
     refresh,
     back,

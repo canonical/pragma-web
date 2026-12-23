@@ -1,5 +1,8 @@
 <script lang="ts">
-  import type { Filters, FiltersControl } from "@canonical/dataviews-core/bindings";
+  import type {
+    Filters,
+    FiltersControl,
+  } from "@canonical/dataviews-core/bindings";
   import { getRoot } from "../DataViews/context.js";
   import FilterAction from "./FilterAction.svelte";
 

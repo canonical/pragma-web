@@ -3,10 +3,12 @@
   import {
     DataTableSettingsMenu,
     DataViews,
+    DataViewsActionBar,
     DataViewsFilters,
     DataViewsPagination,
     DataViewsQueryBar,
     DataViewsSavedViews,
+    DataViewsSearch,
     DataViewsSortPanel,
     DataViewsTable,
   } from "../../src/lib/index.js";
@@ -32,7 +34,7 @@
 
 <DataViews {provider} {messages}>
   {#each parts as part, at (at)}
-    {@const { part: name, columns, settings, ...props } = read(part)}
+    {@const { part: name, columns, settings, actions, indicator, ...props } = read(part)}
     {#if name === "Table"}
       <DataViewsTable
         {...props}
@@ -47,6 +49,15 @@
       <DataViewsSavedViews {...props} />
     {:else if name === "SortPanel"}
       <DataViewsSortPanel {...props} />
+    {:else if name === "Search"}
+      <DataViewsSearch {...props} />
+    {:else if name === "ActionBar"}
+      {#snippet count()}{indicator}{/snippet}
+      <DataViewsActionBar {...props} indicator={indicator ? count : undefined}>
+        {#each actions as action (action)}
+          <button type="button">{action}</button>
+        {/each}
+      </DataViewsActionBar>
     {:else if name === "Pagination"}
       <DataViewsPagination {...props} />
     {:else}

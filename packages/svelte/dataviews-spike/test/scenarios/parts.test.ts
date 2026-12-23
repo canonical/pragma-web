@@ -19,6 +19,8 @@ const PARTS = [
   "Root",
   "MixedRecords",
   "Announcer",
+  "Search",
+  "ActionBar",
 ];
 
 // One for the file: Svelte keeps the first `ResizeObserver` it finds.
@@ -31,12 +33,7 @@ describe("the parts drawn", () => {
   });
   afterAll(() => uninstall());
 
-  // The query bar's narrow form, and the sheet it opens, are not drawn.
-  const drawn = listScenarios(PARTS).filter(
-    ({ id }) => !id.startsWith("BAR.NARROW"),
-  );
-
-  it.each(drawn)("$id $title", async ({ run }) => {
+  it.each(listScenarios(PARTS))("$id $title", async ({ run }) => {
     installFakeClock("every");
     await run(createMount(observer));
   });

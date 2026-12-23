@@ -14,7 +14,7 @@
   } from "@canonical/dataviews-core/bindings";
   import { tick, untrack } from "svelte";
   import type { DataViewsProps } from "../../types/api/root.js";
-  import readChannel from "../reactivity/readChannel.js";
+  import Announcer from "./Announcer.svelte";
   import { setRoot } from "./context.js";
 
   let {
@@ -60,8 +60,6 @@
       for (const stop of stops) stop();
     };
   });
-  // Lets the announcer speak while the root is mounted.
-  $effect(announcer.observe);
   // Reads the link that has the focus before any part is observed: the core
   // spells no href from then on, and the link goes.
   let handedId: string | undefined;
@@ -83,12 +81,4 @@
 </script>
 
 {@render children?.()}
-<div
-  class="ds data-views-announcer"
-  aria-live="polite"
-  aria-relevant="additions"
->
-  {#each readChannel(announcer.state) as { id, words: said } (id)}
-    <p>{said.join(" ")}</p>
-  {/each}
-</div>
+<Announcer {announcer} />
