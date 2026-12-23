@@ -433,9 +433,11 @@ describe("createQueryBar", () => {
       const { bar, readState } = createServerBar(
         "/m?cores__gte=3&cores__lte=1&status=melted&q=al&page=1&size=50",
       );
-      const { clauses, notices, clearHref, text } = readState();
+      const { clauses, notices, clearHref, clearFiltersHref, text } =
+        readState();
       expect(text).toBe("al");
       expect(params(clearHref)).toEqual(["page", "size"]);
+      expect(params(clearFiltersHref)).toEqual(["page", "q", "size"]);
       expect(
         clauses.map(({ kind, removeHref }) => [kind, ...params(removeHref)]),
       ).toEqual([
@@ -450,9 +452,10 @@ describe("createQueryBar", () => {
       const after = readState();
       expect([
         after.clearHref,
+        after.clearFiltersHref,
         ...after.clauses.map(({ removeHref }) => removeHref),
         ...after.notices.map(({ mergeHref }) => mergeHref),
-      ]).toEqual([null, null, null, null, null, null, null]);
+      ]).toEqual([null, null, null, null, null, null, null, null]);
       expect(after.text).toBe("");
     });
 
@@ -460,8 +463,8 @@ describe("createQueryBar", () => {
       const { readState } = createBar("status=failed&pool=melted", {
         isObserved: false,
       });
-      const { clauses, clearHref } = readState();
-      expect(clearHref).toBeNull();
+      const { clauses, clearHref, clearFiltersHref } = readState();
+      expect([clearHref, clearFiltersHref]).toEqual([null, null]);
       expect(clauses.map(({ removeHref }) => removeHref)).toEqual([null, null]);
     });
 

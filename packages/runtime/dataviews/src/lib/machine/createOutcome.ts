@@ -24,6 +24,9 @@ const waiting = new WeakMap<object, WaitingWords>();
  * @param result - The result the count is read from.
  * @param say - Says the words, through whoever speaks for the part then.
  * @returns What says, settles and drops an outcome.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function createOutcome(
   result: ReadonlyChannel<ResultGroupState<object>>,

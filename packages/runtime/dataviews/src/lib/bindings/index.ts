@@ -97,6 +97,7 @@ export { readKeyPress } from "../keyboard/index.js";
 export type { ResolvedLabels } from "../labels/index.js";
 export { resolveLabels } from "../labels/index.js";
 export type { BindingContext, FocusTarget, Machine } from "../machine/index.js";
+export { createOutcome } from "../machine/index.js";
 export { resolveMessages } from "../messages/index.js";
 export { isPlainClick } from "../navigation/index.js";
 export type {

@@ -171,6 +171,11 @@ export type QueryBarState = {
   readonly clearable: boolean;
   /** Where clearing leads, until scripts run; null without an address. */
   readonly clearHref: string | null;
+  /**
+   * Where clearing the filters alone leads, the search kept, as the narrow
+   * bar's sheet does, until scripts run; null without an address.
+   */
+  readonly clearFiltersHref: string | null;
   /** How many filters apply, for the narrow bar's button. */
   readonly applied: number;
   /** Narrow: the entry only searches and the chips are in the sheet. */
