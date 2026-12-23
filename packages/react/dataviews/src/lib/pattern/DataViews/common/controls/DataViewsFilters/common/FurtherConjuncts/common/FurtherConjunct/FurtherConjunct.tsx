@@ -1,5 +1,6 @@
 import {
   readProviderHost,
+  spellCommandHref,
   spellWireKey,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";
@@ -11,7 +12,6 @@ import {
 } from "../../../../../../../../../hooks/index.js";
 import { hasDestinations } from "../../../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
-import { spellCommandHref } from "../../../../../../utils/index.js";
 import type { FurtherConjunctProps } from "./types.js";
 import "./styles.css";
 

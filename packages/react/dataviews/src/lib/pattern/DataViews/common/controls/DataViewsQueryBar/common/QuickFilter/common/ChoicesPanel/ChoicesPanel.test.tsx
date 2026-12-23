@@ -13,6 +13,7 @@ import {
   type SchemaFieldDefinition,
   type SourceRefusal,
 } from "@canonical/dataviews-core";
+import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
@@ -28,7 +29,7 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
+import { isSameConjuncts } from "../../utils/index.js";
 import ChoicesPanel from "./ChoicesPanel.js";
 import type { ChoicesPanelProps } from "./types.js";
 

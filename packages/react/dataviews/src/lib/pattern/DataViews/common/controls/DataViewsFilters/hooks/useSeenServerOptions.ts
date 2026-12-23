@@ -1,6 +1,6 @@
 import type { Facet } from "@canonical/dataviews-core";
+import { listFacetOptions } from "@canonical/dataviews-core/bindings";
 import { useCallback, useMemo, useState } from "react";
-import { listFacetOptions } from "../../../utils/index.js";
 import type {
   UseSeenServerOptionsProps,
   UseSeenServerOptionsResult,

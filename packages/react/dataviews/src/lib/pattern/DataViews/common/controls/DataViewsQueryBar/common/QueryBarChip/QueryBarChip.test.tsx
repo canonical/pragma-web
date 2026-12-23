@@ -2,6 +2,10 @@
  * One applied clause's chip: what it reads from the query state, and what
  * it hands the bar.
  */
+import type {
+  QueryPredicateClause,
+  QuerySearchClause,
+} from "@canonical/dataviews-core/bindings";
 import {
   createMachineProvider,
   installPopoverStandIn,
@@ -11,7 +15,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import type { QueryPredicateClause, QuerySearchClause } from "../../types.js";
 import QueryBarChip from "./QueryBarChip.js";
 import type { QueryBarChipProps } from "./types.js";
 

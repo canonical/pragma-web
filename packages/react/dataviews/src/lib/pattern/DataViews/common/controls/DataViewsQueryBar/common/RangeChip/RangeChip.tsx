@@ -1,5 +1,13 @@
 import type { Predicate, QueryState } from "@canonical/dataviews-core";
-import { listConjuncts } from "@canonical/dataviews-core/bindings";
+import {
+  entryFormat,
+  listConjuncts,
+  readRangeBound,
+  speakRange,
+  spellCommandHref,
+  spellOperand,
+  spellOperator,
+} from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useMemo } from "react";
 import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
 import {
@@ -7,14 +15,6 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import { spellCommandHref } from "../../../../utils/index.js";
-import {
-  entryFormat,
-  readRangeBound,
-  speakRange,
-  spellOperand,
-  spellOperator,
-} from "../../utils/index.js";
 import type { RangeChipProps } from "./types.js";
 
 /** Which of the two bounds: the `gte`, or the `lte`. */

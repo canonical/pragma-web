@@ -4,12 +4,16 @@
  */
 
 import type { Announcer } from "../announcer/index.js";
+import type { SuggestedFacets } from "../clauses/index.js";
 import type { ResolvedLabels } from "../labels/index.js";
 import type { DataViewsMessages } from "../messages/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
 import type { DataViewsProvider } from "../provider/index.js";
+import type { Count, SourceRefusal } from "../result/index.js";
 import type { RowRecord } from "../rows/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
+import type { SourceCapabilities } from "../source/index.js";
+import type { QueryGroup } from "../store/index.js";
 
 /**
  * What every machine is built from: the provider, and the root's words. A
@@ -145,4 +149,43 @@ export type MachineCore<TState> = Pick<Machine<TState>, "state" | "observe"> & {
   readonly isCommanding: () => boolean;
   /** Whether anyone ever observed: a page without scripts never does. */
   readonly wasObserved: () => boolean;
+};
+
+/** Words that wait for a command's result, and say its count. */
+export type CountedWords = (count: Count) => string;
+
+/** What says a command's outcome once its result is counted. */
+export type Outcome = {
+  /** Say these words with the count, now or as the result lands. */
+  readonly say: (words: CountedWords) => void;
+  /** The answer moved: say what waited for it. */
+  readonly settle: () => void;
+  /** Say nothing of what waits. */
+  readonly drop: () => void;
+};
+
+/** The words a machine shows and says, and the schema they are read over. */
+export type ScopeWords = {
+  readonly schema: Schema<readonly SchemaFieldDefinition[]>;
+  readonly messages: DataViewsMessages;
+  readonly names: ResolvedLabels;
+};
+
+/** What a machine over the query reads it from, and speaks with. */
+export type MachineScope = {
+  readonly group: QueryGroup;
+  readonly schema: ScopeWords["schema"];
+  readonly capabilities: SourceCapabilities;
+  readonly outcome: Outcome;
+  /** The words as they were handed over last. */
+  readonly readWords: () => ScopeWords;
+  readonly readFacets: () => SuggestedFacets;
+  readonly say: (text: string) => void;
+  readonly sayRefusals: (refusals: readonly SourceRefusal[]) => void;
+  /** Say what became of a clause, with the count once its result lands. */
+  readonly sayClause: (
+    kind: "clauseAdded" | "clauseChanged" | "clauseRemoved",
+    clause: string,
+  ) => void;
+  readonly update: (next: Partial<MachineWords>) => void;
 };

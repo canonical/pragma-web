@@ -1,6 +1,7 @@
+import type { QueryBarDraft } from "@canonical/dataviews-core/bindings";
 import type { KeyboardEvent } from "react";
 import type { QueryChipProps } from "../../../../../../../component/QueryChip/index.js";
-import type { QueryBarDraft, QueryBarPart } from "../../types.js";
+import type { QueryBarPart } from "../../types.js";
 
 type OwnProps = {
   /** The chip's id, which prefixes its roving items. */

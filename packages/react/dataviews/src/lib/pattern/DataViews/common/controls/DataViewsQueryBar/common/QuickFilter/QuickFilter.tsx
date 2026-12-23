@@ -5,8 +5,13 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   assertInvariant,
+  listFieldConjuncts,
   listOfferedOperators,
+  listPanelConjuncts,
   type PredicateEdit,
+  readAppliedCount,
+  readQuickFilterOptions,
+  spellCommandHref,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { memo, useId, useMemo, useRef } from "react";
@@ -17,7 +22,6 @@ import {
   useIsHydrated,
 } from "../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
-import { spellCommandHref } from "../../../../utils/index.js";
 import { BoundsPanel } from "./common/BoundsPanel/index.js";
 import { ChoicesPanel } from "./common/ChoicesPanel/index.js";
 import { PanelForm } from "./common/PanelForm/index.js";
@@ -25,13 +29,7 @@ import { PresencePanel } from "./common/PresencePanel/index.js";
 import { TextPanel } from "./common/TextPanel/index.js";
 import { useFocusRescue } from "./hooks/index.js";
 import type { QuickFilterPanelProps, QuickFilterProps } from "./types.js";
-import {
-  isSameConjuncts,
-  listFieldConjuncts,
-  listPanelConjuncts,
-  readAppliedCount,
-  readQuickFilterOptions,
-} from "./utils/index.js";
+import { isSameConjuncts } from "./utils/index.js";
 
 /** The edit that leaves the query as it stands. */
 const NO_EDIT: PredicateEdit = Object.freeze({ remove: [], add: [] });

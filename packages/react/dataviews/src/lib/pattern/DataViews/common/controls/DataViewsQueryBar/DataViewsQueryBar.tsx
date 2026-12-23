@@ -6,10 +6,46 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   assertInvariant,
+  canTakeEntry,
+  chooseArrangement,
+  countAppliedFilters,
+  DRAFT_ID,
+  dropRefusedParams,
+  findContradictions,
+  findMissingPart,
+  findNextPart,
+  isRangeBound,
+  listChipClauses,
+  listFieldConjuncts,
   listOfferedOperators,
+  nameRefused,
   QUERY_KEYS,
+  type QueryBarChoice,
+  type QueryBarDraft,
+  type QueryBarOption,
+  type QueryClause,
+  type QueryContradiction,
   type QueryIssue,
+  type QueryPredicateClause,
+  type QueryRangeClause,
+  type QueryRefusedClause,
+  type QuerySearchClause,
+  readChoiceField,
+  readDraftId,
+  readDraftOperator,
+  readOpenEntry,
+  readPredicateDraft,
   readProviderHost,
+  readRangeBound,
+  readTypedOperator,
+  resolveTypedSymbol,
+  speakClause,
+  speakRange,
+  spellCommandHref,
+  spellOperand,
+  suggestOptions,
+  type TypedSymbolReading,
+  writeChoice,
 } from "@canonical/dataviews-core/bindings";
 import type { KeyboardEvent, ReactElement } from "react";
 import {
@@ -37,17 +73,12 @@ import {
   type MessageLineEntry,
 } from "./common/MessageLine/index.js";
 import { QueryBarChip } from "./common/QueryBarChip/index.js";
-import {
-  chooseArrangement,
-  listFieldConjuncts,
-  QuickFilter,
-} from "./common/QuickFilter/index.js";
+import { QuickFilter } from "./common/QuickFilter/index.js";
 import { RangeChip } from "./common/RangeChip/index.js";
 import { RefusedChip } from "./common/RefusedChip/index.js";
 import { SearchForm } from "./common/SearchForm/index.js";
 import { Sheet } from "./common/Sheet/index.js";
 import { SummaryButton } from "./common/SummaryButton/index.js";
-import { DRAFT_ID } from "./constants.js";
 import {
   useAnnounceOutcome,
   useClauseIds,
@@ -62,43 +93,9 @@ import {
 import type {
   DataViewsQueryBarPreset,
   DataViewsQueryBarProps,
-  QueryBarChoice,
-  QueryBarDraft,
-  QueryBarOption,
   QueryBarPart,
-  QueryClause,
-  QueryContradiction,
-  QueryPredicateClause,
-  QueryRangeClause,
-  QueryRefusedClause,
-  QuerySearchClause,
-  TypedSymbolReading,
 } from "./types.js";
-import {
-  canTakeEntry,
-  countAppliedFilters,
-  findContradictions,
-  findMissingPart,
-  findNextPart,
-  isRangeBound,
-  listChipClauses,
-  nameRefused,
-  readChoiceField,
-  readDraftId,
-  readDraftOperator,
-  readOpenEntry,
-  readPredicateDraft,
-  readRangeBound,
-  readTypedOperator,
-  resolveTypedSymbol,
-  speakClause,
-  speakRange,
-  spellOperand,
-  suggestOptions,
-  writeChoice,
-} from "./utils/index.js";
 import "./styles.css";
-import { dropRefusedParams, spellCommandHref } from "../../utils/index.js";
 
 const componentCssClassName = "ds data-views-query-bar";
 

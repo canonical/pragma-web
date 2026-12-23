@@ -1,8 +1,13 @@
 import type { Predicate } from "@canonical/dataviews-core";
 import {
+  dropRefusedParams,
+  listChipClauses,
   QUERY_KEYS,
+  type QueryClause,
   type QueryIssue,
   readProviderHost,
+  speakChip,
+  spellCommandHref,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
@@ -25,22 +30,15 @@ import Context from "../../../../../Context.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { DataViewsFilters } from "../../../DataViewsFilters/index.js";
 import { useAnnounceOutcome, useAnswerCount } from "../../hooks/index.js";
-import type { QueryClause } from "../../types.js";
 import {
   findFirstControl,
-  listChipClauses,
   runInvokerFallback,
-  speakChip,
   spellInvoker,
 } from "../../utils/index.js";
 import { AddFilterWalk } from "./common/AddFilterWalk/index.js";
 import { SheetChip } from "./common/SheetChip/index.js";
 import type { SheetProps } from "./types.js";
 import "./styles.css";
-import {
-  dropRefusedParams,
-  spellCommandHref,
-} from "../../../../utils/index.js";
 
 const componentCssClassName = "ds data-views-query-bar-sheet";
 

@@ -1618,6 +1618,30 @@ export const BAR_QUICK_CASES: readonly ScenarioCase[] = [
     },
   },
   {
+    id: "BAR.QUICK.19",
+    title: "A bound typed in part applies nothing, and says what it waits for",
+    part: "QueryBar",
+    given: {
+      records: HOSTS,
+      parts: [
+        {
+          part: "QueryBar",
+          quickFilters: [{ field: "memory", arrangement: "button" }],
+        },
+      ],
+    },
+    steps: [
+      { press: ["button", "memory"] },
+      { type: "64 G", on: ["textbox", "memory from"] },
+      { key: "Enter", on: ["textbox", "memory from"] },
+    ],
+    expect: {
+      filter: [],
+      controls: [["textbox", "memory from", { invalid: true }]],
+      saidOnce: ["Enter a value to apply this restriction."],
+    },
+  },
+  {
     id: "BAR.QUICK.11",
     title:
       "A presence panel opens on its checked radio and applies each choice",

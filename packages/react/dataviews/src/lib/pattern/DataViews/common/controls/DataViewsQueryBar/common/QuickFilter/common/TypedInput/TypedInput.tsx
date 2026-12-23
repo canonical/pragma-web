@@ -1,5 +1,5 @@
 import type { SourceRefusal } from "@canonical/dataviews-core";
-import { spellWireKey } from "@canonical/dataviews-core/bindings";
+import { spellOperand, spellWireKey } from "@canonical/dataviews-core/bindings";
 import { DateInput, TextInput } from "@canonical/react-ds-global-form";
 import type { ChangeEvent, KeyboardEvent, ReactElement } from "react";
 import { useId, useRef, useState } from "react";
@@ -7,7 +7,6 @@ import { useIsHydrated } from "../../../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import type { TypedInputProps } from "./types.js";
 import "./styles.css";
-import { spellOperand } from "../../../../utils/index.js";
 
 const componentCssClassName = "ds data-views-quick-filter-typed";
 

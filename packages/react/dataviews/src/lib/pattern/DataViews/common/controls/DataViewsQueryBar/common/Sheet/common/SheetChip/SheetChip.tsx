@@ -1,15 +1,15 @@
-import { readCondition } from "@canonical/dataviews-core/bindings";
-import type { ReactElement } from "react";
-import { QueryChip } from "../../../../../../../../../component/QueryChip/index.js";
-import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
-import type { QueryClause } from "../../../../types.js";
 import {
   nameRefused,
+  type QueryClause,
+  readCondition,
   showOperand,
   speakChip,
   spellOperand,
   spellOperator,
-} from "../../../../utils/index.js";
+} from "@canonical/dataviews-core/bindings";
+import type { ReactElement } from "react";
+import { QueryChip } from "../../../../../../../../../component/QueryChip/index.js";
+import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import type { SheetChipProps } from "./types.js";
 
 /**

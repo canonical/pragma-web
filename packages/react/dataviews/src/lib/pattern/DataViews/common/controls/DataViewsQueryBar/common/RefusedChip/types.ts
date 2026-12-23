@@ -1,6 +1,6 @@
 import type { QueryGroup } from "@canonical/dataviews-core";
+import type { QueryRefusedClause } from "@canonical/dataviews-core/bindings";
 import type { QueryChipProps } from "../../../../../../../component/QueryChip/index.js";
-import type { QueryRefusedClause } from "../../types.js";
 
 type OwnProps = {
   /** The parameter the link carried, and why it was refused. */

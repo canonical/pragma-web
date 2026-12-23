@@ -2,6 +2,7 @@
  * A field's two bounds as one chip: what it reads from the query state,
  * and what it hands the bar.
  */
+import type { QueryRangeClause } from "@canonical/dataviews-core/bindings";
 import {
   createMachineProvider,
   installPopoverStandIn,
@@ -11,7 +12,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import type { QueryRangeClause } from "../../types.js";
 import RangeChip from "./RangeChip.js";
 import type { RangeChipProps } from "./types.js";
 

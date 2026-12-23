@@ -1,6 +1,7 @@
 import type { PredicateOperand } from "@canonical/dataviews-core";
 import {
   assertInvariant,
+  listFacetOptions,
   listOfferedOperators,
   spellWireKey,
 } from "@canonical/dataviews-core/bindings";
@@ -17,7 +18,6 @@ import {
   NO_RECORDS,
   SET_OPERATOR_SWITCH_MESSAGES,
 } from "../../../../../../constants.js";
-import { listFacetOptions } from "../../../../../../utils/index.js";
 import { useFieldFacets } from "../../hooks/index.js";
 import type { ChoicesPanelProps } from "./types.js";
 import "./styles.css";

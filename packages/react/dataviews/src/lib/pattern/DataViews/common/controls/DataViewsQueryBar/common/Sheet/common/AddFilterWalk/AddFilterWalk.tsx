@@ -6,8 +6,13 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   assertInvariant,
+  entryFormat,
+  listChipClauses,
   listConjuncts,
+  type QueryBarOption,
   readKeyPress,
+  speakClause,
+  suggestOptions,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
@@ -19,16 +24,7 @@ import {
 } from "react";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import { useSuggestedFacets } from "../../../../hooks/index.js";
-import type {
-  DataViewsQueryBarPreset,
-  QueryBarOption,
-} from "../../../../types.js";
-import {
-  entryFormat,
-  listChipClauses,
-  speakClause,
-  suggestOptions,
-} from "../../../../utils/index.js";
+import type { DataViewsQueryBarPreset } from "../../../../types.js";
 import { StepListbox } from "../StepListbox/index.js";
 import { useWalk } from "./hooks/index.js";
 import type { AddFilterWalkProps } from "./types.js";

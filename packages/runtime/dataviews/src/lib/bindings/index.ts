@@ -1,8 +1,63 @@
 /** Shared machinery for framework bindings; no application calls it. */
 
 export type { Announcer } from "../announcer/index.js";
+export { createAnnouncer } from "../announcer/index.js";
 export { assertInvariant } from "../assertion/index.js";
-export { spellCommandHref } from "../clauses/index.js";
+export type {
+  PlacedConjunct,
+  QueryBarChoice,
+  QueryBarDraft,
+  QueryBarOption,
+  QueryBarSession,
+  QueryBarSessionAction,
+  QueryClause,
+  QueryContradiction,
+  QueryPredicateClause,
+  QueryRangeClause,
+  QueryRefusedClause,
+  QuerySearchClause,
+  TypedSymbolReading,
+} from "../clauses/index.js";
+export {
+  canTakeEntry,
+  chooseArrangement,
+  countAppliedFilters,
+  DRAFT_ID,
+  dropRefusedParams,
+  entryFormat,
+  findContradictions,
+  findMissingPart,
+  findNextPart,
+  isRangeBound,
+  listChipClauses,
+  listFacetOptions,
+  listFieldConjuncts,
+  listPanelConjuncts,
+  listParts,
+  nameRefused,
+  placeConjuncts,
+  readAnswerCount,
+  readAppliedCount,
+  readChoiceField,
+  readDraftId,
+  readDraftOperator,
+  readOpenEntry,
+  readPredicateDraft,
+  readQuickFilterOptions,
+  readRangeBound,
+  readTypedOperator,
+  reduceSession,
+  resolveTypedSymbol,
+  showOperand,
+  speakChip,
+  speakClause,
+  speakRange,
+  spellCommandHref,
+  spellOperand,
+  spellOperator,
+  suggestOptions,
+  writeChoice,
+} from "../clauses/index.js";
 export type {
   DisplayEntry,
   DisplayPagination,
@@ -92,6 +147,7 @@ export type {
   QuickFilters,
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
+export { createQuickFilters, reduceFilterWalk } from "../quickFilters/index.js";
 export type { FacetValue, QueryIssue } from "../result/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {

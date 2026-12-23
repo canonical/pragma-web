@@ -10,6 +10,7 @@ import {
   declareCapabilities,
   type SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
@@ -26,7 +27,7 @@ import {
 } from "../../../../../../../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts, listFieldConjuncts } from "../../utils/index.js";
+import { isSameConjuncts } from "../../utils/index.js";
 import PresencePanel from "./PresencePanel.js";
 import type { PresencePanelProps } from "./types.js";
 

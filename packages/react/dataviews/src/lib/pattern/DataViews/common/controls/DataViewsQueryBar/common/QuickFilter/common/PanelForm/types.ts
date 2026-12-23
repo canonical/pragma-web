@@ -1,5 +1,5 @@
+import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactNode } from "react";
-import type { PlacedConjunct } from "../../../../types.js";
 
 type OwnProps = {
   /**

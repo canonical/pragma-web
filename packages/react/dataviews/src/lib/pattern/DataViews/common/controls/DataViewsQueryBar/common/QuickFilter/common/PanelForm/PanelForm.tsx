@@ -1,6 +1,7 @@
 import type { QueryState } from "@canonical/dataviews-core";
 import {
   type PredicateRef,
+  placeConjuncts,
   type QueryDestination,
   spellWireKey,
   spellWireValues,
@@ -14,7 +15,6 @@ import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import { HiddenQueryFields } from "../../../../../HiddenQueryFields/index.js";
 import type { PanelFormProps } from "./types.js";
 import "./styles.css";
-import { placeConjuncts } from "../../../../utils/index.js";
 
 const componentCssClassName = "ds data-views-quick-filter-form";
 

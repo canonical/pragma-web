@@ -1,11 +1,11 @@
 import type { QueryGroup } from "@canonical/dataviews-core";
-import type { KeyboardEvent } from "react";
 import type {
   QueryBarDraft,
-  QueryBarPart,
   QueryPredicateClause,
   QuerySearchClause,
-} from "../../types.js";
+} from "@canonical/dataviews-core/bindings";
+import type { KeyboardEvent } from "react";
+import type { QueryBarPart } from "../../types.js";
 import type { DraftChipProps } from "../DraftChip/index.js";
 
 /** The session's Entry, while it stands in this chip. */

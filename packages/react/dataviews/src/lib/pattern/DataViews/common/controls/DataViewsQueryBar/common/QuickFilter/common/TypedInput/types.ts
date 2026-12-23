@@ -4,8 +4,8 @@ import type {
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
+import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
-import type { PlacedConjunct } from "../../../../types.js";
 
 type OwnProps = {
   readonly definition: Extract<
