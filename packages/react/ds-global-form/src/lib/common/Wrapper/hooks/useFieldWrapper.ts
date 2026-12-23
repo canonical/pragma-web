@@ -17,6 +17,8 @@ type UseFieldWrapperOptions = {
   unregisterOnUnmount?: boolean;
 };
 
+const EMPTY_REGISTER_OPTIONS: RegisterOptions = {};
+
 /**
  * Hook to provide field wrapper utilities
  * @param name - The name of the field
@@ -30,8 +32,8 @@ const useFieldWrapper = (
     label,
     isOptional = false,
     hasDescription = false,
-    userRegisterProps = {},
-    nestedRegisterProps = {},
+    userRegisterProps = EMPTY_REGISTER_OPTIONS,
+    nestedRegisterProps = EMPTY_REGISTER_OPTIONS,
     unregisterOnUnmount = true,
   } = options;
 
@@ -48,7 +50,6 @@ const useFieldWrapper = (
     hasDescription,
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Comparing the `name` suffices
   const registerProps = useMemo(() => {
     const props: RegisterOptions = {};
     // We take advantage of the declaration of optionality to map to the required prop
@@ -59,11 +60,14 @@ const useFieldWrapper = (
       };
     }
     return {
+      // Explicitly clear `required` when optional so toggling `isOptional`
+      // from `false` to `true` removes the previously registered RHF rule.
+      required: false,
       ...nestedRegisterProps,
       ...props,
       ...userRegisterProps,
     };
-  }, [name]);
+  }, [name, isOptional, label, nestedRegisterProps, userRegisterProps]);
 
   const { unregister } = useFormContext();
 

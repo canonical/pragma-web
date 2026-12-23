@@ -6,25 +6,27 @@ const componentCssClassName = "ds form";
 
 /**
  * Renders the shared form markup wrapped in a FormProvider.
+ * Defaults `noValidate` to `true` so react-hook-form validates empty required
+ * fields instead of browser constraint tooltips intercepting submission.
  */
 function FormShell({
-  id,
   className,
-  style,
   children,
   onSubmit,
   methods,
+  noValidate = true,
+  ...rest
 }: Omit<FormProps, "defaultValues" | "mode"> & {
   methods: NonNullable<FormProps["methods"]>;
 }): React.ReactElement {
   return (
     <FormProvider {...methods}>
       <form
-        id={id}
+        {...rest}
         className={[componentCssClassName, "subgrid", className]
           .filter(Boolean)
           .join(" ")}
-        style={style}
+        noValidate={noValidate}
         onSubmit={methods.handleSubmit(onSubmit)}
       >
         {children}
@@ -39,7 +41,7 @@ function FormShell({
 function ExternalForm({
   methods,
   ...rest
-}: FormProps & {
+}: Omit<FormProps, "defaultValues" | "mode"> & {
   methods: NonNullable<FormProps["methods"]>;
 }): React.ReactElement {
   return <FormShell {...rest} methods={methods} />;

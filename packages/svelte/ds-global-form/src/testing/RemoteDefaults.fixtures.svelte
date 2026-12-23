@@ -29,7 +29,5 @@
   <Field {...bindRemoteField(fields.selectMany, "select", { multiple: true, defaultValue: ["a"] })} label="Select many" {options} />
   <Field {...bindRemoteField(fields.choices, "choices", { defaultValue: "b" })} label="Choices" {options} />
   <Field {...bindRemoteField(fields.choicesMany, "choices", { multiple: true, defaultValue: ["a"] })} label="Choices many" {options} />
-  <Field {...bindRemoteField(fields.rating, "rating", { defaultValue: 4 })} label="Rating" />
-  <Field {...bindRemoteField(fields.color, "color", { defaultValue: "#e95420" })} label="Color" />
   <Field {...bindRemoteField(fields.custom, "custom", { type: "number", defaultValue: 3 })} label="Custom" component={CustomScore} step={1} />
 </form>

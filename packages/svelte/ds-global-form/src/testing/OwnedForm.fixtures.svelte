@@ -7,12 +7,16 @@
   // value to local state instead, printed for the test to read.
   let {
     owner,
+    novalidate,
+    onsubmit,
     fields,
     bound,
     value = $bindable(),
     show = true,
   }: {
     owner?: FormOwner;
+    novalidate?: boolean;
+    onsubmit?: (event: SubmitEvent) => void;
     fields: FieldProps[];
     bound?: FieldProps;
     value?: unknown;
@@ -20,7 +24,14 @@
   } = $props();
 </script>
 
-<Form {owner} onsubmit={(event) => event.preventDefault()}>
+<Form
+  {owner}
+  {novalidate}
+  onsubmit={(event) => {
+    event.preventDefault();
+    onsubmit?.(event);
+  }}
+>
   {#if show}{#each fields as field (field)}<Field {...field} />{/each}{/if}
   {#if bound}<Bound of={Field} {...bound} bind:value />{/if}
 </Form>

@@ -117,8 +117,8 @@ export type FormOwner<Values extends FormValues = FormValues> = {
   /** Called when the user leaves the field. */
   blur?(name: Path<Values>): void;
   /**
-   * Called when the form is submitted, after native validation passed. Call
-   * `event.preventDefault()` to stop the browser posting the form.
+   * Called when the form is submitted. Call `event.preventDefault()` to stop
+   * the browser posting the form.
    */
   submit?(event: SubmitEvent): void;
   /**

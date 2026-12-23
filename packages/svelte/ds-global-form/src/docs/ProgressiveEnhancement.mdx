@@ -148,9 +148,11 @@ posts it.
   post can skip the browser. With the same rules, a form the owner lets
   through is one the action accepts.
 - **Keep the native constraints.** They are what checks the form without
-  JavaScript, and the browser checks them before the owner, so a missing
-  required value shows the browser's message. Add `novalidate` to the `Form`
-  only if the owner checks every constraint itself.
+  JavaScript. An owned `Form` disables native browser validation once hydrated
+  so the owner shows its own messages for empty required fields, while the
+  server-rendered HTML omits `novalidate` so browser validation still runs when
+  JavaScript is off. Pass `novalidate={false}` to run browser validation before
+  the owner.
 - **Seed the owner from `form.values` and `form.errors`.** The owner renders
   on the server too: seeded, it shows the action's answer after a post without
   JavaScript. Derived from `form`, it is seeded again by every answer, such as

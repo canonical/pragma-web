@@ -1,15 +1,20 @@
 <script lang="ts" generics="Value extends string = string">
-  import splitChromeProps from "../../common/splitChromeProps.js";
+  import useOwnedField from "../../common/useOwnedField.svelte.js";
   import Wrapper from "../../common/Wrapper/Wrapper.svelte";
   import { ComboboxInput } from "../../subcomponent/ComboboxInput/index.js";
   import type { ComboboxFieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: ComboboxFieldProps<Value> = $props();
 
-  const { chrome, control } = $derived(splitChromeProps(props));
+  const owned = useOwnedField(
+    () => props.name,
+    () => value,
+    (next) => (value = next),
+  );
+  const { chrome, control } = $derived(owned.split(props));
 </script>
 
-<Wrapper {...chrome} onhide={() => (value = undefined)}>{#snippet children(controlProps)}<ComboboxInput {...control} id={controlProps.id} aria-labelledby={controlProps["aria-labelledby"]} aria-describedby={controlProps["aria-describedby"]} aria-errormessage={controlProps["aria-errormessage"]} aria-invalid={controlProps["aria-invalid"]} aria-required={controlProps["aria-required"]} name={chrome.name} bind:value />{/snippet}</Wrapper>
+<Wrapper {...chrome} onhide={owned.clear}>{#snippet children(controlProps)}<ComboboxInput {...control} id={controlProps.id} aria-labelledby={controlProps["aria-labelledby"]} aria-describedby={controlProps["aria-describedby"]} aria-errormessage={controlProps["aria-errormessage"]} aria-invalid={controlProps["aria-invalid"]} aria-required={controlProps["aria-required"]} name={chrome.name} bind:value={owned.getValue, owned.setValue} />{/snippet}</Wrapper>
 
 <!-- @component
 ComboboxInput wrapped with field chrome. Bind `value` for two-way binding. The

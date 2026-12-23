@@ -83,11 +83,26 @@ describe("ColorInput", () => {
     expect(page.container.querySelector(".color-popover")).not.toBeNull();
   });
 
-  it("starts the field at black", async () => {
-    const page = await render(ColorField, { name: "brand", label: "Brand" });
+  it("starts the field at black and drops its value when hidden", async () => {
+    const shown = { of: ColorField, name: "brand", label: "Brand" };
+    const page = await render(Bound, {
+      ...shown,
+      value: "#ff0000",
+      condition: () => true,
+    });
     expect(page.container.querySelector(".color-value")?.textContent).toBe(
-      "#000000",
+      "#ff0000",
     );
+    await page.rerender({ ...shown, condition: () => false });
+    await expect.poll(() => readBound(page.container)).toBeNull();
+
+    const defaultPage = await render(ColorField, {
+      name: "brand",
+      label: "Brand",
+    });
+    expect(
+      defaultPage.container.querySelector(".color-value")?.textContent,
+    ).toBe("#000000");
   });
 });
 
@@ -136,5 +151,14 @@ describe("RatingInput", () => {
     expect(
       one.container.querySelector(".ds-visually-hidden")?.textContent,
     ).toBe("1 of 1 star");
+
+    const shown = { of: RatingField, name: "stars", label: "Stars" };
+    const conditional = await render(Bound, {
+      ...shown,
+      value: 3,
+      condition: () => true,
+    });
+    await conditional.rerender({ ...shown, condition: () => false });
+    await expect.poll(() => readBound(conditional.container)).toBeNull();
   });
 });

@@ -1,23 +1,54 @@
 /**
- * Public package surface: the Field and Form patterns with their types, the
+ * Public package surface: the Field and Form patterns with their types, every
+ * individual `*Field` component (tree-shakeable and automatically connected to
+ * an enclosing `Form`'s owner), the Field chrome subcomponents (`FieldLabel`,
+ * `FieldDescription`, `FieldError`, also attached on `Field`), the
  * presentational inputs (with bindable values, usable outside a form), the
  * form owner helpers, the remote validation and options helpers, and the
- * phone helpers for decoding a form posted without JavaScript. The field
- * components and the Field chrome are reached through the Field pattern.
+ * phone helpers for decoding a form posted without JavaScript.
  *
  * @module
  */
-export type {
-  ColorInputProps,
-  HexFormat,
-  RatingInputProps,
-  RatingScale,
-} from "./_work_in_progress/index.js";
-export {
-  ColorInput,
-  RatingInput,
-} from "./_work_in_progress/index.js";
 export { VALIDITY_EVENT } from "./common/constants.js";
+export type {
+  CheckboxFieldProps,
+  ChoicesFieldProps,
+  ComboboxFieldProps,
+  DateFieldProps,
+  DateTimeFieldProps,
+  FileUploadFieldProps,
+  HiddenFieldProps,
+  NumberFieldProps,
+  PasswordFieldProps,
+  PhoneFieldProps,
+  RangeFieldProps,
+  RichChoiceOption,
+  RichChoicesFieldProps,
+  SelectFieldProps,
+  SwitchFieldProps,
+  TextareaFieldProps,
+  TextFieldProps,
+  TimeFieldProps,
+} from "./component/index.js";
+export {
+  CheckboxField,
+  ChoicesField,
+  ComboboxField,
+  DateField,
+  DateTimeField,
+  FileUploadField,
+  HiddenField,
+  NumberField,
+  PasswordField,
+  PhoneField,
+  RangeField,
+  RichChoicesField,
+  SelectField,
+  SwitchField,
+  TextareaField,
+  TextField,
+  TimeField,
+} from "./component/index.js";
 export * from "./pattern/index.js";
 export type {
   CheckboxInputProps,
@@ -31,11 +62,15 @@ export type {
   ComboboxPopoverProps,
   DateInputProps,
   DateTimeInputProps,
+  DescriptionProps as FieldDescriptionProps,
+  ErrorProps as FieldErrorProps,
   FileMessage,
   FileMessageLevel,
   FileUploadInputProps,
   FileUploadMessages,
   HiddenInputProps,
+  LabelMessages,
+  LabelProps as FieldLabelProps,
   NumberInputProps,
   PasswordInputProps,
   PhoneCountry,
@@ -43,6 +78,7 @@ export type {
   PhoneValue,
   RadioInputProps,
   RangeInputProps,
+  RequiredIndicator,
   SelectInputProps,
   SwitchInputProps,
   TextareaInputProps,
@@ -59,8 +95,11 @@ export {
   ComboboxPopover,
   DateInput,
   DateTimeInput,
+  Description as FieldDescription,
+  Error as FieldError,
   FileUploadInput,
   HiddenInput,
+  Label as FieldLabel,
   NumberInput,
   PasswordInput,
   PhoneInput,

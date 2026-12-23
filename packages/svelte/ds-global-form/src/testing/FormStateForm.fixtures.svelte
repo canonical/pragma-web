@@ -2,8 +2,9 @@
   import { Field, Form } from "../lib/pattern/index.js";
   import { createFormState } from "../lib/utils/index.js";
 
-  // A Form whose owner is created inline, as the docs show. `novalidate` lets
-  // the owner's messages replace the browser's own.
+  // A Form whose owner is created inline, as the docs show. An owned Form
+  // disables native browser validation on the client so the owner's messages
+  // replace the browser's own.
   let {
     onsubmit,
     onSubmit,
@@ -14,7 +15,6 @@
 </script>
 
 <Form
-  novalidate
   {onsubmit}
   owner={createFormState<{ email?: string }>({
     validate: (values) => ({

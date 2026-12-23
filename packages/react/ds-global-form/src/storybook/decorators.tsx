@@ -44,6 +44,7 @@ export const form = ({
             className={[formCssClassName, "subgrid", className]
               .filter(Boolean)
               .join(" ")}
+            noValidate
             onSubmit={methods.handleSubmit(() => {})}
           >
             <Story />

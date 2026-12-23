@@ -6,10 +6,13 @@ import "@canonical/styles-ds-global-form/subcomponent/Field/Description/styles.c
 const componentCssClassName = "ds field-description";
 
 /**
- * description of the Description component
+ * The description of a field: supporting help text shown with the label.
+ * Part of the Field chrome, exported tree-shakeably as `FieldDescription`
+ * and attached on `Field` as `Field.Description`.
+ *
  * @returns {React.ReactElement} - Rendered Description
  *
- * `import { Description } from "@canonical/react-ds-global-form";`
+ * `import { Field, FieldDescription } from "@canonical/react-ds-global-form";`
  */
 const Description = ({
   id,
@@ -27,6 +30,8 @@ const Description = ({
     </p>
   );
 };
+
+Description.displayName = "Field.Description";
 
 /**
  * @implements ds:global.subcomponent.field-description

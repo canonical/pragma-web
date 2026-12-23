@@ -121,6 +121,14 @@ describe("An owner that validates before enhance posts", () => {
       .toEqual([{ name: "", email: "ada@example.com" }]);
   });
 
+  it("shows the owner's schema message when an empty required field is submitted", async () => {
+    const { enhance, posts } = createEnhance(respond);
+    const page = await render(OwnedActionForm, { enhance });
+    (page.container.querySelector("form") as HTMLFormElement).requestSubmit();
+    await expect.element(page.getByText("Enter a valid email")).toBeVisible();
+    expect(posts).toEqual([]);
+  });
+
   it("is seeded from the action's values and errors", async () => {
     const { enhance } = createEnhance(respond);
     const page = await render(OwnedActionForm, {

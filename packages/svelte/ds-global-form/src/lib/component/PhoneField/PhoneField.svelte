@@ -1,15 +1,20 @@
 <script lang="ts">
-  import splitChromeProps from "../../common/splitChromeProps.js";
+  import useOwnedField from "../../common/useOwnedField.svelte.js";
   import Wrapper from "../../common/Wrapper/Wrapper.svelte";
   import { PhoneInput } from "../../subcomponent/PhoneInput/index.js";
   import type { PhoneFieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: PhoneFieldProps = $props();
 
-  const { chrome, control } = $derived(splitChromeProps(props));
+  const owned = useOwnedField(
+    () => props.name,
+    () => value,
+    (next) => (value = next),
+  );
+  const { chrome, control } = $derived(owned.split(props));
 </script>
 
-<Wrapper {...chrome} onhide={() => (value = undefined)}>{#snippet children(controlProps)}{@const { required: _required, ...numberProps } = controlProps}<PhoneInput {...control} {...numberProps} name={chrome.name} bind:value />{/snippet}</Wrapper>
+<Wrapper {...chrome} onhide={owned.clear}>{#snippet children(controlProps)}{@const { required: _required, ...numberProps } = controlProps}<PhoneInput {...control} {...numberProps} name={chrome.name} bind:value={owned.getValue, owned.setValue} />{/snippet}</Wrapper>
 
 <!-- @component
 PhoneInput wrapped with field chrome. The single composite value (an E.164

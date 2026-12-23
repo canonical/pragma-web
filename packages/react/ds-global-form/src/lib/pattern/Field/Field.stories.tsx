@@ -153,10 +153,6 @@ export const TypeDate: Story = {
   args: { name: "starts_on", inputType: "date", label: "Start date" },
 };
 
-export const TypeColor: Story = {
-  args: { name: "brand", inputType: "color", label: "Brand colour" },
-};
-
 /**
  * A custom input: `inputType: "custom"` renders the supplied `CustomComponent`,
  * which owns its form binding and accessible label.

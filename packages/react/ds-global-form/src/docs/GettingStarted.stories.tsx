@@ -302,7 +302,6 @@ export const InputTypes: Story = {
       />
       <Field name="range" inputType="range" label="Volume" min={0} max={100} />
       <Field name="date" inputType="date" label="Start date" />
-      <Field name="color" inputType="color" label="Brand color" />
     </Form>
   ),
 };

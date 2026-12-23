@@ -1,7 +1,5 @@
 <script lang="ts" generics="Extra extends Record<string, unknown> = Record<string, never>, Value = unknown, OptionValue extends string = string">
-  import { untrack } from "svelte";
-  import { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
-  import { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
+  import useOwnedField from "../../common/useOwnedField.svelte.js";
   import { CheckboxField } from "../../component/CheckboxField/index.js";
   import { ChoicesField } from "../../component/ChoicesField/index.js";
   import { ComboboxField } from "../../component/ComboboxField/index.js";
@@ -19,39 +17,15 @@
   import { TextareaField } from "../../component/TextareaField/index.js";
   import { TextField } from "../../component/TextField/index.js";
   import { TimeField } from "../../component/TimeField/index.js";
-  import { getFormOwnerContext, readOwnerValue } from "../../utils/index.js";
   import type { FieldProps } from "./types.js";
 
   let { value = $bindable(), ...props }: FieldProps<Extra, Value, OptionValue> =
     $props();
 
-  const readOwner = getFormOwnerContext();
-  const owner = $derived(readOwner());
-  // Inside a form with an owner, the field binds to the owner's value by name,
-  // unless the caller binds a defined value of its own.
-  const valueOwner = $derived(value === undefined ? owner : undefined);
-
-  /**
-   * Adds the owner's error (when no `error` is passed) and blur to a field's
-   * props. Any owner error shows: when errors exist is the owner's business.
-   */
-  const withOwner = (rest: Record<string, unknown>) => {
-    if (!owner) return rest;
-    const ownerOf = owner;
-    const name = props.name;
-    const onblur = rest.onblur as ((event: FocusEvent) => void) | undefined;
-    return {
-      ...rest,
-      error: rest.error ?? ownerOf.getError?.(name),
-      onblur: (event: FocusEvent) => {
-        onblur?.(event);
-        ownerOf.blur?.(name);
-      },
-    };
-  };
-
   // The field owns the native input type: `inputType` routes and `type` is
-  // dropped, so neither reaches the control.
+  // dropped, so neither reaches the control. Built-in `*Field` components
+  // connect to the enclosing form owner themselves; only `custom` needs the
+  // router to bridge the owner on its behalf.
   // biome-ignore lint/suspicious/noExplicitAny: each branch forwards the props of its own variant
   const routed = $derived.by((): any => {
     const {
@@ -59,34 +33,20 @@
       type: _type,
       ...rest
     } = props as Record<string, unknown>;
-    return withOwner(rest);
+    return rest;
   });
   // The bound value's type follows `inputType`, which the branches below
-  // narrow; these accessors carry it across without a cast per branch, and
-  // read and write the owner's value at the field's path when it is owned.
-  const getValue = () =>
-    (valueOwner ? readOwnerValue(valueOwner, props.name) : value) as never;
-  const setValue = (next: unknown) => {
-    if (Object.is(next, untrack(getValue))) return;
-    if (valueOwner) valueOwner.setValue(props.name, next);
-    else value = next as typeof value;
+  // narrow; these accessors carry the caller's local `value` across without a
+  // cast per branch, leaving owner binding to each built-in `*Field`.
+  const getLocal = () => value as never;
+  const setLocal = (next: unknown) => {
+    value = next as typeof value;
   };
-  // Owned checkboxes that share a name and give a `controlValue` hold an
-  // array of the checked ones' values, as react-hook-form's checkboxes do.
-  // `bind:group` takes no function binding, so it binds to an accessor.
-  const isOwnedGroup = $derived(
-    valueOwner !== undefined &&
-      (props as { controlValue?: string }).controlValue !== undefined,
+  const owned = useOwnedField(
+    () => props.name,
+    () => value,
+    (next) => (value = next),
   );
-  const ownedGroup = {
-    get current(): string[] {
-      const current: unknown = getValue();
-      return Array.isArray(current) ? current : [];
-    },
-    set current(next: string[]) {
-      setValue(next);
-    },
-  };
   // A custom component gets every prop but the routing ones, and renders its
   // own label, description and error, as React's `CustomComponent` does.
   // biome-ignore lint/suspicious/noExplicitAny: the component's props are the caller's
@@ -96,11 +56,11 @@
       component,
       ...forwarded
     } = props as Record<string, unknown>;
-    return { component, forwarded: withOwner(forwarded) };
+    return { component, forwarded: owned.withOwner(forwarded) };
   });
 </script>
 
-{#if props.inputType === "textarea"}<TextareaField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "checkbox"}{#if isOwnedGroup}<CheckboxField {...routed} bind:group={ownedGroup.current} />{:else}<CheckboxField {...routed} bind:value={getValue, setValue} />{/if}{:else if props.inputType === "switch"}<SwitchField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "rating"}<RatingField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "range"}<RangeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "select"}<SelectField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "choices"}<ChoicesField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "combobox"}<ComboboxField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "hidden"}<HiddenField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "date"}<DateField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "time"}<TimeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "datetime"}<DateTimeField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "file"}<FileUploadField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "color"}<ColorField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "phone"}<PhoneField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "password"}<PasswordField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "number"}<NumberField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "rich-choices"}<RichChoicesField {...routed} bind:value={getValue, setValue} />{:else if props.inputType === "custom"}<custom.component {...custom.forwarded} bind:value={getValue, setValue} />{:else}<TextField {...routed} inputType={props.inputType} bind:value={getValue, setValue} />{/if}
+{#if props.inputType === "textarea"}<TextareaField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "checkbox"}<CheckboxField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "switch"}<SwitchField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "range"}<RangeField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "select"}<SelectField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "choices"}<ChoicesField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "combobox"}<ComboboxField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "hidden"}<HiddenField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "date"}<DateField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "time"}<TimeField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "datetime"}<DateTimeField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "file"}<FileUploadField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "phone"}<PhoneField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "password"}<PasswordField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "number"}<NumberField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "rich-choices"}<RichChoicesField {...routed} bind:value={getLocal, setLocal} />{:else if props.inputType === "custom"}<custom.component {...custom.forwarded} bind:value={owned.getValue, owned.setValue} />{:else}<TextField {...routed} inputType={props.inputType} bind:value={getLocal, setLocal} />{/if}
 
 <!-- @component
 A form field pairs a single input with the meaning a user needs to act on it: a
@@ -109,6 +69,12 @@ routes on `inputType` to the matching field component, so one entry point
 drives every input. Bind `value`; its type follows `inputType`.
 
 `import { Field } from "@canonical/svelte-ds-global-form";`
+
+The field chrome is attached to the pattern as `Field.Label`,
+`Field.Description` and `Field.Error` (and exported tree-shakeably as
+`FieldLabel`, `FieldDescription` and `FieldError`): they render the label,
+help text and validation message the built-in fields use, so a control outside
+a `Form` or a custom field can carry the same chrome.
 
 @implements ds:global.pattern.field
 -->

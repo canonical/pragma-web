@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Attachment } from "svelte/attachments";
   import { VALIDITY_EVENT } from "../../common/constants.js";
-  import splitChromeProps from "../../common/splitChromeProps.js";
+  import useOwnedField from "../../common/useOwnedField.svelte.js";
   import Wrapper from "../../common/Wrapper/Wrapper.svelte";
   import {
     FileUploadInput,
@@ -14,7 +14,12 @@
 
   let { value = $bindable(), ...props }: FileUploadFieldProps = $props();
 
-  const { chrome, control } = $derived(splitChromeProps(props));
+  const owned = useOwnedField(
+    () => props.name,
+    () => value,
+    (next) => (value = next),
+  );
+  const { chrome, control } = $derived(owned.split(props));
   // The field's blur is the input's: it fires when focus leaves any of its
   // buttons, as React's bubbling `onBlur` on the input's root does.
   const { onblur, ...inputControl } = $derived(control);
@@ -22,7 +27,12 @@
   let uploadSummary = $state<UploadSummary>({ uploading: 0, failed: 0 });
   const messages = $derived({ ...defaultMessages, ...control.messages });
   const ruleMessage = $derived(
-    findFileUploadError(value ?? [], control, messages, uploadSummary),
+    findFileUploadError(
+      owned.getValue() ?? [],
+      control,
+      messages,
+      uploadSummary,
+    ),
   );
 
   const handleUploadStatusChange = (summary: UploadSummary) => {
@@ -73,7 +83,7 @@
   };
 </script>
 
-<Wrapper {...chrome} errorSlot="input" onhide={() => (value = undefined)}>{#snippet children(controlProps, error)}{@const { "aria-required": _ariaRequired, ...inputProps } = controlProps}<FileUploadInput {...inputProps} {...inputControl} onfocusout={onblur} required={controlProps.required} name={chrome.name} {error} onuploadstatuschange={handleUploadStatusChange} {@attach followRules} bind:files={value} />{/snippet}</Wrapper>
+<Wrapper {...chrome} errorSlot="input" onhide={owned.clear}>{#snippet children(controlProps, error)}{@const { "aria-required": _ariaRequired, ...inputProps } = controlProps}<FileUploadInput {...inputProps} {...inputControl} onfocusout={onblur} required={controlProps.required} name={chrome.name} {error} onuploadstatuschange={handleUploadStatusChange} {@attach followRules} bind:files={owned.getValue, owned.setValue} />{/snippet}</Wrapper>
 
 <!-- @component
 FileUploadInput in the field frame: a label, an optional description, and the

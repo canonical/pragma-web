@@ -500,20 +500,6 @@ export const goldenCases: Record<string, GoldenCase> = {
     },
     error: "Enter a phone number",
   },
-  color: { props: { inputType: "color", name: "brand", label: "Brand" } },
-  "color-inline": {
-    props: { inputType: "color", name: "brand", label: "Brand", swatches: [] },
-  },
-  rating: { props: { inputType: "rating", name: "stars", label: "Rating" } },
-  "rating-half": {
-    props: {
-      inputType: "rating",
-      name: "stars",
-      label: "Rating",
-      allowHalf: true,
-      count: 10,
-    },
-  },
   // The combobox cases. An open list with a highlighted item has no case:
   // React's ComboboxInput passes no `initialIsOpen` or
   // `initialHighlightedIndex` to downshift, and shows the list popover from an

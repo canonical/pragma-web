@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { renderWithForm } from "../../../testing/renderWithForm.js";
+import { Form } from "../../pattern/Form/index.js";
 import { HiddenField } from "./index.js";
 
 describe("HiddenField", () => {
@@ -31,5 +33,24 @@ describe("HiddenField", () => {
     expect(container.querySelector('input[type="hidden"]')).toHaveValue(
       "hidden-value",
     );
+  });
+
+  it("does not block form submission when empty", async () => {
+    const onSubmit = vi.fn();
+    const { container } = render(
+      <Form onSubmit={onSubmit}>
+        <HiddenField name="secret" />
+        <button type="submit">Send</button>
+      </Form>,
+    );
+    const input = container.querySelector('input[type="hidden"]');
+    expect(input).not.toHaveAttribute("required");
+    expect(input).not.toHaveAttribute("isOptional");
+
+    fireEvent.submit(container.querySelector("form") as HTMLFormElement);
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith({ secret: "" }, expect.anything());
+    });
   });
 });

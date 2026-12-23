@@ -1,7 +1,5 @@
 /* @canonical/generator-ds 0.9.0-experimental.4 */
 import type React from "react";
-import { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
-import { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
 import { CheckboxField } from "../../component/CheckboxField/index.js";
 import { ChoicesField } from "../../component/ChoicesField/index.js";
 import { ComboboxField } from "../../component/ComboboxField/index.js";
@@ -19,6 +17,11 @@ import { SwitchField } from "../../component/SwitchField/index.js";
 import { TextareaField } from "../../component/TextareaField/index.js";
 import { TextField } from "../../component/TextField/index.js";
 import { TimeField } from "../../component/TimeField/index.js";
+import {
+  Description,
+  Error as FieldError,
+  Label,
+} from "../../subcomponent/Field/index.js";
 import type { FieldProps } from "./types.js";
 
 const withoutRoutingProps = <T extends { inputType: string }>(
@@ -47,6 +50,13 @@ const withoutRoutingProps = <T extends { inputType: string }>(
  *
  * `import { Field } from "@canonical/react-ds-global-form";`
  *
+ * The field chrome is attached to the pattern as `Field.Label`,
+ * `Field.Description` and `Field.Error` (and exported tree-shakeably as
+ * `FieldLabel`, `FieldDescription` and `FieldError`): they render the label,
+ * help text and validation message the built-in fields use, so a control
+ * driven by controlled state or a custom field can carry the same chrome
+ * without a `<Form>`.
+ *
  * @implements ds:global.pattern.field
  */
 const Field = <
@@ -62,8 +72,6 @@ const Field = <
       return <CheckboxField {...withoutRoutingProps(props)} />;
     case "switch":
       return <SwitchField {...withoutRoutingProps(props)} />;
-    case "rating":
-      return <RatingField {...withoutRoutingProps(props)} />;
     case "range":
       return <RangeField {...withoutRoutingProps(props)} />;
     case "select":
@@ -82,8 +90,6 @@ const Field = <
       return <DateTimeField {...withoutRoutingProps(props)} />;
     case "file":
       return <FileUploadField {...withoutRoutingProps(props)} />;
-    case "color":
-      return <ColorField {...withoutRoutingProps(props)} />;
     case "phone":
       return <PhoneField {...withoutRoutingProps(props)} />;
     case "password":
@@ -111,5 +117,9 @@ const Field = <
       );
   }
 };
+
+Field.Label = Label;
+Field.Description = Description;
+Field.Error = FieldError;
 
 export default Field;

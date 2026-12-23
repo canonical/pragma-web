@@ -152,7 +152,7 @@ The `Field` component uses `inputType` to select the appropriate input component
 | `hidden` | Hidden | Hidden input |
 | `custom` | Your component | Pass via `CustomComponent` prop |
 
-Built-in fields provide form binding and field chrome. Custom fields are rendered directly and own their binding and chrome.
+Built-in fields provide form binding and field chrome. Every built-in `*Field` component (`TextField`, `TextareaField`, `SelectField`, `CheckboxField`, `SwitchField`, `ChoicesField`, `RichChoicesField`, `ComboboxField`, `NumberField`, `PasswordField`, `RangeField`, `DateField`, `TimeField`, `DateTimeField`, `FileUploadField`, `PhoneField`, `HiddenField`) is also exported directly from the package root alongside its `*FieldProps` type, so you can import only the fields a page uses without pulling in the full `Field` router. Custom fields are rendered directly and own their binding and chrome; compose them with the tree-shakeable `FieldLabel`, `FieldDescription` and `FieldError` exports (also available as `Field.Label`, `Field.Description` and `Field.Error`).
 
 `FieldProps` is a discriminated union. When migrating from the previously unchecked type, preserve literal `inputType` values with `satisfies FieldProps[]`, provide `options` for selects (use `[]` when middleware supplies them) and a `label` or `controlLabel` for toggles. Extend it with a type intersection rather than `interface extends FieldProps`; use `FieldProps<CustomProps>` for a custom component with additional required props. Custom-field declarations require TypeScript 5.5 or newer: although `NoInfer` was introduced in 5.4, the reserved-prop conditional does not resolve correctly in 5.4.
 
@@ -178,7 +178,7 @@ Custom components receive the supplied props except `inputType`, `CustomComponen
 
 ### Standalone Inputs
 
-Every input the Field pattern composes is also exported on its own: `TextInput`, `SelectInput`, `CheckboxInput`, `SwitchInput`, `RadioInput`, `NumberInput`, `PasswordInput`, `RangeInput`, `RatingInput`, `DateInput`, `TimeInput`, `DateTimeInput`, `ColorInput`, `ComboboxInput`, `PhoneInput`, `FileUploadInput`, `TextareaInput` and `HiddenInput`, each with its props type. They are presentational: no `<Form>`, no react-hook-form context and no label, so a control outside a form keeps the same input chrome. Name it with `aria-label` or a `<label>` of your own.
+Every input the Field pattern composes is also exported on its own: `TextInput`, `SelectInput`, `CheckboxInput`, `SwitchInput`, `RadioInput`, `NumberInput`, `PasswordInput`, `RangeInput`, `DateInput`, `TimeInput`, `DateTimeInput`, `ComboboxInput`, `PhoneInput`, `FileUploadInput`, `TextareaInput` and `HiddenInput`, each with its props type. They are presentational: no `<Form>`, no react-hook-form context and no label, so a control outside a form keeps the same input chrome. Name it with `aria-label`, or bring the field chrome with you: the label, description and error the built-in fields render are exported tree-shakeably as `FieldLabel`, `FieldDescription` and `FieldError` (and attached on `Field` as `Field.Label`, `Field.Description` and `Field.Error`), and work with any input.
 
 ```tsx
 import { SelectInput } from "@canonical/react-ds-global-form";
@@ -195,6 +195,32 @@ import { SelectInput } from "@canonical/react-ds-global-form";
 ```
 
 An option's optional `lang` marks a label written in another language, so assistive technology pronounces it correctly.
+
+Use the chrome when a control needs a visible label or help text but is driven by controlled state rather than react-hook-form. Wire the label to the input with `htmlFor`/`id`, and point the input's `aria-describedby` at the description:
+
+```tsx
+import { Field, SelectInput } from "@canonical/react-ds-global-form";
+// Or import { FieldDescription, FieldError, FieldLabel, SelectInput } for tree-shaking.
+
+<Field.Label htmlFor="language" name="language">
+  Language
+</Field.Label>
+<Field.Description id="language-description">
+  Shown in the interface.
+</Field.Description>
+<SelectInput
+  id="language"
+  required
+  aria-describedby="language-description"
+  value={locale}
+  onChange={(event) => setLocale(event.target.value)}
+  options={options}
+/>
+```
+
+When the value is rejected, render `Field.Error` (or `FieldError`) with an `id`, set `aria-invalid="true"` on the input, and point `aria-errormessage` (or `aria-describedby`) at that `id`. `Field.Error` carries `role="alert"`, so the message is announced when it appears.
+
+These pieces are presentational: they hold no spacing of their own. `Form` uses `--form-field-block-gap` between fields, and the `Field` wrapper uses `--form-field-label-gap` between a label and its control. A layout built from the standalone pieces supplies those gaps itself, for example with the same tokens.
 
 ## Middleware Pattern
 

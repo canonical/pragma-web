@@ -28,7 +28,6 @@
   <Field {...bindRemoteField(fields.switch, "switch")} label="Switch" />
   <Field {...bindRemoteField(fields.hidden, "hidden")} />
   <Field {...bindRemoteField(fields.range, "range")} label="Range" min={0} max={10} />
-  <Field {...bindRemoteField(fields.rating, "rating")} label="Rating" />
   <Field {...bindRemoteField(fields.select, "select")} label="Select" {options} />
   <Field {...bindRemoteField(fields.selectMany, "select", { multiple: true })} label="Select many" {options} />
   <Field {...bindRemoteField(fields.combobox, "combobox")} label="Combobox" {options} />
@@ -43,7 +42,6 @@
   <Field {...bindRemoteField(fields.datetime, "datetime")} label="Date and time" />
   <Field {...bindRemoteField(fields.file, "file")} label="File" />
   <Field {...bindRemoteField(fields.files, "file", { multiple: true })} label="Files" />
-  <Field {...bindRemoteField(fields.color, "color")} label="Color" />
   <Field {...bindRemoteField(fields.phone, "phone")} label="Phone" />
   <Field {...bindRemoteField(fields.custom, "custom", { type: "number" })} label="Custom" component={CustomScore} step={1} />
 {/if}</form>

@@ -1,6 +1,4 @@
 import type { ComponentProps, ComponentType } from "react";
-import type { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
-import type { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
 import type { CheckboxField } from "../../component/CheckboxField/index.js";
 import type { ChoicesFieldComponentProps } from "../../component/ChoicesField/index.js";
 import type { ComboboxFieldComponentProps } from "../../component/ComboboxField/index.js";
@@ -71,7 +69,6 @@ type BuiltinFields<OptionValue extends string = string> =
   | ({ inputType: "switch" } & ComponentProps<typeof SwitchField>)
   | ({ inputType: "hidden" } & ComponentProps<typeof HiddenField>)
   | ({ inputType: "range" } & ComponentProps<typeof RangeField>)
-  | ({ inputType: "rating" } & ComponentProps<typeof RatingField>)
   | ({ inputType: "select" } & SelectFieldComponentProps<OptionValue>)
   | ({ inputType: "combobox" } & ComboboxFieldComponentProps<OptionValue>)
   | ({ inputType: "choices" } & ChoicesFieldComponentProps<OptionValue>)
@@ -80,7 +77,6 @@ type BuiltinFields<OptionValue extends string = string> =
   | ({ inputType: "time" } & ComponentProps<typeof TimeField>)
   | ({ inputType: "datetime" } & ComponentProps<typeof DateTimeField>)
   | ({ inputType: "file" } & ComponentProps<typeof FileUploadField>)
-  | ({ inputType: "color" } & ComponentProps<typeof ColorField>)
   | ({ inputType: "phone" } & ComponentProps<typeof PhoneField>)
   | ({
       inputType: "rich-choices";

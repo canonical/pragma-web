@@ -102,6 +102,40 @@ describe("withWrapper", () => {
     });
   });
 
+  it("updates required validation when isOptional or label changes", async () => {
+    const { container, rerender } = renderWithForm(
+      <Text name="email" label="Email" isOptional={false} />,
+    );
+    const form = container.querySelector("form") as HTMLFormElement;
+
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Email is required");
+    });
+
+    rerender(<Text name="email" label="Work email" isOptional={false} />);
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Work email is required",
+      );
+    });
+
+    rerender(<Text name="email" label="Work email" isOptional />);
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    rerender(<Text name="email" label="Work email" isOptional={false} />);
+    fireEvent.submit(form);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Work email is required",
+      );
+    });
+  });
+
   it("applies middleware in order", () => {
     const order: string[] = [];
     const middlewareA: Middleware<BaseInputProps> = (Component) => {

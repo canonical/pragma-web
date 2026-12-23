@@ -146,7 +146,6 @@ export type RemoteFieldsInput = {
   switch?: boolean;
   hidden?: number;
   range?: number;
-  rating?: number;
   select?: string;
   selectMany?: string[];
   combobox?: string;
@@ -161,7 +160,6 @@ export type RemoteFieldsInput = {
   datetime?: string;
   file?: File;
   files?: File[];
-  color?: string;
   phone?: string;
   custom?: number;
 };
