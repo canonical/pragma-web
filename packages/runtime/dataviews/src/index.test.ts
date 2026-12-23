@@ -148,6 +148,7 @@ describe("public surface", () => {
       "hideColumn",
       "isDataViewsProvider",
       "isNarrowingIssue",
+      "isPlainClick",
       "listConjuncts",
       "listDisplayEntries",
       "listHiddenFields",

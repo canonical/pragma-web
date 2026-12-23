@@ -40,6 +40,7 @@ export type { ResolvedLabels } from "../labels/index.js";
 export { resolveLabels } from "../labels/index.js";
 export type { BindingContext, FocusTarget, Machine } from "../machine/index.js";
 export { resolveMessages } from "../messages/index.js";
+export { isPlainClick } from "../navigation/index.js";
 export type {
   ColumnCommandConfig,
   JsonValue,
