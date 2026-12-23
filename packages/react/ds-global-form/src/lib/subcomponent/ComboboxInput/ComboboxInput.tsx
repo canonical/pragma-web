@@ -72,7 +72,7 @@ export const ComboboxInput = <Value extends string = string>(
     multiple = false,
     disabled = false,
     readOnly = false,
-    required: _required,
+    required = false,
     placeholder,
     filterOption,
     resolveOptionLabel,
@@ -510,6 +510,10 @@ export const ComboboxInput = <Value extends string = string>(
             value={inputValue}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
+            // Not `required`: the browser would ask for text, not a choice.
+            aria-required={
+              restInputProps["aria-required"] ?? (required || undefined)
+            }
             aria-activedescendant={
               hasGroups ? undefined : inputProps["aria-activedescendant"]
             }

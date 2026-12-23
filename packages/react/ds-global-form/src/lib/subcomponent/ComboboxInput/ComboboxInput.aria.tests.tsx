@@ -145,6 +145,12 @@ describe("ComboboxInput names", () => {
     expect(input.required).toBe(false);
   });
 
+  it("tells that a standalone input is required, without native required", () => {
+    render(<ComboboxInput aria-label="Fruit" required options={fruits} />);
+    expect(getInput()).toHaveAttribute("aria-required", "true");
+    expect(getInput().required).toBe(false);
+  });
+
   it("names each chip by the removal it performs and keeps suffix decorative", () => {
     const { container } = render(
       <ComboboxInput
