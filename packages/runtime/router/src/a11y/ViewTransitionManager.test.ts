@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import ViewTransitionManager from "./ViewTransitionManager.js";
 
 describe("ViewTransitionManager", () => {
@@ -53,5 +53,31 @@ describe("ViewTransitionManager", () => {
 
     expect(update).not.toHaveBeenCalled();
     expect(calls).toEqual(["start", "finished"]);
+  });
+
+  it("settles quietly when the browser skips the transition", async () => {
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    onTestFinished(() => {
+      process.off("unhandledRejection", unhandled);
+    });
+    const update = vi.fn(async () => {});
+    const manager = new ViewTransitionManager({
+      startViewTransition(run) {
+        void run();
+
+        return {
+          ready: Promise.reject(new Error("Transition was skipped")),
+          finished: Promise.resolve(),
+        };
+      },
+    });
+
+    await manager.run(update);
+    // Node reports an unhandled rejection once the microtasks have run.
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 });
