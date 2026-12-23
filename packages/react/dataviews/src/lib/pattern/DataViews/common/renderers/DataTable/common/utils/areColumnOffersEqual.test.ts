@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ColumnOffers } from "../types.js";
+import type { ColumnOffers } from "../../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import areColumnOffersEqual from "./areColumnOffersEqual.js";
 
 const NONE: ColumnOffers = {
