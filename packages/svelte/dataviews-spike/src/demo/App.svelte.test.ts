@@ -5,8 +5,10 @@ import {
 } from "@canonical/dataviews-core";
 import { flushSync } from "svelte";
 import { describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import App from "./App.svelte";
+import Bar from "./Bar.fixtures.svelte";
 import records from "./blocks.json" with { type: "json" };
 import { type Block, blocks } from "./collection.js";
 import Parts from "./Parts.fixtures.svelte";
@@ -66,5 +68,48 @@ describe("a part of the application's own", () => {
     expect(navigation.read().get("name__contains")).toBe("button");
     provider.store.query.clear(["filter"]);
     await expect.element(input).toHaveValue("");
+  });
+});
+
+describe("the query bar and the table, in a browser", () => {
+  it("builds a clause by keys, edits it and removes it", async () => {
+    const { navigation, provider } = setUp();
+    const screen = await render(Bar, { provider });
+    await screen.getByRole("combobox", { name: "Filter items" }).click();
+    await userEvent.keyboard("kind{Enter}{Enter}");
+    await expect
+      .element(screen.getByRole("combobox", { name: "Value for kind" }))
+      .toHaveFocus();
+    await userEvent.keyboard("group{Enter}{Enter}");
+    expect(navigation.read().get("kind")).toBe("group");
+    await screen.getByRole("button", { name: "group", exact: true }).click();
+    await expect
+      .element(screen.getByRole("combobox", { name: "Value for kind" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Escape}{Escape}");
+    await screen.getByRole("button", { name: /^Remove kind/ }).click();
+    expect(navigation.read().get("kind")).toBeNull();
+  });
+
+  it("gives a menu's trigger the focus back where its column moved", async () => {
+    const { provider } = setUp();
+    const screen = await render(Bar, { provider });
+    const trigger = screen.getByRole("button", {
+      name: "Column options for Tier",
+    });
+    await trigger.click();
+    await screen.getByRole("menuitem", { name: "Move column left" }).click();
+    await expect.element(trigger).toHaveFocus();
+  });
+
+  it("resizes a column by keys", async () => {
+    const { provider } = setUp();
+    const screen = await render(Bar, { provider });
+    const handle = screen.getByRole("separator", { name: "Kind" });
+    const read = () => Number(handle.element().getAttribute("aria-valuenow"));
+    const before = read();
+    (handle.element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.poll(read).toBeGreaterThan(before);
   });
 });

@@ -10,7 +10,7 @@ export const columns = createColumns({
       sortable: true,
       sizing: { kind: "flex", weight: 2, minPx: 160 },
     },
-    { field: "kind", header: "Kind", sortable: true },
+    { field: "kind", header: "Kind", sortable: true, resizable: true },
     { field: "tier", header: "Tier", sortable: true },
     { field: "implementations", header: "Implemented in", sortable: true },
   ],
