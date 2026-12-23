@@ -24,10 +24,7 @@ import {
   createRequestNavigation,
   type NavigationAdapter,
 } from "../../lib/navigation/index.js";
-import {
-  createDataViewsProvider,
-  readProviderHost,
-} from "../../lib/provider/index.js";
+import { createDataViewsProvider } from "../../lib/provider/index.js";
 import type { InitialState } from "../../lib/store/index.js";
 import { createSavedViews } from "../../lib/views/index.js";
 
@@ -66,11 +63,11 @@ describe("the reset href", () => {
     const { store } = build(createRequestNavigation({ url: REQUEST }), {
       query: "view=a&sort=cores__desc",
     });
-    expect(readProviderHost(store).spellResetHref()).toBe(
+    expect(store.spellResetHref()).toBe(
       "/machines?view=a&tab=x&sort=cores__desc&page=1&size=50",
     );
     expect(
-      readProviderHost(store).spellResetHref({
+      store.spellResetHref({
         at: ["query", "preferences.table.t"],
       }),
     ).toBe("/machines?view=a&tab=x&sort=cores__desc&page=1&size=50");
@@ -81,11 +78,11 @@ describe("the reset href", () => {
       href: "/machines?status=failed&table.t.hidden=cores",
     });
     const provider = build(recording.navigation);
-    expect(readProviderHost(provider).spellResetHref({ at: "query" })).toBe(
+    expect(provider.store.spellResetHref({ at: "query" })).toBe(
       "/machines?table.t.hidden=cores&page=1&size=50",
     );
     observeUntilFinished(provider);
-    expect(readProviderHost(provider).spellResetHref({ at: "query" })).toBe(
+    expect(provider.store.spellResetHref({ at: "query" })).toBe(
       "/machines?page=1&size=50",
     );
   });
@@ -97,7 +94,7 @@ describe("the reset href", () => {
       }),
     );
     expect(
-      readProviderHost(store).spellResetHref({
+      store.spellResetHref({
         at: ["query", "preferences.table.t"],
       }),
     ).toBe("/machines?table.u.hidden=status&page=1&size=50");
@@ -108,13 +105,13 @@ describe("the reset href", () => {
       query: "sort=cores__desc",
     });
     expect(
-      readProviderHost(store).spellResetHref({
+      store.spellResetHref({
         to: { query: "status=running" },
       }),
     ).toBe("/machines?tab=x&status=running&page=1&size=50");
-    expect(
-      readProviderHost(store).spellResetHref({ at: "query", to: {} }),
-    ).toBe("/machines?tab=x&table.t.hidden=cores&page=1&size=50");
+    expect(store.spellResetHref({ at: "query", to: {} })).toBe(
+      "/machines?tab=x&table.t.hidden=cores&page=1&size=50",
+    );
   });
 
   it("carries no refused clause", () => {
@@ -124,24 +121,14 @@ describe("the reset href", () => {
       }),
     );
     expect(store.query.state.get().refused).not.toEqual([]);
-    expect(readProviderHost(store).spellResetHref()).toBe(
-      "/machines?page=1&size=50",
-    );
+    expect(store.spellResetHref()).toBe("/machines?page=1&size=50");
   });
 
   it("is null without an href, a query reset, or a `to` the source accepts", () => {
-    expect(
-      readProviderHost(build(createMemoryNavigation())).spellResetHref(),
-    ).toBeNull();
+    expect(build(createMemoryNavigation()).store.spellResetHref()).toBeNull();
     const { store } = build(createRequestNavigation({ url: REQUEST }));
-    expect(
-      readProviderHost(store).spellResetHref({ at: "preferences.table.t" }),
-    ).toBeNull();
-    expect(
-      readProviderHost(store).spellResetHref({ at: "preferences" }),
-    ).toBeNull();
-    expect(
-      readProviderHost(store).spellResetHref({ to: { query: "status=bogus" } }),
-    ).toBeNull();
+    expect(store.spellResetHref({ at: "preferences.table.t" })).toBeNull();
+    expect(store.spellResetHref({ at: "preferences" })).toBeNull();
+    expect(store.spellResetHref({ to: { query: "status=bogus" } })).toBeNull();
   });
 });

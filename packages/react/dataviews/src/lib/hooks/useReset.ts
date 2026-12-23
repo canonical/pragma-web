@@ -75,12 +75,8 @@ export default function useReset<TRow extends object = RowRecord>(
   );
   // The adapter's other parameters move the href without the query moving.
   const hrefChannel = useMemo(() => {
-    const host = readProviderHost(store);
-    return readOverStore(
-      store,
-      () => host.spellResetHref(config),
-      host.navigation,
-    );
+    const { navigation } = readProviderHost(store);
+    return readOverStore(store, () => store.spellResetHref(config), navigation);
   }, [store, config]);
   const resettable = useDataViewsValue(resettableChannel);
   const href = useDataViewsValue(hrefChannel);

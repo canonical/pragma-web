@@ -278,6 +278,12 @@ export type DataViewsStore<TRow extends object = RowRecord> = {
   /** Why `reset(config)` would refuse its `to`; empty when it would run. */
   readonly listResetRefusals: (config?: ResetConfig) => readonly ResetRefusal[];
   /**
+   * Where `reset(config)` lands, as the adapter's href: what a reset link
+   * leads to. Null without an address, where `at` leaves the query out, or
+   * where the source refuses `to`.
+   */
+  readonly spellResetHref: (config?: ResetConfig) => string | null;
+  /**
    * The query as it stands, spelled: the `query` a server hands the client
    * beside its `initialState`, or what an application keeps. Never the
    * arrangement or the selection.

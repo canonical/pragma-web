@@ -66,6 +66,7 @@ const createHarness = () => {
     },
     listChanges: () => ["query"],
     listResetRefusals: () => [],
+    spellResetHref: () => null,
     readSnapshot: () => ({ query: "page=1" }),
   });
   return { store, state, view, refused, rows, selection, listRefusals };

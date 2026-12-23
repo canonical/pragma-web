@@ -284,8 +284,6 @@ export default function createDataViewsProvider<
         );
       });
     },
-    // Read by `useReset`, through the store's registration.
-    spellResetHref: (config) => spellResetHref(config),
     complete: (requestId, completion) =>
       batch.run(() => complete(requestId, completion)),
     readApplicability(field: string, row: TRow): Applicability {
@@ -611,6 +609,7 @@ export default function createDataViewsProvider<
     reset,
     listChanges,
     listResetRefusals,
+    spellResetHref,
     readSnapshot: () => {
       const { slice, window } = coordinator.state;
       return Object.freeze({

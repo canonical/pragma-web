@@ -128,5 +128,6 @@ export default function createProviderStore<TRow extends object>(
     listChanges: config.listChanges,
     readSnapshot: config.readSnapshot,
     listResetRefusals: config.listResetRefusals,
+    spellResetHref: config.spellResetHref,
   });
 }

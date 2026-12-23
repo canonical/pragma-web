@@ -327,11 +327,6 @@ export type ProviderHost<
    */
   readonly clearRefused: (parameter: string) => void;
   /**
-   * Where `reset(config)` lands as the adapter's href; null without one,
-   * where `at` leaves the query out, or where the source refuses `to`.
-   */
-  readonly spellResetHref: (config?: ResetConfig) => string | null;
-  /**
    * The adapter's read side, with its `spellHref` when it has one; never
    * `navigate`, since the location sync is the one writer.
    */
@@ -596,6 +591,7 @@ export type ProviderStoreConfig<TRow extends object = RowRecord> = {
   /** The paths a reset would change. */
   readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
   readonly listResetRefusals: DataViewsStore["listResetRefusals"];
+  readonly spellResetHref: DataViewsStore["spellResetHref"];
   readonly readSnapshot: () => InitialState;
 };
 

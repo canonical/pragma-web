@@ -149,6 +149,7 @@ describe("createDataViewsProvider", () => {
       "reset",
       "result",
       "selection",
+      "spellResetHref",
     ]);
     expect(Object.keys(store.query).sort()).toEqual([
       "addPredicate",
