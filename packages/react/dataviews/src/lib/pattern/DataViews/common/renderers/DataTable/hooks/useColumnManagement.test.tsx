@@ -507,6 +507,21 @@ describe("useColumnManagement", () => {
     expect(document.activeElement?.textContent).toBe("Near");
   });
 
+  it("leaves focus on the heading that has it when another column is hidden", () => {
+    const declared = ["name", "status", "cores"].map((id) => ({
+      id,
+      header: id,
+    }));
+    const row = buildHeaderRow({ name: "Name", cores: "Cores" });
+    const { hook } = mountHook(row, declared);
+    const name = row.querySelector("button");
+    act(() => {
+      name?.focus();
+      hook.result.current.changeColumn("status", "hide");
+    });
+    expect(name).toHaveFocus();
+  });
+
   it("says nothing when the last shown column, hideable, is asked to hide", () => {
     const { hook, announce } = mountHook();
     act(() => {
