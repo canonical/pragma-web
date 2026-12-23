@@ -12,6 +12,10 @@ import {
 } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
 import {
+  RELAY_MACHINES_QUERY,
+  RELAY_PAGE_ARGUMENTS,
+} from "../../../testing/fixtures.js";
+import {
   countExactly,
   declare,
   declareSort,
@@ -57,109 +61,10 @@ import type {
  * Relay's own `Environment` satisfies.
  */
 
-const buildScalar = (name: string) => ({
-  alias: null,
-  args: null,
-  kind: "ScalarField",
-  name,
-  storageKey: null,
-});
-
-const buildLinked = (
-  name: string,
-  concreteType: string,
-  selections: readonly unknown[],
-  extra: { readonly plural?: boolean; readonly args?: unknown } = {},
-) => ({
-  alias: null,
-  args: extra.args ?? null,
-  concreteType,
-  kind: "LinkedField",
-  name,
-  plural: extra.plural ?? false,
-  selections,
-  storageKey: null,
-});
-
-const argumentDefinitions = ["first", "after", "status"].map((name) => ({
-  defaultValue: null,
-  kind: "LocalArgument",
-  name,
-}));
-
-const machinesField = buildLinked(
-  "machines",
-  "MachineConnection",
-  [
-    buildScalar("totalCount"),
-    buildLinked("pageInfo", "PageInfo", [
-      buildScalar("endCursor"),
-      buildScalar("hasNextPage"),
-    ]),
-    buildLinked(
-      "edges",
-      "MachineEdge",
-      [
-        buildLinked("node", "Machine", [
-          buildScalar("id"),
-          buildScalar("name"),
-          buildScalar("status"),
-        ]),
-      ],
-      { plural: true },
-    ),
-  ],
-  {
-    args: ["after", "first", "status"].map((name) => ({
-      kind: "Variable",
-      name,
-      variableName: name,
-    })),
-  },
-);
-
-/**
- * What the Relay compiler emits for:
- *
- *   query MachinesQuery($first: Int!, $after: String, $status: [String!]) {
- *     machines(first: $first, after: $after, status: $status) {
- *       totalCount
- *       pageInfo { endCursor hasNextPage }
- *       edges { node { id name status } }
- *     }
- *   }
- */
-const MachinesQuery = {
-  kind: "Request",
-  fragment: {
-    argumentDefinitions,
-    kind: "Fragment",
-    metadata: null,
-    name: "MachinesQuery",
-    selections: [machinesField],
-    type: "Query",
-    abstractKey: null,
-  },
-  operation: {
-    argumentDefinitions,
-    kind: "Operation",
-    name: "MachinesQuery",
-    selections: [machinesField],
-  },
-  params: {
-    cacheID: "MachinesQuery",
-    id: null,
-    metadata: {},
-    name: "MachinesQuery",
-    operationKind: "query",
-    text: "query MachinesQuery",
-  },
-} as unknown as ConcreteRequest;
-
 /** The connection handle relay-compiler 21 writes for `@connection`. */
 const connectionHandle = {
   alias: null,
-  args: machinesField.args,
+  args: RELAY_PAGE_ARGUMENTS,
   filters: ["status"],
   handle: "connection",
   key: "Machines_machines",
@@ -179,15 +84,15 @@ const connectionMetadata = {
   ],
 };
 
-/** `MachinesQuery` with other normalization selections and parameters. */
+/** The machines' query with other normalization selections and parameters. */
 const buildWithSelections = (
   selections: readonly unknown[],
   metadata: Record<string, unknown> = {},
 ): ConcreteRequest =>
   ({
-    ...MachinesQuery,
-    operation: { ...MachinesQuery.operation, selections },
-    params: { ...MachinesQuery.params, metadata },
+    ...RELAY_MACHINES_QUERY,
+    operation: { ...RELAY_MACHINES_QUERY.operation, selections },
+    params: { ...RELAY_MACHINES_QUERY.params, metadata },
   }) as unknown as ConcreteRequest;
 
 /** A normalization field holding other selections. */
@@ -292,7 +197,7 @@ const readStatuses = (slice: Slice): readonly string[] | null => {
 };
 
 const buildOperation = (page: RelayPageRequest) =>
-  createOperationDescriptor(MachinesQuery, {
+  createOperationDescriptor(RELAY_MACHINES_QUERY, {
     first: page.first,
     after: page.after,
     status: readStatuses(page.slice),
@@ -1177,14 +1082,14 @@ describe("createRelaySource", () => {
       [
         "on the query itself",
         buildWithSelections(
-          [...MachinesQuery.operation.selections, connectionHandle],
+          [...RELAY_MACHINES_QUERY.operation.selections, connectionHandle],
           connectionMetadata,
         ),
       ],
       [
         "through an unmasked fragment spread",
         buildWithSelections([
-          ...MachinesQuery.operation.selections,
+          ...RELAY_MACHINES_QUERY.operation.selections,
           connectionHandle,
         ]),
       ],
@@ -1193,7 +1098,7 @@ describe("createRelaySource", () => {
         buildWithSelections(
           [
             buildField("viewer", false, [
-              ...MachinesQuery.operation.selections,
+              ...RELAY_MACHINES_QUERY.operation.selections,
               connectionHandle,
             ]),
           ],
@@ -1225,7 +1130,7 @@ describe("createRelaySource", () => {
       // only `@connection` is refused.
       const { environment, fetches } = createRelay();
       const otherHandle = buildWithSelections([
-        ...MachinesQuery.operation.selections,
+        ...RELAY_MACHINES_QUERY.operation.selections,
         { ...connectionHandle, handle: "deleteRecord", key: "" },
       ]);
       createRelaySource<MachinesOperation>({
@@ -1268,7 +1173,7 @@ describe("createRelaySource", () => {
     it("never lets a refused @connection query push another query's cursors out", () => {
       const { environment, fetchAt } = createRelay();
       const merging = buildWithSelections(
-        [...MachinesQuery.operation.selections, connectionHandle],
+        [...RELAY_MACHINES_QUERY.operation.selections, connectionHandle],
         connectionMetadata,
       );
       const adapter = createRelaySource<MachinesOperation>({
@@ -1277,7 +1182,7 @@ describe("createRelaySource", () => {
         // One page size stands for a query paging through @connection.
         buildOperation: (page) =>
           createOperationDescriptor(
-            page.first === 99 ? merging : MachinesQuery,
+            page.first === 99 ? merging : RELAY_MACHINES_QUERY,
             {
               first: page.first,
               after: page.after,

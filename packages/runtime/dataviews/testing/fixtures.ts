@@ -2,10 +2,11 @@
  * Fixture data for tests: a source declaration that can execute nothing,
  * the pagination kinds a source declares, a schema with records a facet
  * reads, and the links the wire grammar reads today with what each reads
- * as. Each helper that builds a fixture — a page, an answer, a count, a
+ * as, and a compiled Relay query. Each helper that builds a fixture — a page, an answer, a count, a
  * completion, a slice, a display status, a stored view — is a file of its
  * own beside this one.
  */
+import type { ConcreteRequest } from "relay-runtime";
 import { createCollection } from "../src/lib/collection/index.js";
 
 import type { RowRecord } from "../src/lib/rows/index.js";
@@ -714,3 +715,116 @@ export const LINKS_VALID_TODAY: readonly LinkReading[] = [
     encoded: "tab=x&cpu__gte=4&page=1&size=50",
   },
 ];
+
+/**
+ * The variables a page of the machines' connection is selected by, as the
+ * Relay compiler writes its arguments.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export const RELAY_PAGE_ARGUMENTS = ["after", "first", "status"].map(
+  (name) => ({
+    kind: "Variable",
+    name,
+    variableName: name,
+  }),
+);
+
+const buildScalar = (name: string) => ({
+  alias: null,
+  args: null,
+  kind: "ScalarField",
+  name,
+  storageKey: null,
+});
+
+const buildLinked = (
+  name: string,
+  concreteType: string,
+  selections: readonly unknown[],
+  extra: { readonly plural?: boolean; readonly args?: unknown } = {},
+) => ({
+  alias: null,
+  args: extra.args ?? null,
+  concreteType,
+  kind: "LinkedField",
+  name,
+  plural: extra.plural ?? false,
+  selections,
+  storageKey: null,
+});
+
+const argumentDefinitions = ["first", "after", "status"].map((name) => ({
+  defaultValue: null,
+  kind: "LocalArgument",
+  name,
+}));
+
+const machinesField = buildLinked(
+  "machines",
+  "MachineConnection",
+  [
+    buildScalar("totalCount"),
+    buildLinked("pageInfo", "PageInfo", [
+      buildScalar("endCursor"),
+      buildScalar("hasNextPage"),
+    ]),
+    buildLinked(
+      "edges",
+      "MachineEdge",
+      [
+        buildLinked("node", "Machine", [
+          buildScalar("id"),
+          buildScalar("name"),
+          buildScalar("status"),
+        ]),
+      ],
+      { plural: true },
+    ),
+  ],
+  {
+    args: RELAY_PAGE_ARGUMENTS,
+  },
+);
+
+/**
+ * What the Relay compiler emits for:
+ *
+ *   query MachinesQuery($first: Int!, $after: String, $status: [String!]) {
+ *     machines(first: $first, after: $after, status: $status) {
+ *       totalCount
+ *       pageInfo { endCursor hasNextPage }
+ *       edges { node { id name status } }
+ *     }
+ *   }
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export const RELAY_MACHINES_QUERY = {
+  kind: "Request",
+  fragment: {
+    argumentDefinitions,
+    kind: "Fragment",
+    metadata: null,
+    name: "MachinesQuery",
+    selections: [machinesField],
+    type: "Query",
+    abstractKey: null,
+  },
+  operation: {
+    argumentDefinitions,
+    kind: "Operation",
+    name: "MachinesQuery",
+    selections: [machinesField],
+  },
+  params: {
+    cacheID: "MachinesQuery",
+    id: null,
+    metadata: {},
+    name: "MachinesQuery",
+    operationKind: "query",
+    text: "query MachinesQuery",
+  },
+} as unknown as ConcreteRequest;
