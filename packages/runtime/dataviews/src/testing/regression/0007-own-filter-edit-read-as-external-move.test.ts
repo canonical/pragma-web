@@ -14,10 +14,7 @@ import { describe, expect, it } from "vitest";
 import { createManualSource, declare, readId } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createFilterInputs } from "../../lib/filter/index.js";
-import {
-  createDataViewsProvider,
-  readProviderHost,
-} from "../../lib/provider/index.js";
+import { createDataViewsProvider } from "../../lib/provider/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -37,7 +34,7 @@ describe("regression 0007 — a record's own edit is not an external move", () =
         }),
       }).source,
     });
-    const inputs = createFilterInputs({ host: readProviderHost(provider) });
+    const inputs = createFilterInputs({ provider });
     const stop = inputs.observe();
     inputs.handles.cpu.gte.edit("4.0");
     expect(inputs.handles.cpu.gte.state.get()).toMatchObject({

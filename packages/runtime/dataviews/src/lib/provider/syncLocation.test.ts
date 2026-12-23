@@ -282,9 +282,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
   });
 
   it("writes every accepted host transition to the location", () => {
-    const { provider, host, navigation, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    createFilterInputs({ host }).handles.cpu.gte.edit("4");
+    createFilterInputs({ provider }).handles.cpu.gte.edit("4");
     expect(navigation.read().get("cpu__gte")).toBe("4");
     provider.store.query.navigateWindow({ page: 3 });
     expect(navigation.read().get("page")).toBe("3");
@@ -378,7 +378,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
-    const inputs = createFilterInputs({ host });
+    const inputs = createFilterInputs({ provider });
     const stopInputs = inputs.observe();
     inputs.handles.cpu.gte.edit("4");
     expect(navigation.read().get("cpu__gte")).toBe("4");
@@ -418,9 +418,9 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
   });
 
   it("adopts an external location change", () => {
-    const { provider, host, navigation, sync } = setUp({ href: "/machines" });
+    const { provider, navigation, sync } = setUp({ href: "/machines" });
     const release = sync.observe();
-    const inputs = createFilterInputs({ host });
+    const inputs = createFilterInputs({ provider });
     const stopInputs = inputs.observe();
     inputs.handles.cpu.gte.edit("4");
     navigation.navigate(new URLSearchParams("status=ready&page=2"), REPLACE);

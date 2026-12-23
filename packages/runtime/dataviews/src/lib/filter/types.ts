@@ -13,7 +13,6 @@ import type {
   PredicateOperator,
 } from "../query/index.js";
 import type { SourceRefusal } from "../result/index.js";
-import type { RowRecord } from "../rows/index.js";
 import type {
   AppliedOf,
   EmptyOr,
@@ -181,20 +180,6 @@ export type FilterHandles<TFields extends readonly SchemaFieldDefinition[]> = {
 };
 
 /**
- * Configuration of one root's filter records.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type FilterInputsConfig<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = {
-  /** The provider the records edit, through its internal host. */
-  readonly host: ProviderHost<TFields, TRow>;
-};
-
-/**
  * The filter records of one mounted root: one per field and legal
  * operator, and the observation that keeps their applied mirrors in step
  * with the provider's query.
@@ -204,6 +189,11 @@ export type FilterInputsConfig<
  */
 export type FilterInputs<TFields extends readonly SchemaFieldDefinition[]> = {
   readonly handles: FilterHandles<TFields>;
+  /**
+   * A count that moves whenever a record does, told of once for each edit or
+   * move of the query: what a part that draws several records follows.
+   */
+  readonly changes: ReadonlyChannel<number>;
   /**
    * Follow the provider's query: an adopted location, a saved view or a
    * reset moves the applied predicates, and every record adopts its own.

@@ -5,7 +5,6 @@ import type {
 import {
   createFilterInputs,
   isDataViewsProvider,
-  readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { useEffect, useMemo } from "react";
 import { useAnnouncer, useLabels, useMessages } from "../../../hooks/index.js";
@@ -40,7 +39,7 @@ export default function useProviderState<
   }
   const widest = widenRootProvider(provider);
   const inputs = useMemo(
-    () => createFilterInputs({ host: readProviderHost(widest) }),
+    () => createFilterInputs({ provider: widest }),
     [widest],
   );
   const words = useMessages({ messages });

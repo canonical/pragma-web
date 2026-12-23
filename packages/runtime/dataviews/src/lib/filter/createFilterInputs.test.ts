@@ -51,9 +51,7 @@ const createProvider = (navigation?: NavigationAdapter) =>
 
 describe("createFilterInputs", () => {
   it("builds one handle per field and legal operator", () => {
-    const { handles } = createFilterInputs({
-      host: readProviderHost(createProvider()),
-    });
+    const { handles } = createFilterInputs({ provider: createProvider() });
     expect(Object.keys(handles).sort()).toEqual([
       "cpu",
       "name",
@@ -78,7 +76,7 @@ describe("createFilterInputs", () => {
 
   it("routes a valid edit to the provider's query as a request", () => {
     const p = createProvider();
-    const { handles } = createFilterInputs({ host: readProviderHost(p) });
+    const { handles } = createFilterInputs({ provider: p });
     handles.cpu.gte.edit("4");
     expect(p.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
@@ -100,7 +98,7 @@ describe("createFilterInputs", () => {
     });
     const release = p.observe();
     const before = readProviderHost(p).state.get();
-    const { handles } = createFilterInputs({ host: readProviderHost(p) });
+    const { handles } = createFilterInputs({ provider: p });
     handles.cpu.gte.edit("4");
     expect(handles.cpu.gte.state.get().feedback).toMatchObject({
       status: "refused",
@@ -113,9 +111,8 @@ describe("createFilterInputs", () => {
 
   it("keeps the records apart per set: two sets share the query, not the input", () => {
     const p = createProvider();
-    const host = readProviderHost(p);
-    const one = createFilterInputs({ host });
-    const two = createFilterInputs({ host });
+    const one = createFilterInputs({ provider: p });
+    const two = createFilterInputs({ provider: p });
     const stopOne = one.observe();
     const stopTwo = two.observe();
     // Typing `1e` in one window shows the broken input in that window only.
@@ -141,10 +138,32 @@ describe("createFilterInputs", () => {
     stopTwo();
   });
 
+  it("tells once of an edit or a move, however many records it changed", () => {
+    const p = createProvider();
+    const inputs = createFilterInputs({ provider: p });
+    const stop = inputs.observe();
+    const listener = vi.fn();
+    inputs.changes.subscribe(listener);
+    inputs.handles.cpu.gte.edit("4");
+    expect(listener).toHaveBeenCalledTimes(1);
+    p.store.query.editPredicates({
+      remove: [{ field: "cpu", operator: "gte", nth: 0 }],
+      add: [
+        { field: "cpu", operator: "lte", operands: [8] },
+        { field: "status", operator: "isAny", operands: ["failed"] },
+      ],
+    });
+    expect(listener).toHaveBeenCalledTimes(2);
+    // A move that changes no record is none of theirs.
+    p.store.query.setSort([{ field: "cpu", direction: "asc" }]);
+    expect(listener).toHaveBeenCalledTimes(2);
+    stop();
+  });
+
   it("follows the query while observing, and catches up when it starts", () => {
     const p = createProvider();
     const host = readProviderHost(p);
-    const inputs = createFilterInputs({ host });
+    const inputs = createFilterInputs({ provider: p });
     // Moved before anything followed it: seen on observe.
     host.adopt(
       {
@@ -223,7 +242,7 @@ describe("createFilterInputs", () => {
       "adopt",
       null,
     );
-    const inputs = createFilterInputs({ host });
+    const inputs = createFilterInputs({ provider: p });
     expect(inputs.handles.cpu.gte.applied.get()).toEqual({
       kind: "value",
       value: 4,
@@ -237,7 +256,7 @@ describe("createFilterInputs", () => {
       const p = createProvider(navigation);
       const release = p.observe();
       const host = readProviderHost(p);
-      const inputs = createFilterInputs({ host });
+      const inputs = createFilterInputs({ provider: p });
       const stop = inputs.observe();
       return {
         navigation,
@@ -346,7 +365,7 @@ describe("createFilterInputs", () => {
     });
     const p = createProvider(navigation);
     const release = p.observe();
-    const inputs = createFilterInputs({ host: readProviderHost(p) });
+    const inputs = createFilterInputs({ provider: p });
     const stop = inputs.observe();
     inputs.handles.cpu.gte.edit("4e");
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4e");
@@ -377,7 +396,7 @@ describe("createFilterInputs", () => {
     const { navigation, writes } = createRecordingNavigation();
     const p = createProvider(navigation);
     const release = p.observe();
-    const inputs = createFilterInputs({ host: readProviderHost(p) });
+    const inputs = createFilterInputs({ provider: p });
     const stop = inputs.observe();
     const from = inputs.handles.cpu.gte;
     from.edit("4");
@@ -397,8 +416,7 @@ describe("createFilterInputs", () => {
 
   it("adopts nothing for a publication that moved no predicate", () => {
     const p = createProvider();
-    const host = readProviderHost(p);
-    const inputs = createFilterInputs({ host });
+    const inputs = createFilterInputs({ provider: p });
     inputs.observe();
     inputs.handles.cpu.gte.edit("4");
     const seen = vi.fn();
@@ -414,7 +432,7 @@ describe("createFilterInputs", () => {
 
   it("clears a predicate on the query and answers with no refusal", () => {
     const p = createProvider();
-    const inputs = createFilterInputs({ host: readProviderHost(p) });
+    const inputs = createFilterInputs({ provider: p });
     inputs.handles.owner.isSet.set([true]);
     expect(p.store.query.state.get().slice.filter).toHaveLength(1);
     expect(inputs.handles.owner.isSet.clear()).toEqual([]);

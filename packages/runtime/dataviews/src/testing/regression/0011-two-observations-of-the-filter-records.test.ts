@@ -32,7 +32,7 @@ describe("regression 0011 — two observations of the filter records", () => {
       }).source,
     });
     const host = readProviderHost(provider);
-    const inputs = createFilterInputs({ host });
+    const inputs = createFilterInputs({ provider });
     const first = inputs.observe();
     const second = inputs.observe();
     first();
