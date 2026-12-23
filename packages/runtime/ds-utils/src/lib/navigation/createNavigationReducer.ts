@@ -1,4 +1,5 @@
 import type { _Index, _Item, Item } from "@canonical/ds-types";
+import findLanding from "../findLanding.js";
 import findAncestorPath from "./findAncestorPath.js";
 import getFirstInteractiveChild from "./getFirstInteractiveChild.js";
 import getLastInteractiveChild from "./getLastInteractiveChild.js";
@@ -347,15 +348,6 @@ function handlePageJump<T extends Item = Item>(
   if (!parent?.items) return state;
 
   const siblings = parent.items;
-  const currentIdx = siblings.indexOf(currentItem);
-  const len = siblings.length;
-
-  let targetIdx = currentIdx + delta;
-  if (wrapEnabled) {
-    targetIdx = ((targetIdx % len) + len) % len;
-  } else {
-    targetIdx = Math.max(0, Math.min(len - 1, targetIdx));
-  }
 
   // The raw landing may be a node the user cannot occupy — a disabled item, or
   // a presentational one such as a separator. Continue in the jump direction to
@@ -364,36 +356,15 @@ function handlePageJump<T extends Item = Item>(
   // the same nodes. With wrapping on, the scan follows the ring across the
   // boundary; without it, the scan stops at the edge and falls back toward the
   // current item instead.
-  const direction = delta > 0 ? 1 : -1;
-  let landingIdx = -1;
-  if (wrapEnabled) {
-    let idx = targetIdx;
-    for (let i = 0; i < len; i++) {
-      if (isInteractive(siblings[idx])) {
-        landingIdx = idx;
-        break;
-      }
-      idx = (idx + direction + len) % len;
-    }
-  } else {
-    for (let idx = targetIdx; idx >= 0 && idx < len; idx += direction) {
-      if (isInteractive(siblings[idx])) {
-        landingIdx = idx;
-        break;
-      }
-    }
-    if (landingIdx === -1) {
-      for (let idx = targetIdx; idx >= 0 && idx < len; idx -= direction) {
-        if (isInteractive(siblings[idx])) {
-          landingIdx = idx;
-          break;
-        }
-      }
-    }
-  }
-  if (landingIdx === -1 || landingIdx === currentIdx) return state;
+  const target = findLanding(
+    siblings,
+    isInteractive,
+    siblings.indexOf(currentItem),
+    delta,
+    wrapEnabled,
+  );
+  if (!target || target === currentItem) return state;
 
-  const target = siblings[landingIdx];
   return {
     ...state,
     highlightedItems: findAncestorPath(index, target),

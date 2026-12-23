@@ -1,0 +1,50 @@
+/* Story-only presentation of the combobox hook, which draws nothing itself. */
+.combobox-story {
+  max-inline-size: 20rem;
+
+  > input {
+    box-sizing: border-box;
+    inline-size: 100%;
+  }
+
+  > [role="status"] {
+    min-block-size: var(--dimension-300);
+    color: var(--color-text-muted);
+  }
+
+  .options {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    list-style: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .group-label {
+    padding: var(--dimension-050) var(--dimension-200);
+    font-weight: bold;
+  }
+
+  [role="option"] {
+    padding: var(--dimension-050) var(--dimension-200);
+    cursor: pointer;
+
+    /* An outline, because forced colours remove a background. */
+    &.active {
+      outline: 2px solid var(--color-focus-ring, currentColor);
+      outline-offset: -2px;
+    }
+
+    &[aria-disabled="true"] {
+      color: var(--color-text-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  [aria-multiselectable="true"] [aria-selected="true"]::after {
+    content: " ✓" / "";
+  }
+}
