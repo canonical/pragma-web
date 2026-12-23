@@ -108,8 +108,7 @@ ds:implementation.react-ds-global-form.global.subcomponent.combobox_input a ds:I
 ds:implementation.react-ds-global-form.global.subcomponent.combobox_popover a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.combobox_popover;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/subcomponent/ComboboxPopover/ComboboxPopover.tsx";
-    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/subcomponent/ComboboxPopover/ComboboxPopover.tsx";
-    ds:importStatement "import { ComboboxPopover } from \"@canonical/react-ds-global-form\";".
+    ds:versionedLink "https://github.com/canonical/pragma-web/blob/v0.54.0/packages/react/ds-global-form/src/lib/subcomponent/ComboboxPopover/ComboboxPopover.tsx".
 ds:implementation.react-ds-global-form.global.subcomponent.date_input a ds:ImplementationObject;
     ds:implementsBlock ds:global.subcomponent.date_input;
     ds:headLink "https://github.com/canonical/pragma-web/blob/main/packages/react/ds-global-form/src/lib/subcomponent/DateInput/DateInput.tsx";

@@ -49,10 +49,6 @@ export type ComboboxGroupSelectionState =
 
 /** Localisable copy for ComboboxPopover controls and empty state. */
 export type ComboboxPopoverMessages = {
-  /** Placeholder text for the optional search input. */
-  searchPlaceholder?: string;
-  /** Accessible label for the optional search input. */
-  searchLabel?: string;
   /** Message displayed when no options match. */
   emptyState?: string;
   /** Label for the footer "Select all" action. */
@@ -74,10 +70,8 @@ type OwnProps<Value extends string = string> = {
   items: readonly ComboboxItem<Value>[];
   /** Currently selected option values. */
   selectedValues?: readonly NoInfer<Value>[];
-  /** Called with the updated selection whenever an option, group, or footer action changes it. */
+  /** Called with the updated selection when a footer action changes it. */
   onSelectedValuesChange?: (values: NoInfer<Value>[]) => void;
-  /** Called when an individual option row is activated. */
-  onOptionSelect?: (option: ComboboxOption<NoInfer<Value>>) => void;
   /**
    * Whether multiple options can be selected. Enables checkboxes on option rows
    * and tri-state checkboxes on selectable category group headers.
@@ -93,26 +87,8 @@ type OwnProps<Value extends string = string> = {
   listLabel?: string;
   /** ID of an element labelling the options list (for example a field label). */
   listLabelledBy?: string;
-  /**
-   * Set by ComboboxInput, whose text field drives the list. Its combobox then
-   * chooses the options, in place of `onOptionSelect`.
-   */
-  combobox?: UseComboboxResult<ComboboxEntry<NoInfer<Value>>>;
-  /**
-   * Whether to render the search input at the top of the popover.
-   * Shown in filter triggers; hidden when the host trigger is itself the search input.
-   * @default false
-   */
-  showSearch?: boolean;
-  /** Controlled search query when `showSearch` is true. */
-  searchValue?: string;
-  /** Called when the user types in the popover's search input. */
-  onSearchChange?: (query: string) => void;
-  /** Custom filter predicate used when `showSearch` is true and filtering locally. */
-  filterOption?: (
-    option: ComboboxOption<NoInfer<Value>>,
-    query: string,
-  ) => boolean;
+  /** The combobox of the text field that drives the list. */
+  combobox: UseComboboxResult<ComboboxEntry<NoInfer<Value>>>;
   /**
    * Whether to show a live selected-count badge on group headers that do not
    * specify an explicit `group.count`.

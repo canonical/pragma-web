@@ -469,7 +469,6 @@ export const ComboboxInput = <Value extends string = string>(
         combobox={combobox}
         listLabel={ariaLabel}
         listLabelledBy={ariaLabelledBy}
-        showSearch={false}
         showGroupCounts={showGroupCounts}
         showFooter={showFooter}
         initialSelectedValues={initialSelectedValues}

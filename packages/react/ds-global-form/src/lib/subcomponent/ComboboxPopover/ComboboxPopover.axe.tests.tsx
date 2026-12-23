@@ -1,8 +1,8 @@
 import { render } from "@testing-library/react";
 import type React from "react";
 import { describe, it } from "vitest";
+import Component from "../../../testing/ComboboxPopoverHost.js";
 import expectNoAxeViolations from "../../../testing/expectNoAxeViolations.js";
-import Component from "./ComboboxPopover.js";
 import type { ComboboxItem } from "./types.js";
 
 const flatItems: ComboboxItem[] = [
@@ -42,12 +42,11 @@ const states: { name: string; element: React.ReactElement }[] = [
     element: <Component items={flatItems} selectedValues={["a"]} />,
   },
   {
-    name: "a flat multi-select popover with search and footer",
+    name: "a flat multi-select popover with a footer",
     element: (
       <Component
         items={flatItems}
         multiple
-        showSearch
         showFooter
         selectedValues={["a"]}
         initialSelectedValues={[]}
@@ -55,12 +54,11 @@ const states: { name: string; element: React.ReactElement }[] = [
     ),
   },
   {
-    name: "a grouped multi-select popover with search, badges, and footer",
+    name: "a grouped multi-select popover with badges and footer",
     element: (
       <Component
         items={groupedItems}
         multiple
-        showSearch
         showGroupCounts
         showFooter
         selectedValues={["g2-a"]}
@@ -87,8 +85,8 @@ const states: { name: string; element: React.ReactElement }[] = [
     ),
   },
   {
-    name: "an empty state popover with search and footer",
-    element: <Component items={[]} showSearch showFooter searchValue="zzz" />,
+    name: "an empty state popover with a footer",
+    element: <Component items={[]} showFooter />,
   },
 ];
 

@@ -1,5 +1,4 @@
 import { Badge, Icon } from "@canonical/react-ds-global";
-import { useCombobox } from "@canonical/react-hooks";
 import type React from "react";
 import {
   useCallback,
@@ -20,7 +19,6 @@ import type {
 import {
   areValueSetsEqual,
   clearSelectableOptions,
-  filterComboboxItems,
   findSelectedEntryIds,
   flattenComboboxOptions,
   getComboboxGroupKey,
@@ -29,7 +27,6 @@ import {
   listComboboxEntries,
   selectAllOptions,
   toggleGroupSelection,
-  toggleOptionSelection,
 } from "./utils/index.js";
 import "@canonical/styles-ds-global-form/subcomponent/ComboboxPopover/styles.css";
 
@@ -89,11 +86,8 @@ const GroupCheckbox = ({
 /**
  * A combobox popover is the panel that opens below a combobox trigger and shows
  * the options users can choose from. It holds a scrollable list of options,
- * which can be grouped into categories, an optional search field, an optional
- * footer with list actions such as Select all, Clear and Reset, and an empty
- * state when nothing matches.
- *
- * `import { ComboboxPopover } from "@canonical/react-ds-global-form";`
+ * which can be grouped into categories, an optional footer with list actions
+ * such as Select all, Clear and Reset, and an empty state when nothing matches.
  *
  * @implements ds:global.subcomponent.combobox_popover
  */
@@ -104,16 +98,11 @@ const ComboboxPopover = <Value extends string = string>(
     items,
     selectedValues = [],
     onSelectedValuesChange,
-    onOptionSelect,
     multiple = false,
     open,
     listLabel,
     listLabelledBy,
-    combobox: hostCombobox,
-    showSearch = false,
-    searchValue: controlledSearchValue,
-    onSearchChange,
-    filterOption,
+    combobox,
     showGroupCounts = false,
     showFooter = false,
     initialSelectedValues,
@@ -146,12 +135,6 @@ const ComboboxPopover = <Value extends string = string>(
     [consumerRef],
   );
 
-  const [uncontrolledSearch, setUncontrolledSearch] = useState("");
-  const isSearchControlled = controlledSearchValue !== undefined;
-  const searchQuery = isSearchControlled
-    ? controlledSearchValue
-    : uncontrolledSearch;
-
   const [groupExpansionOverrides, setGroupExpansionOverrides] = useState<
     Record<string, boolean>
   >({});
@@ -173,23 +156,8 @@ const ComboboxPopover = <Value extends string = string>(
     return expanded;
   }, [items, groupExpansionOverrides]);
 
-  const hasActiveSearch = showSearch && searchQuery.trim() !== "";
-  const visibleItems = useMemo(
-    () =>
-      showSearch
-        ? filterComboboxItems(items, searchQuery, filterOption)
-        : [...items],
-    [items, showSearch, searchQuery, filterOption],
-  );
-
-  const visibleFlatOptions = useMemo(
-    () => flattenComboboxOptions(visibleItems),
-    [visibleItems],
-  );
-  const hasGroups = useMemo(
-    () => visibleItems.some(isComboboxOptionGroup),
-    [visibleItems],
-  );
+  const flatOptions = useMemo(() => flattenComboboxOptions(items), [items]);
+  const hasGroups = useMemo(() => items.some(isComboboxOptionGroup), [items]);
   const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
 
   // Sync the native Popover API when the `popover` attribute is in use.
@@ -210,52 +178,6 @@ const ComboboxPopover = <Value extends string = string>(
     }
   }, [popover, open]);
 
-  const entries = listComboboxEntries(
-    visibleItems.filter(
-      (item) =>
-        !isComboboxOptionGroup(item) ||
-        hasActiveSearch ||
-        expandedGroups.has(getComboboxGroupKey(item)),
-    ),
-  );
-  const ownCombobox = useCombobox(
-    entries,
-    ({ option }) => {
-      onOptionSelect?.(option);
-      onSelectedValuesChange?.(
-        toggleOptionSelection(selectedValues, option.value, multiple),
-      );
-    },
-    {
-      selected: findSelectedEntryIds(entries, selectedValues),
-      isMultiple: multiple,
-    },
-  );
-  const combobox = hostCombobox ?? ownCombobox;
-
-  const handleSearchInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const nextQuery = event.target.value;
-    if (!isSearchControlled) {
-      setUncontrolledSearch(nextQuery);
-    }
-    onSearchChange?.(nextQuery);
-  };
-
-  const handleSearchKeyDown = (
-    event: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (event.key === "Escape" && searchQuery !== "") {
-      event.preventDefault();
-      if (!isSearchControlled) {
-        setUncontrolledSearch("");
-      }
-      combobox.close();
-      onSearchChange?.("");
-    }
-  };
-
   const handleToggleGroupExpand = (group: ComboboxOptionGroup<Value>) => {
     const key = getComboboxGroupKey(group);
     setGroupExpansionOverrides((prev) => ({
@@ -269,13 +191,13 @@ const ComboboxPopover = <Value extends string = string>(
     onSelectedValuesChange?.(next);
   };
 
-  const visibleEnabledOptions = useMemo(
-    () => visibleFlatOptions.filter((option) => !option.disabled),
-    [visibleFlatOptions],
+  const enabledOptions = useMemo(
+    () => flatOptions.filter((option) => !option.disabled),
+    [flatOptions],
   );
   const isSelectAllDisabled =
-    visibleEnabledOptions.length === 0 ||
-    visibleEnabledOptions.every((option) => selectedSet.has(option.value));
+    enabledOptions.length === 0 ||
+    enabledOptions.every((option) => selectedSet.has(option.value));
 
   const clearedValues = useMemo(
     () => clearSelectableOptions(selectedValues, items),
@@ -290,7 +212,7 @@ const ComboboxPopover = <Value extends string = string>(
     areValueSetsEqual(selectedValues, initialSelectedValues);
 
   const handleSelectAll = () => {
-    onSelectedValuesChange?.(selectAllOptions(selectedValues, visibleItems));
+    onSelectedValuesChange?.(selectAllOptions(selectedValues, items));
   };
 
   const handleClear = () => {
@@ -361,7 +283,7 @@ const ComboboxPopover = <Value extends string = string>(
     index: number,
   ): React.ReactElement => {
     const groupKey = getComboboxGroupKey(group);
-    const isExpanded = hasActiveSearch || expandedGroups.has(groupKey);
+    const isExpanded = expandedGroups.has(groupKey);
     const isDisabled = Boolean(group.disabled);
     const isSelectable = multiple && group.selectable !== false;
     const { state, selectedCount, enabledCount } = getGroupSelectionState(
@@ -504,7 +426,7 @@ const ComboboxPopover = <Value extends string = string>(
       ungroupedChunk += 1;
     };
 
-    visibleItems.forEach((item, index) => {
+    items.forEach((item, index) => {
       if (isComboboxOptionGroup(item)) {
         flushUngrouped();
         nodes.push(renderGroup(item, index));
@@ -518,7 +440,7 @@ const ComboboxPopover = <Value extends string = string>(
   };
 
   const isInlineHidden = popover === undefined && open === false;
-  const isEmpty = visibleFlatOptions.length === 0;
+  const isEmpty = flatOptions.length === 0;
 
   return (
     <div
@@ -528,33 +450,13 @@ const ComboboxPopover = <Value extends string = string>(
       hidden={hidden ?? (isInlineHidden || undefined)}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      {showSearch ? (
-        <div className="search">
-          <input
-            {...combobox.getInputProps({
-              className: "search-input",
-              value: searchQuery,
-              placeholder: messages.searchPlaceholder,
-              "aria-label": messages.searchLabel,
-              onChange: handleSearchInputChange,
-              onFocus: combobox.open,
-              onKeyDown: handleSearchKeyDown,
-            })}
-            type="search"
-          />
-          <span className="search-icon" aria-hidden="true">
-            <Icon icon="search" rootPath={rootPath} />
-          </span>
-        </div>
-      ) : null}
-
       {isEmpty ? (
         <div className="empty">{emptyState ?? messages.emptyState}</div>
       ) : hasGroups ? (
         <div {...groupedListProps}>{renderGroupedListItems()}</div>
       ) : (
         <div {...listProps}>
-          {listComboboxEntries(visibleItems).map((entry) =>
+          {listComboboxEntries(items).map((entry) =>
             renderOptionRow(entry, false),
           )}
         </div>

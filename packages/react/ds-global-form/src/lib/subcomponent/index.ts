@@ -29,10 +29,8 @@ export type {
   ComboboxOption,
   ComboboxOptionGroup,
   ComboboxPopoverMessages,
-  ComboboxPopoverProps,
 } from "./ComboboxPopover/index.js";
 export {
-  ComboboxPopover,
   DEFAULT_COMBOBOX_POPOVER_MESSAGES,
   filterComboboxItems,
   flattenComboboxOptions,
