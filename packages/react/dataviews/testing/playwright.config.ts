@@ -27,6 +27,8 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
     baseURL: `http://127.0.0.1:${port}`,
     launchOptions: executablePath === undefined ? {} : { executablePath },
+    // A focus ring that fades in is not there yet when the walk reads it.
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [
     {
