@@ -16,7 +16,7 @@ import type { SortDirection, SortTerm } from "../query/index.js";
 import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 
 /** A change to the ordering, by field. */
-type SortChange =
+export type SortChange =
   /** What activating a heading does. */
   | {
       readonly kind: "cycle";
@@ -37,7 +37,7 @@ type SortChange =
   | { readonly kind: "remove"; readonly field: string };
 
 /** Where a field stands in the ordering in force. */
-type SortPlace = {
+export type SortPlace = {
   readonly direction: SortDirection;
   /** From one. */
   readonly position: number;
@@ -71,13 +71,17 @@ export type SortControls = Machine<
   FocusCommands & {
     /** Change the ordering and say what became of it. */
     readonly change: (change: SortChange) => void;
-    /** Where that change leads, on page one; null without an address. */
+    /**
+     * Where that change leads, on page one; null without an address, and once
+     * observed. Observing alone publishes nothing for it, so a binding draws
+     * its links again on mount.
+     */
     readonly spellHref: (change: SortChange) => string | null;
     readonly dismissRefusal: () => void;
   };
 
 /** One change to one column. */
-type ColumnChange = "hide" | "show" | "move-left" | "move-right";
+export type ColumnChange = "hide" | "show" | "move-left" | "move-right";
 
 /**
  * A column as the core reads it: everything but what it draws. Each binding
@@ -104,7 +108,7 @@ export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
   | { readonly id: string; readonly field?: undefined };
 
 /** One declared column as the arrangement in force places it. */
-type ArrangedSetting<TColumn extends ColumnBase> = {
+export type ArrangedSetting<TColumn extends ColumnBase> = {
   readonly column: TColumn;
   readonly hidden: boolean;
   readonly changes: Readonly<Record<ColumnChange, boolean>>;

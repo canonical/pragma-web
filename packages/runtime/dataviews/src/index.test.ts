@@ -144,6 +144,7 @@ describe("public surface", () => {
       "createGridInteraction",
       "createMemoryPresentation",
       "createRowScopes",
+      "createSortControls",
       "cycleSortTerm",
       "declareColumns",
       "describeStatus",
