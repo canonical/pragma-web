@@ -355,6 +355,39 @@ describe("createColumnControls", () => {
     });
   });
 
+  it("lets go of the widths it replaced", () => {
+    const own = createMemoryPresentation();
+    let watching = 0;
+    const preferences = {
+      ...own,
+      state: {
+        get: own.state.get,
+        subscribe: (listener: () => void) => {
+          const stop = own.state.subscribe(listener);
+          watching += 1;
+          return () => {
+            watching -= 1;
+            stop();
+          };
+        },
+      },
+    };
+    const { config, context } = createHarness();
+    const controls = createColumnControls(context, {
+      ...config,
+      table: undefined,
+      preferences,
+    });
+    const stop = controls.observe();
+    const before = watching;
+    controls.update({
+      columns: [NAME, { ...STATUS, sizing: { kind: "fixed", px: 90 } }],
+    });
+    expect(watching).toBe(before);
+    stop();
+    expect(watching).toBe(0);
+  });
+
   it("follows another table id to that table's arrangement", () => {
     const { arrange, controls, listShown } = createHarness();
     arrange({ "table.racks.hidden": ["cores"] });

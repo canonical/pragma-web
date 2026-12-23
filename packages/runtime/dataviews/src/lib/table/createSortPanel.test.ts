@@ -207,6 +207,18 @@ describe("createSortPanel", () => {
       expect(read().focus).toMatchObject({ ids: ["name:remove", "panel"] });
     });
 
+    it("forgets which control had it once observed again", () => {
+      const { controls, query, read } = createHarness({
+        href: "/machines?sort=name__asc&sort=cores__asc",
+      });
+      const stop = controls.observe();
+      controls.arrive("name:remove");
+      stop();
+      controls.observe();
+      query.setSort([asc("cores")]);
+      expect(read().focus).toBeNull();
+    });
+
     it("stays where it is once it left, or was on no control", () => {
       const { controls, query, read } = createFocused("cores:up");
       controls.leave();
