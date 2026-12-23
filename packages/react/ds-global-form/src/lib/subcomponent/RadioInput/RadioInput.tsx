@@ -2,7 +2,7 @@
 
 import { forwardRef, type ReactElement } from "react";
 import type { RadioInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/RadioInput/styles.css";
 
 const componentCssClassName = "ds form-radio";
 

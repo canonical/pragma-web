@@ -7,7 +7,7 @@
   } from "../../utils/index.js";
   import { Option } from "./common/index.js";
   import type { ChoicesProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/component/ChoicesField/styles.css";
 
   const componentCssClassName = "ds form-choices";
 

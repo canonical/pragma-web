@@ -7,8 +7,8 @@ import {
 } from "../../subcomponent/Field/index.js";
 import type { BaseInputProps, WrapperProps } from "../types.js";
 import { useFieldWrapper } from "./hooks/index.js";
-import "./styles.css";
-import "./ToggleWrapper.css";
+import "@canonical/styles-ds-global-form/common/Wrapper/styles.css";
+import "@canonical/styles-ds-global-form/common/Wrapper/ToggleWrapper.css";
 
 const componentCssClassName = "ds field field-toggle";
 

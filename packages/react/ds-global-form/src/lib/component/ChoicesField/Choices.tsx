@@ -2,7 +2,7 @@
 import type React from "react";
 import { Option } from "./common/index.js";
 import type { ChoicesPresentationProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/component/ChoicesField/styles.css";
 
 const componentCssClassName = "ds form-choices";
 

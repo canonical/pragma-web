@@ -8,8 +8,8 @@
   import useConditionalDisplay from "../useConditionalDisplay.svelte.js";
   import useNativeValidity from "../useNativeValidity.svelte.js";
   import createControlProps from "./createControlProps.js";
-  import "./styles.css";
-  import "./ToggleWrapper.css";
+  import "@canonical/styles-ds-global-form/common/Wrapper/styles.css";
+  import "@canonical/styles-ds-global-form/common/Wrapper/ToggleWrapper.css";
 
   const componentCssClassName = "ds field field-toggle";
 
