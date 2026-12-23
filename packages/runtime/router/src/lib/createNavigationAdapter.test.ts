@@ -19,6 +19,9 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
       }) => void)
     | null = null;
 
+  /** The listeners for what became of a navigation, by event type. */
+  const outcomeListeners = new Map<string, () => void>();
+
   const navigationWindow = {
     location: { href: initialHref },
     // Set to emulate the real Navigation API's `{ committed, finished }`
@@ -47,16 +50,19 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
 
         return navigationWindow.nextNavigateResult;
       },
-      addEventListener(_type: "navigate", listener: typeof navigateListener) {
-        navigateListener = listener;
+      addEventListener(type: string, listener: unknown) {
+        if (type === "navigate") {
+          navigateListener = listener as typeof navigateListener;
+        } else {
+          outcomeListeners.set(type, listener as () => void);
+        }
       },
-      removeEventListener(
-        _type: "navigate",
-        listener: typeof navigateListener,
-      ) {
+      removeEventListener(type: string, listener: unknown) {
         if (navigateListener === listener) {
           navigateListener = null;
         }
+
+        outcomeListeners.delete(type);
       },
     },
     lastInterceptOptions: undefined as FakeInterceptOptions | undefined,
@@ -74,6 +80,15 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
       });
       navigationWindow.location.href = nextHref;
     },
+    /** The address moves, and the browser says so. */
+    land(nextHref: string) {
+      navigationWindow.location.href = nextHref;
+      outcomeListeners.get("currententrychange")?.();
+    },
+    /** The browser gives the navigation under way up. */
+    fail() {
+      outcomeListeners.get("navigateerror")?.();
+    },
     dispatchNavigateRaw(
       event: Parameters<NonNullable<typeof navigateListener>>[0],
     ) {
@@ -83,6 +98,16 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
 
   return navigationWindow;
 }
+
+/** A navigate event of the browser's own, as Back or a plain link fires. */
+const buildEvent = (url: string) => ({
+  navigationType: "traverse",
+  destination: { url },
+  canIntercept: true,
+  hashChange: false,
+  downloadRequest: null,
+  intercept: () => {},
+});
 
 describe("createNavigationAdapter (Navigation API)", () => {
   it("throws when the Navigation API is unavailable", () => {
@@ -131,9 +156,11 @@ describe("createNavigationAdapter (Navigation API)", () => {
     expect(secondListener).toHaveBeenCalledTimes(2);
     expect(firstListener).toHaveBeenCalledWith(
       expect.objectContaining({ pathname: "/back" }),
+      expect.any(Promise),
     );
     expect(secondListener).toHaveBeenLastCalledWith(
       expect.objectContaining({ pathname: "/next" }),
+      expect.any(Promise),
     );
   });
 
@@ -152,11 +179,91 @@ describe("createNavigationAdapter (Navigation API)", () => {
     expect(listener).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({ pathname: "/push" }),
+      expect.any(Promise),
     );
     expect(listener).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({ pathname: "/replace" }),
+      expect.any(Promise),
     );
+  });
+
+  describe("a navigation the browser starts", () => {
+    /** An adapter with one subscriber, and what a navigation hands it. */
+    const begin = (destination: string) => {
+      const navigationWindow = createFakeNavigationWindow();
+      const adapter = createNavigationAdapter(navigationWindow);
+      const listener =
+        vi.fn<(location: string | URL, moved?: Promise<boolean>) => void>();
+      const unsubscribe = adapter.subscribe(listener);
+
+      navigationWindow.dispatchNavigateRaw(buildEvent(destination));
+
+      return {
+        navigationWindow,
+        unsubscribe,
+        moved: listener.mock.calls[0]?.[1],
+      };
+    };
+
+    it("says the address moved once it names the destination", async () => {
+      const { navigationWindow, moved } = begin("https://example.com/back");
+      let settled = false;
+
+      void moved?.then(() => {
+        settled = true;
+      });
+      // An entry change elsewhere, a hash change for one, is not the move.
+      navigationWindow.land("https://example.com/#section");
+      await Promise.resolve();
+      expect(settled).toBe(false);
+
+      navigationWindow.land("https://example.com/back");
+      await expect(moved).resolves.toBe(true);
+    });
+
+    it("says the address never moved for a navigation given up", async () => {
+      const { navigationWindow, moved } = begin("https://example.com/back");
+
+      navigationWindow.fail();
+      await expect(moved).resolves.toBe(false);
+      // A later failure has nothing left to settle.
+      navigationWindow.fail();
+    });
+
+    it("says the address never moved for a navigation overtaken", async () => {
+      const { navigationWindow, moved } = begin("https://example.com/back");
+
+      navigationWindow.dispatchNavigateRaw(buildEvent("https://example.com/b"));
+      navigationWindow.land("https://example.com/back");
+      await expect(moved).resolves.toBe(false);
+    });
+
+    it("says the address never moved once nothing is subscribed", async () => {
+      const { unsubscribe, moved } = begin("https://example.com/back");
+
+      unsubscribe();
+      await expect(moved).resolves.toBe(false);
+    });
+
+    it("promises nothing where the address already names the destination", () => {
+      // A reload, or a link to the page already shown.
+      expect(begin("https://example.com/").moved).toBeUndefined();
+    });
+
+    it("promises nothing for a navigation the router asked for", () => {
+      const navigationWindow = createFakeNavigationWindow();
+      const adapter = createNavigationAdapter(navigationWindow);
+      const listener = vi.fn();
+
+      adapter.subscribe(listener);
+      adapter.navigate("/docs");
+
+      expect(listener).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ pathname: "/docs" }),
+        undefined,
+      );
+    });
   });
 
   it("leaves download navigations to the browser", () => {

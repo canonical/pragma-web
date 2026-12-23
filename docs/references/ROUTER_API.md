@@ -629,7 +629,9 @@ const unsubscribe = blocker.subscribe((state) => updateDialog(state));
 interface PlatformAdapter {
   getLocation(): string | URL;
   navigate(url: string, options?: PlatformNavigateOptions): void;
-  subscribe(callback: (location: string | URL) => void): () => void;
+  subscribe(
+    callback: (location: string | URL, moved?: Promise<boolean>) => void,
+  ): () => void;
   trackLoad?(load: Promise<void>): void; // optional — see below
 }
 
@@ -639,12 +641,14 @@ interface PlatformNavigateOptions {
 }
 ```
 
+**`moved` (optional).** An adapter that tells of a navigation before the address moved, so its route can load early, hands the callback a promise with it. It resolves `true` once `getLocation()` names the location, `false` if the navigation was cancelled or overtaken first, and **never rejects**. The router starts loading at once and shows the page only after `true`; after `false` it keeps the page it has. Without `moved` the address has moved already. The Navigation API adapter hands it over for navigations the browser starts (back/forward, a plain link).
+
 **`trackLoad` (optional).** For every adapter-visible navigation (`navigate()`, `setSearchParams()`, and adapter-driven back/forward), the router hands the adapter a promise for the load it just scheduled. The promise settles when the load settles — success or failure — and **never rejects**. Adapters that don't implement it are unaffected; the Navigation API adapter uses it to pass the router's work to `event.intercept({ handler })`, so the browser's native loading UI (spinner, stop button) reflects the in-flight router navigation. The intercept handler never rejects either — a failed load still commits router state (as an error status on the location) and must not mark the browser navigation as failed.
 
 | Adapter | Signature | Notes |
 |---|---|---|
 | `createBrowserAdapter` | `(): PlatformAdapter` | Navigation API (`window.navigation`) when available, History API otherwise. The default client choice. |
-| `createNavigationAdapter` | `(navigationWindow?): PlatformAdapter` | Navigation API only; throws without one. Intercepts same-origin navigations and ties `intercept()`'s handler to the router's tracked load (`trackLoad`), so native loading UI reflects the navigation; transition-promise rejections from superseded navigations are absorbed. Navigations the router makes are intercepted with `scroll: "manual"` and `focusReset: "manual"`, leaving scroll and focus to the router's accessibility managers as under the History API; browser-initiated navigations (back/forward, reload) keep the browser's handling. |
+| `createNavigationAdapter` | `(navigationWindow?): PlatformAdapter` | Navigation API only; throws without one. Intercepts same-origin navigations and ties `intercept()`'s handler to the router's tracked load (`trackLoad`), so native loading UI reflects the navigation; transition-promise rejections from superseded navigations are absorbed. Navigations the router makes are intercepted with `scroll: "manual"` and `focusReset: "manual"`, leaving scroll and focus to the router's accessibility managers as under the History API; browser-initiated navigations (back/forward, reload) keep the browser's handling, and their page shows once the address has moved (`moved`). |
 | `createHistoryAdapter` | `(browserWindow?): PlatformAdapter` | History API (`pushState`/`popstate`). |
 | `createHashAdapter` | `(browserWindow?): PlatformAdapter` | Stores the route in `location.hash` (`#/path`). For Storybook, static file hosts, and anywhere the real path is fixed. Throws without a window-like object. |
 | `createMemoryAdapter` | `(initialUrl?: string \| URL, options?: MemoryAdapterOptions): MemoryAdapter` | In-memory location for tests; adds `back()`/`forward()` and narrows `getLocation()` to always return a fresh `URL` (not `PlatformAdapter`'s `string \| URL`). |

@@ -752,7 +752,20 @@ export interface PlatformNavigateOptions {
 export interface PlatformAdapter {
   getLocation(): string | URL;
   navigate(url: string, options?: PlatformNavigateOptions): void;
-  subscribe(callback: (location: string | URL) => void): () => void;
+  /**
+   * Hear each navigation, with the address it leads to; returns the
+   * unsubscribe.
+   *
+   * An adapter that tells of a navigation before the address moved, so its
+   * route can load early, hands over `moved` as well: it resolves `true`
+   * once `getLocation()` names `location`, `false` if the navigation was
+   * cancelled or overtaken first, and never rejects. The router loads at
+   * once and shows the page only after `true`. Without `moved` the address
+   * has moved already.
+   */
+  subscribe(
+    callback: (location: string | URL, moved?: Promise<boolean>) => void,
+  ): () => void;
   /**
    * Optional: receive the in-flight load the router scheduled for the most
    * recent adapter-visible navigation, so platform loading UI can await it

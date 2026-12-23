@@ -3083,6 +3083,179 @@ describe("createRouter", () => {
     });
   });
 
+  describe("an adapter that tells of a navigation before its address moved", () => {
+    /**
+     * A router over an adapter whose navigations are told by hand, each with
+     * the promise of its address moving, kept or broken by the test.
+     */
+    async function createEarlyRouter() {
+      const warm = vi.fn();
+      let tell!: (location: string, moved: Promise<boolean>) => void;
+      const trackedLoads: Array<Promise<void>> = [];
+      const adapter = {
+        getLocation: () => "/",
+        navigate: vi.fn(),
+        subscribe(
+          callback: (location: string | URL, moved?: Promise<boolean>) => void,
+        ) {
+          tell = callback;
+          return () => {};
+        },
+        trackLoad(load: Promise<void>) {
+          trackedLoads.push(load);
+        },
+      };
+      const router = createRouter(
+        {
+          home: route({ url: "/", content: () => "home" }),
+          about: route({ url: "/about", warm, content: () => "about" }),
+          legacy: route({ url: "/legacy", redirect: "/about", status: 301 }),
+          moving: route({
+            url: "/moving",
+            warm: () => {
+              redirect("/about");
+            },
+            content: () => "moving",
+          }),
+          list: route({
+            url: "/list",
+            search: testSchema<{ page: number }>(() => ({
+              issues: [{ message: "page must be positive" }],
+            })),
+            content: () => "list",
+          }),
+          broken: route({
+            url: "/broken",
+            content: Object.assign(() => "broken", {
+              preload: async () => {
+                throw new StatusResponse(503, "Back soon");
+              },
+            }),
+          }),
+        },
+        { adapter },
+      );
+
+      await router.load("/");
+
+      return {
+        router,
+        adapter,
+        warm,
+        /** Back begins; the returned function says whether it landed. */
+        begin(location: string) {
+          let settle!: (moved: boolean) => void;
+
+          tell(
+            location,
+            new Promise<boolean>((resolve) => {
+              settle = resolve;
+            }),
+          );
+
+          return settle;
+        },
+        /** Every load handed to the adapter has settled. */
+        settleLoads: () => Promise.all(trackedLoads),
+      };
+    }
+
+    it("loads at once and shows the page once the address moved", async () => {
+      const { router, warm, begin, settleLoads } = await createEarlyRouter();
+      const land = begin("/about");
+
+      await vi.waitFor(() => {
+        expect(warm).toHaveBeenCalledOnce();
+      });
+      // Drain the load: only the address holds the page back.
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(router.getState().location.pathname).toBe("/");
+      expect(router.render()).toBe("home");
+      expect(router.getState().navigation.state).toBe("loading");
+
+      land(true);
+      await settleLoads();
+      expect(router.getState().location.pathname).toBe("/about");
+      expect(router.render()).toBe("about");
+      expect(router.getState().navigation.state).toBe("idle");
+    });
+
+    it("keeps the old page for a navigation that never landed", async () => {
+      const unhandled: unknown[] = [];
+      const onUnhandled = (reason: unknown) => {
+        unhandled.push(reason);
+      };
+      process.on("unhandledRejection", onUnhandled);
+
+      try {
+        const { router, begin, settleLoads } = await createEarlyRouter();
+
+        begin("/about")(false);
+        begin("/list?page=-1")(false);
+        begin("/broken")(false);
+        await settleLoads();
+        await new Promise((resolve) => setImmediate(resolve));
+
+        expect(router.getState().location.pathname).toBe("/");
+        expect(router.render()).toBe("home");
+        expect(router.getState().navigation.state).toBe("idle");
+        expect(unhandled).toEqual([]);
+      } finally {
+        process.off("unhandledRejection", onUnhandled);
+      }
+    });
+
+    it.each([
+      ["a redirect route", "/legacy"],
+      ["a route that redirects as it warms", "/moving"],
+    ])(
+      "writes the address of %s only once it moved",
+      async (_name, location) => {
+        const { router, adapter, begin, settleLoads } =
+          await createEarlyRouter();
+        const land = begin(location);
+
+        await new Promise((resolve) => setImmediate(resolve));
+        expect(adapter.navigate).not.toHaveBeenCalled();
+        expect(router.getState().location.pathname).toBe("/");
+
+        land(true);
+        await settleLoads();
+        expect(router.getState().location.pathname).toBe("/about");
+        expect(adapter.navigate).toHaveBeenCalledExactlyOnceWith("/about", {
+          replace: true,
+        });
+      },
+    );
+
+    it.each([
+      ["an address its route rejects", "/list?page=-1", 400],
+      ["a page that failed to load", "/broken", 503],
+    ])("shows %s once the address moved", async (_name, location, status) => {
+      const { router, begin, settleLoads } = await createEarlyRouter();
+      const land = begin(location);
+
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(router.getState().location.status).toBe(200);
+
+      land(true);
+      await settleLoads();
+      expect(router.getState().location.status).toBe(status);
+    });
+
+    it("drops a load that a newer one replaced while it waited", async () => {
+      const { router, begin, settleLoads } = await createEarlyRouter();
+      const land = begin("/about");
+
+      await new Promise((resolve) => setImmediate(resolve));
+      await router.load("/broken");
+      land(true);
+      await settleLoads();
+
+      expect(router.getState().location.pathname).toBe("/broken");
+    });
+  });
+
   describe("not-found wrapper warms", () => {
     it("passes empty params when the not-found pattern cannot re-match the URL", async () => {
       const notFoundWarm = vi.fn();

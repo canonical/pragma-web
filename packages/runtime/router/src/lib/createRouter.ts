@@ -914,8 +914,9 @@ export default function createRouter<
   function scheduleAdapterLoad(
     input: string | URL,
     mode: NavigationMode,
+    moved?: Promise<boolean>,
   ): void {
-    const load = performLoad(input, 0, true, mode);
+    const load = performLoad(input, 0, true, mode, moved);
 
     adapter?.trackLoad?.(
       load.then(
@@ -1306,10 +1307,32 @@ export default function createRouter<
     redirectDepth = 0,
     shouldSyncAdapter = false,
     mode: NavigationMode = "none",
+    moved?: Promise<boolean>,
   ): Promise<RouterLoadResult<TRoutes, TNotFound>> => {
     if (redirectDepth > 10) {
       throw new Error("Too many redirects during router.load().");
     }
+
+    /**
+     * Hold a commit until the address names this load's page, when the
+     * adapter told of the navigation early.  A navigation cancelled or
+     * overtaken before then, or a load a newer one replaced meanwhile, ends
+     * as an aborted load does: nothing is committed and the old page stays.
+     */
+    const awaitAddress = async (
+      controller?: AbortController,
+    ): Promise<void> => {
+      if (moved === undefined) {
+        return;
+      }
+
+      if ((await moved) && !controller?.signal.aborted) {
+        return;
+      }
+
+      controller?.abort();
+      throw new Error("aborted");
+    };
 
     const url = buildUrl(input);
     const href = toHref(url);
@@ -1340,6 +1363,7 @@ export default function createRouter<
       const status = getErrorStatus(thrownError);
       let result!: RouterLoadResult<TRoutes, TNotFound>;
 
+      await awaitAddress();
       await runNavigationUpdate(mode, () => {
         result = createLoadResult<TRoutes, TNotFound>({
           error: thrownError,
@@ -1363,6 +1387,7 @@ export default function createRouter<
         redirectDepth + 1,
         shouldSyncAdapter,
         toRedirectMode(mode),
+        moved,
       );
 
       if (
@@ -1444,6 +1469,7 @@ export default function createRouter<
 
       let result!: RouterLoadResult<TRoutes, TNotFound>;
 
+      await awaitAddress(abortController);
       await runNavigationUpdate(mode, () => {
         result = createLoadResult<TRoutes, TNotFound>({
           error: null,
@@ -1482,6 +1508,7 @@ export default function createRouter<
           redirectDepth + 1,
           shouldSyncAdapter,
           toRedirectMode(mode),
+          moved,
         );
 
         if (
@@ -1504,6 +1531,7 @@ export default function createRouter<
       const status = getErrorStatus(thrownError);
       let result!: RouterLoadResult<TRoutes, TNotFound>;
 
+      await awaitAddress(abortController);
       await runNavigationUpdate(mode, () => {
         result = createLoadResult<TRoutes, TNotFound>({
           error: thrownError,
@@ -1578,7 +1606,7 @@ export default function createRouter<
   }
 
   if (adapter) {
-    unsubscribeFromAdapter = adapter.subscribe((location) => {
+    unsubscribeFromAdapter = adapter.subscribe((location, moved) => {
       const href = toHref(location);
 
       if (ignoredAdapterHref === href) {
@@ -1587,7 +1615,7 @@ export default function createRouter<
       }
 
       saveScrollPosition();
-      scheduleAdapterLoad(location, "pop");
+      scheduleAdapterLoad(location, "pop", moved);
     });
   }
 
