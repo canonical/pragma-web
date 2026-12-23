@@ -9,6 +9,10 @@ import type {
 export type ComboboxInputMessages = ComboboxPopoverMessages & {
   /** Accessible label for removing a selected chip (for example `"Remove Apple"`). */
   removeChip?: (label: string) => string;
+  /** Announced while the list is open, and as typing changes it. */
+  optionCount?: (count: number) => string;
+  /** Announced while the list is open and the field is `aria-busy`. */
+  loading?: string;
 };
 
 type OwnProps<Value extends string = string> = {
@@ -67,7 +71,10 @@ type OwnProps<Value extends string = string> = {
   initialSelectedValues?: readonly NoInfer<Value>[];
   /** Called when the popover footer Reset action is activated. */
   onReset?: () => void;
-  /** Custom content rendered in the popover when no options match the query. */
+  /**
+   * Custom content rendered in the popover when no options match the query. A
+   * string is announced too; for anything else, `messages.emptyState` is.
+   */
   emptyState?: ReactNode;
   /** Localisable labels and messages for chips and popover controls. */
   messages?: ComboboxInputMessages;

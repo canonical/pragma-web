@@ -315,6 +315,62 @@ describe("ComboboxInput", () => {
     });
   });
 
+  describe("status", () => {
+    it("tells how many options match, outside the popover", () => {
+      const { container } = render(
+        <Component aria-label="Fruit" options={fruits} />,
+      );
+      const input = screen.getByRole("combobox");
+      const status = screen.getByRole("status");
+      expect(status).toBeEmptyDOMElement();
+      expect(container.querySelector("[popover]")).not.toContainElement(status);
+
+      fireEvent.click(input);
+      expect(status).toHaveTextContent("4 options");
+      fireEvent.change(input, { target: { value: "ban" } });
+      expect(status).toHaveTextContent("1 option");
+      fireEvent.change(input, { target: { value: "zzz" } });
+      expect(status).toHaveTextContent("No matching options");
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(status).toBeEmptyDOMElement();
+      expect(screen.getByRole("status")).toBe(status);
+    });
+
+    it.each([true, "true"] as const)(
+      "tells that options load while the list is open: aria-busy %o",
+      (isBusy) => {
+        render(
+          <Component
+            aria-label="Fruit"
+            aria-busy={isBusy}
+            options={fruits}
+            messages={{ loading: "Un instant" }}
+          />,
+        );
+        const input = screen.getByRole("combobox");
+        const status = screen.getByRole("status");
+        expect(status).toBeEmptyDOMElement();
+        fireEvent.click(input);
+        expect(status).toHaveTextContent("Un instant");
+        fireEvent.keyDown(input, { key: "Escape" });
+        expect(status).toBeEmptyDOMElement();
+      },
+    );
+
+    it("says a text given as the empty state, not other content", () => {
+      const field = (
+        <Component aria-label="Fruit" options={[]} emptyState="No fruit" />
+      );
+      const { rerender } = render(field);
+      fireEvent.click(screen.getByRole("combobox"));
+      expect(screen.getByRole("status")).toHaveTextContent("No fruit");
+      rerender(cloneElement(field, { emptyState: <a href="/new">Add</a> }));
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "No matching options",
+      );
+    });
+  });
+
   describe("readOnly and disabled states", () => {
     it.each([{ readOnly: true }, { disabled: true }])(
       "closes and keeps its value once locked: %o",

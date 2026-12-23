@@ -414,6 +414,20 @@ export const ComboboxInput = <Value extends string = string>(
     onKeyDown: handleInputKeyDown,
   });
 
+  /** What the field says of its list, beside the attributes. */
+  const formatStatus = (): string => {
+    if (!isOpen) {
+      return "";
+    }
+    if (String(restInputProps["aria-busy"]) === "true") {
+      return messages.loading;
+    }
+    if (entries.length > 0) {
+      return messages.optionCount(entries.length);
+    }
+    return typeof emptyState === "string" ? emptyState : messages.emptyState;
+  };
+
   const isEntryCollapsed =
     multiple &&
     selectedValues.length > 0 &&
@@ -530,6 +544,11 @@ export const ComboboxInput = <Value extends string = string>(
         rootPath={rootPath}
         style={{ positionAnchor: anchorName } as React.CSSProperties}
       />
+
+      {/* Always drawn, since a status that arrives with its text can go unheard. */}
+      <div className="status" role="status">
+        {formatStatus()}
+      </div>
 
       {name
         ? selectedValues.map((postedValue) => (

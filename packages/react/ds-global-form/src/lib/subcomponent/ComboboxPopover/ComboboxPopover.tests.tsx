@@ -128,9 +128,7 @@ describe("ComboboxPopover", () => {
 
     it("renders the empty state instead of the list when there are no options", () => {
       render(<Component items={[]} />);
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "No matching options",
-      );
+      expect(screen.getByText("No matching options")).toBeVisible();
       expect(screen.queryByRole("listbox")).toBeNull();
     });
 
@@ -143,7 +141,7 @@ describe("ComboboxPopover", () => {
           emptyState={<span>Nothing found</span>}
         />,
       );
-      expect(screen.getByRole("status")).toHaveTextContent("Nothing found");
+      expect(screen.getByText("Nothing found")).toBeVisible();
       expect(container.querySelector("use")).toHaveAttribute(
         "href",
         "/custom-icons/search.svg#search",
@@ -322,9 +320,7 @@ describe("ComboboxPopover", () => {
       expect(screen.queryByRole("option", { name: /Item 2\.1/ })).toBeNull();
 
       fireEvent.change(search, { target: { value: "no-such-item" } });
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "No matching options",
-      );
+      expect(screen.getByText("No matching options")).toBeVisible();
 
       fireEvent.keyDown(search, { key: "Escape" });
       expect(search).toHaveValue("");

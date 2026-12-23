@@ -549,9 +549,7 @@ const ComboboxPopover = <Value extends string = string>(
       ) : null}
 
       {isEmpty ? (
-        <div className="empty" role="status">
-          {emptyState ?? messages.emptyState}
-        </div>
+        <div className="empty">{emptyState ?? messages.emptyState}</div>
       ) : hasGroups ? (
         <div {...groupedListProps}>{renderGroupedListItems()}</div>
       ) : (

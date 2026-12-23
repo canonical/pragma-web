@@ -47,6 +47,5 @@ describe("ComboboxPopover (SSR)", () => {
   it("renders the empty state on the server when items are empty", () => {
     const html = renderToString(<Component items={[]} />);
     expect(html).toContain("No matching options");
-    expect(html).toContain('role="status"');
   });
 });
