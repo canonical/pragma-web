@@ -162,6 +162,7 @@ describe("public surface", () => {
       "describeStatus",
       "describeViewStatus",
       "foldText",
+      "hasDestinations",
       "hideColumn",
       "isDataViewsProvider",
       "isNarrowingIssue",

@@ -6,7 +6,7 @@ import {
   createMachine,
   createScope,
 } from "../machine/index.js";
-import { readProviderHost } from "../provider/index.js";
+import { hasDestinations } from "../provider/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import { listOfferedOperators } from "../source/index.js";
 import createFilterEdits from "./createFilterEdits.js";
@@ -57,7 +57,7 @@ export default function createQuickFilters<
   const scope = createScope(context);
   const { group, schema, capabilities, outcome } = scope;
   const result = provider.store.result.state;
-  const hasHref = readProviderHost(provider).navigation.spellHref !== undefined;
+  const hasHref = hasDestinations(provider);
   let listed = listFilters(config.fields, schema, capabilities);
   const edits = createFilterEdits(scope);
   const searches = new Map<string, string>();

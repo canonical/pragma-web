@@ -36,6 +36,14 @@ const createProvider = (navigation: NavigationAdapter) =>
   });
 
 describe("watchDestinations", () => {
+  it("follows a provider's store as it does the provider", () => {
+    const { navigation, move } = createRecordingNavigation({ params: "a=1" });
+    const destinations = watchDestinations(createProvider(navigation).store);
+    const before = destinations.get();
+    move("a=2");
+    expect(destinations.get()).toBe(before + 1);
+  });
+
   it("ticks when another parameter of the address moves", () => {
     const { navigation, move } = createRecordingNavigation({ params: "a=1" });
     const destinations = watchDestinations(createProvider(navigation));

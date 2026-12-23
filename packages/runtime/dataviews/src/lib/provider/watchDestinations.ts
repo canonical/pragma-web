@@ -1,6 +1,7 @@
 import type { ReadonlyChannel } from "../observable/index.js";
 import type { RowRecord } from "../rows/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
+import type { DataViewsStore } from "../store/index.js";
 import readProviderHost from "./readProviderHost.js";
 import type { DataViewsProvider } from "./types.js";
 
@@ -13,7 +14,7 @@ import type { DataViewsProvider } from "./types.js";
  * @note Impure: each subscription follows the open view and the navigation
  * adapter until released.
  *
- * @param provider - The provider the addresses are spelled over.
+ * @param owner - The provider the addresses are spelled over, or its store.
  * @returns The count.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -22,8 +23,10 @@ import type { DataViewsProvider } from "./types.js";
 export default function watchDestinations<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->(provider: DataViewsProvider<TFields, TRow>): ReadonlyChannel<number> {
-  const { navigation, view } = readProviderHost(provider);
+>(
+  owner: DataViewsProvider<TFields, TRow> | DataViewsStore<TRow>,
+): ReadonlyChannel<number> {
+  const { navigation, view } = readProviderHost(owner);
   const readInputs = (): string =>
     `${view.get() ?? ""}\u0000${navigation.read().toString()}`;
   let seen = readInputs();

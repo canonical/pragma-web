@@ -2,7 +2,7 @@ import { spellCommandHref } from "../clauses/index.js";
 import type { BindingContext } from "../machine/index.js";
 import { createMachine } from "../machine/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
-import { hasAddress } from "../provider/index.js";
+import { hasDestinations } from "../provider/index.js";
 import {
   areListsEqual,
   cycleSortTerm,
@@ -133,7 +133,7 @@ export default function createSortControls<
     }
   };
   const isLinked = (): boolean =>
-    !machine.wasObserved() && hasAddress(provider);
+    !machine.wasObserved() && hasDestinations(provider);
   const listShown = (): readonly ColumnBase[] => columns?.get().shown ?? [];
   /** Whether the column named is shown no more. */
   const isGone = (column: string | undefined): boolean =>

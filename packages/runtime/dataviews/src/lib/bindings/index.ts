@@ -71,6 +71,7 @@ export {
 } from "../presentation/index.js";
 export type { ProviderHost } from "../provider/index.js";
 export {
+  hasDestinations,
   isDataViewsProvider,
   readApplicability,
   readProviderHost,
