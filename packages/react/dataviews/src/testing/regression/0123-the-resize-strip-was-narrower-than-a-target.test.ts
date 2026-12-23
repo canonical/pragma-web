@@ -9,15 +9,13 @@
  */
 
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 import type { ResolvedRule } from "../../../testing/index.js";
 
 const sheet = readFileSync(
-  path.join(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "../../lib/pattern/DataViews/common/renderers/DataTable/styles.css",
+  createRequire(import.meta.url).resolve(
+    "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css",
   ),
   "utf8",
 ).replace(/\/\*[\s\S]*?\*\//g, "");

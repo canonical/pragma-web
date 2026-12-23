@@ -3,7 +3,7 @@ import { MenuItem } from "../MenuItem/index.js";
 import { MenuList } from "../MenuList/index.js";
 import { isMenuSeparator } from "../utils/index.js";
 import type { DropdownMenuEntry, MenuProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Menu/styles.css";
 
 const componentCssClassName = "ds dropdown-button-menu";
 

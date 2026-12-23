@@ -1,7 +1,7 @@
 import type React from "react";
 import { usePanelElement } from "./hooks/index.js";
 import type { PanelProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Panel/styles.css";
 
 const componentCssClassName = "ds dropdown-button-panel";
 

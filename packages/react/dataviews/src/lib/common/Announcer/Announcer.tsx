@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useDataViewsValue } from "../../hooks/index.js";
 import type { AnnouncerProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/Announcer/styles.css";
 
 const componentCssClassName = "ds data-views-announcer";
 

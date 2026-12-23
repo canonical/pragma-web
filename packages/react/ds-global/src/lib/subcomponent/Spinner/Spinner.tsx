@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { SpinnerProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global/subcomponent/Spinner/styles.css";
 
 const componentCssClassName = "ds spinner";
 

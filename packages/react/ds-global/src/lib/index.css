@@ -45,10 +45,10 @@
 @import url("./_work_in_progress/grid/SettingsView/styles.css");
 @import url("./component/Accordion/common/Item/styles.css");
 @import url("./component/Accordion/styles.css");
-@import url("./component/Badge/styles.css");
+@import url("@canonical/styles-ds-global/component/Badge/styles.css");
 @import url("./component/Breadcrumbs/common/Item/styles.css");
 @import url("./component/Breadcrumbs/styles.css");
-@import url("./component/Button/styles.css");
+@import url("@canonical/styles-ds-global/component/Button/styles.css");
 @import url("./component/Card/common/Content/styles.css");
 @import url("./component/Card/common/Footer/styles.css");
 @import url("./component/Card/common/Header/styles.css");
@@ -57,7 +57,7 @@
 @import url("./component/Chip/styles.css");
 @import url("./component/ContextualMenu/common/Item/styles.css");
 @import url("./component/ContextualMenu/styles.css");
-@import url("./component/Icon/styles.css");
+@import url("@canonical/styles-ds-global/component/Icon/styles.css");
 @import url("./component/InlineCode/styles.css");
 @import url("./component/KeyboardKey/styles.css");
 @import url("./component/Popover/styles.css");
@@ -66,7 +66,7 @@
 @import url("./component/Tile/common/Content/styles.css");
 @import url("./component/Tile/common/Header/styles.css");
 @import url("./component/Tile/styles.css");
-@import url("./component/Tooltip/styles.css");
+@import url("@canonical/styles-ds-global/component/Tooltip/styles.css");
 @import url("./group/Cards/styles.css");
 @import url("./group/KeyboardKeys/styles.css");
 @import url("./pattern/Modal/common/Content/styles.css");
@@ -76,4 +76,4 @@
 @import url("./pattern/Timeline/common/Content/styles.css");
 @import url("./pattern/Timeline/common/Event/styles.css");
 @import url("./pattern/Timeline/styles.css");
-@import url("./subcomponent/Spinner/styles.css");
+@import url("@canonical/styles-ds-global/subcomponent/Spinner/styles.css");

@@ -3,7 +3,7 @@ import { Icon } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import { IconButtonStandIn } from "../../../../common/IconButtonStandIn/index.js";
 import type { PageControlProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/subcomponent/PaginationBar/common/PageControl/styles.css";
 
 const componentCssClassName = "ds page-control";
 
