@@ -10,16 +10,11 @@ export type {
   DataViewsFiltersProps,
   DataViewsPaginationProps,
   DataViewsProps,
-  DataViewsQueryBarPreset,
   DataViewsQueryBarProps,
-  DataViewsQueryBarQuickFilter,
-  DataViewsQueryBarQuickFilterArrangement,
   DataViewsSavedViewsProps,
   DataViewsSearchProps,
   DataViewsSortPanelProps,
   DataViewsTableProps,
-  UseDataViewsProps,
-  UseDataViewsResult,
 } from "./DataViews/index.js";
 export {
   DataViews,

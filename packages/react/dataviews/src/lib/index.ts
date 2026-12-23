@@ -1,12 +1,6 @@
 /** The application surface of the React bindings. */
 
 export type { DisplayField, DisplayFieldCellProps } from "./common/index.js";
-export type {
-  UseDataViewsValueProps,
-  UseDataViewsValueResult,
-  UseResetProps,
-  UseResetResult,
-} from "./hooks/index.js";
 export {
   useDataViewsValue,
   useReset,
@@ -17,17 +11,12 @@ export type {
   DataViewsFiltersProps,
   DataViewsPaginationProps,
   DataViewsProps,
-  DataViewsQueryBarPreset,
   DataViewsQueryBarProps,
-  DataViewsQueryBarQuickFilter,
-  DataViewsQueryBarQuickFilterArrangement,
   DataViewsSavedViewsProps,
   DataViewsSearchProps,
   DataViewsSortPanelProps,
   DataViewsTableProps,
   DeclaredColumns,
-  UseDataViewsProps,
-  UseDataViewsResult,
 } from "./pattern/index.js";
 export {
   createColumns,
@@ -44,4 +33,3 @@ export {
 } from "./pattern/index.js";
 export type { DataTableSettingsMenuProps } from "./subcomponent/index.js";
 export { DataTableSettingsMenu } from "./subcomponent/index.js";
-export type { DataTableVirtualization } from "./virtualization/types.js";
