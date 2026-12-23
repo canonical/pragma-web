@@ -1,5 +1,5 @@
 ---
-# DataViews.SavedViews — the collection's saved views: which view is open, whether
+# DataViewsSavedViews — the collection's saved views: which view is open, whether
 # the query has moved away from it, and the way to switch, save, save as,
 # rename and delete.
 #

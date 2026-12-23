@@ -6,7 +6,7 @@
 # review against the DSL's JSON schema. Pinned props on a named node
 # (`props:`) are 0.3.0's; older schemas refuse them. The root carries the
 # design-system graph's IRI. It is rendered by the connected part
-# `DataViews.ActionBar`; the graph's block is the design of its default UI.
+# `DataViewsActionBar`; the graph's block is the design of its default UI.
 # Its root is a `fieldset`, the group its label names, with the platform's
 # frame removed.
 #
