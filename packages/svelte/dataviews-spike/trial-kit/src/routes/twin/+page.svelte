@@ -4,7 +4,7 @@
     createDataViewsProvider,
     createLoadedSource,
   } from "@canonical/dataviews-core";
-  import { capabilities } from "../../../../src/trial/readMachines.js";
+  import { capabilities } from "../../lib/readMachines.js";
   import { machines } from "../../../../src/types/api/examples/machines.js";
   import useKitNavigation from "../../lib/useKitNavigation.svelte.js";
 
@@ -37,7 +37,7 @@
         sort: slice.sort.length,
         filter: slice.filter.length,
         page: window.page,
-        pending: provider.store.answer.state.get().pendingRequestId !== null,
+        pending: provider.store.result.state.get().pendingRequestId !== null,
       };
     };
     return JSON.stringify({ starts, first: read(first), second: read(second) });

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createDataViewsProvider } from "@canonical/dataviews-core";
-  import { capabilities } from "../../../../src/trial/readMachines.js";
+  import { capabilities } from "../../lib/readMachines.js";
   import { machines } from "../../../../src/types/api/examples/machines.js";
   import Page from "../../lib/Page.svelte";
   import useKitNavigation from "../../lib/useKitNavigation.svelte.js";

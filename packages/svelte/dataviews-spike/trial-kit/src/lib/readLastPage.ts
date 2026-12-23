@@ -1,4 +1,4 @@
-import readMachines from "../../../src/trial/readMachines.js";
+import readMachines from "./readMachines.js";
 
 /**
  * One page for an address, and the last one for a page past it. The query it

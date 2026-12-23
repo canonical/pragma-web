@@ -15,7 +15,8 @@
       "@canonical/dataviews-core/*": [
         "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/lib/*/index.ts"
       ],
-      "@canonical/dataviews-svelte": ["./src/types/api/index.ts"]
+      "@canonical/dataviews-svelte": ["./src/types/api/index.ts"],
+      "@canonical/dataviews-svelte/*": ["./src/types/api/*.ts"]
     }
   },
   "include": [
@@ -25,5 +26,5 @@
     "e2e/**/*.ts",
     "*.config.ts"
   ],
-  "exclude": ["src/types/rejected", "src/types/api/examples", "src/types/api/rejected", "src/types/accepted", "src/trial", "e2e", "scripts", "test/scenarios"]
+  "exclude": ["src/types/api/examples", "src/types/api/rejected", "e2e", "scripts", "test/scenarios"]
 }

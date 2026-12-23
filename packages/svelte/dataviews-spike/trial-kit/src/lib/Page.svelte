@@ -2,14 +2,16 @@
   import type { DataViewsProvider } from "@canonical/dataviews-core";
   import { beforeNavigate, goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { columns } from "../../../src/trial/columns.js";
-  import DataViews from "../../../src/trial/DataViews.svelte";
-  import Table from "../../../src/trial/Table.svelte";
-  import type {
-    Machine,
-    machines,
-  } from "../../../src/types/api/examples/machines.js";
+  import {
+    DataTableSettingsMenu,
+    DataViews,
+    DataViewsPagination,
+    DataViewsQueryBar,
+    DataViewsTable,
+  } from "../../../src/lib/index.js";
   import Controls from "./Controls.svelte";
+  import { columns } from "./columns.js";
+  import type { Machine, machines } from "../../../src/types/api/examples/machines.js";
 
   type Fields = (typeof machines)["schema"]["fields"];
   let {
@@ -23,6 +25,8 @@
   });
 </script>
 
+{#snippet settings()}<DataTableSettingsMenu />{/snippet}
+
 <p id="runs">{runs}</p>
 <p id="url">{page.url.search}</p>
 <a id="away" href="/">Away</a>
@@ -34,9 +38,13 @@
 >
 <DataViews {provider}>
   <Controls />
-  <Table {columns} label="Machines">
+  <DataViewsQueryBar
+    quickFilters={[{ field: "status", arrangement: "button" }]}
+  />
+  <DataViewsTable {columns} {settings} id="machines" label="Machines">
     <columns.Content column="act">
       {#snippet cell({ record })}Stop {record.name}{/snippet}
     </columns.Content>
-  </Table>
+  </DataViewsTable>
+  <DataViewsPagination />
 </DataViews>

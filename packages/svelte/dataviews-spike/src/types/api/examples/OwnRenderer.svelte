@@ -23,13 +23,13 @@
   } = $props();
 
   const query = useDataViewsValue(() => provider.store.query.state);
-  const answer = useDataViewsValue(() => provider.store.answer.state);
-  const status = $derived(resolveDisplayStatus(query.current, answer.current));
+  const result = useDataViewsValue(() => provider.store.result.state);
+  const status = $derived(resolveDisplayStatus(query.current, result.current));
   // Fine-grained rows, for a renderer that needs them.
   const scopes = $derived(
     createRowScopes<TRow>({
-      answer: provider.store.answer.state,
-      visit: provider.store.visit.state,
+      result: provider.store.result.state,
+      selection: provider.store.selection.state,
       fields: [],
     }),
   );
@@ -41,7 +41,7 @@
 
 {#if status}<p>{status.status}</p>{/if}
 <ul>
-  {#each answer.current.rows.entries as { id, record } (id)}
+  {#each result.current.rows.entries as { id, record } (id)}
     <li>{@render item(record)}</li>
   {/each}
 </ul>

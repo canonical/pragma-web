@@ -1,7 +1,6 @@
-import { machines } from "../types/api/examples/machines.js";
-import createColumns from "./createColumns.js";
+import { createColumns } from "../../../src/lib/index.js";
+import { machines } from "../../../src/types/api/examples/machines.js";
 
-/** The columns of `examples/columns.ts`, made by the running helper. */
 export const columns = createColumns({
   collection: machines,
   columns: [

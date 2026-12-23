@@ -248,6 +248,109 @@ await check(
     equal(await show(), { starts: 2, first: both, second: both }, "state");
   },
 );
+/** Open a page whose scripts wait until `start` is called. */
+const checkBefore = async (name, path, edit, run) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  const said = [];
+  page.on("pageerror", ({ message }) => said.push(message.slice(0, 160)));
+  page.on("console", (message) => {
+    // This application serves no icons.
+    if (message.text().includes("404")) return;
+    if (["warning", "error"].includes(message.type())) said.push(message.text());
+  });
+  let start;
+  const started = new Promise((resolve) => {
+    start = resolve;
+  });
+  const requests = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (/__data|\/rows|\/load/.test(pathname)) requests.push(pathname);
+  });
+  try {
+    await page.route("**/*.js", async (route) => {
+      await started;
+      await route.continue();
+    });
+    await page.goto(base + path, { waitUntil: "commit" });
+    await page.waitForSelector("#page");
+    await edit(page);
+    start();
+    await page.waitForSelector("[data-hydrated]");
+    await page.waitForTimeout(400);
+    await run(page, requests);
+    equal(said, [], "said in the console");
+    console.log("pass |", name);
+  } catch (error) {
+    failed += 1;
+    console.log("FAIL |", name, "|", error.message.split("\n")[0], said);
+  }
+  await context.close();
+};
+if (!isDev) {
+  await checkBefore(
+    "hydration: the server's rows stand, and the browser asks for none",
+    "/load?page=1&size=5",
+    async (page) => equal(await first(page), "node-00", "server's row"),
+    async (page, requests) => {
+      equal(await page.locator("tbody tr").count(), 5, "rows");
+      equal(requests, ["/load"], "requests");
+    },
+  );
+  await checkBefore(
+    "hydration: a bare address is spelled in full, which loads the page again",
+    "/load",
+    async () => {},
+    async (page, requests) => {
+      equal(search(page), "?page=1&size=50", "address");
+      equal(requests, ["/load", "/load/__data.json"], "requests");
+    },
+  );
+  await checkBefore(
+    "hydration: text typed in the query bar before scripts applies",
+    "/load?page=1&size=5",
+    (page) => page.fill("[data-control=entry]", "node-1"),
+    async (page) => {
+      equal(await page.inputValue("[data-control=entry]"), "node-1", "text");
+      equal(await page.evaluate(() => document.activeElement?.dataset.control), "entry", "focus");
+    },
+  );
+  await checkBefore(
+    "hydration: text typed in a bound filter before scripts applies",
+    "/load?page=1&size=5",
+    (page) => page.fill("#search", "node-1"),
+    async (page) => {
+      equal(await page.inputValue("#search"), "node-1", "text");
+      equal(await first(page), "node-10", "first row");
+      equal(new URL(page.url()).searchParams.get("name__contains"), "node-1", "address");
+    },
+  );
+  await checkBefore(
+    "hydration: a page size chosen before scripts is dropped, not shown as applied",
+    "/load?page=1&size=5",
+    (page) => page.selectOption(".page-size select", "50"),
+    async (page) => {
+      equal(await page.inputValue(".page-size select"), "5", "choice");
+      equal(await page.locator("tbody tr").count(), 5, "rows");
+    },
+  );
+  await checkBefore(
+    "hydration: the heading's link that has the focus hands it to its button",
+    "/load?page=1&size=5",
+    (page) => page.focus("th a.sort"),
+    async (page) =>
+      equal(
+        await page.evaluate(() => [
+          document.activeElement?.tagName,
+          document.activeElement?.className,
+        ]),
+        ["BUTTON", "sort"],
+        "focus",
+      ),
+  );
+}
 await browser.close();
 server.kill();
 console.log(`${failed} failed`);

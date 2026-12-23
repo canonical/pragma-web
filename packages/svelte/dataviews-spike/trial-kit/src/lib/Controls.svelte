@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import getDataViews from "../../../src/trial/getDataViews.js";
+  import { getDataViews } from "../../../src/lib/index.js";
   import { machines } from "../../../src/types/api/examples/machines.js";
 
   const dv = getDataViews(machines);

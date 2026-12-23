@@ -8,7 +8,7 @@ import {
   type Machine,
   machines,
   rows,
-} from "../types/api/examples/machines.js";
+} from "../../../src/types/api/examples/machines.js";
 
 const table = createArraySource({ collection: machines, rows });
 export const { capabilities } = table;
@@ -22,11 +22,12 @@ export default function readMachines(
     params: new URLSearchParams(params),
     capabilities,
   });
-  const delivery = table.readDelivery?.({
+  const delivery = table.readDelivery({
     slice,
     window,
     requestId: "load",
     facets: [],
+    refresh: false,
   });
   if (delivery?.status !== "succeeded") throw new Error("unreadable");
   return {
