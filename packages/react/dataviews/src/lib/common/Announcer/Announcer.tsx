@@ -1,31 +1,18 @@
+import { createAnnouncer } from "@canonical/dataviews-core/bindings";
 import {
   Fragment,
   memo,
   type ReactElement,
   type ReactNode,
-  useCallback,
-  useEffect,
   useImperativeHandle,
-  useRef,
+  useLayoutEffect,
   useState,
 } from "react";
-import { CLEAR_DELAY_MS, COALESCE_DELAY_MS } from "./constants.js";
-import type { AnnouncerProps, AnnouncerTopic } from "./types.js";
+import { useDataViewsValue } from "../../hooks/index.js";
+import type { AnnouncerProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds data-views-announcer";
-
-/** One announcement in the region: the messages spoken together, under their own key. */
-type Announcement = {
-  readonly key: number;
-  readonly messages: readonly ReactNode[];
-};
-
-/** One message waiting to be spoken, and the topic it stands for, if any. */
-type Waiting = {
-  readonly message: ReactNode;
-  readonly topic: AnnouncerTopic | undefined;
-};
 
 /**
  * One root's announcer: a polite live region, there before it speaks, drawing
@@ -48,12 +35,13 @@ type Waiting = {
  * read whole each time it changes, for a modal dialog, where the page's
  * region behind it is inert.
  *
- * It holds what it says itself, so speaking renders the region and nothing of
- * the root. Unmounting drops what is waiting and what is shown.
+ * What is said, joined and cleared is the core's announcer; the region reads
+ * it itself, so speaking renders the region and nothing of the root.
+ * Unmounting drops what is waiting and what is shown.
  *
  * @implements ds:apps.subcomponent.data_views-announcer
  *
- * @note Impure: schedules timers to speak and to clear, released on unmount.
+ * @note Impure: observes the announcer, whose timers end on unmount.
  */
 const Announcer = ({
   ref,
@@ -61,73 +49,14 @@ const Announcer = ({
   className,
   ...rest
 }: AnnouncerProps): ReactElement => {
-  const [said, setSaid] = useState<readonly Announcement[]>([]);
-  // What has been said since the wait began, not yet spoken.
-  const waiting = useRef<Waiting[]>([]);
-  const scheduled = useRef<Set<ReturnType<typeof setTimeout>> | null>(null);
-  // Built on the first render that needs it: a set built every render would
-  // be thrown away unread.
-  scheduled.current ??= new Set<ReturnType<typeof setTimeout>>();
-  const timers = scheduled.current;
-  const nextKey = useRef(0);
-
-  useEffect(() => {
-    return () => {
-      for (const timer of timers) {
-        clearTimeout(timer);
-      }
-      timers.clear();
-      waiting.current = [];
-    };
-  }, [timers]);
-
-  /** Run `task` after `delay`, forgetting the timer once it has run. */
-  const schedule = useCallback(
-    (task: () => void, delay: number): void => {
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-        task();
-      }, delay);
-      timers.add(timer);
-    },
-    [timers],
+  const [announcer] = useState(() =>
+    createAnnouncer<ReactNode>({ latestOnly: atomic }),
   );
-
-  const speak = useCallback((): void => {
-    const messages = waiting.current.map(({ message }) => message);
-    waiting.current = [];
-    const key = nextKey.current;
-    nextKey.current += 1;
-    // An atomic region holds only the latest, which it reads whole.
-    setSaid((previous) =>
-      atomic ? [{ key, messages }] : [...previous, { key, messages }],
-    );
-    schedule(() => {
-      setSaid((previous) => previous.filter((shown) => shown.key !== key));
-    }, CLEAR_DELAY_MS);
-  }, [schedule, atomic]);
-
-  const announce = useCallback(
-    (message: ReactNode, topic?: AnnouncerTopic): void => {
-      const queued = waiting.current;
-      // A topic has one latest answer: what stood under it is replaced.
-      const kept =
-        topic === undefined
-          ? queued
-          : queued.filter((said) => said.topic !== topic);
-      // The same words twice in one moment are the same announcement. Only
-      // strings: a message carrying elements is two different nodes however
-      // alike they read, so it is kept as often as it is said.
-      const repeated =
-        typeof message === "string" &&
-        kept.some((waits) => waits.message === message);
-      waiting.current = repeated ? kept : [...kept, { message, topic }];
-      if (queued.length === 0) {
-        schedule(speak, COALESCE_DELAY_MS);
-      }
-    },
-    [schedule, speak],
-  );
+  const { announce } = announcer;
+  const said = useDataViewsValue(announcer.state);
+  // In a layout effect, as the handle is: what a part says as it mounts is
+  // heard.
+  useLayoutEffect(() => announcer.observe(), [announcer]);
   useImperativeHandle(ref, () => ({ announce }), [announce]);
 
   return (
@@ -138,9 +67,9 @@ const Announcer = ({
         ? { role: "status", "aria-atomic": "true" }
         : { "aria-live": "polite", "aria-relevant": "additions" })}
     >
-      {said.map(({ key, messages }) => (
-        <p key={key}>
-          {messages.map((message, at) => (
+      {said.map(({ id, words }) => (
+        <p key={id}>
+          {words.map((message, at) => (
             // Positional: an announcement's messages never move once spoken.
             // biome-ignore lint/suspicious/noArrayIndexKey: an announcement is never reordered
             <Fragment key={at}>

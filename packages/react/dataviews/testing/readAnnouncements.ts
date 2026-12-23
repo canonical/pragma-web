@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { vi } from "vitest";
-import { COALESCE_DELAY_MS } from "../src/lib/common/index.js";
+import { COALESCE_DELAY_MS } from "./constants.js";
 
 /**
  * What every announcer in the document has spoken, oldest first, once

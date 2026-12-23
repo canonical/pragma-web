@@ -25,7 +25,7 @@ import {
   DataViewsSortPanel,
   DataViewsTable,
 } from "../../src/index.js";
-import { COALESCE_DELAY_MS } from "../../src/lib/common/index.js";
+import { COALESCE_DELAY_MS } from "../constants.js";
 import createPageDriver from "./createPageDriver.js";
 
 /** The page a scenario asks for. */

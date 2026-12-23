@@ -2,7 +2,12 @@
 
 export { default as answerFacetValues } from "./answerFacetValues.js";
 export { default as buildFleet } from "./buildFleet.js";
-export { CHART_FACETS, MOCK_API_ORIGIN } from "./constants.js";
+export {
+  CHART_FACETS,
+  CLEAR_DELAY_MS,
+  COALESCE_DELAY_MS,
+  MOCK_API_ORIGIN,
+} from "./constants.js";
 export { default as createFacetedFleet } from "./createFacetedFleet.js";
 export { default as createFacetedManual } from "./createFacetedManual.js";
 export { default as createFakeChannel } from "./createFakeChannel.js";

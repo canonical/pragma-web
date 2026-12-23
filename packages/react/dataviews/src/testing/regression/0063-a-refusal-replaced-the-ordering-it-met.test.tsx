@@ -17,10 +17,10 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  COALESCE_DELAY_MS,
   declareMachineOrdering,
   readAnnouncements,
 } from "../../../testing/index.js";
-import { COALESCE_DELAY_MS } from "../../lib/common/index.js";
 import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
