@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { FileUploadForm, OwnedForm } from "../../../testing/index.js";
+import {
+  expectNoAxeViolations,
+  FileUploadForm,
+  OwnedForm,
+} from "../../../testing/index.js";
 import type { UploadOptions } from "../../subcomponent/FileUploadInput/index.js";
 import { createFormState } from "../../utils/index.js";
 import { FileUploadField } from "./index.js";
@@ -334,5 +338,22 @@ describe("FileUploadField", () => {
     await expect.poll(() => document.activeElement).toBe(button);
     button.blur();
     expect(blur).toHaveBeenCalledWith("upload");
+  });
+
+  it("has no axe violation in valid and error states", async () => {
+    const valid = await render(FileUploadField, {
+      name: "doc",
+      label: "Upload",
+      description: "PDF only, up to 2 MB.",
+    });
+    await expectNoAxeViolations(valid.container);
+
+    const invalid = await render(FileUploadField, {
+      name: "doc",
+      label: "Upload",
+      description: "PDF only, up to 2 MB.",
+      error: "Upload is required.",
+    });
+    await expectNoAxeViolations(invalid.container);
   });
 });

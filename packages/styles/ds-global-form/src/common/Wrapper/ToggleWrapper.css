@@ -73,5 +73,10 @@
         }
       }
     }
+
+    /* Keep a visually hidden toggle label anchored to its field. */
+    &:has(.ds.field-label[data-hidden]) {
+      position: relative;
+    }
   }
 }

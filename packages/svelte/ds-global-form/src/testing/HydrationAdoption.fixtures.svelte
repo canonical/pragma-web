@@ -8,6 +8,15 @@
     { value: "a", label: "A" },
     { value: "b", label: "B" },
   ];
+  const grouped = [
+    {
+      label: "Group",
+      options: [
+        { value: "a", label: "A" },
+        { value: "b", label: "B" },
+      ],
+    },
+  ];
   let values = $state<Record<string, unknown>>({
     text: "server",
     textarea: "server",
@@ -16,6 +25,8 @@
     checkbox: false,
     switch: true,
     select: "a",
+    groupedSelect: "a",
+    childrenSelect: "a",
     multiple: ["a"],
     radio: "a",
     checks: ["a"],
@@ -34,6 +45,13 @@
   <Field inputType="checkbox" name="checkbox" label="Checkbox" bind:value={values.checkbox as boolean} />
   <Field inputType="switch" name="switch" label="Switch" bind:value={values.switch as boolean} />
   <Field inputType="select" name="select" label="Select" {options} bind:value={values.select as string} />
+  <Field inputType="select" name="groupedSelect" label="Grouped" options={grouped} bind:value={values.groupedSelect as string} />
+  <Field inputType="select" name="childrenSelect" label="Children" bind:value={values.childrenSelect as string}>
+    <optgroup label="Group">
+      <option value="a">A</option>
+      <option value="b">B</option>
+    </optgroup>
+  </Field>
   <Field inputType="select" name="multiple" label="Multiple" multiple {options} bind:value={values.multiple as string[]} />
   <Field inputType="choices" name="radio" label="Radio" {options} bind:value={values.radio as string} />
   <Field inputType="choices" name="checks" label="Checks" isMultiple {options} bind:value={values.checks as string[]} />

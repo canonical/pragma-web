@@ -12,6 +12,10 @@
     option,
     checked = $bindable(),
     disabled,
+    required,
+    "aria-invalid": ariaInvalid,
+    "aria-errormessage": ariaErrorMessage,
+    "aria-describedby": ariaDescribedBy,
   }: OptionProps = $props();
 
   const uid = $props.id();
@@ -23,7 +27,7 @@
   });
 </script>
 
-<div class={[componentCssClassName, disabled && "disabled"]}>{#if type === "radio"}<RadioInput {name} value={option.value} {disabled} bind:checked {...inputProps} />{:else}<CheckboxInput {name} value={option.value} {disabled} bind:checked {...inputProps} />{/if}<!-- Option labels are plain choice text: required markers belong to the
+<div class={[componentCssClassName, disabled && "disabled"]}>{#if type === "radio"}<RadioInput {name} value={option.value} {disabled} {required} bind:checked {...inputProps} />{:else}<CheckboxInput {name} value={option.value} {disabled} aria-invalid={ariaInvalid} aria-errormessage={ariaErrorMessage} aria-describedby={ariaDescribedBy} bind:checked {...inputProps} />{/if}<!-- Option labels are plain choice text: required markers belong to the
        field chrome, so `isOptional` suppresses the marker. --><Label {name} isOptional class="p" id={`${optionId}-label`} for={optionId}>{option.label}</Label
 ></div>
 

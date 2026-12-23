@@ -1,6 +1,6 @@
 import type React from "react";
+import type { ComponentProps } from "react";
 import type { InputProps } from "../../common/types.js";
-import type { BaseProps, GroupAriaProps } from "../../subcomponent/types.js";
 
 export type RichChoiceOption = {
   value: string;
@@ -22,6 +22,9 @@ type AdditionalRichChoicesProps = {
   /** Whether all options are disabled */
   disabled?: boolean;
 
+  /** Whether a selection is required (applied to radio inputs in single-choice mode) */
+  required?: boolean;
+
   /** Selected value (string for radios, string[] for checkboxes) */
   value?: string | string[];
 
@@ -30,9 +33,8 @@ type AdditionalRichChoicesProps = {
 };
 
 /** Props for the presentational RichChoices (controlled, no react-hook-form). */
-export type RichChoicesPresentationProps = BaseProps &
-  GroupAriaProps &
-  AdditionalRichChoicesProps;
+export type RichChoicesPresentationProps = AdditionalRichChoicesProps &
+  Omit<ComponentProps<"fieldset">, keyof AdditionalRichChoicesProps>;
 
 /** Props for the react-hook-form-bound RichChoices field. */
 export type RichChoicesFieldProps = InputProps<RichChoicesPresentationProps>;

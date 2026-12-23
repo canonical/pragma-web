@@ -4,6 +4,7 @@ const CHROME_KEYS = [
   "style",
   "name",
   "label",
+  "isLabelHidden",
   "description",
   "error",
   "isOptional",

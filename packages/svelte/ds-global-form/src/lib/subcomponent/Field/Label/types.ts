@@ -37,4 +37,6 @@ export interface LabelProps {
   messages?: LabelMessages;
   /** The element to render as. Default: "label". */
   tag?: "label" | "legend" | "span";
+  /** Visually hide the label while keeping it accessible to screen readers. */
+  isHidden?: boolean;
 }

@@ -9,7 +9,7 @@
   const { chrome, control } = $derived(splitChromeProps(props));
 </script>
 
-<Wrapper {...chrome} onhide={() => (value = undefined)}>{#snippet children(controlProps)}<RangeControl {...controlProps} {...control} required={controlProps.required} name={chrome.name} bind:value />{/snippet}</Wrapper>
+<Wrapper {...chrome} onhide={() => (value = undefined)}>{#snippet children(controlProps)}<RangeControl {...controlProps} {...control} required={controlProps.required} name={chrome.name} sliderLabel={control.sliderLabel ?? (chrome.label ? `${chrome.label} (slider)` : undefined)} bind:value />{/snippet}</Wrapper>
 
 <!-- @component
 A numeric field offering both precise entry and a slider for one value. The

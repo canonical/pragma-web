@@ -46,4 +46,47 @@ describe("SelectField", () => {
     fireEvent.change(select, { target: { value: "blue" } });
     expect(select).toHaveValue("blue");
   });
+
+  it("renders grouped options and allows selecting within an optgroup", () => {
+    const { container } = renderWithForm(
+      <SelectField
+        name="fruit"
+        label="Fruit"
+        options={[
+          { label: "Any", value: "" },
+          {
+            label: "Citrus",
+            options: [
+              { label: "Lemon", value: "lemon" },
+              { label: "Lime", value: "lime" },
+            ],
+          },
+          {
+            label: "Out of season",
+            disabled: true,
+            options: [{ label: "Fig", value: "fig" }],
+          },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll("optgroup")).toHaveLength(2);
+    const select = screen.getByRole("combobox", { name: "Fruit" });
+    fireEvent.change(select, { target: { value: "lime" } });
+    expect(select).toHaveValue("lime");
+  });
+
+  it("renders custom children inside the select without requiring options", () => {
+    const { container } = renderWithForm(
+      <SelectField name="fruit" label="Fruit">
+        <optgroup label="Berries">
+          <option value="blueberry">Blueberry</option>
+          <option value="strawberry">Strawberry</option>
+        </optgroup>
+      </SelectField>,
+    );
+    expect(container.querySelectorAll("optgroup")).toHaveLength(1);
+    const select = screen.getByRole("combobox", { name: "Fruit" });
+    fireEvent.change(select, { target: { value: "strawberry" } });
+    expect(select).toHaveValue("strawberry");
+  });
 });

@@ -39,7 +39,9 @@ export type {
   BaseProps,
   NativeInputType,
   Option,
+  OptionGroup,
   OptionsProps,
+  SelectOption,
 } from "../../subcomponent/types.js";
 
 type ReservedCustomKeys<P> = P extends unknown

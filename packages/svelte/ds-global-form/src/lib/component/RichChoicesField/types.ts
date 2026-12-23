@@ -1,4 +1,4 @@
-import type { ClassValue } from "svelte/elements";
+import type { HTMLFieldsetAttributes } from "svelte/elements";
 import type { FieldChromeProps } from "../../common/types.js";
 import type { Adornment, GroupAriaProps } from "../../subcomponent/types.js";
 
@@ -10,14 +10,7 @@ export type RichChoiceOption = {
   disabled?: boolean;
 };
 
-/** Props for the presentational RichChoices group. */
-export type RichChoicesProps = GroupAriaProps & {
-  /** A unique identifier for the group. */
-  id?: string;
-  /** Additional CSS classes. */
-  class?: ClassValue;
-  /** Inline styles. */
-  style?: string;
+type RichChoicesOwnProps = {
   /** Field name shared by every option input in the group. */
   name: string;
   /** Choice options. */
@@ -26,6 +19,8 @@ export type RichChoicesProps = GroupAriaProps & {
   isMultiple?: boolean;
   /** Whether all options are disabled. */
   disabled?: boolean;
+  /** Whether a selection is required (applied to radio inputs in single-choice mode). */
+  required?: boolean;
   /**
    * The selected value: a string for radios, the selected strings for
    * checkboxes. Bindable.
@@ -33,11 +28,18 @@ export type RichChoicesProps = GroupAriaProps & {
   value?: string | string[];
 };
 
+/** Props for the presentational RichChoices group. */
+export type RichChoicesProps = Omit<
+  HTMLFieldsetAttributes,
+  keyof RichChoicesOwnProps
+> &
+  RichChoicesOwnProps;
+
 /** Props for the RichChoicesField: field chrome plus the RichChoices props. */
 export type RichChoicesFieldProps = FieldChromeProps &
   Omit<
     RichChoicesProps,
-    "id" | "class" | "style" | "name" | keyof GroupAriaProps
+    "id" | "class" | "style" | "name" | "required" | keyof GroupAriaProps
   > & {
     /** Where the description sits: above the options or below them. */
     descriptionPosition?: "leading" | "trailing";

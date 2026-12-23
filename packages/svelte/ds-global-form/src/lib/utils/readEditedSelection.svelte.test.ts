@@ -33,6 +33,15 @@ describe("readEditedSelection", () => {
     select.options[2].selected = true;
     expect(readEditedSelection(select)).toEqual(["b", "c"]);
   });
+
+  it("reads selections inside optgroups changed after server rendering", () => {
+    const select = createSelect(
+      '<select multiple><optgroup label="G"><option value="a" selected>A</option><option value="b">B</option></optgroup></select>',
+    );
+    select.options[0].selected = false;
+    select.options[1].selected = true;
+    expect(readEditedSelection(select)).toEqual(["b"]);
+  });
 });
 
 describe("readEditedChoices", () => {

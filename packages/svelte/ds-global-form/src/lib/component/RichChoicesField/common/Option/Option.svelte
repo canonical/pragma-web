@@ -10,6 +10,10 @@
     option,
     checked = $bindable(),
     disabled,
+    required,
+    "aria-invalid": ariaInvalid,
+    "aria-errormessage": ariaErrorMessage,
+    "aria-describedby": ariaDescribedBy,
   }: OptionProps = $props();
 
   const uid = $props.id();
@@ -25,8 +29,12 @@
     {name}
     value={option.value}
     {disabled}
+    {required}
     {type}
     {checked}
+    aria-invalid={ariaInvalid}
+    aria-errormessage={ariaErrorMessage}
+    aria-describedby={ariaDescribedBy}
     onchange={(event) => (checked = event.currentTarget.checked)}
     {...inputProps}
   /><label class="p" id={`${optionId}-label`} for={optionId}><Adornment content={option.label} /></label

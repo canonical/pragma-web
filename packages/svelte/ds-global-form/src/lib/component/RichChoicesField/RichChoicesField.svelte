@@ -10,7 +10,7 @@
 </script>
 
 <!-- The label is rendered as plain text, as each option carries its own
-     label; the group is named by it through `aria-labelledby`. --><Wrapper {...chrome} onhide={() => (value = undefined)} mockLabel>{#snippet children(controlProps)}<RichChoices {...control} id={controlProps.id} aria-labelledby={controlProps["aria-labelledby"]} aria-describedby={controlProps["aria-describedby"]} name={chrome.name} bind:value />{/snippet}</Wrapper>
+     label; the group is named by it through `aria-labelledby`. --><Wrapper {...chrome} onhide={() => (value = undefined)} mockLabel>{#snippet children(controlProps)}<RichChoices {...controlProps} {...control} required={controlProps.required} name={chrome.name} bind:value />{/snippet}</Wrapper>
 
 <!-- @component
 RichChoices wrapped with field chrome. The label is rendered as plain text, as

@@ -18,7 +18,11 @@ const Option = ({
   option,
   checked,
   disabled,
+  required,
   onChange,
+  "aria-invalid": ariaInvalid,
+  "aria-errormessage": ariaErrorMessage,
+  "aria-describedby": ariaDescribedBy,
 }: OptionProps): React.ReactElement => {
   const ariaProps = useOptionAriaProperties(name, option.value);
   return (
@@ -31,9 +35,13 @@ const Option = ({
         name={name}
         value={option.value}
         disabled={disabled}
+        required={required}
         type={type}
         checked={checked}
         onChange={onChange}
+        aria-invalid={ariaInvalid}
+        aria-errormessage={ariaErrorMessage}
+        aria-describedby={ariaDescribedBy}
         {...ariaProps.input}
       />
       {/* biome-ignore lint/a11y/noLabelWithoutControl : htmlFor provided via ariaProps */}

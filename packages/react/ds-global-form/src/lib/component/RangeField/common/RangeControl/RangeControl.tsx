@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { NumberInput } from "../../../../subcomponent/NumberInput/index.js";
+import formatSliderLabel from "./formatSliderLabel.js";
 import type { RangeControlProps } from "./types.js";
 import "@canonical/styles-ds-global-form/component/RangeField/common/RangeControl/styles.css";
 
@@ -99,11 +100,11 @@ export const RangeControl = forwardRef<HTMLInputElement, RangeControlProps>(
       else if (ref) ref.current = node;
     };
 
-    // The slider's accessible name: explicit `sliderLabel`, else derived from the
-    // field `name` so multiple RangeFields aren't all just "Slider".
+    // The slider's accessible name: explicit `sliderLabel` (or field label
+    // forwarded by `RangeField`), else a sanitised fallback from `name` so
+    // multiple sliders stay distinguishable without leaking wire syntax.
     const resolvedSliderLabel =
-      sliderLabel ??
-      (numberProps.name ? `${numberProps.name} (slider)` : "Slider");
+      sliderLabel ?? formatSliderLabel(numberProps.name);
 
     const handleNumberChange = (e: ChangeEvent<HTMLInputElement>) => {
       setSliderValue(clampToSlider(e.target.value, min, max));

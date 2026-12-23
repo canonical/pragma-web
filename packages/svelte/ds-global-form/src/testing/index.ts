@@ -26,6 +26,7 @@ export { default as RemoteOptions } from "./RemoteOptions.fixtures.svelte";
 export { default as RemoteOwnedForm } from "./RemoteOwnedForm.fixtures.svelte";
 export { default as RemoteValidation } from "./RemoteValidation.fixtures.svelte";
 export { default as readBound } from "./readBound.js";
+export { default as SelectChildren } from "./SelectChildren.fixtures.svelte";
 export { default as serveFixture } from "./serveFixture.js";
 export { default as TanStackForm } from "./TanStackForm.fixtures.svelte";
 export type * from "./types.js";

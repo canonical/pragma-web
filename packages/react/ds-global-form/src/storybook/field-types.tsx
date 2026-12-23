@@ -55,13 +55,39 @@ const unnarrowedMap = mixedMap.map((item) => (
 ));
 
 function checkNarrowing(field: FieldProps) {
-  if (field.inputType === "select") {
-    return field.options.map((option) => option.value);
+  if (field.inputType === "select" && field.options) {
+    return field.options.map((entry) =>
+      "options" in entry ? entry.label : entry.value,
+    );
   }
   return [];
 }
 const select = (
   <Field inputType="select" name="choice" label="Choice" options={[]} />
+);
+const selectGrouped = (
+  <Field
+    inputType="select"
+    name="grouped"
+    label="Grouped"
+    options={[
+      { value: "", label: "Any" },
+      { label: "Citrus", options: [{ value: "lemon", label: "Lemon" }] },
+    ]}
+  />
+);
+const selectChildren = (
+  <Field inputType="select" name="custom_select" label="Custom">
+    <optgroup label="Citrus">
+      <option value="lemon">Lemon</option>
+    </optgroup>
+  </Field>
+);
+const selectBoth = (
+  <Field inputType="select" name="both" options={[]}>
+    {/* @ts-expect-error select accepts options or children, not both */}
+    <option value="lemon">Lemon</option>
+  </Field>
 );
 const text = (
   <Field
@@ -265,6 +291,9 @@ void [
   unnarrowedMap,
   checkNarrowing,
   select,
+  selectGrouped,
+  selectChildren,
+  selectBoth,
   text,
   nativeProps,
   emailVariant,

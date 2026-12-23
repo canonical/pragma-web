@@ -11,12 +11,16 @@ export type BaseProps = {
 
 /**
  * ARIA wiring for an option group's fieldset. The field tier supplies these, so
- * the group is named by the field label and described by its description and
- * error.
+ * the group is named by the field label and conveys its description, required
+ * state and validity.
  */
 export type GroupAriaProps = Pick<
   React.AriaAttributes,
-  "aria-labelledby" | "aria-describedby"
+  | "aria-labelledby"
+  | "aria-describedby"
+  | "aria-invalid"
+  | "aria-required"
+  | "aria-errormessage"
 >;
 
 /** A selectable option for choice-style inputs (Select, Combobox, Choices…). */
@@ -31,6 +35,16 @@ export type Option = {
    */
   lang?: string;
 };
+
+/** A labelled group of options rendered as an `<optgroup>` in a select. */
+export type OptionGroup = {
+  label: string;
+  disabled?: boolean;
+  options: readonly Option[];
+};
+
+/** An entry in a select's `options` list: a single option or a labelled group. */
+export type SelectOption = Option | OptionGroup;
 
 export type OptionsProps = {
   options: Option[];

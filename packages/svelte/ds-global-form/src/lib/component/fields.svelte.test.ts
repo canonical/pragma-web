@@ -2,14 +2,19 @@ import { createRawSnippet } from "svelte";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { Bound, readBound } from "../../testing/index.js";
+import {
+  Bound,
+  expectNoAxeViolations,
+  NativeValidity,
+  readBound,
+} from "../../testing/index.js";
 import { Form } from "../pattern/Form/index.js";
 import { CheckboxField } from "./CheckboxField/index.js";
-import { Choices } from "./ChoicesField/index.js";
+import { Choices, ChoicesField } from "./ChoicesField/index.js";
 import { DateTimeField } from "./DateTimeField/index.js";
 import { HiddenField } from "./HiddenField/index.js";
 import { RangeField } from "./RangeField/index.js";
-import { RichChoices } from "./RichChoicesField/index.js";
+import { RichChoices, RichChoicesField } from "./RichChoicesField/index.js";
 import { SwitchField } from "./SwitchField/index.js";
 import { TextField } from "./TextField/index.js";
 
@@ -74,6 +79,24 @@ describe("stacked field chrome", () => {
     const page = await render(TextField, { name: "x", condition: () => false });
     expect(page.container.querySelector(".ds.field")).toBeNull();
   });
+
+  it("visually hides the label with isLabelHidden while keeping it accessible and axe-clean", async () => {
+    const page = await render(TextField, {
+      name: "search",
+      label: "Search packages",
+      isLabelHidden: true,
+    });
+    const input = page.container.querySelector("input") as HTMLInputElement;
+    const label = page.container.querySelector("label") as HTMLLabelElement;
+    expect(label.dataset.hidden).toBe("true");
+    expect(label.control).toBe(input);
+    expect(getComputedStyle(label).position).toBe("absolute");
+    expect(getComputedStyle(label).width).toBe("1px");
+    await expect
+      .element(page.getByLabelText("Search packages"))
+      .toBeInTheDocument();
+    await expectNoAxeViolations(page.container);
+  });
 });
 
 describe("toggle field chrome", () => {
@@ -115,6 +138,25 @@ describe("toggle field chrome", () => {
       condition: () => false,
     });
     expect(page.container.querySelector(".ds.field")).toBeNull();
+  });
+
+  it("visually hides toggle labels with isLabelHidden while staying accessible and axe-clean", async () => {
+    const page = await render(CheckboxField, {
+      name: "select",
+      label: "Selection",
+      controlLabel: "Select row",
+      isLabelHidden: true,
+    });
+    const input = page.container.querySelector("input") as HTMLInputElement;
+    const label = page.container.querySelector("label") as HTMLLabelElement;
+    const heading = page.container.querySelector(
+      "span.field-toggle-heading",
+    ) as HTMLElement;
+    expect(label.dataset.hidden).toBe("true");
+    expect(heading.dataset.hidden).toBe("true");
+    expect(label.control).toBe(input);
+    await expect.element(page.getByLabelText("Select row")).toBeInTheDocument();
+    await expectNoAxeViolations(page.container);
   });
 });
 
@@ -170,6 +212,91 @@ describe("Choices", () => {
       page.container.querySelector("fieldset")?.hasAttribute("style"),
     ).toBe(false);
   });
+
+  it("wires validity ARIA, rest props and native required on single-choice groups", async () => {
+    const page = await render(NativeValidity, {
+      fields: [
+        {
+          inputType: "choices",
+          name: "size",
+          label: "Size",
+          description: "Pick one",
+          error: "Pick a size",
+          options,
+          "data-testid": "size-fieldset",
+        } as never,
+      ],
+    });
+    const fieldset = page.container.querySelector(
+      '[data-testid="size-fieldset"]',
+    ) as HTMLFieldSetElement;
+    const alert = page.container.querySelector('[role="alert"]') as HTMLElement;
+    expect(fieldset.tagName).toBe("FIELDSET");
+    expect(fieldset.getAttribute("role")).toBe("radiogroup");
+    expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+    expect(fieldset.getAttribute("aria-required")).toBe("true");
+    expect(fieldset.getAttribute("aria-errormessage")).toBe(alert.id);
+    expect(fieldset.getAttribute("aria-describedby")).toContain(alert.id);
+
+    const form = page.container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    for (const radio of page.container.querySelectorAll<HTMLInputElement>(
+      'input[type="radio"]',
+    )) {
+      expect(radio.required).toBe(true);
+    }
+    (page.getByRole("radio", { name: "A" }).element() as HTMLElement).click();
+    await expect.poll(() => form.checkValidity()).toBe(true);
+    await expectNoAxeViolations(page.container);
+  });
+
+  it("forwards validity ARIA to checkboxes and omits aria-required on multiple-choice groups", async () => {
+    const valid = await render(ChoicesField, {
+      name: "sizes",
+      label: "Sizes",
+      options,
+      isMultiple: true,
+    });
+    await expectNoAxeViolations(valid.container);
+
+    const invalid = await render(ChoicesField, {
+      name: "sizes",
+      label: "Sizes",
+      options,
+      isMultiple: true,
+      error: "Pick at least one size",
+      "data-testid": "sizes-fieldset",
+    });
+    const fieldset = invalid.container.querySelector(
+      '[data-testid="sizes-fieldset"]',
+    ) as HTMLFieldSetElement;
+    const alert = invalid.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(fieldset.hasAttribute("role")).toBe(false);
+    expect(fieldset.hasAttribute("aria-required")).toBe(false);
+    expect(fieldset.hasAttribute("aria-invalid")).toBe(false);
+    expect(fieldset.hasAttribute("aria-errormessage")).toBe(false);
+    for (const checkbox of invalid.container.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )) {
+      expect(checkbox.required).toBe(false);
+      expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+      expect(checkbox.getAttribute("aria-errormessage")).toBe(alert.id);
+      expect(checkbox.getAttribute("aria-describedby")).toBe(alert.id);
+    }
+    await expectNoAxeViolations(invalid.container);
+  });
+
+  it("has no axe violation as a valid single-choice field", async () => {
+    const page = await render(ChoicesField, {
+      name: "size",
+      label: "Size",
+      description: "Pick one",
+      options,
+    });
+    await expectNoAxeViolations(page.container);
+  });
 });
 
 describe("RichChoices", () => {
@@ -195,6 +322,74 @@ describe("RichChoices", () => {
     ).click();
     await expect.poll(() => readBound(multiple.container)).toEqual(["a"]);
   });
+
+  it("wires validity ARIA, rest props, native required and passes axe", async () => {
+    const single = await render(NativeValidity, {
+      fields: [
+        {
+          inputType: "rich-choices",
+          name: "plan",
+          label: "Plan",
+          error: "Pick a plan",
+          options,
+          "data-testid": "plan-fieldset",
+        } as never,
+      ],
+    });
+    const fieldset = single.container.querySelector(
+      '[data-testid="plan-fieldset"]',
+    ) as HTMLFieldSetElement;
+    const alert = single.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(fieldset.getAttribute("role")).toBe("radiogroup");
+    expect(fieldset.getAttribute("aria-invalid")).toBe("true");
+    expect(fieldset.getAttribute("aria-required")).toBe("true");
+    expect(fieldset.getAttribute("aria-errormessage")).toBe(alert.id);
+    const form = single.container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    await expectNoAxeViolations(single.container);
+
+    const validSingle = await render(RichChoicesField, {
+      name: "plan",
+      label: "Plan",
+      options,
+    });
+    await expectNoAxeViolations(validSingle.container);
+
+    const validMultiple = await render(RichChoicesField, {
+      name: "plans",
+      label: "Plans",
+      options,
+      isMultiple: true,
+    });
+    await expectNoAxeViolations(validMultiple.container);
+
+    const invalidMultiple = await render(RichChoicesField, {
+      name: "plans",
+      label: "Plans",
+      options,
+      isMultiple: true,
+      error: "Pick at least one plan",
+    });
+    const multiFieldset = invalidMultiple.container.querySelector(
+      "fieldset",
+    ) as HTMLFieldSetElement;
+    const multiAlert = invalidMultiple.container.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(multiFieldset.hasAttribute("role")).toBe(false);
+    expect(multiFieldset.hasAttribute("aria-required")).toBe(false);
+    for (const checkbox of invalidMultiple.container.querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )) {
+      expect(checkbox.required).toBe(false);
+      expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+      expect(checkbox.getAttribute("aria-errormessage")).toBe(multiAlert.id);
+      expect(checkbox.getAttribute("aria-describedby")).toBe(multiAlert.id);
+    }
+    await expectNoAxeViolations(invalidMultiple.container);
+  });
 });
 
 describe("RangeField", () => {
@@ -219,12 +414,41 @@ describe("RangeField", () => {
   it("names the slider explicitly", async () => {
     const page = await render(RangeField, {
       name: "v",
+      label: "Volume",
       min: 0,
       max: 1,
       sliderLabel: "Level",
     });
     await expect
       .element(page.getByRole("slider", { name: "Level" }))
+      .toBeInTheDocument();
+  });
+
+  it("names the slider from the field label rather than a wire-encoded name", async () => {
+    const labelled = await render(RangeField, {
+      name: "n:budget.riskTolerance/abc123",
+      label: "Risk tolerance",
+      min: 0,
+      max: 100,
+    });
+    await expect
+      .element(
+        labelled.getByRole("slider", { name: "Risk tolerance (slider)" }),
+      )
+      .toBeInTheDocument();
+    await expectNoAxeViolations(labelled.container);
+
+    const unlabelled = await render(RangeField, {
+      name: "n:budget.riskTolerance/abc123",
+      min: 0,
+      max: 100,
+    });
+    await expect
+      .element(
+        unlabelled.getByRole("slider", {
+          name: "budget.riskTolerance (slider)",
+        }),
+      )
       .toBeInTheDocument();
   });
 });

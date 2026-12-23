@@ -22,6 +22,7 @@ export const Choices = ({
   name,
   isMultiple = false,
   disabled = false,
+  required,
   layout = "inline",
   columns,
   options,
@@ -29,6 +30,10 @@ export const Choices = ({
   onChange,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
+  "aria-errormessage": ariaErrorMessage,
+  ...rest
 }: ChoicesPresentationProps): React.ReactElement => {
   const type = isMultiple ? "checkbox" : "radio";
 
@@ -42,11 +47,22 @@ export const Choices = ({
         } as React.CSSProperties)
       : style;
 
+  const groupAria = isMultiple
+    ? undefined
+    : {
+        role: "radiogroup",
+        "aria-invalid": ariaInvalid,
+        "aria-required": ariaRequired,
+        "aria-errormessage": ariaErrorMessage,
+      };
+
   return (
     <fieldset
+      {...rest}
       id={id}
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
+      {...groupAria}
       style={layoutStyle}
       className={[componentCssClassName, layout, className]
         .filter(Boolean)
@@ -76,6 +92,10 @@ export const Choices = ({
             option={option}
             checked={checked}
             disabled={disabled || Boolean(option.disabled)}
+            required={required}
+            aria-invalid={ariaInvalid}
+            aria-errormessage={ariaErrorMessage}
+            aria-describedby={ariaErrorMessage}
             onChange={handleChange}
           />
         );

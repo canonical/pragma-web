@@ -19,6 +19,34 @@ export const Default: Story = {
   args: { name: "select", label: "Select", options: fixtures.fruits },
 };
 
+export const WithOptionGroups: Story = {
+  args: {
+    name: "select_groups",
+    label: "Select",
+    options: fixtures.fruitGroups,
+  },
+};
+
+export const WithChildren: Story = {
+  args: {
+    name: "select_children",
+    label: "Select",
+    children: (
+      <>
+        <option value="">Choose a fruit…</option>
+        <optgroup label="Citrus">
+          <option value="lemon">Lemon</option>
+          <option value="lime">Lime</option>
+        </optgroup>
+        <optgroup label="Berries">
+          <option value="blueberry">Blueberry</option>
+          <option value="strawberry">Strawberry</option>
+        </optgroup>
+      </>
+    ),
+  },
+};
+
 export const Disabled: Story = {
   args: {
     name: "select_disabled",

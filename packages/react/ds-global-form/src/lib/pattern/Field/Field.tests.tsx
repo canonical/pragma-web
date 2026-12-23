@@ -257,4 +257,45 @@ describe("Field component", () => {
       prefix: "C",
     });
   });
+
+  it("supports option groups and custom children on select fields", async () => {
+    const onSubmit = vi.fn();
+    render(
+      <Form onSubmit={onSubmit}>
+        <Field
+          inputType="select"
+          name="grouped"
+          label="Grouped"
+          options={[
+            {
+              label: "Citrus",
+              options: [
+                { value: "lemon", label: "Lemon" },
+                { value: "lime", label: "Lime" },
+              ],
+            },
+          ]}
+        />
+        <Field inputType="select" name="custom" label="Custom">
+          <optgroup label="Berries">
+            <option value="blueberry">Blueberry</option>
+            <option value="strawberry">Strawberry</option>
+          </optgroup>
+        </Field>
+        <button type="submit">Submit</button>
+      </Form>,
+    );
+    fireEvent.change(screen.getByLabelText("Grouped"), {
+      target: { value: "lime" },
+    });
+    fireEvent.change(screen.getByLabelText("Custom"), {
+      target: { value: "strawberry" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(onSubmit.mock.calls[0][0]).toEqual({
+      grouped: "lime",
+      custom: "strawberry",
+    });
+  });
 });

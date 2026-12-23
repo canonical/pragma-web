@@ -18,6 +18,7 @@
     style,
     name,
     label,
+    isLabelHidden = false,
     description,
     error,
     isOptional = false,
@@ -53,6 +54,7 @@
       {isOptional}
       {requiredIndicator}
       tag={mockLabel ? "span" : undefined}
+      isHidden={isLabelHidden}
       id={`${baseId}-label`}
       for={baseId}
     >{label || name}</Label

@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithForm } from "../../../testing/renderWithForm.js";
+import { RichChoicesField } from "./index.js";
 import { RichChoices } from "./RichChoices.js";
 
 // These tests render the presentational input with NO FormProvider, proving it
@@ -36,7 +38,7 @@ describe("RichChoices (presentational)", () => {
       </>,
     );
     expect(
-      screen.getByRole("group", { name: "Colour" }),
+      screen.getByRole("radiogroup", { name: "Colour" }),
     ).toHaveAccessibleDescription("Pick one");
     for (const radio of screen.getAllByRole("radio")) {
       expect(radio).not.toHaveAttribute("aria-describedby");
@@ -128,5 +130,83 @@ describe("RichChoices (presentational)", () => {
     ];
     render(<RichChoices name="color" options={opts} />);
     expect(screen.getAllByRole("radio")[3]).toBeDisabled();
+  });
+
+  it("spreads rest attributes onto the fieldset and forwards validity ARIA", () => {
+    render(
+      <RichChoices
+        name="color"
+        options={options}
+        required
+        aria-invalid={true}
+        aria-required={true}
+        aria-errormessage="color-error"
+        data-testid="rich-choices-root"
+      />,
+    );
+    const fieldset = screen.getByTestId("rich-choices-root");
+    expect(fieldset).toHaveAttribute("role", "radiogroup");
+    expect(fieldset).toHaveAttribute("aria-invalid", "true");
+    expect(fieldset).toHaveAttribute("aria-required", "true");
+    expect(fieldset).toHaveAttribute("aria-errormessage", "color-error");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toBeRequired();
+    }
+  });
+});
+
+describe("RichChoicesField", () => {
+  it("wires validity ARIA and native required on single-choice groups", () => {
+    const { container } = renderWithForm(
+      <RichChoicesField
+        name="plan"
+        label="Plan"
+        options={options}
+        data-testid="plan-fieldset"
+      />,
+      {
+        formProps: {
+          errors: { plan: { type: "manual", message: "Pick a plan" } },
+        },
+      },
+    );
+    const group = screen.getByRole("radiogroup", { name: "Plan" });
+    const alert = screen.getByRole("alert");
+    expect(group).toBe(screen.getByTestId("plan-fieldset"));
+    expect(group).toHaveAttribute("aria-invalid", "true");
+    expect(group).toHaveAttribute("aria-required", "true");
+    expect(group).toHaveAttribute("aria-errormessage", alert.id);
+    const form = container.querySelector("form") as HTMLFormElement;
+    expect(form.checkValidity()).toBe(false);
+    fireEvent.click(screen.getAllByRole("radio")[0]);
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("forwards validity ARIA to checkboxes and omits aria-required on multiple-choice groups", () => {
+    renderWithForm(
+      <RichChoicesField
+        name="plans"
+        label="Plans"
+        options={options}
+        isMultiple
+      />,
+      {
+        formProps: {
+          errors: { plans: { type: "manual", message: "Pick at least one" } },
+        },
+      },
+    );
+    const group = screen.getByRole("group", { name: "Plans" });
+    const alert = screen.getByRole("alert");
+    expect(group).not.toHaveAttribute("role");
+    expect(group).not.toHaveAttribute("aria-required");
+    expect(group).not.toHaveAttribute("aria-invalid");
+    expect(group).not.toHaveAttribute("aria-errormessage");
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).not.toBeRequired();
+      expect(checkbox).toHaveAttribute("aria-invalid", "true");
+      expect(checkbox).toHaveAttribute("aria-errormessage", alert.id);
+      expect(checkbox).toHaveAttribute("aria-describedby", alert.id);
+    }
   });
 });

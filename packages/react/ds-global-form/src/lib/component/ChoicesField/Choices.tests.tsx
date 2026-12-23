@@ -114,4 +114,52 @@ describe("Choices (presentational)", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(4);
     expect(screen.getAllByRole("radio")[3]).toBeDisabled();
   });
+
+  it("spreads rest attributes and validity ARIA onto the fieldset for single choice", () => {
+    render(
+      <Choices
+        name="color"
+        options={options}
+        required
+        aria-invalid={true}
+        aria-required={true}
+        aria-errormessage="color-error"
+        data-testid="choices-root"
+      />,
+    );
+    const fieldset = screen.getByTestId("choices-root");
+    expect(fieldset).toHaveAttribute("role", "radiogroup");
+    expect(fieldset).toHaveAttribute("aria-invalid", "true");
+    expect(fieldset).toHaveAttribute("aria-required", "true");
+    expect(fieldset).toHaveAttribute("aria-errormessage", "color-error");
+    for (const radio of screen.getAllByRole("radio")) {
+      expect(radio).toBeRequired();
+    }
+  });
+
+  it("forwards validity ARIA to checkboxes and keeps group role for multiple choice", () => {
+    render(
+      <Choices
+        name="colors"
+        options={options}
+        isMultiple
+        required
+        aria-invalid={true}
+        aria-required={true}
+        aria-errormessage="colors-error"
+        data-testid="choices-multi-root"
+      />,
+    );
+    const fieldset = screen.getByTestId("choices-multi-root");
+    expect(fieldset).not.toHaveAttribute("role");
+    expect(fieldset).not.toHaveAttribute("aria-invalid");
+    expect(fieldset).not.toHaveAttribute("aria-required");
+    expect(fieldset).not.toHaveAttribute("aria-errormessage");
+    for (const checkbox of screen.getAllByRole("checkbox")) {
+      expect(checkbox).not.toBeRequired();
+      expect(checkbox).toHaveAttribute("aria-invalid", "true");
+      expect(checkbox).toHaveAttribute("aria-errormessage", "colors-error");
+      expect(checkbox).toHaveAttribute("aria-describedby", "colors-error");
+    }
+  });
 });

@@ -95,6 +95,15 @@ export const goldenCases: Record<string, GoldenCase> = {
       autoComplete: "address-level2",
     },
   },
+  "text-hidden-label": {
+    props: {
+      inputType: "text",
+      name: "search",
+      label: "Search packages",
+      placeholder: "Search packages",
+      isLabelHidden: true,
+    },
+  },
   email: { props: { inputType: "email", name: "email", label: "Email" } },
   tel: { props: { inputType: "tel", name: "tel", label: "Telephone" } },
   url: { props: { inputType: "url", name: "url", label: "Website" } },
@@ -183,6 +192,14 @@ export const goldenCases: Record<string, GoldenCase> = {
       requiredIndicator: "optional",
     },
   },
+  "checkbox-hidden-label": {
+    props: {
+      inputType: "checkbox",
+      name: "select_row",
+      label: "Select row",
+      isLabelHidden: true,
+    },
+  },
   switch: {
     props: { inputType: "switch", name: "dark", label: "Dark mode" },
   },
@@ -229,6 +246,16 @@ export const goldenCases: Record<string, GoldenCase> = {
     props: { inputType: "choices", name: "size", label: "Size", options },
     error: "Pick a size",
   },
+  "choices-multiple-error": {
+    props: {
+      inputType: "choices",
+      name: "size",
+      label: "Size",
+      options,
+      isMultiple: true,
+    },
+    error: "Pick at least one size",
+  },
   "choices-disabled": {
     props: {
       inputType: "choices",
@@ -268,6 +295,16 @@ export const goldenCases: Record<string, GoldenCase> = {
       description: "Billed monthly",
     },
     error: "Pick a plan",
+  },
+  "rich-choices-multiple-error": {
+    props: {
+      inputType: "rich-choices",
+      name: "plan",
+      label: "Plan",
+      options,
+      isMultiple: true,
+    },
+    error: "Pick at least one plan",
   },
   range: {
     props: {

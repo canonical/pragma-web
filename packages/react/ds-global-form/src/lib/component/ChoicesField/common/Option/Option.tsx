@@ -21,7 +21,11 @@ const Option = ({
   option,
   checked,
   disabled,
+  required,
   onChange,
+  "aria-invalid": ariaInvalid,
+  "aria-errormessage": ariaErrorMessage,
+  "aria-describedby": ariaDescribedBy,
 }: OptionProps): React.ReactElement => {
   const ariaProps = useOptionAriaProperties(name, option.value);
   return (
@@ -35,6 +39,7 @@ const Option = ({
           name={name}
           value={option.value}
           disabled={disabled}
+          required={required}
           checked={checked}
           onChange={onChange}
           {...ariaProps.input}
@@ -46,6 +51,9 @@ const Option = ({
           disabled={disabled}
           checked={checked}
           onChange={onChange}
+          aria-invalid={ariaInvalid}
+          aria-errormessage={ariaErrorMessage}
+          aria-describedby={ariaDescribedBy}
           {...ariaProps.input}
         />
       )}

@@ -24,15 +24,44 @@ describe("RangeField", () => {
     expect(slider).not.toHaveAttribute("name");
   });
 
-  it("derives the slider aria-label from the field name when none is given", () => {
+  it("derives the slider aria-label from the field label rather than the raw name", () => {
     renderWithForm(
-      <RangeField name="volume" label="Volume" min={0} max={100} />,
+      <RangeField
+        name="n:budget.riskTolerance/abc123"
+        label="Risk tolerance"
+        min={0}
+        max={100}
+      />,
     );
-    // A generic "Slider" would make every RangeField's slider indistinguishable
-    // to assistive tech; the default is field-specific.
     expect(screen.getByRole("slider")).toHaveAttribute(
       "aria-label",
-      "volume (slider)",
+      "Risk tolerance (slider)",
+    );
+  });
+
+  it("strips wire-encoding prefixes and suffixes when no label or sliderLabel is given", () => {
+    renderWithForm(
+      <RangeField name="n:budget.riskTolerance/abc123" min={0} max={100} />,
+    );
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-label",
+      "budget.riskTolerance (slider)",
+    );
+  });
+
+  it("honours an explicit sliderLabel override", () => {
+    renderWithForm(
+      <RangeField
+        name="n:budget.riskTolerance/abc123"
+        label="Risk tolerance"
+        sliderLabel="Adjust risk"
+        min={0}
+        max={100}
+      />,
+    );
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-label",
+      "Adjust risk",
     );
   });
 

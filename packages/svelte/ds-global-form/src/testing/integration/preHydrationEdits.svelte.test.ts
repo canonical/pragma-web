@@ -32,6 +32,8 @@ describe("Edits made before hydration", () => {
     check(byName("checkbox"), true);
     check(byName("switch"), false);
     (byName("select") as HTMLSelectElement).value = "b";
+    (byName("groupedSelect") as HTMLSelectElement).value = "b";
+    (byName("childrenSelect") as HTMLSelectElement).value = "b";
     for (const option of (byName("multiple") as HTMLSelectElement).options)
       option.selected = option.value === "b";
     check(container.querySelector('[name="radio"][value="b"]'), true);
@@ -57,6 +59,8 @@ describe("Edits made before hydration", () => {
       checkbox: true,
       switch: false,
       select: "b",
+      groupedSelect: "b",
+      childrenSelect: "b",
       multiple: ["b"],
       radio: "b",
       checks: ["a", "b"],

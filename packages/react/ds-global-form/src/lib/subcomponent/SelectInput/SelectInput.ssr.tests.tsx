@@ -28,4 +28,40 @@ describe("SelectInput (SSR)", () => {
     expect(html).toContain('value="green"');
     expect(html).toContain("Green");
   });
+
+  it("renders optgroups and disabled optgroups in SSR output", () => {
+    const html = renderToString(
+      <SelectInput
+        name="fruit"
+        options={[
+          { value: "", label: "Any" },
+          {
+            label: "Citrus",
+            options: [{ value: "lemon", label: "Lemon" }],
+          },
+          {
+            label: "Out of season",
+            disabled: true,
+            options: [{ value: "fig", label: "Fig" }],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain('<option value="">Any</option>');
+    expect(html).toContain('<optgroup label="Citrus">');
+    expect(html).toContain('<optgroup label="Out of season" disabled="">');
+    expect(html).toContain('<option value="lemon">Lemon</option>');
+  });
+
+  it("renders custom children in SSR output", () => {
+    const html = renderToString(
+      <SelectInput name="fruit">
+        <optgroup label="Tropical">
+          <option value="mango">Mango</option>
+        </optgroup>
+      </SelectInput>,
+    );
+    expect(html).toContain('<optgroup label="Tropical">');
+    expect(html).toContain('<option value="mango">Mango</option>');
+  });
 });

@@ -58,6 +58,10 @@ export type WrapperProps<ComponentProps> = BaseWrapperProps<ComponentProps> & {
   /* The name of input labelled */
   label?: string;
 
+  /* Visually hide the field label while keeping it in the DOM and
+   * accessibility tree so screen readers and label associations still work. */
+  isLabelHidden?: boolean;
+
   /* Toggle fields (checkbox, switch) only: the inline label rendered beside the
    * control, which carries the real `htmlFor` binding. When omitted it falls
    * back to `label`; when both are set, `label` becomes the heading above and
