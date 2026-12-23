@@ -302,6 +302,19 @@ describe("createSortControls", () => {
       expect(heard).toHaveBeenCalledTimes(2);
     });
 
+    it("changes nothing, and leads nowhere, for one no longer shown", () => {
+      const { announce, controls, heard, read } = createHarness({
+        columns: [NAME],
+      });
+      const gone = { kind: "cycle", field: "cores", column: "cores" } as const;
+      expect(controls.spellHref(gone)).toBeNull();
+      controls.change(gone);
+      expect(read().stated).toEqual([]);
+      expect(heard).not.toHaveBeenCalled();
+      expect(announce).not.toHaveBeenCalled();
+      expect(controls.spellHref({ ...gone, column: "name" })).not.toBeNull();
+    });
+
     it("claims the sort for none of them, or where none are given", () => {
       expect(createHarness({ columns: [NAME] }).read().primary).toBeNull();
       const { read } = createHarness({ href: "/machines?sort=name__asc" });

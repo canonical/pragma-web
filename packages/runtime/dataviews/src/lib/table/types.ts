@@ -25,7 +25,8 @@ import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 export type SortChange = {
   /**
    * The column whose heading asked, which a refusal carries back: two columns
-   * can show one field, and the reason belongs beside the one pressed.
+   * can show one field, and the reason belongs beside the one pressed. For
+   * one shown no more, the change does nothing.
    */
   readonly column?: string | undefined;
 } & (
