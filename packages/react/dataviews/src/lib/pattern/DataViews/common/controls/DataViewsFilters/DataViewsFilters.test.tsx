@@ -34,7 +34,7 @@ import {
   within,
 } from "@testing-library/react";
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
@@ -1602,6 +1602,26 @@ describe("DataViewsFilters", () => {
         primary: ["status", "cpu", "updated", "owner"],
       });
       expect(container.querySelector("details")).toBeNull();
+    });
+
+    it("takes over More filters that a reader opened before scripts ran", async () => {
+      const page = (
+        <DataViews provider={makeProvider()}>
+          <DataViewsFilters primary={["status"]} />
+        </DataViews>
+      );
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(page);
+      document.body.append(container);
+      container.querySelector("details")?.setAttribute("open", "");
+      const error = vi.spyOn(console, "error").mockReturnValue();
+      const root = await act(async () => hydrateRoot(container, page));
+      onTestFinished(() => {
+        act(() => root.unmount());
+        container.remove();
+        error.mockRestore();
+      });
+      expect(error).not.toHaveBeenCalled();
     });
 
     it("shows every declared-filterable field when none is marked primary", () => {
