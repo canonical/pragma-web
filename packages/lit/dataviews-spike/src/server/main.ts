@@ -11,7 +11,6 @@ import { render } from "@lit-labs/ssr";
 import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
 import "../lib/index.js";
 import "../lib/OneRoot/OneRoot.js";
-import "../lib/DataTableSettingsMenu/DataTableSettingsMenu.js";
 import records from "../../data/cves.json" with { type: "json" };
 import { type Cve, cves, DEFAULT_SORT } from "../app/cves.js";
 import { ROUTES, renderRoute } from "../app/page.js";

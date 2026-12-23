@@ -11,11 +11,14 @@
       "@canonical/dataviews-core": [
         "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/index.ts"
       ],
+      "@canonical/dataviews-core/testing": [
+        "../../../../feat-dataviews-core-contract/packages/runtime/dataviews/testing/index.ts"
+      ],
       "@canonical/dataviews-core/*": [
         "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/lib/*/index.ts"
       ]
     }
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "css.d.ts"],
-  "exclude": ["src/types/api"]
+  "exclude": ["src/types/api", "test/scenarios"]
 }

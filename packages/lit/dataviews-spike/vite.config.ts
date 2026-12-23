@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 // Debt: reaches into the prototype for its CSS plugin instead of a shared one.
 import { litCss } from "../ds-prototype/vite-plugin-lit-css.js";
 
@@ -9,6 +9,38 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const core = at(
   "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/",
 );
+
+/** The shared scenarios and the page driver, from the contract's branch. */
+const contract = at("../../../../feat-dataviews-core-contract/packages/");
+
+/** The scenarios over the core this trial draws, not the one beside them. */
+const shareCore: Plugin = {
+  name: "share-core",
+  enforce: "pre",
+  /** The contract's branch keeps the selection elsewhere in the store. */
+  transform: (code, id) =>
+    id.endsWith("runner/createScenarioStage.ts")
+      ? code
+          .replaceAll("store.visit.selection", "store.selection")
+          .replace(
+            "store.visit.state.get().selection",
+            "store.selection.state.get()",
+          )
+      : null,
+  async resolveId(source, importer, options) {
+    const beside = `${contract}runtime/dataviews/src/`;
+    if (!importer?.startsWith(contract) || !source.startsWith(".")) {
+      return null;
+    }
+    const found = await this.resolve(source, importer, {
+      ...options,
+      skipSelf: true,
+    });
+    return found?.id.startsWith(beside)
+      ? { id: found.id.replace(beside, core) }
+      : found;
+  },
+};
 
 /**
  * `vite build` builds the client, `--mode early` the page that defines its
@@ -63,8 +95,37 @@ export default defineConfig(({ mode }) => ({
           },
         },
   test: {
-    include: ["test/**/*.test.ts"],
-    environment: "node",
     server: { deps: { inline: [/lit/] } },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "server",
+          include: ["test/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        plugins: [shareCore],
+        resolve: {
+          conditions: ["browser", "development", "module", "import"],
+          alias: [
+            {
+              find: /^@canonical\/dataviews-core\/testing$/,
+              replacement: `${contract}runtime/dataviews/testing/index.ts`,
+            },
+            { find: /^vitest$/, replacement: at("./node_modules/vitest/") },
+          ],
+        },
+        test: {
+          name: "scenarios",
+          include: ["test/scenarios/*.test.ts"],
+          environment: "jsdom",
+          globalSetup: ["test/scenarios/globalSetup.ts"],
+          setupFiles: ["test/scenarios/setup.ts"],
+        },
+      },
+    ],
   },
 }));

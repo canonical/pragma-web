@@ -75,18 +75,6 @@ describe("the table on the server", () => {
     ).toThrow(/needs an id with settings/);
   });
 
-  // Its own file has the page that does import the menu: the server compiles
-  // a template once, and an element defined after that is never drawn in it.
-  it("draws the settings tag alone in a page that does not import the menu", () => {
-    expect(
-      draw(
-        html`<ds-data-table id="machines" settings .provider=${createItems("a")} .columns=${columns}></ds-data-table>`,
-      ),
-    ).toMatch(
-      /<td class="settings"><ds-data-table-settings-menu><\/ds-data-table-settings-menu><\/td>/,
-    );
-  });
-
   it("is the root of its cells when it has a provider of its own", () => {
     const page = draw(
       html`<ds-data-views .provider=${createItems("b")}><ds-data-table id="t" .provider=${createItems("a")} .columns=${columns}></ds-data-table></ds-data-views>`,

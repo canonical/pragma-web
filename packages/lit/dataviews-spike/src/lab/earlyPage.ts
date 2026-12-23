@@ -1,5 +1,5 @@
-/** A page whose application element is defined first, then the table, the root
- * and the menu, each when the test says so. */
+/** A page whose application element is defined first, then the table and the
+ * root, each when the test says so. */
 import { createCollection } from "@canonical/dataviews-core";
 import { html, LitElement } from "lit";
 import { DataViewsController } from "../lib/context/RootConsumer.js";
@@ -24,8 +24,6 @@ Object.assign(window, {
     collection,
     defineRoot: () => import("../lib/DataViews/DataViews.js"),
     defineTable: () => import("../lib/DataTable/DataTable.js"),
-    defineMenu: () =>
-      import("../lib/DataTableSettingsMenu/DataTableSettingsMenu.js"),
     loadLab: () => import("./lab.js"),
   },
 });

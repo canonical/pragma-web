@@ -68,8 +68,9 @@ export default class MachineController<
   private release: (() => void) | undefined;
   private listening: AbortController | undefined;
   private pressing: AbortController | undefined;
-  /** The control with the focus as the host draws, which may draw another. */
-  private focusedId: string | null = null;
+  /** What has the focus as the host draws, which may move it or draw another. */
+  private focused: { readonly element: Element; readonly id: string } | null =
+    null;
 
   constructor(
     private readonly host: ReactiveElement,
@@ -123,8 +124,11 @@ export default class MachineController<
   hostUpdate(): void {
     const active = readActiveElement();
     const part = this.readPart();
-    this.focusedId =
-      part !== null && isInside(active, part) ? readControlId(active) : null;
+    const id = readControlId(active);
+    this.focused =
+      part !== null && active !== null && id !== null && isInside(active, part)
+        ? { element: active, id }
+        : null;
   }
 
   hostUpdated(): void {
@@ -175,9 +179,14 @@ export default class MachineController<
         if (isLost || isHere) {
           moveFocus(part, target);
         }
-      } else if (isLost && this.focusedId !== null) {
-        // Drawn again as another element: a link that became a button.
-        const same = findControl(part, [this.focusedId]);
+      } else if (isLost && this.focused !== null) {
+        // A node moved among its siblings loses it, and so does a link drawn
+        // again as a button.
+        const { element, id } = this.focused;
+        const same =
+          element.isConnected && element instanceof HTMLElement
+            ? element
+            : findControl(part, [id]);
         if (same !== undefined) {
           focusControl(same);
         }

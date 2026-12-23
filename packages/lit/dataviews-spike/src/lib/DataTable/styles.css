@@ -1,6 +1,9 @@
 :host {
   display: block;
 }
+.menu-trigger::before {
+  content: "⋮";
+}
 .refusal {
   display: block;
 }

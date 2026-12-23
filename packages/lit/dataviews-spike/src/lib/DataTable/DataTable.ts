@@ -1,12 +1,13 @@
 import {
   assertInvariant,
+  type ColumnControlsConfig,
+  createColumnControls,
   createSortControls,
 } from "@canonical/dataviews-core/bindings";
 import { ContextProvider } from "@lit/context";
 import type { CSSResultGroup, PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import rootContext from "../context/rootContext.js";
-import settingsContext from "../context/settingsContext.js";
 import MachineController from "../controllers/MachineController.js";
 import RowScopesController from "../controllers/RowScopesController.js";
 import ProviderElement from "../ProviderElement.js";
@@ -15,6 +16,8 @@ import type { AnyColumn, DrawnColumn } from "../types.js";
 import styles from "./styles.css";
 
 const NO_CONFIG = {};
+
+type Config = ColumnControlsConfig<DrawnColumn, string>;
 
 /** The whole table in one shadow root. */
 @customElement("ds-data-table")
@@ -25,9 +28,12 @@ export default class DataTable extends ProviderElement {
   @property({ attribute: false })
   columns: readonly AnyColumn[] | undefined;
 
-  /** Draws the settings cell, and in it the menu the page imports. */
+  /** Draws the settings menu, whose changes are kept under the id. */
   @property({ type: Boolean, reflect: true })
   settings = false;
+
+  @property({ attribute: false })
+  selectable = true;
 
   @property({ type: String })
   label = "";
@@ -38,9 +44,6 @@ export default class DataTable extends ProviderElement {
    */
   private readonly shared = new ContextProvider(this, {
     context: rootContext,
-  });
-  private readonly offered = new ContextProvider(this, {
-    context: settingsContext,
   });
   private readonly rows = new RowScopesController(this);
   private readonly sort = new MachineController(
@@ -53,6 +56,19 @@ export default class DataTable extends ProviderElement {
       onlyIfLost: true,
     },
   );
+  private readonly controls = new MachineController(
+    this,
+    (scope, config: Config) =>
+      // biome-ignore lint/suspicious/noExplicitAny: a provider is invariant in its fields and rows
+      createColumnControls<any, any, string, DrawnColumn>(scope, config),
+    {
+      scope: () => this.scope,
+      config: () => this.readConfig(),
+      part: () => this.renderRoot.querySelector("thead"),
+      onlyIfLost: true,
+    },
+  );
+  private config: (Config & { readonly read: readonly unknown[] }) | undefined;
 
   static override get observedAttributes(): string[] {
     return [...super.observedAttributes, "id"];
@@ -89,56 +105,60 @@ export default class DataTable extends ProviderElement {
 
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
-    const { columns, id, settings } = this;
+    const { id, settings } = this;
     if (settings && id === "") {
       throw new Error(
         "<ds-data-table> needs an id with settings: they are kept under it",
       );
     }
     this.shared.setValue(this.scope);
-    const names = (columns ?? []).map(({ header, id, field }) =>
-      String(header ?? id ?? field),
-    );
-    if (
-      this.offered.value?.table !== id ||
-      this.offered.value.columns.join() !== names.join()
-    ) {
-      this.offered.setValue({ table: id, columns: names });
-    }
   }
 
-  /** Each column under its id, and under its field's label where it has none. */
-  private readColumns(): readonly DrawnColumn[] {
-    return (this.columns ?? []).map((column) => {
-      const id = assertInvariant(
-        column.id ?? column.field,
-        "a column has a field or an id",
-      );
-      const label = this.scope?.names.readFieldLabel(column.field ?? id);
-      return { ...column, id, header: column.header ?? label ?? id };
-    });
+  /** The columns as the machine takes them, under their labels in force. */
+  private readConfig(): Config {
+    const { columns = [], id, scope } = this;
+    const read = [columns, id, scope?.names];
+    if (this.config?.read.every((one, at) => one === read[at])) {
+      return this.config;
+    }
+    this.config = {
+      read,
+      table: id === "" ? undefined : id,
+      columns: columns.map((column) => {
+        const id = assertInvariant(
+          column.id ?? column.field,
+          "a column has a field or an id",
+        );
+        const label = scope?.names.readFieldLabel(column.field ?? id) ?? id;
+        return { ...column, id, header: column.header ?? label };
+      }),
+      sayHeading: ({ header }, write) => write(header),
+    };
+    return this.config;
   }
 
   override render(): unknown {
-    const { hydrated, label, scope, settings } = this;
-    const sort = this.sort.machine;
-    if (
-      scope === undefined ||
-      sort === undefined ||
-      this.columns === undefined
-    ) {
+    const { hydrated, label, scope, selectable, settings } = this;
+    if (scope === undefined || this.columns === undefined) {
       return undefined;
     }
-    const columns = this.readColumns();
+    const sort = assertInvariant(this.sort.machine, "a scope was given");
+    const controls = assertInvariant(
+      this.controls.machine,
+      "a scope was given",
+    );
+    // Every column's, hidden ones too: showing one mints no scopes again.
+    const { settings: declared } = controls.state.get();
     const scopes = this.rows.read(
       scope.provider,
-      columns.map(({ field, id }) => field ?? id),
+      declared.map(({ column: { field, id } }) => field ?? id),
     );
     return renderTable({
       scope,
       scopes,
       sort,
-      columns,
+      controls,
+      selectable,
       settings,
       label,
       hydrated,
