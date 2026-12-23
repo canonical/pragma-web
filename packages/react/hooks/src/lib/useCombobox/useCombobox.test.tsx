@@ -540,6 +540,25 @@ describe("useCombobox", () => {
     });
   });
 
+  describe("actions", () => {
+    it("are passed over at first, and leave the list open when chosen", () => {
+      const onChoose = vi.fn();
+      const fold: Option = { id: "fold", isAction: true };
+      render(<Probe options={[fold, ...threeOptions]} onChoose={onChoose} />);
+      press("ArrowDown");
+      expect(readState()).toBe("open, 0");
+      press("ArrowUp");
+      expect(readState()).toBe("open, fold");
+      press("Enter");
+      expect(onChoose).toHaveBeenLastCalledWith(fold);
+      expect(readState()).toBe("open, fold");
+      fireEvent.click(getOption("fold"));
+      expect(readState()).toBe("open, fold");
+      fireEvent.click(getOption("0"));
+      expect(readState()).toMatch(/^closed/);
+    });
+  });
+
   describe("where it is drawn", () => {
     it("works in StrictMode", () => {
       const onChoose = vi.fn();

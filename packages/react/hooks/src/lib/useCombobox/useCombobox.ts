@@ -76,6 +76,9 @@ const getRoot = (element: Element): Document | ShadowRoot =>
  * - The active option scrolls into view when a key makes it so.
  * - Options in groups need an element with `role="group"` and a label around
  *   each group. The hook takes the options of all groups in one array.
+ * - An option with `isAction` does something to the list, such as folding a
+ *   group. Choosing it calls `onChoose` too, and leaves the list open on it.
+ *   The first Down or Up passes over it, unless there is nothing else.
  * - Before hydration, the elements carry only the caller's own props.
  *
  * @param props - The options, the function called with the one chosen, and

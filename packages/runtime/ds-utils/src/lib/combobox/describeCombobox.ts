@@ -50,7 +50,8 @@ export default function describeCombobox(
       id: formatElementId(option.id),
       role: "option",
       "aria-selected":
-        selected?.has(option.id) ?? (!isMultiple && isActive(option)),
+        selected?.has(option.id) ??
+        (!isMultiple && !option.isAction && isActive(option)),
       "aria-disabled": option.disabled || undefined,
     }),
   };
