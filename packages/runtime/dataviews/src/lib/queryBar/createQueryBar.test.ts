@@ -1528,6 +1528,27 @@ describe("createQueryBar", () => {
     });
   });
 
+  describe("a list closed with Escape", () => {
+    it("opens again as text is typed", () => {
+      const made = createBar("status=failed");
+      openPart(made, `${STATUS}:value`);
+      made.press("Escape");
+      expect(made.readState().suggestions.status).toBe("closed");
+      made.type("rea");
+      expect(made.listOptions()).toEqual(["ready"]);
+    });
+
+    it("opens again in the next entry that takes focus", () => {
+      const made = createBar("status=failed");
+      made.bar.arrive("entry");
+      made.press("Escape");
+      expect(made.readState().suggestions.status).toBe("closed");
+      made.bar.arrive(`${STATUS}:field`);
+      made.bar.arrive("entry");
+      expect(made.readState().suggestions.status).toBe("open");
+    });
+  });
+
   describe("options the server lists", () => {
     const zones = createCollection({
       identify: readId,

@@ -37,6 +37,16 @@ describe("createSuggestionList", () => {
     expect(list.findHighlighted()).toBeUndefined();
   });
 
+  it("highlights nothing once the highlighted option goes", () => {
+    const { list, editing, press } = openStatus();
+    press("ArrowDown");
+    expect(list.read()).toMatchObject({ highlighted: expect.any(String) });
+    editing.dispatch({ type: "typePart", text: "nowhere" });
+    expect(list.read()).not.toHaveProperty("highlighted");
+    editing.dispatch({ type: "typePart", text: "failed" });
+    expect(list.read()).toMatchObject({ status: "open", highlighted: null });
+  });
+
   it("closes with Escape, and opens again with Down", () => {
     const { list, press } = openStatus();
     expect(press("Escape")).toBe(true);
