@@ -1,6 +1,7 @@
 /** Shared machinery for framework bindings; no application calls it. */
 
 export type { Announcer } from "../announcer/index.js";
+export { createAnnouncer } from "../announcer/index.js";
 export { assertInvariant } from "../assertion/index.js";
 export type {
   PlacedConjunct,

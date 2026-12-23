@@ -143,6 +143,7 @@ describe("public surface", () => {
       "canonicalizeSlice",
       "chooseArrangement",
       "countAppliedFilters",
+      "createAnnouncer",
       "createColumnControls",
       "createColumnLayout",
       "createColumnResize",
