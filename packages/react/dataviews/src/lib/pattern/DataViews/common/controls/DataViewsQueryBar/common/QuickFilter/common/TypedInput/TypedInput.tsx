@@ -1,10 +1,7 @@
-import type { SourceRefusal } from "@canonical/dataviews-core";
-import { spellOperand, spellWireKey } from "@canonical/dataviews-core/bindings";
+import { readKeyPress } from "@canonical/dataviews-core/bindings";
 import { DateInput, TextInput } from "@canonical/react-ds-global-form";
-import type { ChangeEvent, KeyboardEvent, ReactElement } from "react";
-import { useId, useRef, useState } from "react";
-import { useIsHydrated } from "../../../../../../../../../hooks/index.js";
-import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
+import type { ReactElement } from "react";
+import { useId } from "react";
 import type { TypedInputProps } from "./types.js";
 import "./styles.css";
 
@@ -23,125 +20,21 @@ const componentCssClassName = "ds data-views-quick-filter-typed";
  * form, a number shows with a point, as the wire reads it.
  */
 export default function TypedInput({
-  definition,
-  operator,
-  label,
-  standing,
+  kind,
+  input: { id, label, value, fault, name },
   hintId,
-  group,
-  named,
-  onCommit,
-  onInvalid,
+  filters,
   className,
   ...rest
 }: TypedInputProps): ReactElement {
-  const { provider, messages } = useDataViewsRoot("DataViewsQueryBar");
-  const { field } = definition;
-  const hydrated = useIsHydrated();
-  // Before scripts, the form submits the value as it shows, and the wire
-  // reads a point: the reader's separator waits for scripts.
-  const decimalSeparator = named && !hydrated ? "." : messages.decimalSeparator;
   const baseId = useId();
   const labelId = `${baseId}-label`;
   const errorId = `${baseId}-error`;
-  // What is typed while it differs from what applies; null shows that.
-  const [typed, setTyped] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  // Escape abandons what is typed: the blur that follows commits nothing.
-  const abandonedRef = useRef(false);
-  // A date with a part cleared or half typed reads as empty, which is not a
-  // removal.
-  const unreadableRef = useRef(false);
-  const applied = standing?.predicate.operands.at(0);
-  const shown =
-    typed ??
-    (applied === undefined
-      ? ""
-      : spellOperand(definition, applied, decimalSeparator));
-
-  /** Commit what is typed, unless nothing is. */
-  const commit = (): void => {
-    if (abandonedRef.current) {
-      abandonedRef.current = false;
-      return;
-    }
-    if (typed === null) return;
-    const text = typed.trim();
-    const retained = standing !== undefined;
-    let refusals: readonly SourceRefusal[];
-    if (text === "" && unreadableRef.current) {
-      const message = messages.filterIncomplete(retained);
-      setInvalid(message);
-      onInvalid(message);
-      return;
-    }
-    if (text === "") {
-      // Emptied with nothing standing, there is nothing to commit.
-      if (standing === undefined) {
-        setTyped(null);
-        return;
-      }
-      refusals = group.removePredicate(standing.ref);
-    } else {
-      const read = provider.collection.schema.validateInput(
-        field,
-        text,
-        decimalSeparator,
-      );
-      if (read.status !== "valid") {
-        const message =
-          read.status === "invalid"
-            ? messages.filterRefused({
-                reasons: [messages.clauseInvalid(read.reason)],
-                retained,
-              })
-            : messages.filterIncomplete(retained);
-        setInvalid(message);
-        // An input's description is not read again while it keeps focus,
-        // so each commit that fails says why.
-        onInvalid(message);
-        return;
-      }
-      refusals = group.setPredicate(
-        { field, operator, operands: read.operands },
-        0,
-      );
-    }
-    onCommit(refusals);
-    setTyped(null);
-  };
-
   const describedBy =
-    [hintId, invalid === null ? undefined : errorId]
-      .filter((id) => id !== undefined)
+    [hintId, fault === null ? undefined : errorId]
+      .filter((one) => one !== undefined)
       .join(" ") || undefined;
-  const inputProps = {
-    ...(named ? { name: spellWireKey(field, operator) } : {}),
-    value: shown,
-    "aria-labelledby": labelId,
-    "aria-invalid": invalid === null ? undefined : true,
-    "aria-describedby": describedBy,
-    onChange: (event: ChangeEvent<HTMLInputElement>) => {
-      abandonedRef.current = false;
-      unreadableRef.current = event.target.validity.badInput;
-      setTyped(event.target.value);
-      setInvalid(null);
-    },
-    onBlur: commit,
-    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === "Escape") {
-        // Left unprevented, so the panel still closes.
-        abandonedRef.current = true;
-        unreadableRef.current = false;
-        setTyped(null);
-        setInvalid(null);
-        return;
-      }
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      commit();
-    },
-  };
+  const Input = kind === "date" ? DateInput : TextInput;
 
   return (
     <div
@@ -154,18 +47,29 @@ export default function TypedInput({
         <span id={labelId} className="label">
           {label}
         </span>
-        {definition.kind === "date" ? (
-          <DateInput {...inputProps} />
-        ) : (
-          <TextInput
-            {...inputProps}
-            {...(definition.kind === "number" ? { inputMode: "decimal" } : {})}
-          />
-        )}
+        <Input
+          name={name ?? undefined}
+          value={value}
+          inputMode={kind === "number" ? "decimal" : undefined}
+          data-control={id}
+          aria-labelledby={labelId}
+          aria-invalid={fault === null ? undefined : true}
+          aria-describedby={describedBy}
+          onChange={({ target }) =>
+            // A date with a part cleared or half typed reads as empty.
+            filters.type(id, target.value, !target.validity.badInput)
+          }
+          onFocus={() => filters.arrive(id)}
+          onBlur={filters.leave}
+          onKeyDown={(event) => {
+            const press = readKeyPress(event.nativeEvent, event.currentTarget);
+            if (filters.press(id, press)) event.preventDefault();
+          }}
+        />
       </div>
-      {invalid !== null && (
+      {fault !== null && (
         <p id={errorId} className="error">
-          {invalid}
+          {fault}
         </p>
       )}
     </div>

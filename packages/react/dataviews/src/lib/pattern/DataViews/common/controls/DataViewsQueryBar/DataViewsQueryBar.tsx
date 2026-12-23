@@ -7,7 +7,6 @@ import type {
 import {
   assertInvariant,
   canTakeEntry,
-  chooseArrangement,
   countAppliedFilters,
   DRAFT_ID,
   dropRefusedParams,
@@ -16,7 +15,6 @@ import {
   findNextPart,
   isRangeBound,
   listChipClauses,
-  listFieldConjuncts,
   listOfferedOperators,
   nameRefused,
   QUERY_KEYS,
@@ -87,6 +85,7 @@ import {
   useNarrowMode,
   useQueryBarSession,
   useQuickFilterPanels,
+  useQuickFilters,
   useSheetAnnouncer,
   useSuggestedFacets,
 } from "./hooks/index.js";
@@ -101,6 +100,10 @@ const componentCssClassName = "ds data-views-query-bar";
 
 /** A field with no presets. */
 const NO_PRESETS: readonly DataViewsQueryBarPreset[] = Object.freeze([]);
+
+/** A bar with no quick filters. */
+const NO_FILTERS: NonNullable<DataViewsQueryBarProps["quickFilters"]> =
+  Object.freeze([]);
 
 /** No suggestions: what the narrow, search-only entry offers. */
 const NO_OPTIONS: readonly QueryBarOption[] = Object.freeze([]);
@@ -277,34 +280,6 @@ export default function DataViewsQueryBar({
   const { regionRef, announce } = useSheetAnnouncer(announceToRoot);
   const { schema } = provider.collection;
   const { capabilities } = provider;
-  // Each quick filter with the arrangement it takes, each field once.
-  const quickFields = new Set<string>();
-  const quick = (quickFilters ?? []).map((entry) => {
-    const { field, arrangement } =
-      typeof entry === "string"
-        ? { field: entry, arrangement: undefined }
-        : entry;
-    const definition = schema.findField(field);
-    if (definition === undefined) {
-      throw new Error(
-        `DataViewsQueryBar: the schema has no field "${field}" to show as a quick filter`,
-      );
-    }
-    if (quickFields.has(field)) {
-      throw new Error(
-        `DataViewsQueryBar: the quick filter "${field}" is listed twice`,
-      );
-    }
-    quickFields.add(field);
-    return {
-      field,
-      arrangement: chooseArrangement(
-        definition,
-        arrangement,
-        listOfferedOperators(definition, capabilities),
-      ),
-    };
-  });
   for (const field of Object.keys(presets ?? {})) {
     if (schema.findField(field) === undefined) {
       throw new Error(
@@ -325,6 +300,12 @@ export default function DataViewsQueryBar({
   const sheetId = useId();
   // Each quick filter's panel, held so they hide as the sheet shows.
   const { collectPanel, hidePanels } = useQuickFilterPanels();
+  const quickRef = useRef<HTMLDivElement>(null);
+  const quick = useQuickFilters(
+    quickRef,
+    { provider, messages, names, announce },
+    quickFilters ?? NO_FILTERS,
+  );
   const [isSheetOpen, setSheetOpen] = useState(false);
   const { session, dispatch } = useQueryBarSession(provider, rootRef);
   const clauses = useClauseIds(group);
@@ -793,51 +774,6 @@ export default function DataViewsQueryBar({
       }),
     );
   };
-  // At one identity, so a quick filter's props stay the same.
-  const announceQuickRefusals = useStableCallback(announceRefusals);
-  /**
-   * Say what a quick filter's commit did, with the result count once it
-   * lands, as a commit in the bar does: the field's clauses added, changed
-   * or removed.
-   */
-  const announceQuickCommit = useStableCallback(
-    (name: string, before: readonly Predicate[]): void => {
-      const after = listFieldConjuncts(group.state.get(), name).map(
-        ({ predicate }) => predicate,
-      );
-      // A commit that changed nothing says nothing.
-      if (JSON.stringify(after) === JSON.stringify(before)) return;
-      const speak = (said: readonly Predicate[]): string =>
-        said
-          .map(({ field: at, operator, operands }) =>
-            speakClause(
-              {
-                kind: "predicate",
-                origin: null,
-                field: at,
-                operator,
-                operands,
-              },
-              schema,
-              names,
-              messages,
-            ),
-          )
-          .join(", ");
-      const noun = names.noun;
-      announceOutcome((count) =>
-        before.length === 0
-          ? messages.clauseAdded({ clause: speak(after), count, noun })
-          : after.length === 0
-            ? messages.clauseRemoved({ clause: speak(before), count, noun })
-            : messages.clauseChanged({ clause: speak(after), count, noun }),
-      );
-    },
-  );
-  // Said as the line below a field shows it, once per commit that fails.
-  const announceQuickInvalid = useStableCallback((message: string): void => {
-    announce(message);
-  });
 
   /** Say that a typed `>` or `<` reads as the bound it stops short of. */
   const announceWidened = (reading: TypedSymbolReading): void => {
@@ -1876,23 +1812,19 @@ export default function DataViewsQueryBar({
         // field stays in flow.
         data-hydrated={hydrated || undefined}
       >
-        {quick.length === 0 ? (
+        {quick.filters.length === 0 ? (
           search
         ) : (
           <div className="line">
             {search}
-            <div className="quick-filters">
-              {quick.map(({ field: name, arrangement }) => (
+            <div ref={quickRef} className="quick-filters">
+              {quick.filters.map((filter) => (
                 <QuickFilter
-                  key={name}
-                  field={name}
-                  arrangement={arrangement}
-                  group={group}
+                  key={filter.field}
+                  filter={filter}
+                  filters={quick.machine}
                   hasHref={hasHref}
-                  panelRef={collectPanel(name)}
-                  onRefused={announceQuickRefusals}
-                  onCommitted={announceQuickCommit}
-                  onInvalid={announceQuickInvalid}
+                  panelRef={collectPanel(filter.field)}
                 />
               ))}
             </div>

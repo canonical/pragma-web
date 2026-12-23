@@ -1,14 +1,16 @@
-import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
+import type { QuickFilter } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactNode } from "react";
 
 type OwnProps = {
   /**
-   * The conjuncts at the addresses the panel's controls stand for, each
-   * with its place: the first at an address the form submits through its
-   * control, and a further one rides hidden at its own place. Every other
-   * clause rides in the form's hidden fields.
+   * What the form carries beside the panel's own controls until scripts
+   * run: every other parameter, and each further clause at a control's
+   * address, at its own place.
    */
-  readonly claimed: readonly PlacedConjunct[];
+  readonly hidden: Extract<
+    QuickFilter,
+    { readonly arrangement: "button" }
+  >["hidden"];
   /** Whether the navigation adapter spells hrefs, which the form needs. */
   readonly hasHref: boolean;
   /** The panel's controls. */

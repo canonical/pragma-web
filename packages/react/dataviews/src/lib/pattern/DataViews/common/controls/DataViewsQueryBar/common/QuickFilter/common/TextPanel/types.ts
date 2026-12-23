@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react";
-import type { QuickFilterPanelProps } from "../../types.js";
+import type { PanelFilter, QuickFilterPanelProps } from "../../types.js";
 
-type OwnProps = QuickFilterPanelProps<"text">;
+type OwnProps = QuickFilterPanelProps<
+  Extract<PanelFilter, { readonly kind: "number" | "date" | "text" }>
+>;
 
 /**
  * The props of a text's panel, one input per operator offered: its own,

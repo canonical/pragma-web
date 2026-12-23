@@ -4,17 +4,24 @@ import type {
   Count,
   DataViewsProvider,
   QueryGroup,
+  RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type {
   QueryBarSession,
   QueryBarSessionAction,
   QueryClause,
+  QuickFilter,
+  QuickFilters,
+  QuickFiltersConfig,
 } from "@canonical/dataviews-core/bindings";
 import type { Dispatch, RefCallback, RefObject } from "react";
 import type { AnnouncerHandle } from "../../../../../../common/index.js";
 import type { FilterButtonPanelHandle } from "../../../../../../component/FilterButton/index.js";
-import type { UseFacetsResult } from "../../../../../../hooks/index.js";
+import type {
+  MachineScope,
+  UseFacetsResult,
+} from "../../../../../../hooks/index.js";
 import type { ContextOptions } from "../../../../types.js";
 
 /** What the edit session reads: the root's provider and the bar's root. */
@@ -108,6 +115,22 @@ export type UseSheetAnnouncerProps = readonly [
 export type UseSheetAnnouncerResult = {
   readonly regionRef: RefObject<AnnouncerHandle | null>;
   readonly announce: ContextOptions["announce"];
+};
+
+/**
+ * What the quick filters are drawn from: the element holding them, the
+ * provider and words of the root, and the fields asked for, in order.
+ */
+export type UseQuickFiltersProps = readonly [
+  part: RefObject<HTMLElement | null>,
+  scope: MachineScope<readonly SchemaFieldDefinition[], RowRecord>,
+  fields: QuickFiltersConfig["fields"],
+];
+
+/** The quick filters' machine, and each filter as it shows. */
+export type UseQuickFiltersResult = {
+  readonly machine: QuickFilters;
+  readonly filters: readonly QuickFilter[];
 };
 
 /**

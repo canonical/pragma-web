@@ -6,7 +6,6 @@
 
 import {
   createDataViewsProvider,
-  createMemoryNavigation,
   type DataViewsProvider,
   declareCapabilities,
   type NavigationAdapter,
@@ -16,6 +15,7 @@ import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
   installPopoverStandIn,
 } from "@canonical/dataviews-core/testing";
 import {
@@ -25,18 +25,18 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { Profiler } from "react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createQuickFilterProvider,
   expectNoAxeViolations,
+  QuickFilterHost,
   type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import QuickFilter from "./QuickFilter.js";
-import type { QuickFilterArrangement } from "./types.js";
+import type { QuickFilterArrangement, QuickFilterProps } from "./types.js";
 
 let uninstall: () => void;
 beforeAll(() => {
@@ -44,51 +44,26 @@ beforeAll(() => {
 });
 afterAll(() => uninstall());
 
+type Filter = QuickFilterProps["filter"];
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
-/** Every render of a quick filter's subtree, by field. */
+/** The field of every quick filter that rendered, in order. */
 const renders: string[] = [];
 
-/** The quick filters named, each in a profiler counting its renders. */
-function Bar({
-  provider,
-  filters,
-  hasHref,
-  onRefused,
-  onCommitted,
-}: {
-  readonly provider: Provider;
-  readonly filters: readonly (readonly [string, QuickFilterArrangement])[];
-  readonly hasHref: boolean;
-  readonly onRefused: () => void;
-  readonly onCommitted: () => void;
-}) {
-  const group = provider.store.query;
-  return (
-    <>
-      {filters.map(([field, arrangement]) => (
-        <Profiler
-          key={field}
-          id={field}
-          onRender={(id) => {
-            renders.push(id);
-          }}
-        >
-          <QuickFilter
-            field={field}
-            arrangement={arrangement}
-            group={group}
-            hasHref={hasHref}
-            onRefused={onRefused}
-            onCommitted={onCommitted}
-            onInvalid={vi.fn()}
-            title={`${field} filter`}
-          />
-        </Profiler>
-      ))}
-    </>
-  );
-}
+/** Each filter noting that its label is read, which each render does once. */
+const watched = new WeakMap<Filter, Filter>();
+const watchRenders = (filter: Filter): Filter => {
+  const known = watched.get(filter);
+  if (known !== undefined) return known;
+  const watching = new Proxy(filter, {
+    get: (target, key) => {
+      if (key === "label") renders.push(target.field);
+      return Reflect.get(target, key);
+    },
+  });
+  watched.set(filter, watching);
+  return watching;
+};
 
 const mount = (
   filters: readonly (readonly [string, QuickFilterArrangement])[],
@@ -105,20 +80,26 @@ const mount = (
     readonly provider?: Provider;
   } = {},
 ) => {
-  const onRefused = vi.fn();
-  const onCommitted = vi.fn();
+  const announce = vi.fn();
   render(
     <DataViews provider={provider}>
-      <Bar
-        provider={provider}
-        filters={filters}
-        hasHref={navigation !== undefined}
-        onRefused={onRefused}
-        onCommitted={onCommitted}
-      />
+      <QuickFilterHost
+        fields={filters.map(([field, arrangement]) => ({ field, arrangement }))}
+        announce={announce}
+      >
+        {(filter, machine) => (
+          <QuickFilter
+            key={filter.field}
+            filter={watchRenders(filter)}
+            filters={machine}
+            hasHref={navigation !== undefined}
+            title={`${filter.field} filter`}
+          />
+        )}
+      </QuickFilterHost>
     </DataViews>,
   );
-  return { provider, onRefused, onCommitted };
+  return { provider, announce };
 };
 
 const readFilter = (provider: Provider) =>
@@ -136,7 +117,7 @@ describe("QuickFilter", () => {
 
   describe("as words", () => {
     it("commits a word, moves the mark, and clears with All", () => {
-      const { provider, onCommitted } = mount([["status", "words"]]);
+      const { provider, announce } = mount([["status", "words"]]);
       const all = screen.getByRole("button", { name: "All" });
       expect(all).toHaveAttribute("aria-current", "true");
       fireEvent.click(screen.getByRole("button", { name: "deployed" }));
@@ -144,7 +125,9 @@ describe("QuickFilter", () => {
         { field: "status", operator: "isAny", operands: ["deployed"] },
       ]);
       // Said from what the field held before.
-      expect(onCommitted).toHaveBeenCalledWith("status", []);
+      expect(announce).toHaveBeenCalledWith(
+        expect.stringContaining("Added status is deployed."),
+      );
       expect(screen.getByRole("button", { name: "deployed" })).toHaveAttribute(
         "aria-current",
         "true",
@@ -182,11 +165,11 @@ describe("QuickFilter", () => {
     });
 
     it("makes no commit for the word that already applies alone", () => {
-      const { provider, onCommitted } = mount([["status", "words"]]);
+      const { provider, announce } = mount([["status", "words"]]);
       fireEvent.click(screen.getByRole("button", { name: "All" }));
       fireEvent.click(screen.getByRole("button", { name: "ready" }));
       fireEvent.click(screen.getByRole("button", { name: "ready" }));
-      expect(onCommitted).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledTimes(1);
       expect(readFilter(provider)).toEqual([
         { field: "status", operator: "isAny", operands: ["ready"] },
       ]);
@@ -209,7 +192,7 @@ describe("QuickFilter", () => {
 
     it("draws buttons, not links, once scripts run, at an address too", () => {
       mount([["status", "words"]], {
-        navigation: createMemoryNavigation(),
+        navigation: createRecordingNavigation({ href: "/hosts" }).navigation,
       });
       expect(screen.queryAllByRole("link")).toHaveLength(0);
       expect(screen.getByRole("button", { name: "ready" })).toBeInTheDocument();
@@ -235,7 +218,7 @@ describe("QuickFilter", () => {
               ]
             : [],
       });
-      const { onRefused } = mount([["status", "words"]], {
+      const { announce } = mount([["status", "words"]], {
         provider: createDataViewsProvider({
           collection: quickHostCollection,
           source: source.source,
@@ -243,16 +226,16 @@ describe("QuickFilter", () => {
         }) as unknown as Provider,
       });
       fireEvent.click(screen.getByRole("button", { name: "ready" }));
-      expect(onRefused).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledTimes(1);
       // All, with nothing to clear, commits nothing to refuse.
       fireEvent.click(screen.getByRole("button", { name: "All" }));
-      expect(onRefused).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledTimes(1);
     });
   });
 
   describe("as a filter button", () => {
     it("counts what its field holds, in the trigger's name", () => {
-      const { provider, onCommitted } = mount([["pool", "button"]]);
+      const { provider, announce } = mount([["pool", "button"]]);
       const trigger = screen.getByRole("button", { name: "pool" });
       expect(trigger).toHaveClass("filter-button");
       fireEvent.click(
@@ -264,7 +247,9 @@ describe("QuickFilter", () => {
       expect(
         screen.getByRole("button", { name: "pool, 1 applied" }),
       ).toBeInTheDocument();
-      expect(onCommitted).toHaveBeenCalledWith("pool", []);
+      expect(announce).toHaveBeenCalledWith(
+        expect.stringContaining("Added pool is pool-03."),
+      );
     });
 
     it("shows an exclusion's mark and words", () => {
@@ -319,7 +304,7 @@ describe("QuickFilter", () => {
 
     it("puts its panel in a form at an address", () => {
       mount([["status", "button"]], {
-        navigation: createMemoryNavigation(),
+        navigation: createRecordingNavigation({ href: "/hosts" }).navigation,
       });
       expect(
         document.querySelector(".ds.filter-button-panel form[method=get]"),

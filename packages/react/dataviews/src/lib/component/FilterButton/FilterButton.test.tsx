@@ -74,6 +74,18 @@ describe("FilterButton", () => {
       );
     });
 
+    it("gives its panel the id a host asks focus for it by", () => {
+      render(
+        <FilterButton label="Status" panelControl="status:panel">
+          Options
+        </FilterButton>,
+      );
+      const trigger = screen.getByRole("button", { name: "Status" });
+      expect(
+        document.getElementById(trigger.getAttribute("aria-controls") ?? ""),
+      ).toHaveAttribute("data-control", "status:panel");
+    });
+
     it("tethers the panel to the trigger through an anchor name", () => {
       render(
         <FilterButton label="Status" style={{ color: "red" }}>

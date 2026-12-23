@@ -5,107 +5,75 @@
  * left.
  */
 
-import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
   declareCapabilities,
   type SchemaFieldDefinition,
-  type SourceRefusal,
 } from "@canonical/dataviews-core";
-import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { useMemo } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   createQuickFilterProvider,
+  QuickFilterHost,
   type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../../testing/index.js";
-import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts } from "../../utils/index.js";
 import ChoicesPanel from "./ChoicesPanel.js";
 import type { ChoicesPanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
-/** The panel of one choice, reading its field's conjuncts as a quick filter does. */
-function Host({
-  provider,
-  field,
-  named,
-  onCommit,
-  root,
-}: {
-  readonly provider: Provider;
-  readonly field: string;
-  readonly named: boolean;
-  readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
-  /** What a caller hands the panel's root. */
-  readonly root?: Partial<ChoicesPanelProps>;
-}) {
-  const group = provider.store.query;
-  const select = useMemo(
-    () => (state: QueryState) => listFieldConjuncts(state, field),
-    [field],
-  );
-  const conjuncts = useDataViewsValue(group.state, {
-    select: select,
-    isEqual: isSameConjuncts,
-  });
-  const definition = provider.collection.schema.findField(field) as Extract<
-    SchemaFieldDefinition,
-    { readonly kind: "choices" }
-  >;
-  return (
-    <ChoicesPanel
-      {...root}
-      definition={definition}
-      label={field}
-      conjuncts={conjuncts}
-      group={group}
-      named={named}
-      onCommit={onCommit}
-      onInvalid={vi.fn()}
-    />
-  );
-}
-
 const mount = ({
   field = "status",
   query,
-  named = false,
+  href,
   provider = createQuickFilterProvider({
     facets: ["status"],
     ...(query === undefined ? {} : { query }),
+    ...(href === undefined
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
   }) as unknown as Provider,
   root = {},
 }: {
   readonly field?: string;
   readonly query?: string;
-  readonly named?: boolean;
+  /** The address it stands at, which names its controls; none by default. */
+  readonly href?: string;
   readonly provider?: Provider;
+  /** What a caller hands the panel's root. */
   readonly root?: Partial<ChoicesPanelProps>;
 } = {}) => {
-  const onCommit = vi.fn();
+  const announce = vi.fn();
   render(
     <DataViews provider={provider}>
-      <Host
-        provider={provider}
-        field={field}
-        named={named}
-        onCommit={onCommit}
-        root={root}
-      />
+      <QuickFilterHost
+        fields={[{ field, arrangement: "button" }]}
+        announce={announce}
+      >
+        {(filter, filters) =>
+          filter.arrangement === "button" &&
+          filter.kind === "choices" && (
+            <ChoicesPanel
+              {...root}
+              key={filter.field}
+              filter={filter}
+              filters={filters}
+            />
+          )
+        }
+      </QuickFilterHost>
     </DataViews>,
   );
-  return { provider, onCommit };
+  return { provider, announce };
 };
 
 const readFilter = (provider: Provider) =>
@@ -136,7 +104,7 @@ describe("ChoicesPanel", () => {
     });
 
     it("names each checkbox as the wire spells the set, where asked", () => {
-      mount({ named: true, query: "status__isNone=broken" });
+      mount({ href: "/hosts?status__isNone=broken" });
       expect(findBox(/^ready/)).toHaveAttribute("name", "status__isNone");
     });
   });
@@ -198,7 +166,7 @@ describe("ChoicesPanel", () => {
               ]
             : [],
       });
-      const { provider, onCommit } = mount({
+      const { provider, announce } = mount({
         provider: createDataViewsProvider({
           collection: quickHostCollection,
           source: source.source,
@@ -206,13 +174,21 @@ describe("ChoicesPanel", () => {
         }) as unknown as Provider,
       });
       fireEvent.click(findBox("broken"));
-      expect(onCommit).toHaveBeenCalledWith([
-        expect.objectContaining({ reason: "broken hosts are hidden" }),
-      ]);
+      expect(announce).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledWith(
+        expect.stringContaining("Broken hosts are hidden"),
+      );
       expect(readFilter(provider)).toEqual([]);
       // A tick the source takes is heard with no refusal.
       fireEvent.click(findBox("ready"));
-      expect(onCommit).toHaveBeenLastCalledWith([]);
+      act(() => {
+        source
+          .readLatest()
+          .deliver({ status: "succeeded", page: buildPage(quickHosts) });
+      });
+      expect(announce).toHaveBeenLastCalledWith(
+        expect.stringContaining("Added status is ready."),
+      );
     });
 
     it("offers no option to add where the source declares no set", () => {

@@ -1,43 +1,15 @@
-import type {
-  DataViewsProvider,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
 import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createQuickFilterProvider } from "../../../../../../../../../testing/index.js";
+import {
+  createQuickFilterProvider,
+  QuickFilterHost,
+} from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import QuickFilter from "./QuickFilter.js";
 import type { QuickFilterArrangement } from "./types.js";
 
-type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
-
 /** One quick filter as the server renders it. */
-function Host({
-  provider,
-  field,
-  arrangement,
-  hasHref,
-}: {
-  readonly provider: Provider;
-  readonly field: string;
-  readonly arrangement: QuickFilterArrangement;
-  readonly hasHref: boolean;
-}) {
-  const group = provider.store.query;
-  return (
-    <QuickFilter
-      field={field}
-      arrangement={arrangement}
-      group={group}
-      hasHref={hasHref}
-      onRefused={() => undefined}
-      onCommitted={() => undefined}
-      onInvalid={() => undefined}
-    />
-  );
-}
-
 const renderFilter = (
   field: string,
   arrangement: QuickFilterArrangement,
@@ -47,15 +19,19 @@ const renderFilter = (
     href === null
       ? { query: "status=ready&q=web" }
       : { navigation: createRecordingNavigation({ href }).navigation },
-  ) as unknown as Provider;
+  );
   return renderToString(
     <DataViews provider={provider}>
-      <Host
-        provider={provider}
-        field={field}
-        arrangement={arrangement}
-        hasHref={href !== null}
-      />
+      <QuickFilterHost fields={[{ field, arrangement }]}>
+        {(filter, filters) => (
+          <QuickFilter
+            key={filter.field}
+            filter={filter}
+            filters={filters}
+            hasHref={href !== null}
+          />
+        )}
+      </QuickFilterHost>
     </DataViews>,
   );
 };

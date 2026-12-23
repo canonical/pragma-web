@@ -50,6 +50,7 @@ export default function Panel({
   onOpenChange,
   handleRef,
   onToggle,
+  control,
   children,
 }: PanelProps): ReactElement {
   const isHydrated = useIsHydrated();
@@ -120,6 +121,7 @@ export default function Panel({
     <div
       ref={elementRef}
       id={id}
+      data-control={control}
       popover="auto"
       tabIndex={-1}
       // The panel sits one Surface layer above its host.

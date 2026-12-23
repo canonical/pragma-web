@@ -4,107 +4,71 @@
  * value that does not read keeping the bound that applied.
  */
 
-import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
   declareCapabilities,
   type SchemaFieldDefinition,
-  type SourceRefusal,
 } from "@canonical/dataviews-core";
-import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useMemo } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   createQuickFilterProvider,
+  QuickFilterHost,
   type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../../testing/index.js";
-import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts } from "../../utils/index.js";
 import BoundsPanel from "./BoundsPanel.js";
 import type { BoundsPanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
-/** The panel of one field, reading its conjuncts as a quick filter does. */
-function Host({
-  provider,
-  field,
-  named,
-  onCommit,
-  onInvalid,
-  root,
-}: {
-  readonly provider: Provider;
-  readonly field: string;
-  readonly named: boolean;
-  readonly onCommit: (refusals: readonly SourceRefusal[]) => void;
-  readonly onInvalid: (message: string) => void;
-  /** What a caller hands the panel's root. */
-  readonly root?: Partial<BoundsPanelProps>;
-}) {
-  const group = provider.store.query;
-  const select = useMemo(
-    () => (state: QueryState) => listFieldConjuncts(state, field),
-    [field],
-  );
-  const conjuncts = useDataViewsValue(group.state, {
-    select: select,
-    isEqual: isSameConjuncts,
-  });
-  const definition = provider.collection.schema.findField(field) as Extract<
-    SchemaFieldDefinition,
-    { readonly kind: "number" | "date" }
-  >;
-  return (
-    <BoundsPanel
-      {...root}
-      definition={definition}
-      label={field}
-      conjuncts={conjuncts}
-      group={group}
-      named={named}
-      onCommit={onCommit}
-      onInvalid={onInvalid}
-    />
-  );
-}
-
 const mount = ({
   field = "memory",
   query,
-  named = false,
-  provider = createQuickFilterProvider(
-    query === undefined ? {} : { query },
-  ) as unknown as Provider,
+  href,
+  provider = createQuickFilterProvider({
+    ...(query === undefined ? {} : { query }),
+    ...(href === undefined
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
+  }) as unknown as Provider,
+  root = {},
 }: {
   readonly field?: string;
   readonly query?: string;
-  readonly named?: boolean;
+  /** The address it stands at, which names its controls; none by default. */
+  readonly href?: string;
   readonly provider?: Provider;
+  /** What a caller hands the panel's root. */
+  readonly root?: Partial<BoundsPanelProps>;
 } = {}) => {
-  const onCommit = vi.fn();
-  const onInvalid = vi.fn();
+  const announce = vi.fn();
   render(
     <DataViews provider={provider}>
-      <Host
-        provider={provider}
-        field={field}
-        named={named}
-        onCommit={onCommit}
-        onInvalid={onInvalid}
-      />
+      <QuickFilterHost fields={[field]} announce={announce}>
+        {(filter, filters) =>
+          filter.arrangement === "button" &&
+          (filter.kind === "number" || filter.kind === "date") && (
+            <BoundsPanel
+              {...root}
+              key={filter.field}
+              filter={filter}
+              filters={filters}
+            />
+          )
+        }
+      </QuickFilterHost>
     </DataViews>,
   );
-  return { provider, onCommit, onInvalid };
+  return { provider, announce };
 };
 
 const readFilter = (provider: Provider) =>
@@ -127,7 +91,7 @@ describe("BoundsPanel", () => {
     });
 
     it("names each input as the wire spells its bound, where asked", () => {
-      mount({ named: true });
+      mount({ href: "/hosts" });
       expect(findInput("memory from")).toHaveAttribute("name", "memory__gte");
       expect(findInput("memory to")).toHaveAttribute("name", "memory__lte");
     });
@@ -169,7 +133,7 @@ describe("BoundsPanel", () => {
 
   describe("a date", () => {
     it("reads a date with a part cleared as incomplete, not a removal", () => {
-      const { provider, onInvalid } = mount({
+      const { provider, announce } = mount({
         field: "seen",
         query: "seen__gte=2026-03-01",
       });
@@ -187,7 +151,7 @@ describe("BoundsPanel", () => {
       expect(readFilter(provider)).toEqual([
         { field: "seen", operator: "gte", operands: ["2026-03-01"] },
       ]);
-      expect(onInvalid).toHaveBeenCalledWith(
+      expect(announce).toHaveBeenCalledWith(
         "Enter a value to change this restriction. The previous restriction still applies.",
       );
       expect(input).toHaveAttribute("aria-invalid", "true");
@@ -196,13 +160,15 @@ describe("BoundsPanel", () => {
 
   describe("a commit", () => {
     it("commits a value in a display unit on Enter", () => {
-      const { provider, onCommit } = mount();
+      const { provider, announce } = mount();
       type(findInput("memory from"), "64 GiB");
       fireEvent.keyDown(findInput("memory from"), { key: "Enter" });
       expect(readFilter(provider)).toEqual([
         { field: "memory", operator: "gte", operands: [65_536] },
       ]);
-      expect(onCommit).toHaveBeenCalledWith([]);
+      expect(announce).toHaveBeenCalledWith(
+        expect.stringContaining("Added memory"),
+      );
       expect(findInput("memory from")).toHaveValue("64\u00a0GiB");
     });
 
@@ -220,29 +186,29 @@ describe("BoundsPanel", () => {
     });
 
     it("removes a bound emptied, and commits nothing for an empty one", () => {
-      const { provider, onCommit } = mount({ query: "memory__gte=65536" });
+      const { provider, announce } = mount({ query: "memory__gte=65536" });
       type(findInput("memory to"), " ");
       fireEvent.blur(findInput("memory to"));
       expect(readFilter(provider)).toHaveLength(1);
-      expect(onCommit).not.toHaveBeenCalled();
+      expect(announce).not.toHaveBeenCalled();
       type(findInput("memory from"), "");
       fireEvent.blur(findInput("memory from"));
       expect(readFilter(provider)).toEqual([]);
     });
 
     it("keeps the bound that applied for a value that does not read, and says so", () => {
-      const { provider, onInvalid } = mount({ query: "memory__gte=65536" });
+      const { provider, announce } = mount({ query: "memory__gte=65536" });
       type(findInput("memory from"), "lots");
       fireEvent.keyDown(findInput("memory from"), { key: "Enter" });
       // Said once for each commit that fails.
-      expect(onInvalid).toHaveBeenCalledTimes(1);
-      expect(onInvalid).toHaveBeenCalledWith(
+      expect(announce).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledWith(
         expect.stringMatching(
           /^Invalid: .+ The previous restriction still applies\.$/,
         ),
       );
       fireEvent.blur(findInput("memory from"));
-      expect(onInvalid).toHaveBeenCalledTimes(2);
+      expect(announce).toHaveBeenCalledTimes(2);
       expect(readFilter(provider)).toEqual([
         { field: "memory", operator: "gte", operands: [65_536] },
       ]);
@@ -284,7 +250,7 @@ describe("BoundsPanel", () => {
               ]
             : [],
       });
-      const { provider, onCommit } = mount({
+      const { provider, announce } = mount({
         provider: createDataViewsProvider({
           collection: quickHostCollection,
           source: source.source,
@@ -293,28 +259,16 @@ describe("BoundsPanel", () => {
       });
       type(findInput("memory from"), "1");
       fireEvent.blur(findInput("memory from"));
-      expect(onCommit).toHaveBeenCalledWith([
-        expect.objectContaining({ reason: "too little memory" }),
-      ]);
+      expect(announce).toHaveBeenCalledWith(
+        expect.stringContaining("Too little memory"),
+      );
       expect(readFilter(provider)).toEqual([]);
       expect(findInput("memory from")).toHaveValue("");
     });
   });
 
   it("takes a caller's native props on its root", () => {
-    const provider = createQuickFilterProvider({}) as unknown as Provider;
-    render(
-      <DataViews provider={provider}>
-        <Host
-          provider={provider}
-          field="memory"
-          named={false}
-          onCommit={vi.fn()}
-          onInvalid={vi.fn()}
-          root={{ id: "panel", className: "mine", title: "Memory" }}
-        />
-      </DataViews>,
-    );
+    mount({ root: { id: "panel", className: "mine", title: "Memory" } });
     const panel = document.getElementById("panel");
     expect(panel).toHaveClass("ds", "data-views-quick-filter-bounds", "mine");
     expect(panel).toHaveAttribute("title", "Memory");

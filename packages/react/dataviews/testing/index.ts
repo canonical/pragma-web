@@ -37,6 +37,7 @@ export { default as listIds } from "./listIds.js";
 export { default as MachineComposition } from "./MachineComposition.js";
 export { default as observeWorkloadRows } from "./observeWorkloadRows.js";
 export { default as openMenuFrom } from "./openMenuFrom.js";
+export { default as QuickFilterHost } from "./QuickFilterHost.js";
 export { default as readAnnouncements } from "./readAnnouncements.js";
 export { default as renderAtRest } from "./renderAtRest.js";
 export { default as renderDecorated } from "./renderDecorated.js";

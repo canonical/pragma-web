@@ -6,62 +6,49 @@
 
 import type {
   DataViewsProvider,
-  QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useMemo } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
-import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
+import { describe, expect, it } from "vitest";
+import {
+  createQuickFilterProvider,
+  QuickFilterHost,
+} from "../../../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts } from "../../utils/index.js";
 import TypedInput from "./TypedInput.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
-/** The `name contains` value, reading the field's conjuncts. */
-function Host({
-  provider,
-  named,
-}: {
-  readonly provider: Provider;
-  readonly named: boolean;
-}) {
-  const group = provider.store.query;
-  const select = useMemo(
-    () => (state: QueryState) => listFieldConjuncts(state, "name"),
-    [],
-  );
-  const conjuncts = useDataViewsValue(group.state, {
-    select: select,
-    isEqual: isSameConjuncts,
-  });
-  return (
-    <TypedInput
-      definition={{ field: "name", kind: "text" }}
-      operator="contains"
-      label="name contains"
-      standing={conjuncts.find(({ ref }) => ref.operator === "contains")}
-      hintId="hint"
-      group={group}
-      named={named}
-      onCommit={vi.fn()}
-      onInvalid={vi.fn()}
-      className="caller"
-    />
-  );
-}
-
-const mount = (query?: string, named = false) => {
-  const provider = createQuickFilterProvider(
-    query === undefined ? {} : { query },
-  ) as unknown as Provider;
+/** The `name contains` input, over a query or at an address. */
+const mount = (query?: string, href?: string) => {
+  const provider = createQuickFilterProvider({
+    ...(query === undefined ? {} : { query }),
+    ...(href === undefined
+      ? {}
+      : { navigation: createRecordingNavigation({ href }).navigation }),
+  }) as unknown as Provider;
   render(
     <DataViews provider={provider}>
       <p id="hint">A hint</p>
-      <Host provider={provider} named={named} />
+      <QuickFilterHost fields={["name"]}>
+        {(filter, filters) =>
+          filter.arrangement === "button" &&
+          filter.kind === "text" &&
+          filter.inputs
+            .filter(({ operator }) => operator === "contains")
+            .map((input) => (
+              <TypedInput
+                key={input.id}
+                kind={filter.kind}
+                input={input}
+                hintId="hint"
+                filters={filters}
+                className="caller"
+              />
+            ))
+        }
+      </QuickFilterHost>
     </DataViews>,
   );
   return provider;
@@ -103,7 +90,7 @@ describe("TypedInput", () => {
   });
 
   it("names itself as the wire spells its clause, where asked", () => {
-    mount(undefined, true);
+    mount(undefined, "/hosts");
     expect(findInput()).toHaveAttribute("name", "name__contains");
   });
 

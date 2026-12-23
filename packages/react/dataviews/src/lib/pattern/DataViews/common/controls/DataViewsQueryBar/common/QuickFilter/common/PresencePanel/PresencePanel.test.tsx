@@ -3,81 +3,61 @@
  * committing at once.
  */
 
-import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
   type DataViewsProvider,
   declareCapabilities,
   type SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
+  createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useMemo } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   createQuickFilterProvider,
+  QuickFilterHost,
+  type QuickFilterHostProps,
   type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../../testing/index.js";
-import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts } from "../../utils/index.js";
 import PresencePanel from "./PresencePanel.js";
 import type { PresencePanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
-function Host({
-  provider,
-  named,
-  onCommit,
-  root,
-}: {
-  readonly provider: Provider;
-  readonly named: boolean;
-  readonly onCommit: () => void;
-  /** What a caller hands the panel's root. */
-  readonly root?: Partial<PresencePanelProps>;
-}) {
-  const group = provider.store.query;
-  const select = useMemo(
-    () => (state: QueryState) => listFieldConjuncts(state, "owner"),
-    [],
-  );
-  const conjuncts = useDataViewsValue(group.state, {
-    select: select,
-    isEqual: isSameConjuncts,
-  });
-  return (
-    <PresencePanel
-      {...root}
-      definition={{ field: "owner", kind: "presence" }}
-      label="owner"
-      conjuncts={conjuncts}
-      group={group}
-      named={named}
-      onCommit={onCommit}
-      onInvalid={vi.fn()}
-    />
-  );
-}
-
 const tree = (
   provider: Provider,
-  named = false,
-  onCommit = vi.fn(),
+  announce?: QuickFilterHostProps["announce"],
   root: Partial<PresencePanelProps> = {},
 ) => (
   <DataViews provider={provider}>
-    <Host provider={provider} named={named} onCommit={onCommit} root={root} />
+    <QuickFilterHost fields={["owner"]} announce={announce}>
+      {(filter, filters) =>
+        filter.arrangement === "button" &&
+        filter.kind === "presence" && (
+          <PresencePanel
+            {...root}
+            key={filter.field}
+            filter={filter}
+            filters={filters}
+          />
+        )
+      }
+    </QuickFilterHost>
   </DataViews>
 );
+
+/** A provider standing at an address, which names the radios. */
+const createAddressed = (href: string): Provider =>
+  createQuickFilterProvider({
+    navigation: createRecordingNavigation({ href }).navigation,
+  }) as unknown as Provider;
 
 describe("PresencePanel", () => {
   it("marks the choice that applies, and commits each choice at once", () => {
@@ -102,8 +82,7 @@ describe("PresencePanel", () => {
   });
 
   it("names each radio as the wire spells it, where asked", () => {
-    const provider = createQuickFilterProvider() as unknown as Provider;
-    render(tree(provider, true));
+    render(tree(createAddressed("/hosts")));
     expect(screen.getByRole("radio", { name: "Any" })).toHaveAttribute(
       "value",
       "",
@@ -119,10 +98,8 @@ describe("PresencePanel", () => {
   });
 
   it("leaves every radio in the Tab order before scripts run, for the browser to rove", () => {
-    const provider = createQuickFilterProvider({
-      query: "owner__isSet=true",
-    }) as unknown as Provider;
-    expect(renderToString(tree(provider, true))).not.toContain("tabindex");
+    const provider = createAddressed("/hosts?owner__isSet=true");
+    expect(renderToString(tree(provider))).not.toContain("tabindex");
   });
 
   it("says there is nothing to choose where the source offers no presence", () => {
@@ -166,7 +143,7 @@ describe("PresencePanel", () => {
             ]
           : [],
     });
-    const onCommit = vi.fn();
+    const announce = vi.fn();
     render(
       tree(
         createDataViewsProvider({
@@ -174,23 +151,22 @@ describe("PresencePanel", () => {
           source: source.source,
           facets: ["zone"],
         }) as unknown as Provider,
-        false,
-        onCommit,
+        announce,
       ),
     );
     fireEvent.click(screen.getByRole("radio", { name: "Has a value" }));
-    expect(onCommit).toHaveBeenCalledWith([
-      expect.objectContaining({ reason: "owners are private" }),
-    ]);
+    expect(announce).toHaveBeenCalledWith(
+      expect.stringContaining("Owners are private"),
+    );
     // Any, already chosen, commits nothing.
     fireEvent.click(screen.getByRole("radio", { name: "Any" }));
-    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledTimes(1);
   });
 
   it("takes a caller's native props on its root fieldset", () => {
     const provider = createQuickFilterProvider({}) as unknown as Provider;
     render(
-      tree(provider, false, vi.fn(), {
+      tree(provider, undefined, {
         id: "panel",
         className: "mine",
         title: "Owner",

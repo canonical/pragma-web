@@ -29,6 +29,7 @@ export default function FilterButton({
   children,
   onToggle,
   panelRef,
+  panelControl,
   id,
   type,
   style,
@@ -96,6 +97,7 @@ export default function FilterButton({
         onOpenChange={setOpen}
         handleRef={panelRef}
         onToggle={onToggle}
+        control={panelControl}
       >
         {children}
       </Panel>
