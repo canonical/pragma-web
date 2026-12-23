@@ -1299,6 +1299,27 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
     expect: { focus: ["button", "status"] },
   },
   {
+    id: "BAR.KEYS.10",
+    title: "Tab past either end of a clause goes to the page's next control",
+    part: "QueryBar",
+    given: {
+      records: HOSTS,
+      query: "status=ready",
+      parts: [{ part: "Filters", primary: ["memory"] }, { part: "QueryBar" }],
+    },
+    steps: [
+      { press: ["button", "ready"] },
+      { key: "Tab", on: ["combobox", "Value for status"] },
+      { check: { focus: ["button", "Clear filters and search"] } },
+      { press: ["button", "status"] },
+      { key: "Tab", shift: true, on: ["combobox", "Field"] },
+    ],
+    expect: {
+      filter: ["status isAny ready"],
+      focus: ["summary", "More filters"],
+    },
+  },
+  {
     id: "BAR.KEYS.6",
     title: "Inside the entry's text the arrows stay in it",
     part: "QueryBar",

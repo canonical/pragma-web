@@ -60,6 +60,53 @@ describe("findTabStopBeyond", () => {
     expect(findTabStopBeyond(find("before"), "backward")).toBeUndefined();
   });
 
+  it.each([
+    ["a disclosure", "<details><summary id='next'>More</summary></details>"],
+    ["editable content", "<div contenteditable id='next'>Note</div>"],
+    [
+      "the checked radio of a group",
+      "<input type='radio' name='a'><input type='radio' name='a' checked id='next'>",
+    ],
+    [
+      "the first radio where none is checked",
+      "<input type='radio' name='a' id='next'><input type='radio' name='a'>",
+    ],
+    [
+      "a radio beside another group's",
+      "<input type='radio' name='a' id='next'><input type='radio' name='b' checked>",
+    ],
+    [
+      "a radio with no name, in no group",
+      "<input type='radio' id='next'><input type='radio' checked>",
+    ],
+    [
+      "a radio whose group's checked one is disabled",
+      "<input type='radio' name='a' id='next'><input type='radio' name='a' checked disabled>",
+    ],
+    [
+      "what follows an inert control",
+      "<div inert><button>Off</button></div><button id='next'>Next</button>",
+    ],
+    [
+      "what follows a folded control",
+      "<details><summary tabindex='-1'>More</summary><button>Kept back</button></details><button id='next'>Next</button>",
+    ],
+  ])("finds %s", (_what, markup) => {
+    const bar = mount();
+    find("clear").remove();
+    bar.insertAdjacentHTML("afterend", markup);
+    expect(findTabStopBeyond(bar, "forward")?.id).toBe("next");
+  });
+
+  it("finds the last radio on the way back where none is checked", () => {
+    const bar = mount();
+    bar.insertAdjacentHTML(
+      "beforebegin",
+      "<input type='radio' name='a'><input type='radio' name='a' id='next'>",
+    );
+    expect(findTabStopBeyond(bar, "backward")?.id).toBe("next");
+  });
+
   it("finds none where nothing that way is laid out", () => {
     const bar = mount();
     layOut(0);
