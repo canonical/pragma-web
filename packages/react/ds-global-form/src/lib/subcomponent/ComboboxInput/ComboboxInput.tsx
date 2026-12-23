@@ -214,6 +214,21 @@ export const ComboboxInput = <Value extends string = string>(
     };
   }, [isOpen]);
 
+  // Put the label of the selected option back when the form is sent, so that
+  // what shows is what is sent. A field of one value sends no typed text.
+  const isDraft = !multiple && isTyping;
+  const handleFormSubmit = useEffectEvent(closePopover);
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!isDraft || !form) {
+      return;
+    }
+    form.addEventListener("submit", handleFormSubmit);
+    return () => {
+      form.removeEventListener("submit", handleFormSubmit);
+    };
+  }, [isDraft]);
+
   // Close the popover when the field stops taking changes while it is open.
   const isLocked = disabled || readOnly;
   const closeWhenLocked = useEffectEvent(closePopover);

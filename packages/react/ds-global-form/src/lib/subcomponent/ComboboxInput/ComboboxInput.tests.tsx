@@ -320,6 +320,78 @@ describe("ComboboxInput", () => {
     });
   });
 
+  describe("text that is no choice", () => {
+    /** Send the form of a field, and tell what it sends. */
+    const sendForm = (input: HTMLInputElement): string[] => {
+      const { form } = input;
+      if (!form) throw new Error("The field is in no form.");
+      const sent: string[] = [];
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        sent.push(...new FormData(form).getAll("fruit").map(String));
+      });
+      act(() => form.requestSubmit());
+      return sent;
+    };
+
+    it.each([
+      ["the selected option", "banana", "Banana", ["banana"]],
+      ["nothing", undefined, "", []],
+    ])(
+      "gives way to %s when the form is sent",
+      (_, defaultValue, label, sent) => {
+        const onChange = vi.fn();
+        render(
+          <form>
+            <Component
+              aria-label="Fruit"
+              name="fruit"
+              options={fruits}
+              defaultValue={defaultValue}
+              onChange={onChange}
+            />
+          </form>,
+        );
+        const input = screen.getByRole<HTMLInputElement>("combobox");
+        fireEvent.change(input, { target: { value: "orang" } });
+        // Enter with no active option is left to the form.
+        expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(true);
+
+        expect(sendForm(input)).toEqual(sent);
+        expect(input).toHaveValue(label);
+        expect(input).toHaveAttribute("aria-expanded", "false");
+        expect(onChange).not.toHaveBeenCalled();
+      },
+    );
+
+    it("stays in a field of several values when the form is sent", () => {
+      render(
+        <form>
+          <Component
+            aria-label="Fruit"
+            name="fruit"
+            multiple
+            options={fruits}
+            defaultValue={["banana"]}
+          />
+        </form>,
+      );
+      const input = screen.getByRole<HTMLInputElement>("combobox");
+      fireEvent.change(input, { target: { value: "orang" } });
+      expect(sendForm(input)).toEqual(["banana"]);
+      expect(input).toHaveValue("orang");
+      expect(input.closest(".combobox-input")).toHaveAttribute("data-open");
+    });
+
+    it("clears when focus leaves with nothing selected", () => {
+      render(<Component aria-label="Fruit" options={fruits} />);
+      const input = screen.getByRole("combobox");
+      fireEvent.change(input, { target: { value: "orang" } });
+      fireEvent.blur(input);
+      expect(input).toHaveValue("");
+    });
+  });
+
   describe("groups", () => {
     /** Press Down until the list goes round, and tell what it passed. */
     const readOptionsInTurn = (input: HTMLElement): string[] => {
