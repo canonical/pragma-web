@@ -4,16 +4,7 @@ import {
   reduceSession,
 } from "../clauses/index.js";
 import { CLOSED_LIST, IDLE_SESSION } from "./constants.js";
-import isSameClause from "./isSameClause.js";
 import type { EditSession, FocusWish, ListFocus } from "./types.js";
-
-/** Whether two sessions hold one open entry: its clause, part and place. */
-const isSameEntry = (a: QueryBarSession, b: QueryBarSession): boolean =>
-  a.draft !== null &&
-  b.draft !== null &&
-  a.activeItem === b.activeItem &&
-  a.part === b.part &&
-  isSameClause(a.draft, b.draft);
 
 /**
  * Create the bar's edit under way: the session as `reduceSession` moves it,
@@ -42,8 +33,7 @@ export default function createEditSession(): EditSession {
         before.activeItem !== session.activeItem ||
         before.part !== session.part;
       if (isMoved) list = CLOSED_LIST;
-      // The entry already open stays where it is, and focus with the press.
-      if (!isSameEntry(before, session)) wish = toItem;
+      wish = toItem;
     }
     if (action.type === "close") {
       if (before.draft !== null) list = CLOSED_LIST;

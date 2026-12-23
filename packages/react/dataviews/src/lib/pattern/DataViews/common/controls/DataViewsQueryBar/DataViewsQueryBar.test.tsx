@@ -1232,6 +1232,16 @@ describe("DataViewsQueryBar", () => {
       );
     });
 
+    it("gives the open lower bound focus as the range's name is pressed", () => {
+      mount({ query: "memory__gte=8192&memory__lte=65536" });
+      const name = screen.getByRole("button", { name: "memory" });
+      fireEvent.click(name);
+      expect(findPart("Lower bound for memory")).toHaveFocus();
+      act(() => name.focus());
+      fireEvent.click(name);
+      expect(findPart("Lower bound for memory")).toHaveFocus();
+    });
+
     it("removes both bounds at once, by the remove control or Delete", async () => {
       const { provider } = mount({
         query: "memory__gte=8192&memory__lte=65536&pool=gpu",

@@ -1222,13 +1222,12 @@ describe("createQueryBar", () => {
       expect(made.follow()).toBe(`${RANGE}:upper`);
     });
 
-    it("keeps the lower bound open when the range's field is pressed", () => {
+    it("keeps the lower bound open, with focus, when the range's field is pressed", () => {
       const made = createBar("cores__gte=1&cores__lte=3");
       openPart(made, `${RANGE}:field`);
       const lower = made.readOpen()?.entry?.label;
       made.bar.edit(`${RANGE}:field`);
-      made.bar.arrive(`${RANGE}:field`);
-      expect(made.readState().focus).toBeNull();
+      expect(made.follow()).toBe(`${RANGE}:entry`);
       expect(made.readOpen()?.entry?.label).toBe(lower);
       made.bar.edit(`${RANGE}:upper`);
       expect(made.readState().focus).toEqual({

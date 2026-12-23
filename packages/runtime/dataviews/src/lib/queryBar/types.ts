@@ -211,9 +211,8 @@ export type QueryBar = Machine<QueryBarState, QueryBarConfig> &
     readonly choose: (optionId: string) => void;
     /**
      * Edit a part of a clause. An open clause applies or is dropped first.
-     * It asks for focus on the entry it opens, or on the bar's entry for the
-     * search, and for none when that very entry is open already. An id that
-     * stands no more throws.
+     * It asks for focus on that part's entry, open already or not, or on the
+     * bar's entry for the search. An id that stands no more throws.
      */
     readonly edit: (partId: string) => void;
     /** Remove a clause, by its id. One that stands no more throws. */

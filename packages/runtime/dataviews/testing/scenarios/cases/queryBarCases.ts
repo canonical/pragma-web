@@ -1185,7 +1185,7 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
   {
     id: "BAR.FOCUS.3",
     title:
-      "Pressing a range's field while its lower bound is open leaves the bound open and focus on the field",
+      "Pressing a range's field while its lower bound is open puts focus in that bound",
     part: "QueryBar",
     given: {
       records: HOSTS,
@@ -1197,10 +1197,7 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
       { check: { focus: ["combobox", "Lower bound for memory"] } },
       { press: ["button", "memory"] },
     ],
-    expect: {
-      focus: ["button", "memory"],
-      controls: [["combobox", "Lower bound for memory"]],
-    },
+    expect: { focus: ["combobox", "Lower bound for memory"] },
   },
   {
     id: "BAR.FOCUS.4",
