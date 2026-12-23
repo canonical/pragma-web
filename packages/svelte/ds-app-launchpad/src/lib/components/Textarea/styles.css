@@ -1,63 +1,67 @@
-.ds.textarea {
-  --color-background-textarea-input: var(--color-foreground-input);
-  --color-background-textarea-input-active: var(
-    --color-foreground-input-active
-  );
-  --color-background-textarea-input-hover: var(--color-foreground-input-hover);
-  --color-background-textarea-input-disabled: var(
-    --color-foreground-input-disabled
-  );
-  --dimension-padding-inline-textarea-input: var(--dimension-200);
-  --dimension-padding-block-textarea-input: var(--dimension-050);
-  --color-border-textarea-input: var(--color-border);
-  --border-style-textarea-input: none none solid none;
-  --dimension-border-width-textarea-input: var(
-    --dimension-stroke-thickness-medium
-  );
-  --color-text-textarea-input: var(--color-text);
-  --color-text-textarea-input-placeholder: var(--color-text-muted);
-  --typography-textarea-input: var(--ds-typography-text-primary);
-  --color-background-textarea-input-invalid: var(
-    --color-foreground-input-error
-  );
-  --color-border-textarea-input-invalid: var(--color-border-error);
-  --color-outline-textarea-input-invalid: var(--color-border-error);
+@layer ds.components.apps-launchpad {
+  .ds.textarea {
+    --color-background-textarea-input: var(--color-foreground-input);
+    --color-background-textarea-input-active: var(
+      --color-foreground-input-active
+    );
+    --color-background-textarea-input-hover: var(
+      --color-foreground-input-hover
+    );
+    --color-background-textarea-input-disabled: var(
+      --color-foreground-input-disabled
+    );
+    --dimension-padding-inline-textarea-input: var(--dimension-200);
+    --dimension-padding-block-textarea-input: var(--dimension-050);
+    --color-border-textarea-input: var(--color-border);
+    --border-style-textarea-input: none none solid none;
+    --dimension-border-width-textarea-input: var(
+      --dimension-stroke-thickness-medium
+    );
+    --color-text-textarea-input: var(--color-text);
+    --color-text-textarea-input-placeholder: var(--color-text-muted);
+    --typography-textarea-input: var(--ds-typography-text-primary);
+    --color-background-textarea-input-invalid: var(
+      --color-foreground-input-error
+    );
+    --color-border-textarea-input-invalid: var(--color-border-error);
+    --color-outline-textarea-input-invalid: var(--color-border-error);
 
-  background-color: var(--color-background-textarea-input);
-  border-color: var(--color-border-textarea-input);
-  border-style: var(--border-style-textarea-input);
-  border-width: var(--dimension-border-width-textarea-input);
-  color: var(--color-text-textarea-input);
-  font: var(--typography-textarea-input);
-  padding-block: var(--dimension-padding-block-textarea-input);
-  padding-inline: var(--dimension-padding-inline-textarea-input);
-  transition-duration: var(--ds-transition-duration-snap);
-  transition-property: background-color, border-color;
-  transition-timing-function: var(--ds-transition-timing-ease-in);
+    background-color: var(--color-background-textarea-input);
+    border-color: var(--color-border-textarea-input);
+    border-style: var(--border-style-textarea-input);
+    border-width: var(--dimension-border-width-textarea-input);
+    color: var(--color-text-textarea-input);
+    font: var(--typography-textarea-input);
+    padding-block: var(--dimension-padding-block-textarea-input);
+    padding-inline: var(--dimension-padding-inline-textarea-input);
+    transition-duration: var(--ds-transition-duration-snap);
+    transition-property: background-color, border-color;
+    transition-timing-function: var(--ds-transition-timing-ease-in);
 
-  &::placeholder {
-    color: var(--color-text-textarea-input-placeholder);
-  }
+    &::placeholder {
+      color: var(--color-text-textarea-input-placeholder);
+    }
 
-  &:hover {
-    background-color: var(--color-background-textarea-input-hover);
-  }
+    &:hover {
+      background-color: var(--color-background-textarea-input-hover);
+    }
 
-  &:active,
-  &:focus {
-    background-color: var(--color-background-textarea-input-active);
-  }
+    &:active,
+    &:focus {
+      background-color: var(--color-background-textarea-input-active);
+    }
 
-  &:disabled {
-    cursor: not-allowed;
-    background-color: var(--color-background-textarea-input-disabled);
-    border-color: var(--disabled--color-border);
-  }
+    &:disabled {
+      cursor: not-allowed;
+      background-color: var(--color-background-textarea-input-disabled);
+      border-color: var(--disabled--color-border);
+    }
 
-  &:user-invalid,
-  &[aria-invalid="true"] {
-    background-color: var(--color-background-textarea-input-invalid);
-    border-color: var(--color-border-textarea-input-invalid);
-    outline-color: var(--color-outline-textarea-input-invalid);
+    &:user-invalid,
+    &[aria-invalid="true"] {
+      background-color: var(--color-background-textarea-input-invalid);
+      border-color: var(--color-border-textarea-input-invalid);
+      outline-color: var(--color-outline-textarea-input-invalid);
+    }
   }
 }

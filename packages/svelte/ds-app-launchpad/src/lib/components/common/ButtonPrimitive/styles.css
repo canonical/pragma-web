@@ -1,46 +1,48 @@
-.ds.button-primitive {
-  --border-style-button: solid;
-  --color-background-button-active: var(--color-foreground-ghost-active);
-  --color-background-button-hover: var(--color-foreground-ghost-hover);
-  --color-background-button: transparent;
-  --color-border-button-active: var(--color-border-button);
-  --color-border-button-hover: var(--color-border-button);
-  --color-border-button: transparent;
-  --color-text-button: var(--color-text);
-  --dimension-border-width-button: var(--dimension-stroke-thickness-medium);
-  --typography-button: var(--ds-typography-text-primary);
+@layer ds.components.apps-launchpad {
+  .ds.button-primitive {
+    --border-style-button: solid;
+    --color-background-button-active: var(--color-foreground-ghost-active);
+    --color-background-button-hover: var(--color-foreground-ghost-hover);
+    --color-background-button: transparent;
+    --color-border-button-active: var(--color-border-button);
+    --color-border-button-hover: var(--color-border-button);
+    --color-border-button: transparent;
+    --color-text-button: var(--color-text);
+    --dimension-border-width-button: var(--dimension-stroke-thickness-medium);
+    --typography-button: var(--ds-typography-text-primary);
 
-  cursor: pointer;
-  display: inline-block;
-  text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+    text-decoration: none;
 
-  background-color: var(--color-background-button);
-  border: var(--dimension-border-width-button) var(--border-style-button)
-    var(--color-border-button);
-  font: var(--typography-button);
-  color: var(--color-text-button);
-  padding-inline: var(--dimension-150);
-  padding-block: var(--dimension-050);
+    background-color: var(--color-background-button);
+    border: var(--dimension-border-width-button) var(--border-style-button)
+      var(--color-border-button);
+    font: var(--typography-button);
+    color: var(--color-text-button);
+    padding-inline: var(--dimension-150);
+    padding-block: var(--dimension-050);
 
-  transition-duration: var(--ds-transition-duration-snap);
-  transition-property: background-color, border-color;
-  transition-timing-function: var(--ds-transition-timing-ease-in);
+    transition-duration: var(--ds-transition-duration-snap);
+    transition-property: background-color, border-color;
+    transition-timing-function: var(--ds-transition-timing-ease-in);
 
-  &:not(:disabled):not([aria-disabled="true"]) {
-    &:hover {
-      background-color: var(--color-background-button-hover);
-      border-color: var(--color-border-button-hover);
+    &:not(:disabled):not([aria-disabled="true"]) {
+      &:hover {
+        background-color: var(--color-background-button-hover);
+        border-color: var(--color-border-button-hover);
+      }
+
+      &:active {
+        background-color: var(--color-background-button-active);
+        border-color: var(--color-border-button-active);
+      }
     }
 
-    &:active {
-      background-color: var(--color-background-button-active);
-      border-color: var(--color-border-button-active);
+    &:disabled,
+    &[aria-disabled="true"] {
+      cursor: not-allowed;
+      color: var(--disabled--color-text);
     }
-  }
-
-  &:disabled,
-  &[aria-disabled="true"] {
-    cursor: not-allowed;
-    color: var(--disabled--color-text);
   }
 }

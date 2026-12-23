@@ -1,94 +1,96 @@
-.ds.button.button-primitive {
-  --color-background-button-active: var(
-    --modifier-surface-active,
-    var(--active--color-foreground-ghost)
-  );
-  --color-background-button-hover: var(
-    --modifier-surface-hover,
-    var(--hover--color-foreground-ghost)
-  );
-  --color-background-button: var(
-    --modifier-surface,
-    var(--color-foreground-ghost)
-  );
-  --color-border-button: color-mix(
-    in srgb,
-    var(--modifier-color-border, var(--color-border))
-      calc(var(--modifier-outline, 0) * 100%),
-    transparent
-  );
-  --color-text-button: var(--modifier-color-text, var(--color-text));
-  --dimension-block-size-button: var(
-    --density-line-height-effective,
-    calc(var(--baseline-height, 0.25rem) * 8)
-  );
-  --dimension-padding-block-button: max(
-    0px,
-    calc(
-      (
-        var(--dimension-block-size-button) -
-        1lh -
-        2 *
-        var(--dimension-border-width-button, 0px)
-      ) /
-      2
-    )
-  );
-  --dimension-padding-inline-button: var(
-    --density-padding-inline,
-    calc(var(--baseline-height, 0.25rem) * 4)
-  );
-
-  padding-inline: 0;
-  padding-block: 0;
-  align-items: center;
-  display: inline-flex;
-  justify-content: center;
-
-  &:focus-visible {
-    outline-color: var(--color-focusRing);
-  }
-
-  &:disabled,
-  &[aria-disabled="true"] {
-    color: var(--modifier-color-text-disabled, var(--disabled--color-text));
-    background-color: var(
-      --modifier-surface-disabled,
-      var(--disabled--color-foreground-ghost)
+@layer ds.components.apps-launchpad {
+  .ds.button.button-primitive {
+    --color-background-button-active: var(
+      --modifier-surface-active,
+      var(--active--color-foreground-ghost)
     );
-    border-color: color-mix(
+    --color-background-button-hover: var(
+      --modifier-surface-hover,
+      var(--hover--color-foreground-ghost)
+    );
+    --color-background-button: var(
+      --modifier-surface,
+      var(--color-foreground-ghost)
+    );
+    --color-border-button: color-mix(
       in srgb,
-      var(--modifier-color-border-disabled, var(--disabled--color-border))
+      var(--modifier-color-border, var(--color-border))
         calc(var(--modifier-outline, 0) * 100%),
       transparent
     );
-  }
+    --color-text-button: var(--modifier-color-text, var(--color-text));
+    --dimension-block-size-button: var(
+      --density-line-height-effective,
+      calc(var(--baseline-height, 0.25rem) * 8)
+    );
+    --dimension-padding-block-button: max(
+      0px,
+      calc(
+        (
+          var(--dimension-block-size-button) -
+          1lh -
+          2 *
+          var(--dimension-border-width-button, 0px)
+        ) /
+        2
+      )
+    );
+    --dimension-padding-inline-button: var(
+      --density-padding-inline,
+      calc(var(--baseline-height, 0.25rem) * 4)
+    );
 
-  &.loading {
-    position: relative;
+    padding-inline: 0;
+    padding-block: 0;
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
 
-    &:not(.explicit-disabled) {
-      color: var(--color-text-button);
-      background-color: var(--color-background-button);
-      border-color: var(--color-border-button);
+    &:focus-visible {
+      outline-color: var(--color-focusRing);
     }
 
-    > .button-content {
-      visibility: hidden;
+    &:disabled,
+    &[aria-disabled="true"] {
+      color: var(--modifier-color-text-disabled, var(--disabled--color-text));
+      background-color: var(
+        --modifier-surface-disabled,
+        var(--disabled--color-foreground-ghost)
+      );
+      border-color: color-mix(
+        in srgb,
+        var(--modifier-color-border-disabled, var(--disabled--color-border))
+          calc(var(--modifier-outline, 0) * 100%),
+        transparent
+      );
     }
 
-    > .loader {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  }
+    &.loading {
+      position: relative;
 
-  &.compact {
-    --dimension-padding-block-button: 0;
-    --dimension-padding-inline-button: var(--dimension-100);
-    --typography-button: var(--ds-typography-text-secondary);
+      &:not(.explicit-disabled) {
+        color: var(--color-text-button);
+        background-color: var(--color-background-button);
+        border-color: var(--color-border-button);
+      }
+
+      > .button-content {
+        visibility: hidden;
+      }
+
+      > .loader {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    &.compact {
+      --dimension-padding-block-button: 0;
+      --dimension-padding-inline-button: var(--dimension-100);
+      --typography-button: var(--ds-typography-text-secondary);
+    }
   }
 }

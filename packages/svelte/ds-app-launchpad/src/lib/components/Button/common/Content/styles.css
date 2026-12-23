@@ -1,52 +1,57 @@
-.ds.button-content {
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-rows: minmax(1lh, auto);
-  align-items: center;
+@layer ds.components.apps-launchpad {
+  .ds.button-content {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-rows: minmax(1lh, auto);
+    align-items: center;
 
-  gap: var(--dimension-100);
-  padding-block: var(--dimension-padding-block-button, var(--dimension-050));
-  padding-inline: var(--dimension-padding-inline-button, var(--dimension-150));
-  --icon-padding-subtract: calc(
-    var(--dimension-padding-inline-button, var(--dimension-150)) /
-    2
-  );
-
-  > .icon {
-    display: inline-flex;
-  }
-
-  /* icon inline center within the padding */
-  &:has(.text:not(:empty)) > .icon {
-    &.left {
-      margin-inline-start: calc(var(--icon-padding-subtract) * -1);
-    }
-    &.right {
-      margin-inline-end: calc(var(--icon-padding-subtract) * -1);
-    }
-  }
-
-  &:has(.text:empty) {
-    &:has(.icon.left) {
-      padding-inline-start: 0;
-    }
-    &:has(.icon.right) {
-      padding-inline-end: 0;
-    }
+    gap: var(--dimension-100);
+    padding-block: var(--dimension-padding-block-button, var(--dimension-050));
+    padding-inline: var(
+      --dimension-padding-inline-button,
+      var(--dimension-150)
+    );
+    --icon-padding-subtract: calc(
+      var(--dimension-padding-inline-button, var(--dimension-150)) /
+      2
+    );
 
     > .icon {
+      display: inline-flex;
+    }
+
+    /* icon inline center within the padding */
+    &:has(.text:not(:empty)) > .icon {
       &.left {
-        margin-inline-start: var(--icon-padding-subtract);
-        margin-inline-end: calc(var(--icon-padding-subtract) * -1);
-      }
-      &.right {
-        margin-inline-end: var(--icon-padding-subtract);
         margin-inline-start: calc(var(--icon-padding-subtract) * -1);
       }
+      &.right {
+        margin-inline-end: calc(var(--icon-padding-subtract) * -1);
+      }
     }
-  }
 
-  .text:empty {
-    display: none;
+    &:has(.text:empty) {
+      &:has(.icon.left) {
+        padding-inline-start: 0;
+      }
+      &:has(.icon.right) {
+        padding-inline-end: 0;
+      }
+
+      > .icon {
+        &.left {
+          margin-inline-start: var(--icon-padding-subtract);
+          margin-inline-end: calc(var(--icon-padding-subtract) * -1);
+        }
+        &.right {
+          margin-inline-end: var(--icon-padding-subtract);
+          margin-inline-start: calc(var(--icon-padding-subtract) * -1);
+        }
+      }
+    }
+
+    .text:empty {
+      display: none;
+    }
   }
 }

@@ -1,73 +1,75 @@
-.ds.input-primitive {
-  --color-background-input-active: var(--color-foreground-input-active);
-  --color-background-input-hover: var(--color-foreground-input-hover);
-  --color-background-input-disabled: var(--color-foreground-input-disabled);
-  --color-background-input: var(--color-foreground-input);
-  --dimension-padding-inline-input: var(--dimension-200);
-  --dimension-padding-block-input: var(--dimension-050);
-  --color-border-input: var(--color-border);
-  --color-border-input-disabled: var(--disabled--color-border);
-  --border-style-input: none none solid none;
-  --dimension-border-width-input: var(--dimension-stroke-thickness-medium);
-  --color-outline-input: var(--color-focusRing);
-  --color-text-input: var(--color-text);
-  --color-text-input-disabled: var(--disabled--color-text);
-  --color-text-input-placeholder: var(--color-text-muted);
-  --typography-input: var(--ds-typography-text-primary);
-  --color-background-input-invalid: var(--color-foreground-input-error);
-  --color-background-input-invalid-hover: var(
-    --color-foreground-input-error-hover
-  );
-  --color-background-input-invalid-active: var(
-    --color-foreground-input-error-active
-  );
-  --color-border-input-invalid: var(--color-border-error);
-  --color-outline-input-invalid: var(--color-border-error);
+@layer ds.components.apps-launchpad {
+  .ds.input-primitive {
+    --color-background-input-active: var(--color-foreground-input-active);
+    --color-background-input-hover: var(--color-foreground-input-hover);
+    --color-background-input-disabled: var(--color-foreground-input-disabled);
+    --color-background-input: var(--color-foreground-input);
+    --dimension-padding-inline-input: var(--dimension-200);
+    --dimension-padding-block-input: var(--dimension-050);
+    --color-border-input: var(--color-border);
+    --color-border-input-disabled: var(--disabled--color-border);
+    --border-style-input: none none solid none;
+    --dimension-border-width-input: var(--dimension-stroke-thickness-medium);
+    --color-outline-input: var(--color-focusRing);
+    --color-text-input: var(--color-text);
+    --color-text-input-disabled: var(--disabled--color-text);
+    --color-text-input-placeholder: var(--color-text-muted);
+    --typography-input: var(--ds-typography-text-primary);
+    --color-background-input-invalid: var(--color-foreground-input-error);
+    --color-background-input-invalid-hover: var(
+      --color-foreground-input-error-hover
+    );
+    --color-background-input-invalid-active: var(
+      --color-foreground-input-error-active
+    );
+    --color-border-input-invalid: var(--color-border-error);
+    --color-outline-input-invalid: var(--color-border-error);
 
-  padding-inline: var(--dimension-padding-inline-input);
-  padding-block: var(--dimension-padding-block-input);
-  border-width: var(--dimension-border-width-input);
-  border-style: var(--border-style-input);
-  border-color: var(--color-border-input);
-  outline-color: var(--color-outline-input);
-  background-color: var(--color-background-input);
-  color: var(--color-text-input);
-  font: var(--typography-input);
-  transition-duration: var(--ds-transition-duration-snap);
-  transition-property: background-color, border-color;
-  transition-timing-function: var(--ds-transition-timing-ease-in);
+    padding-inline: var(--dimension-padding-inline-input);
+    padding-block: var(--dimension-padding-block-input);
+    border-width: var(--dimension-border-width-input);
+    border-style: var(--border-style-input);
+    border-color: var(--color-border-input);
+    outline-color: var(--color-outline-input);
+    background-color: var(--color-background-input);
+    color: var(--color-text-input);
+    font: var(--typography-input);
+    transition-duration: var(--ds-transition-duration-snap);
+    transition-property: background-color, border-color;
+    transition-timing-function: var(--ds-transition-timing-ease-in);
 
-  &::placeholder {
-    color: var(--color-text-input-placeholder);
-  }
-
-  &:hover {
-    background-color: var(--color-background-input-hover);
-  }
-
-  &:active,
-  &:focus {
-    background-color: var(--color-background-input-active);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    background-color: var(--color-background-input-disabled);
-    color: var(--color-text-input-disabled);
-    border-color: var(--color-border-input-disabled);
-  }
-
-  &:user-invalid,
-  &[aria-invalid="true"] {
-    background-color: var(--color-background-input-invalid);
-    border-color: var(--color-border-input-invalid);
-    outline-color: var(--color-outline-input-invalid);
-    &:hover {
-      background-color: var(--color-background-input-invalid-hover);
+    &::placeholder {
+      color: var(--color-text-input-placeholder);
     }
+
+    &:hover {
+      background-color: var(--color-background-input-hover);
+    }
+
     &:active,
     &:focus {
-      background-color: var(--color-background-input-invalid-active);
+      background-color: var(--color-background-input-active);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      background-color: var(--color-background-input-disabled);
+      color: var(--color-text-input-disabled);
+      border-color: var(--color-border-input-disabled);
+    }
+
+    &:user-invalid,
+    &[aria-invalid="true"] {
+      background-color: var(--color-background-input-invalid);
+      border-color: var(--color-border-input-invalid);
+      outline-color: var(--color-outline-input-invalid);
+      &:hover {
+        background-color: var(--color-background-input-invalid-hover);
+      }
+      &:active,
+      &:focus {
+        background-color: var(--color-background-input-invalid-active);
+      }
     }
   }
 }
