@@ -12,9 +12,6 @@ import type { ViewCommandState } from "./types.js";
  * @param modified - Whether the query moved from the open view.
  * @param messages - The root's words.
  * @returns The text, empty where there is nothing to say.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function describeViewStatus(
   state: ViewCommandState | null,

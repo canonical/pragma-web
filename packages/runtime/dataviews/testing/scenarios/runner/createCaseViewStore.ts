@@ -6,7 +6,7 @@ import type { CaseViewStore } from "./types.js";
 
 /**
  * Create a view store over a case's views, which another tab can change: a
- * write against a view changed since it was read is a conflict.
+ * write or a removal against a view changed since it was read is a conflict.
  *
  * @note Impure: holds the views, and changes them as it is told.
  */
@@ -49,7 +49,9 @@ export default function createCaseViewStore(
           ? { status: "saved", view: keep(id, changes) }
           : { status: "conflict", view };
       },
-      remove: async ({ id }) => {
+      remove: async ({ id, revision }) => {
+        const view = buildStoredView(views.get(id));
+        if (view.revision !== revision) return { status: "conflict", view };
         views.delete(id);
         return { status: "removed" };
       },

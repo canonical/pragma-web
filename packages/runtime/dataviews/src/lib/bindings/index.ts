@@ -113,8 +113,11 @@ export {
   createSortPanel,
   declareColumns,
 } from "../table/index.js";
-export type { ViewOutcome } from "../views/index.js";
-export { describeViewStatus } from "../views/index.js";
+export type {
+  ViewControls,
+  ViewControlsState,
+} from "../viewControls/index.js";
+export { createViewControls } from "../viewControls/index.js";
 export {
   listHiddenFields,
   QUERY_KEYS,
