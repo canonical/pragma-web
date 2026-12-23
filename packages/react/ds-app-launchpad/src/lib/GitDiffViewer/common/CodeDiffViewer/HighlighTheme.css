@@ -6,8 +6,8 @@
     overflow-x: auto;
     padding: 0.5em;
 
-    color: #000000;
-    background: #f7f7f7;
+    color: var(--color-text);
+    background: var(--color-background-layer2);
     font-family: var(--font-family-mono);
   }
 
@@ -15,11 +15,11 @@
   .hljs-prolog,
   .hljs-doctype,
   .hljs-cdata {
-    color: #8b949e;
+    color: var(--color-text-muted);
   }
 
   .hljs-punctuation {
-    color: #000000;
+    color: var(--color-text);
   }
 
   .hljs-namespace {
@@ -33,7 +33,10 @@
   .hljs-constant,
   .hljs-symbol,
   .hljs-deleted {
-    color: #77216f;
+    color: light-dark(
+      var(--color-palette-aubergine-590),
+      var(--color-palette-aubergine-398)
+    );
   }
 
   .hljs-selector,
@@ -42,7 +45,10 @@
   .hljs-char,
   .hljs-builtin,
   .hljs-inserted {
-    color: #0e811f;
+    color: light-dark(
+      var(--color-palette-green-590),
+      var(--color-palette-green-398)
+    );
   }
 
   .hljs-operator,
@@ -50,24 +56,36 @@
   .hljs-url,
   .language-css .hljs-string,
   .style .hljs-string {
-    color: #a86500;
+    color: light-dark(
+      var(--color-palette-orange-590),
+      var(--color-palette-orange-398)
+    );
   }
 
   .hljs-atrule,
   .hljs-attr-value,
   .hljs-keyword {
-    color: #06c;
+    color: light-dark(
+      var(--color-palette-blue-590),
+      var(--color-palette-blue-398)
+    );
   }
 
   .hljs-function,
   .hljs-class-name {
-    color: #c7162b;
+    color: light-dark(
+      var(--color-palette-red-590),
+      var(--color-palette-red-398)
+    );
   }
 
   .hljs-regexp,
   .hljs-important,
   .hljs-variable {
-    color: #dc3023;
+    color: light-dark(
+      var(--color-palette-red-590),
+      var(--color-palette-red-398)
+    );
   }
 
   .hljs-important,
@@ -89,25 +107,34 @@
   .hljs-selector-attr,
   .hljs-selector-class,
   .hljs-selector-id {
-    color: #77216f;
+    color: light-dark(
+      var(--color-palette-aubergine-590),
+      var(--color-palette-aubergine-398)
+    );
   }
 
   .hljs-variable,
   .hljs-literal,
   .hljs-number,
   .hljs-doctag {
-    color: #77216f;
+    color: light-dark(
+      var(--color-palette-aubergine-590),
+      var(--color-palette-aubergine-398)
+    );
   }
 
   .hljs-params {
-    color: #000000;
+    color: var(--color-text);
   }
 
   .hljs-class,
   .hljs-tag,
   .hljs-title,
   .hljs-built_in {
-    color: #0e811f;
+    color: light-dark(
+      var(--color-palette-green-590),
+      var(--color-palette-green-398)
+    );
   }
 
   .hljs-keyword,
@@ -116,28 +143,46 @@
   .hljs-meta-keyword,
   .hljs-template-tag,
   .hljs-template-variable {
-    color: #06c;
+    color: light-dark(
+      var(--color-palette-blue-590),
+      var(--color-palette-blue-398)
+    );
   }
 
   .hljs-string,
   .hljs-undefined {
-    color: #0e811f;
+    color: light-dark(
+      var(--color-palette-green-590),
+      var(--color-palette-green-398)
+    );
   }
 
   .hljs-regexp {
-    color: #dc3023;
+    color: light-dark(
+      var(--color-palette-red-590),
+      var(--color-palette-red-398)
+    );
   }
 
   .hljs-symbol {
-    color: #77216f;
+    color: light-dark(
+      var(--color-palette-aubergine-590),
+      var(--color-palette-aubergine-398)
+    );
   }
 
   .hljs-bullet {
-    color: #a86500;
+    color: light-dark(
+      var(--color-palette-orange-590),
+      var(--color-palette-orange-398)
+    );
   }
 
   .hljs-section {
-    color: #77216f;
+    color: light-dark(
+      var(--color-palette-aubergine-590),
+      var(--color-palette-aubergine-398)
+    );
     font-weight: bold;
   }
 
@@ -145,31 +190,49 @@
   .hljs-name,
   .hljs-selector-tag,
   .hljs-selector-pseudo {
-    color: #0e811f;
+    color: light-dark(
+      var(--color-palette-green-590),
+      var(--color-palette-green-398)
+    );
   }
 
   .hljs-emphasis {
-    color: #06c;
+    color: light-dark(
+      var(--color-palette-blue-590),
+      var(--color-palette-blue-398)
+    );
     font-style: italic;
   }
 
   .hljs-strong {
-    color: #06c;
+    color: light-dark(
+      var(--color-palette-blue-590),
+      var(--color-palette-blue-398)
+    );
     font-weight: bold;
   }
 
   .hljs-deletion {
-    color: #dc3023;
+    color: light-dark(
+      var(--color-palette-red-590),
+      var(--color-palette-red-398)
+    );
     background-color: transparent;
   }
 
   .hljs-addition {
-    color: #0e811f;
+    color: light-dark(
+      var(--color-palette-green-590),
+      var(--color-palette-green-398)
+    );
     background-color: transparent;
   }
 
   .hljs-link {
-    color: #a86500;
+    color: light-dark(
+      var(--color-palette-orange-590),
+      var(--color-palette-orange-398)
+    );
     font-style: underline;
   }
 }
