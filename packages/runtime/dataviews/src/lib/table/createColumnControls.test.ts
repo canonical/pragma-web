@@ -229,9 +229,14 @@ describe("createColumnControls", () => {
     });
 
     it("says why the row's header and a column kept shown never hide", () => {
-      const { announce, controls, listShown } = createHarness({
+      const { announce, controls, listShown, read } = createHarness({
         columns: [NAME, { ...STATUS, hideable: false }, CORES],
       });
+      expect(read().settings.map(({ hideable }) => hideable)).toEqual([
+        false,
+        false,
+        true,
+      ]);
       controls.change("name", "hide");
       expect(announce).toHaveBeenLastCalledWith(
         messages.columnAlwaysShown("Name"),

@@ -202,11 +202,11 @@ export default function createColumnControls<
         };
         const last = held.get(column.id);
         if (last === undefined || !areFieldsEqual(changes, last.changes)) {
-          return { column, hidden, changes };
+          return { column, hidden, hideable, changes };
         }
         return last.column === column
           ? last
-          : { column, hidden, changes: last.changes };
+          : { column, hidden, hideable, changes: last.changes };
       },
     );
     return areListsEqual(settings, next, Object.is) ? settings : next;

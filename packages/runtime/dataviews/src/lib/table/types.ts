@@ -128,6 +128,13 @@ export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
 export type ArrangedSetting<TColumn extends ColumnBase> = {
   readonly column: TColumn;
   readonly hidden: boolean;
+  /**
+   * Whether the column may be hidden at all: not where it heads the row, nor
+   * where it declares `hideable: false`. A menu that offers no hiding says so
+   * only of the columns this is false for.
+   */
+  readonly hideable: boolean;
+  /** What each change would do now: false where it would do nothing. */
   readonly changes: Readonly<Record<ColumnChange, boolean>>;
 };
 
@@ -234,6 +241,12 @@ export type ColumnResizeConfig = {
  * click, the sign in right-to-left text, and the widths allowed. It follows
  * nothing by itself, so it is no `Machine` and has nothing to observe; the
  * width while it moves is the interaction's.
+ *
+ * What needs the page stays with the binding: listening for moves while
+ * "dragging", and for the next press while "placing". That press counts
+ * inside the header row, or level with it past the row's end; it is kept from
+ * the page, and so is the click that follows it, or placing over a heading
+ * would sort by it.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
