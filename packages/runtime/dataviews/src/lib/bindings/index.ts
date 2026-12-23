@@ -3,9 +3,7 @@
 export type { Announcer } from "../announcer/index.js";
 export { assertInvariant } from "../assertion/index.js";
 export type {
-  DisplayEntriesConfig,
   DisplayEntry,
-  DisplayEntryKind,
   DisplayPagination,
   PaginationView,
 } from "../display/index.js";
@@ -16,21 +14,14 @@ export {
   resolveDisplayStatus,
   resolvePagination,
 } from "../display/index.js";
-export type {
-  FilterInputs,
-  FilterInputsConfig,
-} from "../filter/index.js";
+export type { FilterFeedback, FilterHandles } from "../filter/index.js";
 export { createFilterInputs } from "../filter/index.js";
 export type {
   ColumnLayout,
-  ColumnLayoutConfig,
   ColumnLayoutState,
   ColumnSizing,
   ColumnToSize,
-  FixedSizing,
-  FlexSizing,
   GridInteraction,
-  GridInteractionState,
   ResolvedColumn,
   SizingBounds,
 } from "../geometry/index.js";
@@ -46,18 +37,13 @@ export type { KeyPress } from "../keyboard/index.js";
 export { readKeyPress } from "../keyboard/index.js";
 export type { ResolvedLabels } from "../labels/index.js";
 export { resolveLabels } from "../labels/index.js";
-export type {
-  BindingContext,
-  FocusTarget,
-  Machine,
-} from "../machine/index.js";
+export type { BindingContext, FocusTarget, Machine } from "../machine/index.js";
 export { resolveMessages } from "../messages/index.js";
 export type {
-  ArrangedColumn,
   ColumnCommandConfig,
-  DeclaredColumn,
-  MoveColumnConfig,
-  SpellColumnArrangementConfig,
+  JsonValue,
+  PreferencePatch,
+  ViewPresentation,
 } from "../presentation/index.js";
 export {
   createMemoryPresentation,
@@ -69,7 +55,12 @@ export {
 } from "../presentation/index.js";
 export type { ProviderHost } from "../provider/index.js";
 export { isDataViewsProvider, readProviderHost } from "../provider/index.js";
-export type { QueryCommand, QueryCommandResult } from "../query/index.js";
+export type {
+  PredicateCondition,
+  PredicateEdit,
+  PredicateRef,
+  QueryCommand,
+} from "../query/index.js";
 export {
   applyQueryCommand,
   areListsEqual,
@@ -77,6 +68,7 @@ export {
   cycleSortTerm,
   listConjuncts,
   placeSortTerm,
+  readCondition,
 } from "../query/index.js";
 export type {
   QueryBar,
@@ -91,22 +83,28 @@ export type {
   QuickFilters,
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
+export type { FacetValue, QueryIssue } from "../result/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {
-  Applicability,
   FieldValueOf,
   RowChannels,
+  RowModel,
   RowScopes,
-  RowScopesConfig,
 } from "../rows/index.js";
 export { createRowScopes } from "../rows/index.js";
-export type { PageSelection } from "../selection/index.js";
-export type { EffectiveOrdering } from "../source/index.js";
+export type {
+  EmptyOr,
+  FieldKind,
+  NumberUnits,
+  Schema,
+} from "../schema/index.js";
+export type { PageSelection, SelectionState } from "../selection/index.js";
 export {
   foldText,
   listOfferedOperators,
   resolveEffectiveOrdering,
 } from "../source/index.js";
+export type { QueryDestination } from "../store/index.js";
 export type {
   ColumnBase,
   ColumnControls,
@@ -114,6 +112,11 @@ export type {
   ColumnResize,
   SortControls,
 } from "../table/index.js";
+export type {
+  ViewCommandState,
+  ViewOutcome,
+  ViewsState,
+} from "../views/index.js";
 export {
   isNarrowingIssue,
   QUERY_KEYS,

@@ -6,10 +6,7 @@
 import type {
   Collection,
   DataViewsProvider,
-  EmptyOr,
-  FilterFeedback,
   FilterHandle,
-  FilterHandles,
   PredicateOperand,
   PredicateOperator,
   RowRecord,
@@ -17,6 +14,11 @@ import type {
   SortTerm,
   SourceRefusal,
 } from "@canonical/dataviews-core";
+import type {
+  EmptyOr,
+  FilterFeedback,
+  FilterHandles,
+} from "@canonical/dataviews-core/bindings";
 import type { RefCallback, RefObject, ToggleEvent } from "react";
 import type {
   ContextOptions,

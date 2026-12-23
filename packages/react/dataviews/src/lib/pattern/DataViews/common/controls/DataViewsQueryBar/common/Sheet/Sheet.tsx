@@ -1,6 +1,7 @@
-import type { Predicate, QueryIssue } from "@canonical/dataviews-core";
+import type { Predicate } from "@canonical/dataviews-core";
 import {
   QUERY_KEYS,
+  type QueryIssue,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";

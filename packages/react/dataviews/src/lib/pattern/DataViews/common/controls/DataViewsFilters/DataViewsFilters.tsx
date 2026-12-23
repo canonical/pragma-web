@@ -1,17 +1,17 @@
 import type {
-  FieldKind,
-  FilterHandles,
   PredicateOperand,
   PredicateOperator,
-  QueryDestination,
-  QueryIssue,
   QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import {
+  type FieldKind,
+  type FilterHandles,
   isNarrowingIssue,
   listOfferedOperators,
   type ProviderHost,
+  type QueryDestination,
+  type QueryIssue,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";

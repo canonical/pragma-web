@@ -1,5 +1,5 @@
 import {
-  createSchema,
+  createCollection,
   DEFAULT_WINDOW,
   EMPTY_SLICE,
   type Predicate,
@@ -10,14 +10,17 @@ import { applyQueryCommand } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import findContradictions from "./findContradictions.js";
 
-const schema = createSchema([
-  { field: "status", kind: "choices", options: ["failed", "ready", 3] },
-  { field: "tags", kind: "choices", multiple: true },
-  { field: "name", kind: "text" },
-  { field: "cores", kind: "number" },
-  { field: "created", kind: "date" },
-  { field: "owner", kind: "presence" },
-]);
+const schema = createCollection({
+  identify: ({ id }: { readonly id: string }) => id,
+  fields: [
+    { field: "status", kind: "choices", options: ["failed", "ready", 3] },
+    { field: "tags", kind: "choices", multiple: true },
+    { field: "name", kind: "text" },
+    { field: "cores", kind: "number" },
+    { field: "created", kind: "date" },
+    { field: "owner", kind: "presence" },
+  ],
+}).schema;
 
 const sliceOf = (...filter: Predicate[]): Slice => ({
   ...EMPTY_SLICE,

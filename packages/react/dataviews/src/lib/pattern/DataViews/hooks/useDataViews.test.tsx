@@ -10,11 +10,12 @@ import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
-  type SourceActionRunner,
+  type Source,
 } from "@canonical/dataviews-core";
 import {
   createMachineProvider,
   createManualSource,
+  type Machine,
   type MachineProvider,
   machines,
 } from "@canonical/dataviews-core/testing";
@@ -164,14 +165,15 @@ describe("useDataViews", () => {
   });
 
   it("runs a declared action over the selection through the source", async () => {
-    const runAction = vi.fn<SourceActionRunner>(async ({ targets }) =>
-      targets.kind === "explicit"
-        ? targets.ids.map((target) =>
-            target === "m2"
-              ? { target, status: "failed", reason: "still booting" }
-              : { target, status: "succeeded" },
-          )
-        : [],
+    const runAction = vi.fn<NonNullable<Source<Machine>["runAction"]>>(
+      async ({ targets }) =>
+        targets.kind === "explicit"
+          ? targets.ids.map((target) =>
+              target === "m2"
+                ? { target, status: "failed", reason: "still booting" }
+                : { target, status: "succeeded" },
+            )
+          : [],
     );
     const { provider } = createMachineProvider({
       capabilities: declareCapabilities(machines, {

@@ -1,4 +1,4 @@
-import type { SelectionState } from "@canonical/dataviews-core";
+import type { SelectionState } from "@canonical/dataviews-core/bindings";
 import { TooltipEngine } from "@canonical/react-ds-global";
 import { type FocusEvent, type ReactElement, useCallback, useRef } from "react";
 import { IconButtonStandIn } from "../../../../../common/IconButtonStandIn/index.js";

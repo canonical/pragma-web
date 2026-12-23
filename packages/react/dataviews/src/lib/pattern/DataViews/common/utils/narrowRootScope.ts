@@ -1,10 +1,10 @@
 import type {
   Collection,
   DataViewsProvider,
-  FilterHandles,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { FilterHandles } from "@canonical/dataviews-core/bindings";
 import type { ContextOptions } from "../../types.js";
 
 /**

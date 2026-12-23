@@ -8,8 +8,8 @@
  */
 
 import type {
-  CountCapabilities,
   DataViewsMessages,
+  SourceCapabilities,
 } from "../../src/lib/index.js";
 import type {
   FacetCase,
@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 
 /** Both counts answered exactly, as complete local input answers them. */
-export const COUNTED_EXACTLY: CountCapabilities = Object.freeze({
+export const COUNTED_EXACTLY: SourceCapabilities["counts"] = Object.freeze({
   pageable: "exact",
   matched: "exact",
 });

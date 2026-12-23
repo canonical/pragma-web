@@ -26,24 +26,20 @@ describe("public surface", () => {
       "createRelaySource",
       "createRequestNavigation",
       "createSavedViews",
-      "createSchema",
       "createWindowNavigation",
       "declareCapabilities",
       "decodeQuery",
       "encodeQuery",
-      "readCondition",
       "readSlice",
     ]);
   });
 
   it("wires the barrel to working functions", () => {
-    expect(
-      dataviews.createSchema([{ field: "owner", kind: "presence" }]).fieldNames,
-    ).toEqual(["owner"]);
     const ids = dataviews.createCollection({
       identify: (row: { readonly id: string }) => row.id,
       fields: [{ field: "id", kind: "text" }],
     });
+    expect(ids.schema.fieldNames).toEqual(["id"]);
     const source = dataviews.createArraySource({
       rows: [{ id: "a" }],
       collection: ids,
@@ -157,6 +153,7 @@ describe("public surface", () => {
       "listOfferedOperators",
       "moveColumn",
       "placeSortTerm",
+      "readCondition",
       "readKeyPress",
       "readProviderHost",
       "readSizingBounds",

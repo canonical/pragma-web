@@ -8,7 +8,7 @@ import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
-  type FurtherConjunct,
+  type FilterHandle,
   type PredicateOperator,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
@@ -69,7 +69,9 @@ const mount = (href: string) => {
 };
 
 /** Build a handle whose further conjuncts are the ones given. */
-const buildHandle = (others: readonly FurtherConjunct[]) => ({
+const buildHandle = (
+  others: ReturnType<FilterHandle<unknown>["others"]["get"]>,
+) => ({
   others: createFakeChannel(others),
 });
 

@@ -2,11 +2,13 @@ import type {
   DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
-  FilterHandles,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type {
+  FilterHandles,
+  ResolvedLabels,
+} from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
 import type { AnnouncerHandle, AnnouncerTopic } from "../../common/index.js";
 import type { DeclaredColumns } from "./common/renderers/DataTable/index.js";

@@ -1,13 +1,16 @@
-import { createSchema } from "@canonical/dataviews-core";
+import { createCollection } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
 import resolveTypedSymbol from "./resolveTypedSymbol.js";
 
-const schema = createSchema([
-  { field: "status", kind: "choices", options: ["failed"] },
-  { field: "name", kind: "text" },
-  { field: "cores", kind: "number" },
-  { field: "owner", kind: "presence" },
-]);
+const schema = createCollection({
+  identify: ({ id }: { readonly id: string }) => id,
+  fields: [
+    { field: "status", kind: "choices", options: ["failed"] },
+    { field: "name", kind: "text" },
+    { field: "cores", kind: "number" },
+    { field: "owner", kind: "presence" },
+  ],
+}).schema;
 
 const resolveOn = (field: string, symbol: string) =>
   resolveTypedSymbol(symbol, schema.listOperators(field));

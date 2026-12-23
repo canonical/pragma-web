@@ -1,9 +1,5 @@
-import {
-  type ActionCapabilities,
-  createArraySource,
-  type SelectionState,
-  type Source,
-} from "@canonical/dataviews-core";
+import { createArraySource, type Source } from "@canonical/dataviews-core";
+import type { SelectionState } from "@canonical/dataviews-core/bindings";
 import {
   type Machine,
   machineCollection,
@@ -53,7 +49,7 @@ const columns = createColumns({
  */
 const createManagedSource = (): Source<Machine> => {
   let remaining: readonly Machine[] = storyMachines;
-  const overAnyRows: ActionCapabilities = { targets: "explicit", limit: null };
+  const overAnyRows = { targets: "explicit", limit: null } as const;
   const managed = createArraySource({
     rows: remaining,
     collection: machineCollection,

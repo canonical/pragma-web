@@ -1,4 +1,4 @@
-import type { PreferencePath } from "@canonical/dataviews-core";
+import type { ResetConfig } from "@canonical/dataviews-core";
 import {
   buildMachine,
   createMachineProvider,
@@ -52,20 +52,29 @@ describe("useReset", () => {
     const { provider } = createMachineProvider();
     const { store } = provider;
     const hook = renderHook(
-      ({ tables }: { readonly tables: readonly PreferencePath[] }) =>
+      ({
+        at,
+      }: {
+        readonly at: Extract<
+          ResetConfig["at"],
+          readonly ["query", ...unknown[]]
+        >;
+      }) =>
         useReset(store, {
-          at: ["query", ...tables],
+          at,
           to: { query: "status=failed" },
         }),
       {
         initialProps: {
-          tables: ["preferences.table.a", "preferences.table.b"],
+          at: ["query", "preferences.table.a", "preferences.table.b"],
         },
       },
     );
     const { reset } = hook.result.current;
     // The same paths in another order spell the same config.
-    hook.rerender({ tables: ["preferences.table.b", "preferences.table.a"] });
+    hook.rerender({
+      at: ["query", "preferences.table.b", "preferences.table.a"],
+    });
     expect(hook.result.current.reset).toBe(reset);
     store.preferences.arrange({ "table.a.hidden": ["status"] });
     act(() => {

@@ -1,10 +1,12 @@
 import type {
   DataViewsMessages,
   Predicate,
-  Schema,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type {
+  ResolvedLabels,
+  Schema,
+} from "@canonical/dataviews-core/bindings";
 import spellOperand from "./spellOperand.js";
 
 /**

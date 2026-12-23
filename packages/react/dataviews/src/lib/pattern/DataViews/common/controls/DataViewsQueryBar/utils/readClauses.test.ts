@@ -1,14 +1,14 @@
-import type { QueryState } from "@canonical/dataviews-core";
 import {
   DEFAULT_WINDOW,
   EMPTY_SLICE,
   type Predicate,
-  type QueryIssue,
+  type QueryState,
   type Slice,
 } from "@canonical/dataviews-core";
 import {
   applyQueryCommand,
   canonicalizeSlice,
+  type QueryIssue,
 } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import type { QueryClause } from "../types.js";

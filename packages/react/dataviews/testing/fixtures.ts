@@ -8,7 +8,6 @@
 
 import {
   type CapabilityDeclaration,
-  type CountCapabilities,
   createCollection,
   declareCapabilities,
   type SourceCapabilities,
@@ -23,7 +22,7 @@ import elementAt from "./elementAt.js";
 import type { QuickHost } from "./types.js";
 
 /** Both counts answered exactly, as complete local input answers them. */
-export const COUNTED_EXACTLY: CountCapabilities = Object.freeze({
+export const COUNTED_EXACTLY: SourceCapabilities["counts"] = Object.freeze({
   pageable: "exact",
   matched: "exact",
 });

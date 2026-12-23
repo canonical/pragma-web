@@ -1,13 +1,16 @@
-import { createSchema } from "@canonical/dataviews-core";
+import { createCollection } from "@canonical/dataviews-core";
 import { resolveLabels } from "@canonical/dataviews-core/bindings";
 import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
 import showOperand from "./showOperand.js";
 
-const schema = createSchema([
-  { field: "status", kind: "choices", options: ["running", "failed"] },
-  { field: "cores", kind: "number" },
-]);
+const schema = createCollection({
+  identify: ({ id }: { readonly id: string }) => id,
+  fields: [
+    { field: "status", kind: "choices", options: ["running", "failed"] },
+    { field: "cores", kind: "number" },
+  ],
+}).schema;
 const names = resolveLabels(machines, {
   options: { status: { running: "Running" } },
 });

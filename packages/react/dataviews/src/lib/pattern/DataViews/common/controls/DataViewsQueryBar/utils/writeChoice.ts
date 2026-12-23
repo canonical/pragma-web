@@ -1,12 +1,12 @@
-import type {
-  Schema,
-  SchemaFieldDefinition,
-  SourceCapabilities,
+import {
+  EMPTY_SLICE,
+  type SchemaFieldDefinition,
+  type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { EMPTY_SLICE } from "@canonical/dataviews-core";
 import {
   canonicalizeSlice,
   listOfferedOperators,
+  type Schema,
 } from "@canonical/dataviews-core/bindings";
 import type { QueryBarChoice, QueryBarDraft } from "../types.js";
 

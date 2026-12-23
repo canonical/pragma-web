@@ -1,4 +1,5 @@
-import type { PreferencesState, ViewOutcome } from "@canonical/dataviews-core";
+import type { PreferencesState } from "@canonical/dataviews-core";
+import type { ViewOutcome } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useEffect, useId, useRef } from "react";

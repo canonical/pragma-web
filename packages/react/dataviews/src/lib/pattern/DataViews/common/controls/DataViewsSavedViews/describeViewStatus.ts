@@ -1,7 +1,5 @@
-import type {
-  DataViewsMessages,
-  ViewCommandState,
-} from "@canonical/dataviews-core";
+import type { DataViewsMessages } from "@canonical/dataviews-core";
+import type { ViewCommandState } from "@canonical/dataviews-core/bindings";
 
 /**
  * What the saved-views control says about its latest command, in the root's

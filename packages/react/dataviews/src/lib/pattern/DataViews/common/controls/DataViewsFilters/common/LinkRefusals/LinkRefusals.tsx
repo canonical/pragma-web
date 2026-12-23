@@ -1,11 +1,8 @@
-import type {
-  DataViewsMessages,
-  QueryIssue,
-  RecordNoun,
-} from "@canonical/dataviews-core";
+import type { DataViewsMessages, RecordNoun } from "@canonical/dataviews-core";
 import {
   isNarrowingIssue,
   QUERY_KEYS,
+  type QueryIssue,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId, useLayoutEffect, useRef } from "react";

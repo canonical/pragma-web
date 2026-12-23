@@ -1,5 +1,8 @@
-import type { QueryIssue, QueryState } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import type { QueryState } from "@canonical/dataviews-core";
+import {
+  type QueryIssue,
+  readProviderHost,
+} from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useMemo } from "react";
 import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
 import {

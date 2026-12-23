@@ -6,7 +6,7 @@
  * that column is hidden.
  */
 
-import type { ViewPresentation } from "@canonical/dataviews-core";
+import type { ViewPresentation } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,

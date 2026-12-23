@@ -1,5 +1,7 @@
-import type { RowModel } from "@canonical/dataviews-core";
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import {
+  assertInvariant,
+  type RowModel,
+} from "@canonical/dataviews-core/bindings";
 import {
   createVirtualRange,
   type MountedRange,

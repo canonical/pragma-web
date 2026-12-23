@@ -1,4 +1,4 @@
-import type { FacetValue } from "@canonical/dataviews-core";
+import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useContext } from "react";
 import {
   DataLabelsContext,

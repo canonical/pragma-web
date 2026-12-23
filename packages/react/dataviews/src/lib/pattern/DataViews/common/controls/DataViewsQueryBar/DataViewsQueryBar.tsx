@@ -1,7 +1,6 @@
 import type {
   Predicate,
   PredicateOperand,
-  QueryIssue,
   QueryState,
   SourceRefusal,
 } from "@canonical/dataviews-core";
@@ -9,6 +8,7 @@ import {
   assertInvariant,
   listOfferedOperators,
   QUERY_KEYS,
+  type QueryIssue,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import type { KeyboardEvent, ReactElement } from "react";

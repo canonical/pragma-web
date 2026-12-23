@@ -1,9 +1,9 @@
 import type {
   DataViewsProvider,
-  QueryDestination,
   QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { QueryDestination } from "@canonical/dataviews-core/bindings";
 
 /**
  * Props of the hidden query fields of one GET form. Exempt from the

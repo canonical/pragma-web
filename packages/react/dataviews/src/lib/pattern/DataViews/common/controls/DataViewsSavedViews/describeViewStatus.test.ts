@@ -1,8 +1,8 @@
-import type {
-  ViewCommand,
-  ViewSettledOutcome,
-} from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import type { ViewCommand } from "@canonical/dataviews-core";
+import {
+  resolveMessages,
+  type ViewCommandState,
+} from "@canonical/dataviews-core/bindings";
 import { buildStoredView } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
 import describeViewStatus from "./describeViewStatus.js";
@@ -21,7 +21,7 @@ const commands: readonly ViewCommand[] = [
 
 /** What the status says for each command settling to one outcome. */
 const describeSettledAs = (
-  outcome: ViewSettledOutcome,
+  outcome: Extract<ViewCommandState, { status: "settled" }>["outcome"],
   modified = false,
 ): string[] =>
   commands.map((command) =>

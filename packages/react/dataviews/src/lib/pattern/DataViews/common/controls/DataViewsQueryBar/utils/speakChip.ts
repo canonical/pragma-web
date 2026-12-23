@@ -1,9 +1,11 @@
 import type {
   DataViewsMessages,
-  Schema,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type {
+  ResolvedLabels,
+  Schema,
+} from "@canonical/dataviews-core/bindings";
 import type { QueryClause } from "../types.js";
 import nameRefused from "./nameRefused.js";
 import speakClause from "./speakClause.js";

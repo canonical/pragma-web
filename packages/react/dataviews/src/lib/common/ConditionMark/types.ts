@@ -1,4 +1,4 @@
-import type { PredicateCondition } from "@canonical/dataviews-core";
+import type { PredicateCondition } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 
 /** The Condition values a mark is drawn for: what a clause asserts. */

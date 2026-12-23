@@ -1,4 +1,4 @@
-import type { FacetValue } from "@canonical/dataviews-core";
+import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import BarDrawing from "./BarDrawing.js";
