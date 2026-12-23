@@ -42,3 +42,6 @@ export default function Provider<
     </Context>
   );
 }
+
+// The name it is imported under, which React's tools show.
+Provider.displayName = "DataViews";

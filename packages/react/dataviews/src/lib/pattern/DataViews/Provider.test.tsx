@@ -52,6 +52,10 @@ const CoresFilter = ({ name }: { name: string }): ReactElement => {
 const columns: readonly DataTableColumn[] = [{ id: "name", header: "Name" }];
 
 describe("DataViews root", () => {
+  it("carries its public name, which React's tools show", () => {
+    expect(DataViews.displayName).toBe("DataViews");
+  });
+
   it("renders children inside the provider context", () => {
     const { provider } = createMachineProvider({ rows: [] });
     render(
@@ -63,7 +67,7 @@ describe("DataViews root", () => {
   });
 
   it("carries no parts as members", () => {
-    expect(Object.keys(DataViews)).toEqual([]);
+    expect(Object.keys(DataViews)).toEqual(["displayName"]);
   });
 
   it("throws when the provider is not a genuine DataViews provider", () => {
