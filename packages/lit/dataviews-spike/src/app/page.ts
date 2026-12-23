@@ -4,9 +4,8 @@ import type {
 } from "@canonical/dataviews-core";
 import { html } from "lit";
 import type { AnyProvider } from "../lib/context/rootContext.js";
-import type { ChoiceFilter } from "../lib/types.js";
 import { columns, resizableColumns, slottedColumns } from "./columns.js";
-import { type Cve, PRIORITIES } from "./cves.js";
+import type { Cve } from "./cves.js";
 
 export type Route = "composed" | "one" | "slots" | "bar";
 
@@ -21,10 +20,8 @@ export const QUICK = [{ field: "priority", arrangement: "button" }] as const;
 
 export const SIZES = [25, 50, 100];
 
-export const filter: ChoiceFilter = {
-  field: "priority",
-  options: PRIORITIES,
-};
+/** The rest stand under "More filters". */
+export const PRIMARY = ["priority"];
 
 /** What a page using slots must draw itself, on the server and per page. */
 export const renderSlotted = (provider: AnyProvider): unknown =>
@@ -39,12 +36,12 @@ export const renderSlotted = (provider: AnyProvider): unknown =>
 export const renderRoute = (route: Route, provider: AnyProvider): unknown => {
   switch (route) {
     case "one":
-      return html`<ds-data-views-one-root .provider=${provider} .columns=${columns} .filter=${filter} label="CVEs"></ds-data-views-one-root>`;
+      return html`<ds-data-views-one-root .provider=${provider} .columns=${columns} .primary=${PRIMARY} label="CVEs"></ds-data-views-one-root>`;
     case "slots":
       return html`<ds-data-views .provider=${provider}><ds-data-table label="CVEs" .columns=${slottedColumns}>${renderSlotted(provider)}</ds-data-table></ds-data-views>`;
     case "bar":
       return html`<ds-data-views .provider=${provider}><ds-data-views-query-bar .quickFilters=${QUICK}></ds-data-views-query-bar><ds-data-views-sort-panel></ds-data-views-sort-panel><ds-data-views-saved-views></ds-data-views-saved-views><ds-data-table id="cves" label="CVEs" .settings=${true} .columns=${resizableColumns}></ds-data-table><ds-pagination-bar .sizes=${SIZES}></ds-pagination-bar></ds-data-views>`;
     default:
-      return html`<ds-data-views .provider=${provider}><ds-data-views-filters .filter=${filter}></ds-data-views-filters><ds-data-table label="CVEs" .columns=${columns}></ds-data-table><ds-pagination-bar .sizes=${SIZES}></ds-pagination-bar></ds-data-views>`;
+      return html`<ds-data-views .provider=${provider}><ds-data-views-filters .primary=${PRIMARY}></ds-data-views-filters><ds-data-table label="CVEs" .columns=${columns}></ds-data-table><ds-pagination-bar .sizes=${SIZES}></ds-pagination-bar></ds-data-views>`;
   }
 };

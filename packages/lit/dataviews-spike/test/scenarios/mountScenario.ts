@@ -6,7 +6,7 @@ import {
 import { hydrate } from "@lit-labs/ssr-client";
 import { render } from "lit";
 import { vi } from "vitest";
-import createPageDriver from "../../../../../../feat-dataviews-table-machines/packages/react/dataviews/testing/scenarios/createPageDriver.js";
+import createPageDriver from "../../../../../../feat-dataviews-example-records/packages/react/dataviews/testing/scenarios/createPageDriver.js";
 import renderOnServer from "./renderOnServer.js";
 import flushUpdates, { listDeep } from "./flushUpdates.js";
 import renderParts, { type Setup } from "./renderParts.js";

@@ -69,7 +69,8 @@ describe("the query bar", () => {
     await page.waitForURL(/priority=critical/);
     await page.keyboard.press("Escape");
     assert.equal(await readFocus(page), "priority-trigger");
-    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    // The platform tells of a toggle in a later task.
+    await page.locator('#priority-trigger[aria-expanded="false"]').waitFor();
     clean(view);
     await view.close();
   });

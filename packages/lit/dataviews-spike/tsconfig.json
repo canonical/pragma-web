@@ -9,13 +9,13 @@
     "exactOptionalPropertyTypes": true,
     "paths": {
       "@canonical/dataviews-core": [
-        "../../../../feat-dataviews-table-machines/packages/runtime/dataviews/src/index.ts"
+        "../../../../feat-dataviews-example-records/packages/runtime/dataviews/src/index.ts"
       ],
       "@canonical/dataviews-core/testing": [
-        "../../../../feat-dataviews-table-machines/packages/runtime/dataviews/testing/index.ts"
+        "../../../../feat-dataviews-example-records/packages/runtime/dataviews/testing/index.ts"
       ],
       "@canonical/dataviews-core/*": [
-        "../../../../feat-dataviews-table-machines/packages/runtime/dataviews/src/lib/*/index.ts"
+        "../../../../feat-dataviews-example-records/packages/runtime/dataviews/src/lib/*/index.ts"
       ]
     }
   },

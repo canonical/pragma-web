@@ -264,7 +264,7 @@ describe("accessibility", { skip: browserName !== "chromium" }, () => {
     );
     console.log(JSON.stringify(header));
     assert.ok(
-      nodes.some(({ role, name }) => role === "group" && name === "Priority"),
+      nodes.some(({ role, name }) => role === "group" && name === "Priority is any of"),
     );
     assert.ok(
       nodes.some(({ role, name }) => role === "checkbox" && name === "high"),

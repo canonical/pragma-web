@@ -20,7 +20,7 @@ import type QueryBar from "../lib/QueryBar/QueryBar.js";
 import stats from "../lib/stats.js";
 import { columns, resizableColumns, slottedColumns } from "./columns.js";
 import { type Cve, capabilities, cves } from "./cves.js";
-import { filter, QUICK, ROUTES, SIZES, renderSlotted } from "./page.js";
+import { PRIMARY, QUICK, ROUTES, SIZES, renderSlotted } from "./page.js";
 import { createViews } from "./views.js";
 
 type Handoff = {
@@ -78,7 +78,7 @@ const filters = document.querySelector<DataViewsFilters>(
   "ds-data-views-filters",
 );
 if (filters !== null) {
-  filters.filter = filter;
+  filters.primary = PRIMARY;
 }
 const bar = document.querySelector<PaginationBar>("ds-pagination-bar");
 if (bar !== null) {
@@ -90,7 +90,7 @@ if (search !== null) {
 }
 const one = document.querySelector<OneRoot>("ds-data-views-one-root");
 if (one !== null) {
-  Object.assign(one, { columns, filter, provider });
+  Object.assign(one, { columns, primary: PRIMARY, provider });
 }
 const root = document.querySelector<DataViews>("ds-data-views");
 if (root !== null) {

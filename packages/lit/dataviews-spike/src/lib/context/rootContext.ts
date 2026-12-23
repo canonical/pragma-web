@@ -2,7 +2,7 @@ import type { DataViewsProvider } from "@canonical/dataviews-core";
 import type {
   Announcer,
   BindingContext,
-  createFilterInputs,
+  FilterInputs,
 } from "@canonical/dataviews-core/bindings";
 import { createContext } from "@lit/context";
 
@@ -19,7 +19,7 @@ export type AnyProvider = DataViewsProvider<any, any>;
 export type RootScope = BindingContext<any, any> & {
   readonly announcer: Announcer;
   // biome-ignore lint/suspicious/noExplicitAny: a custom element cannot carry type parameters
-  readonly inputs: ReturnType<typeof createFilterInputs<any, any>>;
+  readonly inputs: FilterInputs<any>;
 };
 
 /**

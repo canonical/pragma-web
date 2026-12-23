@@ -6,21 +6,20 @@ import {
 import { afterAll, beforeAll, describe, it } from "vitest";
 import mountScenario from "./mountScenario.js";
 
-/** Not drawn: the filters form, and the query bar's sheet and narrow form. */
-const UNDRAWN = ["DATA.REST.1", "ROOT.INPUT.1"];
-
+/** Not drawn: the search, the action bar and the query bar's narrow form. */
 const drawn = listScenarios([
   "Table",
   "Pagination",
   "SettingsMenu",
   "QueryBar",
+  "Filters",
   "SortPanel",
   "SavedViews",
   "Root",
   "MixedRecords",
   "Announcer",
 ]).filter(
-  ({ id }) => !UNDRAWN.includes(id) && !id.startsWith("BAR.NARROW"),
+  ({ id }) => !id.startsWith("BAR.NARROW"),
 );
 
 describe("the parts drawn", () => {

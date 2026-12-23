@@ -39,9 +39,3 @@ export type DrawnColumn = Omit<AnyColumn, "id" | "header"> & {
   readonly id: string;
   readonly header: string;
 };
-
-/** One filter the filters element draws: a closed set of options. */
-export type ChoiceFilter = {
-  readonly field: string;
-  readonly options: readonly string[];
-};

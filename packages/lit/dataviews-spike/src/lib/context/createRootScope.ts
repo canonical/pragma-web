@@ -5,7 +5,6 @@ import type {
 import {
   createAnnouncer,
   createFilterInputs,
-  readProviderHost,
   resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
@@ -30,6 +29,6 @@ export default function createRootScope(
     names: resolveLabels(provider.collection, labels),
     announcer: kept?.announcer ?? createAnnouncer<string>(),
     inputs:
-      kept?.inputs ?? createFilterInputs({ host: readProviderHost(provider) }),
+      kept?.inputs ?? createFilterInputs({ provider }),
   };
 }

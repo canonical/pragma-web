@@ -7,7 +7,7 @@ const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 /** The core's own branch, read from its source: this trial never builds it. */
 const core = at(
-  "../../../../feat-dataviews-table-machines/packages/runtime/dataviews/",
+  "../../../../feat-dataviews-example-records/packages/runtime/dataviews/",
 );
 
 /**

@@ -20,6 +20,8 @@ type Options<TConfig> = MoveFocusOptions &
     readonly config: () => TConfig;
     /** What the machine's controls are in; the host when left out. */
     readonly part?: () => Element | null;
+    /** How focus is watched, where the core's own watch does not suit. */
+    readonly watch?: typeof watchFocus;
   };
 
 const isListener = (
@@ -74,6 +76,11 @@ export default class MachineController<
     if (this.held?.scope.provider !== scope.provider) {
       this.drop();
       this.held = { machine: this.create(scope, config), scope, config };
+      if (this.host.hasUpdated) {
+        // Scripts run by now: one that replaces another says so before it is
+        // drawn, or links and what waits for scripts show for a moment.
+        this.held.machine.observe()();
+      }
       return this.held.machine;
     }
     const { held } = this;
@@ -175,7 +182,14 @@ export default class MachineController<
     this.watched =
       part === null
         ? undefined
-        : { part, stop: watchFocus(part, machine, this.options) };
+        : {
+            part,
+            stop: (this.options.watch ?? watchFocus)(
+              part,
+              machine,
+              this.options,
+            ),
+          };
   }
 
   private serveFocus(machine: TMachine & Focusing, part: Element): void {

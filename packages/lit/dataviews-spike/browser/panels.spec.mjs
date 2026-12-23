@@ -124,11 +124,12 @@ describe("a column's edge", () => {
       .locator('th[data-control="heading:package"]')
       .evaluate((cell) => cell.getBoundingClientRect().left);
     const target = await page.locator("#header-score").boundingBox();
-    await page.mouse.click(target.x + 5, target.y + 5);
+    // A whole pixel: Firefox tells of no part of one.
+    const x2 = Math.round(target.x) + 5;
+    await page.mouse.click(x2, target.y + 5);
     await page.waitForTimeout(50);
     const width = await measure(page, "package");
-    // Firefox places a text at a part of a pixel.
-    assert.ok(Math.abs(width - (target.x + 5 - left)) <= 1);
+    assert.ok(Math.abs(width - (x2 - left)) <= 1, `${width}, ${x2 - left}`);
     assert.doesNotMatch(page.url(), /sort=/);
     await page.locator("#header-score").click();
     await page.waitForURL(/sort=score/);
@@ -208,6 +209,75 @@ describe("the saved views", () => {
     await page.waitForTimeout(50);
     assert.equal(await readFocus(page), "view");
     assert.match(page.url(), /priority=critical/);
+    clean(view);
+    await view.close();
+  });
+});
+
+describe("the filters form", () => {
+  it("applies a bound as it is typed, one step of history, and hands focus on as it is cleared", async () => {
+    const view = await open("/");
+    const { page } = view;
+    await view.hydrated();
+    const form = page.locator("ds-data-views-filters");
+    await form.locator("summary").click();
+    const least = form.locator('input[type="number"]').first();
+    await least.click();
+    await page.keyboard.type("8.5", { delay: 20 });
+    await page.waitForURL(/score__gte=8\.5/);
+    assert.equal(await least.inputValue(), "8.5");
+    const name = await readFocus(page);
+    await page.goBack();
+    await page.waitForURL((url) => !url.search.includes("score"));
+    assert.equal(await least.inputValue(), "");
+    await least.fill("9");
+    await page.waitForURL(/score__gte=9/);
+    await form.getByRole("button", { name: /clear/i }).first().click();
+    await page.waitForURL((url) => !url.search.includes("score"));
+    assert.equal(await readFocus(page), name);
+    clean(view);
+    await view.close();
+  });
+
+  it("keeps More filters open where a reader opened it before scripts ran", async () => {
+    const view = await open("/", { held: true });
+    const more = view.page.locator("ds-data-views-filters details");
+    await more.locator("summary").click();
+    await view.page
+      .locator('ds-data-views-filters input[type="number"]')
+      .first()
+      .fill("9");
+    await view.hydrated();
+    await view.page.waitForURL(/score__gte=9/);
+    assert.ok(await more.evaluate((details) => details.open));
+    clean(view);
+    await view.close();
+  });
+
+  it("follows another provider with More filters open", async () => {
+    const view = await open("/lab/empty");
+    const { page } = view;
+    await view.ready();
+    const seen = await page.evaluate(async () => {
+      const form = document.createElement("ds-data-views-filters");
+      if (form.updateComplete === undefined) return "not defined";
+      form.primary = ["id"];
+      form.provider = window.lab.createItems("a");
+      document.body.append(form);
+      await form.updateComplete;
+      await form.updateComplete;
+      const details = () => form.shadowRoot.querySelector("details");
+      if (details() === null) return "no more filters";
+      details().querySelector("summary").click();
+      await form.updateComplete;
+      const first = details().open;
+      form.provider = window.lab.createItems("b");
+      await form.updateComplete;
+      await new Promise((done) => setTimeout(done, 30));
+      await form.updateComplete;
+      return [first, details().open];
+    });
+    assert.deepEqual(seen, [true, true]);
     clean(view);
     await view.close();
   });

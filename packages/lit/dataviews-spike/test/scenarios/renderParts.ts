@@ -22,6 +22,8 @@ const renderPart = (part: Part): unknown => {
         .quickFilters=${part.quickFilters}
         .presets=${part.presets}
       ></ds-data-views-query-bar>`;
+    case "Filters":
+      return html`<ds-data-views-filters .primary=${part.primary}></ds-data-views-filters>`;
     case "SortPanel":
       return html`<ds-data-views-sort-panel></ds-data-views-sort-panel>`;
     case "SavedViews":
