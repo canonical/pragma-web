@@ -25,8 +25,6 @@ const componentCssClassName = "ds query-input";
  * builds. It knows nothing about queries: its host gives it the chips, the
  * text and the suggestions, and hears what is typed and chosen.
  *
- * `import { QueryInput } from "@canonical/dataviews-react";`
- *
  * @implements ds:global_dataviews.subcomponent.query_input
  *
  * @experimental Its block is a draft; the component may change.

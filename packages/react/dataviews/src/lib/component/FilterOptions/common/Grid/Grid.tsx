@@ -10,8 +10,6 @@ const componentCssClassName = "ds filter-options-grid";
  * edge. In a narrow container each name stacks above its words. It is
  * reached as **FilterOptions.Grid**.
  *
- * `import { FilterOptions } from "@canonical/dataviews-react";`
- *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */

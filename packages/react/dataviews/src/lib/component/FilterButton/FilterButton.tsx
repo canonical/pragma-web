@@ -17,8 +17,6 @@ const componentCssClassName = "ds filter-button";
  * value. It serves the few filters people use most beside a search or a
  * query bar, such as status, tags or pool.
  *
- * `import { FilterButton } from "@canonical/dataviews-react";`
- *
  * @implements ds:global_dataviews.component.filter_button
  *
  * @experimental Its block is a draft; the component may change.

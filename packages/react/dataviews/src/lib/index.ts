@@ -2,28 +2,6 @@
 
 export type { DisplayField, DisplayFieldCellProps } from "./common/index.js";
 export type {
-  FilterButtonCondition,
-  FilterButtonPanelHandle,
-  FilterButtonProps,
-  FilterOptionsCondition,
-  FilterOptionsGridProps,
-  FilterOptionsOption,
-  FilterOptionsProps,
-  QueryChipEntryProps,
-  QueryChipProps,
-  QueryChipSegmentProps,
-  QueryInputOption,
-  QueryInputProps,
-} from "./component/index.js";
-export {
-  FilterButton,
-  FilterOptions,
-  QueryChip,
-  QueryInput,
-} from "./component/index.js";
-export type { QueryChipsProps } from "./group/index.js";
-export { QueryChips } from "./group/index.js";
-export type {
   UseDataViewsValueProps,
   UseDataViewsValueResult,
   UseResetProps,
