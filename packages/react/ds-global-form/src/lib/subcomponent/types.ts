@@ -27,6 +27,8 @@ export type GroupAriaProps = Pick<
 export type Option<Value extends string = string> = {
   value: Value;
   label: string;
+  /** One-line muted text shown beneath the label (Choices renders it in every layout) */
+  description?: string;
   disabled?: boolean;
   /**
    * BCP 47 language of the label, when it differs from the page's: a language

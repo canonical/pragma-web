@@ -67,4 +67,57 @@ describe("Choices Option", () => {
     );
     expect(screen.getByRole("radio")).toBeDisabled();
   });
+
+  it("renders the description and wires it to the input", () => {
+    render(
+      <Option
+        name="group"
+        type="radio"
+        option={{ ...baseOption, description: "Described choice" }}
+        checked={false}
+        disabled={false}
+        onChange={() => {}}
+      />,
+    );
+    const input = screen.getByRole("radio");
+    const description = screen.getByText("Described choice");
+    expect(description).toHaveAttribute(
+      "id",
+      input.getAttribute("aria-describedby"),
+    );
+  });
+
+  it("describes a checkbox by its description and the group's error", () => {
+    render(
+      <Option
+        name="group"
+        type="checkbox"
+        option={{ ...baseOption, description: "Described choice" }}
+        checked={false}
+        disabled={false}
+        aria-describedby="group-error"
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("checkbox")).toHaveAttribute(
+      "aria-describedby",
+      `${screen.getByText("Described choice").id} group-error`,
+    );
+  });
+
+  it("renders no description element for an undescribed option", () => {
+    const { container } = render(
+      <Option
+        name="group"
+        type="radio"
+        option={baseOption}
+        checked={false}
+        disabled={false}
+        onChange={() => {}}
+      />,
+    );
+    expect(container.querySelector(".ds.field-description")).toBeNull();
+    // No dangling reference to a description that is not rendered.
+    expect(screen.getByRole("radio")).not.toHaveAttribute("aria-describedby");
+  });
 });

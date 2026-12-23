@@ -26,6 +26,17 @@ const options = [
   { value: "cherry", label: "Cherry", disabled: true },
 ];
 
+const describedOptions = [
+  { value: "apple", label: "Apple", description: "Crisp and sweet." },
+  { value: "banana", label: "Banana" },
+  {
+    value: "cherry",
+    label: "Cherry",
+    description: "Tart and seasonal.",
+    disabled: true,
+  },
+];
+
 const fruits = [
   { value: "apple", label: "Apple" },
   { value: "banana", label: "Banana" },
@@ -273,6 +284,26 @@ export const goldenCases: Record<string, GoldenCase> = {
       options,
       description: "Pick one",
     },
+  },
+  "choices-option-descriptions": {
+    props: {
+      inputType: "choices",
+      name: "fruit",
+      label: "Fruit",
+      options: describedOptions,
+      layout: "stacked",
+    },
+  },
+  "choices-multiple-option-descriptions-error": {
+    props: {
+      inputType: "choices",
+      name: "fruits",
+      label: "Fruits",
+      options: describedOptions,
+      isMultiple: true,
+      layout: "stacked",
+    },
+    error: "Pick at least one fruit",
   },
   "rich-choices": {
     props: { inputType: "rich-choices", name: "plan", label: "Plan", options },
