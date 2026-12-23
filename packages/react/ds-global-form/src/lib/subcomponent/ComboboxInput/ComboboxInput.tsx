@@ -23,6 +23,7 @@ import {
 import { DEFAULT_COMBOBOX_INPUT_MESSAGES } from "./constants.js";
 import { useSelectionChips } from "./hooks/index.js";
 import type { ComboboxInputProps } from "./types.js";
+import { readArrowSide } from "./utils/index.js";
 import "@canonical/styles-ds-global-form/subcomponent/ComboboxInput/styles.css";
 
 const componentCssClassName = "ds combobox-input";
@@ -320,7 +321,7 @@ export const ComboboxInput = <Value extends string = string>(
       const atStart =
         event.currentTarget.selectionStart === 0 &&
         event.currentTarget.selectionEnd === 0;
-      if (event.key === "ArrowLeft" && atStart) {
+      if (atStart && readArrowSide(event) === "start") {
         event.preventDefault();
         chips.focusLast();
       } else if (event.key === "Backspace" && typedText === "") {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { readArrowSide } from "../utils/index.js";
 import type {
   UseSelectionChipsProps,
   UseSelectionChipsResult,
@@ -7,9 +8,9 @@ import type {
 /**
  * Hold the focus among the chips of a text field that stands after them.
  *
- * The arrow keys go from chip to chip and into the field. Backspace and Delete
- * remove a chip and focus the one before or after it, or the field once none
- * is left.
+ * The arrow keys go from chip to chip and into the field, in reading order.
+ * Backspace and Delete remove a chip and focus the one before or after it, or
+ * the field once none is left.
  *
  * @param props - The values shown as chips, the function called with those
  *   left once one is removed, and the text field
@@ -66,10 +67,11 @@ export default function useSelectionChips<Value extends string>(
     reset: () => setActiveIndex(-1),
     remove,
     handleKeyDown: (event, index) => {
-      if (event.key === "ArrowLeft") {
+      const side = readArrowSide(event);
+      if (side === "start") {
         event.preventDefault();
         focusChip(Math.max(0, index - 1));
-      } else if (event.key === "ArrowRight") {
+      } else if (side === "end") {
         event.preventDefault();
         if (index < selectedValues.length - 1) {
           focusChip(index + 1);
