@@ -43,6 +43,7 @@ export {
   resolveColumns,
 } from "../geometry/index.js";
 export type { KeyPress } from "../keyboard/index.js";
+export { readKeyPress } from "../keyboard/index.js";
 export type { ResolvedLabels } from "../labels/index.js";
 export { resolveLabels } from "../labels/index.js";
 export type {
