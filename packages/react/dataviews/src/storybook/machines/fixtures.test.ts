@@ -1,17 +1,16 @@
 import { resolveLabels } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import { MACHINE_NOUN, SERVER_BACKED_DECLARATIONS } from "./constants.js";
 import {
   barMachineCollection,
   barMachines,
   machineCollection,
   pooledMachineCollection,
   pooledMachines,
-  SERVER_BACKED_COLUMNS,
   spareMachineCollection,
   spareMachines,
   storyMachines,
 } from "./fixtures.js";
+import { MACHINE_NOUN } from "./shared/constants.js";
 
 describe("fixtures", () => {
   describe("storyMachines", () => {
@@ -50,24 +49,6 @@ describe("fixtures", () => {
       ]) {
         expect(collection.noun?.plural).toBe("machines");
       }
-    });
-  });
-
-  describe("SERVER_BACKED_COLUMNS", () => {
-    it("declares the five sortable columns the Show code text spells", () => {
-      expect(SERVER_BACKED_COLUMNS.map(({ id }) => id)).toEqual([
-        "name",
-        "status",
-        "cores",
-        "region",
-        "owner",
-      ]);
-      expect(SERVER_BACKED_COLUMNS.map(({ id }) => id)).toEqual(
-        SERVER_BACKED_DECLARATIONS.map(({ field }) => field),
-      );
-      expect(SERVER_BACKED_COLUMNS.every(({ sortable }) => sortable)).toBe(
-        true,
-      );
     });
   });
 

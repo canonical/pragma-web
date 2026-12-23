@@ -25,14 +25,7 @@ export { default as expectNoAxeViolations } from "./expectNoAxeViolations.js";
 export { default as fakeAnnouncerClock } from "./fakeAnnouncerClock.js";
 export { default as findEnglish } from "./findEnglish.js";
 export {
-  COUNTED_EXACTLY,
-  FACET_CASES,
-  FACET_RECORDS,
   FACETED_FILTER_STORIES,
-  MESSAGE_MARK,
-  MESSAGE_SAMPLES,
-  OPERATOR_CASES,
-  OPERATOR_RECORDS,
   quickHostCollection,
   quickHosts,
   RACK_COLLECTION,
@@ -61,6 +54,15 @@ export { default as renderRefusingTable } from "./renderRefusingTable.js";
 export { default as requestGraphQL } from "./requestGraphQL.js";
 export { default as requestRest } from "./requestRest.js";
 export { default as serveMockApi } from "./serveMockApi.js";
+export {
+  COUNTED_EXACTLY,
+  FACET_CASES,
+  FACET_RECORDS,
+  MESSAGE_MARK,
+  MESSAGE_SAMPLES,
+  OPERATOR_CASES,
+  OPERATOR_RECORDS,
+} from "./shared/fixtures.js";
 export { default as silenceRenderErrors } from "./silenceRenderErrors.js";
 export { default as standInDialogs } from "./standInDialogs.js";
 export { default as subscribeToBusy } from "./subscribeToBusy.js";

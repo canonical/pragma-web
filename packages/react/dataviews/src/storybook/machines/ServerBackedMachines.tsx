@@ -8,8 +8,11 @@ import {
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
 import type { StoryWords } from "../types.js";
-import { SERVER_BACKED_FACETS, SERVER_BACKED_PARTS } from "./constants.js";
-import { SERVER_BACKED_COLUMNS } from "./fixtures.js";
+import {
+  SERVER_BACKED_COLUMNS,
+  SERVER_BACKED_FACETS,
+  SERVER_BACKED_PARTS,
+} from "./constants.js";
 import { useMachineProvider } from "./hooks/index.js";
 import type { Machine } from "./types.js";
 

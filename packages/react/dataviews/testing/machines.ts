@@ -9,7 +9,7 @@ import {
   declareCapabilities,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { COUNTED_EXACTLY } from "./fixtures.js";
+import { COUNTED_EXACTLY } from "./shared/fixtures.js";
 import type { Machine, MachineFields } from "./types.js";
 
 /** The machine collection every test mounts over. */

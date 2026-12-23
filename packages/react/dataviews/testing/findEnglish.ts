@@ -1,5 +1,5 @@
 import type { DataViewsMessages } from "@canonical/dataviews-core";
-import { MESSAGE_MARK, MESSAGE_SAMPLES } from "./fixtures.js";
+import { MESSAGE_MARK, MESSAGE_SAMPLES } from "./shared/fixtures.js";
 
 /**
  * Where a page's text is the application's data, not the library's words: a
