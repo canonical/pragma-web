@@ -2825,6 +2825,43 @@ describe("DataViewsTable", () => {
     }
   });
 
+  it("ends a drag as its column is hidden: shown again, it has its own width", () => {
+    vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) => {
+      draw(0);
+      return 1;
+    });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const { provider } = renderLoadedTable([buildMachine("m-1", "alpha")], {
+      columns: createColumns({
+        collection: machines,
+        columns: [
+          { field: "name", header: "Name", resizable: true },
+          { field: "status", header: "Status" },
+        ],
+      }),
+    });
+    const readTracks = () =>
+      screen
+        .getByRole("table", { name: "Machines" })
+        .style.getPropertyValue("--data-table-columns");
+    const before = readTracks();
+    fireEvent.pointerDown(screen.getByRole("separator"), {
+      isPrimary: true,
+      clientX: 0,
+    });
+    fireEvent.pointerMove(window, { clientX: 100 });
+    expect(readTracks()).not.toBe(before);
+    act(() => {
+      provider.store.preferences.arrange({ "table.t.hidden": ["name"] });
+    });
+    act(() => {
+      provider.store.preferences.arrange({ "table.t.hidden": [] });
+    });
+    expect(readTracks()).toBe(before);
+  });
+
   it("mounts and publishes its columns at their minimums where there is no ResizeObserver", () => {
     // A runtime with nothing to measure a container by: no width ever
     // arrives, so the table resolves each column at its minimum rather than
