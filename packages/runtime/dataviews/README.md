@@ -2,7 +2,7 @@
 
 Framework-agnostic core for Canonical collection views. It holds the bounded query grammar with its window projection, the collection — schema, record identity and record types, declared once at module scope — observation channels and explicit-ID selection, the filter and action-run records, the query coordinator that owns query/window coherence and the request lifecycle, and the provider that assembles all of it into the one owner a UI binds to and drives the source, the navigation adapter and the saved views it is handed. It also holds the source contract and its first sources, which execute the request identities the coordinator issues. Logic, never markup; framework bindings are wired above this layer.
 
-> **Stability: pre-release / experimental.** The package is unpublished and the API is still consolidating; the surface changes without compatibility until the first release.
+> **Stability: pre-release / experimental.** The package is on npm, and its API is still consolidating: a release may change the surface without compatibility.
 
 ## Installation
 
@@ -12,7 +12,7 @@ bun add @canonical/dataviews-core
 
 ## Status
 
-Under active development; both DataViews packages are unpublished, so the surface changes without compatibility. The root exports what an application calls, and three further entry points carry what bindings call or bytes the root does not:
+Under active development: both DataViews packages are on npm, and a release may change the surface without compatibility. The root exports what an application calls, and three further entry points carry what bindings call or bytes the root does not:
 
 - `@canonical/dataviews-core/bindings` — the machinery every framework binding shares and no application calls: the column geometry (`resolveColumns`, `buildColumnTemplate`, `createColumnLayout`, `createGridInteraction`, `areSizingsEqual`, `readSizingBounds`), the arrangement a table places its columns by (`resolveColumnArrangement`), the row channels a body renders from (`createRowScopes`), the table's status, the entries of its body and the pagination facts a bar offers, each projected from the published state (`resolveDisplayStatus`, `areDisplayStatusesEqual`, `DISPLAY_STATUS_PHASES`, `listDisplayEntries`, `resolvePagination`), the filter records a root builds (`createFilterInputs`), the provider check (`isDataViewsProvider`) and the provider's internal host (`readProviderHost`), the list comparison (`areListsEqual`), the wire key a form control is named by (`spellWireKey`), the parameters a query's members are spelled under (`QUERY_KEYS`), and which of a followed link's refused clauses narrow the result (`isNarrowingIssue`).
 - `@canonical/dataviews-core/indexeddb` — the local-first IndexedDB saved-view store.
@@ -158,7 +158,7 @@ Where the viewer's layers live is the `persistor`, a small record-per-key contra
 type Persistor = {
   readPresentation(target: "default" | { view: string }): Promise<ViewPresentation>;
   patchPresentation(target, patch: PreferencePatch): Promise<{ status: "saved" | "missing" }>;
-  clearPresentation(target, scopes?: readonly PreferenceScope[]): Promise<{ status: "saved" | "missing" }>;
+  clearPresentation(target, scopes?: readonly string[]): Promise<{ status: "saved" | "missing" }>;
   subscribe(listener: () => void): () => void;
 };
 ```

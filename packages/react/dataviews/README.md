@@ -78,8 +78,9 @@ const columns = createColumns({
 const nameMachine = (machine: Machine) => machine.name;
 
 function ExportNames() {
-  const { rows } = useDataViews(machines);
-  const names = useDataViewsValue(rows).entries.map((row) => row.record.name);
+  const { store } = useDataViews(machines);
+  const { rows } = useDataViewsValue(store.result.state);
+  const names = rows.entries.map((row) => row.record.name);
   return <button type="button" onClick={() => exportNames(names)}>Export</button>;
 }
 
