@@ -13,7 +13,9 @@ import type { DataViewsTableProps } from "./types.js";
  * job histories, where users compare records attribute by attribute. Each of
  * its parts is documented as a separate subcomponent.
  *
- * Bound to the enclosing root; throws outside one.
+ * Bound to the enclosing root, whose announcer says what its controls did;
+ * throws outside one, and where `createColumns` declared its columns over
+ * another collection.
  *
  * `import { DataViewsTable } from "@canonical/dataviews-react";`
  *

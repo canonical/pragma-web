@@ -34,7 +34,13 @@ const moveTerm = (
 /**
  * The collection's ordering as a list: each of the reader's terms in precedence
  * order, moved up, moved down or removed through `setSort`. Before scripts run,
- * each change is a link to the ordering it leads to.
+ * each change is a link to the ordering it leads to, where the navigation adapter
+ * spells addresses.
+ *
+ * With no term of the reader's, it says what orders the rows instead: the
+ * source's own order, or nothing. A term whose column a table hides is still
+ * listed, so its sort can be seen and changed here. The root announces the new
+ * ordering, or why the source refused it.
  *
  * @note Impure: moves the focus in layout effects, as a term leaves or
  * scripts take over.

@@ -23,6 +23,13 @@ const readPresentationReason = ({
  * from it, and the way to switch, save, save as, rename and delete. Reads the
  * root provider's view store, and throws without one.
  *
+ * Without JavaScript it says only that the views are unavailable; a link to a
+ * query still works. After a conflict the stored view is the open one: Save
+ * overwrites it, and Revert discards the changes. A name that is empty, only
+ * spaces or another view's is refused beside its input, before anything is
+ * written, and Delete asks first. It also says when the arrangement is not being
+ * saved.
+ *
  * @note Impure: observes the provider's views from an effect.
  *
  * `import { DataViewsSavedViews } from "@canonical/dataviews-react";`

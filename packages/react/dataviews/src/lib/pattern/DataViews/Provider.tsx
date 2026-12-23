@@ -16,7 +16,9 @@ import type { DataViewsProps } from "./types.js";
  * logs, where users narrow a large collection and act on what they find.
  *
  * Mounts the provider for its parts, and says their outcomes through one polite
- * live region.
+ * live region, rendered after its children. A second root over the same provider
+ * has its own region, and says nothing of this one's commands. No element wraps
+ * the children.
  *
  * `import { DataViews } from "@canonical/dataviews-react";`
  *

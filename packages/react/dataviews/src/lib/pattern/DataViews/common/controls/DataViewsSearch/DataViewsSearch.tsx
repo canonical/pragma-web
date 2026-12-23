@@ -40,7 +40,9 @@ const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
  * alternative to manually browsing and scrolling through content.
  *
  * Applies each edit as it is typed, replacing the history entry, and is a GET
- * form before scripts run.
+ * form before scripts run; where the navigation adapter spells no address, the
+ * form waits for scripts. Throws outside a root, and where the root's source
+ * declares no search.
  *
  * `import { DataViewsSearch } from "@canonical/dataviews-react";`
  *
