@@ -146,6 +146,10 @@ instead of sharing it. Keeping them independent means a page may load one, two o
 get the same result — and that each file is fetched, parsed and applied once, which matters because a
 browser treats every `@import` as its own stylesheet and de-duplicates nothing.
 
+A shadow root starts from three files: `layers.css`, `normalize.css` and `reset.css`, in that order. The
+page's rules do not reach into it, though the custom properties inherit. It adds the modifier files its
+own elements use, such as `modifiers.density.css`.
+
 ## Cascade Layers
 
 Everything this package itself ships is in a named layer, and the order is fixed by one statement,
@@ -361,8 +365,8 @@ to add to your root, and the reset applies exactly where it did before.
    The package's statement already names `app`, above every design-system layer, so your rules win by
    layer rather than by accident of order, and you write no statement of your own.
 
-If you import a subpath rather than the package entry — `@canonical/styles/spacing.css` and the five
-other subpaths this package exports — note that a subpath carries no order statement, so the layers it
+If you import a subpath rather than the package entry — `@canonical/styles/spacing.css` or another
+subpath this package exports — note that a subpath carries no order statement, so the layers it
 opens are ordered by wherever they first appear in your own stylesheet. Import the entry point unless
 you have a reason not to.
 
