@@ -1,8 +1,8 @@
+import { isPlainClick } from "@canonical/dataviews-core/bindings";
 import type { MouseEvent, ReactElement } from "react";
 import { useId } from "react";
 import { AssistiveText, ConditionMark } from "../../common/index.js";
 import { useIsHydrated } from "../../hooks/index.js";
-import { isPlainClick } from "../../utils/index.js";
 import { Grid } from "./common/Grid/index.js";
 import type { FilterOptionsOption, FilterOptionsProps } from "./types.js";
 import "./styles.css";

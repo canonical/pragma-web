@@ -5,10 +5,9 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   areDisplayStatusesEqual,
+  assertColumnsOver,
   assertInvariant,
-  type ColumnToSize,
-  createColumnLayout,
-  createGridInteraction,
+  describeStatus,
   isDataViewsProvider,
   listDisplayEntries,
   readProviderHost,
@@ -42,12 +41,7 @@ import {
   DataTableSettingsMenu,
   type SettingsMenuFacts,
 } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import {
-  assertColumnsOver,
-  describeStatus,
-  headFields,
-  readFieldName,
-} from "../../../../../utils/index.js";
+import { headFields, readFieldName } from "../../../../../utils/index.js";
 import { VIRTUALIZED } from "../../../../../virtualization/constants.js";
 import type {
   DataTableVirtualization,
@@ -63,16 +57,10 @@ import {
   StatusRow,
   TableBody,
 } from "./common/index.js";
+import { areColumnModelsEqual, readSizing } from "./common/utils/index.js";
 import {
-  areColumnModelsEqual,
-  pinRowHeader,
-  readSizing,
-} from "./common/utils/index.js";
-import {
-  useColumnArrangement,
   useColumnManagement,
   useHeaderSort,
-  useTableArrangement,
   useTableGeometry,
   useTabStop,
 } from "./hooks/index.js";
@@ -153,18 +141,15 @@ export default function ScopedDataTable<
     );
   }
   const hasSettings = isValidElement(settings);
-  // Where the table keeps its arrangement: under its id in the store's
-  // preferences, or for the mount without one.
-  const arrangement = useTableArrangement(
-    provider.store.preferences,
-    hasSettings,
-    { id },
-  );
+  if (hasSettings && (id === undefined || id === "")) {
+    throw new Error(
+      "DataViewsTable takes an id with settings: its settings are kept under it",
+    );
+  }
   assertColumnsOver(declaredColumns, provider.collection, "DataViewsTable");
-  // Each column headed, its own header or its field's label, and the row
-  // header never hidden.
+  // Each column headed, by its own header or its field's label.
   const columns = useMemo(
-    () => pinRowHeader(headFields(declaredColumns, names)),
+    () => headFields(declaredColumns, names),
     [declaredColumns, names],
   );
   // Observed for as long as the table is mounted: a standalone table is a
@@ -196,52 +181,38 @@ export default function ScopedDataTable<
   const baseId = useId();
   const hydrated = useIsHydrated();
 
-  // The columns the presentation shows, in its order. Both derivations
-  // below are keyed on content, not on array identity: a caller who
-  // rebuilds its column array on every render must not re-mint the layout,
-  // the interaction or one row scope, nor re-render one cell. The two keys
-  // are separate because they answer different questions — a caller's
-  // inline `header` node must not cost anyone a new layout.
-  const rendered = useColumnArrangement(
-    arrangement.table,
-    arrangement.preferences,
+  // The columns as the machine arranges them: their visibility and places,
+  // as the menus offer them and every change to them is announced, and their
+  // geometry. The header row takes the focus a hidden column's own controls
+  // leave.
+  const headerRow = useRef<HTMLTableRowElement>(null);
+  const {
+    columns: arranged,
+    shown: rendered,
+    geometry: { layout, interaction },
+    settings: columnSettings,
+    readOffers,
+    isHideable,
+    resettable,
+    reason,
+    changeColumn,
+    resetColumns,
+    listDestinations,
+  } = useColumnManagement(
+    { provider, messages, names, announce },
     columns,
+    headerRow,
+    { id },
   );
+  // Keyed on content, not on identity: a caller's inline `header` node must
+  // not cost anyone a row scope or a solved width.
   const model = useStableValue(rendered, areColumnModelsEqual);
 
   const fields = useMemo<readonly string[]>(
     () => model.map(readFieldName),
     [model],
   );
-  const declaredTracks = useMemo<readonly ColumnToSize[]>(
-    () =>
-      model.map((column) => ({ id: column.id, sizing: readSizing(column) })),
-    [model],
-  );
-  const columnIds = useMemo(
-    () => declaredTracks.map((track) => track.id),
-    [declaredTracks],
-  );
-
-  // The layout is this table's view over the presentation it keeps its
-  // arrangement in: its widths are read from there and a resize is written
-  // there, so nothing here holds a width of its own.
-  const { table, preferences } = arrangement;
-  const layout = useMemo(
-    () =>
-      createColumnLayout({
-        table,
-        columns: declaredTracks,
-        presentation: preferences,
-      }),
-    [declaredTracks, table, preferences],
-  );
-  const interaction = useMemo(() => createGridInteraction(layout), [layout]);
-  // Subscribed from an effect, never from the render that built it: React
-  // may discard a render — StrictMode double-invokes the body, and a
-  // concurrent render can be thrown away — and a subscription taken at
-  // construction would outlive the interaction nothing else holds.
-  useEffect(() => interaction.observe(), [interaction]);
+  const columnIds = useMemo(() => model.map(({ id }) => id), [model]);
 
   const geometry = useTableGeometry(layout, interaction, columnIds);
   const scopes = useRowScopes(provider, fields);
@@ -269,35 +240,10 @@ export default function ScopedDataTable<
   // of it, the column that claims it, refusals, no-JS destinations, and the
   // actions every header shares, each announcing what it did.
   const headerSort = useHeaderSort(
-    provider,
-    rendered,
-    query.slice,
-    query.window,
-    messages,
-    names,
-    announce,
+    { provider, messages, names, announce },
+    arranged,
   );
 
-  // The columns' visibility and places, as the settings menu offers them
-  // and every change to them is announced. The header row takes the focus a
-  // hidden column's own controls leave.
-  const headerRow = useRef<HTMLTableRowElement>(null);
-  const {
-    settings: columnSettings,
-    readOffers,
-    resettable,
-    reason,
-    changeColumn,
-    resetColumns,
-    listDestinations,
-  } = useColumnManagement(
-    provider,
-    arrangement,
-    columns,
-    headerRow,
-    messages,
-    announce,
-  );
   // One value while none of it changes, so a frame of a resize re-renders
   // no settings menu.
   const menu = useMemo<SettingsMenuFacts>(
@@ -468,7 +414,7 @@ export default function ScopedDataTable<
                       column={column}
                       sortable={sortable}
                       scope={readScope(field)}
-                      precedence={headerSort.precedences.get(field) ?? null}
+                      precedence={headerSort.places.get(field) ?? null}
                       primary={column.id === headerSort.primaryColumnId}
                       // Spelled only while it is rendered: once scripts take over
                       // the header is a button, and nothing reads a destination.
@@ -484,12 +430,13 @@ export default function ScopedDataTable<
                       removable={headerSort.stated.has(field)}
                       onPlace={headerSort.placeColumn}
                       onRemoveFromSort={headerSort.removeFromSort}
+                      hideable={isHideable(column.id)}
                       offers={readOffers(column.id)}
                       columnsReason={reason}
                       onChangeColumn={changeColumn}
                       interaction={interaction}
                       resizable={isResizable(column, position)}
-                      bounds={readSizingBounds(layout.readDeclared(column.id))}
+                      bounds={readSizingBounds(readSizing(column))}
                       // Solved for every rendered column, in the same order.
                       width={assertInvariant(
                         geometry.widths.at(position),

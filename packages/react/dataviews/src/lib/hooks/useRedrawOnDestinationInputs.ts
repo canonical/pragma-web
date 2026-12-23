@@ -2,9 +2,8 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { useCallback, useSyncExternalStore } from "react";
-import { subscribeToDestinationInputs } from "../utils/index.js";
+import { watchDestinations } from "@canonical/dataviews-core/bindings";
+import { useMemo, useSyncExternalStore } from "react";
 import type {
   UseRedrawOnDestinationInputsProps,
   UseRedrawOnDestinationInputsResult,
@@ -12,10 +11,8 @@ import type {
 
 /**
  * Redraw when the saved view open beside the query, or the navigation's
- * other parameters, move — either can move without the query, and the
- * destinations a render spells read both. Their text is what React
- * compares, so a notification that leaves both as they were redraws
- * nothing.
+ * other parameters, move: either can move without the query, and the
+ * destinations a render spells read both.
  *
  * @note Impure: subscribes to the open view and the navigation while mounted.
  */
@@ -25,16 +22,11 @@ export default function useRedrawOnDestinationInputs<
 >(
   ...[provider]: UseRedrawOnDestinationInputsProps<TFields, TRow>
 ): UseRedrawOnDestinationInputsResult {
-  const { navigation, view } = readProviderHost(provider);
-  const subscribe = useCallback(
-    (listener: () => void) =>
-      subscribeToDestinationInputs({ view, navigation }, listener),
-    [view, navigation],
+  const destinations = useMemo(() => watchDestinations(provider), [provider]);
+  useSyncExternalStore(
+    destinations.subscribe,
+    destinations.get,
+    destinations.get,
   );
-  const read = useCallback(
-    () => `${view.get() ?? ""}\u0000${navigation.read().toString()}`,
-    [view, navigation],
-  );
-  useSyncExternalStore(subscribe, read, read);
   return undefined;
 }

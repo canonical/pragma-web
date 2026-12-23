@@ -1,6 +1,5 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ORDERING_TOPIC } from "../common/index.js";
 import useAnnouncer from "./useAnnouncer.js";
 
 describe("useAnnouncer", () => {
@@ -14,8 +13,8 @@ describe("useAnnouncer", () => {
     const { result } = renderHook(() => useAnnouncer());
     const announce = vi.fn();
     result.current.ref.current = { announce };
-    result.current.announce("Sorted by name", ORDERING_TOPIC);
-    expect(announce).toHaveBeenCalledWith("Sorted by name", ORDERING_TOPIC);
+    result.current.announce("Sorted by name", "ordering");
+    expect(announce).toHaveBeenCalledWith("Sorted by name", "ordering");
   });
 
   it("holds one identity across renders", () => {

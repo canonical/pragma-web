@@ -1,36 +1,43 @@
 import {
+  assertInvariant,
+  createColumnResize,
+} from "@canonical/dataviews-core/bindings";
+import {
   type ReactElement,
   type PointerEvent as ReactPointerEvent,
   useContext,
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
-  useState,
 } from "react";
 import { MessagesContext } from "../../../../../../../common/index.js";
+import {
+  useDataViewsValue,
+  useStableCallback,
+} from "../../../../../../../hooks/index.js";
 import { composeMessage } from "../../../../../../../utils/index.js";
 import type { ResizeHandleProps } from "./types.js";
 
 const componentCssClassName = "ds data-table-resize-handle";
 
-/** How far one keyboard step moves a column edge. */
-const KEYBOARD_STEP = 16;
-
-/**
- * How far a press may travel, in CSS pixels, and still be a press rather
- * than a drag. One value for every pointer type: a finger wobbles further
- * than a mouse, and this is wide enough for both.
- */
-const PRESS_SLOP = 8;
-
 /** What ends the wait for a consumed press's click: whatever comes next. */
 const ENDS_OF_A_PRESS = ["pointerdown", "pointercancel", "keydown"] as const;
 
-/** Whether the header cell a control sits in lays its text out right to left. */
-const isRightToLeft = (control: Element): boolean => {
-  const cell = control.closest("th") ?? control;
-  return getComputedStyle(cell).direction === "rtl";
+/**
+ * The header cell a control sits in, whose direction and edges the column's
+ * are; a handle with no cell around it is its own.
+ */
+const findCell = (control: HTMLElement): HTMLElement =>
+  control.closest("th") ?? control;
+
+/** Run something as the browser next draws; the answer calls it off. */
+const requestFrame = (run: () => void): (() => void) => {
+  const frame = requestAnimationFrame(run);
+  return () => {
+    cancelAnimationFrame(frame);
+  };
 };
 
 /**
@@ -130,26 +137,14 @@ export default function ResizeHandle({
   className,
   ...rest
 }: ResizeHandleProps): ReactElement {
-  // The live drag's teardown, held across the re-renders its own previews
-  // cause: listeners registered by one render must be removed by the same
-  // closure, not by whatever identity the next render produces.
   const messages = useContext(MessagesContext);
-  const teardown = useRef<(() => void) | null>(null);
-  // The control whose edge just moved, until the render showing the move has
-  // brought it into view. A drag in progress keeps it set.
-  const moved = useRef<HTMLElement | null>(null);
-  // The listener waiting for the press that places the edge, held as the
-  // drag's teardown is.
-  const placement = useRef<(() => void) | null>(null);
-  // Whether a press has started placing the edge, waiting for the press
-  // that says where the column should end.
-  const [placing, setPlacing] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
+  const readStrip = (): HTMLDivElement =>
+    assertInvariant(strip.current, "a mounted resize handle");
   const hintId = useId();
   /** The hint while placing: where to press next, by the column's name. */
   const describePlacement = () =>
     composeMessage((place) => messages.columnEndPlacement(place(name)));
-
-  const clamp = (next: number): number => Math.min(max, Math.max(min, next));
 
   // The width the column has now: a press placing the edge lands after
   // renders the arrow keys may have caused, so it must not read the width
@@ -158,211 +153,139 @@ export default function ResizeHandle({
   useLayoutEffect(() => {
     liveWidth.current = width;
   });
+  const read = useStableCallback(() => ({
+    width: liveWidth.current,
+    bounds: { min, max },
+    direction:
+      getComputedStyle(findCell(readStrip())).direction === "rtl"
+        ? ("rtl" as const)
+        : ("ltr" as const),
+  }));
+  const onPlacing = useStableCallback(() => {
+    announce(describePlacement());
+  });
+  const resize = useMemo(
+    () =>
+      createColumnResize({
+        column: columnId,
+        interaction,
+        read,
+        onPlacing,
+        requestFrame,
+      }),
+    [columnId, interaction, read, onPlacing],
+  );
+  useEffect(() => resize.cancel, [resize]);
+  const mode = useDataViewsValue(resize.state);
+  const placing = mode === "placing";
 
+  // Whether this edge moved, until the render showing the move has brought
+  // it into view. A drag in progress keeps it set.
+  const hasMoved = useRef(false);
+  useEffect(
+    () =>
+      interaction.state.subscribe(() => {
+        const state = interaction.state.get();
+        hasMoved.current ||=
+          state.status === "resizing" && state.columnId === columnId;
+      }),
+    [interaction, columnId],
+  );
   useLayoutEffect(() => {
-    const control = moved.current;
-    if (control === null) {
-      return;
-    }
-    if (teardown.current === null) {
-      moved.current = null;
-    }
-    reveal(control);
+    if (!hasMoved.current) return;
+    hasMoved.current = resize.state.get() === "dragging";
+    reveal(readStrip());
   });
 
-  const abandonDrag = (): void => {
-    teardown.current?.();
-    teardown.current = null;
-  };
-
-  const endPlacing = (): void => {
-    placement.current?.();
-    placement.current = null;
-    setPlacing(false);
-  };
-
-  useEffect(
-    () => () => {
-      teardown.current?.();
-      teardown.current = null;
-      placement.current?.();
-      placement.current = null;
-    },
-    [],
-  );
-
-  const beginDrag = (control: HTMLElement, clientX: number): void => {
-    // A second pointer can go down before the first comes up — trivially,
-    // on touch. The drag already running is abandoned here rather than
-    // stranding its three window listeners and a pending frame.
-    abandonDrag();
-    moved.current = control;
-    interaction.startResize(columnId, clientX, width);
-    let frame = 0;
-    let latestX = clientX;
-    // Right to left, the edge moves the other way from the pointer.
-    const sign = isRightToLeft(control) ? -1 : 1;
-    /** The pointer position that lands on the clamped width at `x`. */
-    const aimAt = (x: number): number =>
-      clientX + clamp(width + sign * (x - clientX)) - width;
-    // Whether the pointer has travelled the slop: only that makes the
-    // gesture a drag, and nothing is previewed until it has, so a wobble
-    // within the slop stays a press however long it lasts.
-    let dragged = false;
-
-    const onPointerMove = (event: PointerEvent): void => {
-      latestX = event.clientX;
-      if (!dragged) {
-        if (Math.abs(latestX - clientX) < PRESS_SLOP) {
-          return;
-        }
-        dragged = true;
-      }
-      if (frame !== 0) {
-        return;
-      }
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        // The pointer is translated to the position that lands on the
-        // clamped width, so the edge stops at a bound and stays there.
-        interaction.preview(aimAt(latestX));
-      });
+  // A drag follows the pointer anywhere in the window.
+  useEffect(() => {
+    if (mode !== "dragging") return;
+    const drag = new AbortController();
+    const options = { signal: drag.signal };
+    window.addEventListener(
+      "pointermove",
+      ({ clientX }) => resize.pointerMove(clientX),
+      options,
+    );
+    window.addEventListener(
+      "pointerup",
+      ({ clientX }) => resize.pointerUp(clientX),
+      options,
+    );
+    window.addEventListener("pointercancel", resize.cancel, options);
+    return () => {
+      drag.abort();
     };
-    const onPointerUp = (event: PointerEvent): void => {
-      latestX = event.clientX;
-      dragged ||= Math.abs(latestX - clientX) >= PRESS_SLOP;
-      // Stopping cancels a frame still pending; the release publishes its
-      // own position instead, so what is committed is where it let go.
-      abandonDrag();
-      if (dragged) {
-        const target = aimAt(latestX);
-        if (Math.abs(target - clientX) < 0.5) {
-          // Back where it started, or held at a bound: nothing to commit.
-          interaction.cancel();
-          return;
-        }
-        interaction.preview(target);
-        interaction.commit();
-        return;
-      }
-      // A press, not a drag: it commits nothing, and starts placing.
-      interaction.cancel();
-      beginPlacing(control);
-    };
-    const onPointerCancel = (): void => {
-      abandonDrag();
-      interaction.cancel();
-    };
-    const stop = (): void => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerCancel);
-      if (frame !== 0) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      }
-    };
+  }, [mode, resize]);
 
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerCancel);
-    teardown.current = stop;
-  };
-
-  /** Move the edge to a width, through the commands a drag uses. */
-  const resizeTo = (target: HTMLElement, next: number): void => {
-    const current = liveWidth.current;
-    if (Math.abs(next - current) < 0.5) {
-      // At a bound, to within the solver's rounding: nothing moves, and
-      // nothing is committed.
-      return;
-    }
-    moved.current = target;
-    interaction.startResize(columnId, 0, current);
-    interaction.preview(next - current);
-    interaction.commit();
-  };
-
-  const step = (target: HTMLElement, delta: number): void => {
-    resizeTo(target, clamp(width + delta));
-  };
-
-  /**
-   * Start placing the edge: the next primary press anywhere decides. Inside
-   * the header row — or level with it in the table, past the row's end,
-   * where a column can be widened into the space the table leaves — it
-   * moves the edge to that point and is consumed; anywhere else it ends
-   * placing and does its own job. The handle's own press is the handle's to
-   * end. The hint is said once, as placing starts.
-   */
-  const beginPlacing = (target: HTMLElement): void => {
-    const cell = target.closest("th");
-    const row = cell?.closest("tr") ?? null;
-    const onPress = (event: PointerEvent): void => {
+  // While placing, the next primary press anywhere decides. Inside the
+  // header row — or level with it in the table, past the row's end, where a
+  // column can be widened into the space the table leaves — it moves the
+  // edge to that point and is consumed; anywhere else it ends placing and
+  // does its own job. The handle's own press is the handle's to end.
+  useEffect(() => {
+    if (mode !== "placing") return;
+    const control = assertInvariant(strip.current, "a mounted resize handle");
+    const cell = findCell(control);
+    const row = cell.closest("tr");
+    const placement = new AbortController();
+    const { signal } = placement;
+    const handlePress = (event: PointerEvent): void => {
       const pressed = event.target;
       if (
         !isPrimaryPress(event) ||
-        (pressed instanceof Node && target.contains(pressed))
+        (pressed instanceof Node && control.contains(pressed))
       ) {
         return;
       }
-      endPlacing();
       if (
-        cell === null ||
         row === null ||
         !(pressed instanceof Node) ||
         !isInHeaderRow(row, pressed, event.clientY)
       ) {
+        resize.place(null);
         return;
       }
       event.preventDefault();
       event.stopPropagation();
       swallowNextClick();
-      const box = cell.getBoundingClientRect();
-      const rightToLeft = getComputedStyle(cell).direction === "rtl";
-      resizeTo(
-        target,
-        clamp(
-          rightToLeft ? box.right - event.clientX : event.clientX - box.left,
-        ),
+      const { left, right } = cell.getBoundingClientRect();
+      const isRightToLeft = getComputedStyle(cell).direction === "rtl";
+      resize.place(
+        isRightToLeft ? right - event.clientX : event.clientX - left,
       );
     };
     // Escape ends placing wherever focus is in the header cell: the sort
     // control or the menu trigger hears it as well as the handle.
-    const onEscape = (event: KeyboardEvent): void => {
-      if (
-        event.key === "Escape" &&
-        event.target instanceof Node &&
-        cell?.contains(event.target) === true
-      ) {
-        endPlacing();
+    const handleKeyDown = ({ key, target }: KeyboardEvent): void => {
+      if (key === "Escape" && target instanceof Node && cell.contains(target)) {
+        resize.cancel();
       }
     };
     // Focus leaving the header cell ends placing, from whichever of its
     // controls it leaves; the window losing focus is not the reader leaving
     // the column.
-    // A handle with no cell around it is its own scope.
-    const scope: HTMLElement = cell ?? target;
-    const onFocusOut = (event: FocusEvent): void => {
-      const next = event.relatedTarget;
+    const handleFocusOut = ({ relatedTarget }: FocusEvent): void => {
       if (
-        scope.ownerDocument.hasFocus() &&
-        !(next instanceof Node && scope.contains(next))
+        cell.ownerDocument.hasFocus() &&
+        !(relatedTarget instanceof Node && cell.contains(relatedTarget))
       ) {
-        endPlacing();
+        resize.cancel();
       }
     };
-    window.addEventListener("pointerdown", onPress, true);
-    window.addEventListener("keydown", onEscape, true);
-    scope.addEventListener("focusout", onFocusOut);
-    placement.current = () => {
-      window.removeEventListener("pointerdown", onPress, true);
-      window.removeEventListener("keydown", onEscape, true);
-      scope.removeEventListener("focusout", onFocusOut);
+    window.addEventListener("pointerdown", handlePress, {
+      capture: true,
+      signal,
+    });
+    window.addEventListener("keydown", handleKeyDown, {
+      capture: true,
+      signal,
+    });
+    cell.addEventListener("focusout", handleFocusOut, { signal });
+    return () => {
+      placement.abort();
     };
-    setPlacing(true);
-    announce(describePlacement());
-  };
+  }, [mode, resize]);
 
   return (
     <div
@@ -375,6 +298,7 @@ export default function ResizeHandle({
           name. */}
       {/* biome-ignore lint/a11y/useSemanticElements: <hr>, the semantic separator, cannot carry the resizer's focus, keyboard handlers or aria-valuenow */}
       <div
+        ref={strip}
         role="separator"
         className="strip"
         tabIndex={0}
@@ -386,34 +310,10 @@ export default function ResizeHandle({
         aria-valuemax={Number.isFinite(max) ? max : undefined}
         aria-valuetext={messages.columnWidth(Math.round(width))}
         onPointerDown={(event) => {
-          if (!isPrimaryPress(event)) {
-            return;
-          }
-          if (placing) {
-            // A press on the handle again ends placing, and begins nothing.
-            endPlacing();
-            return;
-          }
-          beginDrag(event.currentTarget, event.clientX);
+          if (isPrimaryPress(event)) resize.pointerDown(event.clientX);
         }}
         onKeyDown={(event) => {
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            // The arrow towards the trailing edge widens the column.
-            const widen = isRightToLeft(event.currentTarget)
-              ? "ArrowLeft"
-              : "ArrowRight";
-            step(
-              event.currentTarget,
-              event.key === widen ? KEYBOARD_STEP : -KEYBOARD_STEP,
-            );
-          } else if (event.key === "Escape") {
-            abandonDrag();
-            interaction.cancel();
-            endPlacing();
-          } else {
-            return;
-          }
-          event.preventDefault();
+          if (resize.press(event)) event.preventDefault();
         }}
       />
       {/* Under the heading while placing, describing the handle. */}

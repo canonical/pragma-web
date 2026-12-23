@@ -72,6 +72,7 @@ const mount = (props: CaseProps = {}) => {
         hydrated
         reason={null}
         removable={false}
+        hideable={true}
         offers={NONE}
         columnsReason={null}
         interaction={createGridInteraction(layout)}
@@ -276,6 +277,7 @@ describe("HeaderCell", () => {
             hydrated
             reason={null}
             removable={false}
+            hideable={true}
             offers={NONE}
             columnsReason={null}
             interaction={createGridInteraction(

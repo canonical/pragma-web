@@ -1,12 +1,14 @@
 import type { PreferencesState } from "@canonical/dataviews-core";
-import type { ViewOutcome } from "@canonical/dataviews-core/bindings";
+import {
+  describeViewStatus,
+  type ViewOutcome,
+} from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
 import { type ReactElement, useEffect, useId, useRef } from "react";
 import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { DeleteConfirm, NameForm } from "./common/index.js";
-import describeViewStatus from "./describeViewStatus.js";
 import { usePanelFocus } from "./hooks/index.js";
 import type { DataViewsSavedViewsProps } from "./types.js";
 import "./styles.css";

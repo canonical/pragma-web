@@ -34,7 +34,9 @@ const mount = (columns: readonly ColumnToSize[]) => {
   });
   const interaction = createGridInteraction(layout);
   const ids = columns.map((column) => column.id);
-  const hook = renderHook(() => useTableGeometry(layout, interaction, ids));
+  const hook = renderHook(() =>
+    useTableGeometry(layout.state, interaction, ids),
+  );
   return { layout, interaction, hook };
 };
 

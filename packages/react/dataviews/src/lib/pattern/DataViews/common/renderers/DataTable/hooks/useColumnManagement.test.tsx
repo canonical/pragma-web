@@ -7,7 +7,7 @@
 
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import {
-  createMemoryPresentation,
+  resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
 import {
@@ -16,9 +16,10 @@ import {
   createMachineProvider,
   createStandInPersistor,
   createStandInViewStore,
+  type MachineProvider,
   waitForState,
 } from "@canonical/dataviews-core/testing";
-import { act, renderHook, waitFor } from "@testing-library/react";
+import { act, render, renderHook, waitFor } from "@testing-library/react";
 import { createRef, type ReactNode } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { HeadedDataTableColumn } from "../common/index.js";
@@ -28,6 +29,17 @@ const columns: readonly HeadedDataTableColumn[] = [
   { id: "name", header: "Name" },
   { id: "status", header: "Status" },
 ];
+
+/** A table's scope over a provider, whose announcements go to `announce`. */
+const scopeOf = (
+  provider: MachineProvider,
+  announce: (message: ReactNode) => void,
+) => ({
+  provider,
+  messages: resolveMessages(),
+  names: resolveLabels(provider.collection),
+  announce,
+});
 
 /**
  * The hook over a provider, with a header row the test builds or none, and
@@ -45,25 +57,24 @@ const mountHook = (
   Object.assign(headerRow, { current: row });
   const announce = vi.fn<(message: ReactNode) => void>();
   const hook = renderHook(() =>
-    useColumnManagement(
-      provider,
-      { table, preferences: provider.store.preferences, shared: true },
-      declared,
-      headerRow,
-      resolveMessages(),
-      announce,
-    ),
+    useColumnManagement(scopeOf(provider, announce), declared, headerRow, {
+      id: table,
+    }),
   );
   return { provider, hook, announce };
 };
 
-/** A header row of cells, each holding a button named for its column, or none. */
+/**
+ * A header row of cells, each by the column it heads, holding a button named
+ * for it, or none.
+ */
 const buildHeaderRow = (
-  cells: readonly (string | null)[],
+  cells: Readonly<Record<string, string | null>>,
 ): HTMLTableRowElement => {
   const row = document.createElement("tr");
-  for (const name of cells) {
+  for (const [id, name] of Object.entries(cells)) {
     const cell = document.createElement("th");
+    cell.dataset["control"] = `heading:${id}`;
     if (name !== null) {
       const button = document.createElement("button");
       button.textContent = name;
@@ -88,12 +99,10 @@ describe("useColumnManagement", () => {
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
-        provider,
-        { table: "t", preferences: provider.store.preferences, shared: true },
+        scopeOf(provider, vi.fn()),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        vi.fn(),
+        { id: "t" },
       ),
     );
     expect(provider.views?.state.get().listing.status).toBe("pending");
@@ -122,12 +131,10 @@ describe("useColumnManagement", () => {
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
-        provider,
-        { table: "t", preferences: provider.store.preferences, shared: true },
+        scopeOf(provider, vi.fn()),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        vi.fn(),
+        { id: "t" },
       ),
     );
     await waitFor(() =>
@@ -153,16 +160,9 @@ describe("useColumnManagement", () => {
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
-        provider,
-        {
-          table: "table",
-          preferences: createMemoryPresentation(),
-          shared: false,
-        },
+        scopeOf(provider, vi.fn()),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        vi.fn(),
       ),
     );
     expect(hook.result.current).toHaveProperty("reason", null);
@@ -175,16 +175,9 @@ describe("useColumnManagement", () => {
     const announce = vi.fn();
     const { result } = renderHook(() =>
       useColumnManagement(
-        provider,
-        {
-          table: "table",
-          preferences: createMemoryPresentation(),
-          shared: false,
-        },
+        scopeOf(provider, announce),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        announce,
       ),
     );
     expect(result.current.resettable).toBe(false);
@@ -210,12 +203,10 @@ describe("useColumnManagement", () => {
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
-        provider,
-        { table: "t", preferences: provider.store.preferences, shared: true },
+        scopeOf(provider, vi.fn()),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        vi.fn(),
+        { id: "t" },
       ),
     );
     await waitFor(() =>
@@ -233,12 +224,10 @@ describe("useColumnManagement", () => {
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
-        provider,
-        { table: "t", preferences: provider.store.preferences, shared: true },
+        scopeOf(provider, vi.fn()),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        vi.fn(),
+        { id: "t" },
       ),
     );
     expect(provider.views?.state.get().listing.status).toBe("pending");
@@ -288,12 +277,10 @@ describe("useColumnManagement", () => {
     const announce = vi.fn<(message: ReactNode) => void>();
     const hook = renderHook(() =>
       useColumnManagement(
-        provider,
-        { table: "t", preferences, shared: true },
+        scopeOf(provider, announce),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        announce,
+        { id: "t" },
       ),
     );
     await waitForState(
@@ -361,16 +348,9 @@ describe("useColumnManagement", () => {
     });
     const { result } = renderHook(() =>
       useColumnManagement(
-        provider,
-        {
-          table: "table",
-          preferences: createMemoryPresentation(),
-          shared: false,
-        },
+        scopeOf(provider, () => {}),
         columns,
         createRef<HTMLTableRowElement>(),
-        resolveMessages(),
-        () => {},
       ),
     );
     expect(result.current.listDestinations()).toBeNull();
@@ -397,6 +377,56 @@ describe("useColumnManagement", () => {
       hook.result.current.resetColumns();
     });
     expect(announce).toHaveBeenLastCalledWith("Table settings reset");
+  });
+
+  it("puts a heading that is no text into the sentence as it is drawn", () => {
+    const { hook, announce } = mountHook(null, [
+      { id: "name", header: <em>Name</em> },
+      { id: "status", header: "Status" },
+    ]);
+    act(() => {
+      hook.result.current.changeColumn("name", "hide");
+    });
+    const { container } = render(announce.mock.lastCall?.[0]);
+    expect(container.innerHTML).toBe("<em>Name</em> hidden");
+  });
+
+  it("keeps the columns shown at one reference until one says something else", () => {
+    const { provider } = createMachineProvider();
+    const scope = scopeOf(provider, vi.fn());
+    const { result, rerender } = renderHook(
+      ({ declared }) =>
+        useColumnManagement(scope, declared, createRef<HTMLTableRowElement>(), {
+          id: "t",
+        }),
+      { initialProps: { declared: columns } },
+    );
+    const { shown, settings } = result.current;
+    act(() => {
+      provider.store.preferences.arrange({ "table.t.width.name": 180 });
+    });
+    rerender({ declared: columns.map((column) => ({ ...column })) });
+    expect(result.current.shown).toBe(shown);
+    expect(result.current.settings).toBe(settings);
+    rerender({ declared: [{ id: "name", header: "Host" }] });
+    expect(result.current.shown).toEqual([{ id: "name", header: "Host" }]);
+  });
+
+  it("keeps a table without an id as it is arranged when its provider changes", () => {
+    const { result, rerender } = renderHook(
+      ({ scope }) =>
+        useColumnManagement(scope, columns, createRef<HTMLTableRowElement>()),
+      {
+        initialProps: {
+          scope: scopeOf(createMachineProvider().provider, vi.fn()),
+        },
+      },
+    );
+    act(() => {
+      result.current.changeColumn("status", "hide");
+    });
+    rerender({ scope: scopeOf(createMachineProvider().provider, vi.fn()) });
+    expect(result.current.shown.map(({ id }) => id)).toEqual(["name"]);
   });
 
   it("says a column that cannot be hidden is always shown, and changes nothing", () => {
@@ -427,7 +457,7 @@ describe("useColumnManagement", () => {
   });
 
   it("moves the focus a hidden column took with it to the header control standing where it stood", () => {
-    const row = buildHeaderRow(["Name"]);
+    const row = buildHeaderRow({ name: "Name" });
     const { hook } = mountHook(row);
     act(() => {
       (document.activeElement as HTMLElement | null)?.blur();
@@ -438,21 +468,25 @@ describe("useColumnManagement", () => {
   });
 
   it("walks past headings holding no control, the nearest after then before, never to the settings first", () => {
-    const row = buildHeaderRow([null, "Before", null, null]);
-    const settings = document.createElement("div");
-    settings.setAttribute("role", "columnheader");
-    settings.className = "ds data-table-settings-cell";
+    const declared: readonly HeadedDataTableColumn[] = [
+      { id: "gone", header: "Gone" },
+      { id: "bare", header: "Bare" },
+      { id: "after", header: "After" },
+    ];
+    const row = buildHeaderRow({ bare: null, after: "After" });
+    const settings = document.createElement("th");
+    settings.dataset["control"] = "settings";
     settings.append(document.createElement("button"));
     row.append(settings);
-    const { hook } = mountHook(row);
+    const { hook } = mountHook(row, declared);
     act(() => {
       (document.activeElement as HTMLElement | null)?.blur();
-      hook.result.current.changeColumn("name", "hide");
+      hook.result.current.changeColumn("gone", "hide");
     });
     // The first heading, standing where the hidden column stood, holds no
     // control: the nearest after it holding one takes it, not the settings.
     expect(row.querySelector("button")).toHaveFocus();
-    expect(row.querySelector("button")?.textContent).toBe("Before");
+    expect(row.querySelector("button")?.textContent).toBe("After");
   });
 
   it("walks back to the nearest heading before where the hidden column stood, not the farthest", () => {
@@ -462,7 +496,7 @@ describe("useColumnManagement", () => {
       { id: "gone", header: "Gone" },
       { id: "bare", header: "Bare" },
     ];
-    const row = buildHeaderRow(["Far", "Near", null]);
+    const row = buildHeaderRow({ far: "Far", near: "Near", bare: null });
     const { hook } = mountHook(row, declared);
     act(() => {
       (document.activeElement as HTMLElement | null)?.blur();
@@ -471,6 +505,21 @@ describe("useColumnManagement", () => {
     // Nothing from where it stood onward holds a control: the heading just
     // before it does, and takes the focus.
     expect(document.activeElement?.textContent).toBe("Near");
+  });
+
+  it("leaves focus on the heading that has it when another column is hidden", () => {
+    const declared = ["name", "status", "cores"].map((id) => ({
+      id,
+      header: id,
+    }));
+    const row = buildHeaderRow({ name: "Name", cores: "Cores" });
+    const { hook } = mountHook(row, declared);
+    const name = row.querySelector("button");
+    act(() => {
+      name?.focus();
+      hook.result.current.changeColumn("status", "hide");
+    });
+    expect(name).toHaveFocus();
   });
 
   it("says nothing when the last shown column, hideable, is asked to hide", () => {
@@ -487,7 +536,7 @@ describe("useColumnManagement", () => {
   });
 
   it("leaves focus that is somewhere, and has nowhere to put focus that is not", () => {
-    const row = buildHeaderRow(["Name"]);
+    const row = buildHeaderRow({ name: "Name" });
     const elsewhere = document.createElement("button");
     document.body.append(elsewhere);
     onTestFinished(() => {
@@ -503,7 +552,7 @@ describe("useColumnManagement", () => {
       hook.result.current.changeColumn("status", "show");
     });
     // A header cell with no control, and a table with no header row.
-    const bare = mountHook(buildHeaderRow([null]));
+    const bare = mountHook(buildHeaderRow({ name: null }));
     act(() => {
       elsewhere.blur();
       bare.hook.result.current.changeColumn("status", "hide");

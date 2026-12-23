@@ -5,14 +5,18 @@
  */
 
 import type { ComponentProps, ReactNode, Ref } from "react";
-import type { ORDERING_TOPIC, SORT_REFUSAL_TOPIC } from "./constants.js";
 
 /**
  * A topic an announcement can stand under: an outcome with one latest
  * answer. Every topic a part speaks under is named here, so a misspelling is
  * a type error rather than an announcement nothing ever replaces.
+ *
+ * What the rows are ordered by, and why they are not ordered as asked, are
+ * two answers: a refusal stands beside the ordering it met. An outcome with a
+ * subject of its own for every instance, such as a column that is always
+ * shown, stands under no topic, and is read as often as it is said.
  */
-export type AnnouncerTopic = typeof ORDERING_TOPIC | typeof SORT_REFUSAL_TOPIC;
+export type AnnouncerTopic = "ordering" | "sort-refusal";
 
 /** What a root holds of its announcer: the way to say something. */
 export type AnnouncerHandle = {

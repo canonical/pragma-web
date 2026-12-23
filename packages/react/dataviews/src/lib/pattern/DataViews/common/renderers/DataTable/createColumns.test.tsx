@@ -3,6 +3,7 @@ import {
   createCollection,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
+import { assertColumnsOver } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
@@ -11,7 +12,6 @@ import {
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createWorkloadProvider } from "../../../../../../../testing/index.js";
-import { readColumnRegistry } from "../../../../../utils/index.js";
 import { DataViewsTable } from "../DataViewsTable/index.js";
 import createColumns from "./createColumns.js";
 
@@ -198,7 +198,11 @@ describe("createColumns", () => {
         collection: machines,
         columns: [{ field: "name", header: "Name" }],
       });
-      expect(readColumnRegistry().get(columns)).toBe(machines);
+      expect(() => assertColumnsOver(columns, machines, "Table")).not.toThrow();
+      const { collection } = createWorkloadProvider().provider;
+      expect(() => assertColumnsOver(columns, collection, "Table")).toThrow(
+        "declared over another collection",
+      );
     });
   });
 });

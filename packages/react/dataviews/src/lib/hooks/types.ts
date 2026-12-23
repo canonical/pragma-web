@@ -14,6 +14,10 @@ import type {
   SelectionGroup,
 } from "@canonical/dataviews-core";
 import type {
+  BindingContext,
+  FocusTarget,
+  Machine,
+  PageSelection,
   ResolvedLabels,
   RowScopes,
 } from "@canonical/dataviews-core/bindings";
@@ -75,19 +79,8 @@ export type UseSelectAllOnPageProps = readonly [
   ids: readonly string[],
 ];
 
-/**
- * What `useSelectAllOnPage` returns: whether every record on the page is
- * selected, whether only some are, and the toggle that selects or clears them
- * all.
- */
-export type UseSelectAllOnPageResult = {
-  /** Every identity on the page is selected, and the page has at least one. */
-  readonly checked: boolean;
-  /** Some identities on the page are selected, but not all. */
-  readonly mixed: boolean;
-  /** Clear the page's identities when checked, otherwise add them all. */
-  readonly toggle: () => void;
-};
+/** What `useSelectAllOnPage` returns: how much of the page is selected, and its toggle. */
+export type UseSelectAllOnPageResult = PageSelection;
 
 /** What `useHydrationFocusHandoff` takes: whether scripts have taken over. */
 export type UseHydrationFocusHandoffProps = readonly [hydrated: boolean];
@@ -219,6 +212,86 @@ export type UseRowScopesProps<
 /** The row-scope registry `useRowScopes` mints for one renderer. */
 export type UseRowScopesResult<TRow extends object = RowRecord> =
   RowScopes<TRow>;
+
+/** What a part hands a machine of its root: the provider, and its words. */
+export type MachineScope<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object,
+> = Pick<
+  BindingContext<TFields, TRow, ReactNode>,
+  "provider" | "messages" | "names"
+> & {
+  /** Says an outcome through the root's announcer. */
+  readonly announce: (message: ReactNode, topic?: AnnouncerTopic) => void;
+};
+
+/**
+ * What `useMachine` takes: the core's function that creates the machine, the
+ * provider and words of the root, and the machine's config, held at one
+ * reference while it says the same.
+ */
+export type UseMachineProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object,
+  TConfig extends object,
+  TMachine extends Pick<
+    Machine<unknown, TConfig, ReactNode>,
+    "observe" | "update"
+  >,
+> = readonly [
+  create: (
+    context: BindingContext<TFields, TRow, ReactNode>,
+    config: TConfig,
+  ) => TMachine,
+  scope: MachineScope<TFields, TRow>,
+  config: TConfig,
+];
+
+/** What `useMachine` returns: one machine for as long as its provider is. */
+export type UseMachineResult<TMachine> = TMachine;
+
+/**
+ * What `useFocusRequest` takes: the part's element, and the machine that asks
+ * for focus. The ids the machine gives its controls stand in `data-control`,
+ * on the control, on the part, or on what holds the control.
+ */
+export type UseFocusRequestProps = readonly [
+  part: RefObject<HTMLElement | null>,
+  machine: {
+    readonly state: ReadonlyChannel<{ readonly focus: FocusTarget | null }>;
+    /** Called once a request was handled, whether or not focus moved. */
+    readonly focused: () => void;
+  },
+  options?: {
+    /** Leave focus on any control that still has it, in the part or not. */
+    readonly onlyIfLost?: boolean | undefined;
+  },
+];
+
+/** What `useFocusRequest` returns: nothing, since it only moves focus. */
+export type UseFocusRequestResult = undefined;
+
+/**
+ * What `useFocusReport` takes: the part's element, and the machine to tell
+ * where focus is.
+ */
+export type UseFocusReportProps = readonly [
+  part: RefObject<HTMLElement | null>,
+  machine: {
+    /** Focus is on the control of this id, as `data-control` carries it. */
+    readonly arrive: (controlId: string) => void;
+    /** Focus left the part. */
+    readonly leave: () => void;
+  },
+];
+
+/** What `useFocusReport` returns: the handlers to spread on the part. */
+export type UseFocusReportResult = {
+  readonly onFocus: () => void;
+  readonly onBlur: (event: FocusEvent<HTMLElement>) => void;
+  /** A press holds what is reported until it ends. */
+  readonly onPointerDownCapture: () => void;
+};
 
 /** What `useStableCallback` takes: the caller's function, rebuilt or not. */
 export type UseStableCallbackProps<
