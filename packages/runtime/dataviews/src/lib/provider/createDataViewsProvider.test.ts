@@ -117,7 +117,7 @@ describe("createDataViewsProvider", () => {
     expect(isDataViewsProvider(provider)).toBe(true);
     expect(isDataViewsProvider({ ...provider })).toBe(false);
     expect(provider.collection).toBe(machines);
-    expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
+    expect(provider.store.selection.state.get().ids.size).toBe(0);
     expect(provider.views).toBeNull();
     // The presentation is always there: in memory, with nothing to report.
     expect(provider.store.preferences.state.get()).toEqual({
@@ -148,7 +148,7 @@ describe("createDataViewsProvider", () => {
       "query",
       "readSnapshot",
       "reset",
-      "visit",
+      "selection",
     ]);
     expect(Object.keys(store.query).sort()).toEqual([
       "addPredicate",
@@ -170,11 +170,12 @@ describe("createDataViewsProvider", () => {
       "refresh",
       "state",
     ]);
-    expect(Object.keys(store.visit.selection).sort()).toEqual([
+    expect(Object.keys(store.selection).sort()).toEqual([
       "add",
       "clear",
       "remove",
       "set",
+      "state",
       "toggle",
     ]);
     expect(Object.keys(store.answer)).toEqual(["state"]);
@@ -199,7 +200,7 @@ describe("createDataViewsProvider", () => {
     for (const channel of [
       provider.store.query.state,
       provider.store.answer.state,
-      provider.store.visit.state,
+      provider.store.selection.state,
       host.state,
     ]) {
       expect(Object.isFrozen(channel)).toBe(true);
@@ -933,7 +934,7 @@ describe("createDataViewsProvider", () => {
         }),
       });
       provider.refresh();
-      provider.store.visit.selection.set(["m-1"]);
+      provider.store.selection.set(["m-1"]);
       provider.store.preferences.arrange({ "table.t.width.cpu": 120 });
       const snapshot = provider.store.readSnapshot();
       // One member, plain JSON: nothing of the arrangement or the selection
@@ -1970,7 +1971,7 @@ describe("createDataViewsProvider", () => {
       const release = provider.observe();
       expect(callAt(0).request.slice.search).toBe("yak");
       callAt(0).deliver(buildDelivered([{ id: "m-1" }]));
-      provider.store.visit.selection.set(["m-1"]);
+      provider.store.selection.set(["m-1"]);
       provider.store.query.setSearch("zebra");
       provider.store.query.navigateWindow({ page: 3 });
       const stale = callAt(2);
@@ -1983,7 +1984,7 @@ describe("createDataViewsProvider", () => {
       expect(reset.slice.search).toBe("yak");
       expect(reset.window).toEqual(DEFAULT_WINDOW);
       expect(provider.store.answer.state.get().rows.ids).toEqual([]);
-      expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
+      expect(provider.store.selection.state.get().ids.size).toBe(0);
       // Observed, so the new generation's first page is requested at once.
       expect(calls).toHaveLength(4);
       expect(callAt(3).request.slice.search).toBe("yak");
@@ -2056,7 +2057,7 @@ describe("createDataViewsProvider", () => {
 
     it("runs over the selection and keeps only the failures selected", async () => {
       const { provider, act, runAction } = createActingProvider();
-      provider.store.visit.selection.set(["m-1", "m-2"]);
+      provider.store.selection.set(["m-1", "m-2"]);
       const run = await act({ action: "stop" });
       expect(runAction).toHaveBeenCalledWith({
         action: "stop",
@@ -2070,9 +2071,7 @@ describe("createDataViewsProvider", () => {
         succeeded: ["m-1"],
         failed: [{ target: "m-2", reason: "busy" }],
       });
-      expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-        "m-2",
-      ]);
+      expect([...provider.store.selection.state.get().ids]).toEqual(["m-2"]);
     });
 
     it("captures the targets when the run begins, whatever the selection does after", async () => {
@@ -2090,9 +2089,9 @@ describe("createDataViewsProvider", () => {
         source,
         actions: createActionRunner,
       });
-      provider.store.visit.selection.set(["m-1"]);
+      provider.store.selection.set(["m-1"]);
       const pending = provider.runAction?.({ action: "stop" });
-      provider.store.visit.selection.add(["m-2"]);
+      provider.store.selection.add(["m-2"]);
       if (settle === null) {
         throw new Error("the runner was not called");
       }
@@ -2101,14 +2100,12 @@ describe("createDataViewsProvider", () => {
       ]);
       const run = await pending;
       expect(run?.targets).toEqual(["m-1"]);
-      expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-        "m-2",
-      ]);
+      expect([...provider.store.selection.state.get().ids]).toEqual(["m-2"]);
     });
 
     it("takes explicit targets over the selection, with the payload", async () => {
       const { provider, act, runAction } = createActingProvider();
-      provider.store.visit.selection.set(["m-1"]);
+      provider.store.selection.set(["m-1"]);
       const run = await act({
         action: "stop",
         targets: ["m-3"],
@@ -2121,9 +2118,7 @@ describe("createDataViewsProvider", () => {
       });
       expect(run.status).toBe("succeeded");
       expect(run.targets).toEqual(["m-3"]);
-      expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-        "m-1",
-      ]);
+      expect([...provider.store.selection.state.get().ids]).toEqual(["m-1"]);
     });
 
     it("rejects an undeclared action, no targets and too many targets", async () => {
@@ -2146,14 +2141,14 @@ describe("createDataViewsProvider", () => {
       const { provider, act } = createActingProvider(async () => {
         throw new Error("gateway down");
       });
-      provider.store.visit.selection.set(["m-1", "m-2"]);
+      provider.store.selection.set(["m-1", "m-2"]);
       const run = await act({ action: "stop" });
       expect(run.status).toBe("failed");
       expect(run.failed).toEqual([
         { target: "m-1", reason: "gateway down" },
         { target: "m-2", reason: "gateway down" },
       ]);
-      expect(provider.store.visit.state.get().selection.ids.size).toBe(2);
+      expect(provider.store.selection.state.get().ids.size).toBe(2);
     });
 
     it("fails a target the source reports no outcome for", async () => {
@@ -2284,7 +2279,7 @@ describe("createDataViewsProvider", () => {
         host.refresh(),
         buildDelivered([buildMachine("v-1"), buildContainer("c-1")]),
       );
-      provider.store.visit.selection.set(["v-1", "c-1"]);
+      provider.store.selection.set(["v-1", "c-1"]);
       host.complete(host.refresh(), buildDelivered([buildMachine("v-2")]));
       expect(
         provider.store.answer.state.get().rows.findRecord("v-1"),
@@ -2295,18 +2290,18 @@ describe("createDataViewsProvider", () => {
 
     it("knows no type for a selection restored over rows it never saw", () => {
       const { provider, host } = createInstanceProvider();
-      provider.store.visit.selection.set(["unseen"]);
+      provider.store.selection.set(["unseen"]);
       expect(host.readRecordType("unseen")).toBeNull();
     });
 
     it("forgets every remembered type on reset", () => {
       const { provider, host } = createInstanceProvider();
       host.complete(host.refresh(), buildDelivered([buildMachine("v-1")]));
-      provider.store.visit.selection.set(["v-1"]);
+      provider.store.selection.set(["v-1"]);
       host.complete(host.refresh(), buildDelivered([]));
       expect(host.readRecordType("v-1")).toBe("virtual-machine");
       provider.store.reset();
-      provider.store.visit.selection.set(["v-1"]);
+      provider.store.selection.set(["v-1"]);
       expect(host.readRecordType("v-1")).toBeNull();
     });
   });
@@ -2319,7 +2314,7 @@ describe("createDataViewsProvider", () => {
       const { provider, host } = createMachineProvider();
       expect(provider.collection.types).toBeNull();
       host.complete(host.refresh(), buildDelivered([{ id: "m-1" }]));
-      provider.store.visit.selection.set(["m-1"]);
+      provider.store.selection.set(["m-1"]);
       expect(host.readRecordType("m-1")).toBeNull();
       expect(host.readApplicability("status", { id: "m-1" })).toBe("applies");
       expect(host.readApplicability("anything", { id: "m-1" })).toBe("applies");
@@ -2368,7 +2363,7 @@ describe("createDataViewsProvider", () => {
         true,
       );
       expect(provider.store.answer.state.get().result.status).toBe("ready");
-      provider.store.visit.selection.set(["m-1"]);
+      provider.store.selection.set(["m-1"]);
       expect(host.readRecordType("m-1")).toBeNull();
     });
   });

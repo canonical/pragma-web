@@ -202,7 +202,7 @@ describe("useDataViewsFilter", () => {
         operands: ["failed"],
       });
       provider.store.query.setSearch("alpha");
-      provider.store.visit.selection.add(["m1"]);
+      provider.store.selection.add(["m1"]);
     });
     expect(renders).toBe(mounted);
     act(() => {

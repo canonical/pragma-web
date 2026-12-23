@@ -3,7 +3,6 @@ import type {
   AnswerState,
   DataViewsStore,
   QueryState,
-  VisitState,
 } from "../store/index.js";
 import type { ProviderStoreConfig } from "./types.js";
 
@@ -66,24 +65,15 @@ export default function createProviderStore<TRow extends object>(
     return answer;
   };
 
-  let visit: VisitState | null = null;
-  const readVisit = (): VisitState => {
-    const current = selection.state.get();
-    if (visit?.selection !== current) {
-      visit = Object.freeze({ selection: current });
-    }
-    return visit;
-  };
-
   const queryState = createChannel(readQuery(), { batch });
   const answerState = createChannel(readAnswer(), { batch });
-  const visitState = createChannel(readVisit(), { batch });
+  const selectionState = createChannel(selection.state.get(), { batch });
   const preferencesState = createChannel(presentation.state.get(), { batch });
 
   const commit = (): void => {
     queryState.set(readQuery());
     answerState.set(readAnswer());
-    visitState.set(readVisit());
+    selectionState.set(selection.state.get());
     preferencesState.set(presentation.state.get());
   };
   for (const part of [
@@ -121,15 +111,13 @@ export default function createProviderStore<TRow extends object>(
       arrange: withCommit(presentation.arrange),
       refresh: withCommit(presentation.refresh),
     }),
-    visit: Object.freeze({
-      state: protectChannel(visitState),
-      selection: Object.freeze({
-        toggle: withCommit(selection.toggle),
-        set: withCommit(selection.set),
-        add: withCommit(selection.add),
-        remove: withCommit(selection.remove),
-        clear: withCommit(selection.clear),
-      }),
+    selection: Object.freeze({
+      state: protectChannel(selectionState),
+      toggle: withCommit(selection.toggle),
+      set: withCommit(selection.set),
+      add: withCommit(selection.add),
+      remove: withCommit(selection.remove),
+      clear: withCommit(selection.clear),
     }),
     answer: Object.freeze({ state: protectChannel(answerState) }),
     reset: withCommit(config.reset),

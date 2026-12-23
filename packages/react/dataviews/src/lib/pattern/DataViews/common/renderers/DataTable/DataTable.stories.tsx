@@ -202,7 +202,7 @@ const sortByStatus = sortBy("status", "asc");
 const sortByCoresDescending = sortBy("cores", "desc");
 
 const selectOnAndOffThePage = (provider: MachineProvider): void => {
-  provider.store.visit.selection.add(["m-02", "m-09"]);
+  provider.store.selection.add(["m-02", "m-09"]);
 };
 
 const searchForNothing = (provider: MachineProvider): void => {
@@ -1125,7 +1125,7 @@ export const SelectAllActsOnDisplayedRows: Story = {
 
 ${nameMachineCode}`,
     query: "page=1&size=5",
-    prepare: `provider.store.visit.selection.add(["m-02", "m-09"]);`,
+    prepare: `provider.store.selection.add(["m-02", "m-09"]);`,
     render: selectableTableCode,
   }),
   args: { selectable: true },

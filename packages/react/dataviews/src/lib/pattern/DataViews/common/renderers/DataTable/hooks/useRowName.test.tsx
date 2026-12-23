@@ -18,7 +18,7 @@ const readChannels = (name = "alpha") => {
   host.complete(host.refresh(), deliverRows([buildMachine("m-1", name)]));
   const scopes = createRowScopes({
     answer: provider.store.answer.state,
-    visit: provider.store.visit.state,
+    selection: provider.store.selection.state,
     fields: ["name", "cores"],
   });
   return scopes.readRow("m-1");
@@ -96,7 +96,7 @@ describe("useRowName", () => {
     deliver();
     const scopes = createRowScopes({
       answer: provider.store.answer.state,
-      visit: provider.store.visit.state,
+      selection: provider.store.selection.state,
       fields: ["name"],
     });
     onTestFinished(scopes.observe());

@@ -1,4 +1,4 @@
-import type { VisitState } from "@canonical/dataviews-core";
+import type { SelectionState } from "@canonical/dataviews-core";
 import { TooltipEngine } from "@canonical/react-ds-global";
 import { type FocusEvent, type ReactElement, useCallback, useRef } from "react";
 import { IconButtonStandIn } from "../../../../../common/IconButtonStandIn/index.js";
@@ -14,8 +14,8 @@ import "./styles.css";
  */
 const componentCssClassName = "ds data-table-action-bar contrasted";
 
-/** How many rows the visit has selected, across pages. */
-const countSelected = ({ selection }: VisitState): number => selection.ids.size;
+/** How many rows are selected, across pages. */
+const countSelected = ({ ids }: SelectionState): number => ids.size;
 
 /**
  * When one or more records are selected, the action bar appears at the bottom
@@ -46,7 +46,7 @@ export default function DataViewsActionBar({
 }: DataViewsActionBarProps): ReactElement | null {
   const { provider, messages, names } = useDataViewsRoot("DataViewsActionBar");
   const { noun } = names;
-  const count = useDataViewsValue(provider.store.visit.state, {
+  const count = useDataViewsValue(provider.store.selection.state, {
     select: countSelected,
   });
 
@@ -105,7 +105,7 @@ export default function DataViewsActionBar({
           className="deselect"
           aria-label={messages.clearSelection({ count, noun })}
           onClick={() => {
-            provider.store.visit.selection.clear();
+            provider.store.selection.clear();
           }}
         />
       </TooltipEngine>

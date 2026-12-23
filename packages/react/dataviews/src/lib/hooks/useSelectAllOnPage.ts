@@ -1,13 +1,9 @@
-import type { SelectionState, VisitState } from "@canonical/dataviews-core";
 import { useCallback, useMemo } from "react";
 import type {
   UseSelectAllOnPageProps,
   UseSelectAllOnPageResult,
 } from "./types.js";
 import useDataViewsValue from "./useDataViewsValue.js";
-
-/** The visit's selection. At module scope, so the read keeps one subscription. */
-const readSelection = (visit: VisitState): SelectionState => visit.selection;
 
 /**
  * Select every record on the page at once, and say how much of the page is
@@ -17,9 +13,9 @@ const readSelection = (visit: VisitState): SelectionState => visit.selection;
  * selected, and never over an empty page; mixed when some are.
  */
 export default function useSelectAllOnPage(
-  ...[visit, ids]: UseSelectAllOnPageProps
+  ...[selection, ids]: UseSelectAllOnPageProps
 ): UseSelectAllOnPageResult {
-  const state = useDataViewsValue(visit.state, { select: readSelection });
+  const state = useDataViewsValue(selection.state);
   // Counted, not filtered: this runs on every render of its control, and an
   // intermediate array per render is one allocation and one scan the count
   // does not need.
@@ -36,10 +32,10 @@ export default function useSelectAllOnPage(
   const mixed = selected > 0 && !checked;
   const toggle = useCallback(() => {
     if (checked) {
-      visit.selection.remove(ids);
+      selection.remove(ids);
     } else {
-      visit.selection.add(ids);
+      selection.add(ids);
     }
-  }, [checked, visit, ids]);
+  }, [checked, selection, ids]);
   return useMemo(() => ({ checked, mixed, toggle }), [checked, mixed, toggle]);
 }

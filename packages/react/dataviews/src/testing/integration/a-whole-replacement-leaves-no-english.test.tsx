@@ -161,7 +161,7 @@ describe("a whole replacement leaves no English", () => {
       expect(provider.views?.state.get().listing.status).toBe("ready");
     });
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     expect(findEnglish(document.body, english)).toEqual([]);
   });
@@ -238,7 +238,7 @@ describe("a whole replacement leaves no English", () => {
     const provider = createProvider();
     const container = await renderListed(provider);
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     const [trigger] = screen.getAllByRole("button", {
       name: "‹columnOptions›",

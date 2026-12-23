@@ -1999,9 +1999,7 @@ describe("DataTable", () => {
       "false",
     );
     fireEvent.click(checkbox);
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-      "m-1",
-    ]);
+    expect([...provider.store.selection.state.get().ids]).toEqual(["m-1"]);
     expect(elementAt(screen.getAllByRole("row"), 1)).toHaveAttribute(
       "aria-selected",
       "true",
@@ -2010,7 +2008,7 @@ describe("DataTable", () => {
       "ds data-table-row",
     );
     fireEvent.click(screen.getByRole("checkbox", { name: "Select alpha" }));
-    expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
+    expect(provider.store.selection.state.get().ids.size).toBe(0);
   });
 
   it("names a row by its identity when no label is supplied", () => {
@@ -2041,7 +2039,7 @@ describe("DataTable", () => {
       { selectable: true },
     );
     act(() => {
-      provider.store.visit.selection.add(["elsewhere"]);
+      provider.store.selection.add(["elsewhere"]);
     });
     const selectAll = screen.getByRole("checkbox", {
       name: "Select all displayed items",
@@ -2050,7 +2048,7 @@ describe("DataTable", () => {
     expect(selectAll.indeterminate).toBe(false);
 
     fireEvent.click(selectAll);
-    expect([...provider.store.visit.state.get().selection.ids].sort()).toEqual([
+    expect([...provider.store.selection.state.get().ids].sort()).toEqual([
       "elsewhere",
       "m-1",
       "m-2",
@@ -2066,7 +2064,7 @@ describe("DataTable", () => {
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+    expect([...provider.store.selection.state.get().ids]).toEqual([
       "elsewhere",
     ]);
   });
@@ -2077,7 +2075,7 @@ describe("DataTable", () => {
       { selectable: true },
     );
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     const selectAll = screen.getByRole("checkbox", {
       name: "Select all displayed items",
@@ -2113,7 +2111,7 @@ describe("DataTable", () => {
     );
     renders.length = 0;
     act(() => {
-      provider.store.visit.selection.toggle("m-2");
+      provider.store.selection.toggle("m-2");
     });
     expect(renders).toEqual(["m-2"]);
   });
@@ -2255,7 +2253,7 @@ describe("DataTable", () => {
       deliverRows([buildMachine("m-1", "alpha", "failed")]),
     );
     act(() => {
-      provider.store.visit.selection.toggle("m-1");
+      provider.store.selection.toggle("m-1");
     });
     expect(renders).toEqual([]);
   });
@@ -3250,7 +3248,7 @@ describe("DataTable", () => {
       />,
     );
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     expect(screen.getByRole("status")).toBe(statusMessage);
     expect(statusMessage).toHaveTextContent(
@@ -3352,7 +3350,7 @@ describe("DataTable", () => {
         selectable: true,
       });
       act(() => {
-        provider.store.visit.selection.add(["m-1"]);
+        provider.store.selection.add(["m-1"]);
       });
       await expectNoAxeViolations(view.container);
     });

@@ -101,9 +101,7 @@ describe("ScopedRecordList", () => {
     fireEvent.click(
       getRegion().getByRole("checkbox", { name: "Select alpha" }),
     );
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-      "m-1",
-    ]);
+    expect([...provider.store.selection.state.get().ids]).toEqual(["m-1"]);
   });
 
   it("sorts by the field it offers, and shows the direction applied", () => {

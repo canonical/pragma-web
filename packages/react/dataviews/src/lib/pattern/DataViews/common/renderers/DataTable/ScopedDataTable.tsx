@@ -470,7 +470,7 @@ export default function ScopedDataTable<
               >
                 {selectable ? (
                   <SelectAllCell
-                    visit={provider.store.visit}
+                    selection={provider.store.selection}
                     ids={scopes.ids}
                     reserve={geometry.reserve}
                   />

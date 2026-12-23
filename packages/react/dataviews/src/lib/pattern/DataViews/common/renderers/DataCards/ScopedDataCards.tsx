@@ -125,7 +125,10 @@ export default function ScopedDataCards<
           aria-busy={answer.pendingRequestId !== null}
         >
           {selectable ? (
-            <SelectAllOnPage visit={provider.store.visit} ids={scopes.ids} />
+            <SelectAllOnPage
+              selection={provider.store.selection}
+              ids={scopes.ids}
+            />
           ) : null}
           {status === null ? null : (
             <StatusItem status={status} renderStatus={showStatus} />

@@ -98,7 +98,7 @@ describe("hydrating a server render", () => {
     for (const group of [
       client.store.query,
       client.store.answer,
-      client.store.visit,
+      client.store.selection,
       client.store.preferences,
     ]) {
       onTestFinished(group.state.subscribe(published));

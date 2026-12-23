@@ -33,7 +33,7 @@ const observeRow = (fields: readonly string[]) => {
   const releaseProvider = provider.observe();
   const scopes = createRowScopes({
     answer: provider.store.answer.state,
-    visit: provider.store.visit.state,
+    selection: provider.store.selection.state,
     fields,
   });
   const releaseScopes = scopes.observe();

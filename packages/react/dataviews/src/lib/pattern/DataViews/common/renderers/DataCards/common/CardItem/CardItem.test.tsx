@@ -45,7 +45,7 @@ const observeRow = <
   const releaseProvider = provider.observe();
   const scopes = createRowScopes({
     answer: provider.store.answer.state,
-    visit: provider.store.visit.state,
+    selection: provider.store.selection.state,
     fields,
   });
   const releaseScopes = scopes.observe();
@@ -104,12 +104,10 @@ describe("CardItem", () => {
       name: "Select alpha (m-1)",
     });
     fireEvent.click(checkbox);
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-      "m-1",
-    ]);
+    expect([...provider.store.selection.state.get().ids]).toEqual(["m-1"]);
     expect(checkbox).toBeChecked();
     act(() => {
-      provider.store.visit.selection.clear();
+      provider.store.selection.clear();
     });
     expect(checkbox).not.toBeChecked();
   });

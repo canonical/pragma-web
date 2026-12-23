@@ -12,7 +12,7 @@ import type { UseRowScopesProps, UseRowScopesResult } from "./types.js";
  * subscription. Scopes live for as long as their row is modelled and the
  * registry dies with the renderer.
  *
- * @note Impure: the registry observes the store's answer and visit from
+ * @note Impure: the registry observes the store's answer and selection from
  * an effect while mounted.
  */
 export default function useRowScopes<
@@ -25,7 +25,7 @@ export default function useRowScopes<
     () =>
       createRowScopes<TRow>({
         answer: provider.store.answer.state,
-        visit: provider.store.visit.state,
+        selection: provider.store.selection.state,
         fields,
       }),
     [provider, fields],

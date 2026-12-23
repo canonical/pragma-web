@@ -850,7 +850,7 @@ describe("virtualized DataTable", () => {
     fireEvent.click(
       screen.getByRole("checkbox", { name: "Select all displayed items" }),
     );
-    expect(provider.store.visit.state.get().selection.ids.size).toBe(1000);
+    expect(provider.store.selection.state.get().ids.size).toBe(1000);
   });
 
   it("resizes a column across the rows it mounts", () => {

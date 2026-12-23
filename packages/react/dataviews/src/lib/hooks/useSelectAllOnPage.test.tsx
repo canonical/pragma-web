@@ -6,14 +6,13 @@ import useSelectAllOnPage from "./useSelectAllOnPage.js";
 /** The ids the collection's selection holds, sorted. */
 const readSelected = (
   provider: ReturnType<typeof createMachineProvider>["provider"],
-): readonly string[] =>
-  [...provider.store.visit.state.get().selection.ids].sort();
+): readonly string[] => [...provider.store.selection.state.get().ids].sort();
 
 describe("useSelectAllOnPage", () => {
   it("is neither checked nor mixed over an empty page, and selects nothing", () => {
     const { provider } = createMachineProvider();
     const { result } = renderHook(() =>
-      useSelectAllOnPage(provider.store.visit, []),
+      useSelectAllOnPage(provider.store.selection, []),
     );
     expect(result.current.checked).toBe(false);
     expect(result.current.mixed).toBe(false);
@@ -25,10 +24,10 @@ describe("useSelectAllOnPage", () => {
 
   it("adds the page's identities, keeping a selection made elsewhere", () => {
     const { provider } = createMachineProvider();
-    provider.store.visit.selection.add(["elsewhere"]);
+    provider.store.selection.add(["elsewhere"]);
     const page = ["m-1", "m-2"];
     const { result } = renderHook(() =>
-      useSelectAllOnPage(provider.store.visit, page),
+      useSelectAllOnPage(provider.store.selection, page),
     );
     act(() => {
       result.current.toggle();
@@ -40,10 +39,10 @@ describe("useSelectAllOnPage", () => {
 
   it("removes only the page's identities once every one is selected", () => {
     const { provider } = createMachineProvider();
-    provider.store.visit.selection.add(["elsewhere", "m-1", "m-2"]);
+    provider.store.selection.add(["elsewhere", "m-1", "m-2"]);
     const page = ["m-1", "m-2"];
     const { result } = renderHook(() =>
-      useSelectAllOnPage(provider.store.visit, page),
+      useSelectAllOnPage(provider.store.selection, page),
     );
     expect(result.current.checked).toBe(true);
     act(() => {
@@ -54,10 +53,10 @@ describe("useSelectAllOnPage", () => {
 
   it("is mixed while some of the page is selected, and selects the rest", () => {
     const { provider } = createMachineProvider();
-    provider.store.visit.selection.add(["m-1"]);
+    provider.store.selection.add(["m-1"]);
     const page = ["m-1", "m-2"];
     const { result } = renderHook(() =>
-      useSelectAllOnPage(provider.store.visit, page),
+      useSelectAllOnPage(provider.store.selection, page),
     );
     expect(result.current.checked).toBe(false);
     expect(result.current.mixed).toBe(true);
@@ -71,7 +70,7 @@ describe("useSelectAllOnPage", () => {
     const { provider } = createMachineProvider();
     const page = ["m-1"];
     const { result, rerender } = renderHook(() =>
-      useSelectAllOnPage(provider.store.visit, page),
+      useSelectAllOnPage(provider.store.selection, page),
     );
     const first = result.current;
     rerender();

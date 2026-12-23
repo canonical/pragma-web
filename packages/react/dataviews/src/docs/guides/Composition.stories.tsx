@@ -100,7 +100,7 @@ function Collection({
 }
 
 const selectTwo = (provider: MachineProvider): void => {
-  provider.store.visit.selection.add(["m-02", "m-06"]);
+  provider.store.selection.add(["m-02", "m-06"]);
 };
 
 /** A saved view the screen's store opens with. */

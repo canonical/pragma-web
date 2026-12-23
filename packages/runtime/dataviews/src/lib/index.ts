@@ -186,8 +186,7 @@ export type {
   ResetConfig,
   ResetPath,
   ResetRefusal,
-  VisitGroup,
-  VisitState,
+  SelectionGroup,
 } from "./store/index.js";
 export type {
   SavedView,

@@ -137,11 +137,11 @@ import {
 } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
-const countSelected = ({ selection }) => selection.ids.size;
+const countSelected = ({ ids }) => ids.size;
 
 function MachinesSelected() {
   const { store } = useDataViews(machineCollection);
-  const count = useDataViewsValue(store.visit.state, { select: countSelected });
+  const count = useDataViewsValue(store.selection.state, { select: countSelected });
   return (
     <span role="status" className="indicator">
       {`${count} ${count === 1 ? "machine" : "machines"} selected`}

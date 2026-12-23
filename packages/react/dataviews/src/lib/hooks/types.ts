@@ -11,7 +11,7 @@ import type {
   ResetConfig,
   RowRecord,
   SchemaFieldDefinition,
-  VisitGroup,
+  SelectionGroup,
 } from "@canonical/dataviews-core";
 import type {
   ResolvedLabels,
@@ -98,11 +98,11 @@ export type UseDataViewsCellResult<TRow extends object = RowRecord> = {
 };
 
 /**
- * What `useSelectAllOnPage` takes: the store's visit, whose selection it
+ * What `useSelectAllOnPage` takes: the store's selection, which it
  * edits, and the page's identities it acts on.
  */
 export type UseSelectAllOnPageProps = readonly [
-  visit: VisitGroup,
+  selection: SelectionGroup,
   ids: readonly string[],
 ];
 

@@ -54,7 +54,7 @@ describe("regression 0068 — a selection re-rendered every card", () => {
     ).toBe(true);
 
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     expect(renders).toEqual([]);
     expect(

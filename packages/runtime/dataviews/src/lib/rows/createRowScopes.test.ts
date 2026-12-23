@@ -34,10 +34,7 @@ const createScopes = <TRow extends object>(
 ) =>
   createRowScopes<TRow>({
     answer: { get: () => ({ rows: rows.get() }), subscribe: rows.subscribe },
-    visit: {
-      get: () => ({ selection: selection.state.get() }),
-      subscribe: selection.state.subscribe,
-    },
+    selection: selection.state,
     fields,
   });
 
@@ -276,7 +273,7 @@ describe("createRowScopes", () => {
     const answer = createChannel({ rows: model });
     const scopes = createRowScopes({
       answer,
-      visit: createChannel({ selection: createSelection().state.get() }),
+      selection: createSelection().state,
       fields: ["status"],
     });
     onTestFinished(scopes.observe());

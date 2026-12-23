@@ -80,7 +80,7 @@ export type DataViewsProvider<
   readonly capabilities: SourceCapabilities;
   /**
    * The collection's state, in four groups: the query, the viewer's
-   * preferences, the visit's selection and the source's answer. Every move
+   * preferences, the selection and the source's answer. Every move
    * commits once.
    */
   readonly store: DataViewsStore<TRow>;

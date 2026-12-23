@@ -1,7 +1,7 @@
 /**
  * The store's contract: one immutable value in four groups, each read
  * through one channel and moved by its own commands. Three groups are
- * written, `query`, `preferences` and `visit`, and one is read, `answer`.
+ * written, `query`, `preferences` and `selection`, and one is read, `answer`.
  * Every move commits once: every channel that changed is readable before
  * any listener of any group hears of it.
  */
@@ -158,31 +158,20 @@ export type PreferencesGroup = {
 };
 
 /**
- * The visit group's value: what lasts for this visit and no longer.
+ * The selection group: the selected records, and the commands that edit
+ * them. It lasts for this visit and no longer. Each command is one commit,
+ * and answers true when it changed the selection.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type VisitState = {
-  readonly selection: SelectionState;
-};
-
-/**
- * The visit group: the selection, and the commands that edit it. Each is
- * one commit, and answers true when it changed the selection.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type VisitGroup = {
-  readonly state: ReadonlyChannel<VisitState>;
-  readonly selection: {
-    readonly toggle: (id: string) => boolean;
-    readonly set: (ids: readonly string[]) => boolean;
-    readonly add: (ids: readonly string[]) => boolean;
-    readonly remove: (ids: readonly string[]) => boolean;
-    readonly clear: () => boolean;
-  };
+export type SelectionGroup = {
+  readonly state: ReadonlyChannel<SelectionState>;
+  readonly toggle: (id: string) => boolean;
+  readonly set: (ids: readonly string[]) => boolean;
+  readonly add: (ids: readonly string[]) => boolean;
+  readonly remove: (ids: readonly string[]) => boolean;
+  readonly clear: () => boolean;
 };
 
 /**
@@ -276,7 +265,7 @@ export type ResetConfig =
 export type DataViewsStore<TRow extends object = RowRecord> = {
   readonly query: QueryGroup;
   readonly preferences: PreferencesGroup;
-  readonly visit: VisitGroup;
+  readonly selection: SelectionGroup;
   readonly answer: AnswerGroup<TRow>;
   /**
    * Remove your changes under `at` in one commit that replaces the adapter's

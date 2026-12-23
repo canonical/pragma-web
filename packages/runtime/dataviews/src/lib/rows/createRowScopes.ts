@@ -95,7 +95,7 @@ export default function createRowScopes<TRow extends object>(
       return;
     }
     reconciled = model;
-    const selected = config.visit.get().selection.ids;
+    const selected = config.selection.get().ids;
     const live = new Set<string>();
     for (const entry of model.entries) {
       live.add(entry.id);
@@ -126,7 +126,7 @@ export default function createRowScopes<TRow extends object>(
   };
 
   const syncSelection = (): void => {
-    const selected = config.visit.get().selection.ids;
+    const selected = config.selection.get().ids;
     for (const [id, record] of records) {
       record.selected.set(selected.has(id));
     }
@@ -149,7 +149,7 @@ export default function createRowScopes<TRow extends object>(
       reconcile();
       syncSelection();
       const unsubscribeRows = config.answer.subscribe(reconcile);
-      const unsubscribeSelection = config.visit.subscribe(syncSelection);
+      const unsubscribeSelection = config.selection.subscribe(syncSelection);
       return () => {
         unsubscribeRows();
         unsubscribeSelection();

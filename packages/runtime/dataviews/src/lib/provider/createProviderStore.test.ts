@@ -107,7 +107,7 @@ describe("createProviderStore", () => {
     const heard: (string | null)[] = [];
     store.query.state.subscribe(() => {
       heard.push(store.query.state.get().view);
-      expect(store.visit.state.get().selection.ids).toEqual(new Set(["m-1"]));
+      expect(store.selection.state.get().ids).toEqual(new Set(["m-1"]));
     });
     expect(store.listChanges()).toEqual(["query"]);
     expect(store.reset()).toBe(true);
@@ -117,12 +117,12 @@ describe("createProviderStore", () => {
   it("edits the selection in one commit each, answering whether it changed", () => {
     const { store } = createHarness();
     let heard = 0;
-    store.visit.state.subscribe(() => {
+    store.selection.state.subscribe(() => {
       heard += 1;
     });
-    expect(store.visit.selection.set(["m-1"])).toBe(true);
-    expect(store.visit.selection.add(["m-1"])).toBe(false);
-    expect(store.visit.state.get().selection.ids).toEqual(new Set(["m-1"]));
+    expect(store.selection.set(["m-1"])).toBe(true);
+    expect(store.selection.add(["m-1"])).toBe(false);
+    expect(store.selection.state.get().ids).toEqual(new Set(["m-1"]));
     expect(heard).toBe(1);
   });
 

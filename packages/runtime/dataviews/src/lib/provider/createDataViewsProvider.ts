@@ -521,7 +521,7 @@ export default function createDataViewsProvider<
     openView.set(landing.view);
   };
 
-  /** Land the query on the next generation, every visit's part emptied. */
+  /** Land the query on the next generation, the rows and the selection emptied. */
   const startOver = (landing: Landing): void => {
     coordinator.reset(landing.query);
     rows.set(EMPTY_ROW_MODEL);

@@ -70,7 +70,7 @@ export default function BarMachines({
         : { navigation: createMemoryNavigation({ params }) }),
       ...(query === undefined ? {} : { initialState: { query } }),
     });
-    if (selected !== undefined) built.store.visit.selection.add(selected);
+    if (selected !== undefined) built.store.selection.add(selected);
     return built;
   });
   return (

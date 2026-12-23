@@ -57,15 +57,15 @@ const harness = (params: string) => {
   const { store } = provider;
   /** How many times each group's channel notified, since `count` began. */
   const count = () => {
-    const heard = { query: 0, preferences: 0, visit: 0, answer: 0 };
+    const heard = { query: 0, preferences: 0, selection: 0, answer: 0 };
     store.query.state.subscribe(() => {
       heard.query += 1;
     });
     store.preferences.state.subscribe(() => {
       heard.preferences += 1;
     });
-    store.visit.state.subscribe(() => {
-      heard.visit += 1;
+    store.selection.state.subscribe(() => {
+      heard.selection += 1;
     });
     store.answer.state.subscribe(() => {
       heard.answer += 1;
@@ -94,21 +94,26 @@ describe("one commit per move", () => {
         undefined,
       "the view's arrangement drawn",
     );
-    store.visit.selection.set(["m1"]);
+    store.selection.set(["m1"]);
     const heard = count();
     // The view goes, the selection empties, the query starts over and the
     // answer begins its next generation: one move over every group.
     provider.store.reset();
-    expect(heard).toEqual({ query: 1, preferences: 1, visit: 1, answer: 1 });
+    expect(heard).toEqual({
+      query: 1,
+      preferences: 1,
+      selection: 1,
+      answer: 1,
+    });
     expect(store.query.state.get().view).toBeNull();
-    expect(store.visit.state.get().selection.ids.size).toBe(0);
+    expect(store.selection.state.get().ids.size).toBe(0);
     expect(store.preferences.state.get().presentation).toEqual({});
   });
 
   it("a listener of one group reads the other groups at the same commit", () => {
     const { provider, store } = harness("");
     observeUntilFinished(provider);
-    store.visit.selection.set(["m1"]);
+    store.selection.set(["m1"]);
     const searched: string[] = [];
     const stopAnswer = store.answer.state.subscribe(() => {
       searched.push(store.query.state.get().slice.search ?? "");
@@ -121,7 +126,7 @@ describe("one commit per move", () => {
     // listener reads the new generation, never the one it ended.
     const before = store.answer.state.get().generation;
     const generations: number[] = [];
-    store.visit.state.subscribe(() => {
+    store.selection.state.subscribe(() => {
       generations.push(store.answer.state.get().generation);
     });
     provider.store.reset();
@@ -136,7 +141,12 @@ describe("one commit per move", () => {
     expect(
       store.query.setSort([{ field: "name", direction: "asc" }]),
     ).not.toEqual([]);
-    expect(heard).toEqual({ query: 0, preferences: 0, visit: 0, answer: 0 });
+    expect(heard).toEqual({
+      query: 0,
+      preferences: 0,
+      selection: 0,
+      answer: 0,
+    });
     expect(writes).toHaveLength(written);
   });
 
@@ -179,7 +189,12 @@ describe("one commit per move", () => {
         operands: ["failed"],
       }),
     ).toEqual([]);
-    expect(heard).toEqual({ query: 1, preferences: 0, visit: 0, answer: 1 });
+    expect(heard).toEqual({
+      query: 1,
+      preferences: 0,
+      selection: 0,
+      answer: 1,
+    });
     expect(store.answer.state.get().result.status).toBe("ready");
   });
 
@@ -228,7 +243,12 @@ describe("one commit per move", () => {
     const written = writes.length;
     const heard = count();
     expect(store.query.clear(["filter", "search"])).toEqual([]);
-    expect(heard).toEqual({ query: 0, preferences: 0, visit: 0, answer: 0 });
+    expect(heard).toEqual({
+      query: 0,
+      preferences: 0,
+      selection: 0,
+      answer: 0,
+    });
     expect(writes).toHaveLength(written);
   });
 });

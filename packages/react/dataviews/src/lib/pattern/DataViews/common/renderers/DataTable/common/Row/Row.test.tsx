@@ -38,7 +38,7 @@ const mountRow = ({
   );
   const scopes = createRowScopes({
     answer: provider.store.answer.state,
-    visit: provider.store.visit.state,
+    selection: provider.store.selection.state,
     fields: ["name", "status"],
   });
   onTestFinished(scopes.observe());
@@ -89,7 +89,7 @@ describe("Row", () => {
     const row = screen.getByRole("row");
     expect(row).toHaveAttribute("aria-selected", "false");
     act(() => {
-      provider.store.visit.selection.toggle("m-1");
+      provider.store.selection.toggle("m-1");
     });
     expect(row).toHaveAttribute("aria-selected", "true");
     expect(row.className).toBe("ds data-table-row");

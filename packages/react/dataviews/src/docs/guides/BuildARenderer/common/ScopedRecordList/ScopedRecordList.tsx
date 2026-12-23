@@ -64,7 +64,7 @@ export default function ScopedRecordList<
     () =>
       createRowScopes({
         answer: scope.store.answer.state,
-        visit: scope.store.visit.state,
+        selection: scope.store.selection.state,
         fields: NO_FIELDS,
       }),
     [scope.store],
@@ -131,7 +131,7 @@ export default function ScopedRecordList<
             <RecordItem
               key={entry.id}
               channels={scopes.readRow(entry.rowId)}
-              visit={scope.store.visit}
+              selection={scope.store.selection}
               nameRecord={nameRecord}
               selectable={selectable && scripted}
               messages={words}

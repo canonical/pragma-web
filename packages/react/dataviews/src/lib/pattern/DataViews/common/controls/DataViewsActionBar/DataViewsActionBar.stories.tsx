@@ -1,8 +1,8 @@
 import {
   type ActionCapabilities,
   createArraySource,
+  type SelectionState,
   type Source,
-  type VisitState,
 } from "@canonical/dataviews-core";
 import {
   type Machine,
@@ -106,7 +106,7 @@ const withManagedMachines = (select: readonly string[] = []): Decorator =>
     source: createManagedSource,
     query: "page=1&size=5",
     prepare: (built) => {
-      built.store.visit.selection.add(select);
+      built.store.selection.add(select);
     },
   });
 
@@ -225,7 +225,7 @@ ${declarations}`,
 </DataViews>`,
   });
 
-const selectTwo = `provider.store.visit.selection.add(["m-02", "m-06"]);`;
+const selectTwo = `provider.store.selection.add(["m-02", "m-06"]);`;
 
 /**
  * Nothing selected: the table and the pagination bar, and no action bar. It
@@ -273,7 +273,7 @@ export const TwoSelected: Story = {
 export const SelectedAcrossPages: Story = {
   name: "Selected across pages",
   parameters: spellActionsCode({
-    prepare: `provider.store.visit.selection.add(["m-02", "m-09"]);`,
+    prepare: `provider.store.selection.add(["m-02", "m-09"]);`,
   }),
   decorators: [withManagedMachines(["m-02", "m-09"])],
   render: () => <ManagedMachines />,
@@ -287,13 +287,15 @@ export const SelectedAcrossPages: Story = {
   },
 };
 
-/** How many machines the visit has selected. */
-const countSelected = ({ selection }: VisitState): number => selection.ids.size;
+/** How many machines are selected. */
+const countSelected = ({ ids }: SelectionState): number => ids.size;
 
 /** A count that names what is selected, following the selection. */
 function MachinesSelected(): ReactElement {
   const { store } = useDataViews(machineCollection);
-  const count = useDataViewsValue(store.visit.state, { select: countSelected });
+  const count = useDataViewsValue(store.selection.state, {
+    select: countSelected,
+  });
   return (
     <span role="status" className="indicator">
       {`${count} ${count === 1 ? "machine" : "machines"} selected`}
@@ -303,12 +305,12 @@ function MachinesSelected(): ReactElement {
 
 const machinesSelectedCode = `
 
-const countSelected = ({ selection }) => selection.ids.size;
+const countSelected = ({ ids }) => ids.size;
 
 // Follows the selection, and announces it as the default count does.
 function MachinesSelected() {
   const { store } = useDataViews(machineCollection);
-  const count = useDataViewsValue(store.visit.state, { select: countSelected });
+  const count = useDataViewsValue(store.selection.state, { select: countSelected });
   return (
     <span role="status" className="indicator">
       {\`\${count} \${count === 1 ? "machine" : "machines"} selected\`}

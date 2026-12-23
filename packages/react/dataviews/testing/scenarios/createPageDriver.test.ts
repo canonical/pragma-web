@@ -72,8 +72,9 @@ class ActionBar extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.#release =
-      this.#provider?.store.visit.state.subscribe(() => this.requestUpdate()) ??
-      this.#release;
+      this.#provider?.store.selection.state.subscribe(() =>
+        this.requestUpdate(),
+      ) ?? this.#release;
   }
 
   override disconnectedCallback(): void {
@@ -82,14 +83,14 @@ class ActionBar extends LitElement {
   }
 
   override render(): TemplateResult | typeof nothing {
-    const visit = this.#provider?.store.visit;
-    const count = visit?.state.get().selection.ids.size ?? 0;
+    const selection = this.#provider?.store.selection;
+    const count = selection?.state.get().ids.size ?? 0;
     if (count === 0) return nothing;
     return html`<div role="group" aria-label="Selection">
       <span role="status">
         ${count} records selected
       </span>
-      <button @click=${() => visit?.selection.set([])}>
+      <button @click=${() => selection?.set([])}>
         Deselect ${count} records
       </button>
       <slot name="actions"></slot>

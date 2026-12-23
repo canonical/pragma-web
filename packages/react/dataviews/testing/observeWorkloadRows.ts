@@ -19,7 +19,7 @@ export default function observeWorkloadRows(rows?: readonly Workload[]) {
   onTestFinished(provider.observe());
   const scopes = createRowScopes({
     answer: provider.store.answer.state,
-    visit: provider.store.visit.state,
+    selection: provider.store.selection.state,
     fields: ["name", "image", "cores"],
   });
   onTestFinished(scopes.observe());

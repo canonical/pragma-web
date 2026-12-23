@@ -25,7 +25,7 @@ describe("useReset", () => {
     // Moves that leave the table's own keys as they were.
     act(() => {
       store.query.setSearch("alder");
-      store.visit.selection.set(["m-1"]);
+      store.selection.set(["m-1"]);
       store.preferences.arrange({ "table.u.hidden": ["status"] });
     });
     expect(renders).toBe(counted);
@@ -100,7 +100,7 @@ describe("useReset", () => {
   it("starts over onto a `to` given without paths", () => {
     const { provider } = createMachineProvider();
     const { store } = provider;
-    store.visit.selection.set(["m-1"]);
+    store.selection.set(["m-1"]);
     const hook = renderHook(() =>
       useReset(store, { to: { query: "status=failed" } }),
     );
@@ -111,7 +111,7 @@ describe("useReset", () => {
     expect(store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(store.visit.state.get().selection.ids.size).toBe(0);
+    expect(store.selection.state.get().ids.size).toBe(0);
   });
 
   it("spells href as the landing query only over an href adapter", () => {
