@@ -64,16 +64,21 @@ export default function DataViewsSortPanel({
   const describe = ({ field, direction }: SortTerm): string =>
     messages.sortTerm({ name: names.readFieldLabel(field), direction });
   const root = useRef<HTMLElement | null>(null);
+  const watchFocus = useFocusReport(controls);
   // The panel's own reference, merged with a caller's, so neither is dropped.
-  const attachRoot = useCallback((element: HTMLElement) => {
-    root.current = element;
-    return () => {
-      root.current = null;
-    };
-  }, []);
+  const attachRoot = useCallback(
+    (element: HTMLElement) => {
+      root.current = element;
+      const stop = watchFocus(element);
+      return () => {
+        stop();
+        root.current = null;
+      };
+    },
+    [watchFocus],
+  );
   const attach = useMergedRef(attachRoot, { ref });
   useFocusRequest(root, controls);
-  const reportFocus = useFocusReport(root, controls);
   // The link a reader was on as scripts took over, by the control it names:
   // the button that replaces it takes that focus, or the reader who tabbed
   // to it before hydration is left on nothing.
@@ -114,7 +119,7 @@ export default function DataViewsSortPanel({
       {stated.length === 0 ? (
         <p>{summary}</p>
       ) : (
-        <ol {...reportFocus}>
+        <ol>
           {stated.map((term, at) => {
             const { field } = term;
             const termId = `${baseId}-${field}`;

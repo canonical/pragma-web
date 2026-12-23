@@ -5,6 +5,7 @@
  * scripts run, links.
  */
 
+import type { ColumnChange } from "@canonical/dataviews-core/bindings";
 import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -14,11 +15,7 @@ import {
 } from "../../../../testing/index.js";
 import DataTableSettingsMenu from "./DataTableSettingsMenu.js";
 import SettingsMenuContext from "./SettingsMenuContext.js";
-import type {
-  ColumnChange,
-  ColumnSetting,
-  SettingsMenuFacts,
-} from "./types.js";
+import type { SettingsMenuFacts } from "./types.js";
 
 /** The menu as the settings cell draws it, handed these facts. */
 const WithFacts = (props: SettingsMenuFacts) => (
@@ -27,33 +24,69 @@ const WithFacts = (props: SettingsMenuFacts) => (
   </SettingsMenuContext>
 );
 
-/** What a column takes, every change offered unless said otherwise. */
-const offer = (
-  refused: readonly ColumnChange[] = [],
-): Readonly<Record<ColumnChange, boolean>> => ({
-  hide: !refused.includes("hide"),
-  show: !refused.includes("show"),
-  "move-left": !refused.includes("move-left"),
-  "move-right": !refused.includes("move-right"),
-});
+/** One column's items as the core lists them, these refused. */
+const listItems = (
+  id: string,
+  [toggle, write]: readonly [ColumnChange, (name: string) => string],
+  ...refused: readonly ColumnChange[]
+): SettingsMenuFacts["settings"][number]["items"] =>
+  (
+    [
+      [toggle, write],
+      ["move-left", (name) => `Move ${name} left`],
+      ["move-right", (name) => `Move ${name} right`],
+    ] as const satisfies readonly (readonly [
+      ColumnChange,
+      (name: string) => string,
+    ])[]
+  ).map(([change, say]) => ({
+    id: `${change}:${id}`,
+    kind: "change",
+    write: say,
+    disabled: refused.includes(change),
+    change,
+  }));
 
-const settings: readonly ColumnSetting[] = [
+const settings: SettingsMenuFacts["settings"] = [
   {
     column: { id: "name", header: "Name", hideable: false },
-    hidden: false,
-    offers: offer(["hide", "show", "move-left"]),
+    items: listItems(
+      "name",
+      ["hide", (name) => `${name} is always shown`],
+      "move-left",
+    ),
   },
   {
     column: { id: "status", header: <em>Status</em> },
-    hidden: false,
-    offers: offer(["show", "move-right"]),
+    items: listItems(
+      "status",
+      ["hide", (name) => `Hide ${name}`],
+      "move-right",
+    ),
   },
   {
     column: { id: "cores", header: "Cores" },
-    hidden: true,
-    offers: offer(["hide", "move-left", "move-right"]),
+    items: listItems(
+      "cores",
+      ["show", (name) => `Show ${name}`],
+      "move-left",
+      "move-right",
+    ),
   },
 ];
+
+/** The same, while no column can change. */
+const waitingSettings = settings.map(({ column, items }) => ({
+  column,
+  items: items.map((item) => ({ ...item, disabled: true })),
+}));
+
+/** Where each change leads: nowhere for hiding the column always shown. */
+const spellHref: SettingsMenuFacts["spellHref"] = (destination) => {
+  if (destination === "reset") return "?reset";
+  const { column, change } = destination;
+  return column === "name" && change === "hide" ? null : `?${change}=${column}`;
+};
 
 /** The menu over these settings, every callback a spy. */
 const mount = (overrides: Partial<SettingsMenuFacts> = {}) => {
@@ -64,16 +97,8 @@ const mount = (overrides: Partial<SettingsMenuFacts> = {}) => {
     hydrated: true,
     onChange: vi.fn(),
     onReset: vi.fn(),
-    listDestinations: vi.fn(() => ({
-      // Every change the settings offer, and no other.
-      changes: new Map([
-        ["move-right:name", "?move-right=name"],
-        ["hide:status", "?hide=status"],
-        ["move-left:status", "?move-left=status"],
-        ["show:cores", "?show=cores"],
-      ]),
-      reset: "?reset",
-    })),
+    linked: true,
+    spellHref: vi.fn(spellHref),
     ...overrides,
   };
   const view = render(<WithFacts {...props} />);
@@ -103,7 +128,7 @@ describe("DataTableSettingsMenu", () => {
   });
 
   it("shows why nothing can change yet, first, with every item disabled", async () => {
-    mount({ reason: "Not yet." });
+    mount({ settings: waitingSettings, reason: "Not yet." });
     const menu = await openMenu();
     const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
     expect(items.at(0)).toHaveTextContent("Not yet.");
@@ -236,8 +261,8 @@ describe("DataTableSettingsMenu", () => {
       ]);
       // The column that cannot be hidden says so, on an item scripts drive.
       expect(panel).toHaveTextContent("Name is always shown");
-      // Every destination is spelled over one reading of the query.
-      expect(props.listDestinations).toHaveBeenCalledTimes(1);
+      // Nothing is spelled for an item that cannot be chosen.
+      expect(props.spellHref).toHaveBeenCalledTimes(6);
       await expectNoAxeViolations(view.container);
     });
 
@@ -260,7 +285,8 @@ describe("DataTableSettingsMenu", () => {
     it("offers no link where no link leads anywhere", () => {
       const { view } = mount({
         hydrated: false,
-        listDestinations: () => null,
+        linked: false,
+        spellHref: () => null,
       });
       expect(view.container.querySelector("a")).toBeNull();
       expect(findTrigger()).toBeDisabled();
@@ -273,7 +299,7 @@ describe("DataTableSettingsMenu", () => {
       view.rerender(<WithFacts {...props} hydrated />);
       expect(findTrigger()).not.toHaveFocus();
       // Without a disclosure at all, as without a location, nothing moves.
-      const unlocated = { ...props, listDestinations: () => null };
+      const unlocated = { ...props, linked: false, spellHref: () => null };
       view.rerender(<WithFacts {...unlocated} hydrated={false} />);
       view.rerender(<WithFacts {...unlocated} hydrated />);
       expect(findTrigger()).not.toHaveFocus();

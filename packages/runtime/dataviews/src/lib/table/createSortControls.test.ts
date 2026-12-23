@@ -89,6 +89,7 @@ describe("createSortControls", () => {
         href: "/machines?sort=name__asc",
       });
       controls.observe();
+      heard.mockClear();
       const { places } = read();
       query.setPredicate({
         field: "status",
@@ -124,6 +125,7 @@ describe("createSortControls", () => {
       const { controls, heard, query } = createHarness();
       const stop = controls.observe();
       const stopOther = controls.observe();
+      heard.mockClear();
       stop();
       stop();
       query.setSort([asc("name")]);
@@ -136,6 +138,7 @@ describe("createSortControls", () => {
     it("follows new words, and costs nothing for the same ones", () => {
       const { announce, context, controls, heard, read } = createHarness();
       controls.observe();
+      heard.mockClear();
       controls.update({});
       controls.update({
         messages: resolveMessages(),
@@ -288,6 +291,7 @@ describe("createSortControls", () => {
       });
       expect(read().primary).toBe("host");
       const stop = controls.observe();
+      heard.mockClear();
       show([CORES, NAME]);
       expect(read().primary).toBe("name");
       show([CORES]);
@@ -296,6 +300,19 @@ describe("createSortControls", () => {
       stop();
       show([NAME]);
       expect(heard).toHaveBeenCalledTimes(2);
+    });
+
+    it("changes nothing, and leads nowhere, for one no longer shown", () => {
+      const { announce, controls, heard, read } = createHarness({
+        columns: [NAME],
+      });
+      const gone = { kind: "cycle", field: "cores", column: "cores" } as const;
+      expect(controls.spellHref(gone)).toBeNull();
+      controls.change(gone);
+      expect(read().stated).toEqual([]);
+      expect(heard).not.toHaveBeenCalled();
+      expect(announce).not.toHaveBeenCalled();
+      expect(controls.spellHref({ ...gone, column: "name" })).not.toBeNull();
     });
 
     it("claims the sort for none of them, or where none are given", () => {
@@ -324,6 +341,15 @@ describe("createSortControls", () => {
   });
 
   describe("spellHref", () => {
+    it("is linked until observed, which says so, and never without an address", () => {
+      const { controls, heard, read } = createHarness();
+      expect(read().linked).toBe(true);
+      controls.observe();
+      expect(heard).toHaveBeenCalledOnce();
+      expect(read().linked).toBe(false);
+      expect(createHarness({ hasAddress: false }).read().linked).toBe(false);
+    });
+
     it("spells where a change leads, on page one, and changes nothing", () => {
       const { controls, read } = createHarness({
         href: "/machines?sort=name__asc&page=3&size=50",

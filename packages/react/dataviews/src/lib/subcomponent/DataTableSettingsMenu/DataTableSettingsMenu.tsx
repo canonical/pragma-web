@@ -17,27 +17,12 @@ import { composeMessage } from "../../utils/index.js";
 import { ItemLabel } from "./common/ItemLabel/index.js";
 import LabelsContext from "./LabelsContext.js";
 import SettingsMenuContext from "./SettingsMenuContext.js";
-import type {
-  ColumnChange,
-  ColumnSetting,
-  DataTableSettingsMenuProps,
-  SettingsDestinations,
-  SettingsMenuFacts,
-} from "./types.js";
-import { spellDestinationKey } from "./utils/index.js";
+import type { DataTableSettingsMenuProps, SettingsMenuFacts } from "./types.js";
 
 const componentCssClassName = "ds data-table-settings-menu";
 
 /** The icon button and the menu it opens. */
 const MenuTrigger = withDropdownMenu(IconButtonStandIn);
-
-/** The message naming each change to a column. */
-const CHANGE_MESSAGES = {
-  hide: "hideNamedColumn",
-  show: "showNamedColumn",
-  "move-left": "moveNamedColumnLeft",
-  "move-right": "moveNamedColumnRight",
-} as const satisfies Readonly<Record<ColumnChange, keyof DataViewsMessages>>;
 
 /** The menu's items, what choosing each does and what each says, by key. */
 type ListedItems = {
@@ -46,35 +31,9 @@ type ListedItems = {
   readonly labels: ReadonlyMap<string, ReactNode>;
 };
 
-/** What one change to one column is called, with the column's own heading. */
-const describeChange = (
-  setting: ColumnSetting,
-  change: ColumnChange,
-  messages: DataViewsMessages,
-): ReactNode =>
-  composeMessage((place) =>
-    messages[CHANGE_MESSAGES[change]](place(setting.column.header)),
-  );
-
-/** What a column that cannot be hidden says in place of its toggle. */
-const describeAlwaysShown = (
-  setting: ColumnSetting,
-  messages: DataViewsMessages,
-): ReactNode =>
-  composeMessage((place) =>
-    messages.columnAlwaysShown(place(setting.column.header)),
-  );
-
-/** The changes a column is listed with, in the order they are listed. */
-const listChanges = (setting: ColumnSetting): readonly ColumnChange[] => [
-  setting.hidden ? "show" : "hide",
-  "move-left",
-  "move-right",
-];
-
 /**
  * The menu's items, with what choosing and showing each one does, by its
- * key; each carries its link where a destination is given.
+ * key; each carries its link where `spellHref` is given.
  */
 const listItems = (
   {
@@ -88,64 +47,57 @@ const listItems = (
     "settings" | "resettable" | "reason" | "onChange" | "onReset"
   >,
   messages: DataViewsMessages,
-  destinations: SettingsDestinations | null,
+  spellHref: SettingsMenuFacts["spellHref"] | null,
 ): ListedItems => {
-  const actions = new Map<string, () => void>([["reset", onReset]]);
+  const actions = new Map<string, () => void>();
   const labels = new Map<string, ReactNode>();
   /** An item rendered by the shared label, its content kept by key. */
   const buildItem = (
     key: string,
     content: ReactNode,
     disabled: boolean,
-    url: string | undefined,
+    destination?: Parameters<SettingsMenuFacts["spellHref"]>[0],
   ): DropdownMenuItem => {
     labels.set(key, content);
-    const item = { key, disabled, displayItemsType: "custom" as const };
+    const item = {
+      key,
+      disabled,
+      displayItemsType: "custom" as const,
+      Component: ItemLabel,
+    };
     // A disabled item leads nowhere, so before scripts it is hidden too.
-    return disabled || url === undefined
-      ? { ...item, Component: ItemLabel }
-      : { ...item, url, Component: ItemLabel };
+    if (disabled || destination === undefined || spellHref === null) {
+      return item;
+    }
+    const url = spellHref(destination);
+    return url === null ? item : { ...item, url };
   };
   // Waiting, every item is disabled, and the reason stands first.
-  const waiting = reason !== null;
-  const items: DropdownMenuEntry[] = waiting
-    ? [
-        buildItem("reason", reason, true, undefined),
-        { type: "separator", key: "separator:reason" },
-      ]
-    : [];
-  const changes = settings.flatMap((setting): DropdownMenuEntry[] => {
-    const { id, hideable } = setting.column;
-    const entries = listChanges(setting).map((change) => {
-      const key = spellDestinationKey(id, change);
-      const url = destinations?.changes.get(key);
-      actions.set(key, () => {
-        onChange(id, change);
+  const waiting: DropdownMenuEntry[] =
+    reason === null
+      ? []
+      : [
+          buildItem("reason", reason, true),
+          { type: "separator", key: "separator:reason" },
+        ];
+  const changes = settings.flatMap(({ column, items }): DropdownMenuEntry[] => [
+    ...items.map(({ id, write, disabled, change }) => {
+      actions.set(id, () => {
+        onChange(column.id, change);
       });
-      // A column that cannot be hidden says so where its toggle would be,
-      // and choosing it says so again, so a reader who cannot see a greyed
-      // item still hears why.
-      return hideable === false && change === "hide"
-        ? buildItem(key, describeAlwaysShown(setting, messages), waiting, url)
-        : buildItem(
-            key,
-            describeChange(setting, change, messages),
-            waiting || !setting.offers[change],
-            url,
-          );
-    });
-    return [...entries, { type: "separator", key: `separator:${id}` }];
-  });
-  items.push(
-    ...changes,
-    buildItem(
-      "reset",
-      messages.resetTableSettings,
-      waiting || !resettable,
-      destinations?.reset,
-    ),
+      const content = composeMessage((place) => write(place(column.header)));
+      return buildItem(id, content, disabled, { column: column.id, change });
+    }),
+    { type: "separator", key: `separator:${column.id}` },
+  ]);
+  actions.set("reset", onReset);
+  const reset = buildItem(
+    "reset",
+    messages.resetTableSettings,
+    reason !== null || !resettable,
+    "reset",
   );
-  return { items, actions, labels };
+  return { items: [...waiting, ...changes, reset], actions, labels };
 };
 
 /**
@@ -175,26 +127,19 @@ export default function DataTableSettingsMenu({
       "DataTableSettingsMenu must be given to a DataViewsTable as its settings",
     );
   }
-  const {
-    settings,
-    resettable,
-    reason,
-    hydrated,
-    onChange,
-    onReset,
-    listDestinations,
-  } = menu;
+  const { settings, resettable, reason, hydrated, linked } = menu;
+  const { onChange, onReset } = menu;
   const messages = useContext(MessagesContext);
   // Read only before scripts run: after, every item acts in place.
-  const destinations = hydrated ? null : listDestinations();
+  const spellHref = hydrated ? null : menu.spellHref;
   const { items, actions, labels } = useMemo(
     () =>
       listItems(
         { settings, resettable, reason, onChange, onReset },
         messages,
-        destinations,
+        spellHref,
       ),
-    [settings, resettable, reason, onChange, onReset, messages, destinations],
+    [settings, resettable, reason, onChange, onReset, messages, spellHref],
   );
   const choose = useCallback(
     (item: DropdownMenuItem) => {
@@ -205,7 +150,7 @@ export default function DataTableSettingsMenu({
   );
   // No location before scripts run: no link leads anywhere, so the button
   // is drawn disabled, keeping its name and its place.
-  const disabled = !hydrated && destinations === null;
+  const disabled = !hydrated && !linked;
   return (
     <LabelsContext value={labels}>
       <MenuTrigger

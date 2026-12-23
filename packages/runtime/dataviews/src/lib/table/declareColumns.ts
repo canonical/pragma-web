@@ -10,7 +10,9 @@ import type { ColumnBase, ColumnIdentity } from "./types.js";
  * hand on: ids unique, an extra column's id no field of the collection, one
  * row header at most. `id` defaults to `field`, and a member given as
  * undefined is left out. The list remembers its collection, which
- * `assertColumnsOver` compares: hand a renderer the list itself, not a copy.
+ * `assertColumnsOver` compares: hand a renderer the list itself, not a
+ * copy. Being frozen, it takes nothing later: put what a binding hangs on it in
+ * a map of its own, keyed by the list.
  *
  * @note Impure: records the list against its collection.
  *

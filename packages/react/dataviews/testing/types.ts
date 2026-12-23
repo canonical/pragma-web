@@ -156,8 +156,17 @@ export type CpuRecord = {
 /** A record whose tag may be of any shape. */
 export type TaggedRecord = { readonly id: string; readonly tag: unknown };
 
-/** What a header cell case sets; the rest is a plain, unsorted column. */
-export type HeaderCellCaseProps = Partial<HeaderCellProps>;
+/**
+ * What a header cell case sets, of the cell and of its heading; the rest is a
+ * plain, unsorted column.
+ */
+export type HeaderCellCaseProps = Partial<
+  HeaderCellProps &
+    Pick<
+      HeaderCellProps["heading"],
+      "appliesTo" | "menu" | "resizable" | "sortable"
+    >
+>;
 
 /** What a bundle of one consumer module writes: its chunks and assets. */
 export type BundleOutput = {

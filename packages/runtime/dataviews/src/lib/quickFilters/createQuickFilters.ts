@@ -118,6 +118,8 @@ export default function createQuickFilters<
 
   const isListed = (field: string): boolean =>
     listed.some(({ definition }) => definition.field === field);
+  const isPanel = (id: string): boolean =>
+    listed.some(({ definition }) => id === `${definition.field}:panel`);
 
   /**
    * Where a control stands now, or what takes its place once it went: the
@@ -269,7 +271,9 @@ export default function createQuickFilters<
     }),
     arrive: editCommand((controlId) => {
       const control = findControl(controlId);
+      // On a panel itself focus is on no control; any other id came too late.
       if (control !== undefined) moveHeld(control);
+      else if (isPanel(controlId)) moveHeld(null);
     }),
     leave: editCommand(() => moveHeld(null)),
     focused: command(() => {

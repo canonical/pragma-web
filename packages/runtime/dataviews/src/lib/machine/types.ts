@@ -20,8 +20,8 @@ import type { QueryGroup } from "../store/index.js";
  * machine reads the provider's host itself, so no binding does.
  *
  * A table or a pagination given its own `provider` builds a context of its
- * own; without one it takes the root's. With neither, React throws; a binding
- * whose provider may arrive later decides that for itself.
+ * own; without one it takes the root's. With neither, a binding throws, or
+ * waits where a provider may arrive later.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -69,10 +69,11 @@ type MachineWords<TWords = string> = Pick<
  *    never said.
  * 5. **Links are for a page without scripts.** Every `href` of a control that
  *    becomes a button is null once the machine was observed, so a binding
- *    draws a link where there is one, and a button otherwise.
+ *    draws a link where there is one, and a button otherwise. Where `spellHref`
+ *    spells them, the state's `linked` says whether it does.
  * 6. **Words and configuration are followed** with `update`. It keeps the
- *    edit under way, and by rule 1 handing over the same content again, as a
- *    React render does, costs nothing.
+ *    edit under way, and by rule 1 handing over the same content again, as
+ *    each render may, costs nothing.
  *
  * React reads `state` with `useSyncExternalStore`, Svelte with
  * `createSubscriber`, Lit with a controller.
@@ -93,11 +94,12 @@ export type Machine<
 };
 
 /**
- * Where focus goes after a command. The core says where; one helper in each
- * binding moves it, and only while focus is in the part or was lost.
- * The core never reads `document.activeElement` or `contains`, which both miss
- * a shadow root: the binding tells it that focus arrived or left.
- * Null while nothing asks.
+ * Where focus goes after a command. A machine says where, and never reads the
+ * DOM: `moveFocus` of `./focus` moves it, and `watchFocus` tells the machine
+ * that focus arrived or left. Null while nothing asks.
+ *
+ * An id names a control, or what holds some: then the first inside that can
+ * take focus does.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

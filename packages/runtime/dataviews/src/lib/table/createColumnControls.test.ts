@@ -3,6 +3,8 @@ import {
   createManualSource,
   createRecordingNavigation,
   createStandInViewStore,
+  declare,
+  declareSort,
   readId,
   waitForState,
 } from "../../../testing/index.js";
@@ -13,7 +15,12 @@ import { createMemoryPresentation } from "../presentation/index.js";
 import { createDataViewsProvider } from "../provider/index.js";
 import { createSavedViews, type ViewStore } from "../views/index.js";
 import createColumnControls from "./createColumnControls.js";
-import type { ColumnBase, ColumnControlsConfig } from "./types.js";
+import type {
+  ArrangedSetting,
+  ColumnBase,
+  ColumnChange,
+  ColumnControlsConfig,
+} from "./types.js";
 
 const machines = createCollection({
   identify: readId,
@@ -84,11 +91,18 @@ const createHarness = ({
   };
 };
 
+/** A column's item, by the change it makes. */
+const findItem = (
+  setting: ArrangedSetting<ColumnBase> | undefined,
+  change: ColumnChange,
+) => setting?.items.find((item) => item.change === change);
+
 describe("createColumnControls", () => {
   describe("the rules of a machine", () => {
     it("publishes nothing for a change that is not the columns'", () => {
       const { controls, heard, provider, arrange } = createHarness();
       controls.observe();
+      heard.mockClear();
       provider.store.query.navigateWindow({ page: 2, cursor: null });
       arrange({ "table.other.hidden": ["status"] });
       expect(heard).not.toHaveBeenCalled();
@@ -121,6 +135,7 @@ describe("createColumnControls", () => {
     it("publishes one command once", () => {
       const { controls, heard } = createHarness();
       controls.observe();
+      heard.mockClear();
       controls.change("status", "hide");
       expect(heard).toHaveBeenCalledOnce();
     });
@@ -140,6 +155,7 @@ describe("createColumnControls", () => {
       const { arrange, controls, heard } = createHarness();
       const stop = controls.observe();
       const stopOther = controls.observe();
+      heard.mockClear();
       stop();
       stop();
       arrange({ "table.fleet.hidden": ["status"] });
@@ -152,6 +168,7 @@ describe("createColumnControls", () => {
     it("follows new words, and costs nothing for the same ones", () => {
       const { announce, controls, heard } = createHarness();
       controls.observe();
+      heard.mockClear();
       controls.update({});
       controls.update({ messages, columns: [...COLUMNS] });
       expect(heard).not.toHaveBeenCalled();
@@ -173,12 +190,12 @@ describe("createColumnControls", () => {
       const { controls, read } = createHarness();
       controls.change("status", "hide");
       expect(
-        read().settings.map(({ column, hidden, changes }) => [
+        read().settings.map(({ column, hidden, items }) => [
           column.id,
           hidden,
-          Object.entries(changes)
-            .filter(([, isOffered]) => isOffered)
-            .map(([change]) => change),
+          items
+            .filter(({ kind, disabled }) => kind === "change" && !disabled)
+            .map(({ change }) => change),
         ]),
       ).toEqual([
         ["name", false, ["move-right"]],
@@ -192,9 +209,145 @@ describe("createColumnControls", () => {
         columns: [STATUS, CORES],
       });
       controls.change("status", "hide");
-      expect(read().settings.at(1)?.changes.hide).toBe(false);
+      expect(findItem(read().settings.at(1), "hide")?.disabled).toBe(true);
       controls.change("cores", "hide");
       expect(listShown()).toEqual(["cores"]);
+    });
+  });
+
+  describe("a control that is no menu", () => {
+    /** A checkbox that shows a column, from its items alone. */
+    const readCheckbox = (setting: ArrangedSetting<ColumnBase>) => {
+      const item = findItem(setting, "hide") ?? findItem(setting, "show");
+      return {
+        checked: item?.change === "hide",
+        locked: item?.kind === "always-shown" || item?.disabled === true,
+        change: item?.change,
+      };
+    };
+
+    it("shows a column with a checkbox, locked where that cannot change", () => {
+      const { controls, read } = createHarness();
+      controls.change("status", "hide");
+      expect(read().settings.map(readCheckbox)).toEqual([
+        { checked: true, locked: true, change: "hide" },
+        { checked: false, locked: false, change: "show" },
+        { checked: true, locked: false, change: "hide" },
+      ]);
+    });
+
+    it("drags a column as far as its moves go", () => {
+      const { controls, listShown, read } = createHarness();
+      controls.change("name", "move-right");
+      expect(listShown()).toEqual(["status", "name", "cores"]);
+      const drag = () =>
+        read().settings.find(({ column }) => column.id === "name");
+      const move = findItem(drag(), "move-right");
+      expect(move?.disabled).toBe(false);
+      if (move !== undefined) controls.change("name", move.change);
+      expect(listShown()).toEqual(["status", "cores", "name"]);
+      expect(findItem(drag(), "move-right")?.disabled).toBe(true);
+    });
+  });
+
+  describe("the headings", () => {
+    /** Two types of machine, of which one has cores. */
+    const typed = createCollection({
+      identify: readId,
+      fields: [
+        { field: "name", kind: "text" },
+        {
+          field: "kind",
+          kind: "choices",
+          options: ["vm", "metal"],
+          optionLabels: { vm: "Virtual machine" },
+        },
+        { field: "cores", kind: "number", appliesTo: ["vm"] },
+      ],
+      discriminator: "kind",
+    });
+    const createHeadings = (terms = 1) => {
+      const provider = createDataViewsProvider({
+        collection: typed,
+        source: createManualSource({
+          capabilities: declare({
+            sort: { ...declareSort(["name", "cores"], terms) },
+          }),
+        }).source,
+        navigation: createRecordingNavigation({}).navigation,
+      });
+      const columns: readonly ColumnBase[] = [
+        { id: "name", rowHeader: true, sortable: true, resizable: true },
+        { id: "size", field: "cores", sortable: true, resizable: true },
+        { id: "kind", sortable: true, resizable: true },
+      ];
+      const context = {
+        provider,
+        messages,
+        names: resolveLabels(typed),
+        announcer: { announce: vi.fn() },
+      };
+      const controls = createColumnControls(context, {
+        table: "fleet",
+        columns,
+        sayHeading: ({ id }, write) => write(id),
+      });
+      const read = (id: string) =>
+        controls.state.get().headings.find(({ column }) => column.id === id);
+      return { controls, provider, read };
+    };
+
+    it("say what each shown column's heading offers", () => {
+      const { controls, read } = createHeadings();
+      expect(read("size")).toMatchObject({
+        field: "cores",
+        sortable: true,
+        resizable: true,
+        appliesTo: messages.columnAppliesTo({ types: ["Virtual machine"] }),
+      });
+      // The source cannot order by it, and it is the last.
+      expect(read("kind")).toMatchObject({
+        field: "kind",
+        sortable: false,
+        resizable: false,
+        appliesTo: null,
+      });
+      controls.change("size", "hide");
+      expect(read("size")).toBeUndefined();
+      expect(createHeadings(0).read("name")?.sortable).toBe(false);
+    });
+
+    it("offer to remove a sort the reader stated, and keep the others' data", () => {
+      const { controls, provider, read } = createHeadings();
+      controls.observe();
+      const listSort = (id: string) =>
+        read(id)?.menu?.sort.map((one) => one.id);
+      expect(listSort("size")).toEqual(["asc", "desc"]);
+      const name = read("name");
+      provider.store.query.setSort([{ field: "cores", direction: "asc" }]);
+      expect(listSort("size")).toEqual(["asc", "desc", "remove"]);
+      expect(read("name")).toBe(name);
+    });
+
+    it("follow new words, for the types too", () => {
+      const { controls, read } = createHeadings();
+      controls.update({
+        messages: {
+          ...messages,
+          sortAscending: "Croissant",
+          columnAppliesTo: ({ types }) => `Pour ${types.join()}`,
+        },
+        names: resolveLabels(typed, { options: { kind: { vm: "VM" } } }),
+      });
+      expect(read("size")?.appliesTo).toBe("Pour VM");
+      expect(read("size")?.menu?.sort.at(0)?.label).toBe("Croissant");
+    });
+
+    it("have no menu where a column can do nothing", () => {
+      const { controls, read } = createHarness({ columns: [NAME] });
+      expect(read().headings.at(0)?.menu).toBeNull();
+      controls.update({ columns: [NAME, STATUS] });
+      expect(read().headings.at(0)?.menu?.sort).toEqual([]);
     });
   });
 
@@ -232,11 +385,9 @@ describe("createColumnControls", () => {
       const { announce, controls, listShown, read } = createHarness({
         columns: [NAME, { ...STATUS, hideable: false }, CORES],
       });
-      expect(read().settings.map(({ hideable }) => hideable)).toEqual([
-        false,
-        false,
-        true,
-      ]);
+      expect(
+        read().settings.map((setting) => findItem(setting, "hide")?.kind),
+      ).toEqual(["always-shown", "always-shown", "change"]);
       controls.change("name", "hide");
       expect(announce).toHaveBeenLastCalledWith(
         messages.columnAlwaysShown("Name"),
@@ -251,6 +402,7 @@ describe("createColumnControls", () => {
     it("does nothing for a move past an end or a column never declared", () => {
       const { announce, controls, heard } = createHarness();
       controls.observe();
+      heard.mockClear();
       controls.change("name", "move-left");
       controls.change("missing", "hide");
       expect(heard).not.toHaveBeenCalled();
@@ -420,6 +572,14 @@ describe("createColumnControls", () => {
       controls.observe();
       const release = provider.observe();
       expect(read().waiting).toBe(messages.columnsPending);
+      // Each menu keeps its place, and nothing in it can be chosen.
+      const { headings, settings } = read();
+      for (const { menu } of headings) {
+        expect(menu?.column.every(({ disabled }) => disabled)).toBe(true);
+      }
+      for (const { items } of settings) {
+        expect(items.every(({ disabled }) => disabled)).toBe(true);
+      }
       resolve({ views: [], unreadable: [] });
       await waitForState(
         controls.state.subscribe,
@@ -446,6 +606,18 @@ describe("createColumnControls", () => {
   });
 
   describe("spellHref", () => {
+    it("is linked until observed, which says so, and only for a named table with an address", () => {
+      const { controls, heard, read } = createHarness();
+      expect(read().linked).toBe(true);
+      controls.observe();
+      expect(heard).toHaveBeenCalledOnce();
+      expect(read().linked).toBe(false);
+      expect(createHarness({ hasAddress: false }).read().linked).toBe(false);
+      const unnamed = createHarness();
+      unnamed.controls.update({ table: undefined });
+      expect(unnamed.read().linked).toBe(false);
+    });
+
     it("spells where a change leads, on the page as it stands", () => {
       const { controls, listShown } = createHarness({
         href: "/machines?page=2&size=50",

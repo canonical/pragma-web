@@ -2545,14 +2545,14 @@ describe("DataViewsQueryBar", () => {
       expect(queryPart("Value for status")).toBeInTheDocument();
       fireEvent.pointerUp(document);
       act(() => {
-        vi.runOnlyPendingTimers();
+        vi.runAllTimers();
       });
       expect(queryPart("Value for status")).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "deployed" }));
       fireEvent.pointerDown(screen.getByRole("button", { name: "status" }));
       fireEvent.pointerCancel(document);
       act(() => {
-        vi.runOnlyPendingTimers();
+        vi.runAllTimers();
       });
       act(() => findPart("Value for status").focus());
       act(() => findPart("Value for status").blur());

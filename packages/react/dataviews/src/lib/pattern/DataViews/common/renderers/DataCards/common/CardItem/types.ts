@@ -1,11 +1,9 @@
 import type {
+  Applicability,
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type {
-  ProviderHost,
-  RowChannels,
-} from "@canonical/dataviews-core/bindings";
+import type { RowChannels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 import type { DisplayField } from "../../../../../../../common/index.js";
 
@@ -15,11 +13,8 @@ type OwnProps<TRow extends object> = {
     DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
     "collection" | "store"
   >;
-  /** Whether a field applies to a record, from the provider's host. */
-  readonly readApplicability: ProviderHost<
-    readonly SchemaFieldDefinition[],
-    TRow
-  >["readApplicability"];
+  /** Whether a field applies to a record. */
+  readonly readApplicability: (field: string, row: TRow) => Applicability;
   /** The record's row channels, from the cards' row scopes. */
   readonly channels: RowChannels<TRow>;
   /** The field heading the card and naming it. */

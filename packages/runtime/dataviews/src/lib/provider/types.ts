@@ -70,7 +70,7 @@ export type DataViewsProvider<
     readonly SchemaFieldDefinition[] = readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = {
-  /** The collection this provider was built over; the witness a hook compares. */
+  /** The collection this provider was built over; the witness a binding compares. */
   readonly collection: Collection<TFields, TRow>;
   /**
    * A frozen copy of what the source declares it can execute, taken once
@@ -365,7 +365,7 @@ export type ProviderHost<
    * and it changes only with a `rows` or a `selection` publication: watching
    * those is watching this.
    *
-   * `useDataViewsAction` reads this to decide whether an action applies to
+   * A binding's action reads this to decide whether an action applies to
    * records selected on an earlier page.
    */
   readonly readRecordType: (id: string) => string | null;

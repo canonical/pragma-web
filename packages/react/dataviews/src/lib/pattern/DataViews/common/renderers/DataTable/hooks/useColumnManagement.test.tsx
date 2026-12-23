@@ -107,7 +107,7 @@ describe("useColumnManagement", () => {
     );
     expect(provider.views?.state.get().listing.status).toBe("pending");
     expect(hook.result.current).toHaveProperty(
-      "reason",
+      "waiting",
       "Columns can change once the linked view has loaded.",
     );
   });
@@ -141,13 +141,13 @@ describe("useColumnManagement", () => {
       expect(provider.views?.state.get().listing.status).toBe("failed"),
     );
     expect(hook.result.current).toHaveProperty(
-      "reason",
+      "waiting",
       "Columns can change once the linked view has loaded.",
     );
     listed = true;
     act(() => provider.views?.refresh());
     await waitFor(() =>
-      expect(hook.result.current).toHaveProperty("reason", null),
+      expect(hook.result.current).toHaveProperty("waiting", null),
     );
   });
 
@@ -165,7 +165,7 @@ describe("useColumnManagement", () => {
         createRef<HTMLTableRowElement>(),
       ),
     );
-    expect(hook.result.current).toHaveProperty("reason", null);
+    expect(hook.result.current).toHaveProperty("waiting", null);
   });
 
   it("offers no reset to a table keeping its arrangement to itself", () => {
@@ -212,7 +212,7 @@ describe("useColumnManagement", () => {
     await waitFor(() =>
       expect(provider.views?.state.get().current?.id).toBe("v1"),
     );
-    expect(hook.result.current).toHaveProperty("reason", null);
+    expect(hook.result.current).toHaveProperty("waiting", null);
   });
 
   it("says nothing while views are listed and the location opens none", () => {
@@ -231,7 +231,7 @@ describe("useColumnManagement", () => {
       ),
     );
     expect(provider.views?.state.get().listing.status).toBe("pending");
-    expect(hook.result.current).toHaveProperty("reason", null);
+    expect(hook.result.current).toHaveProperty("waiting", null);
   });
 
   it("changes nothing and announces nothing for a column it does not declare or a change that does nothing", () => {
@@ -324,22 +324,26 @@ describe("useColumnManagement", () => {
     },
   );
 
-  it("reads each declared column's offers, and throws for a column it does not declare", () => {
+  it("lists each shown column's heading, and what the settings offer of it", () => {
     const { hook } = mountHook();
-    expect(hook.result.current.readOffers("status")).toEqual({
-      hide: true,
-      show: false,
-      "move-left": true,
-      "move-right": false,
-    });
-    expect(() => hook.result.current.readOffers("region")).toThrow(
-      'no column "region" is declared',
-    );
+    const { headings, settings } = hook.result.current;
+    expect(headings.map(({ column }) => column.header)).toEqual([
+      "Name",
+      "Status",
+    ]);
+    expect(
+      settings.at(1)?.items.map(({ change, disabled }) => [change, disabled]),
+    ).toEqual([
+      ["hide", false],
+      ["move-left", false],
+      ["move-right", true],
+    ]);
   });
 
   it("spells no destination without a location", () => {
     const { hook } = mountHook();
-    expect(hook.result.current.listDestinations()).toBeNull();
+    expect(hook.result.current.linked).toBe(false);
+    expect(hook.result.current.spellHref("reset")).toBeNull();
   });
 
   it("spells no destination for a table keeping its arrangement to itself", () => {
@@ -353,7 +357,8 @@ describe("useColumnManagement", () => {
         createRef<HTMLTableRowElement>(),
       ),
     );
-    expect(result.current.listDestinations()).toBeNull();
+    expect(result.current.linked).toBe(false);
+    expect(result.current.spellHref("reset")).toBeNull();
   });
 
   it("says where each change leaves the column, in the messages' words", () => {

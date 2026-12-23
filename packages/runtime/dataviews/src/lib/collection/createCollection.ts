@@ -7,7 +7,7 @@ import type { Collection, CollectionConfig } from "./types.js";
  * Declare one collection: its schema, its record identity and, when its
  * records come in several types, the field that names each record's type.
  * Declared once at module scope, it is the witness the provider is built
- * over and the hooks take; it holds no state, so it is safe to share
+ * over and a binding compares; it holds no state, so it is safe to share
  * across requests and roots.
  *
  * The record type is inferred from `identify`'s parameter and the field

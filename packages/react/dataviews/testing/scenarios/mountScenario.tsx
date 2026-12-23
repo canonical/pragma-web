@@ -27,6 +27,7 @@ import {
 } from "../../src/index.js";
 import { COALESCE_DELAY_MS } from "../constants.js";
 import createPageDriver from "./createPageDriver.js";
+import installLayoutStandIn from "./installLayoutStandIn.js";
 
 /** The page a scenario asks for. */
 type Setup = Parameters<Parameters<Scenario["run"]>[0]>[0];
@@ -73,7 +74,7 @@ const drawPart = (
  *
  * @throws Where hydration finds a page other than the one it draws.
  * @note Impure: mounts into the document, and stands in for the platform's
- * `ResizeObserver` until the driver is disposed.
+ * `ResizeObserver` and its layout until the driver is disposed.
  */
 export default function mountScenario({
   provider,
@@ -87,6 +88,7 @@ export default function mountScenario({
     </DataViews>
   );
   const observer = installResizeObserverStandIn();
+  const removeLayout = installLayoutStandIn();
   const container = document.createElement("div");
   document.body.append(container);
   let root: Root | null = null;
@@ -94,6 +96,7 @@ export default function mountScenario({
     act(() => root?.unmount());
     container.remove();
     observer.uninstall();
+    removeLayout();
   };
   try {
     if (scripts) {

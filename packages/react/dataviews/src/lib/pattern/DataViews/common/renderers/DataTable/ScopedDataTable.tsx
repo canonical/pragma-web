@@ -10,7 +10,7 @@ import {
   describeStatus,
   isDataViewsProvider,
   listDisplayEntries,
-  readProviderHost,
+  readApplicability,
   readSizingBounds,
   resolveDisplayStatus,
 } from "@canonical/dataviews-core/bindings";
@@ -49,7 +49,6 @@ import type {
   VirtualizedBodyProps,
 } from "../../../../../virtualization/types.js";
 import {
-  type AnyDataTableColumn,
   HeaderCell,
   Row,
   SelectAllCell,
@@ -79,9 +78,6 @@ const tableCssClassName = "table dense";
 
 /** The root has no attachment of its own: only the caller's ref takes it. */
 const attachNothing = (): undefined => undefined;
-
-/** One identity for a source that orders by nothing. */
-const NO_SORTABLE_FIELDS: readonly string[] = Object.freeze([]);
 
 /**
  * The body a virtualization descriptor carries, given what a virtualized body
@@ -156,28 +152,10 @@ export default function ScopedDataTable<
   // mount that reads the provider, and the ref-count makes a table inside
   // a root that already observes cost nothing.
   useEffect(() => provider.observe(), [provider]);
-  const { readApplicability } = readProviderHost(provider);
-  const { collection } = provider;
-  // The types a field applies to, each by its option label, read with its
-  // heading; null on a collection of one type, where every field applies.
-  const readScope = (field: string): readonly string[] | null => {
-    const { types } = collection;
-    if (types === null) {
-      return null;
-    }
-    const scope = collection.schema.findField(field)?.appliesTo;
-    return scope === undefined
-      ? null
-      : scope.map((type) => names.readOptionLabel(types.field, type));
-  };
-  // Sorting is offered from the same declaration Filters reads.
-  const declared = provider.capabilities;
-  const sortableFields =
-    declared.sort.terms === 0 ? NO_SORTABLE_FIELDS : declared.sort.fields;
-  // A set, because the header asks once per column and the table redraws on
-  // every frame of a resize. One identity for "nothing is sortable", so the
-  // memo holds there too.
-  const orderable = useMemo(() => new Set(sortableFields), [sortableFields]);
+  const readFieldApplicability = useCallback(
+    (field: string, row: TRow) => readApplicability(provider, field, row),
+    [provider],
+  );
   const baseId = useId();
   const hydrated = useIsHydrated();
 
@@ -189,15 +167,15 @@ export default function ScopedDataTable<
   const {
     columns: arranged,
     shown: rendered,
+    headings,
     geometry: { layout, interaction },
     settings: columnSettings,
-    readOffers,
-    isHideable,
     resettable,
-    reason,
+    waiting,
+    linked,
     changeColumn,
     resetColumns,
-    listDestinations,
+    spellHref,
   } = useColumnManagement(
     { provider, messages, names, announce },
     columns,
@@ -250,20 +228,22 @@ export default function ScopedDataTable<
     () => ({
       settings: columnSettings,
       resettable,
-      reason,
+      reason: waiting,
       hydrated,
+      linked,
       onChange: changeColumn,
       onReset: resetColumns,
-      listDestinations,
+      spellHref,
     }),
     [
       columnSettings,
       resettable,
-      reason,
+      waiting,
       hydrated,
+      linked,
       changeColumn,
       resetColumns,
-      listDestinations,
+      spellHref,
     ],
   );
 
@@ -287,21 +267,13 @@ export default function ScopedDataTable<
   // once; otherwise the held one, which re-renders nothing.
   const renderer = status === null ? showStatus : statusRenderer;
 
-  // A header's controls: a sort the source honours, and a resize handle on
-  // every column but the last, whose edge is the table's own; the header
-  // keeps the handle's place while column changes wait.
-  const isSortable = (column: AnyDataTableColumn): boolean =>
-    column.sortable === true && orderable.has(readFieldName(column));
-  const isResizable = (column: AnyDataTableColumn, position: number): boolean =>
-    column.resizable === true && position < rendered.length - 1;
-  // The table is a tab stop only where nothing inside is; only the
-  // settings menu draws links of its own.
+  // The table is a tab stop only where nothing inside is; before scripts run
+  // only a sort and the settings menu are links.
   const tabIndex = useTabStop(
-    provider,
     headerRow,
-    rendered,
-    isSortable,
-    hasSettings && settings.type === DataTableSettingsMenu,
+    headerSort.linked &&
+      (settings?.type === DataTableSettingsMenu ||
+        headings.some(({ sortable }) => sortable)),
   );
 
   // The tracks a row renders: selection, the columns, the settings cell.
@@ -329,7 +301,7 @@ export default function ScopedDataTable<
           columns={rendered}
           selectable={selectable}
           getRowLabel={getRowLabel}
-          readApplicability={readApplicability}
+          readApplicability={readFieldApplicability}
         />
       ),
     [
@@ -339,7 +311,7 @@ export default function ScopedDataTable<
       rendered,
       selectable,
       getRowLabel,
-      readApplicability,
+      readFieldApplicability,
       tracks,
     ],
   );
@@ -405,37 +377,35 @@ export default function ScopedDataTable<
                     reserve={geometry.reserve}
                   />
                 ) : null}
-                {rendered.map((column, position) => {
-                  const field = readFieldName(column);
-                  const sortable = isSortable(column);
+                {headings.map((heading, position) => {
+                  const { column, field, sortable } = heading;
+                  const { refusal } = headerSort;
                   return (
                     <HeaderCell
                       key={column.id}
-                      column={column}
-                      sortable={sortable}
-                      scope={readScope(field)}
+                      heading={heading}
                       precedence={headerSort.places.get(field) ?? null}
-                      primary={column.id === headerSort.primaryColumnId}
+                      primary={column.id === headerSort.primary}
                       // Spelled only while it is rendered: once scripts take over
                       // the header is a button, and nothing reads a destination.
                       destination={
                         sortable && !hydrated
-                          ? headerSort.spellDestination(column.id)
+                          ? headerSort.spellHref({
+                              kind: "cycle",
+                              column: column.id,
+                              field,
+                            })
                           : null
                       }
                       hydrated={hydrated}
-                      reason={headerSort.readReason(column.id)}
+                      reason={
+                        refusal?.column === column.id ? refusal.text : null
+                      }
                       onClearRefusal={headerSort.clearRefusal}
-                      onSort={headerSort.sortColumn}
-                      removable={headerSort.stated.has(field)}
-                      onPlace={headerSort.placeColumn}
-                      onRemoveFromSort={headerSort.removeFromSort}
-                      hideable={isHideable(column.id)}
-                      offers={readOffers(column.id)}
-                      columnsReason={reason}
+                      onSort={headerSort.change}
+                      columnsReason={waiting}
                       onChangeColumn={changeColumn}
                       interaction={interaction}
-                      resizable={isResizable(column, position)}
                       bounds={readSizingBounds(readSizing(column))}
                       // Solved for every rendered column, in the same order.
                       width={assertInvariant(

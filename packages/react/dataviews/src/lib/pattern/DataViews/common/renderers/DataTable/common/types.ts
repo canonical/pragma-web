@@ -1,14 +1,9 @@
-/**
- * The facts the table's common parts share, which the table derives once for
- * every part that changes a column: the changes a column takes, and each
- * declared column as the arrangement in force places it.
- */
+/** The table's columns, which its common parts share. */
 
 import type { RowRecord } from "@canonical/dataviews-core";
 import type { ColumnSizing } from "@canonical/dataviews-core/bindings";
 import type { ReactNode } from "react";
 import type { DisplayField } from "../../../../../../common/index.js";
-import type { ColumnChange } from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 
 /**
  * One rendered column: a display field, with what only a column adds — its
@@ -50,9 +45,3 @@ export type AnyDataTableColumn = DataTableColumn<never>;
 export type HeadedDataTableColumn = AnyDataTableColumn & {
   readonly header: ReactNode;
 };
-
-/** A change a column's own header menu offers: it is shown, so not Show. */
-export type HeaderColumnChange = Exclude<ColumnChange, "show">;
-
-/** Which changes a column's own header menu offers now. */
-export type HeaderColumnOffers = Readonly<Record<HeaderColumnChange, boolean>>;

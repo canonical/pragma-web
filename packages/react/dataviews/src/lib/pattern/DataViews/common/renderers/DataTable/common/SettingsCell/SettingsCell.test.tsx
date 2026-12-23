@@ -31,7 +31,8 @@ const MENU: SettingsMenuFacts = {
   hydrated: true,
   onChange: () => {},
   onReset: () => {},
-  listDestinations: () => null,
+  linked: false,
+  spellHref: () => null,
 };
 
 /** The cell given these settings, its geometry a spy. */

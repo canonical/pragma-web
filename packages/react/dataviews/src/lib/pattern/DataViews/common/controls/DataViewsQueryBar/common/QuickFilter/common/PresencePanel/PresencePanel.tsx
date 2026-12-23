@@ -55,8 +55,6 @@ export default function PresencePanel({
             // an arrow key checks must keep its place in the Tab order.
             tabIndex={hydrated && !current ? -1 : undefined}
             onChange={() => filters.choose(id)}
-            onFocus={() => filters.arrive(id)}
-            onBlur={filters.leave}
           />
           {label}
         </label>

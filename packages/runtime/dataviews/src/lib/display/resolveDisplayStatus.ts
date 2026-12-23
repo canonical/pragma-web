@@ -21,7 +21,8 @@ const describeProblem = (problem: ReasonedProblem): string => {
 /**
  * What the table says instead of its rows or above them, or null when the
  * rows speak for themselves. Decided once, from the query and the result
- * of one commit, so every binding says the same thing.
+ * of one commit, so every binding says the same thing. Read it again when
+ * either state moves.
  *
  * The cases stay distinct so the table never says "no results" about a
  * collection it failed to read, or "no data" about a query that simply

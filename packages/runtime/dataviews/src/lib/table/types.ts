@@ -16,11 +16,17 @@ import type { DeclaredColumn, Presentation } from "../presentation/index.js";
 import type { SortDirection, SortTerm } from "../query/index.js";
 import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 
-/** A change to the ordering, by field. */
+/**
+ * A change to the ordering, by field.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type SortChange = {
   /**
    * The column whose heading asked, which a refusal carries back: two columns
-   * can show one field, and the reason belongs beside the one pressed.
+   * can show one field, and the reason belongs beside the one pressed. For
+   * one shown no more, the change does nothing.
    */
   readonly column?: string | undefined;
 } & (
@@ -44,7 +50,12 @@ export type SortChange = {
   | { readonly kind: "remove"; readonly field: string }
 );
 
-/** Where a field stands in the ordering in force. */
+/**
+ * Where a field stands in the ordering in force.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type SortPlace = {
   readonly direction: SortDirection;
   /** From one. */
@@ -54,6 +65,11 @@ export type SortPlace = {
 
 /** The ordering, as whatever shows it reads it. */
 type SortState = {
+  /**
+   * Whether `spellHref` leads anywhere: over an address, until the machine is
+   * observed. Observing publishes it as false, so links give way to buttons.
+   */
+  readonly linked: boolean;
   /** The reader's own terms, or none. */
   readonly stated: readonly SortTerm[];
   /** The ordering in force: the reader's, else the source's. */
@@ -73,11 +89,7 @@ type SortState = {
 type SortCommands = {
   /** Change the ordering and say what became of it. */
   readonly change: (change: SortChange) => void;
-  /**
-   * Where that change leads, on page one; null without an address, and once
-   * observed. Observing alone publishes nothing for it, so a binding draws
-   * its links again on mount.
-   */
+  /** Where that change leads, on page one; null unless `linked`. */
   readonly spellHref: (change: SortChange) => string | null;
   readonly dismissRefusal: () => void;
 };
@@ -126,7 +138,13 @@ export type SortPanel = Machine<SortState & FocusState> &
     readonly leave: () => void;
   };
 
-/** One change to one column. */
+/**
+ * One change to one column. Left is one place earlier in the order, and right
+ * one later, whichever way the page is written.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type ColumnChange = "hide" | "show" | "move-left" | "move-right";
 
 /**
@@ -145,6 +163,83 @@ export type ColumnBase = DeclaredColumn & {
   readonly rowHeader?: boolean | undefined;
 };
 
+/**
+ * One item of a heading's menu: its words, and the change that choosing it
+ * makes, for `change` of the machine the list belongs to.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type MenuItem<TChange> = {
+  /** Its own among the menu's items. */
+  readonly id: string;
+  readonly label: string;
+  /** It stays in its place, and cannot be chosen now. */
+  readonly disabled: boolean;
+  readonly change: TChange;
+};
+
+/**
+ * One item of the settings menu. Its words name the column, so it writes them
+ * around the heading: `write(label)`, or a node put in its place.
+ *
+ * Another control, such as a checkbox or a drag, finds its item by `change`,
+ * never by place: `kind` and `disabled` say whether that change can be made.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type SettingItem = Omit<MenuItem<ColumnChange>, "label"> & {
+  /**
+   * "always-shown" is the hiding of a column that may never be hidden: it
+   * changes nothing, and choosing it says why.
+   */
+  readonly kind: "change" | "always-shown";
+  readonly write: (heading: string) => string;
+};
+
+/**
+ * The heading of one shown column, all but its own content.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ColumnHeading<TColumn extends ColumnBase = ColumnBase> = {
+  readonly column: TColumn;
+  /** The field the ordering knows it by: its own, else its id. */
+  readonly field: string;
+  /** Whether activating it sorts: the column asks for it, and the source can. */
+  readonly sortable: boolean;
+  /**
+   * Whether its trailing edge moves. Never the last column's, which is the
+   * table's own edge. While `waiting` stands no width can change: keep the
+   * handle's place, and draw it after.
+   */
+  readonly resizable: boolean;
+  /** The record types its field applies to, in words; null where every one. */
+  readonly appliesTo: string | null;
+  /**
+   * Its menu, where there is anything to do: the ordering's items, for
+   * `change` of `SortControls`, then the column's own. Draw `waiting` above
+   * them while it stands.
+   */
+  readonly menu: {
+    readonly sort: readonly MenuItem<SortChange>[];
+    readonly column: readonly MenuItem<ColumnChange>[];
+  } | null;
+};
+
+/** What one column takes, which its items are listed from. */
+export type ColumnOffer = {
+  /**
+   * Whether it may be hidden at all: not where it heads the row, nor where it
+   * declares `hideable: false`.
+   */
+  readonly hideable: boolean;
+  /** What each change would do now: false where it would do nothing. */
+  readonly changes: Readonly<Record<ColumnChange, boolean>>;
+};
+
 /** What names a column: its field, or an id of its own; never neither. */
 export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
   | {
@@ -153,18 +248,20 @@ export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
     }
   | { readonly id: string; readonly field?: undefined };
 
-/** One declared column as the arrangement in force places it. */
+/**
+ * One declared column as the arrangement in force places it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type ArrangedSetting<TColumn extends ColumnBase> = {
   readonly column: TColumn;
   readonly hidden: boolean;
   /**
-   * Whether the column may be hidden at all: not where it heads the row, nor
-   * where it declares `hideable: false`. A menu that offers no hiding says so
-   * only of the columns this is false for.
+   * What the settings menu lists for the column, in order: "hide", or "show"
+   * where it is hidden, then its moves.
    */
-  readonly hideable: boolean;
-  /** What each change would do now: false where it would do nothing. */
-  readonly changes: Readonly<Record<ColumnChange, boolean>>;
+  readonly items: readonly SettingItem[];
 };
 
 /**
@@ -184,8 +281,8 @@ export type ColumnControlsConfig<TColumn extends ColumnBase, TWords> = {
   readonly preferences?: Pick<Presentation, "state" | "arrange"> | undefined;
   readonly columns: readonly TColumn[];
   /**
-   * Put a column's heading into a sentence. React's heading may be a node;
-   * elsewhere it is `(column, write) => write(label)`.
+   * Put a column's heading into a sentence: `(column, write) => write(label)`,
+   * or the node a binding makes of it where a heading may be one.
    */
   readonly sayHeading: (
     column: TColumn,
@@ -214,12 +311,20 @@ export type ColumnControls<
   {
     /** The columns shown, in order. */
     readonly shown: readonly TColumn[];
+    /** Their headings, in the same order. */
+    readonly headings: readonly ColumnHeading<TColumn>[];
     /** Every declared column, hidden ones too. */
     readonly settings: readonly ArrangedSetting<TColumn>[];
     /** Whether a reset would change anything. */
     readonly resettable: boolean;
     /** Why nothing can change yet, in words, or null. */
     readonly waiting: string | null;
+    /**
+     * Whether `spellHref` leads anywhere: for a table with an id, over an
+     * address, until the machine is observed. Observing publishes it as
+     * false, so links give way to buttons.
+     */
+    readonly linked: boolean;
     /** The widths, their live preview, and the commands that move an edge. */
     readonly geometry: {
       readonly layout: ReadonlyChannel<ColumnLayoutState>;
@@ -233,9 +338,8 @@ export type ColumnControls<
     readonly change: (columnId: string, change: ColumnChange) => void;
     readonly reset: () => void;
     /**
-     * Where a change, or "reset", leads before scripts run; null once
-     * observed. Observing alone publishes nothing for it, so a binding draws
-     * its links again on mount.
+     * Where a change, or "reset", leads; null unless `linked`, and for a
+     * change that would do nothing.
      */
     readonly spellHref: (
       change:

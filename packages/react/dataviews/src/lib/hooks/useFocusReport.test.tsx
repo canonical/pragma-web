@@ -5,15 +5,15 @@
 
 import { installFakeClock } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type ReactElement, useRef } from "react";
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import useFocusReport from "./useFocusReport.js";
+import useMergedRef from "./useMergedRef.js";
 
 type Told = readonly [string, string?];
 
 const Part = ({ told }: { readonly told: Told[] }): ReactElement => {
-  const part = useRef<HTMLDivElement>(null);
-  const handlers = useFocusReport(part, {
+  const watch = useFocusReport({
     arrive: (id) => {
       told.push(["arrive", id]);
     },
@@ -21,9 +21,10 @@ const Part = ({ told }: { readonly told: Told[] }): ReactElement => {
       told.push(["leave"]);
     },
   });
+  const attach = useMergedRef<HTMLDivElement>(watch);
   return (
     <>
-      <div ref={part} {...handlers}>
+      <div ref={attach}>
         <button type="button" data-control="one">
           One
         </button>

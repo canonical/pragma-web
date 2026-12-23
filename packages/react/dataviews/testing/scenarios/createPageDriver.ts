@@ -47,8 +47,9 @@ const isInside = (element: Element | null, outer: Element): boolean =>
  * with it what a reader's mouse and keys do. It knows no framework: how the
  * page draws, and how its time goes by, is the page's to say.
  *
- * It reads no layout and none of a package's stylesheets, and a modal does
- * not take the page behind it out of reach: those are a browser test's.
+ * It reads no layout but whether an element is drawn, and none of a package's
+ * stylesheets, and a modal does not take the page behind it out of reach:
+ * those are a browser test's.
  *
  * @note Impure: drives the page and moves the focus.
  */

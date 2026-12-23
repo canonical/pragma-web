@@ -7,7 +7,11 @@ import type { FocusEvent, KeyboardEvent, ReactElement } from "react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { QueryInput } from "../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../group/QueryChips/index.js";
-import { useFocusReport, useIsHydrated } from "../../../../../hooks/index.js";
+import {
+  useFocusReport,
+  useIsHydrated,
+  useMergedRef,
+} from "../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { FiltersDisclosure } from "./common/FiltersDisclosure/index.js";
 import {
@@ -61,9 +65,7 @@ export default function DataViewsQueryBar({
   presets,
   className,
   onKeyDown,
-  onFocus,
   onBlur,
-  onPointerDownCapture,
   ...rest
 }: DataViewsQueryBarProps): ReactElement {
   const {
@@ -133,19 +135,19 @@ export default function DataViewsQueryBar({
   /** Whether focus is on a quick filter, which the field's clause ends before. */
   const isInQuickFilters = (element: Element | null): boolean =>
     quickRef.current?.contains(element) === true;
-  const focusReport = useFocusReport(rootRef, {
+  const watchBar = useFocusReport({
     arrive: (id) => {
       if (isInQuickFilters(document.activeElement)) bar.leave();
       else bar.arrive(id);
     },
     leave: bar.leave,
   });
+  const attachBar = useMergedRef(watchBar, { ref: rootRef });
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>): void => {
     onBlur?.(event);
     // An open clause applies before the press on a quick filter lands.
     if (isInQuickFilters(event.relatedTarget)) bar.leave();
-    else focusReport.onBlur(event);
   };
 
   // Focus going to a chip arrives before what is typed in a panel applies,
@@ -276,7 +278,7 @@ export default function DataViewsQueryBar({
       {/* biome-ignore lint/a11y/noStaticElementInteractions: it hears the keys and focus of the controls inside, which carry the roles */}
       <div
         {...rest}
-        ref={rootRef}
+        ref={attachBar}
         className={[componentCssClassName, className].filter(Boolean).join(" ")}
         // Until scripts run, nothing moves the rows below the field, so the
         // field stays in flow.
@@ -284,15 +286,7 @@ export default function DataViewsQueryBar({
         // A control the bar's keys do not serve, as Clear, still ends its list.
         data-control={hydrated ? "query-bar" : undefined}
         onKeyDown={handleKeyDown}
-        onFocus={(event) => {
-          onFocus?.(event);
-          focusReport.onFocus();
-        }}
         onBlur={handleBlur}
-        onPointerDownCapture={(event) => {
-          onPointerDownCapture?.(event);
-          focusReport.onPointerDownCapture();
-        }}
       >
         {quick.filters.length === 0 ? (
           search
@@ -300,7 +294,7 @@ export default function DataViewsQueryBar({
           <div className="line">
             {search}
             <div
-              ref={quickRef}
+              ref={quick.attach}
               className="quick-filters"
               onBlurCapture={handleQuickBlur}
             >

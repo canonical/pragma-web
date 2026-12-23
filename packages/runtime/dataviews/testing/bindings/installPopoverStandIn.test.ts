@@ -40,6 +40,14 @@ describe("installPopoverStandIn", () => {
       expect(panel.matches(":popover-open")).toBe(false);
     });
 
+    it("answers for an open popover inside a longer selector", () => {
+      const { panel } = createPair();
+      expect(panel.matches("div:not(:popover-open)")).toBe(true);
+      panel.showPopover();
+      expect(panel.matches("[popover]:popover-open")).toBe(true);
+      expect(panel.matches("span:popover-open")).toBe(false);
+    });
+
     it("does nothing when asked for the state it is already in", () => {
       const { panel } = createPair();
       const listener = vi.fn();

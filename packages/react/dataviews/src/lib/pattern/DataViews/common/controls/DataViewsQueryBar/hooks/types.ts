@@ -20,6 +20,7 @@ import type { FilterButtonPanelHandle } from "../../../../../../component/Filter
 import type {
   MachineScope,
   UseFacetsResult,
+  UseMergedRefResult,
 } from "../../../../../../hooks/index.js";
 import type { ContextOptions } from "../../../../types.js";
 
@@ -103,7 +104,7 @@ export type UseSheetAnnouncerResult = {
  * provider and words of the root, and the fields asked for, in order.
  */
 export type UseQuickFiltersProps = readonly [
-  part: RefObject<HTMLElement | null>,
+  part: RefObject<HTMLDivElement | null>,
   scope: MachineScope<readonly SchemaFieldDefinition[], RowRecord>,
   fields: QuickFiltersConfig["fields"],
 ];
@@ -134,6 +135,8 @@ export type UseQueryBarResult = {
 export type UseQuickFiltersResult = {
   readonly machine: QuickFilters;
   readonly filters: readonly QuickFilter[];
+  /** What attaches to the element around them, and tells their focus. */
+  readonly attach: UseMergedRefResult<HTMLDivElement>;
 };
 
 /**

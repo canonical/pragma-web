@@ -9,7 +9,7 @@ import {
   assertColumnsOver,
   describeStatus,
   listDisplayEntries,
-  readProviderHost,
+  readApplicability,
   resolveDisplayStatus,
 } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useCallback, useEffect, useMemo } from "react";
@@ -82,7 +82,10 @@ export default function ScopedDataCards<
   );
   const names = useStableValue(declared.map(readFieldName), areNamesEqual);
   const scopes = useRowScopes(provider, names);
-  const { readApplicability } = readProviderHost(provider);
+  const readFieldApplicability = useCallback(
+    (field: string, row: TRow) => readApplicability(provider, field, row),
+    [provider],
+  );
   const query = useDataViewsValue(provider.store.query.state);
   const result = useDataViewsValue(provider.store.result.state);
   const status = useStableValue(
@@ -135,7 +138,7 @@ export default function ScopedDataCards<
           )}
           <CardList
             provider={provider}
-            readApplicability={readApplicability}
+            readApplicability={readFieldApplicability}
             records={records}
             readRow={scopes.readRow}
             title={heading}

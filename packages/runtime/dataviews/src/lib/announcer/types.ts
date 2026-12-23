@@ -17,8 +17,8 @@ type Announcement<TWords> = {
 /**
  * One root's announcer without its live region: what to say, joined within a
  * moment and cleared after it was read. The binding draws `state`.
- * It always takes text, which is all a machine says; React adds nodes, since
- * a column's heading may be one.
+ * It always takes text, which is all a machine says; a binding whose column
+ * headings may be nodes adds those.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

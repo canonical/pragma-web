@@ -1,8 +1,5 @@
-import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
-import type {
-  ProviderHost,
-  RowChannels,
-} from "@canonical/dataviews-core/bindings";
+import type { Applicability } from "@canonical/dataviews-core";
+import type { RowChannels } from "@canonical/dataviews-core/bindings";
 import type { DisplayField } from "../DisplayField/index.js";
 
 /** Props of one field's content, in a table's cell or on a card. */
@@ -15,9 +12,6 @@ export type FieldContentProps<TRow extends object> = {
   readonly columnId: string;
   /** The field's own content; left out, the default text. */
   readonly cell: DisplayField<TRow>["cell"];
-  /** Whether a field applies to a record, from the provider's host. */
-  readonly readApplicability: ProviderHost<
-    readonly SchemaFieldDefinition[],
-    TRow
-  >["readApplicability"];
+  /** Whether a field applies to a record. */
+  readonly readApplicability: (field: string, row: TRow) => Applicability;
 };

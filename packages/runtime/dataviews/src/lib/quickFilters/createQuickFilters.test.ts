@@ -605,6 +605,14 @@ describe("createQuickFilters", () => {
       expect(made.said).toHaveLength(1);
     });
 
+    it("applies as focus arrives on the panel itself", () => {
+      const made = createFilters("", { fields: ["cores"] });
+      made.filters.arrive("cores:gte");
+      made.filters.type("cores:gte", "2");
+      made.filters.arrive("cores:panel");
+      expect(made.listFilter()).toEqual(["cores gte 2"]);
+    });
+
     it("forgets what was typed in a filter no longer listed", () => {
       const made = createFilters("", { fields: ["cores", "name", "zone"] });
       made.filters.type("cores:gte", "x");

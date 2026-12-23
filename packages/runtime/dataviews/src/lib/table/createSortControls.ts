@@ -2,6 +2,7 @@ import { spellCommandHref } from "../clauses/index.js";
 import type { BindingContext } from "../machine/index.js";
 import { createMachine } from "../machine/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
+import { hasAddress } from "../provider/index.js";
 import {
   areListsEqual,
   cycleSortTerm,
@@ -10,6 +11,7 @@ import {
 } from "../query/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import { resolveEffectiveOrdering } from "../source/index.js";
+import readColumnField from "./readColumnField.js";
 import type {
   ColumnBase,
   SortChange,
@@ -68,7 +70,8 @@ const moveTerm = (
  *
  * @param context - The provider, and the root's words.
  * @param config - `columns` is the state of the table's columns, such as
- * `createColumnControls` holds: the headings that show the ordering. It is
+ * `createColumnControls` holds: the headings that show the ordering. A table
+ * must give it, or no heading gets `aria-sort`; a control apart need not. It is
  * read as the machine is created, and followed while anyone observes.
  * Observing this machine does not observe that one: observe both, or a column
  * hidden elsewhere keeps its claim to `aria-sort`. Name the `column` in each
@@ -129,7 +132,14 @@ export default function createSortControls<
         return sort.filter(({ field }) => field !== change.field);
     }
   };
+  const isLinked = (): boolean =>
+    !machine.wasObserved() && hasAddress(provider);
   const listShown = (): readonly ColumnBase[] => columns?.get().shown ?? [];
+  /** Whether the column named is shown no more. */
+  const isGone = (column: string | undefined): boolean =>
+    columns !== undefined &&
+    column !== undefined &&
+    !listShown().some(({ id }) => id === column);
   /**
    * A reason stands only over the ordering it was refused for, and beside its
    * column: hidden, it goes for good, so showing the column again brings back
@@ -138,11 +148,7 @@ export default function createSortControls<
   const dropStaleRefusal = (): void => {
     if (refusal === null) return;
     const { column, sort } = refusal;
-    const isHidden =
-      columns !== undefined &&
-      column !== undefined &&
-      !listShown().some(({ id }) => id === column);
-    if (isHidden || !areSortsEqual(sort, readSort())) refusal = null;
+    if (isGone(column) || !areSortsEqual(sort, readSort())) refusal = null;
   };
 
   /** The places read last, kept while the ordering in force is the same. */
@@ -164,13 +170,14 @@ export default function createSortControls<
   /** The first column that shows the field the rows are ordered by first. */
   const findPrimary = (): string | null => {
     const places = readPlaces();
-    const claims = ({ field, id }: ColumnBase): boolean =>
-      places.get(field ?? id)?.position === 1;
+    const claims = (column: ColumnBase): boolean =>
+      places.get(readColumnField(column))?.position === 1;
     return listShown().find(claims)?.id ?? null;
   };
 
   const machine = createMachine({
     read: () => ({
+      linked: isLinked(),
       stated: readSort(),
       places: readPlaces(),
       primary: findPrimary(),
@@ -209,6 +216,7 @@ export default function createSortControls<
       announcer = next.announcer ?? announcer;
     }),
     change: machine.command((change: SortChange): void => {
+      if (isGone(change.column)) return;
       const refusals = group.setSort(build(change));
       const sort = readSort();
       if (refusals.length > 0) {
@@ -221,7 +229,7 @@ export default function createSortControls<
       announcer.announce(describe(sort), "ordering");
     }),
     spellHref: (change) =>
-      machine.wasObserved()
+      machine.wasObserved() || isGone(change.column)
         ? null
         : spellCommandHref(group, { kind: "setSort", sort: build(change) }),
     dismissRefusal: machine.command((): void => {

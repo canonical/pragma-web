@@ -230,19 +230,21 @@ export type QueryBar = Machine<QueryBarState, QueryBarConfig> &
     readonly merge: (noticeId: string) => void;
     readonly clear: () => void;
     /**
-     * Focus is on a control of the bar. While a pointer is down, say it after
-     * the click that ends the press, which comes after `pointerup`: arriving on
-     * another clause ends the one being edited, and would move the pressed
-     * control from under the pointer. While `focus` names a control, arriving
-     * on any other is ignored: focus is on its way. An id that stands no more
-     * ends no clause: a control can go before its event is told.
+     * Focus is on a control of the bar: arriving on another clause ends the
+     * one being edited. While `focus` names a control, arriving on any other is
+     * ignored: focus is on its way.
+     *
+     * Focus coming from a quick filter arrives here before that filter is
+     * left: what is typed there then applies, and can take this control away.
+     * An id that stands no more ends no clause: a control can go before its
+     * event is told. During a press, both this and `leave` wait until it has
+     * landed, as `watchFocus` does.
      */
     readonly arrive: (controlId: string) => void;
     /**
-     * Focus left the bar: a complete clause applies, another is dropped. While
-     * a pointer is down, say it after the click that ends the press, which
-     * comes after `pointerup`: a press on an option takes focus from the entry
-     * first, and the list would close before the option is chosen.
+     * Focus left the bar: a complete clause applies, another is dropped, and
+     * the list closes. A quick filter is not the bar: say this at once as one
+     * takes the focus.
      *
      * A request for focus already waiting is kept: a control that a command
      * removes can report the loss of focus before the request is handled.

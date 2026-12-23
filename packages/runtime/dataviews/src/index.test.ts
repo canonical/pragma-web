@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import * as dataviews from "./index.js";
 import * as bindings from "./lib/bindings/index.js";
+import * as focus from "./lib/focus/index.js";
 import * as indexeddb from "./lib/indexeddb/index.js";
 import * as virtualization from "./lib/virtualization/index.js";
 
@@ -112,11 +113,12 @@ describe("public surface", () => {
     expect(Object.keys(readManifest().exports).sort()).toEqual([
       ".",
       "./bindings",
+      "./focus",
       "./indexeddb",
       "./testing",
       "./virtualization",
     ]);
-    for (const entry of ["bindings", "indexeddb", "virtualization"]) {
+    for (const entry of ["bindings", "focus", "indexeddb", "virtualization"]) {
       expect(readManifest().exports[`./${entry}`]).toEqual({
         types: `./dist/types/lib/${entry}/index.d.ts`,
         import: `./dist/esm/lib/${entry}/index.js`,
@@ -131,6 +133,7 @@ describe("public surface", () => {
   it("hands framework bindings their shared machinery from ./bindings", () => {
     expect(Object.keys(bindings).sort()).toEqual([
       "DISPLAY_STATUS_PHASES",
+      "ENTRY_ID",
       "QUERY_KEYS",
       "applyQueryCommand",
       "areDisplayStatusesEqual",
@@ -172,6 +175,7 @@ describe("public surface", () => {
       "moveColumn",
       "placeSortTerm",
       "readAnswerCount",
+      "readApplicability",
       "readCondition",
       "readEntryFormat",
       "readKeyPress",
@@ -227,6 +231,18 @@ describe("public surface", () => {
   it("keeps saved-view storage out of the root, behind ./indexeddb", () => {
     expect(dataviews).not.toHaveProperty("createIndexedDBViewStore");
     expect(Object.keys(indexeddb)).toEqual(["createIndexedDBViewStore"]);
+  });
+
+  it("keeps what reads the DOM out of the rest, behind ./focus", () => {
+    expect(Object.keys(focus).sort()).toEqual([
+      "moveFocus",
+      "watchFocus",
+      "watchTabStops",
+    ]);
+    for (const name of Object.keys(focus)) {
+      expect(dataviews).not.toHaveProperty(name);
+      expect(bindings).not.toHaveProperty(name);
+    }
   });
 
   it("keeps the virtual range out of the root, behind ./virtualization", () => {
