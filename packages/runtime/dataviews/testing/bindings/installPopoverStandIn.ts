@@ -210,8 +210,12 @@ export default function installPopoverStandIn(): () => void {
     this: Element,
     selector: string,
   ): boolean {
-    if (selector === ":popover-open") return isOpen(this);
-    return originalMatches.call(this, selector);
+    // Read of the element itself, wherever the selector asks it.
+    const known = selector.replaceAll(
+      ":popover-open",
+      isOpen(this) ? ":is(*)" : ":not(*)",
+    );
+    return originalMatches.call(this, known);
   } as Element["matches"];
   Object.assign(globalThis, { ToggleEvent: ToggleEventStandIn });
   document.addEventListener("click", handleClick);

@@ -223,9 +223,15 @@ export const MACHINE_VIEWS: readonly CaseView[] = [
 
 /** The machines' columns: the name heads each row. */
 export const MACHINE_COLUMNS = [
-  { id: "name", header: "Name", sortable: true, rowHeader: true },
-  { id: "status", header: "Status", sortable: true },
-  { id: "cores", header: "Cores", sortable: true },
+  {
+    id: "name",
+    field: "name",
+    header: "Name",
+    sortable: true,
+    rowHeader: true,
+  },
+  { id: "status", field: "status", header: "Status", sortable: true },
+  { id: "cores", field: "cores", header: "Cores", sortable: true },
 ];
 
 /** The table of machines, alone on its page. */
@@ -268,10 +274,10 @@ export const WORKLOAD_TABLE: ScenarioSetup["parts"] = [
     id: "w",
     label: "Instances",
     columns: [
-      { id: "name", header: "Name", rowHeader: true },
-      { id: "type", header: "Type" },
-      { id: "image", header: "Image" },
-      { id: "cores", header: "Cores" },
+      { id: "name", field: "name", header: "Name", rowHeader: true },
+      { id: "type", field: "type", header: "Type" },
+      { id: "image", field: "image", header: "Image" },
+      { id: "cores", field: "cores", header: "Cores" },
     ],
   },
 ];
@@ -312,7 +318,11 @@ export const EXAMPLE_TABLE: ScenarioSetup["parts"] = [
     part: "Table",
     id: "t",
     label: "Machines",
-    columns: [{ id: "name" }, { id: "status" }, { id: "cores" }],
+    columns: [
+      { id: "name", field: "name" },
+      { id: "status", field: "status" },
+      { id: "cores", field: "cores" },
+    ],
   },
   { part: "Pagination" },
 ];
