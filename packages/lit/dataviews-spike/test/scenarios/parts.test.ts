@@ -6,21 +6,16 @@ import {
 import { afterAll, beforeAll, describe, it } from "vitest";
 import mountScenario from "./mountScenario.js";
 
-/**
- * What this trial does not draw: the edge of a column, and
- * the types a field applies to, and the query bar's sheet and narrow form.
- */
-const UNDRAWN = [
-  "TABLE.SIZE.6",
-  "DATA.REST.1",
-  "ROOT.INPUT.1",
-];
+/** Not drawn: the filters form, and the query bar's sheet and narrow form. */
+const UNDRAWN = ["DATA.REST.1", "ROOT.INPUT.1"];
 
 const drawn = listScenarios([
   "Table",
   "Pagination",
   "SettingsMenu",
   "QueryBar",
+  "SortPanel",
+  "SavedViews",
   "Root",
   "MixedRecords",
   "Announcer",

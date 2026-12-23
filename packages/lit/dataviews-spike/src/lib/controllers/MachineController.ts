@@ -111,8 +111,9 @@ export default class MachineController<
 
   hostUpdate(): void {
     const active = (this.host.renderRoot as ShadowRoot).activeElement;
+    const part = this.readPart();
     this.focused =
-      active != null && this.readPart()?.contains(active)
+      active != null && (part === this.host || part?.contains(active))
         ? active.closest<HTMLElement>("[data-control]")?.dataset["control"]
         : undefined;
   }

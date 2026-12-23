@@ -22,6 +22,10 @@ const renderPart = (part: Part): unknown => {
         .quickFilters=${part.quickFilters}
         .presets=${part.presets}
       ></ds-data-views-query-bar>`;
+    case "SortPanel":
+      return html`<ds-data-views-sort-panel></ds-data-views-sort-panel>`;
+    case "SavedViews":
+      return html`<ds-data-views-saved-views></ds-data-views-saved-views>`;
     default:
       throw new Error(`no part ${part.part} in Lit`);
   }

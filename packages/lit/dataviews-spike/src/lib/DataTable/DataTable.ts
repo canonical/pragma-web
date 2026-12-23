@@ -10,10 +10,12 @@ import type { CSSResultGroup, PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import rootContext from "../context/rootContext.js";
 import MachineController from "../controllers/MachineController.js";
+import GeometryController from "../controllers/GeometryController.js";
 import RowScopesController from "../controllers/RowScopesController.js";
 import ProviderElement from "../ProviderElement.js";
 import renderTable from "../templates/renderTable.js";
 import type { AnyColumn, DrawnColumn } from "../types.js";
+import "../ResizeHandle/ResizeHandle.js";
 import styles from "./styles.css";
 
 const NO_CONFIG = {};
@@ -70,6 +72,9 @@ export default class DataTable extends ProviderElement {
       config: () => NO_CONFIG,
       part: () => this.renderRoot.querySelector("thead"),
     },
+  );
+  private readonly geometry = new GeometryController(this, () =>
+    assertInvariant(this.controls.machine, "a drawn table").state.get(),
   );
   /** Measured once drawn; before, only links are tab stops. */
   @state()
@@ -185,6 +190,8 @@ export default class DataTable extends ProviderElement {
       settings,
       label,
       hydrated,
+      template: this.geometry.template,
+      widths: this.geometry.widths,
       hasTabStop:
         this.hasTabStop ??
         ((settings && linked) ||

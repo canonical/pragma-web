@@ -1,6 +1,7 @@
 import {
   type ColumnControls,
   type ColumnHeading,
+  type ColumnSizing,
   DISPLAY_STATUS_PHASES,
   describeStatus,
   isPlainClick,
@@ -9,6 +10,7 @@ import {
   readPageSelection,
   readApplicability,
   readRowName,
+  readSizingBounds,
   resolveDisplayStatus,
   type SortControls,
   spellFieldValue,
@@ -31,6 +33,9 @@ export type TableView = {
   readonly selectable: boolean;
   readonly settings: boolean;
   readonly hydrated: boolean;
+  /** The tracks as declared; measured ones are written over them. */
+  readonly template: string;
+  readonly widths: readonly number[];
   /** Whether Tab reaches anything in the table, which scrolls by itself if not. */
   readonly hasTabStop: boolean;
 };
@@ -81,7 +86,7 @@ const listSettings = ({
 
 const renderSettings = (view: TableView): unknown => {
   const { linked, waiting } = view.controls.state.get();
-  return html`<td class="settings" data-control="settings">${renderMenu({
+  return html`<td class="settings" data-reserved data-control="settings">${renderMenu({
     id: "table-settings",
     label: view.scope.messages.tableSettings,
     // Before scripts run, with no address, nothing in it would work.
@@ -92,11 +97,15 @@ const renderSettings = (view: TableView): unknown => {
   })}</td>`;
 };
 
-const renderHeader = (view: TableView, heading: Heading): unknown => {
+const renderHeader = (
+  view: TableView,
+  heading: Heading,
+  at: number,
+): unknown => {
   const { controls, scope, sort, hydrated } = view;
   const { messages } = scope;
   const { linked, places, primary, refusal } = sort.state.get();
-  const { waiting } = controls.state.get();
+  const { geometry, waiting } = controls.state.get();
   const { appliesTo, column, field, menu } = heading;
   const change = { kind: "cycle", column: column.id, field } as const;
   const place = places.get(field);
@@ -170,6 +179,18 @@ const renderHeader = (view: TableView, heading: Heading): unknown => {
           waiting,
           items: listHeaderItems(view, column, menu),
         })
+      : nothing
+  }${
+    heading.resizable && hydrated && waiting === null
+      ? html`<ds-data-table-resize-handle
+          .interaction=${geometry.interaction}
+          .column=${column.id}
+          .header=${column.header}
+          .width=${view.widths[at] ?? 0}
+          .bounds=${readSizingBounds(geometry.layout.get().declared[column.id] as ColumnSizing)}
+          .labelledBy=${labelId}
+          .scope=${scope}
+        ></ds-data-table-resize-handle>`
       : nothing
   }</th>`;
 };
@@ -280,17 +301,18 @@ export default function renderTable(view: TableView): unknown {
   const span = shown.length + Number(view.selectable) + Number(view.settings);
   return html`<table
     class="ds data-table"
+    style=${`--columns: ${view.template}`}
     tabindex=${view.hasTabStop ? nothing : "0"}
     aria-label=${view.label}
     aria-busy=${String(result.pendingRequestId !== null)}
   >
     <thead>
       <tr>
-        ${view.selectable ? html`<th scope="col" class="selection">${renderSelectAll(view)}</th>` : nothing}
+        ${view.selectable ? html`<th scope="col" class="selection" data-reserved>${renderSelectAll(view)}</th>` : nothing}
         ${repeat(
           headings,
           ({ column }) => column.id,
-          (heading) => renderHeader(view, heading),
+          (heading, at) => renderHeader(view, heading, at),
         )}
         ${view.settings ? renderSettings(view) : nothing}
       </tr>
