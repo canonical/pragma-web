@@ -4,14 +4,7 @@ import {
   readKeyPress,
 } from "@canonical/dataviews-core/bindings";
 import type { FocusEvent, KeyboardEvent, ReactElement } from "react";
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { QueryInput } from "../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../group/QueryChips/index.js";
 import { useFocusReport, useIsHydrated } from "../../../../../hooks/index.js";
@@ -140,39 +133,18 @@ export default function DataViewsQueryBar({
   /** Whether focus is on a quick filter, which the field's clause ends before. */
   const isInQuickFilters = (element: Element | null): boolean =>
     quickRef.current?.contains(element) === true;
-  // Whether focus left the field while a clause was open: focus that comes
-  // back as the clause ends is given up.
-  const hasLeftRef = useRef(false);
-  const leave = (): void => {
-    hasLeftRef.current ||= bar.state
-      .get()
-      .clauses.some(({ entry }) => entry !== null);
-    bar.leave();
-  };
-  // @note Impure: moves focus.
-  useEffect(() => {
-    if (!hasLeftRef.current) return;
-    hasLeftRef.current = false;
-    const { activeElement } = document;
-    if (
-      activeElement instanceof HTMLElement &&
-      rootRef.current?.contains(activeElement)
-    ) {
-      activeElement.blur();
-    }
-  });
   const focusReport = useFocusReport(rootRef, {
     arrive: (id) => {
-      if (isInQuickFilters(document.activeElement)) leave();
+      if (isInQuickFilters(document.activeElement)) bar.leave();
       else bar.arrive(id);
     },
-    leave,
+    leave: bar.leave,
   });
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>): void => {
     onBlur?.(event);
     // An open clause applies before the press on a quick filter lands.
-    if (isInQuickFilters(event.relatedTarget)) leave();
+    if (isInQuickFilters(event.relatedTarget)) bar.leave();
     else focusReport.onBlur(event);
   };
 

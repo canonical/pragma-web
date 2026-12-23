@@ -2626,7 +2626,7 @@ describe("DataViewsQueryBar", () => {
       await waitFor(() => expect(findChip("pool")).toBeNull());
     });
 
-    it("gives focus taken back into the bar after a blur back to the page", async () => {
+    it("keeps focus taken back into the bar as the clause it left closes", async () => {
       mount({ query: "status=deployed" });
       fireEvent.click(await screen.findByRole("button", { name: "deployed" }));
       const value = findPart("Value for status");
@@ -2637,9 +2637,7 @@ describe("DataViewsQueryBar", () => {
         findEntry().focus();
       });
       await waitFor(() => expect(queryPart("Value for status")).toBeNull());
-      expect(screen.getByTestId("bar").contains(document.activeElement)).toBe(
-        false,
-      );
+      expect(findEntry()).toHaveFocus();
     });
 
     it("applies an open draft when another chip's part is pressed, then opens that part", async () => {
@@ -3315,6 +3313,20 @@ describe("DataViewsQueryBar", () => {
       act(() => screen.getByRole("button", { name: /^Remove memory/ }).focus());
       expect(findChip(/^memory/)).toBeNull();
       expect(findEntry()).toHaveFocus();
+    });
+
+    it("keeps focus on a quick filter's word pressed with a clause open", async () => {
+      render(
+        <DataViews provider={provider()}>
+          <DataViewsQueryBar quickFilters={["status"]} />
+        </DataViews>,
+      );
+      await startOn("pool");
+      const all = screen.getByRole("button", { name: "All" });
+      act(() => all.focus());
+      fireEvent.click(all);
+      await waitFor(() => expect(queryPart("Operator for pool")).toBeNull());
+      expect(all).toHaveFocus();
     });
 
     it("says why a quick filter's typed value cannot apply", async () => {
