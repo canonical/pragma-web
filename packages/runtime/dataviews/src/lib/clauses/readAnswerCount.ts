@@ -10,9 +10,6 @@ import type { ResultGroupState } from "../store/index.js";
  *
  * @param result - The state of the store's result.
  * @returns The count, or null while pending.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function readAnswerCount(
   result: ResultGroupState<object>,

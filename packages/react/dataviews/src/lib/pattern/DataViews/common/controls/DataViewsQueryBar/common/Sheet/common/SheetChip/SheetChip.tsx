@@ -8,18 +8,18 @@ import type { SheetChipProps } from "./types.js";
  * so the chip's one tab stop is its remove control, which is named by the
  * clause and called with its id, or, before scripts run, a link to where
  * removing it leads. It stands in no toolbar, so it takes no id;
- * it carries its clause's id as `data-clause`, for focus to find it. A
+ * it carries its remove control's id as `data-control`, for focus to find it. A
  * refused filter or search is the error tone, its reason describing the
  * remove control.
  */
 export default function SheetChip({
-  clause: { id, label, removeLabel, removeHref, refusal, parts },
+  clause: { id, label, removeId, removeLabel, removeHref, refusal, parts },
   onRemove,
 }: SheetChipProps): ReactElement {
   const hydrated = useIsHydrated();
   return (
     <QueryChip
-      data-clause={id}
+      data-control={removeId}
       label={label}
       severity={refusal === null ? undefined : "error"}
       onRemove={() => onRemove(id)}

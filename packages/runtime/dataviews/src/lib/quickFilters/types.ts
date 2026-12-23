@@ -1,7 +1,6 @@
 /**
  * The quick filters as data: each filter by how it shows and by its field's
- * kind, the commands that edit them, and the walk that adds one filter in a
- * narrow sheet.
+ * kind, and the commands that edit them.
  */
 
 import type { PlacedConjunct } from "../clauses/index.js";
@@ -11,7 +10,6 @@ import type { FocusCommands, FocusState, Machine } from "../machine/index.js";
 import type { DataViewsMessages } from "../messages/index.js";
 import type {
   PredicateCondition,
-  PredicateOperand,
   PredicateOperator,
   QueryCommand,
 } from "../query/index.js";
@@ -209,39 +207,6 @@ export type QuickFilters = Machine<
      */
     readonly leave: () => void;
   };
-
-/** One step of the narrow sheet's "Add filter". */
-type FilterWalkStep = "closed" | "field" | "operator" | "value";
-
-/**
- * Where "Add filter" stands: its step, and what was chosen so far, kept as the
- * walk goes back. Only its moves are shared: it serves one small sheet, so
- * each binding keeps it as plain state and draws its three lists.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type FilterWalkState = {
-  readonly step: FilterWalkStep;
-  readonly field: string | null;
-  readonly operator: PredicateOperator | null;
-  readonly operands: readonly PredicateOperand[];
-  /** What is typed for a typed value. */
-  readonly typed: string;
-  /** Why the value cannot apply, once Add tried it. */
-  readonly invalid: string | null;
-};
-
-/** Everything that moves the "Add filter" walk. */
-export type FilterWalkAction =
-  | { readonly type: "open" }
-  | { readonly type: "chooseField"; readonly field: string }
-  | { readonly type: "chooseOperator"; readonly operator: PredicateOperator }
-  | { readonly type: "toggleValue"; readonly operand: PredicateOperand }
-  | { readonly type: "type"; readonly text: string }
-  | { readonly type: "invalid"; readonly reason: string }
-  | { readonly type: "back" }
-  | { readonly type: "leave" };
 
 /** One field asked for, with the arrangement it takes. */
 export type ListedFilter = {

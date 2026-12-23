@@ -189,73 +189,6 @@ describe("Sheet", () => {
     ).toBeInTheDocument();
   });
 
-  it("moves focus from a removed chip to the next, else the previous, else the filters", async () => {
-    const { provider, open, readRegion } = mount({
-      query: "status=running&cores__gte=2&cores__lte=8&q=a",
-    });
-    const sheet = open();
-    fireEvent.click(
-      sheet.getByRole("button", { name: "Remove status is running" }),
-    );
-    expect(provider.store.query.state.get().slice.filter).toHaveLength(2);
-    // The chips stand in the query's order: the range, status, the search.
-    await waitFor(() =>
-      expect(
-        sheet.getByRole("button", { name: "Remove Search for a" }),
-      ).toHaveFocus(),
-    );
-    await waitFor(() =>
-      expect(readRegion()).toMatch(/^Removed status is running\./),
-    );
-    fireEvent.click(sheet.getByRole("button", { name: "Remove Search for a" }));
-    expect(provider.store.query.state.get().slice.search).toBeNull();
-    await waitFor(() =>
-      expect(
-        sheet.getByRole("button", {
-          name: "Remove cores at least 2 and at most 8",
-        }),
-      ).toHaveFocus(),
-    );
-    fireEvent.click(
-      sheet.getByRole("button", {
-        name: "Remove cores at least 2 and at most 8",
-      }),
-    );
-    expect(provider.store.query.state.get().slice.filter).toEqual([]);
-    await waitFor(() =>
-      expect(sheet.getByRole("checkbox", { name: "failed" })).toHaveFocus(),
-    );
-    expect(sheet.queryByRole("list", { name: "Applied filters" })).toBeNull();
-  });
-
-  it("adds a filter by the walk, focus moving to its new chip's remove control", async () => {
-    const { provider, open, readRegion } = mount({ query: "cores__gte=2" });
-    const sheet = open();
-    fireEvent.click(sheet.getByRole("button", { name: "Add filter" }));
-    fireEvent.keyDown(sheet.getByRole("option", { name: "status" }), {
-      key: "Enter",
-    });
-    fireEvent.keyDown(sheet.getByRole("option", { name: /^is any of/ }), {
-      key: "Enter",
-    });
-    fireEvent.keyDown(sheet.getByRole("option", { name: "failed" }), {
-      key: " ",
-    });
-    fireEvent.click(sheet.getByRole("button", { name: "Add" }));
-    expect(provider.store.query.state.get().slice.filter).toHaveLength(2);
-    await waitFor(() =>
-      expect(
-        sheet.getByRole("button", { name: "Remove status is failed" }),
-      ).toHaveFocus(),
-    );
-    await waitFor(() =>
-      // Said together with the steps, all taken in one moment.
-      expect(readRegion()).toContain("Added status is failed."),
-    );
-    // The sheet's own commit says its own outcome, not the results'.
-    expect(readRegion()).not.toContain("Updated the results");
-  });
-
   it("says the results a change in the filters form brings, and nothing once closed", async () => {
     const { provider, open, readRegion, dialog } = mount();
     const sheet = open();
@@ -276,50 +209,6 @@ describe("Sheet", () => {
     await waitFor(() =>
       expect(chips.queryByRole("button", { name: "Clear status" })).toBeNull(),
     );
-    expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
-  });
-
-  it("clears the filters with Clear all, keeping the search, focus on the filters", async () => {
-    const { provider, open, readRegion } = mount({
-      query: "status=running&q=a",
-    });
-    const sheet = open();
-    fireEvent.click(sheet.getByRole("button", { name: "Clear all" }));
-    expect(provider.store.query.state.get().slice.filter).toEqual([]);
-    expect(provider.store.query.state.get().slice.search).toBe("a");
-    await waitFor(() =>
-      expect(sheet.getByRole("checkbox", { name: "failed" })).toHaveFocus(),
-    );
-    await waitFor(() => expect(readRegion()).toMatch(/^Cleared the filters\./));
-  });
-
-  it("says why a removal or Clear all was refused, and moves nothing", async () => {
-    let reason = "busy";
-    const { provider, open, readRegion } = mount({
-      query: "status=running",
-      // Refuses the query with no filter.
-      listRefusals: ({ slice }) =>
-        slice.filter.length > 0
-          ? []
-          : [
-              {
-                part: "filter",
-                code: "unsupported-combination",
-                field: null,
-                operator: null,
-                reason,
-              },
-            ],
-    });
-    const sheet = open();
-    const remove = sheet.getByRole("button", {
-      name: "Remove status is running",
-    });
-    fireEvent.click(remove);
-    await waitFor(() => expect(readRegion()).toContain("Busy"));
-    reason = "locked";
-    fireEvent.click(sheet.getByRole("button", { name: "Clear all" }));
-    await waitFor(() => expect(readRegion()).toContain("Locked"));
     expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
   });
 
@@ -350,6 +239,20 @@ describe("Sheet", () => {
       within(dialog).getByRole("button", { name: "Close filters" }),
     );
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("leaves Add filter for the dialog's close request, then lets it close", () => {
+    const onCancel = vi.fn();
+    const { open, dialog } = mount({ dialogProps: { onCancel } });
+    const sheet = open();
+    fireEvent.click(sheet.getByRole("button", { name: "Add filter" }));
+    const requestClose = () =>
+      fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(requestClose()).toBe(false);
+    expect(sheet.queryByRole("listbox")).toBeNull();
+    expect(sheet.getByRole("button", { name: "Add filter" })).toHaveFocus();
+    expect(requestClose()).toBe(true);
+    expect(onCancel).toHaveBeenCalledTimes(2);
   });
 
   it("says it opened where the dialog was open as scripts took over", () => {

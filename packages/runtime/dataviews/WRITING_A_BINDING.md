@@ -2,7 +2,7 @@
 
 A binding draws DataViews in one framework. The core decides what each part shows, what a press or a key does, where focus goes next and what is said. The binding makes the elements, tells the core what the reader did, and does what needs the page.
 
-This page is for whoever writes one. The types hold the detail, and each section links to them. The React binding, `@canonical/dataviews-react`, is an example of every point. The narrow query bar's sheet, saved views and virtualized tables are not covered here.
+This page is for whoever writes one. The types hold the detail, and each section links to them. The React binding, `@canonical/dataviews-react`, is an example of every point. Saved views and virtualized tables are not covered here.
 
 ## What the core gives you
 
@@ -17,6 +17,7 @@ A **machine** holds one part: a `state` to draw, `observe()`, `update()`, and th
 | Part | Machine | Types |
 | --- | --- | --- |
 | Query bar | `createQueryBar` | [`QueryBar`](src/lib/queryBar/types.ts) |
+| Narrow query bar's sheet | `createQueryBarSheet` | [`QueryBarSheet`](src/lib/queryBarSheet/types.ts) |
 | Quick filters | `createQuickFilters` | [`QuickFilters`](src/lib/quickFilters/types.ts) |
 | Filters form | `createFilters` | [`Filters`](src/lib/filtersForm/types.ts) |
 | Sort panel | `createSortPanel` | [`SortPanel`](src/lib/table/types.ts) |
@@ -86,14 +87,16 @@ Tell the machine what the reader did, by the control's id. It works out the rest
 | --- | --- |
 | presses a control | `choose`, or the command the type names: `edit`, `remove`, `clear`, `merge`, `change` |
 | types | `type(id, text)`, at each change |
-| presses a key | `press(id, readKeyPress(event, field))`, for the query bar and the quick filters |
+| presses a key | `press(id, readKeyPress(event, field))`, for the query bar, its sheet and the quick filters |
 | moves focus onto a control, or away | `arrive(id)`, `leave()` |
 | points at a suggestion, or leaves the list | `highlight(id)`, `highlight(null)` |
 | opens or closes "More filters" | `setMoreOpen(open)` |
 | submits the filters form | `submit()` |
+| opens or closes the narrow bar's sheet | `setOpen(open)` |
 
 - **Keys.** Where `press` answers true, the machine took the key: prevent its default. `readKeyPress` does not know which way the text runs: add `direction` for the query bar.
 - **Typed values.** A native date or number field that holds a part of a value reads as empty. Pass `false` as the third argument of `type`, in the filters form and the quick filters, or it counts as an emptied field.
+- **The narrow bar's sheet.** It is built with the bar, as `{ bar }`, and shows the bar's clauses. "Add filter" goes by `startWalk`, `goBack`, `choose(id)`, `type(text)` and `add`, and its keys by `press`. Where the dialog asks to close, call `cancel()`: when it answers true, keep the dialog open. Put `filtersId` as `data-control` on what holds the filters form.
 - **When text applies.** In the filters form and the search, as it is typed. In a quick filter, on Enter or on leaving. In the query bar, once a clause is complete, on Enter or on leaving. The machines decide this from what you report, so report every change as it happens.
 - **Links and forms.** Pagination keeps its links once scripts run. A click on one that `isPlainClick` accepts is yours to handle in place, and any other belongs to the browser. A form's own submission is cancelled.
 
@@ -101,7 +104,7 @@ Tell the machine what the reader did, by the control's id. It works out the rest
 
 `watchFocus` listens to a part and calls `arrive` and `leave`. Use it rather than your own listeners: it waits for a press to land, follows focus through shadow roots, and says nothing when only the window lost focus. [`WatchFocusOptions`](src/lib/focus/types.ts) says which moment each part needs:
 
-- the query bar and the sort panel: the default;
+- the query bar, its sheet and the sort panel: the default;
 - the quick filters and the filters form: `atOnce`.
 
 A query bar with quick filters in it needs two reports more, both in the event that moves focus:
@@ -149,7 +152,7 @@ A part created after that has no server's page to match. Observe its machine bef
 
 `listScenarios()` answers every shared scenario: what a reader finds and does, said by role and name, and what must then hold. A binding passes when all of them do; `listScenarios(["QueryBar"])` answers those of one part, to start with.
 
-Write one function that mounts the page a scenario asks for and answers with a [`ScenarioDriver`](testing/scenarios/types.ts), which reaches that page. Then:
+Write one function that mounts the page a scenario asks for and answers with a [`ScenarioDriver`](testing/scenarios/types.ts), which reaches that page. `createPageDriver` makes one of any page: hand it the container, and how your framework draws and hydrates ([`DrivenPage`](testing/scenarios/driver/types.ts)). Install `installLayoutStandIn` while the page is mounted, since jsdom lays nothing out. Then:
 
 ```ts
 import {

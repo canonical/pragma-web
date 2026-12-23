@@ -3,14 +3,6 @@
 export type { Announcer } from "../announcer/index.js";
 export { createAnnouncer } from "../announcer/index.js";
 export { assertInvariant } from "../assertion/index.js";
-export type { QueryBarOption } from "../clauses/index.js";
-export {
-  listChipClauses,
-  readAnswerCount,
-  readEntryFormat,
-  speakClause,
-  suggestOptions,
-} from "../clauses/index.js";
 export type {
   DisplayEntry,
   PaginationView,
@@ -51,7 +43,6 @@ export { readKeyPress } from "../keyboard/index.js";
 export type { ResolvedLabels } from "../labels/index.js";
 export { resolveLabels } from "../labels/index.js";
 export type { BindingContext, FocusTarget, Machine } from "../machine/index.js";
-export { createOutcome } from "../machine/index.js";
 export { resolveMessages } from "../messages/index.js";
 export { isPlainClick } from "../navigation/index.js";
 export { createMemoryPresentation } from "../presentation/index.js";
@@ -72,12 +63,17 @@ export type {
 } from "../queryBar/index.js";
 export { createQueryBar, ENTRY_ID } from "../queryBar/index.js";
 export type {
-  FilterWalkState,
+  QueryBarSheet,
+  QueryBarSheetConfig,
+  QueryBarSheetState,
+} from "../queryBarSheet/index.js";
+export { createQueryBarSheet } from "../queryBarSheet/index.js";
+export type {
   QuickFilter,
   QuickFilters,
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
-export { createQuickFilters, reduceFilterWalk } from "../quickFilters/index.js";
+export { createQuickFilters } from "../quickFilters/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {
   FieldValueOf,

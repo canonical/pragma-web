@@ -1,23 +1,12 @@
+import type { QueryBarSheetState } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
-import type { QueryInputOption } from "../../../../../../../../../component/QueryInput/index.js";
 
 /** StepListbox's own props. */
 type OwnProps = {
-  /** The step's name, which names the listbox: "Choose a field". */
-  readonly label: string;
-  /** The step's options, as the bar's suggestions are read. */
-  readonly options: readonly QueryInputOption[];
-  /** The ids of the options chosen. */
-  readonly selected: ReadonlySet<string>;
-  /** What the step says while it has no option to offer. */
-  readonly emptyText: string;
-  /** Whether several options are chosen at once, each toggled. */
-  readonly multiple?: boolean;
-  /**
-   * Called with an option a reader chooses: Enter, Space or a click on
-   * one that can be chosen. With several, it toggles the option.
-   */
-  readonly onChoose: (option: QueryInputOption) => void;
+  /** The step, whose label names the listbox: "Choose a field". */
+  readonly list: Extract<QueryBarSheetState["walk"], { readonly kind: "list" }>;
+  /** Called with the id of an option a reader clicks. */
+  readonly onChoose: (optionId: string) => void;
 };
 
 /**

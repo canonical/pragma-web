@@ -1,31 +1,30 @@
-import type { Predicate } from "@canonical/dataviews-core";
-import type { QueryBarState } from "@canonical/dataviews-core/bindings";
+import {
+  createQueryBarSheet,
+  type QueryBarSheetState,
+} from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
   type ReactElement,
   type SyntheticEvent,
-  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import { Announcer } from "../../../../../../../common/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import {
   useDataViewsValue,
+  useFocusReport,
+  useFocusRequest,
   useIsHydrated,
+  useMachine,
+  useMergedRef,
 } from "../../../../../../../hooks/index.js";
 import Context from "../../../../../Context.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { DataViewsFilters } from "../../../DataViewsFilters/index.js";
-import { useAnnounceOutcome, useAnswerCount } from "../../hooks/index.js";
-import {
-  findFirstControl,
-  runInvokerFallback,
-  spellInvoker,
-} from "../../utils/index.js";
+import { runInvokerFallback, spellInvoker } from "../../utils/index.js";
 import { AddFilterWalk } from "./common/AddFilterWalk/index.js";
 import { SheetChip } from "./common/SheetChip/index.js";
 import type { SheetProps } from "./types.js";
@@ -33,35 +32,14 @@ import "./styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-sheet";
 
-/** Where focus goes once the chips show what a commit left. */
-type FocusTarget =
-  | { readonly kind: "removed"; readonly index: number }
-  | { readonly kind: "added"; readonly id: string }
-  | { readonly kind: "filters" };
-
-/**
- * Run a write with a flag raised, and lower it however the write ends: how
- * the sheet tells its own commits from those made inside it.
- */
-const writeFlagged = <TResult,>(
-  flag: { current: boolean },
-  write: () => TResult,
-): TResult => {
-  flag.current = true;
-  try {
-    return write();
-  } finally {
-    flag.current = false;
-  }
-};
-
-/** The clauses that apply, as the bar words them. */
-const readClauses = ({ clauses }: QueryBarState): QueryBarState["clauses"] =>
-  clauses;
-
-/** Where clearing the filters leads before scripts run. */
-const readClearHref = ({ clearFiltersHref }: QueryBarState): string | null =>
-  clearFiltersHref;
+const readClauses = ({
+  clauses,
+}: QueryBarSheetState): QueryBarSheetState["clauses"] => clauses;
+const readClearHref = ({ clearHref }: QueryBarSheetState): string | null =>
+  clearHref;
+const readResultsLabel = ({ resultsLabel }: QueryBarSheetState): string =>
+  resultsLabel;
+const readFiltersId = ({ filtersId }: QueryBarSheetState): string => filtersId;
 
 /**
  * The query bar's narrow form: the full-screen sheet its summary button
@@ -93,120 +71,46 @@ export default function Sheet({
   announce,
   className,
   onClose,
+  onCancel,
   ...rest
 }: SheetProps): ReactElement {
   const root = useDataViewsRoot("DataViewsQueryBar");
-  const { provider, messages } = root;
-  const group = provider.store.query;
-  const names = root.names;
+  const { messages, names } = root;
   const hydrated = useIsHydrated();
   const titleId = useId();
   const formId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
-  const chips = useDataViewsValue(bar.state, { select: readClauses });
-  const clearHref = useDataViewsValue(bar.state, { select: readClearHref });
-  const count = useAnswerCount(provider);
-  const announceOutcome = useAnnounceOutcome(provider, announce);
-  // Whether the sheet is writing a commit of its own, which says its own
-  // outcome; any other commit made inside it, as the filters form's, says
-  // the results it brings.
-  const ownRef = useRef(false);
-  const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   // Every part inside speaks through the sheet's region while it is open.
   const context = useMemo(() => ({ ...root, announce }), [root, announce]);
+  const config = useMemo(() => ({ bar }), [bar]);
+  const sheet = useMachine(createQueryBarSheet, context, config);
+  // Each read alone: what is typed in "Add filter" renders none of them.
+  const clauses = useDataViewsValue(sheet.state, { select: readClauses });
+  const clearHref = useDataViewsValue(sheet.state, { select: readClearHref });
+  const resultsLabel = useDataViewsValue(sheet.state, {
+    select: readResultsLabel,
+  });
+  const filtersId = useDataViewsValue(sheet.state, { select: readFiltersId });
+  const attach = useMergedRef(useFocusReport(sheet), { ref: dialogRef });
+  useFocusRequest(dialogRef, sheet);
 
   // A dialog opened before scripts ran is open as they take over.
   // @note Impure: reads the dialog's open state.
   useLayoutEffect(() => {
     if (dialogRef.current?.open) onOpenChange(true);
   }, [onOpenChange]);
-
-  // While open, a commit the sheet did not write itself, as the filters
-  // form's, says the count it brings, coalesced with the next.
-  // @note Impure: subscribes to the query state.
-  const { noun: recordNoun } = names;
-  useEffect(() => {
-    if (!isOpen || !hydrated) return;
-    let { slice } = group.state.get();
-    return group.state.subscribe(() => {
-      const next = group.state.get().slice;
-      if (next === slice) return;
-      slice = next;
-      if (ownRef.current) return;
-      announceOutcome((counted) =>
-        messages.resultsUpdated({ count: counted, noun: recordNoun }),
-      );
-    });
-  }, [isOpen, hydrated, group, announceOutcome, messages, recordNoun]);
-
-  // The query group as "Add filter" writes to it: its addition is the
-  // sheet's own commit, which says its own outcome.
-  const ownGroup = useMemo(
-    () => ({
-      ...group,
-      addPredicate: (predicate: Predicate) =>
-        writeFlagged(ownRef, () => group.addPredicate(predicate)),
-    }),
-    [group],
-  );
-
-  /** Write a commit of the sheet's own, which says its own outcome. */
-  const writeOwn = <TResult,>(write: () => TResult): TResult =>
-    writeFlagged(ownRef, write);
-
-  // Once the chips show what a commit left, focus moves on: after a
-  // removal, to the next chip's remove control, else the previous one's,
-  // else the first filters control; after "Add filter", to the new chip's
-  // remove control; after Clear all, to the first filters control.
-  // @note Impure: moves focus.
-  useEffect(() => {
-    const body = bodyRef.current;
-    if (focusTarget === null || body === null) return;
-    setFocusTarget(null);
-    const removes = [...body.querySelectorAll<HTMLElement>(".chips .remove")];
-    // Escaped, as a field's name can make the id any text.
-    const findAdded = (id: string): HTMLElement | null =>
-      body.querySelector<HTMLElement>(
-        `[data-clause="${CSS.escape(id)}"] .remove`,
-      );
-    const chip =
-      focusTarget.kind === "removed"
-        ? (removes.at(focusTarget.index) ?? removes.at(focusTarget.index - 1))
-        : focusTarget.kind === "added"
-          ? findAdded(focusTarget.id)
-          : undefined;
-    const filters = body.querySelector(".filters");
-    (chip ?? (filters && findFirstControl(filters)))?.focus();
-  }, [focusTarget]);
-
-  /** Remove a chip's clause, and move focus on from where it stood. */
-  const remove = (clauseId: string): void => {
-    const index = chips.findIndex(({ id: chip }) => chip === clauseId);
-    const before = group.state.get();
-    writeOwn(() => bar.remove(clauseId));
-    // Refused, the clause stands, and the bar says why.
-    if (group.state.get() === before) return;
-    setFocusTarget({ kind: "removed", index });
-  };
-
-  /** Clear every filter, the search kept, and move focus to the filters. */
-  const clearAll = (): void => {
-    const refusals = writeOwn(() => group.clear(["filter"]));
-    if (refusals.length > 0) {
-      const reasons = refusals.map(({ reason }) => reason);
-      announce(messages.filterRefused({ reasons, retained: true }));
-      return;
-    }
-    announceOutcome((counted) =>
-      messages.filtersCleared({ count: counted, noun: names.noun }),
-    );
-    setFocusTarget({ kind: "filters" });
-  };
+  useLayoutEffect(() => sheet.setOpen(isOpen), [sheet, isOpen]);
 
   const handleClose = (event: SyntheticEvent<HTMLDialogElement>): void => {
     onClose?.(event);
     onOpenChange(false);
+  };
+
+  // The dialog's close request, as from the back gesture, leaves "Add filter"
+  // instead of the sheet while it is open.
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>): void => {
+    onCancel?.(event);
+    if (sheet.cancel()) event.preventDefault();
   };
 
   // Before scripts, with an address: links, and the filters' GET form,
@@ -216,11 +120,14 @@ export default function Sheet({
   return (
     <dialog
       {...rest}
-      ref={dialogRef}
+      ref={attach}
       id={id}
       aria-labelledby={titleId}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
+      // Focus on a control with no id of the machine's, as Close, is told too.
+      data-control="sheet"
       onClose={handleClose}
+      onCancel={handleCancel}
     >
       <Context value={context}>
         {/* The modal surface, on the frame, so no rule for a Modal's own
@@ -240,36 +147,36 @@ export default function Sheet({
             />
           </header>
           {isBodyShown && (
-            <div ref={bodyRef} className="body">
-              {chips.length > 0 && (
+            <div className="body">
+              {clauses.length > 0 && (
                 <QueryChips className="chips" label={messages.appliedFilters}>
-                  {chips.map((clause) => (
+                  {clauses.map((clause) => (
                     <SheetChip
                       key={clause.id}
                       clause={clause}
-                      onRemove={remove}
+                      onRemove={sheet.remove}
                     />
                   ))}
                 </QueryChips>
               )}
-              {hydrated && (
-                <AddFilterWalk
-                  group={ownGroup}
-                  announceOutcome={announceOutcome}
-                  onAdded={(added) =>
-                    setFocusTarget({ kind: "added", id: added })
-                  }
-                />
-              )}
+              {hydrated && <AddFilterWalk sheet={sheet} />}
               {(hydrated || hasHref) && (
-                <DataViewsFilters id={formId} className="filters" />
+                <DataViewsFilters
+                  id={formId}
+                  className="filters"
+                  data-control={filtersId}
+                />
               )}
             </div>
           )}
           {isBodyShown && (
             <footer className="footer">
               {hydrated && (
-                <Button type="button" importance="tertiary" onClick={clearAll}>
+                <Button
+                  type="button"
+                  importance="tertiary"
+                  onClick={sheet.clear}
+                >
                   {messages.clearAllFilters}
                 </Button>
               )}
@@ -296,7 +203,7 @@ export default function Sheet({
                   className="results"
                   onClick={runInvokerFallback}
                 >
-                  {messages.showResults({ count })}
+                  {resultsLabel}
                 </Button>
               )}
             </footer>

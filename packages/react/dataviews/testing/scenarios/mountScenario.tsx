@@ -1,5 +1,7 @@
 import { format } from "node:util";
 import {
+  createPageDriver,
+  installLayoutStandIn,
   installResizeObserverStandIn,
   type Scenario,
   type ScenarioDriver,
@@ -26,8 +28,6 @@ import {
   DataViewsTable,
 } from "../../src/index.js";
 import { COALESCE_DELAY_MS } from "../constants.js";
-import createPageDriver from "./createPageDriver.js";
-import installLayoutStandIn from "./installLayoutStandIn.js";
 
 /** The page a scenario asks for. */
 type Setup = Parameters<Parameters<Scenario["run"]>[0]>[0];

@@ -1,4 +1,3 @@
-/** React's page behind the driver the shared scenarios run over. */
+/** React's page, mounted for the shared scenarios. */
 
-export { default as createPageDriver } from "./createPageDriver.js";
 export { default as mountScenario } from "./mountScenario.js";

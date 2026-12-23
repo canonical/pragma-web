@@ -181,9 +181,6 @@ export type QueryBarChoice =
 
 /**
  * One of the bar's suggestions, with what choosing it writes.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export type QueryBarOption = {
   readonly id: string;

@@ -239,7 +239,8 @@ test.describe("QueryBar's quick filters, in Chromium", () => {
     await expect(trigger).toBeVisible();
     await trigger.click();
     const panel = await findPanel(trigger);
-    await expect(panel).toBeVisible();
+    // The panel takes the focus a moment after it shows.
+    await expect(panel.getByRole("searchbox")).toBeFocused();
     // By keys, so no click outside closes the panel on its own.
     const summary = page.getByRole("button", { name: "Filters", exact: true });
     await summary.focus();
