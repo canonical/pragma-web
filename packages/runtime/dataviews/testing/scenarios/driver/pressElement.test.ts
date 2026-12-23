@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import attachMarkup from "./attachMarkup.js";
 import press from "./pressElement.js";
@@ -27,7 +28,7 @@ describe("pressElement", () => {
     }
     pressElement(button.firstElementChild as HTMLElement);
     expect(heard).toEqual(EVENTS);
-    expect(button).toHaveFocus();
+    expect(document.activeElement).toBe(button);
   });
 
   it("does not click what is disabled, nor what the press took away", () => {
@@ -67,7 +68,7 @@ describe("pressElement", () => {
     if (!first || !disabled) throw new Error("expected two buttons");
     first.focus();
     pressElement(disabled);
-    expect(document.body).toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("leaves the focus where the page keeps it, and drops it over nothing", () => {
@@ -81,11 +82,11 @@ describe("pressElement", () => {
       once: true,
     });
     pressElement(text);
-    expect(button).toHaveFocus();
+    expect(document.activeElement).toBe(button);
     pressElement(text);
-    expect(document.body).toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
     text.tabIndex = -1;
     pressElement(text);
-    expect(text).toHaveFocus();
+    expect(document.activeElement).toBe(text);
   });
 });

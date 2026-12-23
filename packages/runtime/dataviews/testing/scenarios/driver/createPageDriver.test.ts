@@ -1,11 +1,9 @@
-import {
-  installFakeClock,
-  listScenarios,
-  type Scenario,
-  type ScenarioDriver,
-} from "@canonical/dataviews-core/testing";
+// @vitest-environment jsdom
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import installFakeClock from "../../installFakeClock.js";
+import listScenarios from "../listScenarios.js";
+import type { Scenario, ScenarioDriver } from "../types.js";
 import attachMarkup from "./attachMarkup.js";
 import createPageDriver from "./createPageDriver.js";
 
@@ -186,6 +184,16 @@ describe("createPageDriver", () => {
     expect(control?.["in"]).toEqual(["Filters", "", "More filters"]);
   });
 
+  it("lists a control's description, where it has one", () => {
+    const { driver } = drive(`
+      <button aria-describedby="why">Add</button><p id="why">Busy</p>
+      <button>Close</button>
+    `);
+    const [add, close] = driver.list("button");
+    expect(add).toHaveProperty("description", "Busy");
+    expect(close).not.toHaveProperty("description");
+  });
+
   it("acts on the very control it listed, though another has its name", () => {
     const { driver } = drive("<button>Remove</button><button>Remove</button>");
     const [, second] = driver.list("button");
@@ -241,6 +249,6 @@ describe("createPageDriver", () => {
     expect(hydrate).toHaveBeenCalledOnce();
     expect(resize).toHaveBeenCalledWith(320);
     expect(dispose).toHaveBeenCalledOnce();
-    expect(document.body).not.toHaveTextContent("Elsewhere");
+    expect(document.body.textContent).not.toContain("Elsewhere");
   });
 });

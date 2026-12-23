@@ -7,6 +7,9 @@ import isDrawn from "./isDrawn.js";
  *
  * @returns What takes the stand-in away.
  * @note Impure: replaces `Element.prototype.getClientRects` until then.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function installLayoutStandIn(): () => void {
   const original = Element.prototype.getClientRects;

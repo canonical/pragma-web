@@ -1,6 +1,6 @@
 /**
  * One set of scenarios for every binding: what a scenario is, and the driver
- * a binding writes so that one can reach its page.
+ * through which one reaches a page.
  */
 
 import type { KeyPress } from "../../src/lib/keyboard/index.js";
@@ -16,9 +16,10 @@ type ScenarioControl = {
 };
 
 /**
- * How a scenario reaches a page. Each binding writes one. A scenario names a
- * control by role and name only, never an element or a selector, so a driver
- * may search every shadow root and find the focus inside one.
+ * How a scenario reaches a page, as `createPageDriver` makes one of any
+ * binding's. A scenario names a control by role and name only, never an
+ * element or a selector, so a driver may search every shadow root and find the
+ * focus inside one.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

@@ -1,6 +1,6 @@
 /** What the page driver works with: a page, and the controls found on it. */
 
-import type { ScenarioDriver } from "@canonical/dataviews-core/testing";
+import type { ScenarioDriver } from "../types.js";
 
 /** A control as a scenario names one. */
 export type NamedControl = Parameters<ScenarioDriver["press"]>[0];
@@ -33,7 +33,13 @@ export type FoundElement = {
   readonly description: string;
 };
 
-/** The page a driver reaches: where its parts are, and how it goes. */
+/**
+ * The page a driver reaches: where its parts are, and how it goes. Each
+ * binding says it of its own.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type DrivenPage = {
   /** Holds every part, and nothing else. */
   readonly container: HTMLElement;

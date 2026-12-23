@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import attachMarkup from "./attachMarkup.js";
 
@@ -6,7 +7,7 @@ describe("attachMarkup", () => {
     const page = attachMarkup(
       "<p>out</p><div><template><b>in</b></template></div>",
     );
-    expect(page).toBeInTheDocument();
+    expect(page.isConnected).toBe(true);
     expect(page.innerHTML).toBe("<p>out</p><div></div>");
     expect(page.querySelector("div")?.shadowRoot?.innerHTML).toBe("<b>in</b>");
   });

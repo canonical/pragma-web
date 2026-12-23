@@ -98,7 +98,6 @@
     "axe-core": "^4.11.1",
     "copyfiles": "^2.4.1",
     "jsdom": "^31.0.0",
-    "lit": "^3.3.2",
     "msw": "^3.0.0",
     "playwright": "^1.61.1",
     "relay-runtime": "^21.0.1",

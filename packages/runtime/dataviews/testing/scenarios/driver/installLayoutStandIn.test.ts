@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it, onTestFinished } from "vitest";
 import installLayoutStandIn from "./installLayoutStandIn.js";
 

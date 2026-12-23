@@ -73,7 +73,15 @@ export { default as listFileRuleFindings } from "../listFileRuleFindings.js";
 export { default as listUnmarkedNames } from "../listUnmarkedNames.js";
 export { default as readDisplayStatus } from "../readDisplayStatus.js";
 export { default as runFailureHandlers } from "../runFailureHandlers.js";
-export type { Scenario, ScenarioDriver } from "../scenarios/index.js";
-export { listScenarios } from "../scenarios/index.js";
+export type {
+  DrivenPage,
+  Scenario,
+  ScenarioDriver,
+} from "../scenarios/index.js";
+export {
+  createPageDriver,
+  installLayoutStandIn,
+  listScenarios,
+} from "../scenarios/index.js";
 export type { Deferred, ManualSource, ManualSourceConfig } from "../types.js";
 export { default as waitForState } from "../waitForState.js";

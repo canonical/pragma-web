@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import attachMarkup from "./attachMarkup.js";
 import createFieldEditor from "./createFieldEditor.js";
@@ -26,8 +27,8 @@ describe("typeInto", () => {
   it("gives a field its new text, with the focus in it", () => {
     const { field, reports } = watch('<input value="old">');
     typeInto(field, "web");
-    expect(field).toHaveValue("web");
-    expect(field).toHaveFocus();
+    expect(field).toHaveProperty("value", "web");
+    expect(document.activeElement).toBe(field);
     expect(reports).toEqual(["input"]);
   });
 
@@ -36,7 +37,7 @@ describe("typeInto", () => {
       '<select><option value="is">name is<option value="has">name contains</select>',
     );
     typeInto(field, "name contains");
-    expect(field).toHaveValue("has");
+    expect(field).toHaveProperty("value", "has");
     expect(reports).toEqual(["input", "change"]);
     expect(() => typeInto(field, "has")).toThrow('no option "has" to choose');
   });

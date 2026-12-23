@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import attachMarkup from "./attachMarkup.js";
 import listTabStops from "./listTabStops.js";

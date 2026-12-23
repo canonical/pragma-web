@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import attachMarkup from "./attachMarkup.js";
 import createFieldEditor from "./createFieldEditor.js";
@@ -22,11 +23,11 @@ describe("pressKeyOn", () => {
     );
     first?.focus();
     pressKeyOn({ key: "Tab" });
-    expect(host).toHaveFocus();
+    expect(document.activeElement).toBe(host);
     pressKeyOn({ key: "Tab", shift: true });
-    expect(first).toHaveFocus();
+    expect(document.activeElement).toBe(first);
     pressKeyOn({ key: "Tab", shift: true });
-    expect(document.body).toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("leaves by Tab from where it is, even where Tab would not stop", () => {
@@ -35,10 +36,10 @@ describe("pressKeyOn", () => {
     );
     roving?.focus();
     pressKeyOn({ key: "Tab" });
-    expect(last).toHaveFocus();
+    expect(document.activeElement).toBe(last);
     roving?.focus();
     pressKeyOn({ key: "Tab", shift: true });
-    expect(first).toHaveFocus();
+    expect(document.activeElement).toBe(first);
   });
 
   it("ticks the next radio of the group by an arrow, round its ends", () => {
@@ -47,12 +48,12 @@ describe("pressKeyOn", () => {
     );
     first?.focus();
     pressKeyOn({ key: "ArrowDown" });
-    expect(last).toBeChecked();
-    expect(last).toHaveFocus();
+    expect(last).toHaveProperty("checked", true);
+    expect(document.activeElement).toBe(last);
     pressKeyOn({ key: "ArrowRight" });
-    expect(first).toBeChecked();
+    expect(first).toHaveProperty("checked", true);
     pressKeyOn({ key: "ArrowUp" });
-    expect(last).toBeChecked();
+    expect(last).toHaveProperty("checked", true);
   });
 
   it("ticks nothing by an arrow from a radio without a name", () => {
@@ -61,8 +62,8 @@ describe("pressKeyOn", () => {
     );
     first?.focus();
     pressKeyOn({ key: "ArrowDown" });
-    expect(second).not.toBeChecked();
-    expect(first).toHaveFocus();
+    expect(second).toHaveProperty("checked", false);
+    expect(document.activeElement).toBe(first);
   });
 
   it("presses by Space as the key comes up, where it went down", () => {
@@ -95,9 +96,9 @@ describe("pressKeyOn", () => {
     const [box] = buildControls('<input type="checkbox">');
     box?.focus();
     pressKeyOn({ key: "Enter" });
-    expect(box).not.toBeChecked();
+    expect(box).toHaveProperty("checked", false);
     pressKeyOn({ key: " " });
-    expect(box).toBeChecked();
+    expect(box).toHaveProperty("checked", true);
   });
 
   it("does nothing by Enter on what no browser presses", () => {
@@ -129,11 +130,11 @@ describe("pressKeyOn", () => {
     form?.addEventListener("submit", submit);
     field?.focus();
     pressKeyOn({ key: "b" });
-    expect(field).toHaveValue("ab");
+    expect(field).toHaveProperty("value", "ab");
     pressKeyOn({ key: "c", modified: true });
     pressKeyOn({ key: "d", composing: true });
     pressKeyOn({ key: "Escape" });
-    expect(field).toHaveValue("ab");
+    expect(field).toHaveProperty("value", "ab");
     pressKeyOn({ key: "Enter" });
     expect(submit).toHaveBeenCalledOnce();
   });

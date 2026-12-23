@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
 import attachMarkup from "./attachMarkup.js";
 import submitByEnter from "./submitByEnter.js";

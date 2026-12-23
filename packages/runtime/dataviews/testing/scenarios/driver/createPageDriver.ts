@@ -1,5 +1,5 @@
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import type { ScenarioDriver } from "@canonical/dataviews-core/testing";
+import { assertInvariant } from "../../../src/lib/assertion/index.js";
+import type { ScenarioDriver } from "../types.js";
 import createAnnouncementReader from "./createAnnouncementReader.js";
 import createFieldEditor from "./createFieldEditor.js";
 import findByRole from "./findByRole.js";
@@ -52,6 +52,9 @@ const isInside = (element: Element | null, outer: Element): boolean =>
  * those are a browser test's.
  *
  * @note Impure: drives the page and moves the focus.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function createPageDriver({
   container,

@@ -1,5 +1,5 @@
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import { onTestFinished } from "vitest";
+import { assertInvariant } from "../../../src/lib/assertion/index.js";
 
 /** Attach each declarative shadow root in a tree, and those inside it. */
 const attachRoots = (tree: ParentNode): void => {

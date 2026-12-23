@@ -1,5 +1,5 @@
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import { isInaccessible, within } from "@testing-library/dom";
+import { assertInvariant } from "../../../src/lib/assertion/index.js";
 import isDrawn from "./isDrawn.js";
 import listRoots from "./listRoots.js";
 import readFlatText from "./readFlatText.js";

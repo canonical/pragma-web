@@ -44,7 +44,7 @@ export { default as renderAtRest } from "./renderAtRest.js";
 export { default as renderDecorated } from "./renderDecorated.js";
 export { default as renderInRoot } from "./renderInRoot.js";
 export { default as renderRefusingTable } from "./renderRefusingTable.js";
-export { createPageDriver, mountScenario } from "./scenarios/index.js";
+export { mountScenario } from "./scenarios/index.js";
 export { default as serveMockApi } from "./serveMockApi.js";
 export { default as silenceRenderErrors } from "./silenceRenderErrors.js";
 export { default as toggleDisclosure } from "./toggleDisclosure.js";

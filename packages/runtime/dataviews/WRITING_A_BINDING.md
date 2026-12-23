@@ -149,7 +149,7 @@ A part created after that has no server's page to match. Observe its machine bef
 
 `listScenarios()` answers every shared scenario: what a reader finds and does, said by role and name, and what must then hold. A binding passes when all of them do; `listScenarios(["QueryBar"])` answers those of one part, to start with.
 
-Write one function that mounts the page a scenario asks for and answers with a [`ScenarioDriver`](testing/scenarios/types.ts), which reaches that page. Then:
+Write one function that mounts the page a scenario asks for and answers with a [`ScenarioDriver`](testing/scenarios/types.ts), which reaches that page. `createPageDriver` makes one of any page: hand it the container, and how your framework draws and hydrates ([`DrivenPage`](testing/scenarios/driver/types.ts)). Install `installLayoutStandIn` while the page is mounted, since jsdom lays nothing out. Then:
 
 ```ts
 import {
