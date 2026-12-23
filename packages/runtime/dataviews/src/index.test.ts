@@ -139,6 +139,7 @@ describe("public surface", () => {
       "assertInvariant",
       "buildColumnTemplate",
       "canonicalizeSlice",
+      "createColumnControls",
       "createColumnLayout",
       "createFilterInputs",
       "createGridInteraction",

@@ -141,6 +141,10 @@ export type ColumnControlsConfig<TColumn extends ColumnBase, TWords> = {
  * is replaced when new columns declare other widths, so read it from the
  * state.
  *
+ * `focused()` publishes, as the request goes. A binding that rebuilds its
+ * headings on each publication would lose the focus it just placed: keep the
+ * elements of the columns that stay.
+ *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
@@ -169,7 +173,11 @@ export type ColumnControls<
   FocusCommands & {
     readonly change: (columnId: string, change: ColumnChange) => void;
     readonly reset: () => void;
-    /** Where a change, or "reset", leads before scripts run. */
+    /**
+     * Where a change, or "reset", leads before scripts run; null once
+     * observed. Observing alone publishes nothing for it, so a binding draws
+     * its links again on mount.
+     */
     readonly spellHref: (
       change:
         | { readonly column: string; readonly change: ColumnChange }
