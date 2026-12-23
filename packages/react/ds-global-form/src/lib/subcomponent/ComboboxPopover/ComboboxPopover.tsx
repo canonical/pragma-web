@@ -1,4 +1,5 @@
 import { Badge, Icon } from "@canonical/react-ds-global";
+import { useCombobox } from "@canonical/react-hooks";
 import type React from "react";
 import {
   useCallback,
@@ -10,6 +11,7 @@ import {
 } from "react";
 import { DEFAULT_COMBOBOX_POPOVER_MESSAGES } from "./constants.js";
 import type {
+  ComboboxEntry,
   ComboboxGroupSelectionState,
   ComboboxOption,
   ComboboxOptionGroup,
@@ -18,13 +20,13 @@ import type {
 import {
   areValueSetsEqual,
   clearSelectableOptions,
-  collectNavigableOptions,
   filterComboboxItems,
+  findSelectedEntryIds,
   flattenComboboxOptions,
   getComboboxGroupKey,
-  getComboboxOptionId,
   getGroupSelectionState,
   isComboboxOptionGroup,
+  listComboboxEntries,
   selectAllOptions,
   toggleGroupSelection,
   toggleOptionSelection,
@@ -98,7 +100,6 @@ const GroupCheckbox = ({
 const ComboboxPopover = <Value extends string = string>(
   props: ComboboxPopoverProps<Value>,
 ): React.ReactElement => {
-  const isHighlightControlled = "highlightedValue" in props;
   const {
     items,
     selectedValues = [],
@@ -108,9 +109,7 @@ const ComboboxPopover = <Value extends string = string>(
     open,
     listLabel,
     listLabelledBy,
-    listId,
-    highlightedValue: controlledHighlightedValue,
-    onHighlightChange,
+    combobox: hostCombobox,
     showSearch = false,
     searchValue: controlledSearchValue,
     onSearchChange,
@@ -129,7 +128,6 @@ const ComboboxPopover = <Value extends string = string>(
     ...rest
   } = props;
   const generatedId = useId();
-  const resolvedListId = listId ?? `${generatedId}-list`;
   const messages = useMemo(
     () => ({ ...DEFAULT_COMBOBOX_POPOVER_MESSAGES, ...messageOverrides }),
     [messageOverrides],
@@ -153,23 +151,6 @@ const ComboboxPopover = <Value extends string = string>(
   const searchQuery = isSearchControlled
     ? controlledSearchValue
     : uncontrolledSearch;
-
-  const [uncontrolledHighlight, setUncontrolledHighlight] = useState<
-    string | undefined
-  >(undefined);
-  const activeHighlightedValue = isHighlightControlled
-    ? controlledHighlightedValue
-    : uncontrolledHighlight;
-
-  const setHighlightedValue = useCallback(
-    (next: string | undefined) => {
-      if (!isHighlightControlled) {
-        setUncontrolledHighlight(next);
-      }
-      onHighlightChange?.(next);
-    },
-    [isHighlightControlled, onHighlightChange],
-  );
 
   const [groupExpansionOverrides, setGroupExpansionOverrides] = useState<
     Record<string, boolean>
@@ -205,11 +186,6 @@ const ComboboxPopover = <Value extends string = string>(
     () => flattenComboboxOptions(visibleItems),
     [visibleItems],
   );
-  const navigableOptions = useMemo(
-    () =>
-      collectNavigableOptions(visibleItems, expandedGroups, hasActiveSearch),
-    [visibleItems, expandedGroups, hasActiveSearch],
-  );
   const hasGroups = useMemo(
     () => visibleItems.some(isComboboxOptionGroup),
     [visibleItems],
@@ -234,18 +210,28 @@ const ComboboxPopover = <Value extends string = string>(
     }
   }, [popover, open]);
 
-  // Keep the keyboard-highlighted option visible inside the scrollable list.
-  useEffect(() => {
-    if (activeHighlightedValue === undefined) {
-      return;
-    }
-    const optionId = getComboboxOptionId(
-      resolvedListId,
-      activeHighlightedValue,
-    );
-    const optionEl = document.getElementById(optionId);
-    optionEl?.scrollIntoView?.({ block: "nearest" });
-  }, [activeHighlightedValue, resolvedListId]);
+  const entries = listComboboxEntries(
+    visibleItems.filter(
+      (item) =>
+        !isComboboxOptionGroup(item) ||
+        hasActiveSearch ||
+        expandedGroups.has(getComboboxGroupKey(item)),
+    ),
+  );
+  const ownCombobox = useCombobox(
+    entries,
+    ({ option }) => {
+      onOptionSelect?.(option);
+      onSelectedValuesChange?.(
+        toggleOptionSelection(selectedValues, option.value, multiple),
+      );
+    },
+    {
+      selected: findSelectedEntryIds(entries, selectedValues),
+      isMultiple: multiple,
+    },
+  );
+  const combobox = hostCombobox ?? ownCombobox;
 
   const handleSearchInputChange = (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -254,75 +240,18 @@ const ComboboxPopover = <Value extends string = string>(
     if (!isSearchControlled) {
       setUncontrolledSearch(nextQuery);
     }
-    setHighlightedValue(undefined);
     onSearchChange?.(nextQuery);
   };
-
-  const handleOptionActivate = useCallback(
-    (option: ComboboxOption<Value>) => {
-      if (option.disabled) {
-        return;
-      }
-      onOptionSelect?.(option);
-      const next = toggleOptionSelection(
-        selectedValues,
-        option.value,
-        multiple,
-      );
-      onSelectedValuesChange?.(next);
-    },
-    [multiple, onOptionSelect, onSelectedValuesChange, selectedValues],
-  );
 
   const handleSearchKeyDown = (
     event: React.KeyboardEvent<HTMLInputElement>,
   ) => {
-    if (navigableOptions.length === 0) {
-      if (event.key === "Escape" && searchQuery !== "") {
-        event.preventDefault();
-        if (!isSearchControlled) {
-          setUncontrolledSearch("");
-        }
-        onSearchChange?.("");
-      }
-      return;
-    }
-
-    const currentIndex =
-      activeHighlightedValue === undefined
-        ? -1
-        : navigableOptions.findIndex(
-            (option) => option.value === activeHighlightedValue,
-          );
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      const nextIndex =
-        currentIndex < navigableOptions.length - 1 ? currentIndex + 1 : 0;
-      setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      const nextIndex =
-        currentIndex > 0 ? currentIndex - 1 : navigableOptions.length - 1;
-      setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      setHighlightedValue(navigableOptions.at(0)?.value);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      setHighlightedValue(navigableOptions.at(-1)?.value);
-    } else if (event.key === "Enter" && currentIndex >= 0) {
-      event.preventDefault();
-      const activeOption = navigableOptions.at(currentIndex);
-      if (activeOption) {
-        handleOptionActivate(activeOption);
-      }
-    } else if (event.key === "Escape" && searchQuery !== "") {
+    if (event.key === "Escape" && searchQuery !== "") {
       event.preventDefault();
       if (!isSearchControlled) {
         setUncontrolledSearch("");
       }
-      setHighlightedValue(undefined);
+      combobox.close();
       onSearchChange?.("");
     }
   };
@@ -375,55 +304,46 @@ const ComboboxPopover = <Value extends string = string>(
     onReset?.();
   };
 
-  const activeDescendantId =
-    activeHighlightedValue !== undefined &&
-    navigableOptions.some((option) => option.value === activeHighlightedValue)
-      ? getComboboxOptionId(resolvedListId, activeHighlightedValue)
-      : undefined;
+  const listProps = combobox.getListProps({
+    className: "list",
+    ...(listLabelledBy
+      ? { "aria-labelledby": listLabelledBy }
+      : { "aria-label": listLabel ?? "Options" }),
+  });
 
-  const resolvedListLabel = listLabelledBy
-    ? undefined
-    : (listLabel ?? "Options");
+  // A listbox cannot hold the groups' controls, so each group has its own.
+  const {
+    role: _role,
+    "aria-label": resolvedListLabel,
+    "aria-labelledby": _labelledBy,
+    "aria-multiselectable": _multiselectable,
+    ...groupedListProps
+  } = listProps;
 
   const renderOptionRow = (
-    option: ComboboxOption<Value>,
+    entry: ComboboxEntry<Value>,
     isIndented: boolean,
-    inheritedDisabled = false,
   ): React.ReactElement => {
-    const isDisabled = Boolean(inheritedDisabled || option.disabled);
-    const isSelected = selectedSet.has(option.value);
-    const isHighlighted =
-      !isDisabled && activeHighlightedValue === option.value;
-    const optionId = getComboboxOptionId(resolvedListId, option.value);
+    const { id, option } = entry;
 
     return (
-      // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard activation is owned by the combobox input via aria-activedescendant
       <div
-        key={option.value}
-        id={optionId}
-        role="option"
+        key={id}
+        {...combobox.getOptionProps(entry)}
         tabIndex={-1}
-        aria-selected={isSelected}
-        aria-disabled={isDisabled || undefined}
         className={[
           "option",
           isIndented && "indented",
-          isHighlighted && "highlighted",
+          combobox.activeOption?.id === id && "highlighted",
         ]
           .filter(Boolean)
           .join(" ")}
-        onMouseDown={(event) => {
-          event.preventDefault();
-        }}
-        onClick={() =>
-          handleOptionActivate(
-            isDisabled ? { ...option, disabled: true } : option,
-          )
-        }
       >
         {multiple ? (
           <span className="checkbox" aria-hidden="true">
-            {isSelected ? <Icon icon="checkmark" rootPath={rootPath} /> : null}
+            {selectedSet.has(option.value) ? (
+              <Icon icon="checkmark" rootPath={rootPath} />
+            ) : null}
           </span>
         ) : null}
         <span className="label" lang={option.lang}>
@@ -450,9 +370,9 @@ const ComboboxPopover = <Value extends string = string>(
     );
     const isCheckboxDisabled = isDisabled || enabledCount === 0;
     const isHeaderActive = state === "checked" || state === "indeterminate";
-    const groupLabelId = `${resolvedListId}-group-label-${index}`;
-    const groupCheckboxId = `${resolvedListId}-group-checkbox-${index}`;
-    const groupOptionsId = `${resolvedListId}-group-options-${index}`;
+    const groupLabelId = `${generatedId}-group-label-${index}`;
+    const groupCheckboxId = `${generatedId}-group-checkbox-${index}`;
+    const groupOptionsId = `${generatedId}-group-options-${index}`;
 
     const badgeCount =
       group.count !== undefined
@@ -547,8 +467,8 @@ const ComboboxPopover = <Value extends string = string>(
             aria-labelledby={groupLabelId}
             aria-multiselectable={multiple || undefined}
           >
-            {group.options.map((option) =>
-              renderOptionRow(option, true, isDisabled),
+            {listComboboxEntries([group]).map((entry) =>
+              renderOptionRow(entry, true),
             )}
           </div>
         ) : null}
@@ -576,7 +496,9 @@ const ComboboxPopover = <Value extends string = string>(
           aria-labelledby={listLabelledBy}
           aria-multiselectable={multiple || undefined}
         >
-          {chunk.map((option) => renderOptionRow(option, false))}
+          {listComboboxEntries(chunk).map((entry) =>
+            renderOptionRow(entry, false),
+          )}
         </div>,
       );
       ungroupedChunk += 1;
@@ -608,33 +530,18 @@ const ComboboxPopover = <Value extends string = string>(
     >
       {showSearch ? (
         <div className="search">
-          {hasGroups ? (
-            <input
-              type="search"
-              className="search-input"
-              value={searchQuery}
-              placeholder={messages.searchPlaceholder}
-              aria-label={messages.searchLabel}
-              aria-controls={isEmpty ? undefined : resolvedListId}
-              onChange={handleSearchInputChange}
-              onKeyDown={handleSearchKeyDown}
-            />
-          ) : (
-            <input
-              type="search"
-              role="combobox"
-              className="search-input"
-              value={searchQuery}
-              placeholder={messages.searchPlaceholder}
-              aria-label={messages.searchLabel}
-              aria-autocomplete="list"
-              aria-expanded={!isEmpty}
-              aria-controls={isEmpty ? undefined : resolvedListId}
-              aria-activedescendant={activeDescendantId}
-              onChange={handleSearchInputChange}
-              onKeyDown={handleSearchKeyDown}
-            />
-          )}
+          <input
+            {...combobox.getInputProps({
+              className: "search-input",
+              value: searchQuery,
+              placeholder: messages.searchPlaceholder,
+              "aria-label": messages.searchLabel,
+              onChange: handleSearchInputChange,
+              onFocus: combobox.open,
+              onKeyDown: handleSearchKeyDown,
+            })}
+            type="search"
+          />
           <span className="search-icon" aria-hidden="true">
             <Icon icon="search" rootPath={rootPath} />
           </span>
@@ -642,24 +549,15 @@ const ComboboxPopover = <Value extends string = string>(
       ) : null}
 
       {isEmpty ? (
-        <div id={resolvedListId} className="empty" role="status">
+        <div className="empty" role="status">
           {emptyState ?? messages.emptyState}
         </div>
       ) : hasGroups ? (
-        <div id={resolvedListId} className="list">
-          {renderGroupedListItems()}
-        </div>
+        <div {...groupedListProps}>{renderGroupedListItems()}</div>
       ) : (
-        <div
-          id={resolvedListId}
-          className="list"
-          role="listbox"
-          aria-label={resolvedListLabel}
-          aria-labelledby={listLabelledBy}
-          aria-multiselectable={multiple || undefined}
-        >
-          {visibleItems.map((item) =>
-            isComboboxOptionGroup(item) ? null : renderOptionRow(item, false),
+        <div {...listProps}>
+          {listComboboxEntries(visibleItems).map((entry) =>
+            renderOptionRow(entry, false),
           )}
         </div>
       )}

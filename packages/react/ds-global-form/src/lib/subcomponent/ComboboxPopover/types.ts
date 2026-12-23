@@ -1,3 +1,5 @@
+import type { ListOption } from "@canonical/ds-utils";
+import type { UseComboboxResult } from "@canonical/react-hooks";
 import type { ComponentProps, ReactNode } from "react";
 import type { Option, OptionGroup } from "../types.js";
 
@@ -35,6 +37,11 @@ export type ComboboxOptionGroup<Value extends string = string> = OptionGroup<
 /** An entry in a ComboboxPopover list: either a standalone option or a category group. */
 export type ComboboxItem<Value extends string = string> =
   ComboboxOption<Value> | ComboboxOptionGroup<Value>;
+
+/** An option as the text field's keys reach it. */
+export type ComboboxEntry<Value extends string = string> = ListOption & {
+  readonly option: ComboboxOption<Value>;
+};
 
 /** Selection state of a category group's options. */
 export type ComboboxGroupSelectionState =
@@ -86,12 +93,11 @@ type OwnProps<Value extends string = string> = {
   listLabel?: string;
   /** ID of an element labelling the options list (for example a field label). */
   listLabelledBy?: string;
-  /** Explicit ID applied to the scrollable list container (used by hosts for `aria-controls`). */
-  listId?: string;
-  /** Value of the currently keyboard-highlighted option (for `aria-activedescendant` coordination). */
-  highlightedValue?: string;
-  /** Called when internal keyboard navigation updates the highlighted option value. */
-  onHighlightChange?: (value: string | undefined) => void;
+  /**
+   * Set by ComboboxInput, whose text field drives the list. Its combobox then
+   * chooses the options, in place of `onOptionSelect`.
+   */
+  combobox?: UseComboboxResult<ComboboxEntry<NoInfer<Value>>>;
   /**
    * Whether to render the search input at the top of the popover.
    * Shown in filter triggers; hidden when the host trigger is itself the search input.

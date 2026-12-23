@@ -1,8 +1,10 @@
 import { Badge, Chip, Icon } from "@canonical/react-ds-global";
+import { useCombobox } from "@canonical/react-hooks";
 import type React from "react";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -12,12 +14,13 @@ import {
   type ComboboxOption,
   ComboboxPopover,
   filterComboboxItems,
+  findSelectedEntryIds,
   flattenComboboxOptions,
-  getComboboxOptionId,
   isComboboxOptionGroup,
+  listComboboxEntries,
+  toggleOptionSelection,
 } from "../ComboboxPopover/index.js";
-import { toggleOptionSelection } from "../ComboboxPopover/utils/comboboxItems.js";
-import { DEFAULT_COMBOBOX_INPUT_MESSAGES, PAGE_STEP } from "./constants.js";
+import { DEFAULT_COMBOBOX_INPUT_MESSAGES } from "./constants.js";
 import type { ComboboxInputProps } from "./types.js";
 import "@canonical/styles-ds-global-form/subcomponent/ComboboxInput/styles.css";
 
@@ -63,7 +66,6 @@ export const ComboboxInput = <Value extends string = string>(
     value: controlledValue,
     defaultValue,
     onChange,
-    onClick,
     onBlur,
     onFocus,
     onKeyDown,
@@ -88,7 +90,6 @@ export const ComboboxInput = <Value extends string = string>(
   } = props;
   const generatedId = useId();
   const inputId = id ?? `${generatedId}-input`;
-  const listId = `${generatedId}-list`;
   const anchorName = buildAnchorName(generatedId);
   const messages = useMemo(
     () => ({ ...DEFAULT_COMBOBOX_INPUT_MESSAGES, ...messageOverrides }),
@@ -145,13 +146,9 @@ export const ComboboxInput = <Value extends string = string>(
       ? getOptionLabel(selectedSingleValue)
       : "";
 
-  const [isOpen, setIsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [typedText, setTypedText] = useState("");
-  const [highlightedValue, setHighlightedValue] = useState<Value | undefined>(
-    undefined,
-  );
   const [activeChipIndex, setActiveChipIndex] = useState(-1);
 
   const inputValue = multiple
@@ -166,14 +163,6 @@ export const ComboboxInput = <Value extends string = string>(
     [options, filterQuery, filterOption],
   );
 
-  const filteredFlatOptions = useMemo(
-    () => flattenComboboxOptions(filteredItems),
-    [filteredItems],
-  );
-  const navigableOptions = useMemo(
-    () => filteredFlatOptions.filter((option) => !option.disabled),
-    [filteredFlatOptions],
-  );
   const hasGroups = useMemo(
     () => filteredItems.some(isComboboxOptionGroup),
     [filteredItems],
@@ -198,6 +187,9 @@ export const ComboboxInput = <Value extends string = string>(
 
   const commitValues = useCallback(
     (nextValues: Value[]) => {
+      if (disabled || readOnly) {
+        return;
+      }
       if (!isControlled) {
         setUncontrolledValues(nextValues);
       }
@@ -207,60 +199,61 @@ export const ComboboxInput = <Value extends string = string>(
         onChange?.(nextValues.at(0));
       }
     },
-    [isControlled, multiple, onChange],
+    [disabled, readOnly, isControlled, multiple, onChange],
   );
 
-  const closePopover = useCallback(() => {
-    setIsOpen(false);
-    setHighlightedValue(undefined);
+  const resetText = () => {
+    setTypedText("");
+    setIsTyping(false);
+  };
+
+  const entries = listComboboxEntries(filteredItems);
+  const combobox = useCombobox(
+    entries,
+    ({ option }) => {
+      resetText();
+      commitValues(
+        toggleOptionSelection(selectedValues, option.value, multiple),
+      );
+    },
+    {
+      selected: findSelectedEntryIds(entries, selectedValues),
+      isMultiple: multiple,
+    },
+  );
+  const { isOpen } = combobox;
+
+  const closePopover = () => {
+    combobox.close();
     if (!multiple) {
-      setIsTyping(false);
-      setTypedText("");
+      resetText();
     }
-  }, [multiple]);
+  };
 
   // Close the popover when clicking outside the combobox root.
+  const handleOutsidePointerDown = useEffectEvent((event: PointerEvent) => {
+    if (!rootRef.current?.contains(event.target as Node)) {
+      closePopover();
+    }
+  });
   useEffect(() => {
     if (!isOpen) {
       return;
     }
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        closePopover();
-      }
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
     return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("pointerdown", handleOutsidePointerDown);
     };
-  }, [isOpen, closePopover]);
+  }, [isOpen]);
 
-  const handleOptionSelect = useCallback(
-    (option: ComboboxOption<Value>) => {
-      if (disabled || readOnly || option.disabled) {
-        return;
-      }
-      if (multiple) {
-        setTypedText("");
-      } else {
-        setIsOpen(false);
-        setHighlightedValue(undefined);
-        setIsTyping(false);
-        setTypedText("");
-      }
-    },
-    [disabled, readOnly, multiple],
-  );
-
-  const handleSelectedValuesChange = useCallback(
-    (nextValues: Value[]) => {
-      if (disabled || readOnly) {
-        return;
-      }
-      commitValues(nextValues);
-    },
-    [disabled, readOnly, commitValues],
-  );
+  // Close the popover when the field stops taking changes while it is open.
+  const isLocked = disabled || readOnly;
+  const closeWhenLocked = useEffectEvent(closePopover);
+  useEffect(() => {
+    if (isLocked) {
+      closeWhenLocked();
+    }
+  }, [isLocked]);
 
   const removeChipAt = useCallback(
     (index: number, focusFallback: "next" | "previous" | "none") => {
@@ -286,14 +279,8 @@ export const ComboboxInput = <Value extends string = string>(
   );
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (disabled || readOnly) {
-      return;
-    }
-    const nextText = event.target.value;
-    setTypedText(nextText);
+    setTypedText(event.target.value);
     setIsTyping(true);
-    setIsOpen(true);
-    setHighlightedValue(undefined);
     setActiveChipIndex(-1);
   };
 
@@ -316,7 +303,8 @@ export const ComboboxInput = <Value extends string = string>(
   };
 
   const handleTriggerMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (disabled || readOnly) {
+    // The field can also be disabled by its fieldset.
+    if (readOnly || inputRef.current?.matches(":disabled")) {
       return;
     }
     const target = event.target as HTMLElement;
@@ -326,100 +314,18 @@ export const ComboboxInput = <Value extends string = string>(
     event.preventDefault();
     inputRef.current?.focus();
     if (isOpen) {
-      setHighlightedValue(undefined);
-      setIsOpen(false);
+      combobox.close();
     } else {
-      setIsOpen(true);
+      combobox.open();
     }
   };
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || disabled || readOnly) {
-      return;
-    }
-
-    const currentIndex =
-      highlightedValue === undefined
-        ? -1
-        : navigableOptions.findIndex(
-            (option) => option.value === highlightedValue,
-          );
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      if (!isOpen) {
-        setIsOpen(true);
-        setHighlightedValue(navigableOptions.at(0)?.value);
-        return;
-      }
-      if (navigableOptions.length > 0) {
-        const nextIndex =
-          currentIndex < navigableOptions.length - 1 ? currentIndex + 1 : 0;
-        setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-      }
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!isOpen) {
-        setIsOpen(true);
-        setHighlightedValue(navigableOptions.at(-1)?.value);
-        return;
-      }
-      if (navigableOptions.length > 0) {
-        const nextIndex =
-          currentIndex > 0 ? currentIndex - 1 : navigableOptions.length - 1;
-        setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-      }
-      return;
-    }
-
-    if (event.key === "Home" && isOpen) {
-      event.preventDefault();
-      setHighlightedValue(navigableOptions.at(0)?.value);
-      return;
-    }
-
-    if (event.key === "End" && isOpen) {
-      event.preventDefault();
-      setHighlightedValue(navigableOptions.at(-1)?.value);
-      return;
-    }
-
-    if (event.key === "PageDown" && isOpen) {
-      event.preventDefault();
-      if (navigableOptions.length > 0) {
-        const base = Math.max(currentIndex, 0);
-        const nextIndex = Math.min(
-          base + PAGE_STEP,
-          navigableOptions.length - 1,
-        );
-        setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-      }
-      return;
-    }
-
-    if (event.key === "PageUp" && isOpen) {
-      event.preventDefault();
-      if (navigableOptions.length > 0) {
-        const base = Math.max(currentIndex, 0);
-        const nextIndex = Math.max(base - PAGE_STEP, 0);
-        setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-      }
-      return;
-    }
-
-    if (event.key === "Enter" && isOpen && currentIndex >= 0) {
-      event.preventDefault();
-      const option = navigableOptions.at(currentIndex);
-      if (option) {
-        handleOptionSelect(option);
-        commitValues(
-          toggleOptionSelection(selectedValues, option.value, multiple),
-        );
-      }
+    // While composing, the keys belong to the input method. Safari marks the
+    // one that ends a composition 229.
+    const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
+    if (event.defaultPrevented || isLocked || isComposing) {
       return;
     }
 
@@ -432,13 +338,11 @@ export const ComboboxInput = <Value extends string = string>(
       if (multiple) {
         if (typedText !== "") {
           event.preventDefault();
-          setTypedText("");
-          setIsTyping(false);
+          resetText();
         }
       } else if (typedText !== "" || selectedValues.length > 0) {
         event.preventDefault();
-        setTypedText("");
-        setIsTyping(false);
+        resetText();
         commitValues([]);
       }
       return;
@@ -496,12 +400,11 @@ export const ComboboxInput = <Value extends string = string>(
     }
   };
 
-  const activeDescendantId =
-    isOpen &&
-    highlightedValue !== undefined &&
-    navigableOptions.some((option) => option.value === highlightedValue)
-      ? getComboboxOptionId(listId, highlightedValue)
-      : "";
+  const inputProps = combobox.getInputProps({
+    ...restInputProps,
+    onChange: handleInputChange,
+    onKeyDown: handleInputKeyDown,
+  });
 
   const isEntryCollapsed =
     multiple &&
@@ -573,12 +476,10 @@ export const ComboboxInput = <Value extends string = string>(
               })
             : null}
           <input
-            {...restInputProps}
+            {...inputProps}
             ref={assignInputRef}
             id={inputId}
             type="text"
-            role="combobox"
-            autoComplete="off"
             disabled={disabled}
             readOnly={readOnly}
             placeholder={
@@ -587,22 +488,13 @@ export const ComboboxInput = <Value extends string = string>(
             value={inputValue}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
-            aria-autocomplete="list"
-            aria-expanded={isOpen}
-            aria-controls={listId}
-            aria-activedescendant={hasGroups ? undefined : activeDescendantId}
+            aria-activedescendant={
+              hasGroups ? undefined : inputProps["aria-activedescendant"]
+            }
             className={["entry", isEntryCollapsed && "collapsed"]
               .filter(Boolean)
               .join(" ")}
-            onClick={(event) => {
-              onClick?.(event);
-              if (!event.defaultPrevented && !disabled && !readOnly) {
-                setIsOpen(true);
-              }
-            }}
-            onChange={handleInputChange}
             onFocus={handleInputFocus}
-            onKeyDown={handleInputKeyDown}
           />
         </div>
         <span className="suffix" aria-hidden="true">
@@ -616,12 +508,10 @@ export const ComboboxInput = <Value extends string = string>(
         items={filteredItems}
         multiple={multiple}
         selectedValues={selectedValues}
-        onSelectedValuesChange={handleSelectedValuesChange}
-        onOptionSelect={handleOptionSelect}
-        listId={listId}
+        onSelectedValuesChange={commitValues}
+        combobox={combobox}
         listLabel={ariaLabel}
         listLabelledBy={ariaLabelledBy}
-        highlightedValue={isOpen ? highlightedValue : undefined}
         showSearch={false}
         showGroupCounts={showGroupCounts}
         showFooter={showFooter}

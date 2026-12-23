@@ -3,7 +3,6 @@ import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import Component from "./ComboboxPopover.js";
 import type { ComboboxItem } from "./types.js";
-import { getComboboxOptionId } from "./utils/index.js";
 
 const flatItems: ComboboxItem[] = [
   { value: "alpha", label: "Alpha", count: 3 },
@@ -209,44 +208,12 @@ describe("ComboboxPopover", () => {
       expect(onSelectedValuesChange).toHaveBeenLastCalledWith([]);
     });
 
-    it("applies the highlighted class and scrolls the highlighted option into view", () => {
-      const scrollIntoView = vi.fn();
-      render(
-        <Component
-          items={flatItems}
-          listId="combo-list"
-          highlightedValue="beta"
-        />,
+    it("applies the highlighted class to the option under the search keys", () => {
+      render(<Component items={flatItems} showSearch />);
+      fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+      expect(screen.getByRole("option", { name: /Alpha/ })).toHaveClass(
+        "highlighted",
       );
-      const beta = screen.getByRole("option", { name: /Beta/ });
-      expect(beta).toHaveAttribute(
-        "id",
-        getComboboxOptionId("combo-list", "beta"),
-      );
-      expect(beta).toHaveClass("highlighted");
-
-      beta.scrollIntoView = scrollIntoView;
-      const { rerender } = render(
-        <Component
-          items={flatItems}
-          listId="combo-list-2"
-          highlightedValue="alpha"
-        />,
-      );
-      const optionEl = document.getElementById(
-        getComboboxOptionId("combo-list-2", "beta"),
-      );
-      if (optionEl) {
-        optionEl.scrollIntoView = scrollIntoView;
-      }
-      rerender(
-        <Component
-          items={flatItems}
-          listId="combo-list-2"
-          highlightedValue="beta"
-        />,
-      );
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
     });
   });
 
@@ -348,7 +315,7 @@ describe("ComboboxPopover", () => {
     it("filters options locally, auto-expands matching groups, and shows empty state when nothing matches", () => {
       render(<Component items={groupedItems} showSearch multiple />);
 
-      const search = screen.getByRole("searchbox", { name: "Search options" });
+      const search = screen.getByRole("combobox", { name: "Search options" });
       fireEvent.change(search, { target: { value: "1.1" } });
 
       expect(screen.getByRole("option", { name: /Item 1\.1/ })).toBeVisible();
@@ -364,59 +331,25 @@ describe("ComboboxPopover", () => {
       expect(screen.getByRole("option", { name: /Item 2\.1/ })).toBeVisible();
     });
 
-    it("navigates flat options with ArrowDown, ArrowUp, Home, End, Enter, and Escape", () => {
+    it("chooses the option the keys reach, and clears the query on Escape", () => {
       const onSelectedValuesChange = vi.fn();
-      const onHighlightChange = vi.fn();
       render(
         <Component
-          items={flatItems}
+          items={groupedItems}
           showSearch
-          listId="kb-list"
           onSelectedValuesChange={onSelectedValuesChange}
-          onHighlightChange={onHighlightChange}
         />,
       );
 
       const input = screen.getByRole("combobox", { name: "Search options" });
-      expect(input).toHaveAttribute("aria-controls", "kb-list");
-
+      // The first group is collapsed, so the keys start in the second.
       fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "alpha"),
-      );
-
-      fireEvent.keyDown(input, { key: "End" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "beta"),
-      );
-
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "alpha"),
-      );
-
-      fireEvent.keyDown(input, { key: "ArrowUp" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "beta"),
-      );
-
-      fireEvent.keyDown(input, { key: "Home" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "alpha"),
-      );
-
       fireEvent.keyDown(input, { key: "Enter" });
-      expect(onSelectedValuesChange).toHaveBeenCalledWith(["alpha"]);
+      expect(onSelectedValuesChange).toHaveBeenCalledWith(["g2-a"]);
 
-      fireEvent.change(input, { target: { value: "al" } });
+      fireEvent.change(input, { target: { value: "2.1" } });
       fireEvent.keyDown(input, { key: "Escape" });
       expect(input).toHaveValue("");
-      expect(onHighlightChange).toHaveBeenLastCalledWith(undefined);
     });
 
     it("supports controlled searchValue and onSearchChange", () => {
@@ -439,95 +372,6 @@ describe("ComboboxPopover", () => {
 
       fireEvent.keyDown(input, { key: "Escape" });
       expect(onSearchChange).toHaveBeenLastCalledWith("");
-    });
-
-    it("handles controlled highlightedValue and keyboard edge cases", () => {
-      const onHighlightChange = vi.fn();
-      const onSelectedValuesChange = vi.fn();
-      render(
-        <Component
-          items={flatItems}
-          showSearch
-          highlightedValue="alpha"
-          onHighlightChange={onHighlightChange}
-          onSelectedValuesChange={onSelectedValuesChange}
-        />,
-      );
-
-      const input = screen.getByRole("combobox", { name: "Search options" });
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(onHighlightChange).toHaveBeenCalledWith("beta");
-
-      fireEvent.keyDown(input, { key: "Escape" });
-      expect(onSelectedValuesChange).not.toHaveBeenCalled();
-
-      const onSearchChange = vi.fn();
-      render(
-        <Component
-          items={[]}
-          showSearch
-          searchValue="zzz"
-          onSearchChange={onSearchChange}
-          listLabelledBy="external-label"
-        />,
-      );
-      const emptyInput = screen.getAllByRole("combobox").at(1);
-      if (emptyInput) {
-        fireEvent.keyDown(emptyInput, { key: "ArrowDown" });
-        fireEvent.keyDown(emptyInput, { key: "Escape" });
-      }
-      expect(onSearchChange).toHaveBeenCalledWith("");
-    });
-
-    it("does not resurface stale uncontrolled highlight when controlled highlightedValue resets to undefined", () => {
-      const onHighlightChange = vi.fn();
-      const { rerender } = render(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="ctrl-hl"
-          highlightedValue={undefined}
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-
-      const input = screen.getByRole("combobox", { name: "Search options" });
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(onHighlightChange).toHaveBeenCalledWith("alpha");
-      // Still controlled at undefined, so nothing is highlighted.
-      expect(screen.getByRole("option", { name: /Alpha/ })).not.toHaveClass(
-        "highlighted",
-      );
-
-      rerender(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="ctrl-hl"
-          highlightedValue="beta"
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-      expect(screen.getByRole("option", { name: /Beta/ })).toHaveClass(
-        "highlighted",
-      );
-
-      rerender(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="ctrl-hl"
-          highlightedValue={undefined}
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-      expect(screen.getByRole("option", { name: /Alpha/ })).not.toHaveClass(
-        "highlighted",
-      );
-      expect(screen.getByRole("option", { name: /Beta/ })).not.toHaveClass(
-        "highlighted",
-      );
-      expect(input).not.toHaveAttribute("aria-activedescendant");
     });
   });
 

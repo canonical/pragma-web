@@ -39,6 +39,8 @@ describe("ComboboxInput roles and states", () => {
     render(<ComboboxInput aria-label="Fruit" options={fruits} />);
     const input = getInput();
     expect(input).toHaveAttribute("aria-autocomplete", "list");
+    expect(input).not.toHaveAttribute("aria-controls");
+    press("ArrowDown");
     expect(input).toHaveAttribute("aria-controls", getList().id);
     expect(getOptions()).toHaveLength(3);
   });
@@ -53,14 +55,19 @@ describe("ComboboxInput roles and states", () => {
   });
 
   it("points aria-activedescendant at the highlight only while open", () => {
-    render(<ComboboxInput aria-label="Fruit" options={fruits} />);
-    expect(getInput()).toHaveAttribute("aria-activedescendant", "");
+    const { container } = render(
+      <ComboboxInput aria-label="Fruit" options={fruits} />,
+    );
+    expect(getInput()).not.toHaveAttribute("aria-activedescendant");
     press("ArrowDown");
     expect(readActiveIndex()).toBe(0);
     press("ArrowDown");
     expect(readActiveIndex()).toBe(1);
+    expect([...container.querySelectorAll(".highlighted")]).toEqual([
+      getOptions().at(1),
+    ]);
     press("Escape");
-    expect(getInput()).toHaveAttribute("aria-activedescendant", "");
+    expect(getInput()).not.toHaveAttribute("aria-activedescendant");
   });
 
   it("marks the chosen option selected in a single combobox and tracks highlight separately", () => {
@@ -291,15 +298,15 @@ const listKeys: {
   open: boolean;
 }[] = [
   {
-    name: "End highlights the last option",
+    name: "End moves the caret and highlights nothing",
     keys: ["End"],
-    highlight: 24,
+    highlight: -1,
     open: true,
   },
   {
-    name: "Home highlights the first option",
-    keys: ["End", "Home"],
-    highlight: 0,
+    name: "Home moves the caret and highlights nothing",
+    keys: ["Home"],
+    highlight: -1,
     open: true,
   },
   {
@@ -316,7 +323,7 @@ const listKeys: {
   },
   {
     name: "PageDown stops at the last option",
-    keys: ["End", "ArrowUp", "PageDown"],
+    keys: ["ArrowUp", "ArrowUp", "PageDown"],
     highlight: 24,
     open: true,
   },
@@ -400,6 +407,32 @@ describe.each([
 });
 
 describe("ComboboxInput Escape with a selection", () => {
+  it("keeps a single selection when the key ends a composition", () => {
+    render(
+      <ComboboxInput
+        aria-label="Fruit"
+        options={fruits}
+        defaultValue="banana"
+      />,
+    );
+    // Safari reports it as not composing, with this code.
+    fireEvent.keyDown(getInput(), { key: "Escape", keyCode: 229 });
+    expect(getInput()).toHaveValue("Banana");
+  });
+
+  it("leaves the key to the page in a read-only field", () => {
+    render(
+      <ComboboxInput
+        aria-label="Fruit"
+        readOnly
+        options={fruits}
+        defaultValue="banana"
+      />,
+    );
+    // fireEvent returns false once a handler prevents the event.
+    expect(press("Escape")).toBe(true);
+  });
+
   it("clears a single selection on a closed list", () => {
     render(
       <ComboboxInput

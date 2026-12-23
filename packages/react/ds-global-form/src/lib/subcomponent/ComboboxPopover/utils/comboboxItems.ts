@@ -1,4 +1,5 @@
 import type {
+  ComboboxEntry,
   ComboboxGroupSelectionState,
   ComboboxItem,
   ComboboxOption,
@@ -17,21 +18,6 @@ export function getComboboxGroupKey<Value extends string = string>(
   group: ComboboxOptionGroup<Value>,
 ): string {
   return group.id ?? group.label;
-}
-
-/**
- * Produces a deterministic, collision-free HTML ID for an option within a list,
- * suitable for `aria-activedescendant` coordination between a host input and
- * the popover list.
- */
-export function getComboboxOptionId(listId: string, value: string): string {
-  const escaped = value.replace(/[^a-zA-Z0-9-]/g, (char) => {
-    if (char === "_") {
-      return "__";
-    }
-    return `_${char.charCodeAt(0).toString(16)}_`;
-  });
-  return `${listId}-option-${escaped}`;
 }
 
 /** Default case-insensitive substring match against an option's label. */
@@ -101,35 +87,33 @@ export function flattenComboboxOptions<Value extends string = string>(
 }
 
 /**
- * Collects currently visible enabled options in keyboard navigation order.
- * Options inside a collapsed group are excluded unless `forceExpandAll` is true
- * (for example while a search query is active).
+ * Lists the options as `useCombobox` takes them, in render order. An entry's
+ * id holds its group's key, since a value can stand in several groups.
  */
-export function collectNavigableOptions<Value extends string = string>(
+export function listComboboxEntries<Value extends string = string>(
   items: readonly ComboboxItem<Value>[],
-  expandedGroups: ReadonlySet<string>,
-  forceExpandAll = false,
-): ComboboxOption<Value>[] {
-  const result: ComboboxOption<Value>[] = [];
-  for (const item of items) {
-    if (isComboboxOptionGroup(item)) {
-      if (item.disabled) {
-        continue;
-      }
-      const groupKey = getComboboxGroupKey(item);
-      if (!forceExpandAll && !expandedGroups.has(groupKey)) {
-        continue;
-      }
-      for (const option of item.options) {
-        if (!option.disabled) {
-          result.push(option);
-        }
-      }
-    } else if (!item.disabled) {
-      result.push(item);
-    }
-  }
-  return result;
+): ComboboxEntry<Value>[] {
+  return items.flatMap((item) => {
+    const path = isComboboxOptionGroup(item) ? [getComboboxGroupKey(item)] : [];
+    return flattenComboboxOptions([item]).map((option) => ({
+      id: JSON.stringify([...path, option.value]),
+      disabled: option.disabled,
+      option,
+    }));
+  });
+}
+
+/** Finds the ids of the entries that read as selected. */
+export function findSelectedEntryIds<Value extends string = string>(
+  entries: readonly ComboboxEntry<Value>[],
+  selectedValues: readonly Value[],
+): Set<string> {
+  const selectedSet = new Set(selectedValues);
+  return new Set(
+    entries
+      .filter(({ option }) => selectedSet.has(option.value))
+      .map(({ id }) => id),
+  );
 }
 
 /** Computes the checked / indeterminate / unchecked state of a category group. */
@@ -283,17 +267,4 @@ export function areValueSetsEqual(
     }
   }
   return true;
-}
-
-/** Builds the initial set of expanded group keys from each group's `defaultExpanded`. */
-export function createInitialExpandedGroups<Value extends string = string>(
-  items: readonly ComboboxItem<Value>[],
-): Set<string> {
-  const expanded = new Set<string>();
-  for (const item of items) {
-    if (isComboboxOptionGroup(item) && item.defaultExpanded !== false) {
-      expanded.add(getComboboxGroupKey(item));
-    }
-  }
-  return expanded;
 }

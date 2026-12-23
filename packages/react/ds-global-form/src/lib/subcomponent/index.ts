@@ -36,7 +36,6 @@ export {
   DEFAULT_COMBOBOX_POPOVER_MESSAGES,
   filterComboboxItems,
   flattenComboboxOptions,
-  getComboboxOptionId,
   isComboboxOptionGroup,
 } from "./ComboboxPopover/index.js";
 export type { DateInputProps } from "./DateInput/index.js";

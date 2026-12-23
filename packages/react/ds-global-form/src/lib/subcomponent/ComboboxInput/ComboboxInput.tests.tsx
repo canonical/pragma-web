@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { cloneElement, createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { ComboboxItem } from "../ComboboxPopover/index.js";
 import Component from "./ComboboxInput.js";
@@ -251,7 +251,86 @@ describe("ComboboxInput", () => {
     });
   });
 
+  describe("typing and keys", () => {
+    it("chooses nothing on Enter after a click back in the text", () => {
+      const onChange = vi.fn();
+      render(
+        <Component aria-label="Fruit" options={fruits} onChange={onChange} />,
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(input).toHaveAttribute("aria-activedescendant");
+      fireEvent.click(input);
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { name: "a single value", multiple: false, key: "Escape" },
+      { name: "the last chip", multiple: true, key: "Backspace" },
+    ])("keeps $name while an input method composes", ({ multiple, key }) => {
+      const onChange = vi.fn();
+      render(
+        <Component
+          aria-label="Fruit"
+          multiple={multiple}
+          options={fruits}
+          defaultValue="apple"
+          onChange={onChange}
+        />,
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.keyDown(input, { key, isComposing: true });
+      expect(onChange).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key });
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe("readOnly and disabled states", () => {
+    it.each([{ readOnly: true }, { disabled: true }])(
+      "closes and keeps its value once locked: %o",
+      (lock) => {
+        const onChange = vi.fn();
+        const field = (
+          <Component
+            aria-label="Fruit"
+            options={fruits}
+            showFooter
+            defaultValue="apple"
+            onChange={onChange}
+          />
+        );
+        const { rerender } = render(field);
+        const input = screen.getByRole("combobox");
+        fireEvent.click(input);
+        rerender(cloneElement(field, lock));
+        expect(input).toHaveAttribute("aria-expanded", "false");
+
+        fireEvent.keyDown(input, { key: "Escape" });
+        fireEvent.click(
+          screen.getByRole("option", { name: /Banana/, hidden: true }),
+        );
+        fireEvent.click(
+          screen.getByRole("button", { name: "Clear", hidden: true }),
+        );
+        expect(onChange).not.toHaveBeenCalled();
+      },
+    );
+
+    it("stays closed in a disabled fieldset", () => {
+      const { container } = render(
+        <fieldset disabled>
+          <Component aria-label="Fruit" options={fruits} />
+        </fieldset>,
+      );
+      fireEvent.mouseDown(container.querySelector(".trigger") as HTMLElement);
+      expect(screen.getByRole("combobox")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+    });
+
     it("renders a lock icon suffix and non-removable static chips when readOnly", () => {
       const onChange = vi.fn();
       const { container } = render(
@@ -275,6 +354,7 @@ describe("ComboboxInput", () => {
       expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
       expect(container.querySelectorAll("span.ds.chip")).toHaveLength(2);
 
+      fireEvent.mouseDown(container.querySelector(".trigger") as HTMLElement);
       fireEvent.click(input);
       fireEvent.keyDown(input, { key: "ArrowDown" });
       expect(input).toHaveAttribute("aria-expanded", "false");

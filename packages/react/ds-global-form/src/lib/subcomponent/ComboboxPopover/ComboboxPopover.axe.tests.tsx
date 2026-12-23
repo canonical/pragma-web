@@ -51,7 +51,6 @@ const states: { name: string; element: React.ReactElement }[] = [
         showFooter
         selectedValues={["a"]}
         initialSelectedValues={[]}
-        highlightedValue="b"
       />
     ),
   },

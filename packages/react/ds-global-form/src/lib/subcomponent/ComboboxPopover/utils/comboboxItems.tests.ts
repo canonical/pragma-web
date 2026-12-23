@@ -3,14 +3,13 @@ import type { ComboboxItem, ComboboxOptionGroup } from "../types.js";
 import {
   areValueSetsEqual,
   clearSelectableOptions,
-  collectNavigableOptions,
-  createInitialExpandedGroups,
   filterComboboxItems,
+  findSelectedEntryIds,
   flattenComboboxOptions,
   getComboboxGroupKey,
-  getComboboxOptionId,
   getGroupSelectionState,
   isComboboxOptionGroup,
+  listComboboxEntries,
   matchComboboxOption,
   selectAllOptions,
   toggleGroupSelection,
@@ -58,26 +57,6 @@ describe("getComboboxGroupKey", () => {
     expect(getComboboxGroupKey({ label: "Regions", options: [] })).toBe(
       "Regions",
     );
-  });
-});
-
-describe("getComboboxOptionId", () => {
-  it("keeps alphanumeric and hyphen values readable", () => {
-    expect(getComboboxOptionId("list-1", "item-1")).toBe(
-      "list-1-option-item-1",
-    );
-  });
-
-  it("escapes spaces, underscores, and special characters without collisions", () => {
-    const withSpace = getComboboxOptionId("list", "a b");
-    const withHyphen = getComboboxOptionId("list", "a-b");
-    const withUnderscore = getComboboxOptionId("list", "a_b");
-    const withEncodedLike = getComboboxOptionId("list", "a_20_b");
-
-    expect(withSpace).not.toMatch(/\s/);
-    expect(
-      new Set([withSpace, withHyphen, withUnderscore, withEncodedLike]).size,
-    ).toBe(4);
   });
 });
 
@@ -155,39 +134,53 @@ describe("flattenComboboxOptions", () => {
   });
 });
 
-describe("collectNavigableOptions", () => {
-  it("skips disabled options, disabled groups, and collapsed groups", () => {
-    const expanded = createInitialExpandedGroups(mixedItems);
-    const navigable = collectNavigableOptions(mixedItems, expanded);
-    expect(navigable.map((o) => o.value)).toEqual(["aws", "gcp", "lxd"]);
-  });
-
-  it("includes options inside collapsed groups when forceExpandAll is true", () => {
-    const expanded = createInitialExpandedGroups(mixedItems);
-    const navigable = collectNavigableOptions(mixedItems, expanded, true);
-    expect(navigable.map((o) => o.value)).toEqual([
-      "maas",
-      "aws",
-      "gcp",
-      "lxd",
-    ]);
-  });
-
-  it("skips options inside disabled groups even when forceExpandAll is true", () => {
-    const items: ComboboxItem[] = [
+describe("listComboboxEntries", () => {
+  it("lists the options of every group in order, disabled ones marked", () => {
+    const entries = listComboboxEntries([
+      ...mixedItems,
       {
-        id: "off",
         label: "Off",
         disabled: true,
         options: [{ value: "x", label: "X" }],
       },
-      { value: "y", label: "Y" },
-    ];
+    ]);
     expect(
-      collectNavigableOptions(items, new Set(["off"]), true).map(
-        (o) => o.value,
-      ),
-    ).toEqual(["y"]);
+      entries.map(({ option, disabled }) => [option.value, Boolean(disabled)]),
+    ).toEqual([
+      ["maas", false],
+      ["aws", false],
+      ["gcp", false],
+      ["azure", true],
+      ["lxd", false],
+      ["locked", true],
+      ["x", true],
+    ]);
+  });
+
+  it("gives one value in several groups several ids", () => {
+    const options = [{ value: "a", label: "A" }];
+    const entries = listComboboxEntries([
+      { label: "One", options },
+      { label: "Two", options },
+      ...options,
+    ]);
+    expect(new Set(entries.map(({ id }) => id)).size).toBe(3);
+  });
+});
+
+describe("findSelectedEntryIds", () => {
+  it("finds a value in every group that holds it", () => {
+    const options = [
+      { value: "a", label: "A" },
+      { value: "b", label: "B" },
+    ];
+    const entries = listComboboxEntries([
+      { label: "One", options },
+      { label: "Two", options },
+    ]);
+    expect(findSelectedEntryIds(entries, ["a"])).toEqual(
+      new Set([entries.at(0)?.id, entries.at(2)?.id]),
+    );
   });
 });
 
@@ -304,13 +297,5 @@ describe("areValueSetsEqual", () => {
     expect(areValueSetsEqual(["a", "a"], ["a"])).toBe(true);
     expect(areValueSetsEqual(["a"], ["a", "b"])).toBe(false);
     expect(areValueSetsEqual(["a", "c"], ["a", "b"])).toBe(false);
-  });
-});
-
-describe("createInitialExpandedGroups", () => {
-  it("expands groups by default unless defaultExpanded is false", () => {
-    const expanded = createInitialExpandedGroups(mixedItems);
-    expect(expanded.has("cloud")).toBe(true);
-    expect(expanded.has("bare-metal")).toBe(false);
   });
 });
