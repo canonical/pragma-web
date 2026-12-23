@@ -16,7 +16,12 @@ import type { DeclaredColumn, Presentation } from "../presentation/index.js";
 import type { SortDirection, SortTerm } from "../query/index.js";
 import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 
-/** A change to the ordering, by field. */
+/**
+ * A change to the ordering, by field.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type SortChange = {
   /**
    * The column whose heading asked, which a refusal carries back: two columns
@@ -44,7 +49,12 @@ export type SortChange = {
   | { readonly kind: "remove"; readonly field: string }
 );
 
-/** Where a field stands in the ordering in force. */
+/**
+ * Where a field stands in the ordering in force.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type SortPlace = {
   readonly direction: SortDirection;
   /** From one. */
@@ -127,7 +137,13 @@ export type SortPanel = Machine<SortState & FocusState> &
     readonly leave: () => void;
   };
 
-/** One change to one column. */
+/**
+ * One change to one column. Left is one place earlier in the order, and right
+ * one later, whichever way the page is written.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type ColumnChange = "hide" | "show" | "move-left" | "move-right";
 
 /**
@@ -212,7 +228,12 @@ export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
     }
   | { readonly id: string; readonly field?: undefined };
 
-/** One declared column as the arrangement in force places it. */
+/**
+ * One declared column as the arrangement in force places it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type ArrangedSetting<TColumn extends ColumnBase> = {
   readonly column: TColumn;
   readonly hidden: boolean;

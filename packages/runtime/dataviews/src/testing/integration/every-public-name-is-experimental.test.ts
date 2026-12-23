@@ -15,6 +15,10 @@ describe("every public name is experimental", () => {
     expect(listUnmarked("src/lib/bindings/index.ts")).toEqual([]);
   });
 
+  it("tags every name ./focus exports", () => {
+    expect(listUnmarked("src/lib/focus/index.ts")).toEqual([]);
+  });
+
   it("tags every name ./indexeddb and ./virtualization export", () => {
     expect(listUnmarked("src/lib/indexeddb/index.ts")).toEqual([]);
     expect(listUnmarked("src/lib/virtualization/index.ts")).toEqual([]);

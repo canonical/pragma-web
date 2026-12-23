@@ -72,6 +72,7 @@ export {
 export type { ProviderHost } from "../provider/index.js";
 export {
   isDataViewsProvider,
+  readApplicability,
   readProviderHost,
   watchDestinations,
 } from "../provider/index.js";
@@ -97,7 +98,7 @@ export type {
   QueryBarPreset,
   QueryBarState,
 } from "../queryBar/index.js";
-export { createQueryBar } from "../queryBar/index.js";
+export { createQueryBar, ENTRY_ID } from "../queryBar/index.js";
 export type {
   FilterWalkState,
   QuickFilter,
@@ -133,12 +134,19 @@ export {
 } from "../source/index.js";
 export type { QueryDestination } from "../store/index.js";
 export type {
+  ArrangedSetting,
   ColumnBase,
+  ColumnChange,
   ColumnControls,
   ColumnControlsConfig,
+  ColumnHeading,
   ColumnResize,
+  MenuItem,
+  SettingItem,
+  SortChange,
   SortControls,
   SortPanel,
+  SortPlace,
 } from "../table/index.js";
 export {
   assertColumnsOver,

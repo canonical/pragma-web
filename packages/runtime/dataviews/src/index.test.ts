@@ -133,6 +133,7 @@ describe("public surface", () => {
   it("hands framework bindings their shared machinery from ./bindings", () => {
     expect(Object.keys(bindings).sort()).toEqual([
       "DISPLAY_STATUS_PHASES",
+      "ENTRY_ID",
       "QUERY_KEYS",
       "applyQueryCommand",
       "areDisplayStatusesEqual",
@@ -174,6 +175,7 @@ describe("public surface", () => {
       "moveColumn",
       "placeSortTerm",
       "readAnswerCount",
+      "readApplicability",
       "readCondition",
       "readEntryFormat",
       "readKeyPress",
