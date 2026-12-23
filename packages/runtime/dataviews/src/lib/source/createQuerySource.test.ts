@@ -671,6 +671,28 @@ describe("createQuerySource", () => {
       ]);
     });
 
+    it("stays forbidden where a fetch overtaken by the refused one ends after it", async () => {
+      const { denied, execute, fetches, queryClient } = createRefreshed(
+        Number.POSITIVE_INFINITY,
+      );
+      const { deliver } = execute(false);
+      fetches.at(0)?.resolve(held);
+      await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(1));
+      void queryClient.refetchQueries();
+      void queryClient.refetchQueries();
+      fetches.at(2)?.reject(denied);
+      await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(2));
+      fetches.at(1)?.resolve(held);
+      await fetches.at(1)?.promise;
+      queryClient.setQueryData(
+        readSoleQueryKey(queryClient),
+        buildSourcePage([{ id: "z" }], 1),
+      );
+      expect(execute(false).deliver.mock.calls).toEqual([
+        [{ status: "forbidden", cause: denied }],
+      ]);
+    });
+
     it("stays forbidden where the fetch joined was somebody else's", async () => {
       const { denied, execute, fetches, queryClient } = createRefreshed(
         Number.POSITIVE_INFINITY,

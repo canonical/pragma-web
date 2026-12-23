@@ -46,9 +46,9 @@ const isSameAnswer = <TRow extends object>(
  * with nothing cached, is the one fetch it joins.
  *
  * A query whose fetch was forbidden delivers no success, in that request or
- * a later one, until a fetch of it completes: a write into its cache, such
- * as an optimistic update, is no grant of access, and it answers as forbidden
- * still.
+ * a later one, until its latest fetch completes: a write into its cache, such
+ * as an optimistic update, is no grant of access, nor is an earlier fetch
+ * that ends after the one refused, and it answers as forbidden still.
  *
  * Unchanged observations are recognised by reference, so the client must
  * hand back the same `data` reference while the payload has not changed.
@@ -65,10 +65,12 @@ export default function createQuerySource<TRow extends object = RowRecord>(
   const capabilities = copyCapabilities(config.capabilities);
   /**
    * The queries a fetch was forbidden for, by their canonical key, with what
-   * was delivered then: their rows stay withdrawn until a fetch of the query
-   * completes.
+   * was delivered then: their rows stay withdrawn until the query's latest
+   * fetch completes.
    */
   const forbidden = new Map<string, SourceDelivery<TRow>>();
+  /** The latest fetch of each query, by the same key, until it completes. */
+  const latest = new Map<string, symbol>();
 
   /**
    * Make one request's observer, which fetches nothing until it is
@@ -83,9 +85,14 @@ export default function createQuerySource<TRow extends object = RowRecord>(
       observer: config.createObserver({
         queryKey: [...config.queryKey, key, request.facets],
         queryFn: async () => {
+          const fetch = Symbol(mark);
+          latest.set(mark, fetch);
           const page = await config.fetchPage(request);
-          // A fetch of the query completed: the reader may see it again.
-          forbidden.delete(mark);
+          // The latest fetch completed: the reader may see the query again.
+          if (latest.get(mark) === fetch) {
+            latest.delete(mark);
+            forbidden.delete(mark);
+          }
           return page;
         },
       }),
