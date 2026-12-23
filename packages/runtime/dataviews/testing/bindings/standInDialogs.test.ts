@@ -17,7 +17,12 @@ const findButton = (command: "show-modal" | "close"): HTMLButtonElement =>
 /** Press a key; false when a listener prevented it. */
 const pressKey = (on: EventTarget, key: string): boolean =>
   on.dispatchEvent(
-    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    }),
   );
 
 /** A dialog named "Ask", opened by "Open" and closed by "Close". */
@@ -146,5 +151,33 @@ describe("standInDialogs", () => {
     name.addEventListener("keydown", (event) => event.preventDefault());
     pressKey(name, "Escape");
     expect(dialog.open).toBe(true);
+  });
+
+  it("opens, closes by Escape and returns the focus inside a shadow root", () => {
+    const host = document.createElement("div");
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <button type="button" commandfor="ask" command="show-modal"><b>Open</b></button>
+      <dialog id="ask"><input /></dialog>`;
+    document.body.append(host);
+    const dialog = root.querySelector("dialog");
+    root.querySelector("b")?.click();
+    expect(dialog?.open).toBe(true);
+    expect(root.activeElement).toBe(root.querySelector("input"));
+    pressKey(assertInvariant(root.activeElement, "a focus"), "Escape");
+    expect(dialog?.open).toBe(false);
+    expect(root.activeElement).toBe(root.querySelector("button"));
+  });
+
+  it("cancels the modal opened last, wherever each stands", () => {
+    const first = drawDialog();
+    const second = document.createElement("dialog");
+    document.body.prepend(second);
+    first.showModal();
+    second.showModal();
+    pressKey(document, "Escape");
+    expect([first.open, second.open]).toEqual([true, false]);
+    first.remove();
+    expect(pressKey(document, "Escape")).toBe(true);
   });
 });

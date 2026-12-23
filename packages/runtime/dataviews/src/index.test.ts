@@ -157,6 +157,7 @@ describe("public surface", () => {
       "listOfferedOperators",
       "moveColumn",
       "placeSortTerm",
+      "readKeyPress",
       "readProviderHost",
       "readSizingBounds",
       "resolveColumnArrangement",

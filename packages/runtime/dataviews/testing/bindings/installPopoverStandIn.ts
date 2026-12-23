@@ -1,3 +1,6 @@
+import findFocusHolder from "./findFocusHolder.js";
+import isHeldBy from "./isHeldBy.js";
+
 /** What the stand-in records for one popover element. */
 type PopoverRecord = {
   /** The button whose `popovertarget` opened it, kept out of light dismiss. */
@@ -31,17 +34,6 @@ const drawPopover = (element: HTMLElement): (() => void) => {
   return () => rule.remove();
 };
 
-/**
- * The focused element in an element's tree: its shadow root's, else the
- * document's.
- */
-const readFocus = (element: Element): Element | null => {
-  const root = element.getRootNode();
-  return root instanceof ShadowRoot
-    ? root.activeElement
-    : document.activeElement;
-};
-
 /** The state a `beforetoggle` or `toggle` event reports. */
 type ToggleState = "open" | "closed";
 
@@ -65,6 +57,8 @@ class ToggleEventStandIn extends Event {
  * `popover` element as a browser does.
  * It covers the methods, `:popover-open`, drawing an open popover, ToggleEvent,
  * invoker clicks, Escape and light dismiss; placement is a browser test's.
+ * As in Chromium, a popover inside a shadow root does not give the focus back
+ * as it hides: a binding that draws one there returns the focus itself.
  *
  * @returns A function that removes the stand-in and restores jsdom.
  * @note Impure: patches `HTMLElement.prototype` and `Element.prototype`,
@@ -129,7 +123,8 @@ export default function installPopoverStandIn(): () => void {
     if (
       focusPrevious &&
       previous instanceof HTMLElement &&
-      element.contains(readFocus(element))
+      // As Chromium reads it: the host, where a shadow root holds the focus.
+      element.contains(document.activeElement)
     ) {
       previous.focus();
     }
@@ -139,7 +134,9 @@ export default function installPopoverStandIn(): () => void {
     if (isOpen(element)) return;
     if (isAuto(element)) {
       for (const other of [...openAuto]) {
-        if (!other.contains(element)) hide(other, false);
+        if (!isHeldBy(element, other) && !isHeldBy(invoker, other)) {
+          hide(other, false);
+        }
       }
       openAuto.push(element);
     }
@@ -147,7 +144,7 @@ export default function installPopoverStandIn(): () => void {
     drawings.add(stopDrawing);
     records.set(element, {
       invoker,
-      previousFocus: readFocus(element),
+      previousFocus: findFocusHolder(),
       stopDrawing,
     });
     dispatchToggle(element, "closed", "open");

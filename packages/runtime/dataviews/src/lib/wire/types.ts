@@ -146,3 +146,10 @@ export type RecordedConjunct = {
 
 /** A part of a table's arrangement a key or parameter is spelled for. */
 export type ArrangementKeyPart = "order" | "hidden" | "width";
+
+/** One parameter a GET form carries as a hidden control. */
+export type HiddenField = {
+  readonly key: string;
+  readonly name: string;
+  readonly value: string;
+};

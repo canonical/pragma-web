@@ -40,3 +40,16 @@ export type Selection = {
   /** Clear the selection to the documented zero-selection state. */
   readonly clear: () => boolean;
 };
+
+/**
+ * Whether a page of records is selected, and the edit "select all" makes.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type PageSelection = {
+  readonly checked: boolean;
+  /** Some are selected, not all. */
+  readonly mixed: boolean;
+  readonly toggle: () => void;
+};

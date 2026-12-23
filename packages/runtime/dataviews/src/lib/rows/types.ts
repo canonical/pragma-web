@@ -1,10 +1,12 @@
 /**
- * Row records and the channels their cells observe. A row's identity comes
+ * Row records, the values their fields hold and the channels their cells
+ * observe. A row's identity comes
  * from its record, never from its position in the current array: paging,
  * sorting and windowing all move records between positions.
  */
 
 import type { ReadonlyChannel } from "../observable/index.js";
+import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 import type { AnswerState, VisitState } from "../store/index.js";
 
 /**
@@ -139,3 +141,78 @@ export type RowScopes<TRow extends object = RowRecord> = {
    */
   readonly observe: () => () => void;
 };
+
+/** The members of a union that declare a name. */
+type Declaring<TUnion, TName> = TUnion extends unknown
+  ? TName extends keyof TUnion
+    ? TUnion
+    : never
+  : never;
+
+/** A name no member declares is unknown; one another member has, undefined. */
+type Missing<TUnion, TName> = [Declaring<TUnion, TName>] extends [never]
+  ? unknown
+  : undefined;
+
+/** What a path through an optional or nullable member may also read. */
+type Absent<TMember> = undefined extends TMember
+  ? undefined
+  : null extends TMember
+    ? undefined
+    : never;
+
+/** The keys a record declares, less its index signatures. */
+type OwnKeys<TRow> = keyof {
+  [K in keyof TRow as string extends K
+    ? never
+    : number extends K
+      ? never
+      : K]: TRow[K];
+};
+
+/** `undefined` where only an index signature matches the name. */
+type Unchecked<TRow, TName> = TName extends OwnKeys<TRow> ? never : undefined;
+
+/** What a path reads past one segment: `undefined` past a primitive. */
+type Through<TValue, TRest extends string> = TValue extends object
+  ? ValueAt<TValue, TRest>
+  : undefined;
+
+/** The value at a name of a record; a name holding a dot is a path. */
+type ValueAt<TRow, TName extends string, TUnion = TRow> = TRow extends unknown
+  ? TName extends `${infer THead}.${infer TRest}`
+    ? THead extends keyof TRow
+      ?
+          | Through<NonNullable<TRow[THead]>, TRest>
+          | Absent<TRow[THead]>
+          | Unchecked<TRow, THead>
+      : Missing<TUnion, THead>
+    : TName extends keyof TRow
+      ? TRow[TName] | Unchecked<TRow, TName>
+      : Missing<TUnion, TName>
+  : never;
+
+/** `undefined` where the field belongs to some record types only. */
+type Scoped<
+  TFields extends readonly SchemaFieldDefinition[],
+  TName extends string,
+> = "appliesTo" extends keyof Extract<
+  TFields[number],
+  { readonly field: TName }
+>
+  ? undefined
+  : never;
+
+/**
+ * The type of a field's value in a collection's record: what a cell is
+ * handed. It says what the core's reader reads: `undefined` joins where a
+ * record may lack the value, as a label a map does not hold.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type FieldValueOf<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object,
+  TName extends FieldNameOf<TFields>,
+> = ValueAt<TRow, TName> | Scoped<TFields, TName>;

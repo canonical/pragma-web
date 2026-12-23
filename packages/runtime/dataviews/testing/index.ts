@@ -98,6 +98,8 @@ export { default as readIssuedRequest } from "./readIssuedRequest.js";
 export type * from "./relayTypes.js";
 export { default as respellLink } from "./respellLink.js";
 export { default as runFailureHandlers } from "./runFailureHandlers.js";
+export type { Scenario, ScenarioDriver } from "./scenarios/index.js";
+export { listScenarios } from "./scenarios/index.js";
 export { default as settleCalls } from "./settleCalls.js";
 export type * from "./types.js";
 export { default as waitForState } from "./waitForState.js";
