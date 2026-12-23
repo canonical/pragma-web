@@ -74,6 +74,7 @@ describe("a part of the application's own", () => {
 
 describe("the query bar and the table, in a browser", () => {
   it("builds a clause by keys, edits it and removes it", async () => {
+    await page.viewport(1200, 800);
     const { navigation, provider } = setUp();
     const screen = await render(Bar, { provider });
     await screen.getByRole("combobox", { name: "Filter items" }).click();
