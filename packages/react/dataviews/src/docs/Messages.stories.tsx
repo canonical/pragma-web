@@ -54,17 +54,8 @@ const OWN_WORDS: Partial<DataViewsMessages> = {
   pageCount: (pages) => `of ${pages} ${pages === 1 ? "screen" : "screens"}`,
 };
 
+/** Each column headed by its field's label. */
 const columns = createColumns({
-  collection: machineCollection,
-  columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores" },
-  ],
-});
-
-/** The same columns, each headed by its field's label. */
-const labelledColumns = createColumns({
   collection: machineCollection,
   columns: [
     { field: "name", sortable: true },
@@ -179,7 +170,7 @@ export const FrenchLocale: Story = {
           <Component.Search />
           <Component.Filters />
           <Component.DataTable
-            columns={labelledColumns}
+            columns={columns}
             label="Machines"
             selectable
             getRowLabel={readHostName}
@@ -212,7 +203,7 @@ export const StandaloneParts: Story = {
       <div lang="fr">
         <DataTable
           provider={provider}
-          columns={labelledColumns}
+          columns={columns}
           label="Machines"
           messages={fr}
           labels={FRENCH_LABELS}

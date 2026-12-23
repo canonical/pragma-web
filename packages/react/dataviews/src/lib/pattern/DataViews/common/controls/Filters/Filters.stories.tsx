@@ -668,19 +668,17 @@ const regionCollection = createCollection({
     {
       field: "status",
       kind: "choices",
+      label: "Status",
       options: ["running", "failed", "pending"],
     },
-    { field: "region", kind: "choices" },
+    { field: "region", kind: "choices", label: "Region" },
   ],
 });
 
 /** The regions story's columns, over its own collection. */
 const regionColumns = createColumns({
   collection: regionCollection,
-  columns: [
-    { field: "status", header: "Status" },
-    { field: "region", header: "Region" },
-  ],
+  columns: [{ field: "status" }, { field: "region" }],
 });
 
 /** The regions story's filters and table, over a provider built once. */
@@ -724,16 +722,16 @@ export const ServerOptionsKept: Story = {
 const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "status", kind: "choices", options: ["running", "failed", "pending"] },
-    { field: "region", kind: "choices" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "region", kind: "choices", label: "Region" },
   ],
 });
 
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "status", header: "Status" },
-    { field: "region", header: "Region" },
+    { field: "status" },
+    { field: "region" },
   ],
 });`,
     facets: ["status", "region"],

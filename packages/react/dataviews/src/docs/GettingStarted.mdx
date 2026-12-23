@@ -24,7 +24,7 @@ The table expects the `.app` context of `@canonical/styles`: render it inside an
 
 ## A first DataViews
 
-Declare the collection once, at module scope. Build the provider once, in state, over the collection and a source. Mount it with `DataViews`, and place the parts inside.
+Declare the collection once, at module scope. A field's `label` heads its column, and is what filters, the sort panel and announcements say. Build the provider once, in state, over the collection and a source. Mount it with `DataViews`, and place the parts inside.
 
 ```tsx
 import {
@@ -40,15 +40,12 @@ type Machine = { readonly id: string; readonly hostname: string; readonly status
 export const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "hostname", kind: "text" },
-    { field: "status", kind: "choices", options: ["deployed", "ready", "broken"] },
+    { field: "hostname", kind: "text", label: "Host" },
+    { field: "status", kind: "choices", label: "Status", options: ["deployed", "ready", "broken"] },
   ],
 });
 
-const columns: readonly DataTableColumn[] = [
-  { id: "hostname", header: "Host" },
-  { id: "status", header: "Status" },
-];
+const columns: readonly DataTableColumn[] = [{ id: "hostname" }, { id: "status" }];
 
 export function MachinesPage({ machines }: { readonly machines: readonly Machine[] }) {
   const [provider] = useState(() =>

@@ -30,11 +30,11 @@ type Story = StoryObj<typeof Component>;
 const columns = createColumns({
   collection: workloadCollection,
   columns: [
-    { field: "name", header: "Name" },
-    { field: "type", header: "Type" },
-    { field: "image", header: "Image" },
-    { field: "cores", header: "Cores" },
-    { field: "host.region", header: "Region" },
+    { field: "name" },
+    { field: "type" },
+    { field: "image" },
+    { field: "cores" },
+    { field: "host.region" },
     {
       id: "runs",
       header: "Runs",
@@ -94,11 +94,11 @@ import { type Workload, workloads } from "./workloads.js";
 const workloadCollection = createCollection({
   identify: (workload: Workload) => workload.id,
   fields: [
-    { field: "name", kind: "text" },
-    { field: "type", kind: "choices", options: ["container", "vm"] },
-    { field: "image", kind: "text", appliesTo: ["container"] },
-    { field: "cores", kind: "number", min: 1, appliesTo: ["vm"] },
-    { field: "host.region", kind: "text" },
+    { field: "name", kind: "text", label: "Name" },
+    { field: "type", kind: "choices", label: "Type", options: ["container", "vm"] },
+    { field: "image", kind: "text", label: "Image", appliesTo: ["container"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1, appliesTo: ["vm"] },
+    { field: "host.region", kind: "text", label: "Region" },
   ],
   discriminator: "type",
 });
@@ -106,11 +106,11 @@ const workloadCollection = createCollection({
 const columns = createColumns({
   collection: workloadCollection,
   columns: [
-    { field: "name", header: "Name" },
-    { field: "type", header: "Type" },
-    { field: "image", header: "Image" },
-    { field: "cores", header: "Cores" },
-    { field: "host.region", header: "Region" },
+    { field: "name" },
+    { field: "type" },
+    { field: "image" },
+    { field: "cores" },
+    { field: "host.region" },
     {
       id: "runs",
       header: "Runs",

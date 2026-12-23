@@ -33,21 +33,21 @@ import { type Machine, machines } from "./machines.js";
 const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "status", kind: "choices", options: ["running", "failed", "pending"] },
-    { field: "cores", kind: "number", min: 1 },
-    { field: "name", kind: "text" },
-    { field: "region", kind: "text" },
-    { field: "owner", kind: "text" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "region", kind: "text", label: "Region" },
+    { field: "owner", kind: "text", label: "Owner" },
   ],
 });
 
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
   ],
 });
 

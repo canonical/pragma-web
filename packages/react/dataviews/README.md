@@ -63,18 +63,18 @@ import { exportNames, type Machine, platform, store } from "./app.js";
 export const machines = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "name", kind: "text" },
-    { field: "status", kind: "choices", options: ["running", "failed"] },
-    { field: "cores", kind: "number", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
   ],
 });
 
 const columns = createColumns({
   collection: machines,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores", sortable: true },
+    { field: "name" },
+    { field: "status" },
+    { field: "cores", sortable: true },
   ],
 });
 

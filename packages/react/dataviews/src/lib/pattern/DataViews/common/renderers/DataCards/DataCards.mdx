@@ -9,7 +9,7 @@ import * as Stories from "./DataCards.stories";
 
 ## Fields and the title
 
-A card's fields are declared as a table's columns are, and a table's columns can be given to cards as they are: each has an `id`, a `header`, the record `field` it shows (its id by default) and, where it needs one, its own `cell`. `title` names the field that heads each card. It names the card for assistive technology and names the card's checkbox, so pick a field that tells one record from another.
+A card's fields are declared as a table's columns are, and a table's columns can be given to cards as they are: each has an `id`, the record `field` it shows (its id by default) and, where it needs one, its own `cell`. The field's `label` heads it; a `header` replaces that heading. `title` names the field that heads each card. It names the card for assistive technology and names the card's checkbox, so pick a field that tells one record from another.
 
 ```tsx
 import {
@@ -25,10 +25,10 @@ import { DataCards } from "./DataCards.js";
 const fields = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "region", header: "Region" },
-    { field: "cores", header: "Cores" },
+    { field: "name" },
+    { field: "status" },
+    { field: "region" },
+    { field: "cores" },
   ],
 });
 

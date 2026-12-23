@@ -35,20 +35,20 @@ type Story = StoryObj<typeof Component>;
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
   ],
 });
 
 const columnsCode = `const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
   ],
 });`;
 

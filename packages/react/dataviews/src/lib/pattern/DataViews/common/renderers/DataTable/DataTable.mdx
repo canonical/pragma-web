@@ -28,20 +28,20 @@ import { type Machine, machines } from "./machines.js";
 export const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "status", kind: "choices", options: ["running", "failed", "pending"] },
-    { field: "cores", kind: "number", min: 1 },
-    { field: "name", kind: "text" },
-    { field: "owner", kind: "text" },
-    { field: "region", kind: "text" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "owner", kind: "text", label: "Owner" },
+    { field: "region", kind: "text", label: "Region" },
   ],
 });
 
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
   ],
 });
 
@@ -78,11 +78,11 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sizing: { kind: "flex", weight: 2, minPx: 160 } },
-    { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
-    { field: "region", header: "Region", sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 } },
-    { field: "cores", header: "Cores", sizing: { kind: "fixed", px: 80 } },
-    { field: "owner", header: "Owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
+    { field: "name", sizing: { kind: "flex", weight: 2, minPx: 160 } },
+    { field: "status", sizing: { kind: "fixed", px: 112 } },
+    { field: "region", sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 } },
+    { field: "cores", sizing: { kind: "fixed", px: 80 } },
+    { field: "owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
   ],
 });
 
@@ -104,11 +104,11 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status", sortable: true },
-    { field: "region", header: "Region" },
-    { field: "cores", header: "Cores", sortable: true },
-    { field: "owner", header: "Owner" },
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "region" },
+    { field: "cores", sortable: true },
+    { field: "owner" },
   ],
 });
 
@@ -151,9 +151,9 @@ import { type Machine, machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
   ],
 });
 
@@ -201,10 +201,10 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 120, maxPx: 320 } },
-    { field: "region", header: "Region", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 160 } },
-    { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
-    { field: "owner", header: "Owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
+    { field: "name", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 120, maxPx: 320 } },
+    { field: "region", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 160 } },
+    { field: "status", sizing: { kind: "fixed", px: 112 } },
+    { field: "owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
   ],
 });
 
@@ -250,8 +250,8 @@ function HostCell({ value, record }: DisplayFieldCellProps<string, Machine>) {
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", cell: HostCell },
-    { field: "status", header: "Status" },
+    { field: "name", cell: HostCell },
+    { field: "status" },
   ],
 });
 
@@ -279,11 +279,11 @@ import { workloadCollection } from "./workloads.js";
 const columns = createColumns({
   collection: workloadCollection,
   columns: [
-    { field: "name", header: "Name" },
-    { field: "type", header: "Type" },
-    { field: "image", header: "Image" },
-    { field: "cores", header: "Cores" },
-    { field: "host.region", header: "Region" },
+    { field: "name" },
+    { field: "type" },
+    { field: "image" },
+    { field: "cores" },
+    { field: "host.region" },
     {
       id: "runs",
       header: "Runs",
@@ -312,8 +312,8 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
+    { field: "name" },
+    { field: "status" },
   ],
 });
 
@@ -371,9 +371,9 @@ const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status", sortable: true },
-    { field: "owner", header: "Owner" },
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "owner" },
   ],
 });
 

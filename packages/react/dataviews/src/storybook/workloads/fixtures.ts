@@ -48,11 +48,22 @@ export const storyWorkloads: readonly Workload[] = [
 export const workloadCollection = createCollection({
   identify: (workload: Workload) => workload.id,
   fields: [
-    { field: "name", kind: "text" },
-    { field: "type", kind: "choices", options: ["container", "vm"] },
-    { field: "image", kind: "text", appliesTo: ["container"] },
-    { field: "cores", kind: "number", min: 1, appliesTo: ["vm"] },
-    { field: "host.region", kind: "text" },
+    { field: "name", kind: "text", label: "Name" },
+    {
+      field: "type",
+      kind: "choices",
+      label: "Type",
+      options: ["container", "vm"],
+    },
+    { field: "image", kind: "text", label: "Image", appliesTo: ["container"] },
+    {
+      field: "cores",
+      kind: "number",
+      label: "Cores",
+      min: 1,
+      appliesTo: ["vm"],
+    },
+    { field: "host.region", kind: "text", label: "Region" },
   ],
   discriminator: "type",
 });

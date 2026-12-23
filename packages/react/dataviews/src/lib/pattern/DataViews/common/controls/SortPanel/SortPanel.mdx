@@ -25,9 +25,9 @@ import { machineCollection, machines } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status", sortable: true },
-    { field: "cores", header: "Cores", sortable: true },
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "cores", sortable: true },
   ],
 });
 
