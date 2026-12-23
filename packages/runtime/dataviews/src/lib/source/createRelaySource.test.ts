@@ -1420,6 +1420,58 @@ describe("createRelaySource", () => {
     });
   });
 
+  describe("createRelaySource readDelivery", () => {
+    it("answers null for a page the store lacks, and fetches nothing", () => {
+      const { environment, fetches } = createRelay();
+      const adapter = createSource(environment);
+      expect(adapter.readDelivery?.(buildRequest())).toBeNull();
+      expect(fetches).toHaveLength(0);
+    });
+
+    it("answers the page the store holds, and reaches the page after it", () => {
+      const { environment, fetches, fetchAt } = createRelay();
+      const release = createSource(environment).execute(
+        buildRequest(),
+        createDeliverySpy(),
+      );
+      fetchAt(0).respond();
+      release();
+
+      // A source that fetched nothing itself, over the same store.
+      const adapter = createSource(environment);
+      const held = adapter.readDelivery?.(buildRequest());
+      expect(held).toMatchObject({
+        status: "succeeded",
+        page: { rows: [{ id: "m1" }, { id: "m2" }] },
+      });
+      expect(
+        readRefusals(adapter, { window: buildPaged({ page: 2 }) }),
+      ).toEqual([]);
+      expect(fetches).toHaveLength(1);
+    });
+
+    it("answers null for a forbidden page the store still holds", () => {
+      const { environment, fetchAt } = createRelay();
+      const adapter = createSource(environment, { isForbidden: () => true });
+      const first = adapter.execute(buildRequest(), createDeliverySpy());
+      fetchAt(0).respond();
+      first();
+      const second = adapter.execute(buildRequest(), createDeliverySpy());
+      fetchAt(1).fail(new Error("403"));
+      second();
+      expect(adapter.readDelivery?.(buildRequest())).toBeNull();
+    });
+
+    it("throws for a page nothing reaches, as an execution does", () => {
+      const adapter = createSource(createRelay().environment);
+      expect(() =>
+        adapter.readDelivery?.(
+          buildRequest({ window: buildPaged({ page: 3 }) }),
+        ),
+      ).toThrow("reaches page 3 only from page 2");
+    });
+  });
+
   describe("createRelaySource bound to a collection", () => {
     it("fetches nothing until the provider is observed, and its first page then", () => {
       const { environment, fetches } = createRelay();

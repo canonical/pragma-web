@@ -13,7 +13,8 @@ type Observation = ReturnType<Observer["getCurrentResult"]>;
 
 /**
  * Create a source over the example API's REST endpoint, with the least a
- * query client does: it asks once for each observer, and keeps no cache.
+ * query client does: it asks once for each observer subscribed to, and keeps
+ * no cache.
  *
  * @note Impure: answers every `fetch` of the test from the example API, and
  * remembers the requests under way.
@@ -22,7 +23,7 @@ export default function createExampleEndpoint(
   scenario: ApiScenario,
 ): ExampleEndpoint {
   answerFetches(answerExampleRequest);
-  const underWay = new Set<Promise<void>>();
+  const underWay = new Set<Promise<Observation>>();
   return {
     source: createRestMachineSource(scenario, ({ queryFn }) => {
       const listeners = new Set<(observation: Observation) => void>();
@@ -31,21 +32,30 @@ export default function createExampleEndpoint(
         data: undefined,
         error: null,
       };
-      const publish = (next: Observation): void => {
+      const publish = (next: Observation): Observation => {
         observation = next;
         for (const listener of listeners) listener(next);
+        return next;
       };
-      const asked = queryFn().then(
-        (data) => publish({ status: "success", data, error: null }),
-        (error: unknown) =>
-          publish({ status: "error", data: undefined, error }),
-      );
-      underWay.add(asked);
-      asked.finally(() => underWay.delete(asked));
+      let asked: Promise<Observation> | null = null;
+      const ask = (): Promise<Observation> => {
+        if (asked === null) {
+          const asking = queryFn().then(
+            (data) => publish({ status: "success", data, error: null }),
+            (error: unknown) =>
+              publish({ status: "error", data: undefined, error }),
+          );
+          underWay.add(asking);
+          asking.finally(() => underWay.delete(asking));
+          asked = asking;
+        }
+        return asked;
+      };
       return {
         getCurrentResult: () => observation,
         subscribe: (listener) => {
           listeners.add(listener);
+          void ask();
           return () => {
             listeners.delete(listener);
           };

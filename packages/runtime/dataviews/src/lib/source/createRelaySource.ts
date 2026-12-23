@@ -10,6 +10,7 @@ import type {
   RelaySnapshot,
   RelaySourceConfig,
   Source,
+  SourceRequest,
 } from "./types.js";
 
 /**
@@ -35,6 +36,15 @@ const mergesPages = (selections: readonly unknown[]): boolean =>
 /** How many queries keep their cursors for paging back and forth. */
 const REMEMBERED_QUERIES = 32;
 
+/** A failure in words of the source's own, with what caused it, if anything. */
+const failWith = (
+  reason: string,
+  cause: unknown = null,
+): SourceDelivery<never> => ({
+  status: "failed",
+  failure: { reason, cause, transient: null },
+});
+
 /** Why a page beyond the trail cannot be reached. */
 const describeUnreachable = (page: number): string =>
   `a forward connection reaches page ${page} only from page ${page - 1}`;
@@ -47,7 +57,8 @@ const describeUnreachable = (page: number): string =>
  * rather than keeping a cache of its own. Releasing unsubscribes, cancels
  * the fetch and releases the retention. A page whose fetch was forbidden
  * delivers nothing from the store, in that request or a later one, until a
- * fetch of it completes.
+ * fetch of it completes. A page the store holds whole is also read without a
+ * fetch; one it lacks some of, or that was forbidden, reads as nothing held.
  *
  * A forward connection reaches a page only through the one before it: the
  * source remembers each page's end cursor per query and page size, and
@@ -113,6 +124,67 @@ export default function createRelaySource<
     return trails.get(spellTrailKey(slice, window.size))?.get(window.page);
   };
 
+  /**
+   * Read a request as the operation that answers it, and the reading of what
+   * the store holds of it: a delivery, or null while the store lacks some of
+   * it or the page is forbidden.
+   */
+  const readRequest = (request: SourceRequest) => {
+    const { slice, window } = request;
+    const key = spellTrailKey(slice, window.size);
+    /** The forbidden mark this request's page is kept under. */
+    const mark = `${window.page}@${key}`;
+    const after = findCursor(request);
+    if (after === undefined) {
+      // The binding refuses this before it gets here; a caller asking the
+      // source itself still gets a reason rather than a wrong page.
+      throw new Error(describeUnreachable(window.page));
+    }
+    const operation = config.buildOperation({
+      slice,
+      first: window.size,
+      after,
+      facets: request.facets,
+    });
+    if (mergesPages(operation.request.node.operation.selections)) {
+      throw new Error(
+        "a query paging through @connection merges its pages; page it by its first and after arguments instead",
+      );
+    }
+    // Only a request that proceeds counts as using its query's cursors.
+    const trail = touchTrail(key);
+    return {
+      mark,
+      operation,
+      readSnapshot({
+        data,
+        isMissingData,
+      }: RelaySnapshot): SourceDelivery<TRow> | null {
+        if (isMissingData || forbidden.has(mark)) {
+          return null;
+        }
+        let connection: RelayConnection<TRow> | null | undefined;
+        try {
+          // The operation's fragment reads exactly the query's response,
+          // as Relay's own hooks type it.
+          connection = config.readConnection(data as TQuery["response"]);
+        } catch (error) {
+          return failWith(describeError(error), error);
+        }
+        const reading = readRelayPage(connection);
+        if (reading.status === "failed") {
+          return failWith(reading.reason);
+        }
+        if (reading.endCursor === null) {
+          trail.delete(window.page + 1);
+        } else {
+          trail.set(window.page + 1, reading.endCursor);
+        }
+        return { status: "succeeded", page: reading.page };
+      },
+    };
+  };
+
   return {
     capabilities,
     listRefusals(query: Query): readonly SourceRefusal[] {
@@ -129,30 +201,12 @@ export default function createRelaySource<
         },
       ];
     },
+    readDelivery(request) {
+      const { operation, readSnapshot } = readRequest(request);
+      return readSnapshot(environment.lookup(operation.fragment));
+    },
     execute(request, deliver) {
-      const { slice, window } = request;
-      const key = spellTrailKey(slice, window.size);
-      /** The forbidden mark this request's page is kept under. */
-      const mark = `${window.page}@${key}`;
-      const after = findCursor(request);
-      if (after === undefined) {
-        // The binding refuses this before it gets here; a caller executing
-        // the source itself still gets a reason rather than a wrong page.
-        throw new Error(describeUnreachable(window.page));
-      }
-      const operation = config.buildOperation({
-        slice,
-        first: window.size,
-        after,
-        facets: request.facets,
-      });
-      if (mergesPages(operation.request.node.operation.selections)) {
-        throw new Error(
-          "a query paging through @connection merges its pages; page it by its first and after arguments instead",
-        );
-      }
-      // Only a request that proceeds counts as using its query's cursors.
-      const trail = touchTrail(key);
+      const { mark, operation, readSnapshot } = readRequest(request);
       /** How to release what this request has acquired, newest first. */
       const acquired: (() => void)[] = [];
       const release = (): void => {
@@ -174,48 +228,21 @@ export default function createRelaySource<
         }
       };
 
-      const fail = (what: unknown, reason: string, cause?: unknown): void => {
-        send(what, {
-          status: "failed",
-          failure: { reason, cause: cause ?? null, transient: null },
-        });
-      };
-
       const publish = (): void => {
-        if (forbidden.has(mark)) {
-          return;
-        }
         const { data, isMissingData } = latest;
-        if (isMissingData) {
+        if (!isMissingData && data === delivered) {
+          return;
+        }
+        const delivery = readSnapshot(latest);
+        if (delivery !== null) {
+          send(data, delivery);
+        } else if (settled && isMissingData && !forbidden.has(mark)) {
           // While the fetch runs, missing data is data still to come.
-          if (settled) {
-            fail("missing", "the store is missing data this page selects");
-          }
-          return;
+          send(
+            "missing",
+            failWith("the store is missing data this page selects"),
+          );
         }
-        if (data === delivered) {
-          return;
-        }
-        let connection: RelayConnection<TRow> | null | undefined;
-        try {
-          // The operation's fragment reads exactly the query's response,
-          // as Relay's own hooks type it.
-          connection = config.readConnection(data as TQuery["response"]);
-        } catch (error) {
-          fail(data, describeError(error), error);
-          return;
-        }
-        const reading = readRelayPage(connection);
-        if (reading.status === "failed") {
-          fail(data, reading.reason);
-          return;
-        }
-        if (reading.endCursor === null) {
-          trail.delete(window.page + 1);
-        } else {
-          trail.set(window.page + 1, reading.endCursor);
-        }
-        send(data, { status: "succeeded", page: reading.page });
       };
 
       try {

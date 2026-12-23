@@ -1,14 +1,14 @@
 import { spellQueryKey } from "../query/index.js";
-import type { SourcePage } from "../result/index.js";
+import type { SourceDelivery, SourcePage } from "../result/index.js";
 import type { RowRecord } from "../rows/index.js";
 import copyCapabilities from "./copyCapabilities.js";
 import resolveErrorDelivery from "./resolveErrorDelivery.js";
-import type { QueryObservation, QuerySourceConfig, Source } from "./types.js";
-
-/** The last thing delivered, so an unchanged observation is not repeated. */
-type Delivered<TRow extends object> =
-  | { readonly status: "succeeded"; readonly page: SourcePage<TRow> }
-  | { readonly status: "failed"; readonly error: unknown };
+import type {
+  QueryObservation,
+  QuerySourceConfig,
+  Source,
+  SourceRequest,
+} from "./types.js";
 
 /**
  * Create a source over an observable query client such as TanStack Query.
@@ -16,7 +16,9 @@ type Delivered<TRow extends object> =
  * query and window, so two requests for the same query share the client's
  * cache entry; a cached page is delivered at attach time, and every later
  * observation — a refetch, an invalidation, a store write — is delivered
- * too. Releasing detaches the observer and leaves the cache alone.
+ * too. Releasing detaches the observer and leaves the cache alone. What the
+ * cache already holds for a request — a page, or the error it last ended
+ * with — is also read without a fetch.
  *
  * A query whose fetch was forbidden delivers no success, in that request or
  * a later one, until a fetch of it completes: a write into its cache, such
@@ -40,16 +42,18 @@ export default function createQuerySource<TRow extends object = RowRecord>(
    * rows stay withdrawn until a fetch of the query completes.
    */
   const forbidden = new Set<string>();
-  return {
-    capabilities,
-    ...(config.listRefusals === undefined
-      ? {}
-      : { listRefusals: config.listRefusals }),
-    execute(request, deliver) {
-      const key = spellQueryKey(request);
-      /** The forbidden mark this request's query is kept under. */
-      const mark = JSON.stringify([key, request.facets]);
-      const observer = config.createObserver({
+
+  /**
+   * Make one request's observer, which fetches nothing until it is
+   * subscribed to, and the reading of what it observes: a delivery, or null
+   * while there is nothing the reader may see.
+   */
+  const observeQuery = (request: SourceRequest) => {
+    const key = spellQueryKey(request);
+    /** The forbidden mark this request's query is kept under. */
+    const mark = JSON.stringify([key, request.facets]);
+    return {
+      observer: config.createObserver({
         queryKey: [...config.queryKey, key, request.facets],
         queryFn: async () => {
           const page = await config.fetchPage(request);
@@ -57,39 +61,57 @@ export default function createQuerySource<TRow extends object = RowRecord>(
           forbidden.delete(mark);
           return page;
         },
-      });
-      let delivered: Delivered<TRow> | null = null;
+      }),
+      readObservation(
+        observation: QueryObservation<SourcePage<TRow>>,
+      ): SourceDelivery<TRow> | null {
+        const { status, data, error } = observation;
+        if (status === "error") {
+          const answer = resolveErrorDelivery(error, config.isForbidden);
+          if (answer.status === "forbidden") {
+            forbidden.add(mark);
+          }
+          return answer;
+        }
+        // Pending, the coordinator already shows the request as in flight.
+        return status === "pending" || data === undefined || forbidden.has(mark)
+          ? null
+          : { status: "succeeded", page: data };
+      },
+    };
+  };
+
+  return {
+    capabilities,
+    ...(config.listRefusals === undefined
+      ? {}
+      : { listRefusals: config.listRefusals }),
+    readDelivery(request) {
+      const { observer, readObservation } = observeQuery(request);
+      try {
+        return readObservation(observer.getCurrentResult());
+      } finally {
+        observer.destroy();
+      }
+    },
+    execute(request, deliver) {
+      const { observer, readObservation } = observeQuery(request);
+      /** The last observation delivered, so an unchanged one is not repeated. */
+      let delivered: QueryObservation<SourcePage<TRow>> | null = null;
 
       const push = (observation: QueryObservation<SourcePage<TRow>>): void => {
-        switch (observation.status) {
-          case "pending":
-            // The coordinator already shows the request as in flight.
-            return;
-          case "success": {
-            const page = observation.data;
-            if (page === undefined || forbidden.has(mark)) {
-              return;
-            }
-            if (delivered?.status === "succeeded" && delivered.page === page) {
-              return;
-            }
-            delivered = { status: "succeeded", page };
-            deliver({ status: "succeeded", page });
-            return;
-          }
-          case "error": {
-            const { error } = observation;
-            if (delivered?.status === "failed" && delivered.error === error) {
-              return;
-            }
-            delivered = { status: "failed", error };
-            const answer = resolveErrorDelivery(error, config.isForbidden);
-            if (answer.status === "forbidden") {
-              forbidden.add(mark);
-            }
-            deliver(answer);
-            return;
-          }
+        if (
+          delivered?.status === observation.status &&
+          (observation.status === "error"
+            ? delivered.error === observation.error
+            : delivered.data === observation.data)
+        ) {
+          return;
+        }
+        const delivery = readObservation(observation);
+        if (delivery !== null) {
+          delivered = observation;
+          deliver(delivery);
         }
       };
 

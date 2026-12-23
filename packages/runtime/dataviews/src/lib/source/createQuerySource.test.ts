@@ -16,6 +16,7 @@ import createQuerySource from "./createQuerySource.js";
 import type {
   QueryObservation,
   QueryObserver,
+  Source,
   SourceActionRunner,
   SourceCapabilities,
   SourceRequest,
@@ -426,6 +427,90 @@ describe("createQuerySource", () => {
       );
       expect("refuses" in built).toBe(false);
       expect("runAction" in built).toBe(false);
+    });
+  });
+
+  describe("createQuerySource readDelivery", () => {
+    /** What a new source over the client reads, whoever fetched it. */
+    const readHeld = (
+      queryClient: QueryClient,
+      isForbidden?: (error: unknown) => boolean,
+    ) => {
+      const fetchPage = vi.fn<(request: SourceRequest) => Promise<SourcePage>>(
+        () => Promise.resolve(buildSourcePage([{ id: "a" }], 1)),
+      );
+      const built = createSource(
+        queryClient,
+        fetchPage,
+        ["machines"],
+        isForbidden,
+      );
+      return { built, fetchPage, held: built.readDelivery?.(buildRequest()) };
+    };
+
+    /** Run one request until it delivers, then release it. */
+    const settle = async (built: Source) => {
+      const deliver = createDeliverySpy();
+      const release = built.execute(buildRequest(), deliver);
+      await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(1));
+      release();
+    };
+
+    it("answers null while the cache is empty, and fetches nothing", async () => {
+      const queryClient = createClient();
+      const { fetchPage, held } = readHeld(queryClient);
+      expect(held).toBeNull();
+      await Promise.resolve();
+      expect(fetchPage).not.toHaveBeenCalled();
+      expect(queryClient.isFetching()).toBe(0);
+    });
+
+    it("answers the page the cache holds, and leaves no observer on it", async () => {
+      const queryClient = createClient();
+      await settle(readHeld(queryClient).built);
+      const { fetchPage, held } = readHeld(queryClient);
+      expect(held).toEqual({
+        status: "succeeded",
+        page: buildSourcePage([{ id: "a" }], 1),
+      });
+      expect(fetchPage).not.toHaveBeenCalled();
+      expect(
+        queryClient.getQueryCache().getAll().at(0)?.getObserversCount(),
+      ).toBe(0);
+    });
+
+    it("answers the error the cache holds", async () => {
+      const queryClient = createClient();
+      const error = new Error("503");
+      await settle(createSource(queryClient, () => Promise.reject(error)));
+      expect(readHeld(queryClient).held).toMatchObject({
+        status: "failed",
+        failure: { reason: "503", cause: error },
+      });
+      expect(readHeld(queryClient, () => true).held).toEqual({
+        status: "forbidden",
+        cause: error,
+      });
+    });
+
+    it("answers null for a query the source was forbidden, whatever is written into its cache", () => {
+      const queryClient = createClient();
+      const denied = new Error("403");
+      const { built } = readHeld(queryClient, (error) => error === denied);
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .at(0)
+        ?.setState({ status: "error", error: denied });
+      expect(built.readDelivery?.(buildRequest())).toEqual({
+        status: "forbidden",
+        cause: denied,
+      });
+      queryClient.setQueryData(
+        readSoleQueryKey(queryClient),
+        buildSourcePage([{ id: "z" }], 2),
+      );
+      expect(built.readDelivery?.(buildRequest())).toBeNull();
     });
   });
 
