@@ -20,9 +20,8 @@ const countSelected = ({ selection }: VisitState): number => selection.ids.size;
 /**
  * When one or more records are selected, the action bar appears at the bottom
  * of the view, with the bulk actions defined for that view and a deselect
- * button on the far right. With persistent selection, it also shows the number
- * of selected items, such as "5 Selected". Use it to delete, export or tag
- * several records at once.
+ * button on the far right. It also shows the number of selected items, such as
+ * "5 items selected". Use it to delete, export or tag several records at once.
  *
  * Reads the root's selection across pages, and hands the focus back to where it
  * came from when it leaves.
