@@ -3,7 +3,7 @@
   import readEditedSelection from "../../utils/readEditedSelection.js";
   import type { OptionGroup, SelectOption } from "../types.js";
   import type { SelectInputProps } from "./types.js";
-  import "./styles.css";
+  import "@canonical/styles-ds-global-form/subcomponent/SelectInput/styles.css";
 
   const componentCssClassName = "ds input select chrome";
 
@@ -106,7 +106,8 @@
      `children` is branched outside `<select>` so `options`-driven selects keep
      standard `<select>` hydration instead of Svelte's customizable-select path.
      A snippet for the options would take that path too, so they are inline.
-     Its `value` selects the option in the server's markup. -->{#if children}<select {id} class={[componentCssClassName, className]} {style} {multiple} {value} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach markInitialOptions} {@attach writeSelectedOptions} {@attach syncFormReset}>{@render children()}</select>{:else}<select {id} class={[componentCssClassName, className]} {style} {multiple} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions} {@attach syncFormReset}>{#each options as entry (isOptionGroup(entry) ? `group:${entry.label}` : `option:${entry.value}`)}{#if isOptionGroup(entry)}<optgroup label={entry.label} disabled={entry.disabled}>{#each entry.options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: matchesValue(initialValue, option.value) }}>{option.label}</option>{/each}</optgroup>{:else}<option {...{ value: entry.value, disabled: entry.disabled, lang: entry.lang, selected: matchesValue(initialValue, entry.value) }}>{entry.label}</option>{/if}{/each}</select>{/if}
+     Its `value` selects the option in the server's markup.
+     The icon is the markup of the design-system Icon. --><div {style} class={[componentCssClassName, className]}>{#if children}<select {id} class="p" {multiple} {value} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach markInitialOptions} {@attach writeSelectedOptions} {@attach syncFormReset}>{@render children()}</select>{:else}<select {id} class="p" {multiple} {...rest} onchange={readSelectedOptions} {@attach adoptEditedSelection} {@attach writeSelectedOptions} {@attach syncFormReset}>{#each options as entry (isOptionGroup(entry) ? `group:${entry.label}` : `option:${entry.value}`)}{#if isOptionGroup(entry)}<optgroup label={entry.label} disabled={entry.disabled}>{#each entry.options as option (option.value)}<option {...{ value: option.value, disabled: option.disabled, lang: option.lang, selected: matchesValue(initialValue, option.value) }}>{option.label}</option>{/each}</optgroup>{:else}<option {...{ value: entry.value, disabled: entry.disabled, lang: entry.lang, selected: matchesValue(initialValue, entry.value) }}>{entry.label}</option>{/if}{/each}</select>{/if}{#if !multiple}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds icon chevron" aria-hidden="true"><use href="/icons/chevron-down.svg#chevron-down"></use></svg>{/if}</div>
 
 <!-- @component
 Presentational select. Bind `value` for two-way binding: a string, or a string

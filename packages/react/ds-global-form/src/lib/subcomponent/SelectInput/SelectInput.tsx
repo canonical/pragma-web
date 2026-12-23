@@ -2,7 +2,7 @@ import { Icon } from "@canonical/react-ds-global";
 import { forwardRef, type ReactElement } from "react";
 import type { Option, OptionGroup, SelectOption } from "../types.js";
 import type { SelectInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-global-form/subcomponent/SelectInput/styles.css";
 
 const componentCssClassName = "ds input select chrome";
 
