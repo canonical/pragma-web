@@ -11,6 +11,7 @@ import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -18,7 +19,8 @@ import {
   declareMachineOrdering,
   waitForFocus,
 } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0023 — opening a menu left focus on the document", () => {
   let uninstall = (): void => {};
@@ -35,10 +37,13 @@ describe("regression 0023 — opening a menu left focus on the document", () => 
       capabilities: declareMachineOrdering(null),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />,
     );

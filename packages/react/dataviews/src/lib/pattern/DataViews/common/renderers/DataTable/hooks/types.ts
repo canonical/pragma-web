@@ -1,5 +1,5 @@
 /**
- * Hook domain types for the DataTable domain. Each hook declares its props
+ * Hook domain types for the DataViewsTable domain. Each hook declares its props
  * and result types here.
  */
 
@@ -215,16 +215,6 @@ export type UseTableArrangementResult = {
   /** Whether that is the provider's, which saved views and links carry. */
   readonly shared: boolean;
 };
-
-/**
- * What the footer reserve hook reads: the frame it writes to, the footer it
- * measures, and whether the footer is drawn.
- */
-export type UseFooterReserveProps = readonly [
-  frame: RefObject<HTMLDivElement | null>,
-  footer: RefObject<HTMLDivElement | null>,
-  drawn: boolean,
-];
 
 /**
  * What `useRowName` takes: the row's channels, the field of the column

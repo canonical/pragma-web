@@ -1,5 +1,5 @@
-import type { FacetValue } from "@canonical/dataviews-core";
 import { createPage } from "@canonical/dataviews-core";
+import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import type { ManualSource } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 

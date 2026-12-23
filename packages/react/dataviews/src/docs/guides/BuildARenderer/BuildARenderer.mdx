@@ -17,7 +17,7 @@ import useIsScriptedSource from "./hooks/useIsScripted.ts?raw";
 
 # Build your own renderer
 
-A renderer draws the rows of a DataViews provider. `DataTable`, `DataCards` and `DataChart` are renderers. They do not fetch, sort or page. The provider does that, and the renderer draws what the provider publishes and sends it the reader's commands.
+A renderer draws the rows of a DataViews provider. `DataViewsTable`, `DataCards` and `DataChart` are renderers. They do not fetch, sort or page. The provider does that, and the renderer draws what the provider publishes and sends it the reader's commands.
 
 This page builds a renderer of your own, a list, in four steps:
 
@@ -33,25 +33,24 @@ The code shown here is the code in `src/docs/guides/BuildARenderer`. It compiles
 A provider, made by `createDataViewsProvider`, carries a store of channels and commands. A channel holds one immutable value and tells its subscribers when it changes. A renderer reads these:
 
 - `provider.store.query.state`: the query in force, its `slice` and `window`.
-- `provider.store.answer.state`: the result, the row model of the current page (`rows`, with `entries`, `ids` and `findRecord(id)`), and whether a request is in flight (`pendingRequestId`).
-- `provider.store.visit.state`: the selection. `provider.store.visit.selection` edits it with `toggle`, `set`, `add`, `remove` and `clear`.
+- `provider.store.result.state`: the result, the row model of the current page (`rows`, with `entries`, `ids` and `findRecord(id)`), and whether a request is in flight (`pendingRequestId`).
+- `provider.store.selection.state`: the selection. `provider.store.selection` edits it with `toggle`, `set`, `add`, `remove` and `clear`.
 - `provider.capabilities`: what the source declares it can do, such as `capabilities.sort.fields`.
 - Commands on `provider.store.query`, such as `setSort`, `setSearch` and `navigateWindow`. Each returns the source's refusals, and an empty list means the command applied.
 
-Three hooks from `@canonical/dataviews-react` read them in React:
+Two hooks from `@canonical/dataviews-react` read them in React:
 
 - `useDataViewsValue(channel)` returns the channel's value and re-renders the component when it changes. Pass `{ select }` as the second argument to re-render only when one part of the value changes.
 - `useDataViews(collection)` returns the enclosing root's scope: the provider's collection, capabilities, store and commands, less `observe`. It throws outside a root, and throws when the collection is not the one the root's provider was built over.
-- `useDataViewsCell(collection)` reads the scope of one cell. `DataTable` and `DataCards` install that scope around a field's `cell`. A renderer of your own cannot install it, so it hands each row's channels to its own components instead, as step 3 does.
 
 The entry `@canonical/dataviews-core/bindings` holds what the package's renderers share, so that every renderer gives the same answer for the same state. This tutorial uses seven of its names:
 
 | Name | What it does |
 | --- | --- |
-| `resolveDisplayStatus(query, answer)` | The status a renderer shows, or `null` when the rows speak for themselves. |
+| `resolveDisplayStatus(query, result)` | The status a renderer shows, or `null` when the rows speak for themselves. |
 | `listDisplayEntries({ rowIds, status })` | The entries a renderer draws, in order: the status first, if any, then one entry per row the status keeps. |
 | `DISPLAY_STATUS_PHASES` | Whether each status is `terminal` (a settled outcome) or `transient` (a passing state). |
-| `createRowScopes({ answer, visit, fields })` | One set of channels per row, so a change to one row re-renders that row alone. |
+| `createRowScopes({ result, selection, fields })` | One set of channels per row, so a change to one row re-renders that row alone. |
 | `resolveMessages(messages)` | The words a renderer says: English, with the application's messages over it. |
 | `resolveLabels(collection, labels)` | The names a renderer gives the data, and its records' `noun`. |
 | `isDataViewsProvider(value)` | Whether a value is a provider made by `createDataViewsProvider`. |
@@ -60,7 +59,7 @@ The bindings entry is for code that binds DataViews to a UI, as a renderer does.
 
 ## Standalone and connected
 
-Each renderer comes in two forms. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataTable` and `DataViewsTable` are such a pair. Step 4 builds one.
+A renderer reaches its provider in one of two ways. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataViewsTable` does both: it reads the root unless it is given a `provider`. Step 4 builds the two as a pair.
 
 ## Step 1: a plain list
 
@@ -72,7 +71,7 @@ The smallest renderer observes the provider and lists its rows.
 
 `provider.observe()` starts the provider: the first observer runs the source and the ports, such as the navigation adapter. It returns the function that stops observing, so the effect returns it as its cleanup. Observing is counted: two renderers on one provider share one source, and the source stops when the last one unmounts. Call it from an effect, never during render. React can discard a render, and a subscription made there would never be released. A server render runs no effects, so it starts nothing.
 
-`useDataViewsValue(provider.store.answer.state)` re-renders the list each time the answer changes. Each item is keyed by the row's identity, never by its position: sorting and paging move records between positions.
+`useDataViewsValue(provider.store.result.state)` re-renders the list each time the result changes. Each item is keyed by the row's identity, never by its position: sorting and paging move records between positions.
 
 <Canvas of={Stories.APlainList} sourceState="none" />
 
@@ -80,7 +79,7 @@ On a server, build the provider over the request's URL and call `provider.refres
 
 ## Step 2: the status
 
-Before the first page arrives, the plain list is empty. It is also empty when the source fails, when the collection holds nothing, and when the query matches nothing. A reader cannot tell these apart. The core can: `resolveDisplayStatus(query, answer)`, given the query and the answer states, returns one of these statuses, or `null` when the rows speak for themselves.
+Before the first page arrives, the plain list is empty. It is also empty when the source fails, when the collection holds nothing, and when the query matches nothing. A reader cannot tell these apart. The core can: `resolveDisplayStatus(query, result)`, given the query and the result states, returns one of these statuses, or `null` when the rows speak for themselves.
 
 | Status | When | Rows | Phase | English message |
 | --- | --- | --- | --- | --- |
@@ -120,7 +119,7 @@ The step 2 list re-renders every item when anything changes. With a checkbox on 
 - `ids`: the identities of the rows on the page, in order;
 - `readRow(id)`: one row's channels, `record`, `fields` and `selected`. It throws for an identity that is not on the page.
 
-Build the scopes in a memo over `provider.store.answer.state` and `provider.store.visit.state`, and call `scopes.observe()` from an effect, as you observe the provider. Building subscribes to nothing; only `observe()` does. `fields` names the fields whose channels each row carries. Pass an array held at one reference, such as a module constant: a new array builds new scopes.
+Build the scopes in a memo over `provider.store.result.state` and `provider.store.selection.state`, and call `scopes.observe()` from an effect, as you observe the provider. Building subscribes to nothing; only `observe()` does. `fields` names the fields whose channels each row carries. Pass an array held at one reference, such as a module constant: a new array builds new scopes.
 
 Each item reads its own `record` and `selected` channels, so a change to one record, or to whether it is selected, re-renders that item alone. The item is memoised, so the list re-rendering leaves the others alone.
 
@@ -128,7 +127,7 @@ Each item reads its own `record` and `selected` channels, so a change to one rec
 
 ### Selection
 
-The checkbox calls `provider.store.visit.selection.toggle(id)`. The selection belongs to the provider, so every renderer on the provider shows the same selection: a record selected here is selected in a `DataTable` over the same provider. The checkbox is named with the `selectRow` message and the record's name.
+The checkbox calls `provider.store.selection.toggle(id)`. The selection belongs to the provider, so every renderer on the provider shows the same selection: a record selected here is selected in a `DataViewsTable` over the same provider. The checkbox is named with the `selectRow` message and the record's name.
 
 ### Sort and refusals
 

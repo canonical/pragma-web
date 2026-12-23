@@ -10,11 +10,12 @@ import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
-  type SourceActionRunner,
+  type Source,
 } from "@canonical/dataviews-core";
 import {
   createMachineProvider,
   createManualSource,
+  type Machine,
   type MachineProvider,
   machines,
 } from "@canonical/dataviews-core/testing";
@@ -83,8 +84,8 @@ describe("useDataViews", () => {
     const { store } = result.current;
     for (const channel of [
       store.query.state,
-      store.answer.state,
-      store.visit.state,
+      store.result.state,
+      store.selection.state,
       store.preferences.state,
     ]) {
       expect(channel).not.toHaveProperty("set");
@@ -164,14 +165,15 @@ describe("useDataViews", () => {
   });
 
   it("runs a declared action over the selection through the source", async () => {
-    const runAction = vi.fn<SourceActionRunner>(async ({ targets }) =>
-      targets.kind === "explicit"
-        ? targets.ids.map((target) =>
-            target === "m2"
-              ? { target, status: "failed", reason: "still booting" }
-              : { target, status: "succeeded" },
-          )
-        : [],
+    const runAction = vi.fn<NonNullable<Source<Machine>["runAction"]>>(
+      async ({ targets }) =>
+        targets.kind === "explicit"
+          ? targets.ids.map((target) =>
+              target === "m2"
+                ? { target, status: "failed", reason: "still booting" }
+                : { target, status: "succeeded" },
+            )
+          : [],
     );
     const { provider } = createMachineProvider({
       capabilities: declareCapabilities(machines, {
@@ -186,7 +188,7 @@ describe("useDataViews", () => {
       wrapper: withRoot(provider),
     });
     act(() => {
-      provider.store.visit.selection.add(["m1", "m2"]);
+      provider.store.selection.add(["m1", "m2"]);
     });
     const { runAction: runOver } = result.current;
     if (runOver === null) {
@@ -210,7 +212,7 @@ describe("useDataViews", () => {
     expect(run.succeeded).toEqual(["m1"]);
     expect(run.failed).toEqual([{ target: "m2", reason: "still booting" }]);
     // The successful target left the selection; the failure stays for review.
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual(["m2"]);
+    expect([...provider.store.selection.state.get().ids]).toEqual(["m2"]);
     await expect(runOver({ action: "reboot" })).rejects.toThrow('"reboot"');
   });
 

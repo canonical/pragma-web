@@ -6,7 +6,7 @@ import type {
 import type { ComponentProps } from "react";
 
 type OwnProps = {
-  /** The status the core resolved from the query and the answer. */
+  /** The status the core resolved from the query and the result. */
   readonly status: DisplayStatus;
   /** The words the status is said in. */
   readonly messages: DataViewsMessages;

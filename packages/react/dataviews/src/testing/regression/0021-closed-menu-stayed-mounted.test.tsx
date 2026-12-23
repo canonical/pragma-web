@@ -11,6 +11,7 @@ import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
@@ -27,7 +28,8 @@ import {
   openMenuFrom,
   waitForFocus,
 } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0021 — a closed menu stayed mounted", () => {
   let uninstallPopovers: () => void;
@@ -50,10 +52,13 @@ describe("regression 0021 — a closed menu stayed mounted", () => {
       capabilities: declareMachineOrdering(null),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />,
     );

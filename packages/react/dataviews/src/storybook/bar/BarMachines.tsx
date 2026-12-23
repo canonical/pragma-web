@@ -15,7 +15,7 @@ import {
 import { type ReactElement, useState } from "react";
 import { DataViewsActionBar } from "../../lib/pattern/DataViews/common/controls/DataViewsActionBar/index.js";
 import DataViewsQueryBar from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 import pickStoryWords from "../pickStoryWords.js";
 import { BAR_COLUMNS, POOLED_COLUMNS } from "./fixtures.js";
@@ -70,7 +70,7 @@ export default function BarMachines({
         : { navigation: createMemoryNavigation({ params }) }),
       ...(query === undefined ? {} : { initialState: { query } }),
     });
-    if (selected !== undefined) built.store.visit.selection.add(selected);
+    if (selected !== undefined) built.store.selection.add(selected);
     return built;
   });
   return (
@@ -101,7 +101,7 @@ export default function BarMachines({
       <div style={inlineSize === undefined ? undefined : { inlineSize }}>
         <DataViewsQueryBar {...args} />
       </div>
-      <DataTable
+      <DataViewsTable
         provider={provider}
         // The pooled columns name the bar's fields, over the pooled collection.
         columns={

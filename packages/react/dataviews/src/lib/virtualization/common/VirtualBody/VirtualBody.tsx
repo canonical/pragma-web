@@ -1,4 +1,4 @@
-import type { AnswerState } from "@canonical/dataviews-core";
+import type { ResultGroupState } from "@canonical/dataviews-core";
 import { Fragment, memo, type ReactElement } from "react";
 import { useDataViewsValue } from "../../../hooks/index.js";
 import { useVirtualRows } from "../../hooks/index.js";
@@ -6,8 +6,8 @@ import type { VirtualBodyProps } from "./types.js";
 
 const componentCssClassName = "ds data-table-body";
 
-/** The answer's row model: a part of the answer, never one built. */
-const readRows = ({ rows }: Pick<AnswerState<object>, "rows">) => rows;
+/** The result's row model: a part of the result, never one built. */
+const readRows = ({ rows }: Pick<ResultGroupState<object>, "rows">) => rows;
 
 /**
  * The table's body, virtualized: the entries near the viewport at their
@@ -20,11 +20,11 @@ const readRows = ({ rows }: Pick<AnswerState<object>, "rows">) => rows;
 const VirtualBody = ({
   entries,
   renderEntry,
-  answer,
+  result,
   estimatedRowHeight,
   tracks,
 }: VirtualBodyProps): ReactElement => {
-  const model = useDataViewsValue(answer, { select: readRows });
+  const model = useDataViewsValue(result, { select: readRows });
   const { mounted, measuring, body, readRowRef, onFocus, onBlur } =
     useVirtualRows(entries, estimatedRowHeight, model, { tracks });
   // One flat list, keyed by entry id, so a row keeps its element as it

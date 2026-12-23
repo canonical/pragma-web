@@ -1,12 +1,14 @@
 import type {
   Predicate,
-  PredicateCondition,
-  PredicateEdit,
   PredicateOperand,
   PredicateOperator,
+} from "@canonical/dataviews-core";
+import type {
+  PredicateCondition,
+  PredicateEdit,
   PredicateRef,
   QueryIssue,
-} from "@canonical/dataviews-core";
+} from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 import type { QueryInputOption } from "../../../../../component/QueryInput/index.js";
 import type { QuickFilterArrangement } from "./common/QuickFilter/index.js";

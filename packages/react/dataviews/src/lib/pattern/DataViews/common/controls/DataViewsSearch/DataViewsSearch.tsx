@@ -1,6 +1,7 @@
-import type { QueryDestination, QueryState } from "@canonical/dataviews-core";
+import type { QueryState } from "@canonical/dataviews-core";
 import {
   QUERY_KEYS,
+  type QueryDestination,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";

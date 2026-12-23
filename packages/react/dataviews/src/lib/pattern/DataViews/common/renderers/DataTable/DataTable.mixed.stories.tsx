@@ -10,7 +10,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import Component from "./DataTable.js";
+import { DataViewsTable as Component } from "../DataViewsTable/index.js";
 import { createColumns } from "./index.js";
 
 const meta = {
@@ -87,7 +87,7 @@ export const MixedRecords: Story = {
   createCollection,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { useState } from "react";
 import { type Workload, workloads } from "./workloads.js";
 
@@ -133,7 +133,7 @@ export function Instances() {
     }),
   );
   return (
-    <DataTable
+    <DataViewsTable
       provider={provider}
       columns={columns}
       label="Instances"

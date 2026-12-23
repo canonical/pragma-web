@@ -4,9 +4,9 @@ import * as Stories from "./DataTable.stories";
 
 <Meta of={Stories} name="Recipes" />
 
-# DataTable recipes
+# DataViewsTable recipes
 
-`DataTable` renders the rows of one collection and nothing else: it does not fetch, own the URL or decide where views persist. A provider owns the collection's query, result and selection and drives the source that answers it; the table observes the provider and shows what it holds. Each recipe below is the smallest complete code for one job, followed by the live story that shows it.
+`DataViewsTable` renders the rows of one collection and nothing else: it does not fetch, own the URL or decide where views persist. A provider owns the collection's query, result and selection and drives the source that answers it; the table observes the provider and shows what it holds. Each recipe below is the smallest complete code for one job, followed by the live story that shows it.
 
 The table sits in `div.ds.data-table`, which draws the border and is its parent's layout item; `className`, `style` and `ref` land on the root, and the `<table>`'s own attributes go in `tableProps`. It is dense wherever it sits: it carries the design system's `.dense` class, and its rows and cells take their height and padding from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
 
@@ -22,7 +22,7 @@ import {
   createCollection,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { useState } from "react";
 import { type Machine, machines } from "./machines.js";
 
@@ -59,7 +59,7 @@ export function Machines() {
       }),
     }),
   );
-  return <DataTable provider={provider} columns={columns} label="Machines" />;
+  return <DataViewsTable provider={provider} columns={columns} label="Machines" />;
 }
 ```
 
@@ -74,7 +74,7 @@ The recipes from here on keep the provider built above and change only the colum
 A column is `fixed` — it keeps exactly its width — or `flex`: it takes at least its `minPx`, at most its `maxPx`, and a share of whatever is left by `weight`. The solver reserves every fixed width and every minimum first, then shares the rest; a column that reaches its maximum hands its excess back to the others. When even the reservations do not fit, nothing is squeezed: the table scrolls, and with nothing tabbable inside it is itself a Tab stop, so a keyboard scrolls it. A flexible last column takes whatever width the columns before it leave, up to its own maximum; the space past a capped or fixed last column is the table's, and stays empty rather than stretching a column past what it declares.
 
 ```tsx
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
 const columns = createColumns({
@@ -88,7 +88,7 @@ const columns = createColumns({
   ],
 });
 
-<DataTable provider={provider} columns={columns} label="Machines" />;
+<DataViewsTable provider={provider} columns={columns} label="Machines" />;
 ```
 
 <Canvas of={Stories.FixedAndFlexibleColumns} sourceState="none" />
@@ -100,7 +100,7 @@ Mark a column `sortable` and the table offers the order, but only when the sourc
 The headings show the ordering in force — the reader's own terms, or the source's documented default when there are none — so rows a source orders are never shown as unsorted. Each heading the ordering names shows a chevron, up for ascending and down for descending, and from two terms a numeral for its place; its control is described by both, as "descending, 2nd of 3". Exactly one heading, the first term's, carries `aria-sort`. Once scripts run, a menu beside each heading sorts it ascending or descending — in place when the column is already ordered, as a further term while the source has room, and alone once it has none — or removes it from the reader's ordering, where the column offers sorting; it also hides the column, unless it is declared `hideable: false` or is the last one shown, and moves it left or right past the column beside it. Choosing an item returns focus to its button, or to the heading now standing where a hidden column stood, and the table announces a hide or a move with the column's new position. Without scripting each sortable heading is a real link to the next ordering, from the first page, where the navigation adapter spells hrefs.
 
 ```tsx
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
 const columns = createColumns({
@@ -114,7 +114,7 @@ const columns = createColumns({
   ],
 });
 
-<DataTable provider={provider} columns={columns} label="Machines" />;
+<DataViewsTable provider={provider} columns={columns} label="Machines" />;
 ```
 
 To open on an order, issue it once the provider is built, before anything observes it: `provider.store.query.setSort([{ field: "status", direction: "asc" }])` inside the state initializer. The first request then carries it.
@@ -125,29 +125,27 @@ To open on an order, issue it once the provider is built, before anything observ
 
 <Canvas of={Stories.DefaultOrdering} sourceState="none" />
 
-## A footer
+## Pagination
 
-Pass the pagination bar as `footer`: it sits beneath the rows inside the table's border, sticks to the bottom of whatever scrolls it, and loses its own border, margin and radius so it joins flush. Without content it draws nothing.
+Place the pagination bar beside the table, over the same provider. It sits beneath the rows and sticks to the bottom of whatever scrolls the two. A control focused in the table stops clear of it; for a taller sticky bar of your own, set `--data-table-focus-clearance` on the table's root to the bar's height.
 
 ```tsx
-import { DataTable, PaginationBar } from "@canonical/dataviews-react";
+import { DataViewsPagination, DataViewsTable } from "@canonical/dataviews-react";
 
-<DataTable
-  provider={provider}
-  columns={columns}
-  label="Machines"
-  footer={<PaginationBar provider={provider} sizes={[5, 10, 25]} />}
-/>;
+<>
+  <DataViewsTable provider={provider} columns={columns} label="Machines" />
+  <DataViewsPagination provider={provider} sizes={[5, 10, 25]} />
+</>;
 ```
 
-<Canvas of={Stories.WithPaginationFooter} sourceState="none" />
+<Canvas of={Stories.WithPagination} sourceState="none" />
 
 ## Selection
 
 `selectable` adds a leading 32px column of the design system's `CheckboxInput`, backed by the provider's selection; the column's width is the stylesheet's, and the data columns share what it leaves. Name each record with `getRowLabel`, so a checkbox says which machine it selects rather than which position it holds — the row is typed as the collection's record, so its fields need no cast. The header checkbox acts on the rows the reader can see, and leaves a selection made on another page alone.
 
 ```tsx
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { type Machine, machineCollection } from "./machines.js";
 
 const columns = createColumns({
@@ -161,7 +159,7 @@ const columns = createColumns({
 
 const nameMachine = (machine: Machine) => machine.name;
 
-<DataTable
+<DataViewsTable
   provider={provider}
   columns={columns}
   label="Machines"
@@ -185,7 +183,7 @@ const columns = createColumns({
   ],
 });
 
-<DataTable provider={provider} columns={columns} label="Machines" selectable />;
+<DataViewsTable provider={provider} columns={columns} label="Machines" selectable />;
 ```
 
 <Canvas of={Stories.RowHeader} sourceState="none" />
@@ -197,7 +195,7 @@ const columns = createColumns({
 The last column never gets a control, even when it is declared `resizable`: its trailing edge is the table's own edge, with nothing beyond it to resize against. Where it is flexible, it takes whatever width the others leave instead, up to its maximum. A table with an `id` keeps its widths, column order and hidden columns in the provider's presentation under that id, so saved views and links carry them; two tables with different ids keep their own. A table without an `id` keeps them for the mount. A column may declare `hideable: false` to stay in every arrangement.
 
 ```tsx
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
 const columns = createColumns({
@@ -210,7 +208,7 @@ const columns = createColumns({
   ],
 });
 
-<DataTable provider={provider} columns={columns} label="Machines" />;
+<DataViewsTable provider={provider} columns={columns} label="Machines" />;
 ```
 
 <Canvas of={Stories.ResizeWithinBounds} sourceState="none" />
@@ -219,22 +217,29 @@ const columns = createColumns({
 
 ## A cell handed its record
 
-A column's `cell` is handed its field's value, the whole record and whether the field applies to it, typed by the columns `createColumns` declared: here `value` is a string and `record` a machine, with no cast. It draws again whenever a field of its record moves. It also runs inside its cell's scope, so `useDataViewsCell` reads the row's selection; the hook takes the collection as its witness and checks it at runtime. Because the collection lives at module scope, so does the cell; it is declared once, for every table over the collection.
+A column's `cell` is handed its field's value, the whole record and whether the field applies to it, typed by the columns `createColumns` declared: here `value` is a string and `record` a machine, with no cast. It draws again whenever a field of its record moves. It is handed its `rowId` too, so inside a `DataViews` root it reads whether its row is selected: `useDataViews` takes the collection as its witness and returns the store, and `select` answers for that row alone, so ticking one row draws one Host cell again. Because the collection lives at module scope, so does the cell; it is declared once, for every table over the collection.
 
 ```tsx
 import {
   createColumns,
-  DataTable,
+  DataViewsTable,
+  DataViews,
   type DisplayFieldCellProps,
-  useDataViewsCell,
+  useDataViews,
   useDataViewsValue,
 } from "@canonical/dataviews-react";
 import { type Machine, machineCollection } from "./machines.js";
 
-function HostCell({ value, record }: DisplayFieldCellProps<string, Machine>) {
-  // The collection is the witness for the row's selection.
-  const { selected } = useDataViewsCell(machineCollection);
-  const isSelected = useDataViewsValue(selected);
+function HostCell({
+  value,
+  record,
+  rowId,
+}: DisplayFieldCellProps<string, Machine>) {
+  const { store } = useDataViews(machineCollection);
+  // True or false for this row alone: another row's selection redraws nothing here.
+  const isSelected = useDataViewsValue(store.selection.state, {
+    select: ({ ids }) => ids.has(rowId),
+  });
   return (
     <span
       style={{
@@ -259,13 +264,15 @@ const columns = createColumns({
 
 const nameMachine = (machine: Machine) => machine.name;
 
-<DataTable
-  provider={provider}
-  columns={columns}
-  label="Machines"
-  selectable
-  getRowLabel={nameMachine}
-/>;
+<DataViews provider={provider}>
+  <DataViewsTable
+    provider={provider}
+    columns={columns}
+    label="Machines"
+    selectable
+    getRowLabel={nameMachine}
+  />
+</DataViews>;
 ```
 
 <Canvas of={Stories.CellHandedItsRecord} sourceState="none" />
@@ -308,7 +315,7 @@ Two more are said *above* rows rather than in place of them, because a table tha
 
 ```tsx
 import type { DisplayStatus } from "@canonical/dataviews-core";
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
 const columns = createColumns({
@@ -340,7 +347,7 @@ const statusText = (status: DisplayStatus): string => {
   }
 };
 
-<DataTable
+<DataViewsTable
   provider={provider}
   columns={columns}
   label="Machines"
@@ -361,7 +368,7 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { createColumns, DataTable } from "@canonical/dataviews-react";
+import { createColumns, DataViewsTable } from "@canonical/dataviews-react";
 import { virtualizeRows } from "@canonical/dataviews-react/virtualization";
 import { useState } from "react";
 import { machineCollection, machines } from "./machines.js";
@@ -393,7 +400,7 @@ export function Machines() {
     }),
   );
   return (
-    <DataTable
+    <DataViewsTable
       provider={provider}
       columns={columns}
       label="Machines"

@@ -26,11 +26,8 @@ import type {
   DisplayField,
   DisplayFieldCellProps,
 } from "../../../../../common/index.js";
-import {
-  useDataViewsCell,
-  useDataViewsValue,
-} from "../../../../../hooks/index.js";
-import { createColumns, DataTable } from "../DataTable/index.js";
+import { createColumns } from "../DataTable/index.js";
+import { DataViewsTable } from "../DataViewsTable/index.js";
 import DataCards from "./DataCards.js";
 import type { DataCardsProps } from "./types.js";
 
@@ -167,10 +164,13 @@ describe("DataCards", () => {
     expect(card.querySelector(".content")).toBeNull();
   });
 
-  it("renders a field's own content inside that value's cell scope", () => {
-    const Badge = ({ value, rowId, columnId }: DisplayFieldCellProps) => {
-      const cell = useDataViewsCell(machines);
-      const record = useDataViewsValue(cell.record);
+  it("hands a field's own content its value, record and ids", () => {
+    const Badge = ({
+      value,
+      record,
+      rowId,
+      columnId,
+    }: DisplayFieldCellProps<unknown, Machine>) => {
       return (
         <span data-testid={`${rowId}-${columnId}`}>
           {String(value)} of {record.name}
@@ -199,12 +199,10 @@ describe("DataCards", () => {
     const { provider } = renderLoadedCards(rows, { selectable: true });
     const beta = screen.getByRole("checkbox", { name: "Select beta" });
     fireEvent.click(beta);
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
-      "m-2",
-    ]);
+    expect([...provider.store.selection.state.get().ids]).toEqual(["m-2"]);
     expect(beta).toBeChecked();
     fireEvent.click(beta);
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([]);
+    expect([...provider.store.selection.state.get().ids]).toEqual([]);
   });
 
   it("names a card's checkbox by the caller's label over its title", () => {
@@ -260,7 +258,7 @@ describe("DataCards", () => {
   it("selects every card on the page at once, keeping a selection made elsewhere", () => {
     const { provider } = renderLoadedCards(rows, { selectable: true });
     act(() => {
-      provider.store.visit.selection.add(["elsewhere"]);
+      provider.store.selection.add(["elsewhere"]);
     });
     const all = screen.getByRole<HTMLInputElement>("checkbox", {
       name: "Select all displayed items",
@@ -268,14 +266,14 @@ describe("DataCards", () => {
     expect(all.checked).toBe(false);
     expect(all.indeterminate).toBe(false);
     fireEvent.click(all);
-    expect([...provider.store.visit.state.get().selection.ids].sort()).toEqual([
+    expect([...provider.store.selection.state.get().ids].sort()).toEqual([
       "elsewhere",
       "m-1",
       "m-2",
     ]);
     expect(all.checked).toBe(true);
     fireEvent.click(all);
-    expect([...provider.store.visit.state.get().selection.ids]).toEqual([
+    expect([...provider.store.selection.state.get().ids]).toEqual([
       "elsewhere",
     ]);
   });
@@ -283,7 +281,7 @@ describe("DataCards", () => {
   it("shows part of the page selected as mixed", () => {
     const { provider } = renderLoadedCards(rows, { selectable: true });
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     const all = screen.getByRole<HTMLInputElement>("checkbox", {
       name: "Select all displayed items",
@@ -304,10 +302,16 @@ describe("DataCards", () => {
           selectable
           getRowLabel={(row) => row.name}
         />
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={fields}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name" },
+              { field: "status", header: "Status" },
+            ],
+          })}
           label="Machine table"
           selectable
           getRowLabel={(row) => row.name}
@@ -478,7 +482,7 @@ describe("DataCards", () => {
     // A re-render while the same status stands keeps the element it stands
     // in, so a settled outcome is announced once and not again.
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     expect(screen.getByRole("status")).toBe(said);
   });
@@ -541,7 +545,7 @@ describe("DataCards", () => {
     });
     expect(renders).toEqual([]);
     act(() => {
-      provider.store.visit.selection.toggle("m-2");
+      provider.store.selection.toggle("m-2");
     });
     expect(renders).toEqual([]);
   });

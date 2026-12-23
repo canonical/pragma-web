@@ -3,9 +3,11 @@
  * chart, the default, alone in a region named for it, and no button.
  */
 
+import { machines } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { createFacetedFleet } from "../../../../../../../testing/index.js";
+import { createColumns } from "../DataTable/index.js";
 import DataChartWithTable from "./DataChartWithTable.js";
 
 describe("DataChartWithTable on the server", () => {
@@ -21,7 +23,10 @@ describe("DataChartWithTable on the server", () => {
           label: "Machines by status",
         }}
         tableProps={{
-          columns: [{ id: "name", header: "Host" }],
+          columns: createColumns({
+            collection: machines,
+            columns: [{ field: "name", header: "Host" }],
+          }),
           label: "Machines",
         }}
       />,

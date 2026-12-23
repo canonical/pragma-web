@@ -1,5 +1,8 @@
-import type { QueryDestination, QueryState } from "@canonical/dataviews-core";
-import { QUERY_KEYS } from "@canonical/dataviews-core/bindings";
+import type { QueryState } from "@canonical/dataviews-core";
+import {
+  QUERY_KEYS,
+  type QueryDestination,
+} from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { interceptSubmit } from "../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";

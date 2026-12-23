@@ -1,12 +1,12 @@
-import type { AnswerState, Count } from "@canonical/dataviews-core";
+import type { Count, ResultGroupState } from "@canonical/dataviews-core";
 import { useDataViewsValue } from "../../../../../../hooks/index.js";
 import { UNCOUNTED } from "../constants.js";
 import { readAnswerCount } from "../utils/index.js";
 import type { UseAnswerCountProps, UseAnswerCountResult } from "./types.js";
 
 /** The count answering the applied query; unknown while pending. */
-const readLiveCount = (answer: AnswerState<object>): Count =>
-  readAnswerCount(answer) ?? UNCOUNTED;
+const readLiveCount = (result: ResultGroupState<object>): Count =>
+  readAnswerCount(result) ?? UNCOUNTED;
 
 /** Two counts that say the same. */
 const isSameCount = (a: Count, b: Count): boolean =>
@@ -18,12 +18,12 @@ const isSameCount = (a: Count, b: Count): boolean =>
  * the same renders nothing.
  *
  * @returns The count; unknown while none answers the applied query.
- * @note Impure: subscribes to the provider's answer state while mounted.
+ * @note Impure: subscribes to the store's result while mounted.
  */
 export default function useAnswerCount(
   ...[provider]: UseAnswerCountProps
 ): UseAnswerCountResult {
-  return useDataViewsValue(provider.store.answer.state, {
+  return useDataViewsValue(provider.store.result.state, {
     select: readLiveCount,
     isEqual: isSameCount,
   });

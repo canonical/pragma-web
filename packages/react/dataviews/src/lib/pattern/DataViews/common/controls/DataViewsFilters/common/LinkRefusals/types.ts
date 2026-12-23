@@ -1,4 +1,4 @@
-import type { QueryIssue } from "@canonical/dataviews-core";
+import type { QueryIssue } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 
 type OwnProps = {

@@ -9,7 +9,7 @@ describe("createWorkloadProvider", () => {
     const { provider } = createWorkloadProvider();
     onTestFinished(provider.observe());
     expect(provider.collection).toBe(workloadCollection);
-    expect(provider.store.answer.state.get().result.rows).toEqual(
+    expect(provider.store.result.state.get().outcome.rows).toEqual(
       WORKLOAD_RECORDS,
     );
   });
@@ -18,10 +18,10 @@ describe("createWorkloadProvider", () => {
     const web = elementAt(WORKLOAD_RECORDS, 0);
     const { provider, source } = createWorkloadProvider([web]);
     onTestFinished(provider.observe());
-    expect(provider.store.answer.state.get().result.rows).toEqual([web]);
+    expect(provider.store.result.state.get().outcome.rows).toEqual([web]);
     source.setRows([WORKLOAD_RETYPED]);
     provider.refresh();
-    expect(provider.store.answer.state.get().result.rows).toEqual([
+    expect(provider.store.result.state.get().outcome.rows).toEqual([
       WORKLOAD_RETYPED,
     ]);
   });

@@ -188,9 +188,9 @@ describe("reset by path", () => {
 
   it("commits nothing for a to the source refuses", () => {
     const { store, writes } = harness({ params: "status=failed" });
-    store.visit.selection.set(["m1"]);
+    store.selection.set(["m1"]);
     const query = store.query.state.get();
-    const { generation } = store.answer.state.get();
+    const { generation } = store.result.state.get();
     const written = writes.length;
     const config: ResetConfig = { to: { query: "status=bogus" } };
     expect(store.listChanges(config)).toEqual([]);
@@ -200,8 +200,8 @@ describe("reset by path", () => {
     expect(store.reset(config)).toBe(false);
     // Nothing reaches the refused clauses, so no Clear drops the live filter.
     expect(store.query.state.get()).toBe(query);
-    expect(store.answer.state.get().generation).toBe(generation);
-    expect([...store.visit.state.get().selection.ids]).toEqual(["m1"]);
+    expect(store.result.state.get().generation).toBe(generation);
+    expect([...store.selection.state.get().ids]).toEqual(["m1"]);
     expect(writes).toHaveLength(written);
   });
 
@@ -355,13 +355,13 @@ describe("reset by path", () => {
       params: "status=failed",
       initialState: { query: "sort=cores__desc" },
     });
-    store.visit.selection.set(["m1"]);
+    store.selection.set(["m1"]);
     store.preferences.arrange({ "table.t.hidden": ["name"] });
-    const { generation } = store.answer.state.get();
+    const { generation } = store.result.state.get();
     expect(store.listChanges()).toEqual(["query", "preferences"]);
     expect(store.reset()).toBe(true);
-    expect(store.visit.state.get().selection.ids.size).toBe(0);
-    expect(store.answer.state.get().generation).toBe(generation + 1);
+    expect(store.selection.state.get().ids.size).toBe(0);
+    expect(store.result.state.get().generation).toBe(generation + 1);
     expect(store.query.state.get().slice).toMatchObject({
       filter: [],
       sort: [{ field: "cores", direction: "desc" }],

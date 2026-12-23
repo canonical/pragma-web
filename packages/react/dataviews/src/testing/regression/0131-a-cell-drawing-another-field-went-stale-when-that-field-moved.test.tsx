@@ -3,6 +3,7 @@
  * record draws again when that field moves, though its own did not.
  */
 
+import { workloadCollection } from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
 import {
@@ -10,7 +11,8 @@ import {
   elementAt,
   WORKLOAD_RECORDS,
 } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 const web = elementAt(WORKLOAD_RECORDS, 0);
 
@@ -19,16 +21,19 @@ describe("regression 0131 — a cell drawing another field went stale when that 
     const { provider, source } = createWorkloadProvider([web]);
     onTestFinished(provider.observe());
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
-        columns={[
-          {
-            id: "name",
-            header: "Name",
-            cell: ({ value, record }) =>
-              `${String(value)} on ${record.type === "container" ? record.image : "none"}`,
-          },
-        ]}
+        columns={createColumns({
+          collection: workloadCollection,
+          columns: [
+            {
+              field: "name",
+              header: "Name",
+              cell: ({ value, record }) =>
+                `${String(value)} on ${record.type === "container" ? record.image : "none"}`,
+            },
+          ],
+        })}
         label="Workloads"
       />,
     );

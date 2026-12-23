@@ -10,11 +10,13 @@
 import {
   buildMachine,
   createMachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { declareMachineOrdering } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0013 — closed header menus listened to the window", () => {
   it("registers no window listener and draws no menu until one opens", () => {
@@ -27,14 +29,17 @@ describe("regression 0013 — closed header menus listened to the window", () =>
       capabilities: declareMachineOrdering(null),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status", sortable: true },
+            { field: "cores", header: "Cores", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -67,14 +72,17 @@ describe("regression 0013 — closed header menus listened to the window", () =>
     });
     const renderTable = (sortable: boolean) =>
       render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[
-            { id: "name", header: "Name", sortable },
-            { id: "status", header: "Status", sortable },
-            { id: "cores", header: "Cores", sortable },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name", sortable },
+              { field: "status", header: "Status", sortable },
+              { field: "cores", header: "Cores", sortable },
+            ],
+          })}
           label="Machines"
         />,
       );

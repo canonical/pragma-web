@@ -1,5 +1,5 @@
 import type {
-  AnswerState,
+  ResultGroupState,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
@@ -13,8 +13,8 @@ import useDataViewsValue from "./useDataViewsValue.js";
  * function at module scope, so the read takes one subscription.
  */
 const readLatest = <TRow extends object>(
-  answer: AnswerState<TRow>,
-): UseFacetsResult["latest"] => answer.result.facets;
+  result: ResultGroupState<TRow>,
+): UseFacetsResult["latest"] => result.outcome.facets;
 
 /**
  * The facets of the result, and nothing else of the state, read two ways.
@@ -34,7 +34,7 @@ export default function useFacets<
   TRow extends object = RowRecord,
 >(...[provider]: UseFacetsProps<TFields, TRow>): UseFacetsResult {
   const answered = useAnsweredFacets(provider);
-  const latest = useDataViewsValue(provider.store.answer.state, {
+  const latest = useDataViewsValue(provider.store.result.state, {
     select: readLatest<TRow>,
   });
   return useMemo(() => ({ answered, latest }), [answered, latest]);

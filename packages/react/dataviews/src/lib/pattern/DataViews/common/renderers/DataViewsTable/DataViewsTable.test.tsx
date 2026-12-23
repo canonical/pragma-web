@@ -1,5 +1,5 @@
 /**
- * The connected table: the DataTable, bound to the enclosing root's
+ * The connected table: the DataViewsTable, bound to the enclosing root's
  * provider. The table's own behaviour is pinned beside it; this pins the
  * binding, which is the whole of the part.
  */
@@ -18,10 +18,13 @@ import {
 import * as entry from "../../../../../../index.js";
 import { DataViewsPagination } from "../../../index.js";
 import DataViews from "../../../Provider.js";
-import { createColumns, type DataTableColumn } from "../DataTable/index.js";
+import { createColumns } from "../DataTable/index.js";
 import DataViewsTable from "./DataViewsTable.js";
 
-const columns: readonly DataTableColumn[] = [{ id: "name", header: "Name" }];
+const columns = createColumns({
+  collection: machines,
+  columns: [{ field: "name", header: "Name" }],
+});
 
 describe("DataViewsTable", () => {
   it("is exported from the package by name", () => {
@@ -77,7 +80,7 @@ describe("DataViewsTable", () => {
     expect(screen.getByRole("cell", { name: "alpha" })).toBeInTheDocument();
   });
 
-  it("frames the table with no footer and no announcer of its own", () => {
+  it("frames the table with no announcer of its own", () => {
     const { provider } = createMachineProvider();
     render(
       <DataViews provider={provider}>
@@ -90,30 +93,6 @@ describe("DataViewsTable", () => {
     }
     expect(frame).toHaveClass("ds", "data-table");
     expect(frame.children).toHaveLength(1);
-  });
-
-  it("draws the footer it is given beneath the table", () => {
-    const { provider } = createMachineProvider();
-    render(
-      <DataViews provider={provider}>
-        <DataViewsTable
-          columns={columns}
-          label="Machines"
-          footer={<DataViewsPagination />}
-        />
-      </DataViews>,
-    );
-    const table = screen.getByRole("table", { name: "Machines" });
-    const footer = table.nextElementSibling;
-    if (!(footer instanceof HTMLElement)) {
-      throw new Error("expected a footer after the table");
-    }
-    expect(footer).toHaveClass("footer");
-    expect(within(footer).getByRole("navigation")).toHaveClass(
-      "ds",
-      "data-table-pagination-bar",
-    );
-    expect(footer.nextElementSibling).toBeNull();
   });
 
   it("names each row from a record typed by its columns", () => {

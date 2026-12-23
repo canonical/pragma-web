@@ -49,12 +49,21 @@ const createSettledCoordinator = (
   return coordinator;
 };
 
-/** The facts of one coordinator state, read as its query and its answer. */
+/** The facts of one coordinator state, read as its query and its result. */
 const resolveState = (
   state: DataViewsState<SettledRow>,
   pagination: PaginationCapabilities,
   sizes: readonly number[],
-) => resolvePagination(state, state, pagination, sizes);
+) =>
+  resolvePagination(
+    state,
+    {
+      outcome: state.result,
+      resultMatchesQuery: state.resultMatchesQuery,
+    },
+    pagination,
+    sizes,
+  );
 
 describe("resolvePagination", () => {
   it("claims nothing before the first results", () => {

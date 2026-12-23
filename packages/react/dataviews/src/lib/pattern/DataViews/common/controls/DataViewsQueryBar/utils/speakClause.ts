@@ -1,9 +1,11 @@
 import type {
   DataViewsMessages,
-  Schema,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type {
+  ResolvedLabels,
+  Schema,
+} from "@canonical/dataviews-core/bindings";
 import type { QueryBarDraft } from "../types.js";
 import showOperand from "./showOperand.js";
 

@@ -8,7 +8,10 @@
  * an entry as its row.
  */
 
-import type { AnswerState, ReadonlyChannel } from "@canonical/dataviews-core";
+import type {
+  ReadonlyChannel,
+  ResultGroupState,
+} from "@canonical/dataviews-core";
 import type { DisplayEntry } from "@canonical/dataviews-core/bindings";
 import type { ReactElement, ReactNode } from "react";
 import type { VIRTUALIZED } from "./constants.js";
@@ -54,8 +57,8 @@ export type BodyProps = {
  * table's published tracks, whose change re-wraps every row.
  */
 export type VirtualizedBodyProps = BodyProps & {
-  /** The store's answer, whose replaced records may have new heights. */
-  readonly answer: ReadonlyChannel<Pick<AnswerState<object>, "rows">>;
+  /** The store's result, whose replaced records may have new heights. */
+  readonly result: ReadonlyChannel<Pick<ResultGroupState<object>, "rows">>;
   /** The height a row is placed at until it is measured, in pixels. */
   readonly estimatedRowHeight: number;
   /** The table's published tracks, whose change re-wraps every row. */

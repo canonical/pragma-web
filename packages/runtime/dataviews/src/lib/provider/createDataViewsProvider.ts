@@ -284,8 +284,6 @@ export default function createDataViewsProvider<
         );
       });
     },
-    // Read by `useReset`, through the store's registration.
-    spellResetHref: (config) => spellResetHref(config),
     complete: (requestId, completion) =>
       batch.run(() => complete(requestId, completion)),
     readApplicability(field: string, row: TRow): Applicability {
@@ -521,7 +519,7 @@ export default function createDataViewsProvider<
     openView.set(landing.view);
   };
 
-  /** Land the query on the next generation, every visit's part emptied. */
+  /** Land the query on the next generation, the rows and the selection emptied. */
   const startOver = (landing: Landing): void => {
     coordinator.reset(landing.query);
     rows.set(EMPTY_ROW_MODEL);
@@ -611,6 +609,7 @@ export default function createDataViewsProvider<
     reset,
     listChanges,
     listResetRefusals,
+    spellResetHref,
     readSnapshot: () => {
       const { slice, window } = coordinator.state;
       return Object.freeze({

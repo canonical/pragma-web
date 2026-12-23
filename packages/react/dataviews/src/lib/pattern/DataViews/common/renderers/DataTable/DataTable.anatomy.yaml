@@ -8,8 +8,8 @@
 #
 # Names — one per part, the same in the design, the DOM and here:
 #   DataTable       design "DataTable"    DOM `ds data-table`, the
-#                                         root: the border around the table
-#                                         and footer; takes caller props
+#                                         root: the border around the table;
+#                                         takes caller props
 #   table                                 DOM `table dense`, the
 #                                         scroll viewport; takes `tableProps`
 #   header row group                      DOM `thead.header`, in the table
@@ -24,8 +24,6 @@
 #                   top margin; no element
 #   settings cell   design "settings action cell"
 #                   DOM `ds data-table-settings-cell`
-#   footer          DOM `.footer`, after the table: what the caller passes
-#                   as `footer`, absent without one; no role
 #   announcement    DOM `ds data-views-announcer`, last in the root, read
 #                   and not drawn: a standalone table's own, or none, where a
 #                   connected table speaks through its root's
@@ -71,9 +69,6 @@
 #                       shown or moved with its new position, always shown,
 #                       reset. It never repeats the status row. Every word
 #                       comes from the messages record
-#   footer              (1.3.1, 2.4.3): no role and outside the table, so
-#                       neither `aria-rowcount` nor table navigation counts
-#                       it; its controls follow the table's in tab order
 #   virtualized body    "DataTable virtualized rows" (1.3.1, 2.1.1, 2.4.3,
 #                       4.1.2): the table reports `aria-rowcount` and every
 #                       mounted row its `aria-rowindex` in logical order, the
@@ -96,9 +91,8 @@
 #     border token.
 #   - Every border the root and the table draw reads the root's
 #     `--data-table-border-color`, bound to `color/border/muted`.
-#   - `layout.position: sticky` on the header row group and the footer: the
-#     key is valid under the DSL's open key pattern but outside its
-#     documented vocabulary.
+#   - `layout.position: sticky` on the header row group: the key is valid
+#     under the DSL's open key pattern but outside its documented vocabulary.
 #   - Row tracks come from `--data-table-columns`, the solver's per-render
 #     publication — component-local geometry no stylesheet can know. The
 #     selection track precedes it and the settings track follows it, both
@@ -108,17 +102,11 @@
 #     has no node for a region read and never drawn. A connected table
 #     renders none of its own: the root's is the one it speaks through,
 #     which the DSL cannot state either.
-#   - The footer sticks to the bottom of whatever scrolls it
-#     (`inset-block-end: 0`) and strips the border, margin and radius of
-#     what it holds, so a pagination bar joins the root flush. The DSL
-#     has no key for styling a slot's content.
-#   - The footer's reserve is its height, measured once scripts run and
-#     written on the root; before then, a drawn footer reserves
-#     `--size-footer-reserve` (falling back to `dimension/600`) plus the
-#     root's border width. With a footer, the table and what takes focus
-#     in it keep a bottom scroll margin of the reserve, so the footer never
-#     covers them. The DSL has no scroll-margin key and no
-#     measured value.
+#   - The table and what takes focus in it keep a bottom scroll margin of
+#     `--data-table-focus-clearance`, so a pagination bar stuck beneath the
+#     table never hides a focused control: `dimension/1000` (5rem) plus the
+#     root's border width, 81px at the default text size, more than the bar
+#     on two lines. The DSL has no scroll-margin key.
 #   - A selected row under the pointer takes
 #     `color/foreground/secondary/information/hover`; compound states
 #     (`@selected@hover`) are reserved, not permitted, in 0.3.0.
@@ -152,9 +140,8 @@
 #     body's offset is measured from it, and it opts out of the browser's
 #     scroll anchoring (`overflow-anchor: none`): the range anchors the
 #     scroll itself, and two corrections would move it twice. By default it
-#     is no taller than the viewport (`100svh`) less the footer's reserve
-#     and the root's borders, so the range stays bounded wherever it
-#     sits; a caller's own maximum wins. `bounded` is a class, not a
+#     is no taller than the viewport (`100svh`) less the root's borders, so
+#     the range stays bounded wherever it sits; a caller's own maximum wins. `bounded` is a class, not a
 #     registry state, and the DSL has no key for scroll anchoring.
 #
 # Rows take a minimum height from the density line, never a fixed one, so a
@@ -289,15 +276,6 @@ node:
               cardinality: "1"
       relation:
         cardinality: "1"
-    - node:
-        role: footer
-        styles:
-          layout.position: sticky
-          appearance.background: color/background
-          appearance.border.top.width: dimension/stroke/thickness/medium
-          appearance.border.top.color: color/border/muted
-      relation:
-        cardinality: "0..1"
     - node:
         role: announcement
       relation:

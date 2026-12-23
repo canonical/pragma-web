@@ -13,11 +13,14 @@ import { declareCapabilities } from "@canonical/dataviews-core";
 import {
   buildMachine,
   createMachineProvider,
+  type Machine,
+  type MachineFields,
   machines,
 } from "@canonical/dataviews-core/testing";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 afterEach(cleanup);
 
@@ -25,13 +28,22 @@ afterEach(cleanup);
  * A table over one loaded row, with the given columns. The source declares
  * nothing beyond delivering rows, and answers every request at once.
  */
-const mountTable = (columns: Parameters<typeof DataTable>[0]["columns"]) => {
+const mountTable = (
+  columns: Parameters<
+    typeof createColumns<MachineFields, Machine>
+  >[0]["columns"],
+) => {
   const { provider } = createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
     capabilities: declareCapabilities(machines, {}),
   });
   render(
-    <DataTable id="t" provider={provider} columns={columns} label="Machines" />,
+    <DataViewsTable
+      id="t"
+      provider={provider}
+      columns={createColumns({ collection: machines, columns })}
+      label="Machines"
+    />,
   );
   return provider;
 };
@@ -40,12 +52,12 @@ describe("regression 0001 — a resize past the declared bounds", () => {
   it("stops a second step at the declared maximum, after an override", () => {
     mountTable([
       {
-        id: "name",
+        field: "name",
         header: "Name",
         resizable: true,
         sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 80 },
       },
-      { id: "status", header: "Status" },
+      { field: "status", header: "Status" },
     ]);
     const handle = screen.getByRole("separator");
     const readTracks = (): string =>
@@ -61,8 +73,8 @@ describe("regression 0001 — a resize past the declared bounds", () => {
 
   it("offers no resize control on the last column", () => {
     mountTable([
-      { id: "name", header: "Name", resizable: true },
-      { id: "status", header: "Status", resizable: true },
+      { field: "name", header: "Name", resizable: true },
+      { field: "status", header: "Status", resizable: true },
     ]);
     expect(screen.getAllByRole("separator")).toHaveLength(1);
     expect(screen.getByRole("separator")).toHaveAccessibleName("Name");

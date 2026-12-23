@@ -20,10 +20,7 @@ import { I18nProvider, useLocale, useLocalized } from "@canonical/i18n-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
-import {
-  createColumns,
-  DataTable,
-} from "../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViewsActionBar,
   DataViewsFilters,
@@ -32,7 +29,6 @@ import {
   DataViewsTable,
 } from "../lib/pattern/DataViews/index.js";
 import Component from "../lib/pattern/DataViews/Provider.js";
-import { PaginationBar } from "../lib/subcomponent/PaginationBar/index.js";
 import { withAppScope } from "../storybook/decorators/index.js";
 import { useMachineProvider } from "../storybook/machines/index.js";
 
@@ -143,11 +139,8 @@ export const PartialOverride: Story = {
     return (
       <Component provider={provider} messages={OWN_WORDS}>
         <DataViewsSearch />
-        <DataViewsTable
-          columns={columns}
-          label="Machines"
-          footer={<DataViewsPagination sizes={[5, 10]} />}
-        />
+        <DataViewsTable columns={columns} label="Machines" />
+        <DataViewsPagination sizes={[5, 10]} />
       </Component>
     );
   },
@@ -181,8 +174,8 @@ export const FrenchLocale: Story = {
             label="Machines"
             selectable
             getRowLabel={readHostName}
-            footer={<DataViewsPagination sizes={[5, 10]} />}
           />
+          <DataViewsPagination sizes={[5, 10]} />
           <DataViewsActionBar />
         </Component>
       </div>
@@ -201,27 +194,25 @@ export const FrenchLocale: Story = {
   },
 };
 
-/** Standalone parts are their own root, so each takes `messages` itself. */
+/** A part given a provider is its own root, so each takes `messages` itself. */
 export const StandaloneParts: Story = {
   name: "Standalone parts",
   render: function RenderStandaloneParts(): ReactElement {
     const provider = useMachineProvider({ query: "page=1&size=5" });
     return (
       <div lang="fr">
-        <DataTable
+        <DataViewsTable
           provider={provider}
           columns={columns}
           label="Machines"
           messages={fr}
           labels={FRENCH_LABELS}
-          footer={
-            <PaginationBar
-              provider={provider}
-              sizes={[5, 10]}
-              messages={fr}
-              labels={FRENCH_LABELS}
-            />
-          }
+        />
+        <DataViewsPagination
+          provider={provider}
+          sizes={[5, 10]}
+          messages={fr}
+          labels={FRENCH_LABELS}
         />
       </div>
     );
@@ -256,12 +247,8 @@ export const ArabicLocale: Story = {
       <div lang="ar" dir={getDirection(LOCALE_CONFIG, "ar")}>
         <Component provider={provider} messages={ar} labels={ARABIC_LABELS}>
           <DataViewsSearch />
-          <DataViewsTable
-            columns={headedColumns}
-            label="الأجهزة"
-            selectable
-            footer={<DataViewsPagination sizes={[5, 100]} />}
-          />
+          <DataViewsTable columns={headedColumns} label="الأجهزة" selectable />
+          <DataViewsPagination sizes={[5, 100]} />
           <DataViewsActionBar />
         </Component>
       </div>
@@ -366,12 +353,8 @@ function LocalizedMachines(): ReactElement {
       </fieldset>
       <Component provider={provider} messages={messages} labels={labels}>
         <DataViewsSearch />
-        <DataViewsTable
-          columns={headedColumns}
-          label={own.table}
-          selectable
-          footer={<DataViewsPagination sizes={[5, 10]} />}
-        />
+        <DataViewsTable columns={headedColumns} label={own.table} selectable />
+        <DataViewsPagination sizes={[5, 10]} />
       </Component>
     </div>
   );

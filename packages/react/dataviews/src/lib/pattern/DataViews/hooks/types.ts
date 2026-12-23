@@ -6,10 +6,7 @@
 import type {
   Collection,
   DataViewsProvider,
-  EmptyOr,
-  FilterFeedback,
   FilterHandle,
-  FilterHandles,
   PredicateOperand,
   PredicateOperator,
   RowRecord,
@@ -17,8 +14,17 @@ import type {
   SortTerm,
   SourceRefusal,
 } from "@canonical/dataviews-core";
+import type {
+  EmptyOr,
+  FilterFeedback,
+  FilterHandles,
+} from "@canonical/dataviews-core/bindings";
 import type { RefCallback, RefObject, ToggleEvent } from "react";
-import type { ContextOptions, DataViewsProps } from "../types.js";
+import type {
+  ContextOptions,
+  DataViewsProps,
+  ProviderProps,
+} from "../types.js";
 
 /**
  * What the root's state hook takes: the root's provider, then its words
@@ -43,6 +49,34 @@ export type UseDataViewsRootProps = readonly [part: string];
 
 /** What a connected part reads off the enclosing root: its value. */
 export type UseDataViewsRootResult = ContextOptions;
+
+/**
+ * What `usePartScope` takes: the part's name, for its errors, then the
+ * provider, words and names it was given, if any.
+ */
+export type UsePartScopeProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = readonly [
+  part: string,
+  options: {
+    readonly [TName in keyof ProviderProps<TFields, TRow>]:
+      | ProviderProps<TFields, TRow>[TName]
+      | undefined;
+  },
+];
+
+/**
+ * What `usePartScope` returns: the root's provider, words, names and way to
+ * speak, or a standalone part's own, with the ref to render its announcer by.
+ */
+export type UsePartScopeResult = Pick<
+  ContextOptions,
+  "provider" | "messages" | "names" | "announce"
+> & {
+  /** The ref of a standalone part's own announcer; absent inside a root. */
+  readonly announcer?: ContextOptions["announcer"];
+};
 
 /** What the applied-search hook takes: the provider whose search it reads. */
 export type UseAppliedSearchProps = readonly [
@@ -151,31 +185,8 @@ export type UseDataViewsResult<
   readonly filters: FilterHandles<TFields>;
 };
 
-/**
- * What `useDataViewsFilter` takes: the collection witness, then the filtered
- * field and its operator, both checked against the collection's schema.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type UseDataViewsFilterProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TField extends keyof FilterHandles<TFields> & string,
-  TOperator extends keyof FilterHandles<TFields>[TField] & PredicateOperator,
-  TRow extends object = RowRecord,
-> = readonly [
-  collection: Collection<TFields, TRow>,
-  field: TField,
-  operator: TOperator,
-];
-
-/**
- * What `useDataViewsFilter` returns: one filter of the root, read and edited.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type UseDataViewsFilterResult<TApplied> = {
+/** What `useFilterHandle` returns: one filter handle, read and edited. */
+export type UseFilterHandleResult<TApplied> = {
   /** The text in the filter's input, as last edited. */
   readonly input: string;
   /** The filter's applied semantic value, or empty when no predicate stands. */
@@ -196,7 +207,3 @@ export type UseDataViewsFilterResult<TApplied> = {
 export type UseFilterHandleProps<TApplied> = readonly [
   handle: FilterHandle<TApplied>,
 ];
-
-/** What `useFilterHandle` returns: one filter handle, read and edited. */
-export type UseFilterHandleResult<TApplied> =
-  UseDataViewsFilterResult<TApplied>;

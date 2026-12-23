@@ -1,13 +1,15 @@
 import type {
-  FieldKind,
   Predicate,
-  PredicateCondition,
-  PredicateEdit,
   PredicateOperand,
   QueryGroup,
   SchemaFieldDefinition,
   SourceRefusal,
 } from "@canonical/dataviews-core";
+import type {
+  FieldKind,
+  PredicateCondition,
+  PredicateEdit,
+} from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, Ref } from "react";
 import type { FilterButtonPanelHandle } from "../../../../../../../component/FilterButton/index.js";
 import type { PlacedConjunct } from "../../types.js";

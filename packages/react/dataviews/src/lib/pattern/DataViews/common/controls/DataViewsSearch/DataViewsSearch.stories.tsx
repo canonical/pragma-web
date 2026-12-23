@@ -15,7 +15,8 @@ import {
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
 import DataViews from "../../../Provider.js";
-import { createColumns, DataTable } from "../../renderers/DataTable/index.js";
+import { createColumns } from "../../renderers/DataTable/index.js";
+import { DataViewsTable } from "../../renderers/DataViewsTable/index.js";
 import Component from "./DataViewsSearch.js";
 import type { DataViewsSearchProps } from "./types.js";
 
@@ -55,10 +56,10 @@ const columnsCode = `const columns = createColumns({
 
 const composition = `<DataViews provider={provider}>
   <DataViewsSearch label="Search machines" />
-  <DataTable provider={provider} columns={columns} label="Machines" />
+  <DataViewsTable provider={provider} columns={columns} label="Machines" />
 </DataViews>`;
 
-const parts = ["DataTable", "DataViews", "createColumns"];
+const parts = ["DataViewsTable", "DataViews", "createColumns"];
 
 /** The query the location carries, shown the way an address bar would. */
 function QueryInTheLocation({
@@ -94,7 +95,7 @@ function SearchedMachines({
       {navigation === undefined ? null : (
         <QueryInTheLocation navigation={navigation} />
       )}
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={columns}
         label="Machines"

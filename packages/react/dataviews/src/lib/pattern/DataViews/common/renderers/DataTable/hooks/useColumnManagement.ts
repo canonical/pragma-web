@@ -1,21 +1,21 @@
 import type {
-  JsonValue,
-  PreferencePatch,
   QueryState,
   ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
-  ViewPresentation,
-  ViewsState,
 } from "@canonical/dataviews-core";
 import {
   type ColumnCommandConfig,
   hideColumn,
+  type JsonValue,
   moveColumn,
+  type PreferencePatch,
   resolveColumnArrangement,
   showColumn,
   spellColumnArrangement,
   spellTableId,
+  type ViewPresentation,
+  type ViewsState,
 } from "@canonical/dataviews-core/bindings";
 import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import {

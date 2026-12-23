@@ -1,5 +1,4 @@
 import type {
-  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
@@ -19,10 +18,10 @@ type OwnProps<
   /** The provider owning this collection's query, result and selection. */
   readonly provider: DataViewsProvider<TFields, TRow>;
   /**
-   * The columns, in declared order; the presentation decides which show and
-   * where.
+   * The columns, in declared order, from `createColumns`; the presentation
+   * decides which show and where.
    */
-  readonly columns: readonly DataTableColumn<NoInfer<TRow>>[];
+  readonly columns: DeclaredColumns<TRow>;
   /** The table's accessible name. */
   readonly label: string;
   /** Render a leading selection column backed by the provider's selection. */
@@ -31,7 +30,7 @@ type OwnProps<
    * Names a record's checkbox, and its row where a column heads it, over
    * the row header's text; a blank name counts as none. Read by identity.
    */
-  readonly getRowLabel?: (row: TRow, rowId: string) => string;
+  readonly getRowLabel?: (row: NoInfer<TRow>, rowId: string) => string;
   /** Replaces a status's message text. */
   readonly renderStatus?: (status: DisplayStatus) => ReactNode;
   /** Mounts only the rows near the viewport, from `virtualizeRows`. */
@@ -48,8 +47,6 @@ type OwnProps<
    * as none.
    */
   readonly id?: string | undefined;
-  /** Beneath the rows, inside the table's border; sticky, its content flush. */
-  readonly footer?: ReactNode;
   /**
    * The `<table>`'s own attributes, less what the table sets itself: its
    * id, name, role, busy state, row count, tab stop and ref. `className`
@@ -95,27 +92,6 @@ export type ScopedDataTableProps<
     /** A standalone table's own live region. */
     readonly announcer?: ReactNode;
   };
-
-/**
- * DataTable props: the root's, less `children`, `role` and the ARIA
- * naming the table takes from `label`. `className` and `style` merge with
- * the root's own; the `<table>`'s attributes go in `tableProps`.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type DataTableProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = Omit<
-  ScopedDataTableProps<TFields, TRow>,
-  "messages" | "names" | "announce" | "announcer"
-> & {
-  /** The words the table renders and announces, over the English record. */
-  readonly messages?: Partial<DataViewsMessages>;
-  /** The names of the collection's data, in the reader's language. */
-  readonly labels?: DataViewsLabels<TFields>;
-};
 
 /** The brand of a column list `createColumns` returned; never exported. */
 declare const declaredOver: unique symbol;

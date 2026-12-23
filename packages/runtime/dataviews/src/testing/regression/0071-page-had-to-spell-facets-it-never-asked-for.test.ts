@@ -41,7 +41,7 @@ describe("regression 0071 — a page had to spell facets it never asked for", ()
       source,
     });
     const release = provider.observe();
-    expect(provider.store.answer.state.get().result.facets).toEqual({});
+    expect(provider.store.result.state.get().outcome.facets).toEqual({});
     release();
   });
 

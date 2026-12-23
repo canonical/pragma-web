@@ -34,7 +34,7 @@ describe("regression 0030 — hydrated rows were asked for again", () => {
     expect(drawn.result.status).toBe("ready");
     const published: string[] = [];
     readProviderHost(provider).state.subscribe(() => {
-      published.push(provider.store.answer.state.get().result.status);
+      published.push(provider.store.result.state.get().outcome.status);
     });
 
     const release = provider.observe();
@@ -46,7 +46,7 @@ describe("regression 0030 — hydrated rows were asked for again", () => {
       { id: "a", cpu: 1 },
       { id: "b", cpu: 2 },
     ]);
-    expect(provider.store.answer.state.get().rows.ids).toEqual(["a", "b"]);
+    expect(provider.store.result.state.get().rows.ids).toEqual(["a", "b"]);
     release();
   });
 });

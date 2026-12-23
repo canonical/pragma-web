@@ -1,9 +1,12 @@
-import type { ReadonlyChannel, VisitGroup } from "@canonical/dataviews-core";
+import type {
+  ReadonlyChannel,
+  SelectionGroup,
+} from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 
 type OwnProps = {
-  /** The store's visit, whose selection the checkbox adds to and removes from. */
-  readonly visit: VisitGroup;
+  /** The store's selection, which the checkbox adds to and removes from. */
+  readonly selection: SelectionGroup;
   /**
    * The displayed row identities — the scope this control acts on. Passed
    * as the channel, not its value: this is the only consumer of it, so a

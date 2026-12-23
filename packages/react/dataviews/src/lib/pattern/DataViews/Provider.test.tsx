@@ -14,8 +14,8 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ReactElement, type ReactNode, StrictMode } from "react";
 import { describe, expect, it } from "vitest";
-import type { DataTableColumn } from "./common/renderers/DataTable/index.js";
-import useDataViewsFilter from "./hooks/useDataViewsFilter.js";
+import { createColumns } from "./common/renderers/DataTable/index.js";
+import { useDataViews, useFilterHandle } from "./hooks/index.js";
 import { DataViewsPagination, DataViewsTable } from "./index.js";
 import DataViews from "./Provider.js";
 
@@ -33,7 +33,7 @@ const listLive = (source: ReturnType<typeof createMachineProvider>["source"]) =>
 
 /** A control over the `cores` lower bound, as a child of one root. */
 const CoresFilter = ({ name }: { name: string }): ReactElement => {
-  const filter = useDataViewsFilter(machines, "cores", "gte");
+  const filter = useFilterHandle(useDataViews(machines).filters.cores.gte);
   return (
     <div>
       <input
@@ -49,7 +49,10 @@ const CoresFilter = ({ name }: { name: string }): ReactElement => {
   );
 };
 
-const columns: readonly DataTableColumn[] = [{ id: "name", header: "Name" }];
+const columns = createColumns({
+  collection: machines,
+  columns: [{ field: "name", header: "Name" }],
+});
 
 describe("DataViews root", () => {
   it("carries its public name, which React's tools show", () => {

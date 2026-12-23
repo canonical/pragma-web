@@ -12,8 +12,9 @@ const isElsewhere = (event: Event): boolean =>
 
 /**
  * Do something to an element, and fail where a browser would then leave the
- * page: by a link or a form whose event no handler kept. A press with a key held opens a link beside the
- * page, so it fails where a handler keeps that one.
+ * page: by a link or a form whose event no handler kept. A press with a key
+ * held opens a link beside the page, so it fails where a handler keeps that
+ * one.
  *
  * @throws With where the page would go, or what was kept from opening.
  * @note Impure: listens to the page while it acts.

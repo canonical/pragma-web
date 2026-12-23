@@ -1,4 +1,4 @@
-import type { AnswerState, Count } from "@canonical/dataviews-core";
+import type { Count, ResultGroupState } from "@canonical/dataviews-core";
 import { UNCOUNTED } from "../constants.js";
 
 /**
@@ -8,15 +8,15 @@ import { UNCOUNTED } from "../constants.js";
  * beside a failure or a withheld query does. The one reading of the count
  * the bar both shows and says. Pure.
  *
- * @param answer - The provider's answer state.
+ * @param result - The state of the store's result.
  * @returns The count, or null while pending.
  */
 export default function readAnswerCount(
-  answer: AnswerState<object>,
+  result: ResultGroupState<object>,
 ): Count | null {
-  if (answer.pendingRequestId !== null) return null;
-  if (!answer.resultMatchesQuery || answer.result.status !== "ready") {
+  if (result.pendingRequestId !== null) return null;
+  if (!result.resultMatchesQuery || result.outcome.status !== "ready") {
     return UNCOUNTED;
   }
-  return answer.result.counts?.matched ?? UNCOUNTED;
+  return result.outcome.counts?.matched ?? UNCOUNTED;
 }

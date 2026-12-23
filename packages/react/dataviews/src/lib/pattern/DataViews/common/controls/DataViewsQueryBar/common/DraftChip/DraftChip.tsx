@@ -1,4 +1,4 @@
-import { readCondition } from "@canonical/dataviews-core";
+import { readCondition } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { QueryChip } from "../../../../../../../component/QueryChip/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";

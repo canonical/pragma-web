@@ -20,8 +20,6 @@ const componentCssClassName = "ds query-chip";
  * the matchers of a rule. It knows nothing about queries: its host composes
  * the parts and hears which one was activated.
  *
- * `import { QueryChip } from "@canonical/dataviews-react";`
- *
  * @implements ds:global_dataviews.component.query_chip
  *
  * @experimental Its block is a draft; the component may change.

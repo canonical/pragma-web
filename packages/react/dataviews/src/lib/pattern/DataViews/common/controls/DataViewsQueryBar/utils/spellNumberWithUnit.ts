@@ -1,4 +1,4 @@
-import type { NumberUnits } from "@canonical/dataviews-core";
+import type { NumberUnits } from "@canonical/dataviews-core/bindings";
 
 /**
  * A number in base units as a reader would write it: in the largest display

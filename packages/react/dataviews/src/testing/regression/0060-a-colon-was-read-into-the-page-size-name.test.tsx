@@ -9,12 +9,12 @@
 import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
+import { DataViewsPagination } from "../../lib/pattern/DataViews/common/controls/DataViewsPagination/index.js";
 
 describe("regression 0060 — a colon was read into the page size name", () => {
   it("names the page size select by its words alone", () => {
     const { provider } = createMachineProvider();
-    render(<PaginationBar provider={provider} />);
+    render(<DataViewsPagination provider={provider} />);
     const size = screen.getByRole<HTMLSelectElement>("combobox", {
       name: "Items per page",
     });

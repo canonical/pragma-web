@@ -30,7 +30,7 @@ const mount = (
 
 const select = (provider: MachineProvider, ids: string[]): void => {
   act(() => {
-    provider.store.visit.selection.add(ids);
+    provider.store.selection.add(ids);
   });
 };
 
@@ -66,7 +66,7 @@ describe("DataViewsActionBar", () => {
       screen.getByRole("button", { name: "Deselect 2 items" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.store.visit.selection.remove(["m9"]);
+      provider.store.selection.remove(["m9"]);
     });
     expect(getBar()).toHaveTextContent("1 item selected");
     expect(
@@ -92,7 +92,7 @@ describe("DataViewsActionBar", () => {
     mount(provider);
     select(provider, ["m1", "m2"]);
     fireEvent.click(screen.getByRole("button", { name: "Deselect 2 items" }));
-    expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
+    expect(provider.store.selection.state.get().ids.size).toBe(0);
     expect(screen.queryByRole("group")).toBeNull();
   });
 
@@ -208,7 +208,7 @@ describe("DataViewsActionBar", () => {
     const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
     elsewhere.focus();
     act(() => {
-      provider.store.visit.selection.clear();
+      provider.store.selection.clear();
     });
     expect(elsewhere).toHaveFocus();
   });
@@ -255,7 +255,7 @@ describe("DataViewsActionBar", () => {
     deselect.focus();
     deselect.blur();
     act(() => {
-      provider.store.visit.selection.clear();
+      provider.store.selection.clear();
     });
     expect(before).not.toHaveFocus();
   });
@@ -279,7 +279,7 @@ describe("DataViewsActionBar", () => {
     before.blur();
     screen.getByRole("button", { name: "Deselect 1 item" }).focus();
     act(() => {
-      provider.store.visit.selection.clear();
+      provider.store.selection.clear();
     });
     expect(document.body).toHaveFocus();
   });

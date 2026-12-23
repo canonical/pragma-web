@@ -71,7 +71,6 @@ import {
 import {
   useColumnArrangement,
   useColumnManagement,
-  useFooterReserve,
   useHeaderSort,
   useTableArrangement,
   useTableGeometry,
@@ -80,7 +79,7 @@ import {
 import type { ScopedDataTableProps } from "./types.js";
 import "./styles.css";
 
-/** The root: one border around the table and its footer. */
+/** The root: one border around the table. */
 const componentCssClassName = "ds data-table";
 
 /**
@@ -90,12 +89,8 @@ const componentCssClassName = "ds data-table";
  */
 const tableCssClassName = "table dense";
 
-/** Whether a footer node draws anything: `cond && <X />` leaves it out. */
-const isDrawn = (node: ReactNode): boolean =>
-  node !== undefined &&
-  node !== null &&
-  !(typeof node === "string" && node.trim() === "") &&
-  typeof node !== "boolean";
+/** The root has no attachment of its own: only the caller's ref takes it. */
+const attachNothing = (): undefined => undefined;
 
 /** One identity for a source that orders by nothing. */
 const NO_SORTABLE_FIELDS: readonly string[] = Object.freeze([]);
@@ -126,8 +121,8 @@ const renderVirtualizedBody = (
  *
  * @implements ds:apps.pattern.datatable
  *
- * @note Impure: observes the provider, the grid interaction and the
- * footer's size while mounted.
+ * @note Impure: observes the provider and the grid interaction while
+ * mounted.
  */
 export default function ScopedDataTable<
   TFields extends readonly SchemaFieldDefinition[],
@@ -141,7 +136,6 @@ export default function ScopedDataTable<
   renderStatus,
   virtualization,
   settings,
-  footer,
   messages,
   names,
   announce,
@@ -155,7 +149,7 @@ export default function ScopedDataTable<
 }: ScopedDataTableProps<TFields, TRow>): ReactElement {
   if (!isDataViewsProvider(provider)) {
     throw new Error(
-      "DataTable requires a provider created by createDataViewsProvider",
+      "DataViewsTable requires a provider created by createDataViewsProvider",
     );
   }
   const hasSettings = isValidElement(settings);
@@ -166,7 +160,7 @@ export default function ScopedDataTable<
     hasSettings,
     { id },
   );
-  assertColumnsOver(declaredColumns, provider.collection, "DataTable");
+  assertColumnsOver(declaredColumns, provider.collection, "DataViewsTable");
   // Each column headed, its own header or its field's label, and the row
   // header never hidden.
   const columns = useMemo(
@@ -252,12 +246,12 @@ export default function ScopedDataTable<
   const geometry = useTableGeometry(layout, interaction, columnIds);
   const scopes = useRowScopes(provider, fields);
   const query = useDataViewsValue(provider.store.query.state);
-  const answer = useDataViewsValue(provider.store.answer.state);
+  const result = useDataViewsValue(provider.store.result.state);
   // The core's answer, held at one reference while it says the same thing,
   // so the entries are listed again only when a row identity or the status
   // changes.
   const status = useStableValue(
-    resolveDisplayStatus(query, answer),
+    resolveDisplayStatus(query, result),
     areDisplayStatusesEqual,
   );
   const ids = useDataViewsValue(scopes.ids);
@@ -269,7 +263,7 @@ export default function ScopedDataTable<
   );
   // Busy while a request is in flight, and only then: the root says so
   // over retained rows as over none.
-  const busy = answer.pendingRequestId !== null;
+  const busy = result.pendingRequestId !== null;
 
   // The header row's sort: the ordering in force and what each column shows
   // of it, the column that claims it, refusals, no-JS destinations, and the
@@ -288,15 +282,6 @@ export default function ScopedDataTable<
   // and every change to them is announced. The header row takes the focus a
   // hidden column's own controls leave.
   const headerRow = useRef<HTMLTableRowElement>(null);
-  // The frame and its footer, whose measured height the frame keeps clear.
-  const frame = useRef<HTMLDivElement>(null);
-  const holdFrame = useCallback((node: HTMLDivElement) => {
-    frame.current = node;
-    return undefined;
-  }, []);
-  const footerBox = useRef<HTMLDivElement>(null);
-  const footerDrawn = isDrawn(footer);
-  useFooterReserve(frame, footerBox, footerDrawn);
   const {
     settings: columnSettings,
     readOffers,
@@ -336,10 +321,9 @@ export default function ScopedDataTable<
     ],
   );
 
-  // The frame is the root, so a caller's ref is merged onto it beside the
-  // frame's own. The merge holds the caller's ref behind one identity, so
-  // a ref rebuilt per render never re-attaches the frame.
-  const attachFrame = useMergedRef(holdFrame, { ref });
+  // The caller's ref, held behind one identity, so a ref rebuilt per render
+  // never re-attaches the root.
+  const attachRoot = useMergedRef(attachNothing, { ref });
   // The table's own container ref: the solver measures it.
   const attachTable = useMergedRef(geometry.attach);
 
@@ -432,7 +416,7 @@ export default function ScopedDataTable<
       <DataLabelsContext value={names}>
         <div
           {...rest}
-          ref={attachFrame}
+          ref={attachRoot}
           className={[componentCssClassName, className]
             .filter(Boolean)
             .join(" ")}
@@ -470,7 +454,7 @@ export default function ScopedDataTable<
               >
                 {selectable ? (
                   <SelectAllCell
-                    visit={provider.store.visit}
+                    selection={provider.store.selection}
                     ids={scopes.ids}
                     reserve={geometry.reserve}
                   />
@@ -531,16 +515,11 @@ export default function ScopedDataTable<
               renderVirtualizedBody(virtualization, {
                 entries,
                 renderEntry,
-                answer: provider.store.answer.state,
+                result: provider.store.result.state,
                 tracks: geometry.template,
               })
             )}
           </table>
-          {footerDrawn ? (
-            <div ref={footerBox} className="footer">
-              {footer}
-            </div>
-          ) : null}
           {announcer}
         </div>
       </DataLabelsContext>

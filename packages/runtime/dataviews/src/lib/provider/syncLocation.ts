@@ -24,6 +24,13 @@ import type { LocationSync, LocationSyncConfig, Transition } from "./types.js";
 /** What a reset that lands leaves refused. */
 const NO_ISSUES: readonly QueryIssue[] = Object.freeze([]);
 
+/** The refused clauses less those of one parameter. */
+const omitIssue = (
+  issues: readonly QueryIssue[],
+  parameter: string,
+): readonly QueryIssue[] =>
+  Object.freeze(issues.filter((issue) => issue.parameter !== parameter));
+
 /** The clauses of a decoding that narrow the result, which withhold it. */
 const listNarrowing = (decoded: DecodedQuery): readonly QueryIssue[] =>
   decoded.issues.filter(isNarrowingIssue);
@@ -530,10 +537,15 @@ export default function syncLocation<
   return {
     issues: protectChannel(issues),
     clearRefused(parameter: string, history: HistoryMode): void {
+      // Refused when the provider was built: kept in no location, so it
+      // leaves the report here, or the next read would report it again.
+      keptIssues =
+        keptIssues === null ? null : omitIssue(keptIssues, parameter);
       const params = readSpellingBase();
       const next = omitArrangementParams(params);
       next.delete(parameter);
       if (next.toString() === params.toString()) {
+        issues.set(omitIssue(issues.get(), parameter));
         return;
       }
       writeLocation(next, history);

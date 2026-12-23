@@ -3,12 +3,14 @@ import type {
   DataViewsMessages,
   Facet,
   PredicateOperand,
-  Schema,
   SchemaFieldDefinition,
   SourceCapabilities,
 } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
-import { listOfferedOperators } from "@canonical/dataviews-core/bindings";
+import {
+  listOfferedOperators,
+  type ResolvedLabels,
+  type Schema,
+} from "@canonical/dataviews-core/bindings";
 import type { UseFacetsResult } from "../../../../../../hooks/index.js";
 import { listFacetOptions } from "../../../utils/index.js";
 import { OPERATOR_SYMBOLS } from "../constants.js";

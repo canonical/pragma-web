@@ -1,9 +1,7 @@
-import type {
-  PredicateRef,
-  QueryDestination,
-  QueryState,
-} from "@canonical/dataviews-core";
+import type { QueryState } from "@canonical/dataviews-core";
 import {
+  type PredicateRef,
+  type QueryDestination,
   spellWireKey,
   spellWireValues,
 } from "@canonical/dataviews-core/bindings";

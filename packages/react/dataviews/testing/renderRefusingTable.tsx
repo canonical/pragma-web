@@ -2,9 +2,11 @@ import {
   buildMachine,
   createMachineProvider,
   type MachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { DataTable } from "../src/lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../src/lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../src/lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import declareMachineOrdering from "./declareMachineOrdering.js";
 
 /**
@@ -27,13 +29,16 @@ export default function renderRefusingTable(): {
     capabilities: declareMachineOrdering(1),
   });
   render(
-    <DataTable
+    <DataViewsTable
       id="t"
       provider={provider}
-      columns={[
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status", sortable: true },
-      ]}
+      columns={createColumns({
+        collection: machines,
+        columns: [
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+        ],
+      })}
       label="Machines"
     />,
   );

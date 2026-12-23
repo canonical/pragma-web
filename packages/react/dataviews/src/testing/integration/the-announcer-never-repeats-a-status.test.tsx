@@ -14,6 +14,7 @@ import {
   installPopoverStandIn,
   type Machine,
   type MachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
@@ -23,7 +24,7 @@ import {
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsFilters,
@@ -32,10 +33,13 @@ import {
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name" },
-  { id: "cores", header: "Cores" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name" },
+    { field: "cores", header: "Cores" },
+  ],
+});
 
 /** Every part that speaks from a place of its own, over one provider. */
 const Composition = ({
@@ -46,12 +50,8 @@ const Composition = ({
   <DataViews provider={provider}>
     <DataViewsFilters />
     <DataViewsSavedViews />
-    <DataViewsTable
-      id="t"
-      columns={columns}
-      label="Machines"
-      footer={<DataViewsPagination sizes={[1, 5]} />}
-    />
+    <DataViewsTable id="t" columns={columns} label="Machines" />
+    <DataViewsPagination sizes={[1, 5]} />
   </DataViews>
 );
 

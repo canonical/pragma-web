@@ -21,12 +21,12 @@ describe("readAnswerCount", () => {
   it("reads null while a request is pending", () => {
     const { provider } = createMachineProvider();
     provider.observe();
-    expect(readAnswerCount(provider.store.answer.state.get())).toBeNull();
+    expect(readAnswerCount(provider.store.result.state.get())).toBeNull();
   });
 
   it("reads the matched count once the result answers the query", () => {
     const { provider } = settle();
-    expect(readAnswerCount(provider.store.answer.state.get())).toEqual({
+    expect(readAnswerCount(provider.store.result.state.get())).toEqual({
       kind: "exact",
       value: 2,
     });
@@ -34,20 +34,20 @@ describe("readAnswerCount", () => {
 
   it("reads unknown where the result answers another query, failed or counts nothing", () => {
     const { provider } = settle();
-    const settled = provider.store.answer.state.get();
+    const settled = provider.store.result.state.get();
     expect(readAnswerCount({ ...settled, resultMatchesQuery: false })).toEqual({
       kind: "unknown",
     });
     expect(
       readAnswerCount({
         ...settled,
-        result: { ...settled.result, status: "failed" } as never,
+        outcome: { ...settled.outcome, status: "failed" } as never,
       }),
     ).toEqual({ kind: "unknown" });
     expect(
       readAnswerCount({
         ...settled,
-        result: { ...settled.result, counts: null },
+        outcome: { ...settled.outcome, counts: null },
       }),
     ).toEqual({ kind: "unknown" });
   });

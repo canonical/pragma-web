@@ -10,11 +10,13 @@
 import {
   buildMachine,
   createMachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { declareMachineOrdering } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0022 — a refusal was recorded over a later ordering", () => {
   it("drops the reason when the same event changes the ordering after the refusal", () => {
@@ -39,13 +41,16 @@ describe("regression 0022 — a refusal was recorded over a later ordering", () 
       document.removeEventListener("click", sortOnShift);
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );

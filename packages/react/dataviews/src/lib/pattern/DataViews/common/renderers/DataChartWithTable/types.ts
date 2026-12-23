@@ -7,9 +7,9 @@ import type {
 } from "@canonical/dataviews-core";
 import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
-import type { ConnectedColumns } from "../../../types.js";
 import type { DataChartProps } from "../DataChart/index.js";
-import type { DataTableColumn, DataTableProps } from "../DataTable/index.js";
+import type { DeclaredColumns } from "../DataTable/index.js";
+import type { DataViewsTableProps } from "../DataViewsTable/index.js";
 
 type OwnProps<
   TFields extends readonly SchemaFieldDefinition[],
@@ -24,7 +24,7 @@ type OwnProps<
   >;
   /** The table's own props, less the provider and the words, which it takes from here. */
   readonly tableProps: Omit<
-    DataTableProps<TFields, TRow>,
+    DataViewsTableProps<TFields, TRow>,
     "provider" | "messages" | "labels"
   >;
   /** The switch's accessible name, naming its choice too. Defaults to the messages' `renderer`. */
@@ -78,8 +78,7 @@ type Standalone<TRow extends object> = DataChartWithTableProps<
 /**
  * Props of the connected chart with its table: the standalone's own, less
  * the provider and the words, which come from the enclosing root. The
- * table's columns from `createColumns` type `TRow`; plain columns read
- * `RowRecord`.
+ * table's columns type `TRow`.
  *
  * @experimental Pre-release: a work-in-progress prototype, not admitted to
  * the package root; its shape may change or it may be withdrawn.
@@ -89,6 +88,6 @@ export type DataViewsDataChartWithTableProps<TRow extends object = RowRecord> =
     /** The table's own props, less the provider and the words. */
     readonly tableProps: Omit<Standalone<TRow>["tableProps"], "columns"> & {
       /** The table's columns, in declared order. */
-      readonly columns: ConnectedColumns<TRow, DataTableColumn<NoInfer<TRow>>>;
+      readonly columns: DeclaredColumns<TRow>;
     };
   };

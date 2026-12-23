@@ -182,8 +182,8 @@ function CountsBesideFiltersMachines({
         columns={columns}
         label="Machines"
         getRowLabel={(row) => row.name}
-        footer={<DataViewsPagination sizes={[5, 10]} />}
       />
+      <DataViewsPagination sizes={[5, 10]} />
     </>
   );
 }
@@ -216,11 +216,8 @@ export const CountsBesideFilters: Story = {
     render: `<DataViews provider={provider}>
   <DataViewsFilters />
   <DataChart type="bar" field="status" label="Machines by status" />
-  <DataViewsTable
-    columns={columns}
-    label="Machines"
-    footer={<DataViewsPagination sizes={[5, 10]} />}
-  />
+  <DataViewsTable columns={columns} label="Machines" />
+  <DataViewsPagination sizes={[5, 10]} />
 </DataViews>`,
   }),
   play: async ({ canvas }) => {

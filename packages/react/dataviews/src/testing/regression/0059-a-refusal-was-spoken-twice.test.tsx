@@ -13,6 +13,7 @@ import {
   buildMachine,
   createMachineProvider,
   fakeAnnouncerClock,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -21,7 +22,7 @@ import {
   declareMachineOrdering,
   readAnnouncements,
 } from "../../../testing/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsFilters,
@@ -32,10 +33,13 @@ import {
 
 const REFUSED = "Sort unchanged: this source orders by at most 1 term.";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+  ],
+});
 
 /**
  * A whole composition with Name sorted and a Shift-activated Status refused
@@ -58,12 +62,8 @@ const refuseInComposition = async (): Promise<{
     <DataViews provider={provider}>
       <DataViewsFilters />
       <DataViewsSavedViews />
-      <DataViewsTable
-        id="t"
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination />}
-      />
+      <DataViewsTable id="t" columns={columns} label="Machines" />
+      <DataViewsPagination />
     </DataViews>,
   );
   const table = within(screen.getByRole("table", { name: "Machines" }));

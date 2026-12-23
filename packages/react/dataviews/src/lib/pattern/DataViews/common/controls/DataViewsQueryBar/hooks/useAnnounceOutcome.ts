@@ -13,7 +13,7 @@ import type {
  * waiting, so only the last is said.
  *
  * @returns The function that says an outcome.
- * @note Impure: subscribes to the provider's answer state while mounted.
+ * @note Impure: subscribes to the store's result while mounted.
  */
 export default function useAnnounceOutcome(
   ...[provider, announce]: UseAnnounceOutcomeProps
@@ -23,14 +23,14 @@ export default function useAnnounceOutcome(
   const sayIfSettled = useCallback((): void => {
     const words = waiting.current;
     if (words === null) return;
-    const count = readAnswerCount(provider.store.answer.state.get());
+    const count = readAnswerCount(provider.store.result.state.get());
     if (count === null) return;
     waiting.current = null;
     announce(words(count));
   }, [provider, announce]);
 
   useEffect(
-    () => provider.store.answer.state.subscribe(sayIfSettled),
+    () => provider.store.result.state.subscribe(sayIfSettled),
     [provider, sayIfSettled],
   );
 

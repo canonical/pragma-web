@@ -86,13 +86,12 @@ const CardItem = <TRow extends object>({
             checked={selected}
             aria-label={messages.selectRow(name)}
             onChange={() => {
-              provider.store.visit.selection.toggle(channels.id);
+              provider.store.selection.toggle(channels.id);
             }}
           />
         ) : null}
         <span id={titleId} className="title">
           <FieldValue
-            provider={provider}
             channels={channels}
             field={title}
             readApplicability={readApplicability}
@@ -107,7 +106,6 @@ const CardItem = <TRow extends object>({
                 <dt>{field.header}</dt>
                 <dd>
                   <FieldValue
-                    provider={provider}
                     channels={channels}
                     field={field}
                     readApplicability={readApplicability}

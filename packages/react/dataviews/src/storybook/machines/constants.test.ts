@@ -49,8 +49,8 @@ describe("constants", () => {
     columns={columns}
     label="Machines"
     getRowLabel={nameMachine}
-    footer={<DataViewsPagination sizes={[5, 10]} />}
   />
+  <DataViewsPagination sizes={[5, 10]} />
 </DataViews>`);
     });
   });

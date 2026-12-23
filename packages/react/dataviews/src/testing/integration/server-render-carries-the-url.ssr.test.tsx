@@ -111,6 +111,6 @@ describe("a server render of the connected composition", () => {
     expect(markup).not.toMatch(/host-\d{3}/);
     // Nothing started: only an execution could answer it.
     expect(source.calls).toHaveLength(0);
-    expect(provider.store.answer.state.get().result.status).toBe("pending");
+    expect(provider.store.result.state.get().outcome.status).toBe("pending");
   });
 });

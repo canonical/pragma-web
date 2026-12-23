@@ -10,10 +10,12 @@
 import {
   buildMachine,
   createMachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0018 — a resize handle focusable before hydration", () => {
   it("sends no separator and nothing focusable for a resizable column", () => {
@@ -21,13 +23,16 @@ describe("regression 0018 — a resize handle focusable before hydration", () =>
       rows: [buildMachine("m-1", "alpha")],
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", resizable: true },
-          { id: "status", header: "Status" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", resizable: true },
+            { field: "status", header: "Status" },
+          ],
+        })}
         label="Machines"
       />,
     );

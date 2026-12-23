@@ -55,7 +55,7 @@ describe("regression 0123 — a refused link clause widened the query", () => {
     expect(
       resolveDisplayStatus(
         provider.store.query.state.get(),
-        provider.store.answer.state.get(),
+        provider.store.result.state.get(),
       ),
     ).toEqual({
       status: "refused",

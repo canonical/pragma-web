@@ -1,4 +1,4 @@
-import { createSchema } from "@canonical/dataviews-core";
+import { createCollection } from "@canonical/dataviews-core";
 import {
   resolveLabels,
   resolveMessages,
@@ -7,11 +7,14 @@ import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
 import speakClause from "./speakClause.js";
 
-const schema = createSchema([
-  { field: "status", kind: "choices", options: ["ready", "deployed"] },
-  { field: "cores", kind: "number" },
-  { field: "owner", kind: "presence" },
-]);
+const schema = createCollection({
+  identify: ({ id }: { readonly id: string }) => id,
+  fields: [
+    { field: "status", kind: "choices", options: ["ready", "deployed"] },
+    { field: "cores", kind: "number" },
+    { field: "owner", kind: "presence" },
+  ],
+}).schema;
 const messages = resolveMessages();
 const names = resolveLabels(machines);
 

@@ -1,4 +1,4 @@
-import type { QueryIssue } from "@canonical/dataviews-core";
+import type { QueryIssue } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import dropRefusedParams from "./dropRefusedParams.js";
 

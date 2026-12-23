@@ -63,17 +63,17 @@ export default function ScopedRecordList<
   const scopes = useMemo(
     () =>
       createRowScopes({
-        answer: scope.store.answer.state,
-        visit: scope.store.visit.state,
+        result: scope.store.result.state,
+        selection: scope.store.selection.state,
         fields: NO_FIELDS,
       }),
     [scope.store],
   );
   useEffect(() => scopes.observe(), [scopes]);
   const query = useDataViewsValue(scope.store.query.state);
-  const answer = useDataViewsValue(scope.store.answer.state);
+  const result = useDataViewsValue(scope.store.result.state);
   const ids = useDataViewsValue(scopes.ids);
-  const status = resolveDisplayStatus(query, answer);
+  const status = resolveDisplayStatus(query, result);
   const entries = listDisplayEntries({ rowIds: ids, status });
   // Why the last sort changed nothing, in the source's words.
   const [refused, setRefused] = useState<readonly string[] | null>(null);
@@ -98,7 +98,7 @@ export default function ScopedRecordList<
       {...rest}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       aria-label={label}
-      aria-busy={answer.pendingRequestId !== null}
+      aria-busy={result.pendingRequestId !== null}
     >
       {scripted && sortBy !== undefined && sortable !== undefined ? (
         <fieldset>
@@ -131,7 +131,7 @@ export default function ScopedRecordList<
             <RecordItem
               key={entry.id}
               channels={scopes.readRow(entry.rowId)}
-              visit={scope.store.visit}
+              selection={scope.store.selection}
               nameRecord={nameRecord}
               selectable={selectable && scripted}
               messages={words}

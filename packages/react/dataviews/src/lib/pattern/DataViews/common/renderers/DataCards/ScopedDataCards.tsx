@@ -84,9 +84,9 @@ export default function ScopedDataCards<
   const scopes = useRowScopes(provider, names);
   const { readApplicability } = readProviderHost(provider);
   const query = useDataViewsValue(provider.store.query.state);
-  const answer = useDataViewsValue(provider.store.answer.state);
+  const result = useDataViewsValue(provider.store.result.state);
   const status = useStableValue(
-    resolveDisplayStatus(query, answer),
+    resolveDisplayStatus(query, result),
     areDisplayStatusesEqual,
   );
   const ids = useDataViewsValue(scopes.ids);
@@ -122,10 +122,13 @@ export default function ScopedDataCards<
             .filter(Boolean)
             .join(" ")}
           aria-label={label}
-          aria-busy={answer.pendingRequestId !== null}
+          aria-busy={result.pendingRequestId !== null}
         >
           {selectable ? (
-            <SelectAllOnPage visit={provider.store.visit} ids={scopes.ids} />
+            <SelectAllOnPage
+              selection={provider.store.selection}
+              ids={scopes.ids}
+            />
           ) : null}
           {status === null ? null : (
             <StatusItem status={status} renderStatus={showStatus} />

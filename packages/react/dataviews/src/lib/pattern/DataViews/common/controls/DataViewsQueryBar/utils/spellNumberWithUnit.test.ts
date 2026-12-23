@@ -1,4 +1,5 @@
-import { createSchema, type NumberUnits } from "@canonical/dataviews-core";
+import { createCollection } from "@canonical/dataviews-core";
+import type { NumberUnits } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import spellNumberWithUnit from "./spellNumberWithUnit.js";
 
@@ -46,9 +47,10 @@ describe("spellNumberWithUnit", () => {
   });
 
   describe("read back as the field reads typed text", () => {
-    const schema = createSchema([
-      { field: "memory", kind: "number", units: MEMORY },
-    ]);
+    const schema = createCollection({
+      identify: ({ id }: { readonly id: string }) => id,
+      fields: [{ field: "memory", kind: "number", units: MEMORY }],
+    }).schema;
     const readBack = (text: string): number => {
       const validation = schema.validateInput("memory", text);
       if (validation.status !== "valid") {

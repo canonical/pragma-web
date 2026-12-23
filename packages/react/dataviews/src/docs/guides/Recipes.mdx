@@ -1,17 +1,20 @@
-import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import spellPublicImports from "../../storybook/spellPublicImports";
 import * as Stories from "./Composition.stories";
+import startOverSource from "./common/StartOver/StartOver.tsx?raw";
+import startOverTypes from "./common/StartOver/types.ts?raw";
 
 <Meta title="Documentation/Guides/Recipes" tags={["experimental"]} />
 
 # DataViews composition recipes
 
-A `DataViews` root mounts one provider for the parts inside it. The parts read the root: they take presentation choices — a name, visible field labels, the page sizes to offer — and never a second copy of the query, the window or the selection the provider already owns. Ordinary wrappers and your own components sit between them. The table's slots are `settings` and `footer`.
+A `DataViews` root mounts one provider for the parts inside it. The parts read the root: they take presentation choices — a name, visible field labels, the page sizes to offer — and never a second copy of the query, the window or the selection the provider already owns. Ordinary wrappers and your own components sit between them. The table's slot is `settings`.
 
 ## A whole screen
 
 Three declarations at module scope, one provider in state, and the parts. The **collection** is the schema and the record identity, declared once and named by every hook as its witness. The **provider** is built once over the collection, a source, and the ports it drives — a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something reads it: the first part to mount observes it, and that adopts the URL, runs the source and asks for the first page. Your own children read the root through `useDataViews(collection)`, at module scope, and take no provider prop.
 
-Each part comes in one of two forms. A **connected** part — every `DataViews*` part — reads the enclosing root and throws outside one. A **standalone** part — `DataTable`, `PaginationBar` — takes its provider explicitly and never reads context, so it behaves the same alone as it does here. Each standalone part has a connected twin taking its props less the provider: `DataViewsTable` and `DataViewsPagination` below are exactly that. Use the connected form inside a root, and the standalone form when there is no root to read.
+Every `DataViews*` part reads the enclosing root. `DataViewsTable` and `DataViewsPagination` also take a `provider`, for a table or a bar with no root to read: the one given wins over a root's.
 
 ```tsx
 import {
@@ -84,8 +87,8 @@ export function Machines() {
         label="Machines"
         selectable
         getRowLabel={nameMachine}
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
+      <DataViewsPagination sizes={[5, 10, 25]} />
       <DataViewsActionBar />
     </DataViews>
   );
@@ -126,7 +129,7 @@ The filters and the table's sortable columns offer nothing the source did not de
 
 ## One wrapper for every table
 
-Wrap the part to set `settings` and `footer` once:
+Wrap the parts to set the column settings and the page sizes once:
 
 ```tsx
 import {
@@ -135,20 +138,21 @@ import {
   DataViewsTable,
   type DataViewsTableProps,
 } from "@canonical/dataviews-react";
+import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import type { ReactElement } from "react";
 
-/** Every table in the app: column settings in its header, pages in its footer. */
+/** Every table in the app: column settings in its header, its pages beneath. */
 export default function AppTable<TRow extends object>(
-  props: Omit<DataViewsTableProps<TRow>, "settings" | "footer" | "id"> & {
-    readonly id: string;
-  },
+  props: Omit<
+    DataViewsTableProps<readonly SchemaFieldDefinition[], TRow>,
+    "provider" | "messages" | "labels" | "settings" | "id"
+  > & { readonly id: string },
 ): ReactElement {
   return (
-    <DataViewsTable
-      {...props}
-      settings={<DataTableSettingsMenu />}
-      footer={<DataViewsPagination sizes={[25, 50, 100]} />}
-    />
+    <>
+      <DataViewsTable {...props} settings={<DataTableSettingsMenu />} />
+      <DataViewsPagination sizes={[25, 50, 100]} />
+    </>
   );
 }
 ```
@@ -280,11 +284,8 @@ export function MachinesPage({
     <DataViews provider={provider}>
       <DataViewsSearch label="Search machines" />
       <DataViewsFilters />
-      <DataViewsTable
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
-      />
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination sizes={[5, 10, 25]} />
     </DataViews>
   );
 }
@@ -352,20 +353,10 @@ The story below arrives on a URL carrying `status=failed`. The URL wins when it 
 
 `useReset(store, options?)` gives `{ resettable, reset, href }`: whether a reset would change anything, the reset, and the adapter's href of the query it lands on. A bare reset is collection-wide: the query lands on the initial state, the viewer's preferences at the target in force clear, the selection empties and the generation ends. It ends the generation even while `resettable` is false. `href` is null in memory, and where `at` leaves the query out, so the link renders only where it leads somewhere:
 
-```tsx
-import { useReset } from "@canonical/dataviews-react";
+<Source code={spellPublicImports(startOverTypes)} language="ts" />
 
-function StartOver({ provider }: { readonly provider: MachineProvider }) {
-  const { resettable, reset, href } = useReset(provider.store);
-  const hydrated = useIsHydrated(); // false on the server and the first client frame
-  if (!resettable) return <span>Start over</span>;
-  if (!hydrated && href !== null) return <a href={href}>Start over</a>;
-  return (
-    <button type="button" onClick={reset}>
-      Start over
-    </button>
-  );
-}
-```
+<Source code={spellPublicImports(startOverSource)} language="tsx" />
+
+<Canvas of={Stories.StartingOver} sourceState="none" />
 
 Pass a config inline: it is keyed by its spelling, so `useReset(store, { at: ["query", "preferences.table.machines"] })` keeps `reset` stable across renders.

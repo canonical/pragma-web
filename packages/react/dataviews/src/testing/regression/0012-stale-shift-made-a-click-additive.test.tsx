@@ -10,11 +10,13 @@
 import {
   buildMachine,
   createMachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { declareMachineOrdering } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0012 — a stale Shift made a click additive", () => {
   it("forgets the Shift once its Enter is released or the control is left", () => {
@@ -23,13 +25,16 @@ describe("regression 0012 — a stale Shift made a click additive", () => {
       capabilities: declareMachineOrdering(3),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );

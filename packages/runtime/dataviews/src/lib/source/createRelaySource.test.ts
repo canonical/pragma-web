@@ -1429,10 +1429,10 @@ describe("createRelaySource", () => {
         initialState: buildInitialStateAt(buildPaged()),
       });
       expect(fetches).toHaveLength(0);
-      expect(provider.store.answer.state.get().result.status).toBe("idle");
+      expect(provider.store.result.state.get().outcome.status).toBe("idle");
       const release = provider.observe();
       expect(fetches).toHaveLength(1);
-      expect(provider.store.answer.state.get().result.status).toBe("pending");
+      expect(provider.store.result.state.get().outcome.status).toBe("pending");
       release();
     });
 
@@ -1488,20 +1488,20 @@ describe("createRelaySource", () => {
       const { environment, fetches, fetchAt } = createRelay();
       const { provider, shown, release } = createBound(environment);
       fetchAt(0).respond();
-      const before = provider.store.answer.state.get().result.provenance;
+      const before = provider.store.result.state.get().outcome.provenance;
 
       commitLocalUpdate(environment, (store) => {
         store.get("m2")?.setValue("failed", "status");
         store.get("m2")?.setValue("beta-renamed", "name");
       });
-      const rows = provider.store.answer.state.get().result
+      const rows = provider.store.result.state.get().outcome
         .rows as readonly Machine[];
       expect(rows.at(1)).toEqual({
         id: "m2",
         name: "beta-renamed",
         status: "failed",
       });
-      expect(provider.store.answer.state.get().result.provenance).not.toEqual(
+      expect(provider.store.result.state.get().outcome.provenance).not.toEqual(
         before,
       );
       expect(shown().matches).toBe(true);
@@ -1515,7 +1515,7 @@ describe("createRelaySource", () => {
         environment,
         buildPaged({ page: 3 }),
       );
-      expect(provider.store.answer.state.get().result).toMatchObject({
+      expect(provider.store.result.state.get().outcome).toMatchObject({
         status: "failed",
         rows: null,
         problem: { status: "refused", refusals: [buildUnreachable(3)] },
@@ -1549,7 +1549,7 @@ describe("createRelaySource", () => {
       expect(fetchAt(0).cancelled).toBe(true);
       // Still observed, the provider asks for the new generation's first page.
       expect(fetches).toHaveLength(2);
-      expect(provider.store.answer.state.get().result.status).toBe("pending");
+      expect(provider.store.result.state.get().outcome.status).toBe("pending");
       release();
       expect(released).toEqual({ retentions: 2, subscriptions: 2, fetches: 2 });
     });

@@ -2,11 +2,13 @@ import type {
   DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
-  FilterHandles,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type {
+  FilterHandles,
+  ResolvedLabels,
+} from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
 import type { AnnouncerHandle, AnnouncerTopic } from "../../common/index.js";
 import type { DeclaredColumns } from "./common/renderers/DataTable/index.js";
@@ -55,6 +57,32 @@ export type DataViewsProps<
 > = OwnProps<TFields, TRow>;
 
 /**
+ * What a part that stands inside a root, or over a provider of its own,
+ * takes: the provider with its words and names, or none of them.
+ */
+export type ProviderProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object,
+> =
+  | {
+      /** Wins over the root's. Left out, the enclosing root's is read. */
+      readonly provider: DataViewsProvider<TFields, TRow>;
+      /**
+       * The words the part renders and announces, over the English record.
+       * Define a worded message once: a new function on every render renders
+       * the part again.
+       */
+      readonly messages?: Partial<DataViewsMessages>;
+      /** The names of the collection's data, in the reader's language. */
+      readonly labels?: DataViewsLabels<TFields>;
+    }
+  | {
+      readonly provider?: undefined;
+      readonly messages?: undefined;
+      readonly labels?: undefined;
+    };
+
+/**
  * The value one root installs for its connected parts and hooks: the
  * provider, at the widest shape the context can hold, this root's own
  * filter records and the words it speaks. The hooks narrow the provider back
@@ -93,7 +121,7 @@ export type ContextOptions = {
 
 /**
  * The columns a connected part narrows its records by: a list from
- * `createColumns`, or plain columns over `RowRecord`.
+ * `createColumns`, or plain fields over `RowRecord`.
  */
 export type ConnectedColumns<TRow extends object, TColumn> =
   DeclaredColumns<TRow> | (RowRecord extends TRow ? readonly TColumn[] : never);

@@ -29,12 +29,16 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
-const columns = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-] as const;
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+  ],
+});
 
 /** A source that orders by `name` alone, answered by hand. */
 const createSortableByName = () =>
@@ -50,7 +54,7 @@ describe("regression 0002 — stale rows reported ready", () => {
   it("keeps the rows in view and says they are stale, and why", () => {
     const { provider, source } = createSortableByName();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -88,7 +92,7 @@ describe("regression 0002 — stale rows reported ready", () => {
   it("offers sorting only on the fields the source declares", () => {
     const { provider } = createSortableByName();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}

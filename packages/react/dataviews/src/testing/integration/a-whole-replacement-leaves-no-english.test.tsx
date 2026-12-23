@@ -18,7 +18,9 @@ import {
   createTokenMessages,
   findEnglish,
   installPopoverStandIn,
+  type Machine,
   type MachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -43,7 +45,8 @@ import {
   declareMachineOrdering,
   openMenuFrom,
 } from "../../../testing/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import type { DeclaredColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsActionBar,
@@ -65,18 +68,24 @@ const english = resolveMessages();
  */
 const whole = createTokenMessages(english);
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true, resizable: true },
-  { id: "status", header: "Status", sortable: true, hideable: false },
-  { id: "cores", header: "Cores" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true, resizable: true },
+    { field: "status", header: "Status", sortable: true, hideable: false },
+    { field: "cores", header: "Cores" },
+  ],
+});
 
 /** The columns, headed in Arabic, as an application would head them. */
-const ARABIC_COLUMNS: readonly DataTableColumn[] = [
-  { id: "name", header: "الاسم", sortable: true, resizable: true },
-  { id: "status", header: "الحالة", sortable: true, hideable: false },
-  { id: "cores", header: "الأنوية" },
-];
+const ARABIC_COLUMNS = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "الاسم", sortable: true, resizable: true },
+    { field: "status", header: "الحالة", sortable: true, hideable: false },
+    { field: "cores", header: "الأنوية" },
+  ],
+});
 
 /** A provider over two machines, standing on a location, keeping views. */
 const createProvider = (params = "sort=name"): MachineProvider =>
@@ -98,7 +107,7 @@ const Composition = ({
 }: {
   readonly provider: MachineProvider;
   readonly messages?: DataViewsMessages;
-  readonly shown?: readonly DataTableColumn[];
+  readonly shown?: DeclaredColumns<Machine>;
 }): ReactElement => (
   <DataViews provider={provider} messages={messages}>
     <DataViewsSearch />
@@ -112,8 +121,8 @@ const Composition = ({
       label="Machines"
       selectable
       settings={<DataTableSettingsMenu />}
-      footer={<DataViewsPagination />}
     />
+    <DataViewsPagination />
   </DataViews>
 );
 
@@ -161,7 +170,7 @@ describe("a whole replacement leaves no English", () => {
       expect(provider.views?.state.get().listing.status).toBe("ready");
     });
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     expect(findEnglish(document.body, english)).toEqual([]);
   });
@@ -238,7 +247,7 @@ describe("a whole replacement leaves no English", () => {
     const provider = createProvider();
     const container = await renderListed(provider);
     act(() => {
-      provider.store.visit.selection.add(["m-1"]);
+      provider.store.selection.add(["m-1"]);
     });
     const [trigger] = screen.getAllByRole("button", {
       name: "‹columnOptions›",

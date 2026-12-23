@@ -21,7 +21,7 @@ import {
 } from "@canonical/dataviews-core";
 import {
   createColumns,
-  DataTable,
+  DataViewsTable,
   DataViews,
   DataViewsFilters,
 } from "@canonical/dataviews-react";
@@ -63,7 +63,7 @@ export function Machines() {
   return (
     <DataViews provider={provider}>
       <DataViewsFilters />
-      <DataTable provider={provider} columns={columns} label="Machines" />
+      <DataViewsTable provider={provider} columns={columns} label="Machines" />
     </DataViews>
   );
 }

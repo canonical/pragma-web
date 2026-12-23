@@ -100,7 +100,7 @@ export default function createScenarioStage(given: CaseGiven): ScenarioStage {
     store.preferences.arrange(given.preferences);
   }
   if (given.selection !== undefined) {
-    store.visit.selection.set(given.selection);
+    store.selection.set(given.selection);
   }
   let begunAt = 0;
   return {
@@ -130,7 +130,7 @@ export default function createScenarioStage(given: CaseGiven): ScenarioStage {
           null,
         );
       } else if ("select" in step) {
-        store.visit.selection.set(step.select);
+        store.selection.set(step.select);
       } else if ("openView" in step) {
         await provider.views?.open(step.openView);
       } else if ("allowViews" in step) {
@@ -152,7 +152,7 @@ export default function createScenarioStage(given: CaseGiven): ScenarioStage {
         size: window.size,
         cursor: window.cursor,
         refused: refused.length,
-        selection: [...store.visit.state.get().selection.ids],
+        selection: [...store.selection.state.get().ids],
         preferences: store.preferences.state.get().presentation,
         url: address.navigation.read().toString(),
         requests,

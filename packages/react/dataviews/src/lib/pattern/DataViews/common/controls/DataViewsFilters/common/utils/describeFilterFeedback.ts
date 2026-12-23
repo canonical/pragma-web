@@ -1,7 +1,5 @@
-import type {
-  DataViewsMessages,
-  FilterFeedback,
-} from "@canonical/dataviews-core";
+import type { DataViewsMessages } from "@canonical/dataviews-core";
+import type { FilterFeedback } from "@canonical/dataviews-core/bindings";
 
 /**
  * What to say beside a filter's input, in the root's words, or null when

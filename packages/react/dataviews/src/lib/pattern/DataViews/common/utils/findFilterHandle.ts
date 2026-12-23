@@ -1,9 +1,9 @@
 import type {
   FilterHandle,
-  FilterHandles,
   PredicateOperator,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { FilterHandles } from "@canonical/dataviews-core/bindings";
 
 /**
  * Read one filter handle off a root's records by its address.

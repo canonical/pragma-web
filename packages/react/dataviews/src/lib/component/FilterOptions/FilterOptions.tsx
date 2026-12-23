@@ -23,8 +23,6 @@ const componentCssClassName = "ds filter-options";
  * applied. Several filters line up in a **FilterOptions.Grid**, one per
  * line.
  *
- * `import { FilterOptions } from "@canonical/dataviews-react";`
- *
  * @implements ds:global_dataviews.component.filter_options
  *
  * @experimental Pre-release: the whole surface is still settling, and this

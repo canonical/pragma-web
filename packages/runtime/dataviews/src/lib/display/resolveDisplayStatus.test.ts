@@ -62,18 +62,21 @@ const completeSearch = (
   return coordinator;
 };
 
-/** The status of one coordinator state, read as its query and its answer. */
+/** The status of one coordinator state, read as its query and its result. */
 const resolveState = (state: DataViewsState<Machine>) =>
-  resolveDisplayStatus(state, state);
+  resolveDisplayStatus(state, {
+    outcome: state.result,
+    resultMatchesQuery: state.resultMatchesQuery,
+  });
 
 describe("resolveDisplayStatus", () => {
   it("reports pending before any rows arrive, requested or not", () => {
     const coordinator = createQueryCoordinator<Machine>();
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "pending",
     });
     coordinator.refresh();
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "pending",
     });
   });
@@ -84,7 +87,7 @@ describe("resolveDisplayStatus", () => {
       coordinator.refresh(),
       buildFailedResult("the collection is unreachable"),
     );
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "failed",
       reason: "the collection is unreachable",
     });
@@ -97,7 +100,7 @@ describe("resolveDisplayStatus", () => {
       coordinator.refresh(),
       buildRefusedResult("name cannot be ordered", "two orderings at once"),
     );
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "refused",
       reason: "name cannot be ordered; two orderings at once",
     });
@@ -110,7 +113,7 @@ describe("resolveDisplayStatus", () => {
         { parameter: "q", field: null, code: "malformed", reason: "b" },
       ],
     });
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "refused",
       reason: "a; b",
     });
@@ -129,7 +132,7 @@ describe("resolveDisplayStatus", () => {
       predicate: { field: "status", operator: "isAny", operands: ["failed"] },
     });
     coordinator.complete(readIssuedRequest(requestId), buildDelivery([]));
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "no-results",
     });
   });
@@ -148,7 +151,7 @@ describe("resolveDisplayStatus", () => {
     // cleared: the collection is not called empty before it answers.
     const coordinator = createLoadedCoordinator([]);
     coordinator.dispatch({ kind: "setSearch", search: "machine" });
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "pending",
     });
     const filtered = completeSearch(
@@ -156,14 +159,14 @@ describe("resolveDisplayStatus", () => {
       buildDelivery([]),
     );
     filtered.dispatch({ kind: "setSearch", search: "" });
-    expect(resolveDisplayStatus(filtered.state, filtered.state)).toEqual({
+    expect(resolveState(filtered.state)).toEqual({
       status: "pending",
     });
     // A refresh of the same query keeps its answer: the empty page is still
     // this query's while it is asked again.
     const refreshed = createLoadedCoordinator([]);
     refreshed.refresh();
-    expect(resolveDisplayStatus(refreshed.state, refreshed.state)).toEqual({
+    expect(resolveState(refreshed.state)).toEqual({
       status: "no-data",
     });
   });
@@ -175,7 +178,7 @@ describe("resolveDisplayStatus", () => {
       start: { slice: { ...EMPTY_SLICE, search: "" } },
     });
     coordinator.complete(coordinator.refresh(), buildDelivery([]));
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "no-data",
     });
   });
@@ -183,7 +186,7 @@ describe("resolveDisplayStatus", () => {
   it("prefers the failure over emptiness when an empty result then failed", () => {
     const coordinator = createLoadedCoordinator([]);
     coordinator.complete(coordinator.refresh(), buildFailedResult("offline"));
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "failed",
       reason: "offline",
     });
@@ -195,7 +198,7 @@ describe("resolveDisplayStatus", () => {
       buildFailedResult("search is unavailable"),
     );
     expect(coordinator.state.result.status).toBe("stale");
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "stale",
       reason: "search is unavailable",
     });
@@ -207,7 +210,7 @@ describe("resolveDisplayStatus", () => {
       buildFailedResult("search is unavailable"),
     );
     expect(coordinator.state.result.status).toBe("stale");
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "failed",
       reason: "search is unavailable",
     });
@@ -217,7 +220,7 @@ describe("resolveDisplayStatus", () => {
     const coordinator = createLoadedCoordinator([buildMachine("m-1", "alpha")]);
     coordinator.complete(coordinator.refresh(), buildFailedResult("offline"));
     expect(coordinator.state.result.status).toBe("refresh-failed");
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "refresh-failed",
       reason: "offline",
     });
@@ -231,9 +234,7 @@ describe("resolveDisplayStatus", () => {
     ).toBe(null);
     const coordinator = createLoadedCoordinator([buildMachine("m-1", "alpha")]);
     coordinator.refresh();
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toBe(
-      null,
-    );
+    expect(resolveState(coordinator.state)).toBe(null);
   });
 
   it("reports pending for no rows at all, whatever the state claims", () => {
@@ -244,7 +245,7 @@ describe("resolveDisplayStatus", () => {
       ...createQueryCoordinator<Machine>().state,
       resultMatchesQuery: true,
     };
-    expect(resolveDisplayStatus(state, state)).toEqual({ status: "pending" });
+    expect(resolveState(state)).toEqual({ status: "pending" });
   });
 
   it("reaches every status kind, and no other, from the published states", () => {
@@ -321,7 +322,7 @@ describe("resolveDisplayStatus", () => {
                   resultMatchesQuery,
                   pendingRequestId: null,
                 };
-                seen.add(resolveDisplayStatus(state, state)?.status ?? null);
+                seen.add(resolveState(state)?.status ?? null);
               }
             }
           }
@@ -343,7 +344,7 @@ describe("resolveDisplayStatus", () => {
       status: "forbidden",
       cause: new Error("403"),
     });
-    expect(resolveDisplayStatus(coordinator.state, coordinator.state)).toEqual({
+    expect(resolveState(coordinator.state)).toEqual({
       status: "no-access",
     });
   });

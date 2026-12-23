@@ -1,4 +1,4 @@
-import type { PreferencePath } from "@canonical/dataviews-core";
+import type { ResetConfig } from "@canonical/dataviews-core";
 import {
   buildMachine,
   createMachineProvider,
@@ -25,7 +25,7 @@ describe("useReset", () => {
     // Moves that leave the table's own keys as they were.
     act(() => {
       store.query.setSearch("alder");
-      store.visit.selection.set(["m-1"]);
+      store.selection.set(["m-1"]);
       store.preferences.arrange({ "table.u.hidden": ["status"] });
     });
     expect(renders).toBe(counted);
@@ -52,20 +52,29 @@ describe("useReset", () => {
     const { provider } = createMachineProvider();
     const { store } = provider;
     const hook = renderHook(
-      ({ tables }: { readonly tables: readonly PreferencePath[] }) =>
+      ({
+        at,
+      }: {
+        readonly at: Extract<
+          ResetConfig["at"],
+          readonly ["query", ...unknown[]]
+        >;
+      }) =>
         useReset(store, {
-          at: ["query", ...tables],
+          at,
           to: { query: "status=failed" },
         }),
       {
         initialProps: {
-          tables: ["preferences.table.a", "preferences.table.b"],
+          at: ["query", "preferences.table.a", "preferences.table.b"],
         },
       },
     );
     const { reset } = hook.result.current;
     // The same paths in another order spell the same config.
-    hook.rerender({ tables: ["preferences.table.b", "preferences.table.a"] });
+    hook.rerender({
+      at: ["query", "preferences.table.b", "preferences.table.a"],
+    });
     expect(hook.result.current.reset).toBe(reset);
     store.preferences.arrange({ "table.a.hidden": ["status"] });
     act(() => {
@@ -100,7 +109,7 @@ describe("useReset", () => {
   it("starts over onto a `to` given without paths", () => {
     const { provider } = createMachineProvider();
     const { store } = provider;
-    store.visit.selection.set(["m-1"]);
+    store.selection.set(["m-1"]);
     const hook = renderHook(() =>
       useReset(store, { to: { query: "status=failed" } }),
     );
@@ -111,7 +120,7 @@ describe("useReset", () => {
     expect(store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(store.visit.state.get().selection.ids.size).toBe(0);
+    expect(store.selection.state.get().ids.size).toBe(0);
   });
 
   it("spells href as the landing query only over an href adapter", () => {

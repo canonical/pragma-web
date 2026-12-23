@@ -15,7 +15,10 @@ const chartProps = {
   label: "Machines by status",
 } as const;
 const tableProps = {
-  columns: [{ id: "name", header: "Host" }],
+  columns: createColumns({
+    collection: machines,
+    columns: [{ field: "name", header: "Host" }],
+  }),
   label: "Machines",
 } as const;
 
@@ -42,7 +45,13 @@ describe("DataViews DataChartWithTable", () => {
       >
         <DataChartWithTable
           chartProps={{ type: "bar", field: "status" }}
-          tableProps={{ columns: [{ id: "name" }], label: "Machines" }}
+          tableProps={{
+            columns: createColumns({
+              collection: machines,
+              columns: [{ field: "name" }],
+            }),
+            label: "Machines",
+          }}
         />
       </DataViews>,
     );

@@ -35,10 +35,7 @@ import {
   DataChart,
 } from "../../lib/pattern/DataViews/common/renderers/DataChart/index.js";
 import { ConnectedDataChartWithTable } from "../../lib/pattern/DataViews/common/renderers/DataChartWithTable/index.js";
-import {
-  createColumns,
-  DataTable,
-} from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsActionBar,
@@ -47,7 +44,6 @@ import {
   DataViewsSortPanel,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
-import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
 const fields = [
   { field: "name", kind: "text", label: "Host" },
@@ -227,12 +223,8 @@ describe("the data is named through one cascade", () => {
     await renderAtRest(
       <DataViews provider={provide()}>
         <DataViewsQueryBar />
-        <DataViewsTable
-          columns={columns}
-          label="Machines"
-          selectable
-          footer={<DataViewsPagination sizes={[2]} />}
-        />
+        <DataViewsTable columns={columns} label="Machines" selectable />
+        <DataViewsPagination sizes={[2]} />
         <DataViewsActionBar />
       </DataViews>,
     );
@@ -284,7 +276,7 @@ describe("the data is named through one cascade", () => {
 
   it("takes labels on a standalone table", async () => {
     await renderAtRest(
-      <DataTable
+      <DataViewsTable
         provider={provide()}
         columns={columns}
         label="Machines"
@@ -344,7 +336,7 @@ describe("the data is named through one cascade", () => {
       source: createArraySource({ collection: workloads, rows: WORKLOADS }),
     });
     await renderAtRest(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={workloadColumns}
         label="Workloads"
@@ -429,7 +421,7 @@ describe("the data is named through one cascade", () => {
     const hosts = { noun: { singular: "host", plural: "hosts" } };
     await renderAtRest(
       <>
-        <PaginationBar provider={provide()} labels={hosts} />
+        <DataViewsPagination provider={provide()} labels={hosts} />
         <DataCards
           provider={provide()}
           fields={[{ id: "name" }, { id: "status" }]}

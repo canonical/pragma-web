@@ -80,7 +80,7 @@ export type DataViewsProvider<
   readonly capabilities: SourceCapabilities;
   /**
    * The collection's state, in four groups: the query, the viewer's
-   * preferences, the visit's selection and the source's answer. Every move
+   * preferences, the selection and the source's answer. Every move
    * commits once.
    */
   readonly store: DataViewsStore<TRow>;
@@ -322,14 +322,10 @@ export type ProviderHost<
    * Remove one refused parameter of the location — a filter or the search
    * a followed link carried — as the link to the URL without it does: the
    * location moves, entering history as a filter or the search does, and
-   * the query it then carries is read.
+   * the query it then carries is read. One the initial state carried leaves
+   * the refusals, and moves nothing.
    */
   readonly clearRefused: (parameter: string) => void;
-  /**
-   * Where `reset(config)` lands as the adapter's href; null without one,
-   * where `at` leaves the query out, or where the source refuses `to`.
-   */
-  readonly spellResetHref: (config?: ResetConfig) => string | null;
   /**
    * The adapter's read side, with its `spellHref` when it has one; never
    * `navigate`, since the location sync is the one writer.
@@ -563,7 +559,8 @@ export type LocationSync = PortRun & {
   /**
    * Remove one refused parameter from the location, entering history as
    * `history` says, and read the location that leaves: the move a link to
-   * the URL without that parameter makes.
+   * the URL without that parameter makes. One the location does not carry
+   * leaves the refusals alone.
    */
   readonly clearRefused: (parameter: string, history: HistoryMode) => void;
   /** Forget every refused parameter, those the provider was built with too. */
@@ -594,6 +591,7 @@ export type ProviderStoreConfig<TRow extends object = RowRecord> = {
   /** The paths a reset would change. */
   readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
   readonly listResetRefusals: DataViewsStore["listResetRefusals"];
+  readonly spellResetHref: DataViewsStore["spellResetHref"];
   readonly readSnapshot: () => InitialState;
 };
 

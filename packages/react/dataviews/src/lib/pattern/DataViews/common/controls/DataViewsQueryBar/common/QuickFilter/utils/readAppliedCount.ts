@@ -1,4 +1,4 @@
-import { readCondition } from "@canonical/dataviews-core";
+import { readCondition } from "@canonical/dataviews-core/bindings";
 import type { PlacedConjunct } from "../../../types.js";
 import type { QuickFilterApplied } from "../types.js";
 

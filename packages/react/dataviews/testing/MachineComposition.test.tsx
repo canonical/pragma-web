@@ -18,13 +18,8 @@ describe("MachineComposition", () => {
     expect(screen.getByRole("group", { name: "Filters" })).toBeInTheDocument();
     const table = screen.getByRole("table", { name: "Machines" });
     expect(table).toHaveTextContent("alpha");
-    const footer = table.nextElementSibling;
-    if (!(footer instanceof HTMLElement)) {
-      throw new Error("expected a footer after the table");
-    }
-    expect(footer).toHaveClass("footer");
-    expect(
-      within(footer).getByRole("navigation", { name: "Pagination" }),
-    ).toBeInTheDocument();
+    expect(table.parentElement?.nextElementSibling).toBe(
+      screen.getByRole("navigation", { name: "Pagination" }),
+    );
   });
 });

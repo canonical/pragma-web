@@ -19,14 +19,14 @@ describe("createMachineProvider", () => {
     expect(collection).toBe(machines);
     expect(provider.capabilities).toEqual(MACHINE_CAPABILITIES);
     onTestFinished(provider.observe());
-    expect(provider.store.answer.state.get().rows.ids).toEqual(["m-1"]);
+    expect(provider.store.result.state.get().rows.ids).toEqual(["m-1"]);
   });
 
   it("leaves the answer to the test without rows", () => {
     const { provider, source } = createMachineProvider();
     onTestFinished(provider.observe());
     expect(source.calls).toHaveLength(1);
-    expect(provider.store.answer.state.get().rows.ids).toEqual([]);
+    expect(provider.store.result.state.get().rows.ids).toEqual([]);
   });
 
   it("takes a navigation adapter, a view store and an initial state", () => {

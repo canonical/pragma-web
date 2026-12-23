@@ -21,7 +21,8 @@ import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
 import { DataViewsFilters, DataViewsPagination } from "../../../index.js";
 import DataViews from "../../../Provider.js";
-import { createColumns, DataTable } from "../../renderers/DataTable/index.js";
+import { createColumns } from "../../renderers/DataTable/index.js";
+import { DataViewsTable } from "../../renderers/DataViewsTable/index.js";
 import Component from "./DataViewsSavedViews.js";
 import type { DataViewsSavedViewsProps } from "./types.js";
 
@@ -61,13 +62,13 @@ const columnsCode = `const columns = createColumns({
 const composition = `<DataViews provider={provider}>
   <DataViewsSavedViews />
   <DataViewsFilters />
-  <DataTable
+  <DataViewsTable
     id="machines"
     provider={provider}
     columns={columns}
     label="Machines"
-    footer={<DataViewsPagination sizes={[5, 10, 25]} />}
   />
+  <DataViewsPagination sizes={[5, 10, 25]} />
 </DataViews>`;
 
 const failedMachines: ViewDraft = {
@@ -79,7 +80,7 @@ const failedMachines: ViewDraft = {
 
 /** The store's scope as every story's consumer code declares it. */
 const parameters = showConsumerCode({
-  parts: ["DataTable", "DataViews", "createColumns"],
+  parts: ["DataViewsTable", "DataViews", "createColumns"],
   declarations: columnsCode,
   query: "page=1&size=5",
   store: true,
@@ -103,14 +104,14 @@ function Collection({
       <Component />
       <DataViewsFilters />
       {children}
-      <DataTable
+      <DataViewsTable
         id="machines"
         provider={provider}
         columns={columns}
         label="Machines"
         {...words}
-        footer={<DataViewsPagination sizes={[5, 10, 25]} />}
       />
+      <DataViewsPagination sizes={[5, 10, 25]} />
     </DataViews>
   );
 }
@@ -399,7 +400,7 @@ export const StorageUnavailable: Story = {
 export const WithTheQueryInTheUrl: Story = {
   name: "With the query in the URL",
   parameters: showConsumerCode({
-    parts: ["DataTable", "DataViews", "createColumns"],
+    parts: ["DataViewsTable", "DataViews", "createColumns"],
     core: ["createWindowNavigation"],
     imports: `import { machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,

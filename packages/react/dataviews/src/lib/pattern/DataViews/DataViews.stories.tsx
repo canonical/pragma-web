@@ -1,4 +1,4 @@
-import type { AnswerState } from "@canonical/dataviews-core";
+import type { ResultGroupState } from "@canonical/dataviews-core";
 import {
   type Machine,
   machineCollection,
@@ -56,20 +56,16 @@ export const Default: Story = {
     declarations: columnsCode,
     query: "page=1&size=5",
     render: `<DataViews provider={provider}>
-  <DataViewsTable
-    columns={columns}
-    label="Machines"
-    footer={<DataViewsPagination label="Machines pagination" />}
-  />
+  <DataViewsTable columns={columns} label="Machines" />
+  <DataViewsPagination label="Machines pagination" />
 </DataViews>`,
   }),
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: () => (
-    <DataViewsTable
-      columns={columns}
-      label="Machines"
-      footer={<DataViewsPagination label="Machines pagination" />}
-    />
+    <>
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination label="Machines pagination" />
+    </>
   ),
   play: async ({ canvas }) => {
     const table = await canvas.findByRole("table", { name: "Machines" });
@@ -83,14 +79,14 @@ export const Default: Story = {
   },
 };
 
-/** How many rows an answer puts on the page. */
-const countShown = (answer: AnswerState<Machine>): number =>
-  answer.rows.entries.length;
+/** How many rows a result puts on the page. */
+const countShown = (result: ResultGroupState<Machine>): number =>
+  result.rows.entries.length;
 
 /** A child of the application's own, reading the rows the root holds. */
 function MachineCount(): ReactElement {
   const { store } = useDataViews(machineCollection);
-  const shown = useDataViewsValue(store.answer.state, { select: countShown });
+  const shown = useDataViewsValue(store.result.state, { select: countShown });
   return <p>{`${shown} machines on this page`}</p>;
 }
 
@@ -106,11 +102,11 @@ export const OwnChild: Story = {
     imports: `import { machineCollection, machines } from "./machines.js";`,
     declarations: `${columnsCode}
 
-const countShown = (answer) => answer.rows.entries.length;
+const countShown = (result) => result.rows.entries.length;
 
 function MachineCount() {
   const { store } = useDataViews(machineCollection);
-  const shown = useDataViewsValue(store.answer.state, { select: countShown });
+  const shown = useDataViewsValue(store.result.state, { select: countShown });
   return <p>{\`\${shown} machines on this page\`}</p>;
 }`,
     query: "page=1&size=5",

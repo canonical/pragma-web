@@ -2,6 +2,7 @@ import { machineCollection } from "@canonical/dataviews-core/testing";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderDecorated } from "../../../testing/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViewsSearch,
   DataViewsTable,
@@ -13,7 +14,10 @@ describe("withMachineRoot", () => {
     renderDecorated(withMachineRoot(), () => (
       <DataViewsTable
         id="t"
-        columns={[{ id: "name", header: "Host" }]}
+        columns={createColumns({
+          collection: machineCollection,
+          columns: [{ field: "name", header: "Host" }],
+        })}
         label="Machines"
       />
     ));

@@ -1,5 +1,4 @@
 import type {
-  PredicateEdit,
   QueryState,
   SchemaFieldDefinition,
   SourceRefusal,
@@ -7,6 +6,7 @@ import type {
 import {
   assertInvariant,
   listOfferedOperators,
+  type PredicateEdit,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { memo, useId, useMemo, useRef } from "react";

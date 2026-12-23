@@ -54,7 +54,7 @@ describe("mountScenario", () => {
       ],
       messages: { search: "Find" },
     });
-    act(() => provider.store.visit.selection.set(["m-1"]));
+    act(() => provider.store.selection.set(["m-1"]));
     expect(driver.list("table")).toMatchObject([{ name: "Machines" }]);
     expect(driver.list("searchbox")).toMatchObject([{ name: "Find" }]);
     const buttons = driver.list("button").map(({ name }) => name);

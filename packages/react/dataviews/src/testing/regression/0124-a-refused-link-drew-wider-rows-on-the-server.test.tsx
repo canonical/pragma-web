@@ -24,6 +24,7 @@ import {
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MACHINE_CAPABILITIES } from "../../../testing/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViewsFilters,
   DataViewsSearch,
@@ -51,7 +52,10 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
         <DataViewsFilters />
         <DataViewsTable
           id="t"
-          columns={[{ id: "name", header: "Name", sortable: true }]}
+          columns={createColumns({
+            collection: machines,
+            columns: [{ field: "name", header: "Name", sortable: true }],
+          })}
           label="Machines"
         />
       </DataViews>,

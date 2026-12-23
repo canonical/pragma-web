@@ -1526,6 +1526,21 @@ describe("DataViewsQueryBar", () => {
       expect(navigation.read().toString()).toBe("pool=gpu");
     });
 
+    it("clears a refused clause the initial state carried, which no address holds", async () => {
+      const { provider } = mount({ query: "status=melted&pool=gpu" });
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Clear status" }),
+      );
+      await waitFor(() =>
+        expect(document.querySelector(".ds.query-chip.error")).toBeNull(),
+      );
+      expect(provider.store.query.state.get().refused).toEqual([]);
+      expect(readFilter(provider)).toEqual([
+        { field: "pool", operator: "isAny", operands: ["gpu"] },
+      ]);
+      await waitFor(() => expect(readStatus()).toContain("Removed status."));
+    });
+
     it("says nothing more when an open clause on its field replaces it", async () => {
       const navigation = createRecordingNavigation({
         href: "/machines?status=melted",

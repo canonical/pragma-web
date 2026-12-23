@@ -95,15 +95,15 @@ describe("useAnswerCount", () => {
     });
     expect(hook.result.current).toEqual({ kind: "unknown" });
     const { provider } = createMachineProvider();
-    const settled = provider.store.answer.state.get();
+    const settled = provider.store.result.state.get();
     const state = createFakeChannel({
       ...settled,
       pendingRequestId: null,
       resultMatchesQuery: true,
-      result: { ...settled.result, status: "ready", counts: null },
+      outcome: { ...settled.outcome, status: "ready", counts: null },
     });
     const uncounted = renderHook(() =>
-      useAnswerCount({ store: { answer: { state } } } as never),
+      useAnswerCount({ store: { result: { state } } } as never),
     );
     expect(uncounted.result.current).toEqual({ kind: "unknown" });
   });

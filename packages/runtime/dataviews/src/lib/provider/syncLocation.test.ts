@@ -670,21 +670,21 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     // Left as it is: a reload must show the same error, not a broader query.
     expect(navigation.read().toString()).toBe("status=melted");
     // Nothing ran: the unfiltered query is wider than the link asked for.
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
-    expect(provider.store.answer.state.get().result.problem).toEqual({
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().outcome.problem).toEqual({
       status: "refused",
       issues: [MELTED],
     });
     // A refresh asks for nothing while the clause stands.
     provider.refresh();
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
 
     // Moving another member carries the refused clause as it was spelled.
     provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     expect(navigation.read().toString()).toBe(
       "status=melted&sort=cpu__desc&page=1&size=50",
     );
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get()).toEqual([MELTED]);
 
     // A write to the field replaces what was refused, and the query runs.
@@ -697,8 +697,8 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       "status=ready&sort=cpu__desc&page=1&size=50",
     );
     expect(sync.issues.get()).toEqual([]);
-    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
-    expect(provider.store.answer.state.get().result.problem).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.result.state.get().outcome.problem).toBeNull();
     release();
   });
 
@@ -710,7 +710,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     // `failed` is applied, and `melted` stands beside it, refused.
     expect(navigation.read().getAll("status")).toEqual(["failed", "melted"]);
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get()).toEqual([MELTED]);
     release();
   });
@@ -723,7 +723,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     provider.store.query.setSort([{ field: "cpu", direction: "desc" }]);
     expect(navigation.read().get("status__isAny")).toBe("failed");
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
     expect(sync.issues.get().map(({ parameter }) => parameter)).toEqual([
       "status__isAny",
     ]);
@@ -738,7 +738,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     host.removePredicate("status", "isAny");
     expect(navigation.read().toString()).toBe("q=al&page=1&size=50");
     expect(sync.issues.get()).toEqual([]);
-    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).not.toBeNull();
     release();
   });
 
@@ -758,7 +758,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
         reason: "not a number",
       },
     ]);
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
     release();
   });
 
@@ -768,8 +768,8 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     });
     const release = sync.observe();
     expect(sync.issues.get()).toHaveLength(2);
-    expect(provider.store.answer.state.get().result.problem).toBeNull();
-    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.result.state.get().outcome.problem).toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).not.toBeNull();
     release();
   });
 
@@ -780,12 +780,12 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       new URLSearchParams("status=melted&page=1&size=50"),
       REPLACE,
     );
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
-    expect(provider.store.answer.state.get().result.problem?.status).toBe(
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().outcome.problem?.status).toBe(
       "refused",
     );
     navigation.navigate(new URLSearchParams("page=1&size=50"), REPLACE);
-    expect(provider.store.answer.state.get().result.problem?.status).not.toBe(
+    expect(provider.store.result.state.get().outcome.problem?.status).not.toBe(
       "refused",
     );
     release();
@@ -1172,7 +1172,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       issues: [],
       arrange: NO_ARRANGEMENT,
     }).observe();
-    expect(provider.store.answer.state.get().result.status).toBe("ready");
+    expect(provider.store.result.state.get().outcome.status).toBe("ready");
 
     navigation.navigate(
       new URLSearchParams("status=ready&sort=cpu__asc"),

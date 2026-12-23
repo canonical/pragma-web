@@ -45,11 +45,11 @@ describe("regression 0012 — a refused location query is refused once", () => {
     });
     const statuses: string[] = [];
     readProviderHost(provider).state.subscribe(() => {
-      statuses.push(provider.store.answer.state.get().result.status);
+      statuses.push(provider.store.result.state.get().outcome.status);
     });
     const release = provider.observe();
     expect(statuses).toEqual(["pending", "failed"]);
-    expect(provider.store.answer.state.get().result.problem?.status).toBe(
+    expect(provider.store.result.state.get().outcome.problem?.status).toBe(
       "refused",
     );
     release();

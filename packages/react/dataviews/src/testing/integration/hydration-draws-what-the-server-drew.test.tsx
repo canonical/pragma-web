@@ -97,8 +97,8 @@ describe("hydrating a server render", () => {
     const published = vi.fn();
     for (const group of [
       client.store.query,
-      client.store.answer,
-      client.store.visit,
+      client.store.result,
+      client.store.selection,
       client.store.preferences,
     ]) {
       onTestFinished(group.state.subscribe(published));

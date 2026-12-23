@@ -1,7 +1,4 @@
-import type {
-  DataViewsProvider,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import type {
   ProviderHost,
   RowChannels,
@@ -10,11 +7,6 @@ import type { ComponentProps } from "react";
 import type { DataTableColumn } from "../types.js";
 
 type OwnProps<TRow extends object> = {
-  /** The provider's collection, which witnesses the cell's scope. */
-  readonly provider: Pick<
-    DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
-    "collection"
-  >;
   /** The row's channels, from the table's row scopes. */
   readonly channels: RowChannels<TRow>;
   /** The column the cell draws. */

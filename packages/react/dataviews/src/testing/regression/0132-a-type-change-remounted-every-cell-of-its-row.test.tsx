@@ -4,6 +4,7 @@
  */
 
 import type { Workload } from "@canonical/dataviews-core/testing";
+import { workloadCollection } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -14,7 +15,8 @@ import {
   WORKLOAD_RETYPED,
 } from "../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../lib/common/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 /** Content holding a count of its own, and naming the record's type. */
 const Counted = ({ record }: DisplayFieldCellProps<unknown, Workload>) => {
@@ -33,9 +35,12 @@ describe("regression 0132 — a type change remounted every cell of its row", ()
     ]);
     onTestFinished(provider.observe());
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
-        columns={[{ id: "name", header: "Name", cell: Counted }]}
+        columns={createColumns({
+          collection: workloadCollection,
+          columns: [{ field: "name", header: "Name", cell: Counted }],
+        })}
         label="Workloads"
       />,
     );

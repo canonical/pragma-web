@@ -15,6 +15,7 @@ import {
   createMachineProvider,
   fakeAnnouncerClock,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -24,6 +25,7 @@ import {
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsTable,
@@ -57,10 +59,13 @@ describe("regression 0050 — reset stayed enabled under an open view", () => {
       <DataViews provider={provider}>
         <DataViewsTable
           id="t"
-          columns={[
-            { id: "name", header: "Name" },
-            { id: "status", header: "Status" },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name" },
+              { field: "status", header: "Status" },
+            ],
+          })}
           label="Machines"
           settings={<DataTableSettingsMenu />}
         />

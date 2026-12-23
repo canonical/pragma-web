@@ -1,5 +1,5 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import { readCondition, type Slice } from "@canonical/dataviews-core";
+import type { QueryState, Slice } from "@canonical/dataviews-core";
+import { readCondition } from "@canonical/dataviews-core/bindings";
 import type {
   QueryClause,
   QueryPredicateClause,

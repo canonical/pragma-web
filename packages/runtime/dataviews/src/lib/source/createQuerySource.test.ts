@@ -361,22 +361,22 @@ describe("createQuerySource", () => {
         source: createSource(queryClient, () => Promise.resolve(served)),
       });
       // The first observer issues the first request; nothing ran before.
-      expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+      expect(provider.store.result.state.get().pendingRequestId).toBeNull();
       const release = provider.observe();
-      const first = provider.store.answer.state.get().pendingRequestId;
+      const first = provider.store.result.state.get().pendingRequestId;
       expect(first).not.toBeNull();
       await vi.waitFor(() =>
-        expect(provider.store.answer.state.get().result.status).toBe("ready"),
+        expect(provider.store.result.state.get().outcome.status).toBe("ready"),
       );
       expect(
-        provider.store.answer.state.get().result.provenance?.requestId,
+        provider.store.result.state.get().outcome.provenance?.requestId,
       ).toBe(first);
 
       served = buildSourcePage([{ id: "a" }, { id: "b" }], 2);
       await queryClient.invalidateQueries();
       await vi.waitFor(() =>
         expect(
-          provider.store.answer.state.get().result.counts?.matched,
+          provider.store.result.state.get().outcome.counts?.matched,
         ).toEqual(buildExact(2)),
       );
       const state = readProviderHost(provider).state.get();

@@ -1,7 +1,7 @@
 /**
  * The store's contract: one immutable value in four groups, each read
  * through one channel and moved by its own commands. Three groups are
- * written, `query`, `preferences` and `visit`, and one is read, `answer`.
+ * written, `query`, `preferences` and `selection`, and one is read, `result`.
  * Every move commits once: every channel that changed is readable before
  * any listener of any group hears of it.
  */
@@ -86,13 +86,13 @@ export type QueryGroup = {
   /** Replace the ordering; each term names one of the collection's fields. */
   readonly setSort: (sort: readonly SortTerm[]) => readonly SourceRefusal[];
   /**
-   * Replace the grouping levels. Reserved: refused while no source declares
-   * a groupable field.
+   * Work in progress: replace the grouping levels. Refused while no source
+   * declares a groupable field.
    */
   readonly setGroup: (group: readonly GroupTerm[]) => readonly SourceRefusal[];
   /**
-   * Replace the collapsed group paths. Reserved: refused while no source
-   * honours collapse.
+   * Work in progress: replace the collapsed group paths. Refused while no
+   * source honours collapse.
    */
   readonly setCollapsed: (
     collapsed: readonly GroupPath[],
@@ -158,46 +158,36 @@ export type PreferencesGroup = {
 };
 
 /**
- * The visit group's value: what lasts for this visit and no longer.
+ * The selection group: the selected records, and the commands that edit
+ * them. It lasts for this visit and no longer. Each command is one commit,
+ * and answers true when it changed the selection.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type VisitState = {
-  readonly selection: SelectionState;
+export type SelectionGroup = {
+  readonly state: ReadonlyChannel<SelectionState>;
+  readonly toggle: (id: string) => boolean;
+  readonly set: (ids: readonly string[]) => boolean;
+  readonly add: (ids: readonly string[]) => boolean;
+  readonly remove: (ids: readonly string[]) => boolean;
+  readonly clear: () => boolean;
 };
 
 /**
- * The visit group: the selection, and the commands that edit it. Each is
- * one commit, and answers true when it changed the selection.
+ * The result group's value: what the source returned for the query.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type VisitGroup = {
-  readonly state: ReadonlyChannel<VisitState>;
-  readonly selection: {
-    readonly toggle: (id: string) => boolean;
-    readonly set: (ids: readonly string[]) => boolean;
-    readonly add: (ids: readonly string[]) => boolean;
-    readonly remove: (ids: readonly string[]) => boolean;
-    readonly clear: () => boolean;
-  };
-};
-
-/**
- * The answer group's value: what the source returned for the query.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type AnswerState<TRow extends object = RowRecord> = {
+export type ResultGroupState<TRow extends object = RowRecord> = {
   /**
    * Which generation this answer belongs to: a completion of an earlier one
    * never publishes into it.
    */
   readonly generation: number;
-  readonly result: ResultState<TRow>;
+  /** How the answer stands: its status, and the page or the problem. */
+  readonly outcome: ResultState<TRow>;
   /**
    * The displayed rows as one shared model: stable identities in result
    * order, at one identity between commits that leave them alone.
@@ -210,13 +200,13 @@ export type AnswerState<TRow extends object = RowRecord> = {
 };
 
 /**
- * The answer group: read-only, since nothing an application calls writes it.
+ * The result group: read-only, since nothing an application calls writes it.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type AnswerGroup<TRow extends object = RowRecord> = {
-  readonly state: ReadonlyChannel<AnswerState<TRow>>;
+export type ResultGroup<TRow extends object = RowRecord> = {
+  readonly state: ReadonlyChannel<ResultGroupState<TRow>>;
 };
 
 /**
@@ -249,7 +239,7 @@ export type ResetRefusal = QueryIssue | SourceRefusal;
 
 /**
  * What a reset removes. With no `at`, everything: the query, your
- * preferences at the target left in force, the selection, and the answer's
+ * preferences at the target left in force, the selection, and the result's
  * generation. `to` is allowed only where the query is reset.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -276,8 +266,8 @@ export type ResetConfig =
 export type DataViewsStore<TRow extends object = RowRecord> = {
   readonly query: QueryGroup;
   readonly preferences: PreferencesGroup;
-  readonly visit: VisitGroup;
-  readonly answer: AnswerGroup<TRow>;
+  readonly selection: SelectionGroup;
+  readonly result: ResultGroup<TRow>;
   /**
    * Remove your changes under `at` in one commit that replaces the adapter's
    * entry; false when nothing changed or the source refuses `to`.
@@ -287,6 +277,12 @@ export type DataViewsStore<TRow extends object = RowRecord> = {
   readonly listChanges: (config?: ResetConfig) => readonly ResetPath[];
   /** Why `reset(config)` would refuse its `to`; empty when it would run. */
   readonly listResetRefusals: (config?: ResetConfig) => readonly ResetRefusal[];
+  /**
+   * Where `reset(config)` lands, as the adapter's href: what a reset link
+   * leads to. Null without an address, where `at` leaves the query out, or
+   * where the source refuses `to`.
+   */
+  readonly spellResetHref: (config?: ResetConfig) => string | null;
   /**
    * The query as it stands, spelled: the `query` a server hands the client
    * beside its `initialState`, or what an application keeps. Never the

@@ -1,9 +1,8 @@
 import { createChannel, protectChannel } from "../observable/index.js";
 import type {
-  AnswerState,
   DataViewsStore,
   QueryState,
-  VisitState,
+  ResultGroupState,
 } from "../store/index.js";
 import type { ProviderStoreConfig } from "./types.js";
 
@@ -43,47 +42,42 @@ export default function createProviderStore<TRow extends object>(
     return query;
   };
 
-  let answer: AnswerState<TRow> | null = null;
-  const readAnswer = (): AnswerState<TRow> => {
-    const { generation, result, resultMatchesQuery, pendingRequestId } =
-      state.get();
+  let result: ResultGroupState<TRow> | null = null;
+  const readResult = (): ResultGroupState<TRow> => {
+    const {
+      generation,
+      result: outcome,
+      resultMatchesQuery,
+      pendingRequestId,
+    } = state.get();
     const model = rows.get();
     if (
-      answer?.generation !== generation ||
-      answer.result !== result ||
-      answer.rows !== model ||
-      answer.resultMatchesQuery !== resultMatchesQuery ||
-      answer.pendingRequestId !== pendingRequestId
+      result?.generation !== generation ||
+      result.outcome !== outcome ||
+      result.rows !== model ||
+      result.resultMatchesQuery !== resultMatchesQuery ||
+      result.pendingRequestId !== pendingRequestId
     ) {
-      answer = Object.freeze({
+      result = Object.freeze({
         generation,
-        result,
+        outcome,
         rows: model,
         resultMatchesQuery,
         pendingRequestId,
       });
     }
-    return answer;
-  };
-
-  let visit: VisitState | null = null;
-  const readVisit = (): VisitState => {
-    const current = selection.state.get();
-    if (visit?.selection !== current) {
-      visit = Object.freeze({ selection: current });
-    }
-    return visit;
+    return result;
   };
 
   const queryState = createChannel(readQuery(), { batch });
-  const answerState = createChannel(readAnswer(), { batch });
-  const visitState = createChannel(readVisit(), { batch });
+  const resultState = createChannel(readResult(), { batch });
+  const selectionState = createChannel(selection.state.get(), { batch });
   const preferencesState = createChannel(presentation.state.get(), { batch });
 
   const commit = (): void => {
     queryState.set(readQuery());
-    answerState.set(readAnswer());
-    visitState.set(readVisit());
+    resultState.set(readResult());
+    selectionState.set(selection.state.get());
     preferencesState.set(presentation.state.get());
   };
   for (const part of [
@@ -121,20 +115,19 @@ export default function createProviderStore<TRow extends object>(
       arrange: withCommit(presentation.arrange),
       refresh: withCommit(presentation.refresh),
     }),
-    visit: Object.freeze({
-      state: protectChannel(visitState),
-      selection: Object.freeze({
-        toggle: withCommit(selection.toggle),
-        set: withCommit(selection.set),
-        add: withCommit(selection.add),
-        remove: withCommit(selection.remove),
-        clear: withCommit(selection.clear),
-      }),
+    selection: Object.freeze({
+      state: protectChannel(selectionState),
+      toggle: withCommit(selection.toggle),
+      set: withCommit(selection.set),
+      add: withCommit(selection.add),
+      remove: withCommit(selection.remove),
+      clear: withCommit(selection.clear),
     }),
-    answer: Object.freeze({ state: protectChannel(answerState) }),
+    result: Object.freeze({ state: protectChannel(resultState) }),
     reset: withCommit(config.reset),
     listChanges: config.listChanges,
     readSnapshot: config.readSnapshot,
     listResetRefusals: config.listResetRefusals,
+    spellResetHref: config.spellResetHref,
   });
 }

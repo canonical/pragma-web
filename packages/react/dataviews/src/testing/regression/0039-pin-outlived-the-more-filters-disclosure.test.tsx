@@ -13,12 +13,12 @@
  * the region's filter instead.
  */
 
-import type { FacetValue } from "@canonical/dataviews-core";
 import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
 } from "@canonical/dataviews-core";
+import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import { createManualSource } from "@canonical/dataviews-core/testing";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";

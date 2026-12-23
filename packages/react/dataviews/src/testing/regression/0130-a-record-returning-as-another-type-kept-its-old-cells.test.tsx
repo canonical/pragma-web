@@ -3,6 +3,7 @@
  * cells whose applicability moved, though no field value it shows changed.
  */
 
+import { workloadCollection } from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
 import {
@@ -11,7 +12,8 @@ import {
   WORKLOAD_RECORDS,
   WORKLOAD_RETYPED,
 } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 const web = elementAt(WORKLOAD_RECORDS, 0);
 
@@ -20,9 +22,12 @@ describe("regression 0130 — a record returning as another type kept its old ce
     const { provider, source } = createWorkloadProvider([web]);
     onTestFinished(provider.observe());
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
-        columns={[{ id: "image", header: "Image" }]}
+        columns={createColumns({
+          collection: workloadCollection,
+          columns: [{ field: "image", header: "Image" }],
+        })}
         label="Workloads"
       />,
     );

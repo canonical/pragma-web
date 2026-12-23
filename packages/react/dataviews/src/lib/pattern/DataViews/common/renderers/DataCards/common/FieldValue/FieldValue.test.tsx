@@ -5,7 +5,7 @@ import {
 import {
   buildMachine,
   createMachineProvider,
-  machines,
+  type Machine,
 } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -14,10 +14,6 @@ import {
   silenceRenderErrors,
 } from "../../../../../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../../../../../common/index.js";
-import {
-  useDataViewsCell,
-  useDataViewsValue,
-} from "../../../../../../../hooks/index.js";
 import FieldValue from "./FieldValue.js";
 
 /**
@@ -32,8 +28,8 @@ const observeRow = (fields: readonly string[]) => {
   });
   const releaseProvider = provider.observe();
   const scopes = createRowScopes({
-    answer: provider.store.answer.state,
-    visit: provider.store.visit.state,
+    result: provider.store.result.state,
+    selection: provider.store.selection.state,
     fields,
   });
   const releaseScopes = scopes.observe();
@@ -49,7 +45,6 @@ describe("FieldValue", () => {
     const { provider, channels } = observeRow(["cores"]);
     const { container } = render(
       <FieldValue
-        provider={provider}
         readApplicability={readProviderHost(provider).readApplicability}
         channels={channels}
         field={{ id: "cores", header: "Cores" }}
@@ -58,10 +53,13 @@ describe("FieldValue", () => {
     expect(container.textContent).toBe("8");
   });
 
-  it("renders the field's own content inside the value's cell scope", () => {
-    const Owner = ({ value, rowId, columnId }: DisplayFieldCellProps) => {
-      const cell = useDataViewsCell(machines);
-      const record = useDataViewsValue(cell.record);
+  it("hands the field's own content its value, record and ids", () => {
+    const Owner = ({
+      value,
+      record,
+      rowId,
+      columnId,
+    }: DisplayFieldCellProps<unknown, Machine>) => {
       return (
         <span>
           {rowId}/{columnId}: {String(value)} on {record.name}
@@ -71,7 +69,6 @@ describe("FieldValue", () => {
     const { provider, channels } = observeRow(["status"]);
     render(
       <FieldValue
-        provider={provider}
         readApplicability={readProviderHost(provider).readApplicability}
         channels={channels}
         field={{ id: "state", header: "State", field: "status", cell: Owner }}
@@ -86,7 +83,6 @@ describe("FieldValue", () => {
     expect(() =>
       render(
         <FieldValue
-          provider={provider}
           readApplicability={readProviderHost(provider).readApplicability}
           channels={channels}
           field={{ id: "cores", header: "Cores" }}
@@ -101,13 +97,11 @@ describe("FieldValue", () => {
       const { container } = render(
         <>
           <FieldValue
-            provider={provider}
             readApplicability={readApplicability}
             channels={scopes.readRow("w-2")}
             field={{ id: "image", header: "Image" }}
           />
           <FieldValue
-            provider={provider}
             readApplicability={readApplicability}
             channels={scopes.readRow("w-2")}
             field={{

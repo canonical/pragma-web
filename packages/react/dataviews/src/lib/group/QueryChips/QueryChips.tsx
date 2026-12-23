@@ -12,8 +12,6 @@ const componentCssClassName = "ds query-chips";
  * conditions of a saved view and the matchers of a rule. It holds query
  * chips and nothing else.
  *
- * `import { QueryChips } from "@canonical/dataviews-react";`
- *
  * @implements ds:global_dataviews.group.query_chips
  *
  * @experimental Its block is a draft; the component may change.

@@ -23,7 +23,7 @@ const componentCssClassName = "select-all";
  * @implements ds:apps.subcomponent.data_cards-select_all
  */
 export default function SelectAllOnPage({
-  visit,
+  selection,
   ids: displayed,
   className,
   ...rest
@@ -31,7 +31,7 @@ export default function SelectAllOnPage({
   const messages = useContext(MessagesContext);
   const { noun } = useContext(DataLabelsContext);
   const ids = useDataViewsValue(displayed);
-  const { checked, mixed, toggle } = useSelectAllOnPage(visit, ids);
+  const { checked, mixed, toggle } = useSelectAllOnPage(selection, ids);
   const inputId = useId();
   // A checkbox's mixed state is a property, not an attribute, and React
   // writes no property it was not given. The ref is rebuilt whenever the

@@ -32,7 +32,7 @@ export default function ConnectedDataChartWithTable<
       provider={narrowRootRecords(
         provider,
         props.tableProps.columns,
-        "DataTable",
+        "DataViewsTable",
       )}
       messages={messages}
       names={names}

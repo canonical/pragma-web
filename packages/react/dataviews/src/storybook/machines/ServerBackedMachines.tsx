@@ -49,8 +49,8 @@ export default function ServerBackedMachines({
       <DataViewsTable
         columns={SERVER_BACKED_COLUMNS}
         label={SERVER_BACKED_PARTS.tableLabel}
-        footer={<DataViewsPagination sizes={SERVER_BACKED_PARTS.sizes} />}
       />
+      <DataViewsPagination sizes={SERVER_BACKED_PARTS.sizes} />
     </DataViews>
   );
 }

@@ -52,12 +52,12 @@ describe("useTableArrangement", () => {
     const { provider } = createMachineProvider();
     expect(() =>
       renderHook(() => useTableArrangement(provider.store.preferences, true)),
-    ).toThrow("DataTable takes an id with settings");
+    ).toThrow("DataViewsTable takes an id with settings");
     expect(() =>
       renderHook(() =>
         useTableArrangement(provider.store.preferences, true, { id: "" }),
       ),
-    ).toThrow("DataTable takes an id with settings");
+    ).toThrow("DataViewsTable takes an id with settings");
   });
 
   it("throws for an id holding a lone surrogate, which no key can spell", () => {
@@ -69,7 +69,7 @@ describe("useTableArrangement", () => {
           id: "a\uD800",
         }),
       ),
-    ).toThrow("DataTable takes a well-formed id");
+    ).toThrow("DataViewsTable takes a well-formed id");
     const { result } = renderHook(() =>
       useTableArrangement(provider.store.preferences, false, {
         id: "a\uD83D\uDE00",

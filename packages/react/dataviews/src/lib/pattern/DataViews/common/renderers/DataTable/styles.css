@@ -2,8 +2,7 @@
 
 @layer ds.components.global {
   /**
-   * The root: one border around the table, then its footer. The table stays
-   * the scroll viewport; the footer sits outside it, sticky at the bottom.
+   * The root: one border around the table, which stays the scroll viewport.
    */
   .ds.data-table {
     /* shim: design-tokens stroke */
@@ -12,52 +11,22 @@
       var(--dimension-stroke-thickness-medium)
     );
     --data-table-border-color: var(--color-border-muted);
-    --data-table-footer-background: var(
-      --surface-color-background,
-      var(--color-background)
-    );
     /* shim: design-tokens stacking */
     --data-table-stacking-sticky: var(--stacking-sticky, 1);
-    /* The footer's height, kept clear of what it would cover: none without
-       a footer, and measured by the table once scripts run. */
-    --data-table-footer-reserve: 0px;
+    /* How far above the bottom of what scrolls a focused control stops:
+       5rem plus the border, 81px at the default text size, more than the
+       pagination bar on two lines. A taller sticky bar sets its own
+       height. */
+    --data-table-focus-clearance: calc(
+      var(--dimension-1000) +
+      var(--data-table-border-width)
+    );
     display: flex;
     flex-direction: column;
     /* Shrinks in a grid or flex parent, as the bare table did. */
     min-inline-size: 0;
     min-block-size: 0;
     border: var(--data-table-border-width) solid var(--data-table-border-color);
-
-    /* Until measured, a drawn footer reserves one bar and its rule. */
-    &:where(:has(> .footer:not(:empty))) {
-      /* shim: design-tokens size */
-      --data-table-footer-reserve: calc(
-        var(--size-footer-reserve, var(--dimension-600)) +
-        var(--data-table-border-width)
-      );
-    }
-
-    & > .footer {
-      position: sticky;
-      inset-block-end: 0;
-      z-index: var(--data-table-stacking-sticky);
-      background-color: var(--data-table-footer-background);
-      border-block-start: var(--data-table-border-width) solid
-        var(--data-table-border-color);
-    }
-
-    /* A footer whose content renders nothing draws no second rule. */
-    & > .footer:empty {
-      display: none;
-    }
-
-    /* The flush join: what the footer holds drops its own edges, so the
-       root's one rule divides it from the rows. */
-    & > .footer > * {
-      border: none;
-      margin: 0;
-      border-radius: 0;
-    }
   }
 
   /**
@@ -118,18 +87,13 @@
     background-color: var(--surface-color-background, var(--color-background));
   }
 
-  /* Bounded: own scroll viewport, capped at 100svh less the footer's
-     reserve and the root's borders, no browser anchoring. A caller's own
-     maximum wins. Both values are the root's, inherited. */
+  /* Bounded: own scroll viewport, capped at 100svh less the root's
+     borders, whose width it inherits, no browser anchoring. A caller's own
+     maximum wins. */
   .ds.data-table > .table.bounded {
     position: relative;
     overflow-anchor: none;
-    max-block-size: calc(
-      100svh -
-      var(--data-table-footer-reserve, 0px) -
-      2 *
-      var(--data-table-border-width, 0px)
-    );
+    max-block-size: calc(100svh - 2 * var(--data-table-border-width, 0px));
   }
 
   /* Rows take their width from the track list, not from the scroll
@@ -540,17 +504,16 @@
 
   /* The root over its table, after the table's own rules. */
   .ds.data-table {
-    /* The table fills the frame, so the footer keeps to its bottom edge. */
+    /* The table fills the frame, however tall its parent makes it. */
     & > .table {
       flex-grow: 1;
     }
 
-    /* What takes focus, the table's own tab stop included, stops clear of
-       the footer that would cover it. A bounded table keeps it too: its
-       root can run past the viewport, under the stuck footer. */
-    &:where(:has(> .footer:not(:empty))) > .table,
-    &:where(:has(> .footer:not(:empty))) > .table * {
-      scroll-margin-block-end: var(--data-table-footer-reserve);
+    /* What takes focus, the table's own tab stop included, stops clear of a
+       bar stuck beneath the table. */
+    & > .table,
+    & > .table * {
+      scroll-margin-block-end: var(--data-table-focus-clearance);
     }
   }
 }

@@ -64,7 +64,7 @@ describe("createScenarioStage", () => {
 
   it("answers by hand where the case does", async () => {
     const { provider, perform, read } = observeStage({ manual: true });
-    const readRows = () => provider.store.answer.state.get().rows.ids;
+    const readRows = () => provider.store.result.state.get().rows.ids;
     expect(readRows()).toEqual([]);
     await perform({ answer: { rows: ["m-2"], total: 1 } });
     expect(readRows()).toEqual(["m-2"]);
@@ -80,7 +80,7 @@ describe("createScenarioStage", () => {
       scripts: false,
     });
     begin();
-    expect(provider.store.answer.state.get().rows.ids).toEqual(["m-2"]);
+    expect(provider.store.result.state.get().rows.ids).toEqual(["m-2"]);
     expect(read().requests).toBe(0);
   });
 
@@ -142,7 +142,7 @@ describe("createScenarioStage", () => {
       endpoint: "live",
     });
     await answerAll();
-    expect(provider.store.answer.state.get().rows.ids).toContain("m-01");
+    expect(provider.store.result.state.get().rows.ids).toContain("m-01");
   });
 
   it("takes a filter its source does not declare", async () => {

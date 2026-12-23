@@ -7,7 +7,8 @@
 
 import type { ReadonlyChannel } from "../observable/index.js";
 import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
-import type { AnswerState, VisitState } from "../store/index.js";
+import type { SelectionState } from "../selection/index.js";
+import type { ResultGroupState } from "../store/index.js";
 
 /**
  * The default row shape: a plain record keyed by field name. Rows are
@@ -113,10 +114,10 @@ export type RowModelConfig<TRow extends object> = {
  * name may change or move before the first release.
  */
 export type RowScopesConfig<TRow extends object = RowRecord> = {
-  /** The store's answer, whose row model the scopes follow. */
-  readonly answer: ReadonlyChannel<Pick<AnswerState<TRow>, "rows">>;
-  /** The store's visit, whose selection the scopes follow. */
-  readonly visit: ReadonlyChannel<VisitState>;
+  /** The store's result, whose row model the scopes follow. */
+  readonly result: ReadonlyChannel<Pick<ResultGroupState<TRow>, "rows">>;
+  /** The store's selection, which the scopes follow. */
+  readonly selection: ReadonlyChannel<SelectionState>;
   /** The field names the mounted cells observe. Duplicates are collapsed. */
   readonly fields: readonly string[];
 };

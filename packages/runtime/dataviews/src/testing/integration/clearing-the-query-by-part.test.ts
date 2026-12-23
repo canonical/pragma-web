@@ -74,7 +74,7 @@ describe("clearing the query by part", () => {
       ["/machines?tab=overview&q=alder&sort=cpu__asc&page=1&size=25", false],
     ]);
     expect(provider.store.query.state.get().refused).toEqual([]);
-    expect(provider.store.answer.state.get().result.status).toBe("pending");
+    expect(provider.store.result.state.get().outcome.status).toBe("pending");
     adapter.back();
     expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "tags", operator: "isAny", operands: ["ex-gpu"] },

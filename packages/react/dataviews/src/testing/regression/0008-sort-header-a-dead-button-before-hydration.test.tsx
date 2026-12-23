@@ -16,7 +16,8 @@ import {
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { declareMachineOrdering } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0008 — a sort header was a dead button before hydration", () => {
   it("sends a link to the next ordering in place of a button", () => {
@@ -25,10 +26,13 @@ describe("regression 0008 — a sort header was a dead button before hydration",
       capabilities: declareMachineOrdering(3),
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "cores", header: "Cores", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "cores", header: "Cores", sortable: true }],
+        })}
         label="Machines"
       />,
     );

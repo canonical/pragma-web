@@ -21,6 +21,7 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { MACHINE_CAPABILITIES } from "../../../testing/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViewsPagination,
   DataViewsTable,
@@ -36,10 +37,13 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
       <DataViews provider={provider}>
         <DataViewsTable
           id="t"
-          columns={[{ id: "name", header: "Name" }]}
+          columns={createColumns({
+            collection: machines,
+            columns: [{ field: "name", header: "Name" }],
+          })}
           label="Machines"
-          footer={<DataViewsPagination />}
         />
+        <DataViewsPagination />
       </DataViews>,
     );
     // More rows match than one page shows, so the bar offers the next one.
@@ -100,7 +104,10 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
       <DataViews provider={provider}>
         <DataViewsTable
           id="t"
-          columns={[{ id: "name", header: "Name" }]}
+          columns={createColumns({
+            collection: machines,
+            columns: [{ field: "name", header: "Name" }],
+          })}
           label="Machines"
         />
       </DataViews>,

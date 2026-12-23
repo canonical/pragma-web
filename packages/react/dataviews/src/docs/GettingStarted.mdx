@@ -33,7 +33,7 @@ import {
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
 import {
-  type DataTableColumn,
+  createColumns,
   DataViews,
   DataViewsPagination,
   DataViewsQueryBar,
@@ -51,7 +51,10 @@ export const machineCollection = createCollection({
   ],
 });
 
-const columns: readonly DataTableColumn[] = [{ id: "hostname" }, { id: "status" }];
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [{ field: "hostname" }, { field: "status" }],
+});
 
 export function MachinesPage({ machines }: { readonly machines: readonly Machine[] }) {
   const [provider] = useState(() =>
@@ -67,11 +70,8 @@ export function MachinesPage({ machines }: { readonly machines: readonly Machine
   return (
     <DataViews provider={provider}>
       <DataViewsQueryBar />
-      <DataViewsTable
-        columns={columns}
-        label="Machines"
-        footer={<DataViewsPagination label="Machines pagination" />}
-      />
+      <DataViewsTable columns={columns} label="Machines" />
+      <DataViewsPagination label="Machines pagination" />
     </DataViews>
   );
 }
