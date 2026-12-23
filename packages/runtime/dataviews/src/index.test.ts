@@ -150,6 +150,7 @@ describe("public surface", () => {
       "isNarrowingIssue",
       "listConjuncts",
       "listDisplayEntries",
+      "listHiddenFields",
       "listOfferedOperators",
       "moveColumn",
       "placeSortTerm",

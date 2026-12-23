@@ -119,6 +119,7 @@ export type {
 } from "../views/index.js";
 export {
   isNarrowingIssue,
+  listHiddenFields,
   QUERY_KEYS,
   spellTableId,
   spellWireKey,
