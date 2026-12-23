@@ -200,6 +200,17 @@ describe("watchFocus", () => {
     expect(told.slice(5)).toEqual(["two", "left"]);
   });
 
+  it("tells no leaving as the window loses focus, though each is told at once", () => {
+    const { inner, told } = mount({ atOnce: true });
+    find("One").focus();
+    // The document keeps the control.
+    find("One").dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(told).toEqual(["one"]);
+    inner.at(0)?.focus();
+    inner.at(0)?.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(told).toEqual(["one", "three"]);
+  });
+
   it("leaves a part that is a control itself only as a whole", () => {
     const { part, told } = mount({ atOnce: true });
     part.setAttribute("data-control", "group");

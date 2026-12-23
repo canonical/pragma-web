@@ -46,6 +46,8 @@ export type WatchFocusOptions = {
    * and leaving as focus goes to none of the part's. The quick filters need
    * that: what is typed must apply before the press that left it lands. A
    * part that carries a `data-control` of its own is left only as a whole.
+   *
+   * Either way, a window that loses focus leaves nothing.
    */
   readonly atOnce?: boolean | undefined;
 };
