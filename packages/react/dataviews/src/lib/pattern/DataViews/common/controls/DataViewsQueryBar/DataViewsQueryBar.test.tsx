@@ -2667,15 +2667,18 @@ describe("DataViewsQueryBar", () => {
       });
     });
 
-    it("leaves Enter to an input method while it composes", async () => {
-      const { provider } = mount();
-      type(findEntry(), "web");
-      press(findEntry(), "Enter", { isComposing: true });
-      expect(provider.store.query.state.get().slice.search).toBeNull();
-      const operator = await startOn("status");
-      press(operator, "Enter", { isComposing: true });
-      expect(findPart("Operator for status")).toBeInTheDocument();
-    });
+    it.each([{ isComposing: true }, { keyCode: 229 }])(
+      "leaves Enter to an input method that marks it %o",
+      async (mark) => {
+        const { provider } = mount();
+        type(findEntry(), "web");
+        press(findEntry(), "Enter", mark);
+        expect(provider.store.query.state.get().slice.search).toBeNull();
+        const operator = await startOn("status");
+        press(operator, "Enter", mark);
+        expect(findPart("Operator for status")).toBeInTheDocument();
+      },
+    );
 
     it("reads a value typed exactly when focus leaves, and ends a draft when the search chip is pressed", async () => {
       const { provider } = mount({ query: "status=deployed&q=web" });

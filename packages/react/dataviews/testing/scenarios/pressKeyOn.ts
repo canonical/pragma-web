@@ -98,7 +98,8 @@ export default function pressKeyOn(
     key,
     shiftKey: shift,
     ctrlKey: modified,
-    isComposing: composing,
+    // Safari's mark on the key that ends a composition: 229 alone.
+    ...(composing ? { keyCode: 229 } : {}),
   };
   const first = findFocused();
   let isKept = false;

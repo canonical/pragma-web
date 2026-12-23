@@ -161,7 +161,8 @@ describe("pressKeyOn", () => {
       key: "c",
       ctrlKey: true,
       shiftKey: true,
-      isComposing: true,
+      isComposing: false,
+      keyCode: 229,
     });
   });
 });
