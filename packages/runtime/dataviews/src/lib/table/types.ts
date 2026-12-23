@@ -1,0 +1,194 @@
+/**
+ * The table's controls as data: its ordering, its columns and their
+ * arrangement, and the edge of one column as it moves.
+ */
+
+import type {
+  ColumnLayoutState,
+  ColumnSizing,
+  GridInteraction,
+} from "../geometry/index.js";
+import type { KeyPress } from "../keyboard/index.js";
+import type { FocusCommands, FocusState, Machine } from "../machine/index.js";
+import type { ReadonlyChannel } from "../observable/index.js";
+import type { DeclaredColumn } from "../presentation/index.js";
+import type { SortDirection, SortTerm } from "../query/index.js";
+
+/** A change to the ordering, by field. */
+type SortChange =
+  /** What activating a heading does. */
+  | {
+      readonly kind: "cycle";
+      readonly field: string;
+      /** Shift was held: keep the other terms. */
+      readonly additive?: boolean | undefined;
+    }
+  | {
+      readonly kind: "place";
+      readonly field: string;
+      readonly direction: SortDirection;
+    }
+  | {
+      readonly kind: "move";
+      readonly field: string;
+      readonly offset: -1 | 1;
+    }
+  | { readonly kind: "remove"; readonly field: string };
+
+/** Where a field stands in the ordering in force. */
+type SortPlace = {
+  readonly direction: SortDirection;
+  /** From one. */
+  readonly position: number;
+  readonly count: number;
+};
+
+/**
+ * The ordering, as headings and the sort panel show it. After "move" or
+ * "remove" it asks for focus on the first control left of the panel, by these
+ * ids: `<field>:up`, `<field>:down`, `<field>:remove`, and "panel". A heading
+ * menu has none of them, so nothing moves there.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type SortControls = Machine<
+  {
+    /** The reader's own terms, or none. */
+    readonly stated: readonly SortTerm[];
+    /** The ordering in force: the reader's, else the source's. */
+    readonly places: ReadonlyMap<string, SortPlace>;
+    /** What orders the rows, in words. */
+    readonly summary: string;
+    /** Why the last change of a field did nothing, while that ordering holds. */
+    readonly refusal: {
+      readonly field: string;
+      readonly text: string;
+    } | null;
+  } & FocusState
+> &
+  FocusCommands & {
+    /** Change the ordering and say what became of it. */
+    readonly change: (change: SortChange) => void;
+    /** Where that change leads, on page one; null without an address. */
+    readonly spellHref: (change: SortChange) => string | null;
+    readonly dismissRefusal: () => void;
+  };
+
+/** One change to one column. */
+type ColumnChange = "hide" | "show" | "move-left" | "move-right";
+
+/**
+ * A column as the core reads it: everything but what it draws. Each binding
+ * adds its own heading and cell.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ColumnBase = DeclaredColumn & {
+  readonly field?: string | undefined;
+  readonly sizing?: ColumnSizing | undefined;
+  readonly sortable?: boolean | undefined;
+  readonly resizable?: boolean | undefined;
+  /** At most one: it names each row and is never hidden. */
+  readonly rowHeader?: boolean | undefined;
+};
+
+/** One declared column as the arrangement in force places it. */
+type ArrangedSetting<TColumn extends ColumnBase> = {
+  readonly column: TColumn;
+  readonly hidden: boolean;
+  readonly changes: Readonly<Record<ColumnChange, boolean>>;
+};
+
+/**
+ * What `createColumnControls` takes beside the context.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ColumnControlsConfig<TColumn extends ColumnBase, TWords> = {
+  /** The table's id. Without one, its columns are kept for the mount only. */
+  readonly table?: string | undefined;
+  readonly columns: readonly TColumn[];
+  /**
+   * Put a column's heading into a sentence. React's heading may be a node;
+   * elsewhere it is `(column, write) => write(label)`.
+   */
+  readonly sayHeading: (
+    column: TColumn,
+    write: (heading: string) => string,
+  ) => TWords;
+};
+
+/**
+ * The table's columns: which show, in what order, how wide, and the changes
+ * each takes. Hiding one asks for focus on the first left of the headings
+ * that stood around it, by `heading:<id>`, then on "settings". The geometry
+ * is replaced when new columns declare other widths, so read it from the
+ * state.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ColumnControls<
+  TColumn extends ColumnBase = ColumnBase,
+  TWords = string,
+> = Machine<
+  {
+    /** The columns shown, in order. */
+    readonly shown: readonly TColumn[];
+    /** Every declared column, hidden ones too. */
+    readonly settings: readonly ArrangedSetting<TColumn>[];
+    /** Whether a reset would change anything. */
+    readonly resettable: boolean;
+    /** Why nothing can change yet, in words, or null. */
+    readonly waiting: string | null;
+    /** The widths, their live preview, and the commands that move an edge. */
+    readonly geometry: {
+      readonly layout: ReadonlyChannel<ColumnLayoutState>;
+      readonly interaction: GridInteraction;
+    };
+  } & FocusState,
+  ColumnControlsConfig<TColumn, TWords>,
+  TWords
+> &
+  FocusCommands & {
+    readonly change: (columnId: string, change: ColumnChange) => void;
+    readonly reset: () => void;
+    /** Where a change, or "reset", leads before scripts run. */
+    readonly spellHref: (
+      change:
+        | { readonly column: string; readonly change: ColumnChange }
+        | "reset",
+    ) => string | null;
+  };
+
+/**
+ * Dragging, placing or nudging one column's edge, from plain numbers. It
+ * holds the rules: a step of 16 pixels, a press that moved under 8 is a
+ * click, the sign in right-to-left text, and the widths allowed. It follows
+ * nothing by itself, so it is no `Machine` and has nothing to observe; the
+ * width while it moves is the interaction's.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ColumnResize = {
+  /** "placing": a click on the handle; the next press decides the width. */
+  readonly state: ReadonlyChannel<"idle" | "dragging" | "placing">;
+  /** A press on the handle. While placing, it ends that. */
+  readonly pointerDown: (x: number) => void;
+  /** Call it once a frame at most. */
+  readonly pointerMove: (x: number) => void;
+  readonly pointerUp: (x: number) => void;
+  /**
+   * The next press while placing: how far from the column's leading edge it
+   * landed in the header row, or null anywhere else, which ends placing.
+   */
+  readonly place: (width: number | null) => void;
+  /** True when the key moved the edge, or stopped moving it. */
+  readonly press: (key: KeyPress) => boolean;
+  /** The pointer was lost, focus left the heading, or the handle goes. */
+  readonly cancel: () => void;
+};

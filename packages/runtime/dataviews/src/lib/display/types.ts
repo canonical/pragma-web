@@ -2,10 +2,12 @@
  * What a table body displays and what a pagination bar shows, decided
  * once from the collection's published state so that every framework
  * binding renders the same answer: the table's status, the entries of the
- * body in display order, and the pagination facts a bar offers.
+ * body in display order, and the pagination facts and words a bar offers.
  */
 
+import type { ResultWindow } from "../query/index.js";
 import type { Count } from "../result/index.js";
+import type { HiddenField } from "../wire/index.js";
 
 /**
  * What the table says in place of its rows, or above them, at the table's
@@ -175,4 +177,37 @@ export type DisplayPagination = {
   readonly backCursor: string | null;
   /** The page sizes offered, each once, always including the applied one. */
   readonly sizes: readonly number[];
+};
+
+/** One of first, previous, next and last. */
+type PageMove = {
+  readonly label: string;
+  readonly reachable: boolean;
+  readonly window: Pick<ResultWindow, "page" | "cursor">;
+  /** Stays a link after scripts run: a page is a place. */
+  readonly href: string | null;
+};
+
+/**
+ * Everything a pagination bar shows.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type PaginationView = {
+  readonly summary: string;
+  readonly page: number;
+  /** Null where pages cannot be counted. */
+  readonly pageCountLabel: string | null;
+  readonly pageOptions: readonly number[];
+  readonly size: number;
+  readonly sizeOptions: readonly number[];
+  readonly moves: Readonly<
+    Record<"first" | "previous" | "next" | "last", PageMove>
+  >;
+  /** What each GET form carries; null without an address, so no form. */
+  readonly forms: {
+    readonly page: readonly HiddenField[];
+    readonly size: readonly HiddenField[];
+  } | null;
 };
