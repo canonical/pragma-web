@@ -70,5 +70,11 @@ drives every input. Bind `value`; its type follows `inputType`.
 
 `import { Field } from "@canonical/svelte-ds-global-form";`
 
+The field chrome is attached to the pattern as `Field.Label`,
+`Field.Description` and `Field.Error` (and exported tree-shakeably as
+`FieldLabel`, `FieldDescription` and `FieldError`): they render the label,
+help text and validation message the built-in fields use, so a control outside
+a `Form` or a custom field can carry the same chrome.
+
 @implements ds:global.pattern.field
 -->

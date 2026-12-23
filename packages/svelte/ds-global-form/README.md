@@ -443,10 +443,49 @@ they lose edits made before hydration.
 
 The presentational inputs work outside a form, for example in a filter bar:
 `TextInput`, `NumberInput`, `PasswordInput`, `TextareaInput`, `SelectInput`,
-`DateInput`, `TimeInput`, `DateTimeInput`, `RangeInput`, `HiddenInput` and
-`PhoneInput` bind `value`; `CheckboxInput`, `SwitchInput` and `RadioInput` bind
-`checked`, and `CheckboxInput` and `RadioInput` also bind `group`;
-`FileUploadInput` binds `files`.
+`ComboboxInput`, `DateInput`, `TimeInput`, `DateTimeInput`, `RangeInput`,
+`HiddenInput` and `PhoneInput` bind `value`; `CheckboxInput`, `SwitchInput` and
+`RadioInput` bind `checked`, and `CheckboxInput` and `RadioInput` also bind
+`group`; `FileUploadInput` binds `files`.
+
+Name a standalone input with `aria-label`, or bring the field chrome with you:
+the label, description and error the built-in fields render are exported
+tree-shakeably as `FieldLabel`, `FieldDescription` and `FieldError` (and
+attached on `Field` as `Field.Label`, `Field.Description` and `Field.Error`),
+and work with any input. Wire the label to the input with `for`/`id`, and point
+the input's `aria-describedby` at the description:
+
+```svelte
+<script lang="ts">
+  import { Field, SelectInput } from "@canonical/svelte-ds-global-form";
+  // Or import { FieldDescription, FieldError, FieldLabel, SelectInput } for tree-shaking.
+
+  let locale = $state("en");
+</script>
+
+<Field.Label for="language" name="language">Language</Field.Label>
+<Field.Description id="language-description">
+  Shown in the interface.
+</Field.Description>
+<SelectInput
+  id="language"
+  required
+  aria-describedby="language-description"
+  bind:value={locale}
+  {options}
+/>
+```
+
+When the value is rejected, render `Field.Error` (or `FieldError`) with an `id`,
+set `aria-invalid="true"` on the input, and point `aria-errormessage` (or
+`aria-describedby`) at that `id`. `Field.Error` carries `role="alert"`, so the
+message is announced when it appears.
+
+These pieces are presentational: they hold no spacing of their own. `Form` uses
+`--form-field-block-gap` between fields, and the `Field` wrapper uses
+`--form-field-label-gap` between a label and its control. A layout built from
+the standalone pieces supplies those gaps itself, for example with the same
+tokens.
 
 ## File upload
 

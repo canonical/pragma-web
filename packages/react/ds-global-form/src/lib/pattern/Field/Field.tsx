@@ -50,6 +50,13 @@ const withoutRoutingProps = <T extends { inputType: string }>(
  *
  * `import { Field } from "@canonical/react-ds-global-form";`
  *
+ * The field chrome is attached to the pattern as `Field.Label`,
+ * `Field.Description` and `Field.Error` (and exported tree-shakeably as
+ * `FieldLabel`, `FieldDescription` and `FieldError`): they render the label,
+ * help text and validation message the built-in fields use, so a control
+ * driven by controlled state or a custom field can carry the same chrome
+ * without a `<Form>`.
+ *
  * @implements ds:global.pattern.field
  */
 const Field = <

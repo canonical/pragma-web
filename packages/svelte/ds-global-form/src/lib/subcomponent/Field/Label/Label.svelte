@@ -47,8 +47,12 @@
 >{#if children}{@render children()}{:else}{name}{/if}{#if showOptionalSuffix}<span class="optional">{` (${messages.optional()})`}</span>{/if}</svelte:element>
 
 <!-- @component
-The label of a form field. Marks required fields with a CSS marker, or
-optional fields with an "(optional)" suffix, depending on `requiredIndicator`.
+The label of a form field: names the input and marks required fields with a
+CSS marker, or optional fields with an "(optional)" suffix, depending on
+`requiredIndicator`. Part of the Field chrome, exported tree-shakeably as
+`FieldLabel` and attached on `Field` as `Field.Label`.
+
+`import { Field, FieldLabel } from "@canonical/svelte-ds-global-form";`
 
 @implements ds:global.subcomponent.field-label
 -->

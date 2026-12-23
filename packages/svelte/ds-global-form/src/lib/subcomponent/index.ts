@@ -1,6 +1,8 @@
 // ds:Subcomponent tier barrel: presentational inputs with bindable values and
-// no form owner, plus the Field chrome subcomponents (Label, Description,
-// Error). The work-in-progress inputs live under `_work_in_progress/`.
+// no form owner, plus the Field chrome building blocks, exported tree-shakeably
+// as `FieldLabel`, `FieldDescription` and `FieldError` and attached on `Field`
+// as `Field.Label`, `Field.Description` and `Field.Error`. The work-in-progress
+// inputs live under `_work_in_progress/`.
 export * from "./CheckboxInput/index.js";
 export * from "./ComboboxInput/index.js";
 export * from "./ComboboxPopover/index.js";
