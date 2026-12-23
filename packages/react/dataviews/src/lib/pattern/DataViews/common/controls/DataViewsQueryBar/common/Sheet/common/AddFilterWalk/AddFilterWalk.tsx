@@ -11,6 +11,7 @@ import {
   listConjuncts,
   type QueryBarOption,
   readKeyPress,
+  reduceFilterWalk,
   speakClause,
   suggestOptions,
 } from "@canonical/dataviews-core/bindings";
@@ -20,13 +21,13 @@ import {
   type ReactElement,
   useEffect,
   useId,
+  useReducer,
   useRef,
 } from "react";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import { useSuggestedFacets } from "../../../../hooks/index.js";
 import type { DataViewsQueryBarPreset } from "../../../../types.js";
 import { StepListbox } from "../StepListbox/index.js";
-import { useWalk } from "./hooks/index.js";
 import type { AddFilterWalkProps } from "./types.js";
 import "./styles.css";
 
@@ -34,6 +35,9 @@ const componentCssClassName = "ds data-views-query-bar-add-filter-walk";
 
 /** The walk offers no presets: each value is chosen or typed. */
 const NO_PRESETS: readonly DataViewsQueryBarPreset[] = Object.freeze([]);
+
+/** The walk closed, nothing chosen. */
+const CLOSED = reduceFilterWalk(undefined, { type: "leave" });
 
 /** No option chosen. */
 const NO_SELECTION: ReadonlySet<string> = new Set();
@@ -92,7 +96,7 @@ export default function AddFilterWalk({
     useDataViewsRoot("DataViewsQueryBar");
   const { schema } = provider.collection;
   const { capabilities } = provider;
-  const { walk, dispatch } = useWalk();
+  const [walk, dispatch] = useReducer(reduceFilterWalk, CLOSED);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
@@ -146,7 +150,7 @@ export default function AddFilterWalk({
     };
     dialog.addEventListener("cancel", handleCancel);
     return () => dialog.removeEventListener("cancel", handleCancel);
-  }, [isOpen, dispatch]);
+  }, [isOpen]);
 
   /** The step's options, as the bar's suggestions read them. */
   const listOptions = (

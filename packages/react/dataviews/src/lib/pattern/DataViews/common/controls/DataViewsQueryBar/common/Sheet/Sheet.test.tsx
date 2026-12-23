@@ -4,11 +4,12 @@
  * own status region, and moves focus on from what it removes.
  */
 
-import type { QueryGroup } from "@canonical/dataviews-core";
+import type { Source } from "@canonical/dataviews-core";
 import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
+  type Machine,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -18,10 +19,11 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { type ReactElement, useState } from "react";
+import { type ReactElement, useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useSheetAnnouncer } from "../../hooks/index.js";
+import { useQueryBar, useSheetAnnouncer } from "../../hooks/index.js";
 import { spellInvoker } from "../../utils/index.js";
 import Sheet from "./Sheet.js";
 
@@ -35,28 +37,40 @@ const ROWS = [
 type MountConfig = {
   readonly query?: string;
   readonly href?: string;
-  /** Changes to the group, such as a command that is refused. */
-  readonly alter?: (group: QueryGroup) => QueryGroup;
+  /** What the source refuses beyond its declaration. */
+  readonly listRefusals?: Source<Machine>["listRefusals"];
   /** Extra props for the dialog. */
   readonly dialogProps?: object;
 };
 
+/** The bar's machine as the bar around the sheet has it. */
+const useBar = (announce: ReturnType<typeof useSheetAnnouncer>["announce"]) => {
+  const root = useDataViewsRoot("DataViewsQueryBar");
+  return useQueryBar(useRef(null), { ...root, announce }).machine;
+};
+
 /** The sheet over the machines, with an opener, opened or not. */
-const mount = ({ query, href, alter, dialogProps }: MountConfig = {}) => {
+const mount = ({
+  query,
+  href,
+  listRefusals,
+  dialogProps,
+}: MountConfig = {}) => {
   const navigation =
     href === undefined
       ? undefined
       : createRecordingNavigation({ href }).navigation;
   const { provider } = createMachineProvider({
     rows: ROWS,
+    ...(listRefusals === undefined ? {} : { listRefusals }),
     ...(navigation === undefined ? {} : { navigation }),
     ...(query === undefined ? {} : { initialState: { query } }),
   });
   const onOpenChange = vi.fn();
+  const announceToRoot = vi.fn();
   function Harness(): ReactElement {
-    const group = provider.store.query;
-    const root = { announce: vi.fn() };
-    const { regionRef, announce } = useSheetAnnouncer(root.announce);
+    const { regionRef, announce } = useSheetAnnouncer(announceToRoot);
+    const bar = useBar(announce);
     const [isOpen, setOpen] = useState(false);
     return (
       <>
@@ -70,7 +84,7 @@ const mount = ({ query, href, alter, dialogProps }: MountConfig = {}) => {
         <Sheet
           {...dialogProps}
           id="sheet"
-          group={alter === undefined ? group : alter(group)}
+          bar={bar}
           hasHref={href !== undefined}
           isOpen={isOpen}
           onOpenChange={(next) => {
@@ -149,13 +163,14 @@ describe("Sheet", () => {
 
   it("reads Show results while no count is known", () => {
     const { provider } = createMachineProvider();
+    const announceToRoot = vi.fn();
     function Harness(): ReactElement {
-      const group = provider.store.query;
-      const { regionRef, announce } = useSheetAnnouncer(vi.fn());
+      const { regionRef, announce } = useSheetAnnouncer(announceToRoot);
+      const bar = useBar(announce);
       return (
         <Sheet
           id="sheet"
-          group={group}
+          bar={bar}
           hasHref={false}
           isOpen
           onOpenChange={() => {}}
@@ -279,14 +294,22 @@ describe("Sheet", () => {
   });
 
   it("says why a removal or Clear all was refused, and moves nothing", async () => {
-    const refusing = (group: QueryGroup): QueryGroup => ({
-      ...group,
-      removePredicate: () => [{ reason: "busy" } as never],
-      clear: () => [{ reason: "locked" } as never],
-    });
+    let reason = "busy";
     const { provider, open, readRegion } = mount({
       query: "status=running",
-      alter: refusing,
+      // Refuses the query with no filter.
+      listRefusals: ({ slice }) =>
+        slice.filter.length > 0
+          ? []
+          : [
+              {
+                part: "filter",
+                code: "unsupported-combination",
+                field: null,
+                operator: null,
+                reason,
+              },
+            ],
     });
     const sheet = open();
     const remove = sheet.getByRole("button", {
@@ -294,6 +317,7 @@ describe("Sheet", () => {
     });
     fireEvent.click(remove);
     await waitFor(() => expect(readRegion()).toContain("Busy"));
+    reason = "locked";
     fireEvent.click(sheet.getByRole("button", { name: "Clear all" }));
     await waitFor(() => expect(readRegion()).toContain("Locked"));
     expect(provider.store.query.state.get().slice.filter).toHaveLength(1);
