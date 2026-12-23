@@ -75,7 +75,8 @@ type QuickFilterChoice = {
 };
 
 /**
- * One quick filter, by how it shows and by its field's kind.
+ * One quick filter, by how it shows and by its field's kind. The kinds are a
+ * closed set, so a `switch` is complete.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
