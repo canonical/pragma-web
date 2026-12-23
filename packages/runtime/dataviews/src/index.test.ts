@@ -32,6 +32,7 @@ describe("public surface", () => {
       "decodeQuery",
       "encodeQuery",
       "readSlice",
+      "spellQueryKey",
     ]);
   });
 

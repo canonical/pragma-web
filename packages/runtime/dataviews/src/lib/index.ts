@@ -47,7 +47,7 @@ export type {
   SortDirection,
   SortTerm,
 } from "./query/index.js";
-export { DEFAULT_WINDOW, EMPTY_SLICE } from "./query/index.js";
+export { DEFAULT_WINDOW, EMPTY_SLICE, spellQueryKey } from "./query/index.js";
 export type {
   Count,
   Facet,
