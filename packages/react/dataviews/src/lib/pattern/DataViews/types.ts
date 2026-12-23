@@ -39,7 +39,9 @@ type OwnProps<
   /**
    * The names of the collection's data, in the reader's language: the
    * records' noun, each field's label and each option's, over what the
-   * collection declares. Held while its members stay the same.
+   * collection declares. Held while its members stay the same: a
+   * `noun.counted` written inline is a new function, so new labels, on every
+   * render, and every part that names the data renders again. Define it once.
    */
   readonly labels?: DataViewsLabels<TFields>;
   /** The composition's children; optional for host-specific shells. */
