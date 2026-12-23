@@ -300,6 +300,7 @@ export default function createDataViewsProvider<
     // The arrangement a followed link carries, with the view it named.
     linked: starting.linked,
     opening: starting.view,
+    preferences: starting.preferences,
   });
   const views =
     config.views === undefined

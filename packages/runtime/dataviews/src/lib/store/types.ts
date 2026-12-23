@@ -12,6 +12,7 @@ import type {
   PreferencePatch,
   PreferenceScope,
   PreferencesState,
+  ViewPresentation,
 } from "../presentation/index.js";
 import type {
   GroupPath,
@@ -29,10 +30,11 @@ import type { RowModel, RowRecord } from "../rows/index.js";
 import type { SelectionState } from "../selection/index.js";
 
 /**
- * Where a store starts and where a reset lands: the query spelled as canonical parameter text,
- * `view=` included when a view is open. Plain JSON, with no arrangement:
- * neither a server nor the first client frame reads the viewer's
- * preferences, so both draw the declared columns until the first read.
+ * Where a store starts and where a reset lands: the query spelled as
+ * canonical parameter text, `view=` included when a view is open, and the
+ * viewer's column preferences where they are known before the persistor is
+ * read. Plain JSON, so a server hands the client the one it rendered with
+ * and both draw the same table.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -40,6 +42,14 @@ import type { SelectionState } from "../selection/index.js";
 export type InitialState = {
   /** `status=running&sort=cores__desc&page=2&size=50`; left out, the empty query. */
   readonly query?: string | undefined;
+  /**
+   * The arrangement to draw until the persistor's first read lands, such as
+   * one a server read from a cookie. That read replaces it; without a
+   * persistor it is where the session's preferences start. It belongs to the
+   * view the store starts on, or to the default arrangement with none open. A
+   * reset never returns to it.
+   */
+  readonly preferences?: ViewPresentation | undefined;
 };
 
 /**
@@ -249,7 +259,10 @@ export type ResetConfig =
   | {
       /** "query" first, so the compiler can allow `to`. */
       readonly at?: "query" | readonly ["query", ...PreferencePath[]];
-      /** The query to land on, for this call only; `initialState` never moves. */
+      /**
+       * The query to land on, for this call only; `initialState` never moves.
+       * Its preferences are not read: a reset clears the viewer's.
+       */
       readonly to?: InitialState;
     }
   | {

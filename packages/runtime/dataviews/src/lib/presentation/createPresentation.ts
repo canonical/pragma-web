@@ -45,20 +45,30 @@ export default function createPresentation(
   const builtOn = linked;
   /** Whether the link's arrangement is the viewer's own change yet. */
   let adopted = config.linked === undefined;
-  const store = config.store ?? createMemoryPersistor();
+  const opening = config.opening ?? null;
+  const { preferences } = config;
   const defaults: KeptLayer = {
-    layer: createPreferenceLayer(),
+    layer: createPreferenceLayer(opening === null ? preferences : undefined),
     target: "default",
   };
   /** Every target's layer, kept for the session, by its store key. */
   const layers = new Map<string, KeptLayer>([["default", defaults]]);
   /** The view whose own layer `own` is, or null while `own` is the defaults. */
-  let shown: string | null = config.opening ?? null;
+  let shown = opening;
   /** The open view's own preferences, or the defaults with none shown. */
   let own: KeptLayer = defaults;
   if (shown !== null) {
-    own = { layer: createPreferenceLayer(), target: { view: shown } };
+    own = {
+      layer: createPreferenceLayer(preferences),
+      target: { view: shown },
+    };
     layers.set(spellTargetKey(own.target), own);
+  }
+  const store = config.store ?? createMemoryPersistor();
+  if (config.store === undefined && preferences !== undefined) {
+    // Nobody else keeps them, so the session's store holds them from the
+    // start: its first read leaves the table as it was drawn.
+    void store.patchPresentation(own.target, preferences);
   }
   /** The arrangement the open view was saved with. */
   let saved: ViewPresentation = NO_PRESENTATION;

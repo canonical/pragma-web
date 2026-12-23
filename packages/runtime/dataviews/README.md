@@ -103,6 +103,8 @@ The client builds its provider over `createWindowNavigation()` and `handoff.init
 
 **Columns.** The no-JS Settings form writes `table.<id>.order` and `table.<id>.hidden` to the address, and the server draws them. With scripts, every read of the address that carries them moves them into the viewer's preferences and strips them with a replace. Links spelled for a scripted viewer never carry them.
 
+A server that knows the viewer's arrangement, as from a cookie, puts it in `initialState.preferences`, the same keyed record a persistor reads. The server and the first client frame draw it, so the table does not move at hydration; the persistor's first read then replaces it, and without a persistor it is where the session starts.
+
 ## Ordering
 
 Every source declares the order its pages come in, and an empty `slice.sort` means that declared default — never "unordered". The ordering rows are actually in is the group levels, then the query's own terms or the source's default, then the tiebreak the source appends itself. A field appears once; a field spelled twice collapses to its first occurrence in canonicalization, in `setSort` and on decode, so one effective ordering keeps one request identity.

@@ -52,6 +52,66 @@ describe("createPresentation", () => {
     expect(subscribe).not.toHaveBeenCalled();
   });
 
+  it("draws the preferences handed over until the store's first read replaces them", async () => {
+    const read = createDeferred<Record<string, number>>();
+    const readPresentation = vi.fn(() => read.promise);
+    const patchPresentation = vi.fn<Persistor["patchPresentation"]>();
+    const presentation = createPresentation({
+      store: createStandInPersistor({ readPresentation, patchPresentation }),
+      preferences: { "table.t.width.name": 120, "table.t.width.cpu": 80 },
+    });
+    expect(presentation.state.get()).toEqual({
+      presentation: { "table.t.width.name": 120, "table.t.width.cpu": 80 },
+      own: { "table.t.width.name": 120, "table.t.width.cpu": 80 },
+      presentationReason: null,
+    });
+    observeUntilFinished(presentation);
+    expect(readArrangement(presentation)).toHaveProperty([
+      "table.t.width.name",
+    ]);
+    read.resolve({ "table.t.width.name": 200 });
+    await settleCalls(readPresentation);
+    expect(readArrangement(presentation)).toEqual({
+      "table.t.width.name": 200,
+    });
+    // They were the store's to begin with: never written back to it.
+    expect(patchPresentation).not.toHaveBeenCalled();
+  });
+
+  it("starts the session's own store with the preferences handed over, for a clear to remove", async () => {
+    installFakeClock();
+    const presentation = createPresentation({
+      preferences: { "table.t.width.name": 120 },
+    });
+    observeUntilFinished(presentation);
+    await vi.runAllTimersAsync();
+    expect(readArrangement(presentation)).toEqual({
+      "table.t.width.name": 120,
+    });
+    expect(presentation.clear(undefined)).toBe(true);
+    await vi.runAllTimersAsync();
+    expect(readArrangement(presentation)).toEqual({});
+  });
+
+  it("gives the preferences handed over to the view it opens on, beneath a followed link", async () => {
+    installFakeClock();
+    const presentation = createPresentation({
+      opening: "v1",
+      preferences: { "table.t.hidden": ["cpu"], "table.t.width.name": 120 },
+      linked: { view: "v1", presentation: { "table.t.hidden": ["name"] } },
+    });
+    expect(readArrangement(presentation)).toEqual({
+      "table.t.hidden": ["name"],
+      "table.t.width.name": 120,
+    });
+    observeUntilFinished(presentation);
+    presentation.show(null);
+    // The view's alone, before the defaults are read as after.
+    expect(readArrangement(presentation)).toEqual({});
+    await vi.runAllTimersAsync();
+    expect(readArrangement(presentation)).toEqual({});
+  });
+
   it("publishes nothing for a change that moves nothing, and once for the view's own layer shown", () => {
     const presentation = createPresentation();
     let published = 0;

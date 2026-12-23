@@ -18,6 +18,7 @@ import type {
   PreferenceScope,
   Presentation,
   ViewArrangement,
+  ViewPresentation,
 } from "../presentation/index.js";
 import type {
   Predicate,
@@ -153,7 +154,9 @@ export type DataViewsProviderConfig<
    */
   readonly persistor?: Persistor | undefined;
   /**
-   * Where the store starts and a reset lands; an adapter carrying a query wins.
+   * Where the store starts and a reset lands; an adapter carrying a query
+   * wins. Its preferences are drawn from the first frame, until the persistor
+   * is read.
    */
   readonly initialState?: InitialState | undefined;
   /**
@@ -461,6 +464,8 @@ export type StartingPoint = {
   readonly startView: string | null;
   /** The arrangement a followed link carries, with the view it named, if any. */
   readonly linked: ViewArrangement | undefined;
+  /** The viewer's preferences the initial state carries; empty for none. */
+  readonly preferences: ViewPresentation;
 };
 
 /** One preference path a reset clears, with its scope: none for all. */
