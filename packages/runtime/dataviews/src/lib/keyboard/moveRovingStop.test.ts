@@ -22,6 +22,12 @@ describe("moveRovingStop", () => {
     expect(moveBy({ key: "Home" })).toBeNull();
   });
 
+  it.each(["modified", "shift"])("leaves an arrow with %s held", (held) => {
+    expect(moveBy({ [held]: true })).toBeNull();
+    expect(moveBy({ key: "ArrowLeft", [held]: true })).toBeNull();
+    expect(moveBy({ [held]: true, caret: "both" })).toBeNull();
+  });
+
   it("swaps the arrows where text runs right to left", () => {
     expect(moveBy({ direction: "rtl" })).toBe("a");
     expect(moveBy({ key: "ArrowLeft", direction: "rtl" })).toBe("c");

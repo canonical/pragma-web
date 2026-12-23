@@ -2,8 +2,9 @@ import type { KeyPress } from "./types.js";
 
 /**
  * The control a left or right arrow moves the tab stop to, or null where it
- * stays: another key, either end, or text the caret still moves in. In text
- * that runs right to left, the arrows swap. Pure.
+ * stays: another key, one with a modifier, as in Alt and Left to go back a
+ * page, either end, or text the caret still moves in. In text that runs right
+ * to left, the arrows swap. Pure.
  *
  * @param items - The controls' ids, in reading order.
  * @param active - The control that holds the stop.
@@ -13,8 +14,9 @@ import type { KeyPress } from "./types.js";
 export default function moveRovingStop(
   items: readonly string[],
   active: string,
-  { key, caret, direction }: KeyPress,
+  { key, shift, modified, caret, direction }: KeyPress,
 ): string | null {
+  if (shift || modified) return null;
   if (key !== "ArrowLeft" && key !== "ArrowRight") return null;
   // In text, the arrow moves the caret until it is at that end.
   const edge = key === "ArrowLeft" ? "start" : "end";
