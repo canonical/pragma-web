@@ -146,7 +146,7 @@ The scope — database, collection and partition — is fixed at construction; s
 - **Pins apart from the view** — a pin is a viewer preference, kept apart from the saved view; `pin(id)` and `unpin(id)` are idempotent. The viewer's arrangement is the persistor's (below), which this store implements too; removing a view removes its pin and, in this store, its own preferences with it.
 - **Versioned storage** — the database schema and the record format are both version 1. A record in another format, or one that is malformed, is listed as `unreadable` with its reason and is never overwritten, so an older client never destroys a newer one's data. A database a newer client has upgraded cannot be opened, and says so.
 - **Honest failure** — storage the browser blocks, has no room in, or cannot open rejects with the platform's error as `cause`; nothing falls back to memory and claims to have saved. The query and rows stay usable; a failed open is retried by the next call. A read still in flight when the store is disposed rejects; a write that committed still resolves.
-- **Across tabs** — `subscribe` hears this tab's writes and, through a `BroadcastChannel` where the platform has one, other tabs'; it says only that something changed, and IndexedDB stays the authority to read again.
+- **Across tabs** — `subscribe` hears this tab's writes and, through a `BroadcastChannel` where the platform has one, other tabs'. The channel is open only while somebody listens, so creating a store keeps no process alive. It says only that something changed, and IndexedDB stays the authority to read again.
 
 A REST-backed store is the application's own: it implements the same `ViewStore` contract, the revision preconditions included, and no REST adapter ships here.
 

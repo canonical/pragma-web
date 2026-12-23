@@ -876,6 +876,31 @@ describe("createIndexedDBViewStore", () => {
       ).toEqual({ views: [], unreadable: [] });
     });
 
+    it("holds a channel open while it has listeners, and only then, so a process can end", async () => {
+      const readPorts = () =>
+        process
+          .getActiveResourcesInfo()
+          .filter((resource) => resource === "MessagePort");
+      const before = readPorts();
+      const indexedDB = new IDBFactory();
+      const store = openStoreOver(indexedDB);
+      expect(readPorts()).toEqual(before);
+      await store.create(failed);
+      await vi.waitFor(() => expect(readPorts()).toEqual(before));
+      const releases = [store.subscribe(() => {}), store.subscribe(() => {})];
+      expect(readPorts()).toHaveLength(before.length + 1);
+      releases.at(0)?.();
+      expect(readPorts()).toHaveLength(before.length + 1);
+      releases.at(1)?.();
+      releases.at(1)?.();
+      await vi.waitFor(() => expect(readPorts()).toEqual(before));
+      // Listened to again, it hears other tabs again.
+      const heard = vi.fn();
+      store.subscribe(heard);
+      await openStoreOver(indexedDB).pin("failed");
+      await vi.waitFor(() => expect(heard).toHaveBeenCalled());
+    });
+
     it("detaches on dispose: calls reject and listeners are dropped", async () => {
       const indexedDB = new IDBFactory();
       const store = openStoreOver(indexedDB);
@@ -944,8 +969,8 @@ describe("createIndexedDBViewStore", () => {
       leaving.dispose();
       await creating;
       await vi.waitFor(() => expect(heard).toHaveBeenCalled());
-      // Its own channel on dispose, and the one it told the others through.
-      expect(close).toHaveBeenCalledTimes(2);
+      // The channel it told the others through is not left open.
+      expect(close).toHaveBeenCalledTimes(1);
     });
 
     it("resolves a write that committed before it was disposed", async () => {

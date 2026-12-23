@@ -51,11 +51,11 @@ import type {
  * Storage the browser blocks, has no room in, or cannot open rejects with
  * the platform's error as the cause; nothing falls back to memory and
  * claims to persist. Other tabs' writes reach `subscribe` through a
- * BroadcastChannel where the platform has one. Import it explicitly from
- * `@canonical/dataviews-core/indexeddb`.
+ * BroadcastChannel where the platform has one, open only while somebody
+ * subscribes. Import it explicitly from `@canonical/dataviews-core/indexeddb`.
  *
- * @note Impure by design: building it opens a channel to the other tabs of
- * its scope, and every call is storage I/O through its connection.
+ * @note Impure by design: every call is storage I/O through its connection,
+ * and subscribing opens a channel to the other tabs of its scope.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
