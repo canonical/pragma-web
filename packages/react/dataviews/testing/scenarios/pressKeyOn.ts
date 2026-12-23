@@ -33,12 +33,12 @@ const moveRadio = (from: HTMLInputElement, step: number, flush: Flush) => {
 };
 
 /** Move the focus one tab stop on, or back; past either end, off the page. */
-const moveFocus = (from: Element, isBackward: boolean): void => {
+const moveFocus = (from: HTMLElement, isBackward: boolean): void => {
   const stops = listTabStops(document.body, from);
   const at = stops.indexOf(from);
   const next = isBackward ? stops.slice(0, at).at(-1) : stops.at(at + 1);
   if (next instanceof HTMLElement) next.focus();
-  else if (from instanceof HTMLElement) from.blur();
+  else from.blur();
 };
 
 /** What a browser does with a key pressed in an input. */
@@ -64,7 +64,7 @@ const actOnInput = (
 /** What a browser does with a key going down that no handler kept. */
 const actOnKey = (
   pressed: PressedKey,
-  target: Element,
+  target: HTMLElement,
   editor: FieldEditor,
   flush: Flush,
 ): void => {
@@ -100,17 +100,17 @@ export default function pressKeyOn(
     ctrlKey: modified,
     isComposing: composing,
   };
-  const first = findFocused() ?? document.body;
+  const first = findFocused();
   let isKept = false;
   flush(() => {
     isKept = !fireEvent.keyDown(first, init);
   });
-  const target = findFocused() ?? document.body;
+  const target = findFocused();
   if (!isKept && !composing) {
     keepPage(target, () => actOnKey(pressed, target, editor, flush));
   }
   // The key comes up wherever its press put the focus.
-  const last = findFocused() ?? document.body;
+  const last = findFocused();
   let isUpKept = false;
   flush(() => {
     isUpKept = !fireEvent.keyUp(last, init);

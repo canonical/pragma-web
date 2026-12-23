@@ -14,16 +14,10 @@ const findFocusable = (element: Element | null): HTMLElement | null =>
     ? element
     : findFocusable(findParent(element));
 
-/** Take the focus off whatever has it. */
-const blurFocused = (): void => {
-  const focused = findFocused();
-  if (focused instanceof HTMLElement) focused.blur();
-};
-
 /** Move the focus to what a press lands on, or off everything. */
 const moveFocus = (element: HTMLElement): void => {
   const target = findFocusable(element);
-  if (target === null) blurFocused();
+  if (target === null) findFocused().blur();
   else target.focus();
 };
 

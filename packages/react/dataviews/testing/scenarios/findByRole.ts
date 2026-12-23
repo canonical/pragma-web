@@ -1,3 +1,4 @@
+import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import { isInaccessible, within } from "@testing-library/dom";
 import isDrawn from "./isDrawn.js";
 import listRoots from "./listRoots.js";
@@ -29,6 +30,7 @@ export default function findByRole(
         }),
       ).filter(({ element }) => isDrawn(element) && !isInaccessible(element));
     }
+    // Both filled for every element the query keeps.
     const names = new Map<Element | null, string>();
     const descriptions = new Map<Element | null, string>();
     // The queries read only what a shadow root has too; their types ask for
@@ -42,8 +44,11 @@ export default function findByRole(
       .filter(isDrawn)
       .map((element) => ({
         element,
-        name: names.get(element) ?? "",
-        description: descriptions.get(element) ?? "",
+        name: assertInvariant(names.get(element), "a name was read"),
+        description: assertInvariant(
+          descriptions.get(element),
+          "a description was read",
+        ),
       }));
   });
 }

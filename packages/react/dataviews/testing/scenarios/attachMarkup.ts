@@ -1,12 +1,14 @@
+import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import { onTestFinished } from "vitest";
 
 /** Attach each declarative shadow root in a tree, and those inside it. */
 const attachRoots = (tree: ParentNode): void => {
   for (const template of tree.querySelectorAll("template")) {
-    const root = template.parentElement?.attachShadow({ mode: "open" });
-    root?.append(template.content);
+    const host = assertInvariant(template.parentElement, "a root has a host");
+    const root = host.attachShadow({ mode: "open" });
+    root.append(template.content);
     template.remove();
-    if (root !== undefined) attachRoots(root);
+    attachRoots(root);
   }
 };
 

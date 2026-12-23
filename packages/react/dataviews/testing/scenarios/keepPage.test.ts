@@ -61,6 +61,13 @@ describe("keepPage", () => {
     expect(() => keepPage(button, () => button.click())).not.toThrow();
   });
 
+  it("fails where a form without an address is sent, to the page's own", () => {
+    const button = find("<form><button>Apply</button></form>", "button");
+    expect(() => keepPage(button, () => button.click())).toThrow(
+      'the page was left for ""',
+    );
+  });
+
   it("lets a button press through", () => {
     const button = find('<button type="button">Save</button>', "button");
     expect(() => keepPage(button, () => button.click())).not.toThrow();

@@ -9,21 +9,19 @@ const ANNOUNCER = ".ds.data-views-announcer";
  * The text a page shows, inside its shadow roots too and in the places its
  * slots give it. What is only announced is left out.
  */
-export default function readShownText(node: Node): string {
+export default function readShownText(node: Element | Text): string {
   if (node instanceof Text) {
     const { parentElement } = node;
     const isClosed =
       parentElement instanceof HTMLDetailsElement && !parentElement.open;
     return isClosed ? "" : node.data;
   }
-  if (node instanceof Element) {
-    if (node.matches(`style, ${ANNOUNCER}`)) return "";
-    // Only a page without scripts has anything in it, and shows it.
-    if (node.localName === "noscript") return node.textContent;
-    if (!isDrawn(node) || isInaccessible(node)) return "";
-  }
+  if (node.matches(`style, ${ANNOUNCER}`)) return "";
+  // Only a page without scripts has anything in it, and shows it.
+  if (node.localName === "noscript") return node.textContent;
+  if (!isDrawn(node) || isInaccessible(node)) return "";
   const children = listFlatChildren(node).filter(
-    (child) => !(child instanceof Comment),
+    (child) => child instanceof Element || child instanceof Text,
   );
   // A template leaves one line of text in several nodes: they read as one.
   return children

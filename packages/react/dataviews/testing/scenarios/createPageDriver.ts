@@ -1,3 +1,4 @@
+import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import type { ScenarioDriver } from "@canonical/dataviews-core/testing";
 import createAnnouncementReader from "./createAnnouncementReader.js";
 import createFieldEditor from "./createFieldEditor.js";
@@ -80,7 +81,10 @@ export default function createPageDriver({
             .concat(
               findByRole(container, "summary").map((summary) => ({
                 ...summary,
-                element: summary.element.parentElement ?? summary.element,
+                element: assertInvariant(
+                  summary.element.parentElement,
+                  "a summary is in its disclosure",
+                ),
               })),
             )
             .filter((place) => isInside(element, place.element))
@@ -107,7 +111,7 @@ export default function createPageDriver({
     list,
     readFocus: () => {
       const focused = findFocused();
-      if (focused === null || !isInside(focused, container)) return null;
+      if (!isInside(focused, container)) return null;
       const said = focused.getAttribute("role");
       const found = (said === null ? FOCUSABLE_ROLES : [said])
         .flatMap(list)
