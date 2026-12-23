@@ -135,18 +135,24 @@ describe("flattenComboboxOptions", () => {
 });
 
 describe("listComboboxEntries", () => {
-  it("lists the options of every group in order, disabled ones marked", () => {
-    const entries = listComboboxEntries([
-      ...mixedItems,
-      {
-        label: "Off",
-        disabled: true,
-        options: [{ value: "x", label: "X" }],
-      },
+  /** Tell what each entry stands for, and whether it is disabled. */
+  const readEntries = (
+    ...args: Parameters<typeof listComboboxEntries>
+  ): [string, boolean][] =>
+    listComboboxEntries(...args).map((entry) => [
+      "option" in entry
+        ? entry.option.value
+        : `${entry.action} ${entry.group.label}`,
+      Boolean(entry.disabled),
     ]);
-    expect(
-      entries.map(({ option, disabled }) => [option.value, Boolean(disabled)]),
-    ).toEqual([
+
+  it("lists the options of every group in order, disabled ones marked", () => {
+    const off = {
+      label: "Off",
+      disabled: true,
+      options: [{ value: "x", label: "X" }],
+    };
+    expect(readEntries([...mixedItems, off], false, undefined)).toEqual([
       ["maas", false],
       ["aws", false],
       ["gcp", false],
@@ -157,14 +163,43 @@ describe("listComboboxEntries", () => {
     ]);
   });
 
-  it("gives one value in several groups several ids", () => {
-    const options = [{ value: "a", label: "A" }];
-    const entries = listComboboxEntries([
-      { label: "One", options },
-      { label: "Two", options },
-      ...options,
+  it("starts each group with what its header does", () => {
+    const { options } = sampleGroup;
+    const items: ComboboxItem[] = [
+      sampleGroup,
+      { label: "Parts", selectable: false, options },
+      { label: "Off", disabled: true, options },
+      { label: "Empty", options: [] },
+    ];
+    const headers = readEntries(items, true, new Set()).filter(([name]) =>
+      name.includes(" "),
+    );
+    expect(headers).toEqual([
+      ["fold Cloud", false],
+      ["select Cloud", false],
+      ["fold Parts", false],
+      ["fold Off", true],
+      ["select Off", true],
+      ["fold Empty", false],
+      ["select Empty", true],
     ]);
-    expect(new Set(entries.map(({ id }) => id)).size).toBe(3);
+  });
+
+  it("leaves out the options of a folded group", () => {
+    expect(readEntries([sampleGroup], false, new Set(["cloud"]))).toEqual([
+      ["fold Cloud", false],
+    ]);
+  });
+
+  it("gives every entry an id of its own", () => {
+    const options = [{ value: "a", label: "A" }];
+    const entries = listComboboxEntries(
+      [{ label: "a", options }, { label: "b", options }, ...options],
+      true,
+      new Set(),
+    );
+    expect(entries).toHaveLength(7);
+    expect(new Set(entries.map(({ id }) => id)).size).toBe(7);
   });
 });
 
@@ -174,12 +209,29 @@ describe("findSelectedEntryIds", () => {
       { value: "a", label: "A" },
       { value: "b", label: "B" },
     ];
-    const entries = listComboboxEntries([
-      { label: "One", options },
-      { label: "Two", options },
-    ]);
+    const entries = listComboboxEntries(
+      [
+        { label: "One", options },
+        { label: "Two", options },
+      ],
+      false,
+      undefined,
+    );
     expect(findSelectedEntryIds(entries, ["a"])).toEqual(
       new Set([entries.at(0)?.id, entries.at(2)?.id]),
+    );
+  });
+
+  it("finds a whole group once every option it can select is", () => {
+    const entries = listComboboxEntries(
+      [sampleGroup],
+      true,
+      new Set(["cloud"]),
+    );
+    const [, select] = entries;
+    expect(findSelectedEntryIds(entries, ["aws"])).toEqual(new Set());
+    expect(findSelectedEntryIds(entries, ["aws", "gcp"])).toEqual(
+      new Set([select?.id]),
     );
   });
 });

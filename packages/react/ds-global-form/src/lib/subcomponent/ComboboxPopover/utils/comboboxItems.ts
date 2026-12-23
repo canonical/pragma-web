@@ -87,33 +87,69 @@ export function flattenComboboxOptions<Value extends string = string>(
 }
 
 /**
- * Lists the options as `useCombobox` takes them, in render order. An entry's
- * id holds its group's key, since a value can stand in several groups.
+ * Lists what the keys and the pointer reach as `useCombobox` takes it, in
+ * render order. An entry's id holds its group's key, since a value can stand in
+ * several groups. A folded group gives only its header.
+ *
+ * @param foldedGroups - The keys of the folded groups, or undefined where the
+ *   groups cannot fold, as while text filters them
  */
 export function listComboboxEntries<Value extends string = string>(
   items: readonly ComboboxItem<Value>[],
+  multiple: boolean,
+  foldedGroups: ReadonlySet<string> | undefined,
 ): ComboboxEntry<Value>[] {
-  return items.flatMap((item) => {
-    const path = isComboboxOptionGroup(item) ? [getComboboxGroupKey(item)] : [];
-    return flattenComboboxOptions([item]).map((option) => ({
-      id: JSON.stringify([...path, option.value]),
+  return items.flatMap((item): ComboboxEntry<Value>[] => {
+    const group = isComboboxOptionGroup(item) ? item : null;
+    const groupKey = group && getComboboxGroupKey(group);
+    const entries: ComboboxEntry<Value>[] = [];
+    if (group && foldedGroups) {
+      entries.push({
+        id: JSON.stringify(["fold", groupKey]),
+        disabled: group.disabled,
+        isAction: true,
+        group,
+        action: "fold",
+      });
+    }
+    if (group && multiple && group.selectable !== false) {
+      entries.push({
+        id: JSON.stringify(["select", groupKey]),
+        disabled: flattenComboboxOptions([group]).every(
+          (option) => option.disabled,
+        ),
+        isAction: true,
+        group,
+        action: "select",
+      });
+    }
+    if (groupKey !== null && foldedGroups?.has(groupKey)) {
+      return entries;
+    }
+    const options = flattenComboboxOptions([item]).map((option) => ({
+      id: JSON.stringify(["option", groupKey, option.value]),
       disabled: option.disabled,
       option,
     }));
+    return [...entries, ...options];
   });
 }
 
-/** Finds the ids of the entries that read as selected. */
+/**
+ * Finds the ids of the entries that read as selected: the selected options, and
+ * the option that selects a whole group once all it can select is.
+ */
 export function findSelectedEntryIds<Value extends string = string>(
   entries: readonly ComboboxEntry<Value>[],
   selectedValues: readonly Value[],
 ): Set<string> {
   const selectedSet = new Set(selectedValues);
-  return new Set(
-    entries
-      .filter(({ option }) => selectedSet.has(option.value))
-      .map(({ id }) => id),
-  );
+  const isSelected = (entry: ComboboxEntry<Value>): boolean =>
+    "option" in entry
+      ? selectedSet.has(entry.option.value)
+      : entry.action === "select" &&
+        getGroupSelectionState(entry.group, selectedSet).state === "checked";
+  return new Set(entries.filter(isSelected).map(({ id }) => id));
 }
 
 /** Computes the checked / indeterminate / unchecked state of a category group. */

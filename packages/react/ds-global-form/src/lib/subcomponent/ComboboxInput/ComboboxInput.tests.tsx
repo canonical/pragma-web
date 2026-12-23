@@ -234,18 +234,23 @@ describe("ComboboxInput", () => {
       fireEvent.click(input);
       expect(input).toHaveAttribute("aria-expanded", "true");
 
-      const citrusCheckbox = screen.getByRole("checkbox", {
-        name: "Select all in Citrus",
-        hidden: true,
-      });
-      fireEvent.click(citrusCheckbox);
+      fireEvent.click(
+        screen.getByRole("option", {
+          name: "Select all in Citrus, 1 of 2 selected",
+          hidden: true,
+        }),
+      );
       expect(onChange).toHaveBeenCalledWith(["lemon", "orange"]);
 
       // Escape pressed while focus is on a popover button closes popover and restores focus to input.
-      act(() => {
-        citrusCheckbox.focus();
+      const selectAll = screen.getByRole("button", {
+        name: "Select all",
+        hidden: true,
       });
-      fireEvent.keyDown(citrusCheckbox, { key: "Escape" });
+      act(() => {
+        selectAll.focus();
+      });
+      fireEvent.keyDown(selectAll, { key: "Escape" });
       expect(input).toHaveAttribute("aria-expanded", "false");
       expect(document.activeElement).toBe(input);
     });
@@ -312,6 +317,82 @@ describe("ComboboxInput", () => {
       expect(onChange).not.toHaveBeenCalled();
       fireEvent.keyDown(input, { key });
       expect(onChange).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("groups", () => {
+    /** Press Down until the list goes round, and tell what it passed. */
+    const readOptionsInTurn = (input: HTMLElement): string[] => {
+      const names: string[] = [];
+      for (;;) {
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+        const id = input.getAttribute("aria-activedescendant") ?? "";
+        const option = document.getElementById(id);
+        const name =
+          option?.getAttribute("aria-label") ??
+          option?.querySelector(".label")?.textContent;
+        if (name === names.at(0) || !name) return names;
+        names.push(name);
+      }
+    };
+
+    it("enters at an option, and goes on to every header and unfolded option", () => {
+      render(
+        <Component
+          aria-label="Produce"
+          multiple
+          options={groupedOptions}
+          defaultValue={["lemon"]}
+        />,
+      );
+      const input = screen.getByRole("combobox");
+      expect(readOptionsInTurn(input)).toEqual([
+        "Lemon",
+        "Orange",
+        "Expand Berries",
+        "Select all in Berries",
+        "Collapse Citrus",
+        "Select all in Citrus, 1 of 2 selected",
+      ]);
+      // Folded or not, an option matches.
+      expect(screen.getByRole("status")).toHaveTextContent("3 options");
+    });
+
+    it("tells whether several options can be chosen, and closes when only one can", () => {
+      const { rerender } = render(
+        <Component aria-label="Produce" options={groupedOptions} />,
+      );
+      const input = screen.getByRole("combobox");
+      const list = screen.getByRole("listbox", { hidden: true });
+      expect(list).not.toHaveAttribute("aria-multiselectable");
+      fireEvent.click(input);
+      fireEvent.click(
+        screen.getByRole("option", { name: /Lemon/, hidden: true }),
+      );
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(input).toHaveValue("Lemon");
+
+      rerender(
+        <Component aria-label="Produce" multiple options={groupedOptions} />,
+      );
+      expect(list).toHaveAttribute("aria-multiselectable", "true");
+    });
+
+    it("shows a match in a folded group first, and folds the group again after", () => {
+      const onChange = vi.fn();
+      render(
+        <Component
+          aria-label="Produce"
+          options={groupedOptions}
+          onChange={onChange}
+        />,
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.change(input, { target: { value: "straw" } });
+      expect(readOptionsInTurn(input)).toEqual(["Strawberry"]);
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onChange).toHaveBeenLastCalledWith("strawberry");
+      expect(readOptionsInTurn(input)).toContain("Expand Berries");
     });
   });
 

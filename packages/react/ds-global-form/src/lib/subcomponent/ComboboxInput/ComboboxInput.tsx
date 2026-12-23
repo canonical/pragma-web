@@ -1,5 +1,4 @@
 import { Badge, Chip, Icon } from "@canonical/react-ds-global";
-import { useCombobox } from "@canonical/react-hooks";
 import type React from "react";
 import {
   useCallback,
@@ -14,11 +13,8 @@ import {
   type ComboboxOption,
   ComboboxPopover,
   filterComboboxItems,
-  findSelectedEntryIds,
   flattenComboboxOptions,
-  isComboboxOptionGroup,
-  listComboboxEntries,
-  toggleOptionSelection,
+  useComboboxEntries,
 } from "../ComboboxPopover/index.js";
 import { DEFAULT_COMBOBOX_INPUT_MESSAGES } from "./constants.js";
 import { useSelectionChips } from "./hooks/index.js";
@@ -162,11 +158,6 @@ export const ComboboxInput = <Value extends string = string>(
     [options, filterQuery, filterOption],
   );
 
-  const hasGroups = useMemo(
-    () => filteredItems.some(isComboboxOptionGroup),
-    [filteredItems],
-  );
-
   const commitValues = useCallback(
     (nextValues: Value[]) => {
       if (disabled || readOnly) {
@@ -189,19 +180,14 @@ export const ComboboxInput = <Value extends string = string>(
     setIsTyping(false);
   };
 
-  const entries = listComboboxEntries(filteredItems);
-  const combobox = useCombobox(
-    entries,
-    ({ option }) => {
+  const { combobox, foldedGroups } = useComboboxEntries(
+    filteredItems,
+    selectedValues,
+    (nextValues) => {
       resetText();
-      commitValues(
-        toggleOptionSelection(selectedValues, option.value, multiple),
-      );
+      commitValues(nextValues);
     },
-    {
-      selected: findSelectedEntryIds(entries, selectedValues),
-      isMultiple: multiple,
-    },
+    { multiple, isFiltered: filterQuery.trim() !== "" },
   );
   const { isOpen } = combobox;
 
@@ -237,11 +223,9 @@ export const ComboboxInput = <Value extends string = string>(
     }
   }, [isLocked]);
 
-  const handlePopoverChange = (nextValues: Value[]) => {
+  const handleFooterChange = (nextValues: Value[]) => {
     // A footer action disables its own button, which would lose the focus.
-    if (document.activeElement?.closest(".footer")) {
-      inputRef.current?.focus();
-    }
+    inputRef.current?.focus();
     commitValues(nextValues);
   };
 
@@ -353,8 +337,9 @@ export const ComboboxInput = <Value extends string = string>(
     if (String(restInputProps["aria-busy"]) === "true") {
       return messages.loading;
     }
-    if (entries.length > 0) {
-      return messages.optionCount(entries.length);
+    const matchCount = flattenComboboxOptions(filteredItems).length;
+    if (matchCount > 0) {
+      return messages.optionCount(matchCount);
     }
     return typeof emptyState === "string" ? emptyState : messages.emptyState;
   };
@@ -445,9 +430,6 @@ export const ComboboxInput = <Value extends string = string>(
             aria-required={
               restInputProps["aria-required"] ?? (required || undefined)
             }
-            aria-activedescendant={
-              hasGroups ? undefined : inputProps["aria-activedescendant"]
-            }
             className={["entry", isEntryCollapsed && "collapsed"]
               .filter(Boolean)
               .join(" ")}
@@ -465,8 +447,9 @@ export const ComboboxInput = <Value extends string = string>(
         items={filteredItems}
         multiple={multiple}
         selectedValues={selectedValues}
-        onSelectedValuesChange={handlePopoverChange}
+        onSelectedValuesChange={handleFooterChange}
         combobox={combobox}
+        foldedGroups={foldedGroups}
         listLabel={ariaLabel}
         listLabelledBy={ariaLabelledBy}
         showGroupCounts={showGroupCounts}

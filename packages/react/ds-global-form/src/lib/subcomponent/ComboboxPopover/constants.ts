@@ -9,5 +9,8 @@ export const DEFAULT_COMBOBOX_POPOVER_MESSAGES: Required<ComboboxPopoverMessages
     reset: "Reset",
     expandGroup: (groupLabel) => `Expand ${groupLabel}`,
     collapseGroup: (groupLabel) => `Collapse ${groupLabel}`,
-    selectGroup: (groupLabel) => `Select all in ${groupLabel}`,
+    selectGroup: (groupLabel, partial) =>
+      partial
+        ? `Select all in ${groupLabel}, ${partial.selectedCount} of ${partial.optionCount} selected`
+        : `Select all in ${groupLabel}`,
   };

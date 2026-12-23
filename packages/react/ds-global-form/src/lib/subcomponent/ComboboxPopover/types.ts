@@ -38,10 +38,19 @@ export type ComboboxOptionGroup<Value extends string = string> = OptionGroup<
 export type ComboboxItem<Value extends string = string> =
   ComboboxOption<Value> | ComboboxOptionGroup<Value>;
 
-/** An option as the text field's keys reach it. */
-export type ComboboxEntry<Value extends string = string> = ListOption & {
-  readonly option: ComboboxOption<Value>;
-};
+/**
+ * What the keys and the pointer reach in the list: an option, or one of the two
+ * things a group's header does.
+ */
+export type ComboboxEntry<Value extends string = string> = ListOption &
+  (
+    | { readonly option: ComboboxOption<Value> }
+    | {
+        readonly group: ComboboxOptionGroup<Value>;
+        /** Fold or unfold the group, or select it as a whole. */
+        readonly action: "fold" | "select";
+      }
+  );
 
 /** Selection state of a category group's options. */
 export type ComboboxGroupSelectionState =
@@ -61,8 +70,16 @@ export type ComboboxPopoverMessages = {
   expandGroup?: (groupLabel: string) => string;
   /** Accessible label for collapsing an expanded category group. */
   collapseGroup?: (groupLabel: string) => string;
-  /** Accessible label for a selectable category group's checkbox. */
-  selectGroup?: (groupLabel: string) => string;
+  /**
+   * Accessible label for a selectable category group's checkbox. `partial` is
+   * given while some, but not all, of the options that can be selected are, or
+   * of all options where none can be. Its counts include disabled options. Say
+   * them, since the group's option itself reads as not selected.
+   */
+  selectGroup?: (
+    groupLabel: string,
+    partial?: { selectedCount: number; optionCount: number },
+  ) => string;
 };
 
 type OwnProps<Value extends string = string> = {
@@ -89,6 +106,8 @@ type OwnProps<Value extends string = string> = {
   listLabelledBy?: string;
   /** The combobox of the text field that drives the list. */
   combobox: UseComboboxResult<ComboboxEntry<NoInfer<Value>>>;
+  /** The keys of the folded groups, or undefined where groups cannot fold. */
+  foldedGroups?: ReadonlySet<string>;
   /**
    * Whether to show a live selected-count badge on group headers that do not
    * specify an explicit `group.count`.

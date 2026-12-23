@@ -207,9 +207,9 @@ describe("ComboboxPopover", () => {
   });
 
   describe("category groups", () => {
-    it("expands and collapses groups and renders tri-state group checkboxes with badges", () => {
+    it("expands and collapses groups and draws tri-state group checkboxes with badges", () => {
       const onSelectedValuesChange = vi.fn();
-      render(
+      const { rerender } = render(
         <Component
           items={groupedItems}
           multiple
@@ -223,28 +223,90 @@ describe("ComboboxPopover", () => {
       expect(screen.getByRole("option", { name: /Item 2\.1/ })).toBeVisible();
       expect(screen.getByRole("option", { name: "Standalone" })).toBeVisible();
 
-      const group2Checkbox = screen.getByRole("checkbox", {
-        name: "Select all in Group 2",
-      }) as HTMLInputElement;
-      expect(group2Checkbox.checked).toBe(false);
-      expect(group2Checkbox.indeterminate).toBe(true);
+      const selectGroup2 = screen.getByRole("option", {
+        name: "Select all in Group 2, 2 of 3 selected",
+      });
+      expect(selectGroup2).toHaveAttribute("aria-selected", "false");
+      // The style sheet fills the checkbox by this class.
+      expect(selectGroup2).toHaveClass("indeterminate");
+      expect(selectGroup2.querySelector("use")).toHaveAttribute(
+        "href",
+        "/icons/minus.svg#minus",
+      );
       expect(screen.getByText("2")).toHaveClass("ds", "badge");
 
-      fireEvent.click(screen.getByRole("button", { name: "Expand Group 1" }));
+      fireEvent.click(screen.getByRole("option", { name: "Expand Group 1" }));
       expect(screen.getByRole("option", { name: /Item 1\.1/ })).toBeVisible();
 
-      fireEvent.click(group2Checkbox);
+      fireEvent.click(selectGroup2);
       expect(onSelectedValuesChange).toHaveBeenCalledWith([
         "g2-a",
         "g2-b",
         "g2-c",
       ]);
 
-      fireEvent.click(screen.getByRole("button", { name: "Collapse Group 2" }));
+      fireEvent.click(screen.getByRole("option", { name: "Collapse Group 2" }));
       expect(screen.queryByRole("option", { name: /Item 2\.1/ })).toBeNull();
+
+      rerender(
+        <Component
+          items={groupedItems}
+          multiple
+          selectedValues={["g2-a", "g2-b", "g2-c"]}
+          onSelectedValuesChange={onSelectedValuesChange}
+        />,
+      );
+      const deselectGroup2 = screen.getByRole("option", {
+        name: "Select all in Group 2",
+      });
+      expect(deselectGroup2).toHaveAttribute("aria-selected", "true");
+      fireEvent.click(deselectGroup2);
+      expect(onSelectedValuesChange).toHaveBeenLastCalledWith([]);
     });
 
-    it("renders non-selectable groups as a single toggle button and respects explicit group count", () => {
+    it("counts no part of a group that is selected but for a disabled option", () => {
+      const items: ComboboxItem[] = [
+        {
+          label: "Berries",
+          options: [
+            { value: "a", label: "Acai" },
+            { value: "b", label: "Blueberry" },
+            { value: "c", label: "Cranberry", disabled: true },
+          ],
+        },
+      ];
+      const { rerender } = render(
+        <Component items={items} multiple selectedValues={["a", "b"]} />,
+      );
+      expect(
+        screen.getByRole("option", { name: "Select all in Berries" }),
+      ).toHaveAttribute("aria-selected", "true");
+
+      rerender(
+        <Component items={items} multiple selectedValues={["a", "c"]} />,
+      );
+      expect(
+        screen.getByRole("option", {
+          name: "Select all in Berries, 2 of 3 selected",
+        }),
+      ).toHaveAttribute("aria-selected", "false");
+    });
+
+    it("puts the options of all groups in one listbox, with nothing in it to focus", () => {
+      render(<Component items={groupedItems} multiple listLabel="Choices" />);
+      const listbox = screen.getByRole("listbox", { name: "Choices" });
+      expect(listbox.querySelector("button, input, [tabindex='0']")).toBeNull();
+      expect(
+        within(listbox)
+          .getAllByRole("group")
+          .map((group) => within(group).getAllByRole("option").length),
+      ).toEqual([2, 5]);
+      expect(
+        within(listbox).getByRole("group", { name: "Group 2" }),
+      ).toBeInTheDocument();
+    });
+
+    it("draws the header of a non-selectable group as a single option and respects explicit group count", () => {
       render(
         <Component
           items={[
@@ -260,15 +322,15 @@ describe("ComboboxPopover", () => {
         />,
       );
 
-      expect(screen.queryByRole("checkbox")).toBeNull();
-      const headerBtn = screen.getByRole("button", {
-        name: /Non-selectable/,
+      expect(screen.queryByRole("option", { name: /^Select all/ })).toBeNull();
+      const header = screen.getByRole("option", {
+        name: "Collapse Non-selectable",
       });
-      expect(headerBtn).toHaveAttribute("aria-expanded", "true");
-      expect(within(headerBtn).getByText("42")).toHaveClass("ds", "badge");
+      expect(header).toHaveAccessibleDescription("42");
+      expect(within(header).getByText("42")).toHaveClass("ds", "badge");
 
-      fireEvent.click(headerBtn);
-      expect(headerBtn).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(header);
+      expect(header).toHaveAccessibleName("Expand Non-selectable");
       expect(screen.queryByRole("option", { name: "Option X" })).toBeNull();
     });
 
@@ -290,11 +352,16 @@ describe("ComboboxPopover", () => {
       );
 
       expect(
-        screen.getByRole("button", { name: "Collapse Locked group" }),
-      ).toBeDisabled();
+        screen.getByRole("option", { name: "Collapse Locked group" }),
+      ).toHaveAttribute("aria-disabled", "true");
+      const selectAll = screen.getByRole("option", {
+        name: "Select all in Locked group",
+      });
       expect(
-        screen.getByRole("checkbox", { name: "Select all in Locked group" }),
-      ).toBeDisabled();
+        screen.getByRole("group", { name: "Locked group" }),
+      ).toHaveAttribute("aria-disabled", "true");
+      expect(selectAll).toHaveAttribute("aria-disabled", "true");
+      fireEvent.click(selectAll);
       fireEvent.click(screen.getByRole("option", { name: "Locked 1" }));
       expect(onSelectedValuesChange).not.toHaveBeenCalled();
     });
@@ -322,7 +389,7 @@ describe("ComboboxPopover", () => {
 
     it("renders checked group state, leading ungrouped items, listLabelledBy, and callback-only Reset", () => {
       const onReset = vi.fn();
-      const { container } = render(
+      render(
         <>
           <span id="heading">Categories</span>
           <Component
@@ -343,11 +410,9 @@ describe("ComboboxPopover", () => {
         </>,
       );
 
-      const groupCheckbox = screen.getByRole("checkbox", {
-        name: "Select all in All checked",
-      }) as HTMLInputElement;
-      expect(groupCheckbox.checked).toBe(true);
-      expect(container.querySelector(".checkbox-glyph")).not.toBeNull();
+      expect(
+        screen.getByRole("option", { name: "Select all in All checked" }),
+      ).toHaveAttribute("aria-selected", "true");
       expect(screen.getByRole("option", { name: "Top option" })).toBeVisible();
 
       fireEvent.click(screen.getByRole("button", { name: "Reset" }));

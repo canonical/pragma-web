@@ -37,7 +37,11 @@ describe("ComboboxInput (SSR)", () => {
 
   it("draws no combobox or list role before scripts run", () => {
     const html = renderToString(
-      <ComboboxInput aria-label="Fruit" options={fruits} />,
+      <ComboboxInput
+        aria-label="Fruit"
+        multiple
+        options={[...fruits, { label: "Citrus", options: fruits }]}
+      />,
     );
     expect(html).toContain("Apple");
     expect(html).not.toMatch(
