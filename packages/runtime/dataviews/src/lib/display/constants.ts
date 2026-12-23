@@ -21,3 +21,8 @@ export const DISPLAY_STATUS_PHASES: Readonly<
   "no-data": "terminal",
   "no-results": "terminal",
 });
+
+/** The page sizes a bar offers unless told others. */
+export const DEFAULT_PAGE_SIZES: readonly number[] = Object.freeze([
+  50, 75, 100,
+]);

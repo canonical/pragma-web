@@ -114,3 +114,35 @@ export type FocusCommands = {
   /** The request was handled, whether or not focus moved: do not repeat it. */
   readonly focused: () => void;
 };
+
+/** What a machine is made of: what it reads, and what it follows. */
+export type MachineCoreConfig<TState> = {
+  /** The state, read afresh from the store and the machine's own edit. */
+  readonly read: () => TState;
+  /** Subscribe to what the state is read from; its answer stops it. */
+  readonly follow: () => () => void;
+  /** Take in what moved while nobody observed, saying none of it. */
+  readonly catchUp: () => void;
+  /** The last observer left. */
+  readonly rest: () => void;
+  /**
+   * The state to publish in place of the one that stands: that one itself
+   * where nothing changed. By its content, unless a state holds objects
+   * that must be handed on whole.
+   */
+  readonly keep?: ((previous: TState, next: TState) => TState) | undefined;
+};
+
+/** What every machine is built on: the rules `Machine` promises, once. */
+export type MachineCore<TState> = Pick<Machine<TState>, "state" | "observe"> & {
+  /** Read the state again, and publish it where its content changed. */
+  readonly publish: () => void;
+  /** Make a command: whatever it moves is published once, as it ends. */
+  readonly command: <TArgs extends readonly unknown[], TResult>(
+    run: (...args: TArgs) => TResult,
+  ) => (...args: TArgs) => TResult;
+  /** Whether a command is under way. */
+  readonly isCommanding: () => boolean;
+  /** Whether anyone ever observed: a page without scripts never does. */
+  readonly wasObserved: () => boolean;
+};

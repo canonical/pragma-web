@@ -217,3 +217,20 @@ export type FieldValueOf<
   TRow extends object,
   TName extends FieldNameOf<TFields>,
 > = ValueAt<TRow, TName> | Scoped<TFields, TName>;
+
+/** What may name a row, in the order it is asked. */
+export type RowNameConfig = {
+  readonly id: string;
+  /** The application's own name for the row; null or blank where none is. */
+  readonly label: string | null;
+  /** The text of the column heading the row, or null where there is none. */
+  readonly header: string | null;
+  /** The header column draws its own cell, so its text is not on screen. */
+  readonly drawsHeader: boolean;
+};
+
+/** A row's name, and whether its header cell on screen says it. */
+export type RowName = {
+  readonly name: string;
+  readonly fromHeader: boolean;
+};

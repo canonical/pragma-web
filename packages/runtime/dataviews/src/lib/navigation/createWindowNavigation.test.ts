@@ -216,6 +216,79 @@ describe("createWindowNavigation", () => {
     });
   });
 
+  describe("under the browser's Navigation API", () => {
+    it("hears a platform that tells of a move once made, by its path alone", () => {
+      vi.stubGlobal("window", { navigation: new EventTarget() });
+      const listeners = new Set<(location: string) => void>();
+      const navigation = createWindowNavigation({
+        platform: {
+          getLocation: () => "https://pragma.test/machines?q=two",
+          navigate: () => {},
+          subscribe: (listener) => {
+            listeners.add(listener);
+            return () => void listeners.delete(listener);
+          },
+        },
+      });
+      const heard = vi.fn();
+      const stop = navigation.subscribe(heard);
+      for (const listener of listeners) {
+        listener("/machines?q=two");
+      }
+      expect(heard).toHaveBeenCalledOnce();
+      stop();
+      expect(listeners.size).toBe(0);
+    });
+
+    it("writes when no move is under way, though the entry reads otherwise", () => {
+      const href = "https://pragma.test/machines";
+      vi.stubGlobal("window", {
+        // The browser keeps a text fragment that `location` never shows.
+        navigation: {
+          transition: null,
+          currentEntry: { url: `${href}#:~:text=one` },
+        },
+        location: { href },
+      });
+      const navigate = vi.fn();
+      go(
+        createWindowNavigation({
+          platform: {
+            getLocation: () => href,
+            navigate,
+            subscribe: () => () => {},
+          },
+        }),
+        "q=two",
+      );
+      expect(navigate).toHaveBeenCalledWith("/machines?q=two", {
+        replace: true,
+      });
+    });
+
+    it("writes through a platform that answers a path while a move finishes", () => {
+      const href = "https://pragma.test/machines";
+      vi.stubGlobal("window", {
+        navigation: { transition: {}, currentEntry: { url: href } },
+        location: { href },
+      });
+      const navigate = vi.fn();
+      go(
+        createWindowNavigation({
+          platform: {
+            getLocation: () => "/machines",
+            navigate,
+            subscribe: () => () => {},
+          },
+        }),
+        "q=two",
+      );
+      expect(navigate).toHaveBeenCalledWith("/machines?q=two", {
+        replace: true,
+      });
+    });
+  });
+
   describe("over the browser's frame", () => {
     it("reads the frame's address", () => {
       stubFrame("https://example.com/machines?status=failed");

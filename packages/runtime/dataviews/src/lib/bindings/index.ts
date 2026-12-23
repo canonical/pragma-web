@@ -2,6 +2,7 @@
 
 export type { Announcer } from "../announcer/index.js";
 export { assertInvariant } from "../assertion/index.js";
+export { spellCommandHref } from "../clauses/index.js";
 export type {
   DisplayEntry,
   DisplayPagination,
@@ -10,7 +11,9 @@ export type {
 export {
   areDisplayStatusesEqual,
   DISPLAY_STATUS_PHASES,
+  describeStatus,
   listDisplayEntries,
+  readPagination,
   resolveDisplayStatus,
   resolvePagination,
 } from "../display/index.js";
@@ -32,6 +35,7 @@ export {
   createGridInteraction,
   readSizingBounds,
   resolveColumns,
+  resolveTableGeometry,
 } from "../geometry/index.js";
 export type { KeyPress } from "../keyboard/index.js";
 export { readKeyPress } from "../keyboard/index.js";
@@ -39,6 +43,7 @@ export type { ResolvedLabels } from "../labels/index.js";
 export { resolveLabels } from "../labels/index.js";
 export type { BindingContext, FocusTarget, Machine } from "../machine/index.js";
 export { resolveMessages } from "../messages/index.js";
+export { isPlainClick } from "../navigation/index.js";
 export type {
   ColumnCommandConfig,
   JsonValue,
@@ -54,7 +59,11 @@ export {
   spellColumnArrangement,
 } from "../presentation/index.js";
 export type { ProviderHost } from "../provider/index.js";
-export { isDataViewsProvider, readProviderHost } from "../provider/index.js";
+export {
+  isDataViewsProvider,
+  readProviderHost,
+  watchDestinations,
+} from "../provider/index.js";
 export type {
   PredicateCondition,
   PredicateEdit,
@@ -91,7 +100,11 @@ export type {
   RowModel,
   RowScopes,
 } from "../rows/index.js";
-export { createRowScopes } from "../rows/index.js";
+export {
+  createRowScopes,
+  readRowName,
+  spellFieldValue,
+} from "../rows/index.js";
 export type {
   EmptyOr,
   FieldKind,
@@ -99,6 +112,7 @@ export type {
   Schema,
 } from "../schema/index.js";
 export type { PageSelection, SelectionState } from "../selection/index.js";
+export { readPageSelection } from "../selection/index.js";
 export {
   foldText,
   listOfferedOperators,
@@ -111,14 +125,25 @@ export type {
   ColumnControlsConfig,
   ColumnResize,
   SortControls,
+  SortPanel,
+} from "../table/index.js";
+export {
+  assertColumnsOver,
+  createColumnControls,
+  createColumnResize,
+  createSortControls,
+  createSortPanel,
+  declareColumns,
 } from "../table/index.js";
 export type {
   ViewCommandState,
   ViewOutcome,
   ViewsState,
 } from "../views/index.js";
+export { describeViewStatus } from "../views/index.js";
 export {
   isNarrowingIssue,
+  listHiddenFields,
   QUERY_KEYS,
   spellTableId,
   spellWireKey,

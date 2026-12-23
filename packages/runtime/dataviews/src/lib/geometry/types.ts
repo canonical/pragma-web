@@ -174,3 +174,23 @@ export type GridInteraction = {
    */
   readonly observe: () => () => void;
 };
+
+/** What a table's widths are divided from. */
+export type TableGeometryConfig = {
+  /** The columns shown, in order. */
+  readonly columns: readonly string[];
+  readonly layout: ColumnLayoutState;
+  readonly interaction: GridInteractionState;
+  /** The space inside the table's border; null before it is measured. */
+  readonly available: number | null;
+  /** What the selection and settings cells take of it. */
+  readonly reserved: number;
+};
+
+/** A table's widths, and the track list that draws them. */
+export type TableGeometry = {
+  /** Each column's width at rest: a live preview is only in the template. */
+  readonly widths: readonly number[];
+  /** Null with no columns. */
+  readonly template: string | null;
+};

@@ -78,7 +78,12 @@ export type MemoryNavigation = Omit<NavigationAdapter, "spellHref"> & {
  * name may change or move before the first release.
  */
 export type WindowNavigationConfig = {
-  /** The platform it reads and navigates; the browser's frame when left out. */
+  /**
+   * The platform it reads and navigates; the browser's frame when left out.
+   * A router over the browser's Navigation API must keep its view
+   * transitions: with `viewTransition: false` it mounts a page before the
+   * address moved, and a table mounted by Back then cancels it.
+   */
   readonly platform?: PlatformLocation | undefined;
 };
 
@@ -108,6 +113,7 @@ export type PlatformLocation = {
     url: string,
     options?: { readonly replace?: boolean },
   ) => void;
+  /** Its listener is handed the address moved to, as `getLocation` spells it. */
   readonly subscribe: (
     listener: (location: string | URL) => void,
   ) => () => void;
