@@ -1,8 +1,6 @@
-import type { QueryState } from "@canonical/dataviews-core";
 import {
   hasDestinations,
   QUERY_KEYS,
-  type QueryDestination,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId } from "react";
@@ -13,19 +11,6 @@ import type { DataViewsSearchProps } from "./types.js";
 import "./styles.css";
 
 const componentCssClassName = "ds data-views-search";
-
-/** The names the form's own control submits: the search, which the input submits itself. */
-const OWN_KEYS: readonly string[] = [QUERY_KEYS.search];
-
-/**
- * The destination a submission reaches: the applied query less the search
- * the input submits itself, from the first page, as a search command would
- * leave it.
- */
-const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
-  slice: { ...slice, search: null },
-  window: { ...window, page: 1, cursor: null },
-});
 
 /**
  * The search component serves as the entry point to a search experience,
@@ -93,11 +78,7 @@ export default function DataViewsSearch({
         />
         {linked && (
           <>
-            <HiddenQueryFields
-              provider={provider}
-              readDestination={readDestination}
-              omit={OWN_KEYS}
-            />
+            <HiddenQueryFields provider={provider} />
             <Button type="submit" importance="secondary" className="submit">
               {messages.submitSearch}
             </Button>

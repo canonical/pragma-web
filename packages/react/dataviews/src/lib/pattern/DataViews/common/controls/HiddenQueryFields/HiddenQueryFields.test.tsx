@@ -1,4 +1,3 @@
-import type { QueryState } from "@canonical/dataviews-core";
 import {
   createMachineProvider,
   createRecordingNavigation,
@@ -8,14 +7,6 @@ import { describe, expect, it } from "vitest";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import DataViews from "../../../Provider.js";
 import HiddenQueryFields from "./HiddenQueryFields.js";
-
-/** The applied query less its search, from the first page. */
-const leadToSearch = ({ slice, window }: QueryState) => ({
-  slice: { ...slice, search: null },
-  window: { ...window, page: 1, cursor: null },
-});
-
-const OMIT = ["q"] as const;
 
 /** Every hidden control of the form, as name and value. */
 const listHidden = (): readonly (readonly [string, string])[] =>
@@ -31,11 +22,7 @@ const SearchForm = () => {
   const { provider } = useDataViewsRoot("HiddenQueryFields test");
   return (
     <form aria-label="Search" method="get">
-      <HiddenQueryFields
-        provider={provider}
-        readDestination={leadToSearch}
-        omit={OMIT}
-      />
+      <HiddenQueryFields provider={provider} />
     </form>
   );
 };
@@ -57,7 +44,7 @@ describe("HiddenQueryFields", () => {
     expect(listHidden()).toEqual([]);
   });
 
-  it("carries the destination's parameters, less those omitted", () => {
+  it("carries the destination's parameters, less the search", () => {
     const navigation = createRecordingNavigation({
       href: "/machines?tab=overview&q=alder",
     }).navigation;
