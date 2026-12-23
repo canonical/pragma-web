@@ -42,7 +42,7 @@ describe("SheetChip", () => {
   it("shows a conjunct as plain parts, its remove control its one stop", () => {
     const { onRemove, view } = mount("status=deployed&status=ready");
     const chip = view.container.querySelector(".ds.query-chip");
-    expect(chip).toHaveAttribute("data-clause", "status__isAny__0");
+    expect(chip).toHaveAttribute("data-control", "status__isAny__0:remove");
     expect(chip).not.toHaveAttribute("id");
     expect(chip).toHaveTextContent("status:is any ofdeployed, ready");
     expect(screen.queryByRole("group")).toBeNull();

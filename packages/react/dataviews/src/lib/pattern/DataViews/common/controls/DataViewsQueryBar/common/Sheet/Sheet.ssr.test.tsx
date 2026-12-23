@@ -57,7 +57,7 @@ describe("Sheet SSR", () => {
   it("sends a closed dialog, its close buttons invokers, its chips inert", () => {
     const html = renderSheet("status=running");
     expect(html).toMatch(
-      /^<dialog id="sheet" aria-labelledby="[^"]+" class="ds data-views-query-bar-sheet"><div class="frame modal">/,
+      /^<dialog id="sheet" aria-labelledby="[^"]+" class="ds data-views-query-bar-sheet" data-control="sheet"><div class="frame modal">/,
     );
     expect(html).not.toContain(" open");
     expect(html).toContain('commandfor="sheet" command="close"');

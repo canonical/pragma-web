@@ -1,199 +1,97 @@
-/**
- * One step of "Add filter" as a listbox: focus moves between options
- * without choosing, and Enter, Space or a click chooses one.
- */
+/** One step of "Add filter" as a listbox: its names, its marks, its stop. */
+import type { QueryBarSheetState } from "@canonical/dataviews-core/bindings";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import type { QueryInputOption } from "../../../../../../../../../component/QueryInput/index.js";
 import StepListbox from "./StepListbox.js";
 
-/** The fields of a step, one held and one disabled. */
-const OPTIONS: readonly QueryInputOption[] = [
-  { id: "status", label: "status", hint: "12 machines" },
-  { id: "pool", label: "pool", current: true },
-  { id: "zone", label: "zone", disabled: true },
-  { id: "cores", label: "cores", name: "CPU cores" },
-];
+type List = Extract<QueryBarSheetState["walk"], { readonly kind: "list" }>;
 
-const mount = (props: Partial<Parameters<typeof StepListbox>[0]> = {}) => {
+/** The fields of a step, the second chosen before. */
+const FIELDS: List = {
+  step: "field",
+  kind: "list",
+  id: "list",
+  label: "Choose a field",
+  fault: null,
+  multiple: false,
+  loading: false,
+  emptyText: null,
+  tabStop: "pool",
+  options: [
+    {
+      id: "status",
+      label: "status",
+      hint: "12 machines",
+      name: "status, 12 machines",
+      selected: false,
+    },
+    { id: "pool", label: "pool", hint: null, name: "pool", selected: true },
+  ],
+};
+
+const mount = (list: Partial<List> = {}) => {
   const onChoose = vi.fn();
-  const view = render(
+  const { container } = render(
     <StepListbox
-      label="Choose a field"
-      options={OPTIONS}
-      emptyText="No matches"
-      selected={new Set()}
+      list={{ ...FIELDS, ...list }}
       onChoose={onChoose}
-      {...props}
+      className="extra"
+      aria-describedby="why"
     />,
   );
-  return {
-    onChoose,
-    view,
-    find: (name: string) => screen.getByRole("option", { name }),
-  };
+  return { onChoose, container, listbox: screen.getByRole("listbox") };
 };
 
 describe("StepListbox", () => {
-  it("is a listbox named by its step, focus on its first option", () => {
-    const { view, find } = mount({ className: "extra" });
-    const listbox = screen.getByRole("listbox", { name: "Choose a field" });
+  it("is a listbox named by its step, one option in the tab order", () => {
+    const { listbox, container } = mount();
+    expect(listbox).toHaveAccessibleName("Choose a field");
     expect(listbox).toHaveClass(
       "ds",
       "data-views-query-bar-step-listbox",
       "extra",
     );
+    expect(listbox).toHaveAttribute("aria-describedby", "why");
     expect(listbox).not.toHaveAttribute("aria-multiselectable");
-    expect(find("status, 12 machines")).toHaveFocus();
-    expect(find("status, 12 machines")).toHaveAttribute("tabindex", "0");
-    expect(find("pool")).toHaveAttribute("tabindex", "-1");
-    expect(find("pool")).toHaveAttribute("aria-disabled", "true");
-    expect(find("zone")).toHaveAttribute("aria-disabled", "true");
-    expect(find("CPU cores")).not.toHaveAttribute("aria-disabled");
-    // One: no option says it is chosen until one is.
-    expect(view.container.querySelectorAll("[aria-selected]")).toHaveLength(0);
-    expect(view.container.querySelector(".mark")).toBeNull();
+    expect(listbox).not.toHaveAttribute("aria-busy");
+    expect(listbox).not.toHaveAttribute("tabindex");
+    const [status, pool] = screen.getAllByRole("option");
+    expect(status).toHaveAccessibleName("status, 12 machines");
+    expect(status).toHaveAttribute("tabindex", "-1");
+    // One: only the option chosen says so.
+    expect(status).not.toHaveAttribute("aria-selected");
+    expect(pool).toHaveAttribute("aria-selected", "true");
+    expect(pool).toHaveAttribute("tabindex", "0");
+    expect(container.querySelector(".mark")).toBeNull();
+    expect(container.querySelectorAll(".hint")).toHaveLength(1);
   });
 
-  it("moves focus with Up, Down, Home and End, choosing nothing", () => {
-    const { onChoose, find } = mount();
-    fireEvent.keyDown(find("status, 12 machines"), { key: "ArrowUp" });
-    expect(find("status, 12 machines")).toHaveFocus();
-    fireEvent.keyDown(find("status, 12 machines"), { key: "ArrowDown" });
-    expect(find("pool")).toHaveFocus();
-    expect(find("pool")).toHaveAttribute("tabindex", "0");
-    fireEvent.keyDown(find("pool"), { key: "End" });
-    expect(find("CPU cores")).toHaveFocus();
-    fireEvent.keyDown(find("CPU cores"), { key: "ArrowDown" });
-    expect(find("CPU cores")).toHaveFocus();
-    fireEvent.keyDown(find("CPU cores"), { key: "Home" });
-    expect(find("status, 12 machines")).toHaveFocus();
-    expect(fireEvent.keyDown(find("status, 12 machines"), { key: "a" })).toBe(
-      true,
-    );
-    expect(onChoose).not.toHaveBeenCalled();
-  });
-
-  it("chooses by Enter, Space or a click, never a disabled or held option", () => {
-    const { onChoose, find } = mount();
-    expect(
-      fireEvent.keyDown(find("status, 12 machines"), { key: "Enter" }),
-    ).toBe(false);
-    fireEvent.keyDown(find("CPU cores"), { key: " " });
-    fireEvent.click(find("status, 12 machines"));
-    fireEvent.click(find("pool"));
-    fireEvent.keyDown(find("zone"), { key: "Enter" });
-    expect(onChoose.mock.calls.map(([option]) => option.id)).toEqual([
-      "status",
-      "cores",
-      "status",
-    ]);
-    fireEvent.focus(find("zone"));
-    expect(find("zone")).toHaveAttribute("tabindex", "0");
-  });
-
-  it("marks the option chosen, and starts on it", () => {
-    const { find } = mount({ selected: new Set(["cores"]) });
-    expect(find("CPU cores")).toHaveAttribute("aria-selected", "true");
-    expect(find("CPU cores")).toHaveFocus();
-    expect(find("status, 12 machines")).not.toHaveAttribute("aria-selected");
+  it("chooses the option a reader clicks", () => {
+    const { onChoose } = mount();
+    fireEvent.click(screen.getByText("12 machines"));
+    expect(onChoose).toHaveBeenCalledExactlyOnceWith("status");
   });
 
   it("with several, is multiselectable, every option saying whether it is chosen", () => {
-    const { view, find } = mount({
-      multiple: true,
-      selected: new Set(["status"]),
-    });
-    expect(screen.getByRole("listbox")).toHaveAttribute(
-      "aria-multiselectable",
-      "true",
-    );
-    expect(find("status, 12 machines")).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(find("CPU cores")).toHaveAttribute("aria-selected", "false");
-    expect(view.container.querySelectorAll(".mark")).toHaveLength(4);
+    const { listbox, container } = mount({ multiple: true });
+    expect(listbox).toHaveAttribute("aria-multiselectable", "true");
+    expect(
+      screen
+        .getAllByRole("option")
+        .map((option) => option.getAttribute("aria-selected")),
+    ).toEqual(["false", "true"]);
+    expect(container.querySelectorAll(".mark")).toHaveLength(2);
   });
 
   it("with no option, holds the stop itself and says why", () => {
-    mount({ options: [] });
-    const listbox = screen.getByRole("listbox", { name: "Choose a field" });
-    expect(listbox).toHaveFocus();
-    expect(listbox).toHaveAttribute("tabindex", "0");
-    expect(listbox).toHaveAccessibleDescription("No matches");
-  });
-
-  it("keeps the stop on an option there is as the options shrink", () => {
-    const { find, view } = mount();
-    fireEvent.keyDown(find("status, 12 machines"), { key: "End" });
-    view.rerender(
-      <StepListbox
-        label="Choose a field"
-        options={OPTIONS.slice(0, 2)}
-        emptyText="No matches"
-        selected={new Set()}
-        onChoose={() => {}}
-      />,
-    );
-    expect(find("pool")).toHaveAttribute("tabindex", "0");
-    expect(screen.getByRole("listbox")).not.toHaveAttribute("tabindex");
-  });
-
-  it("moves focus to the option at the stop as options land on an empty step", () => {
-    const { view } = mount({ options: [] });
-    expect(screen.getByRole("listbox")).toHaveFocus();
-    view.rerender(
-      <StepListbox
-        label="Choose a field"
-        options={OPTIONS}
-        emptyText="No matches"
-        selected={new Set()}
-        onChoose={() => {}}
-      />,
-    );
-    expect(
-      screen.getByRole("option", { name: "status, 12 machines" }),
-    ).toHaveFocus();
-  });
-
-  it("gives focus back to the stop when the focused option leaves", () => {
-    const { view, find } = mount();
-    fireEvent.keyDown(find("status, 12 machines"), { key: "End" });
-    expect(find("CPU cores")).toHaveFocus();
-    find("CPU cores").blur();
-    view.rerender(
-      <StepListbox
-        label="Choose a field"
-        options={OPTIONS.slice(0, 2)}
-        emptyText="No matches"
-        selected={new Set()}
-        onChoose={() => {}}
-      />,
-    );
-    expect(find("pool")).toHaveFocus();
-  });
-
-  it("leaves focus that went elsewhere where it went", () => {
-    const { view, find } = mount({ onFocus: () => {}, onBlur: () => {} });
-    const elsewhere = document.createElement("button");
-    document.body.append(elsewhere);
-    fireEvent.blur(find("status, 12 machines"), { relatedTarget: elsewhere });
-    fireEvent.blur(find("status, 12 machines"), {
-      relatedTarget: find("pool"),
+    const { listbox } = mount({
+      options: [],
+      loading: true,
+      emptyText: "Loading suggestions",
+      tabStop: "list",
     });
-    fireEvent.blur(find("status, 12 machines"), { relatedTarget: elsewhere });
-    elsewhere.focus();
-    view.rerender(
-      <StepListbox
-        label="Choose a field"
-        options={OPTIONS.slice(1)}
-        emptyText="No matches"
-        selected={new Set()}
-        onChoose={() => {}}
-      />,
-    );
-    expect(elsewhere).toHaveFocus();
-    elsewhere.remove();
+    expect(listbox).toHaveAttribute("tabindex", "0");
+    expect(listbox).toHaveAttribute("aria-busy", "true");
+    expect(listbox).toHaveAccessibleDescription("Loading suggestions");
   });
 });

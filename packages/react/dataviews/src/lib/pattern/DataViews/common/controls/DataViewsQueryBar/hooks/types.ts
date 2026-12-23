@@ -1,9 +1,6 @@
 /** The query bar's hook types: each hook's props and result. */
 
 import type {
-  Count,
-  DataViewsProvider,
-  Facet,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
@@ -20,45 +17,9 @@ import type { AnnouncerHandle } from "../../../../../../common/index.js";
 import type { FilterButtonPanelHandle } from "../../../../../../component/FilterButton/index.js";
 import type {
   MachineScope,
-  UseAnsweredFacetsResult,
   UseMergedRefResult,
 } from "../../../../../../hooks/index.js";
 import type { ContextOptions } from "../../../../types.js";
-
-/** What says an outcome once its result lands: the provider and the root's announcer. */
-export type UseAnnounceOutcomeProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-  announce: ContextOptions["announce"],
-];
-
-/** Say an outcome, worded from the result count once the result lands. */
-export type UseAnnounceOutcomeResult = (
-  words: (count: Count) => string,
-) => void;
-
-/**
- * What the suggested values' facets are read for: the provider, then a field,
- * or null while none is.
- */
-export type UseSuggestedFacetsProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-  field: string | null,
-];
-
-/** The facets the values are suggested from; none while no field is. */
-export type UseSuggestedFacetsResult = {
-  /**
-   * The facets of the result answering the applied filter and search, or
-   * null while no result answers it: what counts and ranges are read from.
-   */
-  readonly answered: UseAnsweredFacetsResult;
-  /**
-   * The facets the latest result answered, whichever query it answered, or
-   * null before any: what the server's options are listed from, so they stay
-   * until a newer result lands.
-   */
-  readonly latest: Readonly<Record<string, Facet>> | null;
-};
 
 /** What the field's overflow reads: the bar's root. */
 export type UseFieldOverflowProps = readonly [
@@ -76,14 +37,6 @@ export type UseLinkFocusHandoffProps = readonly [
 
 /** Nothing: the hook only moves focus as scripts take over. */
 export type UseLinkFocusHandoffResult = undefined;
-
-/** What the live count reads: the root's provider. */
-export type UseAnswerCountProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-];
-
-/** The count answering the applied query; unknown while none does. */
-export type UseAnswerCountResult = Count;
 
 /**
  * What narrow mode follows: the bar's root, whose inline size is observed;
