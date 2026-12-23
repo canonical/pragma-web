@@ -4,7 +4,7 @@ import type {
   ResetConfig,
   RowRecord,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { watchDestinations } from "@canonical/dataviews-core/bindings";
 import { useCallback, useMemo } from "react";
 import type { UseResetProps, UseResetResult } from "./types.js";
 import useDataViewsValue from "./useDataViewsValue.js";
@@ -74,10 +74,15 @@ export default function useReset<TRow extends object = RowRecord>(
     [store, config],
   );
   // The adapter's other parameters move the href without the query moving.
-  const hrefChannel = useMemo(() => {
-    const { navigation } = readProviderHost(store);
-    return readOverStore(store, () => store.spellResetHref(config), navigation);
-  }, [store, config]);
+  const hrefChannel = useMemo(
+    () =>
+      readOverStore(
+        store,
+        () => store.spellResetHref(config),
+        watchDestinations(store),
+      ),
+    [store, config],
+  );
   const resettable = useDataViewsValue(resettableChannel);
   const href = useDataViewsValue(hrefChannel);
   const reset = useCallback(() => store.reset(config), [store, config]);

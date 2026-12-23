@@ -1,15 +1,12 @@
 import type { QueryState } from "@canonical/dataviews-core";
 import {
+  hasDestinations,
   QUERY_KEYS,
   type QueryDestination,
-  readProviderHost,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId } from "react";
-import {
-  hasDestinations,
-  interceptSubmit,
-} from "../../../../../utils/index.js";
+import { interceptSubmit } from "../../../../../utils/index.js";
 import { useAppliedSearch, useDataViewsRoot } from "../../../hooks/index.js";
 import { HiddenQueryFields } from "../HiddenQueryFields/index.js";
 import type { DataViewsSearchProps } from "./types.js";
@@ -68,7 +65,7 @@ export default function DataViewsSearch({
   const generatedId = useId();
   const inputId = id ?? generatedId;
   // The GET form needs a destination; without one, scripts alone search.
-  const linked = hasDestinations(readProviderHost(provider));
+  const linked = hasDestinations(provider);
   return (
     <search>
       <form
