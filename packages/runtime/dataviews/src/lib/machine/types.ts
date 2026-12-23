@@ -8,6 +8,7 @@ import type { ResolvedLabels } from "../labels/index.js";
 import type { DataViewsMessages } from "../messages/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
 import type { DataViewsProvider } from "../provider/index.js";
+import type { Count } from "../result/index.js";
 import type { RowRecord } from "../rows/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 
@@ -145,4 +146,17 @@ export type MachineCore<TState> = Pick<Machine<TState>, "state" | "observe"> & {
   readonly isCommanding: () => boolean;
   /** Whether anyone ever observed: a page without scripts never does. */
   readonly wasObserved: () => boolean;
+};
+
+/** Words that wait for a command's result, and say its count. */
+export type CountedWords = (count: Count) => string;
+
+/** What says a command's outcome once its result is counted. */
+export type Outcome = {
+  /** Say these words with the count, now or as the result lands. */
+  readonly say: (words: CountedWords) => void;
+  /** The answer moved: say what waited for it. */
+  readonly settle: () => void;
+  /** Say nothing of what waits. */
+  readonly drop: () => void;
 };
