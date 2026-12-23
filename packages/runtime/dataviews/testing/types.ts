@@ -9,7 +9,7 @@ import type {
   Persistor,
 } from "../src/lib/presentation/index.js";
 import type { HistoryPolicy } from "../src/lib/provider/index.js";
-import type { Query, Slice } from "../src/lib/query/index.js";
+import type { Predicate, Query, Slice } from "../src/lib/query/index.js";
 import type {
   QueryIssue,
   SourceDelivery,
@@ -300,4 +300,19 @@ export type NavigationSetUp = {
   /** The query the provider starts from, as a snapshot carries it. */
   readonly query?: string | undefined;
   readonly history?: HistoryPolicy | undefined;
+};
+
+/**
+ * How the page of a query bar's sheet answers.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type SheetPartsConfig = {
+  /** Why the source refuses a filter; null while it takes it. */
+  readonly refuse?: (filter: readonly Predicate[]) => string | null;
+  /** Whether each request waits to be answered by hand. */
+  readonly isManual?: boolean;
+  /** Whether scripts run; else the page is the one the server sends. */
+  readonly isObserved?: boolean;
 };

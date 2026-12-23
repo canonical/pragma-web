@@ -149,6 +149,7 @@ describe("public surface", () => {
       "createMemoryPresentation",
       "createOutcome",
       "createQueryBar",
+      "createQueryBarSheet",
       "createQuickFilters",
       "createRowScopes",
       "createSortControls",

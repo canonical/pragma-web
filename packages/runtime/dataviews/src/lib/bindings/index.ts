@@ -73,11 +73,20 @@ export type {
 export { createQueryBar, ENTRY_ID } from "../queryBar/index.js";
 export type {
   FilterWalkState,
+  QueryBarSheet,
+  QueryBarSheetConfig,
+  QueryBarSheetState,
+} from "../queryBarSheet/index.js";
+export {
+  createQueryBarSheet,
+  reduceFilterWalk,
+} from "../queryBarSheet/index.js";
+export type {
   QuickFilter,
   QuickFilters,
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
-export { createQuickFilters, reduceFilterWalk } from "../quickFilters/index.js";
+export { createQuickFilters } from "../quickFilters/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {
   FieldValueOf,
