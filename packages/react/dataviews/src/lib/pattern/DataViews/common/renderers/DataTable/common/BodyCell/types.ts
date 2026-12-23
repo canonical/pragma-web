@@ -1,8 +1,5 @@
-import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
-import type {
-  ProviderHost,
-  RowChannels,
-} from "@canonical/dataviews-core/bindings";
+import type { Applicability } from "@canonical/dataviews-core";
+import type { RowChannels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
 import type { DataTableColumn } from "../types.js";
 
@@ -13,11 +10,8 @@ type OwnProps<TRow extends object> = {
   readonly column: DataTableColumn<TRow>;
   /** The column's field name on the record. */
   readonly field: string;
-  /** Whether a field applies to a record, from the provider's host. */
-  readonly readApplicability: ProviderHost<
-    readonly SchemaFieldDefinition[],
-    TRow
-  >["readApplicability"];
+  /** Whether a field applies to a record. */
+  readonly readApplicability: (field: string, row: TRow) => Applicability;
 };
 
 /** Props of one body cell: its own, and the native props of a table cell. */

@@ -10,7 +10,7 @@ import {
   describeStatus,
   isDataViewsProvider,
   listDisplayEntries,
-  readProviderHost,
+  readApplicability,
   readSizingBounds,
   resolveDisplayStatus,
 } from "@canonical/dataviews-core/bindings";
@@ -152,7 +152,10 @@ export default function ScopedDataTable<
   // mount that reads the provider, and the ref-count makes a table inside
   // a root that already observes cost nothing.
   useEffect(() => provider.observe(), [provider]);
-  const { readApplicability } = readProviderHost(provider);
+  const readFieldApplicability = useCallback(
+    (field: string, row: TRow) => readApplicability(provider, field, row),
+    [provider],
+  );
   const baseId = useId();
   const hydrated = useIsHydrated();
 
@@ -298,7 +301,7 @@ export default function ScopedDataTable<
           columns={rendered}
           selectable={selectable}
           getRowLabel={getRowLabel}
-          readApplicability={readApplicability}
+          readApplicability={readFieldApplicability}
         />
       ),
     [
@@ -308,7 +311,7 @@ export default function ScopedDataTable<
       rendered,
       selectable,
       getRowLabel,
-      readApplicability,
+      readFieldApplicability,
       tracks,
     ],
   );

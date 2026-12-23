@@ -1,11 +1,9 @@
 import type {
+  Applicability,
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type {
-  ProviderHost,
-  RowChannels,
-} from "@canonical/dataviews-core/bindings";
+import type { RowChannels } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, Ref } from "react";
 import type { DataTableColumn } from "../types.js";
 
@@ -26,11 +24,8 @@ type OwnProps<TRow extends object> = {
    * out, the header's text or the identity does.
    */
   readonly getRowLabel?: ((row: TRow, rowId: string) => string) | undefined;
-  /** Whether a field applies to a record, from the provider's host. */
-  readonly readApplicability: ProviderHost<
-    readonly SchemaFieldDefinition[],
-    TRow
-  >["readApplicability"];
+  /** Whether a field applies to a record. */
+  readonly readApplicability: (field: string, row: TRow) => Applicability;
   /** The row's logical position, reported only by a virtualized table. */
   readonly position?: number | undefined;
   /** The unmounted space before the row, drawn as its top margin. */

@@ -1,10 +1,10 @@
 import type {
+  Applicability,
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type {
   DisplayEntry,
-  ProviderHost,
   RowChannels,
 } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps } from "react";
@@ -19,11 +19,8 @@ type OwnProps<TRow extends object> = {
     DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
     "collection" | "store"
   >;
-  /** Whether a field applies to a record, from the provider's host. */
-  readonly readApplicability: ProviderHost<
-    readonly SchemaFieldDefinition[],
-    TRow
-  >["readApplicability"];
+  /** Whether a field applies to a record. */
+  readonly readApplicability: (field: string, row: TRow) => Applicability;
   /** The record entries the core displays, in its order. */
   readonly records: readonly RecordEntry[];
   /** One record's channels, by its identity. */

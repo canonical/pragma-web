@@ -4,6 +4,7 @@
  */
 
 import type {
+  Applicability,
   ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
@@ -12,7 +13,6 @@ import type {
   ColumnControls,
   ColumnLayoutState,
   GridInteraction,
-  ProviderHost,
   RowChannels,
   SortControls,
 } from "@canonical/dataviews-core/bindings";
@@ -128,10 +128,7 @@ export type UseTabStopResult = 0 | -1;
 export type UseRowNameProps<TRow extends object> = readonly [
   channels: RowChannels<TRow>,
   headerField: string | null,
-  readApplicability: ProviderHost<
-    readonly SchemaFieldDefinition[],
-    TRow
-  >["readApplicability"],
+  readApplicability: (field: string, row: TRow) => Applicability,
   options?: {
     /** Names the record over the row header's text. */
     readonly getRowLabel?: ((row: TRow, rowId: string) => string) | undefined;
