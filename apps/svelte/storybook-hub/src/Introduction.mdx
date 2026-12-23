@@ -1,0 +1,74 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Pragma Design System — Svelte
+
+Pragma is Canonical's design system for building consistent, accessible web interfaces. This hub composes every Svelte component library into a single navigable Storybook. The React libraries have their own hub.
+
+## Quick start
+
+```bash
+bun add @canonical/svelte-ds-global @canonical/styles @canonical/ds-assets
+```
+
+```svelte
+<script lang="ts">
+  import "@canonical/styles/fonts";
+  import "@canonical/styles";
+  import { Badge } from "@canonical/svelte-ds-global";
+</script>
+
+<Badge value={5} severity="information" />
+```
+
+See [Getting Started](?path=/docs/docs-getting-started--docs) for the full installation guide.
+
+## Component libraries
+
+Each sidebar section corresponds to a separate package:
+
+<table>
+  <thead>
+    <tr>
+      <th>Library</th>
+      <th>Package</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Global</strong></td><td><code>@canonical/svelte-ds-global</code></td><td>Core components shared by every product</td></tr>
+    <tr><td><strong>Global Form</strong></td><td><code>@canonical/svelte-ds-global-form</code></td><td>Form system: inputs, fields, validation</td></tr>
+    <tr><td><strong>App</strong></td><td><code>@canonical/svelte-ds-app</code></td><td>Application-level components and layouts</td></tr>
+    <tr><td><strong>App Launchpad</strong></td><td><code>@canonical/svelte-ds-app-launchpad</code></td><td>Launchpad-specific components</td></tr>
+    <tr><td><strong>App Workplace</strong></td><td><code>@canonical/svelte-ds-app-workplace</code></td><td>Workplace Engineering components</td></tr>
+    <tr><td><strong>Markdown</strong></td><td><code>@canonical/markdown-svelte</code></td><td>Markdown rendering</td></tr>
+  </tbody>
+</table>
+
+## Concepts
+
+The styling architecture is shared with every other Pragma implementation — it lives in CSS, not in the framework:
+
+**Modifier families** — Components express semantic intent through orthogonal modifier axes (importance, anticipation, severity, emphasis, lifecycle, release). A single ancestor CSS class shifts every descendant without prop drilling.
+
+**Token architecture** — Colours flow through primitives, semantic tokens and channel variables, which handle light/dark theming, modifier contexts and surface depth through the cascade.
+
+**Surface depth** — Nested `.surface` containers create visual layers using compound descendant selectors. No JavaScript, no depth props.
+
+**Tiered package architecture** — Packages are organised in tiers (global → app → app-specific). Each tier extends the one above.
+
+## Documentation
+
+<table>
+  <thead>
+    <tr>
+      <th>Section</th>
+      <th>What you'll find</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><a href="?path=/docs/docs-getting-started--docs">Getting Started</a></td><td>Installation, styles, fonts, project setup</td></tr>
+    <tr><td><a href="?path=/docs/docs-tooling-cli--docs">CLI &amp; Tooling</a></td><td>pragma CLI, MCP tools, programmatic exploration</td></tr>
+  </tbody>
+</table>

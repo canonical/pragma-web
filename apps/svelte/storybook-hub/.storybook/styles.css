@@ -1,0 +1,31 @@
+@import url("@canonical/styles");
+/* Launchpad components read tokens and shims from the package stylesheet
+ * rather than importing them per component. Read from source (the packages
+ * export only their built CSS) so the hub tracks the working tree like the
+ * stories it composes. */
+@import url("../../../../packages/svelte/ds-app-launchpad/src/lib/index.css");
+@import url("../../../../packages/svelte/ds-app-workplace/src/lib/index.css");
+@import url("../../../../packages/svelte/ds-global-form/src/lib/index.css");
+
+:root {
+  --baseline-grid-color: orange;
+  --baseline-shift: 1px;
+}
+
+/* Story helpers the package Storybooks provide globally and their stories
+ * rely on (see packages/svelte/ds-app-launchpad/.storybook/storybook.css). */
+.docs-story {
+  background-color: var(--color-background);
+}
+
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.placeholder-box {
+  border: 1px dashed var(--color-border);
+}

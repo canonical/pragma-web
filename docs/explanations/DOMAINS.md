@@ -167,6 +167,7 @@ What does not belong: anything a consumer would install. Code that proves reusab
 | `apps/react/demo` | `@canonical/ds-demo-site` |
 | `apps/react/boilerplate-vite` | `@canonical/react-boilerplate-vite` |
 | `apps/react/storybook-hub` | `@canonical/storybook-hub` |
+| `apps/svelte/storybook-hub` | `@canonical/svelte-storybook-hub` |
 | `apps/lit/demo` | `@canonical/lit-demo` |
 
 ## Packages Without a Domain

@@ -1,0 +1,46 @@
+{
+  "name": "@canonical/svelte-storybook-hub",
+  "private": true,
+  "version": "0.54.0",
+  "type": "module",
+  "license": "LGPL-3.0",
+  "scripts": {
+    "storybook": "storybook dev -p 6101",
+    "build:storybook": "storybook build",
+    "build:all": "bun run build:storybook",
+    "check": "bun run check:biome && bun run check:ts",
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:ts": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "@canonical/ds-assets": "^0.54.0",
+    "@canonical/ds-types": "^0.54.0",
+    "@canonical/markdown-svelte": "^0.54.0",
+    "@canonical/storybook-addon-msw": "^0.54.0",
+    "@canonical/storybook-config": "^0.54.0",
+    "@canonical/storybook-helpers": "^0.54.0",
+    "@canonical/styles": "^0.54.0",
+    "@canonical/styles-debug": "^0.54.0",
+    "@canonical/svelte-ds-app": "^0.54.0",
+    "@canonical/svelte-ds-app-launchpad": "^0.54.0",
+    "@canonical/svelte-ds-app-workplace": "^0.54.0",
+    "@canonical/svelte-ds-global": "^0.54.0",
+    "@canonical/svelte-ds-global-form": "^0.54.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/typescript-config-svelte": "^0.54.0",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/svelte-vite": "^11.0.7",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@types/node": "^26.0.0",
+    "storybook": "^11.0.7",
+    "svelte": "^5.47.1",
+    "svelte-check": "^4.4.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.1"
+  }
+}

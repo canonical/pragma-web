@@ -1,0 +1,14 @@
+import previewConfig from "@canonical/storybook-config/preview";
+
+import "./styles.css";
+
+const preview = {
+  ...previewConfig,
+  // Storybook reads `tags` from this file's source text and does not reliably
+  // merge `tags` spread from an imported preview, so it is declared inline.
+  // The sidebar order is `storySorts`, set in `main.ts`.
+  // https://github.com/storybookjs/storybook/issues/31842
+  tags: ["autodocs"],
+};
+
+export default preview;
