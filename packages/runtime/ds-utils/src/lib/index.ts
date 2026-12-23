@@ -1,3 +1,4 @@
+export * from "./combobox/index.js";
 export { default as debounce } from "./debounce.js";
 export type * from "./humanizeNumber/index.js";
 export { default as humanizeNumber } from "./humanizeNumber/index.js";

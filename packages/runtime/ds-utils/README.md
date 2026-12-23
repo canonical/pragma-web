@@ -1,6 +1,6 @@
 # @canonical/ds-utils
 
-Framework-agnostic helpers for the Pragma design system. These are the utilities the design system's own components are built on — navigation-tree logic, a port for the URL's query, rate limiting and number formatting — shared by the React and Svelte implementations alike.
+Framework-agnostic helpers for the Pragma design system. These are the utilities the design system's own components are built on — navigation-tree logic, the behaviour of a combobox, a port for the URL's query, rate limiting and number formatting — shared by the React and Svelte implementations alike.
 
 For generic string and assertion helpers with no design-system meaning (`casing`, `invariant`, `indent`, `join`), see [`@canonical/utils`](https://github.com/canonical/pragma-core/blob/main/packages/shared/utils/README.md).
 
@@ -35,6 +35,33 @@ slot, so the later entry wins and the earlier becomes unreachable from lookups
 (it can never be marked current). `prepareIndex` warns in development builds
 when it detects such a collision; production is silent and keeps the same
 last-write-wins behaviour.
+
+### combobox
+
+The behaviour of a combobox, a text field with a list of options under it, without its markup. `reduceCombobox` moves its state by one event, such as a key press. `describeCombobox` gives the attributes that tell assistive technology about it. Both are pure, so a binding for any framework can be made of them; [`@canonical/react-hooks`](../../react/hooks) has one for React, `useCombobox`.
+
+```typescript
+import {
+  CLOSED_COMBOBOX,
+  describeCombobox,
+  reduceCombobox,
+} from "@canonical/ds-utils";
+
+const list = { options: [{ id: "paris" }, { id: "rome" }] };
+let state = CLOSED_COMBOBOX;
+
+field.addEventListener("keydown", (event) => {
+  const step = reduceCombobox(state, { type: "press", press: event }, list);
+  state = step.state;
+  if (step.isTaken) event.preventDefault();
+  if (step.chosenId !== null) choose(step.chosenId);
+});
+
+const { input, list: listbox, readOption } = describeCombobox(state, list, "cities");
+input["aria-expanded"]; // false
+```
+
+An option needs an `id` that is unique within the list, across its groups. One that is `disabled` is passed over. `isMultiple` keeps the list open on a choice, and `selected`, a set of ids, says which options read as selected. When the active option leaves the list, the next move starts at an end.
 
 ### location
 
