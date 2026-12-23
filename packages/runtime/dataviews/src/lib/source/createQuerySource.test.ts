@@ -3,7 +3,13 @@ import {
   QueryObserver as TanStackObserver,
 } from "@tanstack/query-core";
 import { describe, expect, it, vi } from "vitest";
-import { declare, declareSort, readId } from "../../../testing/index.js";
+import {
+  createDeferred,
+  type Deferred,
+  declare,
+  declareSort,
+  readId,
+} from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
 import {
   createDataViewsProvider,
@@ -306,7 +312,9 @@ describe("createQuerySource", () => {
       // Nor is it to a later request of the same query.
       const later = createDeliverySpy();
       built.execute(buildRequest({ requestId: "i1:r2" }), later);
-      expect(later).not.toHaveBeenCalled();
+      expect(later.mock.calls).toEqual([
+        [{ status: "forbidden", cause: denied }],
+      ]);
     });
 
     it("delivers a forbidden query again once a fetch of it completes", async () => {
@@ -494,7 +502,7 @@ describe("createQuerySource", () => {
       });
     });
 
-    it("answers null for a query the source was forbidden, whatever is written into its cache", () => {
+    it("answers forbidden for a query the source was forbidden, whatever is written into its cache", () => {
       const queryClient = createClient();
       const denied = new Error("403");
       const { built } = readHeld(queryClient, (error) => error === denied);
@@ -511,8 +519,289 @@ describe("createQuerySource", () => {
         readSoleQueryKey(queryClient),
         buildSourcePage([{ id: "z" }], 2),
       );
-      expect(built.readDelivery(buildRequest())).toBeNull();
+      expect(built.readDelivery(buildRequest())).toEqual({
+        status: "forbidden",
+        cause: denied,
+      });
     });
+  });
+
+  describe("createQuerySource refresh", () => {
+    /** A source over fetches the test ends, and the client beneath it. */
+    const createRefreshed = (staleTime: number) => {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime } },
+      });
+      const denied = new Error("403");
+      const fetches: Deferred<SourcePage>[] = [];
+      const built = createSource(
+        queryClient,
+        () => {
+          const fetch = createDeferred<SourcePage>();
+          fetches.push(fetch);
+          return fetch.promise;
+        },
+        ["machines"],
+        (error) => error === denied,
+      );
+      /** Execute a request, and hold it to what it delivers. */
+      const execute = (refresh: boolean) => {
+        const deliver = createDeliverySpy();
+        return {
+          deliver,
+          release: built.execute(buildRequest({ refresh }), deliver),
+        };
+      };
+      const endFetch = (page: SourcePage): void => {
+        fetches.at(-1)?.resolve(page);
+      };
+      return { denied, endFetch, execute, fetches, queryClient };
+    };
+    const held = buildSourcePage([{ id: "a" }], 1);
+
+    it("fetches a stale page once, not once attached and once more", async () => {
+      const { endFetch, execute, fetches } = createRefreshed(0);
+      const first = execute(false);
+      endFetch(held);
+      await vi.waitFor(() => expect(first.deliver).toHaveBeenCalled());
+      first.release();
+      const { deliver } = execute(true);
+      expect(deliver).not.toHaveBeenCalled();
+      endFetch(held);
+      await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(1));
+      expect(fetches).toHaveLength(2);
+    });
+
+    it.each([
+      [
+        "a refetch in the background",
+        ({ queryClient }: ReturnType<typeof createRefreshed>) => {
+          void queryClient.refetchQueries();
+        },
+      ],
+      [
+        "an earlier refresh",
+        ({ execute }: ReturnType<typeof createRefreshed>) => {
+          execute(true).release();
+        },
+      ],
+    ])(
+      "fetches anew over %s, whose older answer ends nothing",
+      async (_running, start) => {
+        const refreshed = createRefreshed(Number.POSITIVE_INFINITY);
+        const { endFetch, execute, fetches, queryClient } = refreshed;
+        const first = execute(false);
+        endFetch(held);
+        await vi.waitFor(() => expect(first.deliver).toHaveBeenCalled());
+        first.release();
+        start(refreshed);
+        const { deliver } = execute(true);
+        expect(fetches).toHaveLength(3);
+        const older = buildSourcePage([{ id: "older" }], 1);
+        fetches.at(1)?.resolve(older);
+        await fetches.at(1)?.promise;
+        const newer = buildSourcePage([{ id: "newer" }], 1);
+        endFetch(newer);
+        await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+        await vi.waitFor(() => expect(deliver).toHaveBeenCalled());
+        expect(deliver.mock.calls).toEqual([
+          [{ status: "succeeded", page: newer }],
+        ]);
+      },
+    );
+
+    it("joins the first load still running", async () => {
+      const { endFetch, execute, fetches } = createRefreshed(
+        Number.POSITIVE_INFINITY,
+      );
+      execute(false).release();
+      const { deliver } = execute(true);
+      endFetch(held);
+      await vi.waitFor(() =>
+        expect(deliver.mock.calls).toEqual([
+          [{ status: "succeeded", page: held }],
+        ]),
+      );
+      expect(fetches).toHaveLength(1);
+    });
+
+    it("answers a forbidden query again, whatever was written into its cache", async () => {
+      const { denied, endFetch, execute, fetches, queryClient } =
+        createRefreshed(Number.POSITIVE_INFINITY);
+      const first = execute(false);
+      fetches.at(0)?.reject(denied);
+      await vi.waitFor(() => expect(first.deliver).toHaveBeenCalled());
+      first.release();
+      queryClient.setQueryData(readSoleQueryKey(queryClient), held);
+      const again = execute(true);
+      fetches.at(1)?.reject(denied);
+      await vi.waitFor(() =>
+        expect(again.deliver.mock.calls).toEqual([
+          [{ status: "forbidden", cause: denied }],
+        ]),
+      );
+      again.release();
+      const granted = execute(true);
+      endFetch(held);
+      await vi.waitFor(() =>
+        expect(granted.deliver.mock.calls).toEqual([
+          [{ status: "succeeded", page: held }],
+        ]),
+      );
+    });
+
+    it("remembers a refusal that lands after its release", async () => {
+      const { denied, endFetch, execute, fetches, queryClient } =
+        createRefreshed(Number.POSITIVE_INFINITY);
+      const first = execute(false);
+      endFetch(held);
+      await vi.waitFor(() => expect(first.deliver).toHaveBeenCalled());
+      first.release();
+      const refresh = execute(true);
+      refresh.release();
+      fetches.at(1)?.reject(denied);
+      await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(refresh.deliver).not.toHaveBeenCalled();
+      queryClient.setQueryData(
+        readSoleQueryKey(queryClient),
+        buildSourcePage([{ id: "z" }], 1),
+      );
+      expect(execute(false).deliver.mock.calls).toEqual([
+        [{ status: "forbidden", cause: denied }],
+      ]);
+    });
+
+    it("stays forbidden where the fetch joined was somebody else's", async () => {
+      const { denied, execute, fetches, queryClient } = createRefreshed(
+        Number.POSITIVE_INFINITY,
+      );
+      const first = execute(false);
+      fetches.at(0)?.reject(denied);
+      await vi.waitFor(() => expect(first.deliver).toHaveBeenCalled());
+      first.release();
+      const elsewhere = createDeferred<SourcePage>();
+      const prefetch = queryClient.prefetchQuery({
+        queryKey: readSoleQueryKey(queryClient),
+        queryFn: () => elsewhere.promise,
+      });
+      const { deliver } = execute(true);
+      elsewhere.resolve(held);
+      await prefetch;
+      await vi.waitFor(() =>
+        expect(deliver.mock.calls).toEqual([
+          [{ status: "forbidden", cause: denied }],
+        ]),
+      );
+      expect(fetches).toHaveLength(1);
+    });
+
+    it("answers with the page held where the fetch is cancelled, and nothing where none is", async () => {
+      const { execute, queryClient } = createRefreshed(
+        Number.POSITIVE_INFINITY,
+      );
+      const empty = execute(true);
+      await queryClient.cancelQueries();
+      expect(empty.deliver).not.toHaveBeenCalled();
+      empty.release();
+      queryClient.setQueryData(readSoleQueryKey(queryClient), held);
+      const { deliver } = execute(true);
+      await queryClient.cancelQueries();
+      await vi.waitFor(() =>
+        expect(deliver.mock.calls).toEqual([
+          [{ status: "succeeded", page: held }],
+        ]),
+      );
+    });
+
+    it("says nothing once released, though the fetch ends", async () => {
+      const { endFetch, execute, queryClient } = createRefreshed(
+        Number.POSITIVE_INFINITY,
+      );
+      const { deliver, release } = execute(true);
+      release();
+      endFetch(held);
+      await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      expect(deliver).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("createQuerySource access refused and granted again", () => {
+    const denied = new Error("403");
+    const written = buildSourcePage([{ id: "a" }], 1);
+    /** A page fetched, refused on the next fetch, then written by hand. */
+    const refuse = async () => {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, staleTime: 0 } },
+      });
+      const fetchPage = vi
+        .fn<(request: SourceRequest) => Promise<SourcePage>>()
+        .mockResolvedValueOnce(buildSourcePage([{ id: "first" }], 1))
+        .mockRejectedValueOnce(denied);
+      const built = createSource(
+        queryClient,
+        fetchPage,
+        ["machines"],
+        (error) => error === denied,
+      );
+      const deliver = createDeliverySpy();
+      const release = built.execute(buildRequest(), deliver);
+      await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(1));
+      await queryClient.refetchQueries();
+      queryClient.setQueryData(readSoleQueryKey(queryClient), written);
+      // The page, then the refusal; the write says nothing new.
+      await vi.waitFor(() => expect(deliver).toHaveBeenCalledTimes(2));
+      expect(readDelivery(deliver, 1)).toEqual({
+        status: "forbidden",
+        cause: denied,
+      });
+      deliver.mockClear();
+      return { built, deliver, fetchPage, queryClient, release };
+    };
+
+    it.each([
+      ["the rows written meanwhile", buildSourcePage([{ id: "a" }], 1)],
+      ["other rows", buildSourcePage([{ id: "b" }], 1)],
+    ])(
+      "answers the request still observing with %s",
+      async (_rows, granted) => {
+        const { deliver, fetchPage, queryClient } = await refuse();
+        fetchPage.mockResolvedValue(granted);
+        await queryClient.refetchQueries();
+        await vi.waitFor(() =>
+          expect(deliver.mock.calls).toEqual([
+            [{ status: "succeeded", page: granted }],
+          ]),
+        );
+      },
+    );
+
+    it.each([
+      ["return", "a", false],
+      ["return", "b", false],
+      ["refresh", "a", true],
+      ["refresh", "b", true],
+    ])(
+      'answers a %s after a release with row %s, where "a" was written meanwhile',
+      async (_how, id, refresh) => {
+        const { built, fetchPage, release } = await refuse();
+        release();
+        const granted = buildSourcePage([{ id }], 1);
+        fetchPage.mockResolvedValue(granted);
+        const deliver = createDeliverySpy();
+        built.execute(buildRequest({ refresh }), deliver);
+        // A return is told what is known until the fetch ends; a refresh waits.
+        expect(deliver.mock.calls).toEqual(
+          refresh ? [] : [[{ status: "forbidden", cause: denied }]],
+        );
+        await vi.waitFor(() =>
+          expect(readDelivery(deliver, refresh ? 0 : 1)).toEqual({
+            status: "succeeded",
+            page: granted,
+          }),
+        );
+        expect(fetchPage).toHaveBeenCalledTimes(3);
+      },
+    );
   });
 
   /** A hand-driven observer: the emissions a real client cannot be made to
@@ -534,6 +823,7 @@ describe("createQuerySource", () => {
           listener = null;
         };
       },
+      refetch: () => Promise.resolve(current),
       destroy: vi.fn(),
     };
     return {

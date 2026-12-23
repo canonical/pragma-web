@@ -59,6 +59,7 @@ const describeUnreachable = (page: number): string =>
  * delivers nothing from the store, in that request or a later one, until a
  * fetch of it completes. A page the store holds whole is also read without a
  * fetch; one it lacks some of, or that was forbidden, reads as nothing held.
+ * A refresh answers once its fetch does, not from the store.
  *
  * A forward connection reaches a page only through the one before it: the
  * source remembers each page's end cursor per query and page size, and
@@ -88,8 +89,8 @@ export default function createRelaySource<
   /**
    * The pages a fetch was forbidden for, keyed as the trails are plus the
    * page. Their rows stay withdrawn, whatever the store still holds, until a
-   * fetch of the page completes: a refresh or a return to the query reads
-   * the store at once, and must not show the refused page while it runs.
+   * fetch of the page completes: a return to the query reads the store at
+   * once, and must not show the refused page while the fetch runs.
    */
   const forbidden = new Set<string>();
 
@@ -202,6 +203,9 @@ export default function createRelaySource<
       ];
     },
     readDelivery(request) {
+      if (request.refresh) {
+        return null;
+      }
       const { operation, readSnapshot } = readRequest(request);
       return readSnapshot(environment.lookup(operation.fragment));
     },
@@ -219,11 +223,14 @@ export default function createRelaySource<
       let settled = false;
       /** What was delivered last: the data read, or a failure's reason. */
       let delivered: unknown;
+      /** Whether the request still waits for its first delivery. */
+      let waiting = true;
 
       /** Deliver once per thing read: the same data or reason is not repeated. */
       const send = (what: unknown, delivery: SourceDelivery<TRow>): void => {
         if (what !== delivered) {
           delivered = what;
+          waiting = false;
           deliver(delivery);
         }
       };
@@ -254,7 +261,12 @@ export default function createRelaySource<
           publish();
         });
         acquired.push(() => store.dispose());
-        publish();
+        if (request.refresh) {
+          // What the store holds is what the refresh asks to replace.
+          delivered = latest.data;
+        } else {
+          publish();
+        }
         const fetch = environment.execute({ operation }).subscribe({
           error(error) {
             settled = true;
@@ -268,6 +280,10 @@ export default function createRelaySource<
             settled = true;
             // A fetch of the page completed: the reader may see it again.
             forbidden.delete(mark);
+            if (waiting) {
+              // Fetched again and unchanged, what was held is the answer.
+              delivered = undefined;
+            }
             publish();
           },
         });

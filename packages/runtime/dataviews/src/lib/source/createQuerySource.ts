@@ -10,6 +10,26 @@ import type {
   SourceRequest,
 } from "./types.js";
 
+/** What an answer rests on: the page itself, or the error behind it. */
+const readBasis = <TRow extends object>(
+  delivery: SourceDelivery<TRow>,
+): unknown => {
+  switch (delivery.status) {
+    case "succeeded":
+      return delivery.page;
+    case "forbidden":
+      return delivery.cause;
+    case "failed":
+      return delivery.failure.cause;
+  }
+};
+
+/** Whether two answers say the same thing of the same page or error. */
+const isSameAnswer = <TRow extends object>(
+  a: SourceDelivery<TRow>,
+  b: SourceDelivery<TRow>,
+): boolean => a.status === b.status && readBasis(a) === readBasis(b);
+
 /**
  * Create a source over an observable query client such as TanStack Query.
  * Each request attaches one observer to the query keyed by its canonical
@@ -20,9 +40,15 @@ import type {
  * cache already holds for a request — a page, or the error it last ended
  * with — is also read without a fetch.
  *
+ * Whether attaching fetches is the client's to decide, by the age it lets a
+ * page have. A refresh always fetches, in place of a refetch already running,
+ * and answers with what the client then holds; a first load still running,
+ * with nothing cached, is the one fetch it joins.
+ *
  * A query whose fetch was forbidden delivers no success, in that request or
  * a later one, until a fetch of it completes: a write into its cache, such
- * as an optimistic update, is no grant of access.
+ * as an optimistic update, is no grant of access, and it answers as forbidden
+ * still.
  *
  * Unchanged observations are recognised by reference, so the client must
  * hand back the same `data` reference while the payload has not changed.
@@ -38,10 +64,11 @@ export default function createQuerySource<TRow extends object = RowRecord>(
 ): Source<TRow> {
   const capabilities = copyCapabilities(config.capabilities);
   /**
-   * The queries a fetch was forbidden for, by their canonical key: their
-   * rows stay withdrawn until a fetch of the query completes.
+   * The queries a fetch was forbidden for, by their canonical key, with what
+   * was delivered then: their rows stay withdrawn until a fetch of the query
+   * completes.
    */
-  const forbidden = new Set<string>();
+  const forbidden = new Map<string, SourceDelivery<TRow>>();
 
   /**
    * Make one request's observer, which fetches nothing until it is
@@ -69,14 +96,14 @@ export default function createQuerySource<TRow extends object = RowRecord>(
         if (status === "error") {
           const answer = resolveErrorDelivery(error, config.isForbidden);
           if (answer.status === "forbidden") {
-            forbidden.add(mark);
+            forbidden.set(mark, answer);
           }
           return answer;
         }
         // Pending, the coordinator already shows the request as in flight.
-        return status === "pending" || data === undefined || forbidden.has(mark)
+        return status === "pending" || data === undefined
           ? null
-          : { status: "succeeded", page: data };
+          : (forbidden.get(mark) ?? { status: "succeeded", page: data });
       },
     };
   };
@@ -87,6 +114,9 @@ export default function createQuerySource<TRow extends object = RowRecord>(
       ? {}
       : { listRefusals: config.listRefusals }),
     readDelivery(request) {
+      if (request.refresh) {
+        return null;
+      }
       const { observer, readObservation } = observeQuery(request);
       try {
         return readObservation(observer.getCurrentResult());
@@ -96,28 +126,41 @@ export default function createQuerySource<TRow extends object = RowRecord>(
     },
     execute(request, deliver) {
       const { observer, readObservation } = observeQuery(request);
-      /** The last observation delivered, so an unchanged one is not repeated. */
-      let delivered: QueryObservation<SourcePage<TRow>> | null = null;
+      /** What a refresh asks to replace; null for any other request. */
+      const held = request.refresh
+        ? readObservation(observer.getCurrentResult())
+        : null;
+      /** What the reader was last given, so the same is not said again. */
+      let given = held;
+      let released = false;
 
       const push = (observation: QueryObservation<SourcePage<TRow>>): void => {
-        if (
-          delivered?.status === observation.status &&
-          (observation.status === "error"
-            ? delivered.error === observation.error
-            : delivered.data === observation.data)
-        ) {
-          return;
-        }
         const delivery = readObservation(observation);
-        if (delivery !== null) {
-          delivered = observation;
+        if (
+          delivery !== null &&
+          (given === null || !isSameAnswer(given, delivery))
+        ) {
+          given = delivery;
           deliver(delivery);
         }
       };
 
+      // Fetched before it is subscribed to, so a stale query, which
+      // subscribing would fetch too, is fetched once.
+      const refetching = request.refresh ? observer.refetch() : null;
       const unsubscribe = observer.subscribe(push);
       push(observer.getCurrentResult());
+      void refetching?.then((observation) => {
+        // Read even once released: a refusal is remembered for the next request.
+        const delivery = readObservation(observation);
+        // The fetch may end with what was held before it: that answers too.
+        if (!released && delivery !== null && given === held) {
+          given = delivery;
+          deliver(delivery);
+        }
+      });
       return () => {
+        released = true;
         unsubscribe();
         observer.destroy();
       };

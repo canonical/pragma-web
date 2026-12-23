@@ -60,6 +60,7 @@ export default function createExampleEndpoint(
             listeners.delete(listener);
           };
         },
+        refetch: ask,
         destroy: () => listeners.clear(),
       };
     }),

@@ -1,13 +1,13 @@
 /**
  * Every source answers the provider in one way, whoever keeps the rows: what
  * it holds is read within the call and starts nothing, a request answers
- * with the same and says nothing once released, and a source that holds
- * nothing is asked for nothing until its provider is observed.
+ * with the same and says nothing once released, a source that holds nothing
+ * is asked for nothing until its provider is observed, and a refresh loads
+ * again over the rows shown.
  */
 
 import { QueryClient, QueryObserver } from "@tanstack/query-core";
 import {
-  type ConcreteRequest,
   createOperationDescriptor,
   Environment,
   type GraphQLResponse,
@@ -17,11 +17,14 @@ import {
   Store,
 } from "relay-runtime";
 import { describe, expect, it, vi } from "vitest";
+import { RELAY_MACHINES_QUERY } from "../../../testing/fixtures.js";
 import {
   buildPage,
   createDeferred,
   createManualSource,
+  type Deferred,
   observeUntilFinished,
+  type RelayMachinesOperation,
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
@@ -59,139 +62,96 @@ const REQUEST: SourceRequest = {
 /** The one page behind every source. */
 const PAGE = buildPage([{ id: "m1" }, { id: "m2" }]);
 
-/** A source holding nothing yet, and the arrival of the page it stands for. */
+/** A source holding nothing yet, and what its loads come to. */
 type Subject = {
   readonly source: Source;
   /** Deliver the page, to whoever asked and into what the source holds. */
   readonly answer: () => Promise<void>;
+  /** Load the page as somebody beside the provider does. */
+  readonly loadElsewhere: () => void;
+  /** End every load still running with an error. */
+  readonly fail: (error: Error) => void;
   /** How often it went to where the rows are. */
   readonly countRequests: () => number;
 };
 
+/** Loads that end when the test says, in the order they were asked for. */
+const createLoads = <TAnswer>() => {
+  const loads: Deferred<TAnswer>[] = [];
+  return {
+    load: (): Promise<TAnswer> => {
+      const load = createDeferred<TAnswer>();
+      loads.push(load);
+      return load.promise;
+    },
+    resolve(answer: TAnswer): void {
+      for (const load of loads) {
+        load.resolve(answer);
+      }
+    },
+    fail(error: Error): void {
+      for (const load of loads) {
+        load.reject(error);
+      }
+    },
+    count: () => loads.length,
+  };
+};
+
 const buildQuerySubject = (): Subject => {
   const client = new QueryClient({
-    defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+    defaultOptions: {
+      queries: { retry: false, staleTime: Number.POSITIVE_INFINITY },
+    },
   });
-  const arriving = createDeferred<typeof PAGE>();
-  const fetchPage = vi.fn(() => arriving.promise);
+  const loads = createLoads<typeof PAGE>();
   const source = createQuerySource({
     capabilities,
     queryKey: ["machines"],
-    fetchPage,
+    fetchPage: loads.load,
     createObserver: (options) => new QueryObserver(client, options),
   });
   return {
     source,
     async answer() {
-      if (fetchPage.mock.calls.length === 0) {
+      if (loads.count() === 0) {
         // Somebody else's use of the client, as a prefetch is.
         source.execute(REQUEST, () => {})();
       }
-      arriving.resolve(PAGE);
+      loads.resolve(PAGE);
       await vi.waitFor(() => expect(client.isFetching()).toBe(0));
     },
-    countRequests: () => fetchPage.mock.calls.length,
+    loadElsewhere: () => void client.refetchQueries(),
+    fail: loads.fail,
+    countRequests: loads.count,
   };
 };
-
-const buildScalar = (name: string) => ({
-  alias: null,
-  args: null,
-  kind: "ScalarField",
-  name,
-  storageKey: null,
-});
-
-const buildLinked = (
-  name: string,
-  concreteType: string,
-  plural: boolean,
-  selections: readonly unknown[],
-) => ({
-  alias: null,
-  args: null,
-  concreteType,
-  kind: "LinkedField",
-  name,
-  plural,
-  selections,
-  storageKey: null,
-});
-
-const selections = [
-  buildLinked("machines", "MachineConnection", false, [
-    buildLinked("pageInfo", "PageInfo", false, [
-      buildScalar("endCursor"),
-      buildScalar("hasNextPage"),
-    ]),
-    buildLinked("edges", "MachineEdge", true, [
-      buildLinked("node", "Machine", false, [buildScalar("id")]),
-    ]),
-  ]),
-];
-
-/** What the Relay compiler emits for the one page of machines. */
-const MachinesQuery = {
-  kind: "Request",
-  fragment: {
-    abstractKey: null,
-    argumentDefinitions: [],
-    kind: "Fragment",
-    metadata: null,
-    name: "MachinesQuery",
-    selections,
-    type: "Query",
-  },
-  operation: {
-    argumentDefinitions: [],
-    kind: "Operation",
-    name: "MachinesQuery",
-    selections,
-  },
-  params: {
-    cacheID: "MachinesQuery",
-    id: null,
-    metadata: {},
-    name: "MachinesQuery",
-    operationKind: "query",
-    text: "query MachinesQuery",
-  },
-} as unknown as ConcreteRequest;
 
 const RELAY_ANSWER: GraphQLResponse = {
   data: {
     machines: {
+      totalCount: PAGE.rows.length,
       pageInfo: { endCursor: null, hasNextPage: false },
-      edges: PAGE.rows.map((node) => ({ node })),
+      edges: PAGE.rows.map(({ id }) => ({
+        node: { id, name: id, status: "ready" },
+      })),
     },
   },
 };
 
-type MachinesOperation = {
-  readonly response: {
-    readonly machines: {
-      readonly pageInfo: {
-        readonly endCursor: string | null;
-        readonly hasNextPage: boolean;
-      };
-      readonly edges: readonly { readonly node: { readonly id: string } }[];
-    } | null;
-  };
-};
-
 const buildRelaySubject = (): Subject => {
-  let requests = 0;
-  const arriving = createDeferred<GraphQLResponse>();
+  const loads = createLoads<GraphQLResponse>();
   const environment = new Environment({
-    network: Network.create(() => {
-      requests += 1;
-      return Observable.from(arriving.promise);
-    }),
+    network: Network.create(() => Observable.from(loads.load())),
     store: new Store(new RecordSource()),
   });
-  const operation = createOperationDescriptor(MachinesQuery, {});
+  const operation = createOperationDescriptor(RELAY_MACHINES_QUERY, {
+    first: DEFAULT_WINDOW.size,
+    after: null,
+    status: null,
+  });
   return {
-    source: createRelaySource<MachinesOperation>({
+    source: createRelaySource<RelayMachinesOperation>({
       capabilities: declareCapabilities(machines, {
         pagination: { kind: "cursor", backward: false, durable: false },
       }),
@@ -200,55 +160,83 @@ const buildRelaySubject = (): Subject => {
       readConnection: (data) => data.machines,
     }),
     async answer() {
-      environment.retain(operation);
-      environment.commitPayload(operation, RELAY_ANSWER.data);
-      arriving.resolve(RELAY_ANSWER);
-      await arriving.promise;
+      if (loads.count() === 0) {
+        // Somebody else's use of the store, as a preloaded query is.
+        environment.retain(operation);
+        environment.commitPayload(operation, RELAY_ANSWER.data);
+      }
+      loads.resolve(RELAY_ANSWER);
     },
-    countRequests: () => requests,
+    loadElsewhere: () => {
+      environment.execute({ operation }).subscribe({});
+    },
+    fail: loads.fail,
+    countRequests: loads.count,
   };
 };
 
 const buildLoadedSubject = (): Subject => {
-  const reload = vi.fn(() => Promise.resolve());
+  const loads = createLoads<void>();
   const source = createLoadedSource<RowRecord>({
     capabilities,
     loaded: {
       query: { ...QUERY, window: { ...DEFAULT_WINDOW, page: 2 } },
       page: buildPage([]),
     },
-    reload,
+    reload: loads.load,
   });
   return {
     source,
-    answer: async () => source.accept({ query: QUERY, page: PAGE }),
-    countRequests: () => reload.mock.calls.length,
+    async answer() {
+      source.accept({ query: QUERY, page: PAGE });
+      loads.resolve();
+    },
+    loadElsewhere: () => void loads.load(),
+    fail: loads.fail,
+    countRequests: loads.count,
   };
 };
 
 const buildManualSubject = (): Subject => {
   let held: SourceDelivery | null = null;
   const manual = createManualSource();
+  const deliver = (delivery: SourceDelivery): void => {
+    for (const call of manual.calls) {
+      if (call.releases === 0) {
+        call.deliver(delivery);
+      }
+    }
+  };
   return {
-    source: { ...manual.source, readDelivery: () => held },
+    source: {
+      ...manual.source,
+      readDelivery: ({ refresh }) => (refresh ? null : held),
+    },
     async answer() {
       held = { status: "succeeded", page: PAGE };
-      for (const call of manual.calls) {
-        if (call.releases === 0) {
-          call.deliver(held);
-        }
-      }
+      deliver(held);
     },
+    loadElsewhere: () => {
+      manual.source.execute(REQUEST, () => {});
+    },
+    fail: ({ message }) =>
+      deliver({
+        status: "failed",
+        failure: { reason: message, cause: null, transient: null },
+      }),
     countRequests: () => manual.calls.length,
   };
 };
 
-/** The sources that wait for their rows; the array source always holds them. */
-const WAITING = [
-  ["the query-client source", buildQuerySubject],
-  ["the Relay source", buildRelaySubject],
-  ["the loaded source", buildLoadedSubject],
-  ["a source written by hand", buildManualSubject],
+/**
+ * The sources that load their rows, each with how often observing one that
+ * holds nothing goes for them: the application loads for the loaded source.
+ */
+const LOADING = [
+  ["the query-client source", buildQuerySubject, 1],
+  ["the Relay source", buildRelaySubject, 1],
+  ["the loaded source", buildLoadedSubject, 0],
+  ["a source written by hand", buildManualSubject, 1],
 ] as const;
 
 const buildArraySource = () =>
@@ -256,12 +244,12 @@ const buildArraySource = () =>
 
 const HOLDING = [
   ["the array source", async () => buildArraySource()],
-  ...WAITING.slice(0, 3).map(
-    ([name, build]) =>
+  ...LOADING.slice(0, 3).map(
+    ([name, createSubject]) =>
       [
         name,
         async () => {
-          const { source, answer } = build();
+          const { source, answer } = createSubject();
           await answer();
           return source;
         },
@@ -314,32 +302,102 @@ describe("every source keeps one contract", () => {
     });
   });
 
-  describe.each(WAITING)("%s, holding nothing", (_name, createSubject) => {
-    it("reads null, and starts nothing", () => {
-      const { source, countRequests } = createSubject();
-      expect(source.readDelivery(REQUEST)).toBeNull();
-      expect(countRequests()).toBe(0);
+  describe.each(LOADING)(
+    "%s, holding nothing",
+    (_name, createSubject, requests) => {
+      it("reads null, and starts nothing", () => {
+        const { source, countRequests } = createSubject();
+        expect(source.readDelivery(REQUEST)).toBeNull();
+        expect(countRequests()).toBe(0);
+      });
+
+      it("is asked for nothing until the provider is observed, then answers", async () => {
+        const { source, answer, countRequests } = createSubject();
+        const { provider, readShown } = build(source);
+        expect(readShown()).toEqual(["idle"]);
+        expect(countRequests()).toBe(0);
+        observeUntilFinished(provider);
+        expect(readShown()).toEqual(["pending"]);
+        await answer();
+        await vi.waitFor(() => {
+          expect(readShown()).toEqual(["ready", "m1", "m2"]);
+        });
+        expect(countRequests()).toBe(requests);
+      });
+
+      it("says nothing to a request released before its answer", async () => {
+        const { source, answer } = createSubject();
+        const deliver = vi.fn();
+        source.execute(REQUEST, deliver)();
+        await answer();
+        expect(deliver).not.toHaveBeenCalled();
+      });
+    },
+  );
+
+  describe.each(LOADING)("%s, refreshed", (_name, createSubject) => {
+    /** A provider observed over its page, with the loads made since. */
+    const show = async () => {
+      const { source, countRequests, ...subject } = createSubject();
+      const { answer } = subject;
+      await answer();
+      const { provider, readShown } = build(source);
+      observeUntilFinished(provider);
+      await answer();
+      const before = countRequests();
+      return {
+        ...subject,
+        provider,
+        readShown,
+        countLoads: () => countRequests() - before,
+      };
+    };
+
+    it("loads again once over the rows, and ends with the answer", async () => {
+      const { answer, countLoads, provider, readShown } = await show();
+      provider.refresh();
+      expect(readShown()).toEqual(["refreshing", "m1", "m2"]);
+      expect(countLoads()).toBe(1);
+      await answer();
+      await vi.waitFor(() => {
+        expect(readShown()).toEqual(["ready", "m1", "m2"]);
+      });
+      expect(countLoads()).toBe(1);
     });
 
-    it("is asked for nothing until the provider is observed, then answers", async () => {
-      const { source, answer, countRequests } = createSubject();
-      const { provider, readShown } = build(source);
-      expect(readShown()).toEqual(["idle"]);
-      expect(countRequests()).toBe(0);
-      observeUntilFinished(provider);
-      expect(readShown()).toEqual(["pending"]);
+    it("loads again though the page is being loaded already", async () => {
+      const { answer, countLoads, loadElsewhere, provider, readShown } =
+        await show();
+      loadElsewhere();
+      expect(countLoads()).toBe(1);
+      provider.refresh();
+      expect(countLoads()).toBe(2);
       await answer();
       await vi.waitFor(() => {
         expect(readShown()).toEqual(["ready", "m1", "m2"]);
       });
     });
 
-    it("says nothing to a request released before its answer", async () => {
-      const { source, answer } = createSubject();
-      const deliver = vi.fn();
-      source.execute(REQUEST, deliver)();
-      await answer();
-      expect(deliver).not.toHaveBeenCalled();
+    it("keeps the rows where loading again fails", async () => {
+      const { fail, provider, readShown } = await show();
+      provider.refresh();
+      fail(new Error("offline"));
+      await vi.waitFor(() => {
+        expect(readShown()).toEqual(["refresh-failed", "m1", "m2"]);
+      });
     });
+
+    it("answers no refresh from what it holds within the call", async () => {
+      const { source, answer } = createSubject();
+      await answer();
+      expect(source.readDelivery({ ...REQUEST, refresh: true })).toBeNull();
+    });
+  });
+
+  it("the array source, refreshed, answers at once: it holds every row", () => {
+    const { provider, readShown } = build(buildArraySource());
+    observeUntilFinished(provider);
+    provider.refresh();
+    expect(readShown()).toEqual(["ready", "m1", "m2"]);
   });
 });

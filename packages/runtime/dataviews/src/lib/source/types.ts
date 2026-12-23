@@ -46,8 +46,9 @@ export type SourceRequest = Query & {
   readonly facets: readonly string[];
   /**
    * Whether the reader asked for the same query again, through the provider's
-   * `refresh()`, rather than for a new one: a source that would answer from
-   * what it holds loads again instead.
+   * `refresh()`, rather than for a new one. A source that loads its rows
+   * loads them again, however fresh those it holds are, and answers once it
+   * has; one that holds every row answers at once.
    */
   readonly refresh: boolean;
 };
@@ -612,6 +613,13 @@ export type QueryObserver<TData> = {
   readonly subscribe: (
     listener: (observation: QueryObservation<TData>) => void,
   ) => () => void;
+  /**
+   * Fetch now, however fresh the cached data, in place of a refetch already
+   * running; a first load, with nothing cached yet, is joined instead.
+   * Resolves with what is observed once the fetch ends: a failure is
+   * observed, never thrown.
+   */
+  readonly refetch: () => Promise<QueryObservation<TData>>;
   /** Detach the observer from its query. The client's cache is untouched. */
   readonly destroy: () => void;
 };
