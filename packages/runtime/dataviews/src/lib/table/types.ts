@@ -145,6 +145,64 @@ export type ColumnBase = DeclaredColumn & {
   readonly rowHeader?: boolean | undefined;
 };
 
+/**
+ * One item of a heading's menu: its words, and the change that choosing it
+ * makes, for `change` of the machine the list belongs to.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type MenuItem<TChange> = {
+  /** Its own among the menu's items. */
+  readonly id: string;
+  readonly label: string;
+  /** It stays in its place, and cannot be chosen now. */
+  readonly disabled: boolean;
+  readonly change: TChange;
+};
+
+/**
+ * One item of the settings menu. Its words name the column, so it writes them
+ * around the heading: `write(label)`, or a node put in its place.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type SettingItem = Omit<MenuItem<ColumnChange>, "label"> & {
+  readonly write: (heading: string) => string;
+};
+
+/**
+ * The heading of one shown column, all but its own content.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ColumnHeading<TColumn extends ColumnBase = ColumnBase> = {
+  readonly column: TColumn;
+  /** The field the ordering knows it by: its own, else its id. */
+  readonly field: string;
+  /** Whether activating it sorts: the column asks for it, and the source can. */
+  readonly sortable: boolean;
+  /**
+   * Whether its trailing edge moves. Never the last column's, which is the
+   * table's own edge. While `waiting` stands no width can change: keep the
+   * handle's place, and draw it after.
+   */
+  readonly resizable: boolean;
+  /** The record types its field applies to, in words; null where every one. */
+  readonly appliesTo: string | null;
+  /**
+   * Its menu, where there is anything to do: the ordering's items, for
+   * `change` of `SortControls`, then the column's own. Draw `waiting` above
+   * them while it stands.
+   */
+  readonly menu: {
+    readonly sort: readonly MenuItem<SortChange>[];
+    readonly column: readonly MenuItem<ColumnChange>[];
+  } | null;
+};
+
 /** What names a column: its field, or an id of its own; never neither. */
 export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
   | {
