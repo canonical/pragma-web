@@ -138,6 +138,19 @@ describe("readPagination", () => {
     });
   });
 
+  it("offers no move past the last page", () => {
+    const { moves } = createBar({
+      at: "?page=3&size=50",
+      page: buildSettledPage({ rows: 20, pageable: countExactly(120) }),
+    })();
+    expect(moves).toMatchObject({
+      first: { reachable: true },
+      previous: { reachable: true },
+      next: { reachable: false },
+      last: { reachable: false },
+    });
+  });
+
   it("moves by the tokens a source hands back", () => {
     const { moves } = createBar({
       page: buildSettledPage({

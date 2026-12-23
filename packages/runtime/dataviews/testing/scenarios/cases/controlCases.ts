@@ -1067,6 +1067,21 @@ export const PAGINATION_CASES: readonly ScenarioCase[] = [
     expect: { page: 1 },
   },
   {
+    id: "PAGE.BAR.8",
+    title: "On the last page the bar offers no move further",
+    part: "Pagination",
+    given: { records: FLEET, query: "page=13&size=10", parts: PAGINATION },
+    steps: [],
+    expect: {
+      controls: [
+        ["button", "First page", { disabled: false }],
+        ["button", "Previous page", { disabled: false }],
+        ["button", "Next page", { disabled: true }],
+        ["button", "Last page", { disabled: true }],
+      ],
+    },
+  },
+  {
     id: "PAGE.FORMS.2",
     title: "With an address the forms' own buttons stay in place too",
     part: "Pagination",
