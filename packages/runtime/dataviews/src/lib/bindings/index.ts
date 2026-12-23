@@ -78,12 +78,10 @@ export {
   showColumn,
   spellColumnArrangement,
 } from "../presentation/index.js";
-export type { ProviderHost } from "../provider/index.js";
 export {
   hasDestinations,
   isDataViewsProvider,
   readApplicability,
-  readProviderHost,
   watchDestinations,
 } from "../provider/index.js";
 export type {

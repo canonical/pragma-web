@@ -20,10 +20,10 @@ import {
   type Source,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
   createRecordingNavigation,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import {
   act,

@@ -11,11 +11,11 @@ import {
   createMemoryNavigation,
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
+import { watchDestinations } from "@canonical/dataviews-core/bindings";
 import {
+  createMachineProvider,
   readProviderHost,
-  watchDestinations,
-} from "@canonical/dataviews-core/bindings";
-import { createMachineProvider } from "@canonical/dataviews-core/testing";
+} from "@canonical/dataviews-core/testing";
 import { describe, expect, it, vi } from "vitest";
 
 describe("regression 0027 — a destination subscription leaked on a failing location", () => {

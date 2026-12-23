@@ -1,10 +1,8 @@
-import {
-  createRowScopes,
-  readProviderHost,
-} from "@canonical/dataviews-core/bindings";
+import { createRowScopes } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { act, render, screen, within } from "@testing-library/react";
 import {

@@ -52,20 +52,20 @@ function readDocs(
 }
 
 /**
- * List the names a barrel exports by name whose declaration under `folder` carries
- * no `@experimental` tag, or that no file there declares, sorted. A name
+ * List the names a barrel exports by name whose declaration under `folders`
+ * carries no `@experimental` tag, or that no file there declares, sorted. A name
  * re-exported under an alias is judged by the declaration the alias names.
  *
- * @note Impure by design: it reads the file system under `folder`.
+ * @note Impure by design: it reads the file system under `folders`.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
 export default function listUnmarkedNames(
   barrel: string,
-  folder: string,
+  ...folders: readonly string[]
 ): readonly string[] {
-  const sources = new Map(readSources(folder));
+  const sources = new Map(folders.flatMap((folder) => readSources(folder)));
   const names = listExports(files.readFileSync(barrel, "utf8")).flatMap(
     (record) =>
       record.name === null || record.name === "*" ? [] : [record.name],

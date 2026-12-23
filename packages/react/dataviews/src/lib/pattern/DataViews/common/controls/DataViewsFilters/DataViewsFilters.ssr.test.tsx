@@ -13,10 +13,10 @@ import {
   EMPTY_SLICE,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
   createRecordingNavigation,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";

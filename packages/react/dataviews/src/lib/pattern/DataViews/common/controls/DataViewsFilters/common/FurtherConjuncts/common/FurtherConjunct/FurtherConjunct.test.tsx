@@ -12,10 +12,10 @@ import {
   decodeQuery,
   EMPTY_SLICE,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
   createRecordingNavigation,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";

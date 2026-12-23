@@ -4,11 +4,11 @@
  * and the range narrows it once the client measures.
  */
 
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
   machines,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";

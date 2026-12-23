@@ -8,7 +8,6 @@
  * and every row's measured size are the test's to set.
  */
 
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   buildPage,
@@ -18,6 +17,7 @@ import {
   type ManualSource,
   machines,
   type MachineProvider as Provider,
+  readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { type ReactElement, StrictMode } from "react";

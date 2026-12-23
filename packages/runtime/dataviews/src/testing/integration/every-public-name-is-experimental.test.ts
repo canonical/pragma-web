@@ -29,6 +29,8 @@ describe("every public name is experimental", () => {
       listUnmarkedNames(
         path.resolve("testing/public/index.ts"),
         path.resolve("testing"),
+        // The provider's host is the source's own.
+        path.resolve("src/lib"),
       ),
     ).toEqual([]);
   });

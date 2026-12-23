@@ -180,7 +180,6 @@ describe("public surface", () => {
       "readKeyPress",
       "readPageSelection",
       "readPagination",
-      "readProviderHost",
       "readRowName",
       "readSizingBounds",
       "reduceFilterWalk",
