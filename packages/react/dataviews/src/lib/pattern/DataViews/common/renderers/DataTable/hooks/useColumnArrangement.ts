@@ -1,4 +1,4 @@
-import type { PresentationState } from "@canonical/dataviews-core";
+import type { PreferencesState } from "@canonical/dataviews-core";
 import { resolveColumnArrangement } from "@canonical/dataviews-core/bindings";
 import { useCallback } from "react";
 import { useDataViewsValue } from "../../../../../../hooks/index.js";
@@ -18,19 +18,19 @@ import type {
  * so a width change alone re-renders no header and re-mints no layout.
  */
 export default function useColumnArrangement<TRow extends object>(
-  ...[table, presentation, columns]: UseColumnArrangementProps<TRow>
+  ...[table, preferences, columns]: UseColumnArrangementProps<TRow>
 ): UseColumnArrangementResult<TRow> {
   // Rebuilt only with the declared columns, so it runs once per
   // publication of the presentation, and once per render that passes new
   // columns.
   const selectVisible = useCallback(
-    (shown: PresentationState): readonly DataTableColumn<TRow>[] =>
+    (shown: PreferencesState): readonly DataTableColumn<TRow>[] =>
       resolveColumnArrangement(table, columns, shown.presentation)
         .filter(({ hidden }) => !hidden)
         .map(({ column }) => column),
     [columns, table],
   );
-  return useDataViewsValue(presentation.state, {
+  return useDataViewsValue(preferences.state, {
     select: selectVisible,
     isEqual: areColumnsEqual,
   });

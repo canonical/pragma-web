@@ -7,10 +7,12 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -44,15 +46,18 @@ const capabilities = declareCapabilities(collection, {
 });
 
 /** A provider standing on a followed link. */
-const follow = (href: string) => {
+const follow = (params: string) => {
   const { source, calls } = createManualSource<Row>({ capabilities });
-  const location = createMemoryLocation({ href });
-  const provider = createDataViewsProvider({ collection, source, location });
-  return { provider, location, calls };
+  const navigation = createRecordingNavigation({
+    params,
+    href: "/machines",
+  }).navigation;
+  const provider = createDataViewsProvider({ collection, source, navigation });
+  return { provider, navigation, calls };
 };
 
-const mount = (href: string) => {
-  const followed = follow(href);
+const mount = (params: string) => {
+  const followed = follow(params);
   const view = render(
     <DataViews provider={followed.provider}>
       <Filters labels={{ status: "Status", cpu: "Cores" }} />
@@ -67,9 +72,7 @@ const findRefusalList = () =>
 
 describe("LinkRefusals", () => {
   it("lists every refused clause with its reason, and a Clear for those that withheld", () => {
-    const { release } = mount(
-      "/machines?status=melted&sort=nope__desc&q=a&q=b",
-    );
+    const { release } = mount("status=melted&sort=nope__desc&q=a&q=b");
     const items = within(findRefusalList()).getAllByRole("listitem");
     expect(items.map((item) => item.firstChild?.textContent)).toEqual([
       'Status: "melted" is not an option of "status".',
@@ -86,7 +89,7 @@ describe("LinkRefusals", () => {
   });
 
   it("names a refused window by the words its control reads, a grouping by its fields", () => {
-    const { release } = mount("/machines?page=0&size=0&group=status");
+    const { release } = mount("page=0&size=0&group=status");
     const items = within(findRefusalList()).getAllByRole("listitem");
     expect(items.map((item) => item.firstChild?.textContent)).toEqual([
       'Page: "0" is not a positive integer.',
@@ -102,7 +105,7 @@ describe("LinkRefusals", () => {
     const provider = createDataViewsProvider({
       collection,
       source,
-      snapshot: { query: "group=status", presentation: {} },
+      initialState: { query: "group=status" },
     });
     render(
       <DataViews provider={provider}>
@@ -115,33 +118,30 @@ describe("LinkRefusals", () => {
   });
 
   it("clears a refused set at its own key, as its link does, keeping the applied one", () => {
-    const { location, release } = mount(
-      "/machines?status=failed&status__isNone=melted",
+    const { navigation, release } = mount(
+      "status=failed&status__isNone=melted",
     );
     const button = within(findRefusalList()).getByRole("button", {
       name: "Clear Status",
     });
     fireEvent.click(button);
-    expect(location.read().getAll("status")).toEqual(["failed"]);
-    expect(location.read().has("status__isNone")).toBe(false);
+    expect(navigation.read().getAll("status")).toEqual(["failed"]);
+    expect(navigation.read().has("status__isNone")).toBe(false);
     release();
     // The link before scripts leads to the same place.
     const html = renderToString(
       <DataViews
-        provider={
-          follow("/machines?status=failed&status__isNone=melted").provider
-        }
+        provider={follow("status=failed&status__isNone=melted").provider}
       >
         <Filters />
       </DataViews>,
     );
-    expect(html).toContain('href="?status=failed"');
+    expect(html).toContain('href="/machines?status=failed"');
   });
 
   it("hands a focused Clear link's focus to its button once scripts take over", async () => {
-    const href = "/machines?status=melted&cpu__gte=lots";
     const tree = (
-      <DataViews provider={follow(href).provider}>
+      <DataViews provider={follow("status=melted&cpu__gte=lots").provider}>
         <Filters labels={{ status: "Status", cpu: "Cores" }} />
       </DataViews>
     );
@@ -169,7 +169,7 @@ describe("LinkRefusals", () => {
   });
 
   it("names a refused filter on an undeclared field by the field it spells", () => {
-    const { release } = mount("/machines?memory__gte=4");
+    const { release } = mount("memory__gte=4");
     expect(within(findRefusalList()).getByRole("listitem")).toHaveTextContent(
       'memory: "memory" is not a field of this collection.',
     );
@@ -177,22 +177,20 @@ describe("LinkRefusals", () => {
   });
 
   it("removes a cleared clause, and hands focus to the next Clear", () => {
-    const { location, calls, release } = mount(
-      "/machines?status=melted&cpu__gte=lots",
-    );
+    const { navigation, calls, release } = mount("status=melted&cpu__gte=lots");
     const [first, second] = within(findRefusalList()).getAllByRole("button");
     act(() => {
       first?.focus();
       first?.click();
     });
-    expect(location.read().has("status")).toBe(false);
+    expect(navigation.read().has("status")).toBe(false);
     expect(second).toHaveFocus();
     // Another clause still withholds the query.
     expect(calls).toHaveLength(0);
     act(() => {
       second?.click();
     });
-    expect(location.read().has("cpu__gte")).toBe(false);
+    expect(navigation.read().has("cpu__gte")).toBe(false);
     expect(
       screen.queryByRole("list", { name: "Not applied from the link" }),
     ).toBeNull();
@@ -203,7 +201,7 @@ describe("LinkRefusals", () => {
   });
 
   it("hands focus to the Clear before when the last one is cleared", () => {
-    const { release } = mount("/machines?status=melted&cpu__gte=lots");
+    const { release } = mount("status=melted&cpu__gte=lots");
     const [first, second] = within(findRefusalList()).getAllByRole("button");
     act(() => {
       second?.click();
@@ -213,42 +211,40 @@ describe("LinkRefusals", () => {
   });
 
   it("clears a refused search from the link", () => {
-    const { location, release } = mount("/machines?q=a&q=b");
+    const { navigation, release } = mount("q=a&q=b");
     fireEvent.click(
       within(findRefusalList()).getByRole("button", { name: "Clear Search" }),
     );
-    expect(location.read().has("q")).toBe(false);
+    expect(navigation.read().has("q")).toBe(false);
     release();
   });
 
   it("has no axe violation while a refused clause is listed", async () => {
-    const { view, release } = mount("/machines?status=melted&sort=nope__desc");
+    const { view, release } = mount("status=melted&sort=nope__desc");
     await expectNoAxeViolations(view.container);
     release();
   });
 
   it("leads each Clear to the URL without it before scripts run", () => {
-    const { provider } = follow(
-      "/machines?tab=a&status=melted&sort=nope__desc",
-    );
+    const { provider } = follow("tab=a&status=melted&sort=nope__desc");
     const html = renderToString(
       <DataViews provider={provider}>
         <Filters />
       </DataViews>,
     );
     expect(html).toContain("Not applied from the link");
-    expect(html).toContain('href="?tab=a&amp;sort=nope__desc"');
+    expect(html).toContain('href="/machines?tab=a&amp;sort=nope__desc"');
     expect(html).not.toContain('<button type="button"');
   });
 
   it("leads to the bare page when the clause was all the link carried", () => {
-    const { provider } = follow("/machines?status=melted");
+    const { provider } = follow("status=melted");
     const html = renderToString(
       <DataViews provider={provider}>
         <Filters />
       </DataViews>,
     );
-    expect(html).toContain('href="?"');
+    expect(html).toContain('href="/machines"');
   });
 
   it("offers no link without a location to lead from", () => {
@@ -256,7 +252,7 @@ describe("LinkRefusals", () => {
     const provider = createDataViewsProvider({
       collection,
       source,
-      snapshot: { query: "status=melted", presentation: {} },
+      initialState: { query: "status=melted" },
     });
     const html = renderToString(
       <DataViews provider={provider}>
@@ -272,8 +268,8 @@ describe("LinkRefusals", () => {
     const provider = createDataViewsProvider({
       collection,
       source,
-      location: createMemoryLocation({ href: "/machines" }),
-      snapshot: { query: "status=melted", presentation: {} },
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
+      initialState: { query: "status=melted" },
     });
     render(
       <DataViews provider={provider}>
@@ -291,14 +287,16 @@ describe("LinkRefusals", () => {
     const provider = createDataViewsProvider({
       collection,
       source,
-      location: createMemoryLocation({ href: "/machines?status=melted" }),
+      navigation: createRecordingNavigation({ href: "/machines?status=melted" })
+        .navigation,
     });
     const { container } = render(
       <DataViews provider={provider}>
         <LinkRefusals
-          issues={provider.issues.get()}
+          issues={provider.store.query.state.get().refused}
           nameField={(field) => field}
-          params={null}
+          params={new URLSearchParams()}
+          spellHref={null}
           onClear={() => {}}
           focusGroup={() => {}}
           className="mine"

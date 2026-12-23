@@ -15,7 +15,7 @@ describe("deliverFacets", () => {
       cores: { kind: "range", min: 1, max: 8 },
     } as const;
     deliverFacets(source, facets);
-    const { result } = provider.state.get();
+    const { result } = provider.store.answer.state.get();
     expect(result.rows).toEqual([buildMachine("m-1", "alpha")]);
     expect(result.facets).toEqual(facets);
   });

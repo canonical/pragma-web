@@ -2,6 +2,7 @@
  * "Add filter": field, operator and value walked as lists, the filter
  * added once complete, Back and Escape leaving step by step.
  */
+import type { QueryGroup } from "@canonical/dataviews-core";
 import {
   createArraySource,
   createCollection,
@@ -17,28 +18,33 @@ import { createMachineProvider } from "../../../../../../../../../../../testing/
 import Context from "../../../../../../../Context.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { useQueryGroup } from "../../../../hooks/index.js";
-import type { QueryGroupStandIn } from "../../../../types.js";
 import AddFilterWalk from "./AddFilterWalk.js";
 
 type MountConfig = {
   readonly query?: string;
-  readonly alter?: (group: QueryGroupStandIn) => QueryGroupStandIn;
+  readonly alter?: (group: QueryGroup) => QueryGroup;
   readonly provider?: ReturnType<typeof createMachineProvider>["provider"];
+  /** Native props for the walk's root. */
+  readonly root?: Readonly<Record<string, string>>;
 };
 
 /** The walk inside a dialog, over the machines or a given provider. */
-const mount = ({ query, alter, provider: given }: MountConfig = {}) => {
+const mount = ({
+  query,
+  alter,
+  provider: given,
+  root: native = {},
+}: MountConfig = {}) => {
   const provider =
     given ??
     createMachineProvider(
-      query === undefined ? {} : { snapshot: { query, presentation: {} } },
+      query === undefined ? {} : { initialState: { query } },
     ).provider;
   const announce = vi.fn();
   const announceOutcome = vi.fn();
   const onAdded = vi.fn();
   function Harness(): ReactElement {
-    const group = useQueryGroup(provider as never);
+    const group = provider.store.query;
     const root = useDataViewsRoot("QueryBar");
     // The sheet's context, whose announcer is its own region.
     return (
@@ -47,6 +53,7 @@ const mount = ({ query, alter, provider: given }: MountConfig = {}) => {
           group={alter === undefined ? group : alter(group)}
           announceOutcome={announceOutcome}
           onAdded={onAdded}
+          {...native}
         />
       </Context>
     );
@@ -68,10 +75,22 @@ const press = (element: Element, key: string) =>
   fireEvent.keyDown(element, { key });
 const openWalk = () =>
   fireEvent.click(screen.getByRole("button", { name: "Add filter" }));
-const readFilter = (provider: MountConfig["provider"]) =>
-  provider?.state.get().slice.filter;
+const readFilter = (provider: NonNullable<MountConfig["provider"]>) =>
+  provider.store.query.state.get().slice.filter;
 
 describe("AddFilterWalk", () => {
+  it("takes a caller's native props on its root, closed and open", () => {
+    const { dialog } = mount({ root: { id: "walk", className: "mine" } });
+    const walk = () => dialog.querySelector("#walk");
+    expect(walk()).toHaveClass(
+      "ds",
+      "data-views-query-bar-add-filter-walk",
+      "mine",
+    );
+    openWalk();
+    expect(walk()).toHaveClass("open", "mine");
+  });
+
   it("walks field, operator and values by keys, and adds one filter", () => {
     const { provider, announce, announceOutcome, onAdded } = mount();
     openWalk();
@@ -188,13 +207,13 @@ describe("AddFilterWalk", () => {
     const { provider, onAdded, announceOutcome } = mount({
       query: "status=failed",
     });
-    const before = provider.state.get().slice;
+    const before = provider.store.query.state.get().slice;
     openWalk();
     press(findOption("status"), "Enter");
     press(findOption(/^is any of/), "Enter");
     press(findOption("failed"), "Enter");
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    expect(provider.state.get().slice).toBe(before);
+    expect(provider.store.query.state.get().slice).toBe(before);
     expect(announceOutcome).not.toHaveBeenCalled();
     expect(onAdded).toHaveBeenCalledWith("status__isAny__0");
   });
@@ -250,7 +269,7 @@ describe("AddFilterWalk", () => {
     expect(input).not.toHaveAttribute("aria-describedby");
     fireEvent.change(input, { target: { value: "web" } });
     press(input, "Enter");
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "name", operator: "contains", operands: ["web"] },
     ]);
     expect(onAdded).toHaveBeenCalledWith("name__contains__0");
@@ -318,7 +337,7 @@ describe("AddFilterWalk", () => {
     openWalk();
     press(findOption("owner"), "Enter");
     press(findOption("has no value"), "Enter");
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "owner", operator: "isSet", operands: [false] },
     ]);
     expect(onAdded).toHaveBeenCalledWith("owner__isSet__0");
@@ -387,7 +406,7 @@ describe("AddFilterWalk", () => {
   it("listens for no close request outside a dialog", () => {
     const { provider } = createMachineProvider();
     function Harness(): ReactElement {
-      const group = useQueryGroup(provider as never);
+      const group = provider.store.query;
       return (
         <AddFilterWalk
           group={group}

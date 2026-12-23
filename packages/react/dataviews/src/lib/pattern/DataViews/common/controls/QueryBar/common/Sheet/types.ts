@@ -1,15 +1,15 @@
+import type { QueryGroup } from "@canonical/dataviews-core";
 import type { ComponentProps, RefObject } from "react";
 import type { AnnouncerHandle } from "../../../../../../../common/index.js";
 import type { ContextOptions } from "../../../../../types.js";
-import type { QueryGroupStandIn } from "../../types.js";
 
 /** Sheet's own props. */
 type OwnProps = {
   /** The dialog's id, which the summary button names. */
   readonly id: string;
   /** The query group the sheet reads and commits to. */
-  readonly group: QueryGroupStandIn;
-  /** Whether the location spells addresses, which the baseline needs. */
+  readonly group: QueryGroup;
+  /** Whether the navigation adapter spells hrefs, which the baseline needs. */
   readonly hasHref: boolean;
   /** Whether the dialog is open, so its body renders once scripts run. */
   readonly isOpen: boolean;

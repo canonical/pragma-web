@@ -5,14 +5,16 @@
  * through the settings part.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import {
   createMemoryPresentation,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
 import {
   buildStoredView,
+  createStandInPersistor,
   createStandInViewStore,
+  waitForState,
 } from "@canonical/dataviews-core/testing";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createRef, type ReactNode } from "react";
@@ -36,6 +38,7 @@ const columns: readonly DataTableColumn[] = [
 const mountHook = (
   row: HTMLTableRowElement | null = null,
   declared: readonly DataTableColumn[] = columns,
+  table = "t",
 ) => {
   const { provider } = createMachineProvider({
     rows: [buildMachine("m-1", "a")],
@@ -46,7 +49,7 @@ const mountHook = (
   const hook = renderHook(() =>
     useColumnManagement(
       provider,
-      { table: "t", presentation: provider.presentation, shared: true },
+      { table, preferences: provider.store.preferences, shared: true },
       declared,
       headerRow,
       resolveMessages(),
@@ -81,14 +84,14 @@ describe("useColumnManagement", () => {
   it("says why no column can change while the view a link opened is listed", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -107,7 +110,7 @@ describe("useColumnManagement", () => {
     let listed = false;
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({
         list: async () => {
           if (!listed) {
@@ -122,7 +125,7 @@ describe("useColumnManagement", () => {
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -146,7 +149,7 @@ describe("useColumnManagement", () => {
   it("never waits for a table keeping its arrangement to itself", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
@@ -155,7 +158,7 @@ describe("useColumnManagement", () => {
         provider,
         {
           table: "table",
-          presentation: createMemoryPresentation(),
+          preferences: createMemoryPresentation(),
           shared: false,
         },
         columns,
@@ -167,11 +170,40 @@ describe("useColumnManagement", () => {
     expect(hook.result.current).toHaveProperty("reason", null);
   });
 
+  it("offers no reset to a table keeping its arrangement to itself", () => {
+    const { provider } = createMachineProvider();
+    // Another table's keys under the name an unnamed table keeps its own.
+    provider.store.preferences.arrange({ "table.table.hidden": ["status"] });
+    const announce = vi.fn();
+    const { result } = renderHook(() =>
+      useColumnManagement(
+        provider,
+        {
+          table: "table",
+          preferences: createMemoryPresentation(),
+          shared: false,
+        },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        announce,
+      ),
+    );
+    expect(result.current.resettable).toBe(false);
+    act(() => {
+      result.current.resetColumns();
+    });
+    expect(provider.store.preferences.state.get().own).toEqual({
+      "table.table.hidden": ["status"],
+    });
+    expect(announce).not.toHaveBeenCalled();
+  });
+
   it("says nothing once the view a link opened is shown", async () => {
     const view = buildStoredView({ query: "" });
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines?view=v1" }),
+      navigation: createMemoryNavigation({ params: "view=v1" }),
       views: createStandInViewStore({
         list: async () => ({ views: [view], unreadable: [] }),
         get: async () => ({ status: "found", view }),
@@ -181,7 +213,7 @@ describe("useColumnManagement", () => {
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -197,14 +229,14 @@ describe("useColumnManagement", () => {
   it("says nothing while views are listed and the location opens none", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "a")],
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createMemoryNavigation(),
       views: createStandInViewStore({ list: () => new Promise(() => {}) }),
     });
     onTestFinished(provider.observe());
     const hook = renderHook(() =>
       useColumnManagement(
         provider,
-        { table: "t", presentation: provider.presentation, shared: true },
+        { table: "t", preferences: provider.store.preferences, shared: true },
         columns,
         createRef<HTMLTableRowElement>(),
         resolveMessages(),
@@ -223,10 +255,89 @@ describe("useColumnManagement", () => {
       hook.result.current.changeColumn("name", "show");
       hook.result.current.resetColumns();
     });
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     expect(announce).not.toHaveBeenCalled();
     expect(hook.result.current.resettable).toBe(false);
   });
+
+  it("resets the table's settings in one clear, onto the open view as saved", async () => {
+    const view = buildStoredView({
+      query: "",
+      presentation: { "table.t.hidden": ["status"] },
+    });
+    const clears: (readonly string[] | undefined)[] = [];
+    let patches = 0;
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "a")],
+      navigation: createMemoryNavigation({ params: "view=v1" }),
+      views: createStandInViewStore({
+        list: async () => ({ views: [view], unreadable: [] }),
+        get: async () => ({ status: "found", view }),
+      }),
+      persistor: createStandInPersistor({
+        patchPresentation: async () => {
+          patches += 1;
+          return { status: "saved" };
+        },
+        clearPresentation: async (_target, scopes) => {
+          clears.push(scopes);
+          return { status: "saved" };
+        },
+      }),
+    });
+    onTestFinished(provider.observe());
+    const { preferences } = provider.store;
+    const announce = vi.fn<(message: ReactNode) => void>();
+    const hook = renderHook(() =>
+      useColumnManagement(
+        provider,
+        { table: "t", preferences, shared: true },
+        columns,
+        createRef<HTMLTableRowElement>(),
+        resolveMessages(),
+        announce,
+      ),
+    );
+    await waitForState(
+      preferences.state.subscribe,
+      () =>
+        preferences.state.get().presentation["table.t.hidden"] !== undefined,
+      "the view's arrangement drawn",
+    );
+    act(() => {
+      hook.result.current.changeColumn("status", "show");
+    });
+    expect(hook.result.current.resettable).toBe(true);
+    const patched = patches;
+    act(() => {
+      hook.result.current.resetColumns();
+    });
+    expect(preferences.state.get()).toMatchObject({
+      presentation: { "table.t.hidden": ["status"] },
+      own: {},
+    });
+    expect(provider.store.query.state.get().view).toBe("v1");
+    expect(clears).toEqual([["table.t"]]);
+    expect(patches).toBe(patched);
+    expect(announce).toHaveBeenLastCalledWith("Table settings reset");
+    expect(hook.result.current.resettable).toBe(false);
+  });
+
+  it.each(["a.b", "order"])(
+    "resets the settings of a table with id %s, spelled as its keys are",
+    (table) => {
+      const { provider, hook } = mountHook(null, columns, table);
+      act(() => {
+        hook.result.current.changeColumn("status", "hide");
+      });
+      expect(hook.result.current.resettable).toBe(true);
+      act(() => {
+        hook.result.current.resetColumns();
+      });
+      expect(provider.store.preferences.state.get().presentation).toEqual({});
+      expect(hook.result.current.resettable).toBe(false);
+    },
+  );
 
   it("reads each declared column's offers, and throws for a column it does not declare", () => {
     const { hook } = mountHook();
@@ -248,14 +359,14 @@ describe("useColumnManagement", () => {
 
   it("spells no destination for a table keeping its arrangement to itself", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createMemoryNavigation(),
     });
     const { result } = renderHook(() =>
       useColumnManagement(
         provider,
         {
           table: "table",
-          presentation: createMemoryPresentation(),
+          preferences: createMemoryPresentation(),
           shared: false,
         },
         columns,
@@ -299,7 +410,7 @@ describe("useColumnManagement", () => {
       hook.result.current.changeColumn("name", "hide");
     });
     expect(announce).toHaveBeenCalledExactlyOnceWith("Name is always shown");
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 
   it("says every column refused in one moment, not the last alone", () => {
@@ -404,7 +515,9 @@ describe("useColumnManagement", () => {
     act(() => {
       unmounted.hook.result.current.changeColumn("status", "hide");
     });
-    expect(unmounted.provider.presentation.state.get().presentation).toEqual({
+    expect(
+      unmounted.provider.store.preferences.state.get().presentation,
+    ).toEqual({
       "table.t.hidden": ["status"],
     });
   });

@@ -6,10 +6,9 @@ import { readArrangementParams, spellArrangementKey } from "../wire/index.js";
  * keys, or null.
  */
 export default function readLocatedArrangement(
-  params: URLSearchParams | undefined,
+  params: URLSearchParams,
 ): ViewPresentation | null {
-  const carried =
-    params === undefined ? new Map() : readArrangementParams(params);
+  const carried = readArrangementParams(params);
   if (carried.size === 0) {
     return null;
   }

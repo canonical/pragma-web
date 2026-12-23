@@ -6,6 +6,7 @@ export { default as assertColumnsOver } from "./assertColumnsOver.js";
 export { default as composeMessage } from "./composeMessage.js";
 export { default as describeOrdering } from "./describeOrdering.js";
 export { default as describeStatus } from "./describeStatus.js";
+export { default as hasDestinations } from "./hasDestinations.js";
 export { default as interceptSubmit } from "./interceptSubmit.js";
 export { default as isPlainClick } from "./isPlainClick.js";
 export { default as isSameFacet } from "./isSameFacet.js";

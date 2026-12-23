@@ -153,9 +153,13 @@ export default function ScopedDataTable<
     );
   }
   const hasSettings = isValidElement(settings);
-  // Where the table keeps its arrangement: under its id in the provider's
-  // presentation, or for the mount without one.
-  const arrangement = useTableArrangement(provider, hasSettings, { id });
+  // Where the table keeps its arrangement: under its id in the store's
+  // preferences, or for the mount without one.
+  const arrangement = useTableArrangement(
+    provider.store.preferences,
+    hasSettings,
+    { id },
+  );
   assertColumnsOver(columns, provider.collection, "DataTable");
   // Observed for as long as the table is mounted: a standalone table is a
   // mount that reads the provider, and the ref-count makes a table inside
@@ -188,7 +192,7 @@ export default function ScopedDataTable<
   // inline `header` node must not cost anyone a new layout.
   const rendered = useColumnArrangement(
     arrangement.table,
-    arrangement.presentation,
+    arrangement.preferences,
     columns,
   );
   const model = useStableValue(rendered, areColumnModelsEqual);
@@ -210,10 +214,15 @@ export default function ScopedDataTable<
   // The layout is this table's view over the presentation it keeps its
   // arrangement in: its widths are read from there and a resize is written
   // there, so nothing here holds a width of its own.
-  const { table, presentation } = arrangement;
+  const { table, preferences } = arrangement;
   const layout = useMemo(
-    () => createColumnLayout({ table, columns: declaredTracks, presentation }),
-    [declaredTracks, table, presentation],
+    () =>
+      createColumnLayout({
+        table,
+        columns: declaredTracks,
+        presentation: preferences,
+      }),
+    [declaredTracks, table, preferences],
   );
   const interaction = useMemo(() => createGridInteraction(layout), [layout]);
   // Subscribed from an effect, never from the render that built it: React
@@ -224,12 +233,13 @@ export default function ScopedDataTable<
 
   const geometry = useTableGeometry(layout, interaction, columnIds);
   const scopes = useRowScopes(provider, fields);
-  const state = useDataViewsValue(provider.state);
+  const query = useDataViewsValue(provider.store.query.state);
+  const answer = useDataViewsValue(provider.store.answer.state);
   // The core's answer, held at one reference while it says the same thing,
   // so the entries are listed again only when a row identity or the status
   // changes.
   const status = useStableValue(
-    resolveDisplayStatus(state),
+    resolveDisplayStatus(query, answer),
     areDisplayStatusesEqual,
   );
   const ids = useDataViewsValue(scopes.ids);
@@ -241,7 +251,7 @@ export default function ScopedDataTable<
   );
   // Busy while a request is in flight, and only then: the root says so
   // over retained rows as over none.
-  const busy = state.pendingRequestId !== null;
+  const busy = answer.pendingRequestId !== null;
 
   // The header row's sort: the ordering in force and what each column shows
   // of it, the column that claims it, refusals, no-JS destinations, and the
@@ -249,8 +259,8 @@ export default function ScopedDataTable<
   const headerSort = useHeaderSort(
     provider,
     rendered,
-    state.slice,
-    state.window,
+    query.slice,
+    query.window,
     messages,
     announce,
   );
@@ -437,7 +447,7 @@ export default function ScopedDataTable<
             >
               {selectable ? (
                 <SelectAllCell
-                  selection={provider.selection}
+                  visit={provider.store.visit}
                   ids={scopes.ids}
                   reserve={geometry.reserve}
                 />
@@ -498,7 +508,7 @@ export default function ScopedDataTable<
             renderVirtualizedBody(virtualization, {
               entries,
               renderEntry,
-              rows: provider.rows,
+              answer: provider.store.answer.state,
               tracks: geometry.template,
             })
           )}

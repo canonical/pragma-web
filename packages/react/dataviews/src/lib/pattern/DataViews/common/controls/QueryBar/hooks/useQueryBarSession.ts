@@ -1,5 +1,6 @@
 import type { Predicate } from "@canonical/dataviews-core";
 import {
+  assertInvariant,
   listConjuncts,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
@@ -78,13 +79,13 @@ export default function useQueryBarSession(
         end();
       }
     });
-    const stopState = provider.state.subscribe(() => {
+    const stopState = provider.store.query.state.subscribe(() => {
       const origin = draftRef.current?.origin;
       if (origin === undefined || origin === null || origin.ref === null) {
         return;
       }
       const { ref, held } = origin;
-      const { slice } = provider.state.get();
+      const { slice } = provider.store.query.state.get();
       const standing = listConjuncts(slice, ref.field, ref.operator).at(
         ref.nth,
       );
@@ -103,9 +104,11 @@ export default function useQueryBarSession(
   useEffect(() => {
     if (focus === null) return;
     const timer = setTimeout(() => {
-      const root = rootRef.current;
-      /* v8 ignore next -- unreachable: the root renders before its effects run */
-      if (root === null) return;
+      // The timer is cleared as the root unmounts.
+      const root = assertInvariant(
+        rootRef.current,
+        "the root renders before its effects run",
+      );
       if (isFocusHere(root)) {
         // Looked up by id, which a field's name can make any text; a
         // range's bound by its operator too.

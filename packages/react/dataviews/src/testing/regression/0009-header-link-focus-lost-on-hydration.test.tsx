@@ -6,7 +6,7 @@
  * in the meantime was left with focus on nothing.
  */
 
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -20,11 +20,13 @@ import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTabl
 
 describe("regression 0009 — a header link's focus lost on hydration", () => {
   it("hands the link's focus to the button that replaces it", async () => {
-    const location = createMemoryLocation({ href: "/machines" });
+    const navigation = createRecordingNavigation({
+      href: "/machines",
+    }).navigation;
     const build = () =>
       createMachineProvider({
         rows: [buildMachine("m-1", "alpha")],
-        location,
+        navigation,
         capabilities: declareMachineOrdering(3),
       }).provider;
     const buildTable = (provider: ReturnType<typeof build>) => (

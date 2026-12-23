@@ -48,7 +48,7 @@ test.describe("QueryBar's narrow form without scripts", () => {
     ).toBeVisible();
     await expect(
       sheet.getByRole("link", { name: "Clear all" }),
-    ).toHaveAttribute("href", /^\?q=web/);
+    ).toHaveAttribute("href", /^\/machines\?q=web/);
     await sheet.getByRole("checkbox", { name: "ready" }).check();
     await sheet.getByRole("checkbox", { name: "ex-gpu" }).check();
     await sheet.getByRole("button", { name: "Apply filters" }).click();

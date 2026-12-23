@@ -7,7 +7,8 @@
  * offered a control that did not work yet.
  */
 
-import { createMemoryLocation, decodeQuery } from "@canonical/dataviews-core";
+import { decodeQuery } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -20,7 +21,7 @@ import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTabl
 describe("regression 0008 — a sort header was a dead button before hydration", () => {
   it("sends a link to the next ordering in place of a button", () => {
     const { provider } = createMachineProvider({
-      location: createMemoryLocation({ href: "/machines" }),
+      navigation: createRecordingNavigation({ href: "/machines" }).navigation,
       capabilities: declareMachineOrdering(3),
     });
     const markup = renderToString(
@@ -32,7 +33,9 @@ describe("regression 0008 — a sort header was a dead button before hydration",
       />,
     );
     expect(markup).not.toContain("<button");
-    const href = /<a href="\?([^"]*)"[^>]*class="sort"/.exec(markup)?.at(1);
+    const href = /<a href="\/machines\?([^"]*)"[^>]*class="sort"/
+      .exec(markup)
+      ?.at(1);
     expect(href).toBeDefined();
     const query = decodeQuery({
       schema: machines.schema,

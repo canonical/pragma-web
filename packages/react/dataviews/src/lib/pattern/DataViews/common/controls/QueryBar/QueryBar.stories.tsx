@@ -253,7 +253,7 @@ function StatusAliasInstances({
         rows: instances,
         collection: instanceCollection,
       }),
-      snapshot: { query: "status=Running", presentation: {} },
+      initialState: { query: "status=Running" },
     }),
   );
   return (
@@ -365,7 +365,7 @@ export const InvalidInput: Story = {
  */
 export const RefusedLink: Story = {
   name: "Refused link",
-  render: renderBarWith({ href: "/machines?status=melted&tags=ex-gpu" }),
+  render: renderBarWith({ params: "status=melted&tags=ex-gpu" }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
@@ -442,7 +442,10 @@ export const NoJavaScriptHref: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("search")).toHaveAttribute("method", "get");
+    await expect(canvasElement.querySelector("search > form")).toHaveAttribute(
+      "method",
+      "get",
+    );
     await expect(
       canvas.getByRole("link", { name: "Remove status is deployed" }),
     ).toBeVisible();
@@ -459,7 +462,7 @@ export const NoJavaScriptMemory: Story = {
   render: (args) => <ServerRenderedBar {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("search")).toBeNull();
+    await expect(canvasElement.querySelector("search")).toBeNull();
     await expect(canvas.queryAllByRole("link")).toHaveLength(0);
   },
 };

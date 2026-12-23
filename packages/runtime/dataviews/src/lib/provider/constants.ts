@@ -4,7 +4,7 @@
  * default, and how the causes no policy names do.
  */
 
-import type { HistoryMode } from "../location/index.js";
+import type { HistoryMode } from "../navigation/index.js";
 import type { QueryTransition, TransitionCause } from "./types.js";
 
 /**

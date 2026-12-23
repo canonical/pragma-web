@@ -5,12 +5,9 @@
  * links whose destinations draw the arrangement the enhanced menu makes.
  */
 
-import {
-  createMemoryLocation,
-  type QueryLocation,
-} from "@canonical/dataviews-core";
+import type { NavigationAdapter } from "@canonical/dataviews-core";
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import { createRecordingLocation } from "@canonical/dataviews-core/testing";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -52,11 +49,11 @@ const columns: readonly DataTableColumn[] = [
 ];
 
 /** A provider over one machine, ordering by every field. */
-const createProvider = (location?: QueryLocation) =>
+const createProvider = (navigation?: NavigationAdapter) =>
   createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
     capabilities: declareMachineOrdering(null),
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   });
 
 /** The composition a reader meets: a root, its table, the settings in it. */
@@ -209,23 +206,23 @@ describe("DataTable.SettingsMenu", () => {
 
   it("hides a column, announces it and returns focus to its button, asking the source for nothing", async () => {
     fakeAnnouncerClock();
-    const recording = createRecordingLocation({ href: "/machines" });
-    const { provider, source } = createProvider(recording.location);
+    const recording = createRecordingNavigation();
+    const { provider, source } = createProvider(recording.navigation);
     render(<Composition provider={provider} />);
     const requests = source.calls.length;
     const writes = recording.writes.length;
-    const slice = provider.state.get().slice;
+    const slice = provider.store.query.state.get().slice;
     await choose("Hide Status");
     expect(listShown()).toEqual(["Name", "Cores"]);
     expect(await readAnnouncement()).toBe("Status hidden");
     await waitForFocus(findTrigger());
-    expect(provider.presentation.state.get().presentation).toEqual({
+    expect(provider.store.preferences.state.get().presentation).toEqual({
       "table.t.hidden": ["status"],
     });
     // Presentation only: no request, no location write, the same query.
     expect(source.calls).toHaveLength(requests);
     expect(recording.writes).toHaveLength(writes);
-    expect(provider.state.get().slice).toBe(slice);
+    expect(provider.store.query.state.get().slice).toBe(slice);
   });
 
   it("shows a hidden column, announcing where it now stands", async () => {
@@ -276,7 +273,7 @@ describe("DataTable.SettingsMenu", () => {
     const hideLast = screen.getByRole("menuitem", { name: "Hide Cores" });
     expect(hideLast).toHaveClass("disabled");
     fireEvent.click(hideLast);
-    expect(other.provider.presentation.state.get().presentation).toEqual({
+    expect(other.provider.store.preferences.state.get().presentation).toEqual({
       "table.t.hidden": ["status"],
     });
   });
@@ -292,7 +289,7 @@ describe("DataTable.SettingsMenu", () => {
     fireEvent.click(reset);
     // A disabled item leaves the menu open.
     expect(reset).toBeInTheDocument();
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 
   /**
@@ -301,13 +298,13 @@ describe("DataTable.SettingsMenu", () => {
    * its source and the location's record.
    */
   const renderArranged = async () => {
-    const recording = createRecordingLocation({ href: "/machines" });
-    const { provider, source } = createProvider(recording.location);
+    const recording = createRecordingNavigation();
+    const { provider, source } = createProvider(recording.navigation);
     render(<Composition provider={provider} />);
     await choose("Hide Status");
     await choose("Move Cores left");
     act(() => {
-      provider.presentation.arrange({ "table.t.width.name": 240 });
+      provider.store.preferences.arrange({ "table.t.width.name": 240 });
     });
     return { provider, source, recording };
   };
@@ -318,7 +315,7 @@ describe("DataTable.SettingsMenu", () => {
     await readAnnouncement();
     await choose("Reset table settings");
     expect(listShown()).toEqual(["Name", "Status", "Cores"]);
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     expect(await readAnnouncement()).toBe("Table settings reset");
     await waitForFocus(findTrigger());
   });
@@ -327,23 +324,24 @@ describe("DataTable.SettingsMenu", () => {
     const { provider, source, recording } = await renderArranged();
     const requests = source.calls.length;
     const writes = recording.writes.length;
-    const slice = provider.state.get().slice;
+    const slice = provider.store.query.state.get().slice;
     await choose("Reset table settings");
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     expect(source.calls).toHaveLength(requests);
     expect(recording.writes).toHaveLength(writes);
-    expect(provider.state.get().slice).toBe(slice);
+    expect(provider.store.query.state.get().slice).toBe(slice);
   });
 
   it("resets the columns a followed link chose, back to the arrangement declared", async () => {
     const { provider } = createProvider(
-      createMemoryLocation({ href: "/machines?table.t.hidden=status" }),
+      createRecordingNavigation({ href: "/machines?table.t.hidden=status" })
+        .navigation,
     );
     render(<Composition provider={provider} />);
     expect(listShown()).toEqual(["Name", "Cores"]);
     await choose("Reset table settings");
     expect(listShown()).toEqual(["Name", "Status", "Cores"]);
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 
   it("works under StrictMode's doubled effects: one announcement, focus on its button", async () => {
@@ -412,7 +410,10 @@ describe("DataTable.SettingsMenu", () => {
     const renderMarkup = (href: string): string =>
       renderToString(
         <Composition
-          provider={createProvider(createMemoryLocation({ href })).provider}
+          provider={
+            createProvider(createRecordingNavigation({ href }).navigation)
+              .provider
+          }
         />,
       );
 
@@ -431,7 +432,8 @@ describe("DataTable.SettingsMenu", () => {
     /** The columns a provider standing on a destination shows, in order. */
     const listShownAt = (destination: string): readonly (string | null)[] => {
       const { provider } = createProvider(
-        createMemoryLocation({ href: `/machines${destination}` }),
+        createRecordingNavigation({ params: destination, href: "/machines" })
+          .navigation,
       );
       const view = render(
         <DataTable
@@ -476,7 +478,9 @@ describe("DataTable.SettingsMenu", () => {
     it.each(offeredLinks)(
       "leads $name from $href to the arrangement the menu's own item makes",
       async ({ href, name, destination }) => {
-        const { provider } = createProvider(createMemoryLocation({ href }));
+        const { provider } = createProvider(
+          createRecordingNavigation({ href }).navigation,
+        );
         const view = render(<Composition provider={provider} />);
         await choose(name);
         const enhanced = listShown();
@@ -532,7 +536,10 @@ describe("DataTable.SettingsMenu", () => {
         root = hydrateRoot(
           container,
           <Composition
-            provider={createProvider(createMemoryLocation({ href })).provider}
+            provider={
+              createProvider(createRecordingNavigation({ href }).navigation)
+                .provider
+            }
           />,
         );
       });
@@ -549,6 +556,24 @@ describe("DataTable.SettingsMenu", () => {
       await waitForFocus(
         within(container).getByRole("menuitem", { name: "Hide Status" }),
       );
+    });
+
+    it("keeps a followed link's columns once scripts run, and drops them from the location", async () => {
+      const recording = createRecordingNavigation({
+        params: "table.t.hidden=status&tab=inventory",
+      });
+      const { provider } = createProvider(recording.navigation);
+      const view = render(<Composition provider={provider} />);
+      expect(listShown()).toEqual(["Name", "Cores"]);
+      expect(provider.store.preferences.state.get().own).toEqual({
+        "table.t.hidden": ["status"],
+      });
+      expect(recording.navigation.read().toString()).toBe(
+        "tab=inventory&page=1&size=50",
+      );
+      // Every item acts in place: none is a link to carry the columns.
+      await openMenuFrom(findTrigger());
+      expect(view.baseElement.querySelector("a[href]")).toBeNull();
     });
   });
 });

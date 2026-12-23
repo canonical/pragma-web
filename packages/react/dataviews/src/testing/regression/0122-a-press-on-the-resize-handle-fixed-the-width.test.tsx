@@ -63,13 +63,13 @@ const readTracks = (): string =>
 describe("regression 0122 — a press on the resize handle fixed the width", () => {
   it("fixes nothing for a press that does not travel", () => {
     const provider = mountTable();
-    const before = provider.presentation.state.get().own;
+    const before = provider.store.preferences.state.get().own;
     const handle = screen.getByRole("separator");
     fireEvent.pointerDown(handle, { isPrimary: true, clientX: 100 });
     act(() => {
       fireEvent.pointerUp(window, { clientX: 100 });
     });
-    expect(provider.presentation.state.get().own).toEqual(before);
+    expect(provider.store.preferences.state.get().own).toEqual(before);
     expect(handle.parentElement).toHaveAttribute("data-mode", "placing");
   });
 

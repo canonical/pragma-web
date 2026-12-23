@@ -56,7 +56,7 @@ const Composition = ({
  */
 const renderFirstPage = () => {
   const { provider, source } = createMachineProvider({
-    snapshot: { query: "page=1&size=1", presentation: {} },
+    initialState: { query: "page=1&size=1" },
     views: createMemoryViewStore().store,
   });
   render(<Composition provider={provider} />);
@@ -105,7 +105,7 @@ describe("the announcer never repeats a status", () => {
   it("leaves a page turn to the pagination summary, from the same place", async () => {
     const { provider, deliver } = renderFirstPage();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-    expect(provider.state.get().window).toEqual({
+    expect(provider.store.query.state.get().window).toEqual({
       ...DEFAULT_WINDOW,
       page: 2,
       size: 1,

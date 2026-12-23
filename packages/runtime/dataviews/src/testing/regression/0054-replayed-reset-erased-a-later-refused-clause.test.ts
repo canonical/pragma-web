@@ -18,8 +18,11 @@ import {
   readId,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
-import { createMemoryLocation } from "../../lib/location/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createMemoryNavigation } from "../../lib/navigation/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -36,26 +39,33 @@ const createSource = () =>
 
 describe("regression 0054 — a replayed reset erased a later refused clause", () => {
   it("writes the move over the reset, keeping the refused clause", () => {
-    const location = createMemoryLocation({ href: "/machines?status=running" });
+    const navigation = createMemoryNavigation({ params: "status=running" });
     const provider = createDataViewsProvider({
       collection,
       source: createSource(),
-      location,
+      navigation,
     });
     // Moved while nothing observed, so the first pass adopts.
-    location.write(new URLSearchParams("status=failed"));
+    navigation.navigate(new URLSearchParams("status=failed"), {
+      history: "replace",
+    });
     const steps = [
-      () => provider.reset(),
-      () => location.write(new URLSearchParams("status=melted&size=25")),
+      () => provider.store.reset(),
+      () =>
+        navigation.navigate(new URLSearchParams("status=melted&size=25"), {
+          history: "replace",
+        }),
     ];
-    provider.state.subscribe(() => {
+    readProviderHost(provider).state.subscribe(() => {
       steps.shift()?.();
     });
     observeUntilFinished(provider);
-    expect(provider.state.get().window.size).toBe(25);
-    expect(location.read().get("status")).toBe("melted");
-    expect(provider.issues.get().map(({ parameter }) => parameter)).toEqual([
-      "status",
-    ]);
+    expect(provider.store.query.state.get().window.size).toBe(25);
+    expect(navigation.read().get("status")).toBe("melted");
+    expect(
+      provider.store.query.state
+        .get()
+        .refused.map(({ parameter }) => parameter),
+    ).toEqual(["status"]);
   });
 });

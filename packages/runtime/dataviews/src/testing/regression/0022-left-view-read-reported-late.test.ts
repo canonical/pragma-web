@@ -11,7 +11,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createDeferred,
-  createStandInPresentationStore,
+  createStandInPersistor,
 } from "../../../testing/index.js";
 import { createPresentation } from "../../lib/presentation/index.js";
 
@@ -19,7 +19,7 @@ describe("regression 0022 — a left view's read reported late", () => {
   it("drops the failure of a read the shown view no longer needs", async () => {
     const late = createDeferred<Record<string, never>>();
     const presentation = createPresentation({
-      store: createStandInPresentationStore({
+      store: createStandInPersistor({
         readPresentation: (target) =>
           target === "default" ? Promise.resolve({}) : late.promise,
       }),

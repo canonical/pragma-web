@@ -14,10 +14,10 @@ import type { DisplayField } from "../../../../../../../common/index.js";
 type RecordEntry = Extract<DisplayEntry, { readonly kind: "record" }>;
 
 type OwnProps<TRow extends object> = {
-  /** The provider's collection and selection, all its cards read. */
+  /** The provider's collection, and the store holding the selection its cards read. */
   readonly provider: Pick<
     DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
-    "collection" | "selection"
+    "collection" | "store"
   >;
   /** Whether a field applies to a record, from the provider's host. */
   readonly readApplicability: ProviderHost<

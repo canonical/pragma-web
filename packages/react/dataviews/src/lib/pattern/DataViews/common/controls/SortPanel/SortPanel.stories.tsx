@@ -50,7 +50,7 @@ const columnsCode = `const columns = createColumns({
  * @note Impure: sets the provider's ordering.
  */
 const sortByThree = (provider: MachineProvider): void => {
-  provider.setSort([
+  provider.store.query.setSort([
     { field: "status", direction: "asc" },
     { field: "cores", direction: "desc" },
     { field: "name", direction: "asc" },
@@ -79,7 +79,7 @@ export const Default: Story = {
   parameters: showConsumerCode({
     parts: ["DataViews", "createColumns"],
     declarations: columnsCode,
-    prepare: `provider.setSort([
+    prepare: `provider.store.query.setSort([
   { field: "status", direction: "asc" },
   { field: "cores", direction: "desc" },
   { field: "name", direction: "asc" },

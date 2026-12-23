@@ -52,7 +52,8 @@ export const VIEW_KEY = "view";
 /**
  * The prefix of the parameters a table's arrangement is carried in where no
  * script keeps it: `table.<id>.order` and `table.<id>.hidden`, as the
- * presentation keys they carry.
+ * presentation keys they carry. A scripted viewer's location and links never
+ * carry them.
  */
 export const ARRANGEMENT_QUERY_PREFIX = "table.";
 

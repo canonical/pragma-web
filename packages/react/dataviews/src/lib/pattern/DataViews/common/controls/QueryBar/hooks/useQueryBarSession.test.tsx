@@ -3,7 +3,7 @@
  * the Segment after an edit and to the Entry as it moves, only from inside
  * the bar.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { installFakeClock } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
@@ -34,13 +34,13 @@ const createRoot = (): HTMLDivElement => {
 /** The session in a root over a provider with a memory location. */
 const mount = () => {
   const root = createRoot();
-  const location = createMemoryLocation({ href: "/machines" });
+  const navigation = createMemoryNavigation();
   const rooted = renderInRoot(
     "QueryBar",
     (provider) => useQueryBarSession(provider, { current: root }),
-    { location },
+    { navigation },
   );
-  return { ...rooted, root, location };
+  return { ...rooted, root, navigation };
 };
 
 afterEach(() => {
@@ -62,7 +62,7 @@ describe("useQueryBarSession", () => {
   });
 
   it("ends the session when the location moves the query, and not for its own writes", () => {
-    const { hook, location, provider } = mount();
+    const { hook, navigation, provider } = mount();
     act(() => {
       hook.result.current.dispatch({
         type: "edit",
@@ -72,11 +72,13 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current.session.draft).toEqual(draft);
     act(() => {
-      location.write(new URLSearchParams("q=beta"));
+      navigation.navigate(new URLSearchParams("q=beta"), {
+        history: "replace",
+      });
     });
     expect(hook.result.current.session).toMatchObject({
       draft: null,
@@ -84,7 +86,9 @@ describe("useQueryBarSession", () => {
     });
     // Nothing open, nothing to end.
     act(() => {
-      location.write(new URLSearchParams("q=gamma"));
+      navigation.navigate(new URLSearchParams("q=gamma"), {
+        history: "replace",
+      });
     });
     expect(hook.result.current.session.activeItem).toBe("entry");
   });
@@ -117,7 +121,7 @@ describe("useQueryBarSession", () => {
     });
     // A write that keeps the clause keeps the edit.
     act(() => {
-      provider.setSearch("alpha");
+      provider.store.query.setSearch("alpha");
     });
     expect(hook.result.current.session.draft).toEqual(edited);
     // A sibling at the same address taking its place ends the edit too.
@@ -139,7 +143,7 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      provider.clear(["filter"]);
+      provider.store.query.clear(["filter"]);
     });
     expect(hook.result.current.session.draft).toBeNull();
     act(() => {
@@ -151,7 +155,7 @@ describe("useQueryBarSession", () => {
       });
     });
     act(() => {
-      provider.reset();
+      provider.store.reset();
     });
     expect(hook.result.current.session.draft).toBeNull();
   });

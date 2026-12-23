@@ -19,8 +19,8 @@ type OwnProps = {
    * phrase as the bound's own control names it; none for other fields.
    */
   readonly unit?: string | undefined;
-  /** The provider's host, which removes a conjunct and spells where that leads. */
-  readonly host: Pick<ProviderHost, "state" | "spellQuery" | "removePredicate">;
+  /** The provider's host, which removes a conjunct. */
+  readonly host: Pick<ProviderHost, "removePredicate">;
   /** Move focus to the filters' group, where a cleared row hands it. */
   readonly onLeave: () => void;
 };

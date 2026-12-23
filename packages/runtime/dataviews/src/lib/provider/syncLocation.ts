@@ -1,5 +1,5 @@
 import { readWithheld } from "../coordinator/index.js";
-import type { HistoryMode } from "../location/index.js";
+import type { HistoryMode } from "../navigation/index.js";
 import { createChannel, protectChannel } from "../observable/index.js";
 import type { Query } from "../query/index.js";
 import type { QueryIssue } from "../result/index.js";
@@ -10,52 +10,38 @@ import {
   type DecodedQuery,
   decodeQuery,
   isNarrowingIssue,
+  omitArrangementParams,
   readOpenView,
 } from "../wire/index.js";
 import isCarryingQuery from "./isCarryingQuery.js";
 import isSameQuery from "./isSameQuery.js";
 import placeView from "./placeView.js";
+import readLocatedArrangement from "./readLocatedArrangement.js";
 import shouldAdoptLocation from "./shouldAdoptLocation.js";
 import spellLocation from "./spellLocation.js";
 import type { LocationSync, LocationSyncConfig, Transition } from "./types.js";
+
+/** What a reset that lands leaves refused. */
+const NO_ISSUES: readonly QueryIssue[] = Object.freeze([]);
 
 /** The clauses of a decoding that narrow the result, which withhold it. */
 const listNarrowing = (decoded: DecodedQuery): readonly QueryIssue[] =>
   decoded.issues.filter(isNarrowingIssue);
 
 /**
- * Keep a location and the host's query in step.
+ * Keep the host's query and a navigation adapter in step: a transition the
+ * host announces is written in its history mode, and a move the adapter
+ * announces is read, its refused clauses reported, its query adopted and a
+ * table's arrangement moved into the preferences.
  *
- * There is one authoritative query and it lives in the location: the host never
- * mirrors it with an effect of its own. The loop is driven by the transitions
- * the host announces, each carrying its history mode: one with a mode is
- * spelled and, where the location says otherwise, written in that mode, then
- * read back; the location's notification of that very spelling is the loop's
- * own echo and stops. Any other notification is read — its refusals reported
- * with their codes, its query adopted if it differs, its spelling made
- * canonical in place — and an adoption is never written back. A transition
- * other than a reset, over the query the location already decodes to, respells
- * only the view's parameter, so a refused clause the location carries stays.
- * What the query the provider stands on was refused for when it was built stays
- * reported while neither that query nor the location has moved since. On
- * `observe()` the location is read — or the newest write still awaited over it
- * — before anything else runs, so the first request a provider issues is the
- * location's query and never the snapshot's query followed by a second fetch.
- * Everything that touches the URL goes through the location port: the loop
- * never reads the browser, and how a write enters history is the port's to
- * carry out.
- *
- * One sync owns one host: two syncs on the same host both write every
- * transition.
- *
- * @note Impure by design: observing subscribes to the location and the
- * host, and the loop writes the location; that is what the port is for.
+ * @note Impure by design: observing subscribes to the navigation adapter
+ * and the host, and the loop writes the adapter.
  */
 export default function syncLocation<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(config: LocationSyncConfig<TFields, TRow>): LocationSync {
-  const { host, location, keepsViews } = config;
+  const { host, navigation, keepsViews } = config;
   const { schema } = host.collection;
   const issues = createChannel<readonly QueryIssue[]>(config.issues, {
     equals: areQueryIssuesEqual,
@@ -103,7 +89,8 @@ export default function syncLocation<
 
   /**
    * A query as the location spells it, with the saved view open beside it,
-   * the location's other parameters kept, and the refused clauses the host's
+   * the location's other parameters kept but any table's arrangement, and the
+   * refused clauses the host's
    * query is withheld for carried as the location spells them: they stand
    * until the reader removes them.
    */
@@ -117,7 +104,7 @@ export default function syncLocation<
       schema,
       query,
       view,
-      preserve,
+      preserve: omitArrangementParams(preserve),
       carry: {
         keys: withheld.map((issue) => issue.parameter),
         applied: query.slice,
@@ -140,21 +127,21 @@ export default function syncLocation<
    */
   const writeLocation = (next: URLSearchParams, history: HistoryMode): void => {
     const spelling = next.toString();
-    const before = location.read().toString();
+    const before = navigation.read().toString();
     if (awaited.at(0) === before) {
       landThrough(0);
     }
     awaited.push(spelling);
     try {
-      location.write(next, { history });
+      navigation.navigate(next, { history });
     } catch (error) {
-      if (location.read().toString() !== spelling) {
+      if (navigation.read().toString() !== spelling) {
         const thrown = awaited.lastIndexOf(spelling);
         awaited = awaited.filter((_, index) => index !== thrown);
       }
       throw error;
     }
-    if (before !== spelling && location.read().toString() === spelling) {
+    if (before !== spelling && navigation.read().toString() === spelling) {
       // Kept awaited even when a listener already heard its echo within the
       // write: the read-back that follows is the loop's own spelling.
       awaited = [spelling];
@@ -162,19 +149,23 @@ export default function syncLocation<
   };
 
   /**
-   * Respell a clean location that is not canonical, replacing it. What the
-   * loop wrote itself is canonical by construction; only a spelling that
-   * arrived from elsewhere can need respelling.
+   * Respell a location that is not canonical, replacing it. What the loop
+   * wrote itself is canonical by construction; only a spelling that arrived
+   * from elsewhere can need respelling. One carrying a refused clause keeps
+   * its spelling, so the clause stands, and loses only a table's arrangement.
    */
   const respellLocation = (
     params: URLSearchParams,
     decoded: DecodedQuery,
     view: string | null,
   ): void => {
-    if (decoded.issues.length > 0 || awaited.includes(params.toString())) {
+    if (awaited.includes(params.toString())) {
       return;
     }
-    const canonical = spell(decoded, view, params);
+    const canonical =
+      decoded.issues.length > 0
+        ? omitArrangementParams(params)
+        : spell(decoded, view, params);
     if (canonical.toString() !== params.toString()) {
       writeLocation(canonical, "replace");
     }
@@ -223,13 +214,26 @@ export default function syncLocation<
   };
 
   /**
+   * Move a table's arrangement a read location carries into the preferences
+   * of the view the host now stands on: the read's replace stripped it.
+   */
+  const adoptArrangement = (params: URLSearchParams): void => {
+    const located = readLocatedArrangement(params);
+    if (located !== null) {
+      config.arrange({ view: host.view.get(), presentation: located });
+    }
+  };
+
+  /**
    * Read a move the loop did not make: nothing it wrote is awaited any longer,
-   * and the refusals read when the provider was built describe nothing.
+   * the refusals read when the provider was built describe nothing, and a
+   * table's arrangement it carries moves into the viewer's preferences.
    */
   const readMove = (params: URLSearchParams): void => {
     awaited = [];
     keptIssues = null;
     readLocation(params, decodeAt(params));
+    adoptArrangement(params);
   };
 
   /**
@@ -260,7 +264,7 @@ export default function syncLocation<
       areQueryIssuesEqual(listNarrowing(here), withheld);
     return {
       spelled: keepsQuery
-        ? placeView(params, view)
+        ? placeView(omitArrangementParams(params), view)
         : spell(transition.query, view, params, withheld),
       keepsQuery,
       here,
@@ -274,7 +278,9 @@ export default function syncLocation<
    */
   const readSpellingBase = (): URLSearchParams => {
     const newest = awaited.at(-1);
-    return newest === undefined ? location.read() : new URLSearchParams(newest);
+    return newest === undefined
+      ? navigation.read()
+      : new URLSearchParams(newest);
   };
 
   /**
@@ -320,7 +326,7 @@ export default function syncLocation<
       try {
         writeLocation(spelled, transition.history);
       } catch (error) {
-        if (location.read().toString() === spelledText) {
+        if (navigation.read().toString() === spelledText) {
           // Written, but a listener threw — perhaps before the loop's own
           // heard it. Read it back all the same, so a refusal is not lost.
           readLocation(spelled, decodeAt(spelled));
@@ -347,12 +353,12 @@ export default function syncLocation<
    */
   const readUnheardMoves = (before: string): void => {
     let seen = before;
-    let moved = location.read();
+    let moved = navigation.read();
     let spelling = moved.toString();
     while (spelling !== seen && !awaited.includes(spelling)) {
       seen = spelling;
       readMove(moved);
-      moved = location.read();
+      moved = navigation.read();
       spelling = moved.toString();
     }
   };
@@ -372,8 +378,9 @@ export default function syncLocation<
   const runFirstPass = (
     params: URLSearchParams,
     adoptsLocation: boolean,
+    unheardReset: boolean,
   ): void => {
-    const standing = location.read().toString();
+    const standing = navigation.read().toString();
     const target = adoptsLocation
       ? params
       : spell(host.state.get(), host.view.get(), params);
@@ -381,6 +388,10 @@ export default function syncLocation<
       writeLocation(target, "replace");
     }
     readLocation(target, decodeAt(target));
+    // A reset nothing heard came after the link.
+    if (!unheardReset) {
+      adoptArrangement(params);
+    }
     readUnheardMoves(standing);
   };
 
@@ -400,7 +411,7 @@ export default function syncLocation<
       keptIssues.length > 0 &&
       carriesQuery &&
       spell(host.state.get(), host.view.get(), params).toString() !==
-        params.toString();
+        omitArrangementParams(params).toString();
     if (hostMoved || locationLeftHost) {
       keptIssues = null;
     }
@@ -415,6 +426,7 @@ export default function syncLocation<
   const runRecordedFirstPass = (
     params: URLSearchParams,
     adoptsLocation: boolean,
+    unheardReset: boolean,
   ): Transition | null => {
     let recorded: Transition | null = null;
     const stopRecording = host.transitions.subscribe(() => {
@@ -424,7 +436,7 @@ export default function syncLocation<
       }
     });
     try {
-      runFirstPass(params, adoptsLocation);
+      runFirstPass(params, adoptsLocation, unheardReset);
     } finally {
       stopRecording();
     }
@@ -445,11 +457,11 @@ export default function syncLocation<
    * would register once and the first release would deafen the second.
    */
   const listen = (): (() => void) => {
-    const standing = location.read().toString();
+    const standing = navigation.read().toString();
     landBefore(standing);
     let subscribing = true;
-    const stopLocation = location.subscribe(() => {
-      const current = location.read();
+    const stopLocation = navigation.subscribe(() => {
+      const current = navigation.read();
       const spelling = current.toString();
       if (subscribing && spelling === standing) {
         return;
@@ -507,7 +519,7 @@ export default function syncLocation<
    * then spells over the newest write still awaited.
    */
   const settleAwaited = (): void => {
-    const current = location.read().toString();
+    const current = navigation.read().toString();
     landBefore(current);
     // Showing none of them, and moved since the release: owed no echo of any.
     if (awaited.at(0) !== current && current !== releasedAt) {
@@ -519,13 +531,17 @@ export default function syncLocation<
     issues: protectChannel(issues),
     clearRefused(parameter: string, history: HistoryMode): void {
       const params = readSpellingBase();
-      const next = new URLSearchParams(params);
+      const next = omitArrangementParams(params);
       next.delete(parameter);
       if (next.toString() === params.toString()) {
         return;
       }
       writeLocation(next, history);
       readLocation(next, decodeAt(next));
+    },
+    forgetRefused(): void {
+      keptIssues = null;
+      issues.set(NO_ISSUES);
     },
     observe(): () => void {
       let live = true;
@@ -539,6 +555,7 @@ export default function syncLocation<
       const unwritten = runRecordedFirstPass(
         params,
         carriesQuery && !unheardReset,
+        unheardReset,
       );
       heard = host.transitions.get();
       const stop = listen();
@@ -551,7 +568,7 @@ export default function syncLocation<
         }
         live = false;
         stop();
-        releasedAt = location.read().toString();
+        releasedAt = navigation.read().toString();
       };
     },
   };

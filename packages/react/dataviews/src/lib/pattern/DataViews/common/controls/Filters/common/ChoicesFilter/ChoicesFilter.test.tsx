@@ -8,13 +8,15 @@ import {
   type Count,
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   declareCapabilities,
+  type NavigationAdapter,
   type PredicateOperand,
-  type QueryLocation,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -69,11 +71,11 @@ const StatusFilter = ({
 };
 
 /** A provider over the machines, declaring both set operators on status. */
-const buildProvider = (location?: QueryLocation) =>
+const buildProvider = (navigation?: NavigationAdapter) =>
   createMachineProvider({
     rows: [],
     capabilities: BOTH_DECLARED,
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
   }).provider;
 
 /** The filter mounted in a root over the provider. */
@@ -116,7 +118,7 @@ const tags = createCollection({
 });
 
 /** A provider over the tags collection at a link. */
-const buildTagsProvider = (href: string) =>
+const buildTagsProvider = (params: string) =>
   createDataViewsProvider({
     collection: tags,
     source: createManualSource<IdentifiedRecord>({
@@ -124,7 +126,8 @@ const buildTagsProvider = (href: string) =>
         filter: { tags: true, cpu: true },
       }),
     }).source,
-    location: createMemoryLocation({ href }),
+    navigation: createRecordingNavigation({ params, href: "/machines" })
+      .navigation,
   });
 
 /** The any-of filter on `tags`, beside its none-of alternative. */
@@ -180,7 +183,9 @@ const mountTagsFilter = (
 
 describe("ChoicesFilter", () => {
   it("draws a checkbox per option under a legend naming the set", () => {
-    mountFilter(buildProvider());
+    mountFilter(
+      buildProvider(createRecordingNavigation({ href: "/m" }).navigation),
+    );
     const group = screen.getByRole("group", { name: "Status is any of" });
     expect(group).toHaveClass("ds", "data-views-filters-choices");
     const failed = screen.getByRole("checkbox", { name: "failed" });
@@ -191,7 +196,10 @@ describe("ChoicesFilter", () => {
   });
 
   it("names a none-of set's checkboxes as the wire spells it", () => {
-    mountFilter(buildProvider(), { operator: "isNone" });
+    mountFilter(
+      buildProvider(createRecordingNavigation({ href: "/m" }).navigation),
+      { operator: "isNone" },
+    );
     expect(
       screen.getByRole("group", { name: "Status is none of" }),
     ).toBeVisible();
@@ -207,15 +215,15 @@ describe("ChoicesFilter", () => {
     mountFilter(provider, { onLeave });
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "running" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed", "running"] },
     ]);
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["running"] },
     ]);
     fireEvent.click(screen.getByRole("checkbox", { name: "running" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(onLeave).not.toHaveBeenCalled();
   });
 
@@ -246,7 +254,7 @@ describe("ChoicesFilter", () => {
     expect(screen.getByRole("checkbox", { name: "failed" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "running" })).toBeDisabled();
     fireEvent.click(screen.getByRole("checkbox", { name: "failed" }));
-    expect(provider.state.get().slice.filter).toEqual([]);
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
@@ -310,7 +318,7 @@ describe("ChoicesFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Match none of these instead" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isNone", operands: ["failed"] },
     ]);
     expect(onLeave).toHaveBeenCalledTimes(1);
@@ -342,7 +350,7 @@ describe("ChoicesFilter", () => {
 
   it("draws the move as a link before scripts take over", () => {
     const provider = buildProvider(
-      createMemoryLocation({ href: "/machines?status=failed" }),
+      createRecordingNavigation({ href: "/machines?status=failed" }).navigation,
     );
     const html = renderToString(
       <DataViews provider={provider}>
@@ -354,9 +362,10 @@ describe("ChoicesFilter", () => {
     const link = container.querySelector("a.switch");
     expect(link?.textContent).toBe("Match none of these instead");
     expect(
-      new URLSearchParams(link?.getAttribute("href") ?? "").get(
-        "status__isNone",
-      ),
+      new URL(
+        link?.getAttribute("href") ?? "",
+        "http://localhost",
+      ).searchParams.get("status__isNone"),
     ).toBe("failed");
   });
 
@@ -373,7 +382,7 @@ describe("ChoicesFilter", () => {
   });
 
   it("moves a standing set to none-of in one edit, and leaves with it", () => {
-    const provider = buildTagsProvider("/machines?tags=ex-gpu&cpu__gte=4");
+    const provider = buildTagsProvider("tags=ex-gpu&cpu__gte=4");
     const host = readProviderHost(provider);
     const heard: string[] = [];
     host.transitions.subscribe(() => {
@@ -384,7 +393,7 @@ describe("ChoicesFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Match none of these instead" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
       { field: "tags", operator: "isNone", operands: ["ex-gpu"] },
     ]);
@@ -393,9 +402,7 @@ describe("ChoicesFilter", () => {
   });
 
   it("moves the set it shows, whichever conjunct at its address that is", () => {
-    const provider = buildTagsProvider(
-      "/machines?tags=ex-gpu&tags__isAny__1=ex-nvme",
-    );
+    const provider = buildTagsProvider("tags=ex-gpu&tags__isAny__1=ex-nvme");
     mountTagsFilter(provider, () => {}, ["ex-gpu", "ex-nvme", "ex-ssd"]);
     // The control's set becomes ex-ssd, which sorts after ex-nvme's.
     fireEvent.click(screen.getByRole("checkbox", { name: "ex-ssd" }));
@@ -403,7 +410,7 @@ describe("ChoicesFilter", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Match none of these instead" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "tags", operator: "isAny", operands: ["ex-nvme"] },
       { field: "tags", operator: "isNone", operands: ["ex-ssd"] },
     ]);
@@ -411,9 +418,7 @@ describe("ChoicesFilter", () => {
 
   it("links to where the move leads before any script runs", () => {
     const html = renderToString(
-      <DataViews
-        provider={buildTagsProvider("/machines?tags=ex-gpu&cpu__gte=4")}
-      >
+      <DataViews provider={buildTagsProvider("tags=ex-gpu&cpu__gte=4")}>
         <TagsFilter onLeave={() => {}} />
       </DataViews>,
     );
@@ -421,12 +426,14 @@ describe("ChoicesFilter", () => {
       .exec(html)
       ?.at(1)
       ?.replaceAll("&amp;", "&");
-    expect(href).toBe("?cpu__gte=4&tags__isNone=ex-gpu&page=1&size=50");
+    expect(href).toBe(
+      "/machines?cpu__gte=4&tags__isNone=ex-gpu&page=1&size=50",
+    );
   });
 
   it("passes native props to its group, keeping its own class first", () => {
     render(
-      <DataViews provider={buildTagsProvider("/machines")}>
+      <DataViews provider={buildTagsProvider("")}>
         <TagsFilter onLeave={() => {}} className="extra" id="tags-filter" />
       </DataViews>,
     );

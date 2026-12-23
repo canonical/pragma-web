@@ -1,12 +1,11 @@
 import {
-  createMemoryLocation,
-  type QueryLocation,
+  createMemoryNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState, useSyncExternalStore } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import getHiddenButton from "../../../../../../storybook/getHiddenButton.js";
 import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
 import {
   machineCollection,
@@ -63,12 +62,12 @@ const parts = ["DataTable", "DataViews", "createColumns"];
 
 /** The query the location carries, shown the way an address bar would. */
 function QueryInTheLocation({
-  location,
+  navigation,
 }: {
-  readonly location: QueryLocation;
+  readonly navigation: NavigationAdapter;
 }): ReactElement {
-  const query = useSyncExternalStore(location.subscribe, () =>
-    location.read().toString(),
+  const query = useSyncExternalStore(navigation.subscribe, () =>
+    navigation.read().toString(),
   );
   return (
     <p>
@@ -80,20 +79,20 @@ function QueryInTheLocation({
 /** A composed collection: a root, its search and its table, in its words. */
 function SearchedMachines({
   options,
-  location,
+  navigation,
   messages,
   ...args
 }: StoryArgs & {
   readonly options?: MachineProviderConfig | undefined;
-  readonly location?: QueryLocation | undefined;
+  readonly navigation?: NavigationAdapter | undefined;
 }): ReactElement {
-  const provider = useMachineProvider({ ...options, location });
+  const provider = useMachineProvider({ ...options, navigation });
   const words = pickStoryWords({ messages });
   return (
     <DataViews provider={provider} {...words}>
       <Component {...args} />
-      {location === undefined ? null : (
-        <QueryInTheLocation location={location} />
+      {navigation === undefined ? null : (
+        <QueryInTheLocation navigation={navigation} />
       )}
       <DataTable
         provider={provider}
@@ -133,9 +132,12 @@ export const Default: Story = {
     const input = canvas.getByRole("searchbox", { name: "Search machines" });
     await expect(input).toHaveValue("");
     await waitFor(() => expect(recordRows(canvas)).toBe(12));
-    // Scripting is enabled here, so the baseline's submit control is hidden
-    // and every edit applies as it is typed.
-    await expect(getHiddenButton(canvas, "Search")).not.toBeVisible();
+    // In memory there is nowhere to submit to, so no submit is drawn, and
+    // every edit applies as it is typed.
+    // By text: a hidden button has no accessible name to query by.
+    await expect(
+      canvas.queryByText("Search", { selector: "button" }),
+    ).toBeNull();
     await userEvent.type(input, "birch");
     await waitFor(() => expect(recordRows(canvas)).toBe(1));
   },
@@ -175,20 +177,18 @@ export const SearchInTheUrl: Story = {
   name: "Search in the URL",
   parameters: showConsumerCode({
     parts,
-    core: ["createPlatformLocation"],
+    core: ["createWindowNavigation"],
     imports: `import { machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
     declarations: columnsCode,
-    location: "createPlatformLocation(platform)",
+    navigation: "createWindowNavigation({ platform })",
     render: composition,
   }),
   render: function Render(args) {
     // A memory location stands in for the browser's here, so the story
-    // never rewrites the page's own address.
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines" }),
-    );
-    return <SearchedMachines {...args} location={location} />;
+    // never moves the page's own address.
+    const [navigation] = useState(() => createMemoryNavigation());
+    return <SearchedMachines {...args} navigation={navigation} />;
   },
   play: async ({ canvas }) => {
     const input = canvas.getByRole("searchbox", { name: "Search machines" });

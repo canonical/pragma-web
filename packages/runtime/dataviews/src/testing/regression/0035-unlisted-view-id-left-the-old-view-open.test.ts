@@ -13,7 +13,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -24,6 +24,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const machines = createCollection({
   identify: readId,
@@ -41,15 +42,15 @@ describe("regression 0035 — an unlisted view id left the old view open", () =>
       query: "status=failed",
       presentation: {},
     });
-    const { location, move } = createRecordingLocation({ href: "/machines" });
+    const { navigation, move } = createRecordingNavigation();
     const provider = createDataViewsProvider({
       collection: machines,
       source: createManualSource({
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
-      views: tab,
+      navigation,
+      views: createSavedViews(tab),
     });
     const views = provider.views;
     if (views === null) {

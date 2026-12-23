@@ -6,21 +6,28 @@
  * hides a column — handed the client that arrangement, and a client keeping
  * its arrangement in memory went on hiding the column after the reader left
  * A, as if it were the reader's own.
+ *
+ * Restated: the snapshot a provider starts from is now its `initialState`,
+ * which carries the query alone. The server draws the declared columns; the
+ * view's arrangement comes from the saved view once it opens, and none of
+ * it stays once the view is left.
  */
 
 import { IDBFactory } from "fake-indexeddb";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
   readId,
+  waitForState,
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import { createDataViewsProvider } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -31,7 +38,7 @@ const collection = createCollection({
 });
 
 describe("regression 0029 — a restored view arrangement became the default", () => {
-  it("draws the view's arrangement until it opens, and none of it once the view is left", async () => {
+  it("draws the view's arrangement once it opens, and none of it once the view is left", async () => {
     const hidden = { "table.t.hidden": ["cores"] };
     // The view store holds A; the arrangement lives in memory.
     const views = openIndexedDBTab(new IDBFactory());
@@ -41,8 +48,8 @@ describe("regression 0029 — a restored view arrangement became the default", (
       query: "status=failed",
       presentation: hidden,
     });
-    const { location } = createRecordingLocation({
-      href: "/machines?view=a&status=failed&page=1&size=50",
+    const { navigation } = createRecordingNavigation({
+      params: "view=a&status=failed&page=1&size=50",
     });
     const provider = createDataViewsProvider({
       collection,
@@ -50,29 +57,32 @@ describe("regression 0029 — a restored view arrangement became the default", (
         capabilities: declare({ filter: { status: ["isAny"] } }),
         answer: answerWith([]),
       }).source,
-      location,
-      views,
-      snapshot: {
+      navigation,
+      views: createSavedViews(views),
+      initialState: {
         query: "view=a&status=failed&page=1&size=50",
-        presentation: hidden,
       },
     });
     const session = provider.views;
     if (session === null) {
       throw new Error("expected views over the store given");
     }
-    // What the server drew, before anything observes.
-    expect(provider.presentation.state.get().presentation).toEqual(hidden);
+    // What the server drew, before anything observes: the declared columns.
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
     observeUntilFinished(provider);
-    await vi.waitFor(() => {
-      expect(session.state.get().current?.id).toBe("a");
-    });
-    expect(provider.presentation.state.get().presentation).toEqual(hidden);
+    await waitForState(
+      session.state.subscribe,
+      () => session.state.get().current?.id === "a",
+      "the view opened",
+    );
+    expect(provider.store.preferences.state.get().presentation).toEqual(hidden);
 
     // Back, to before the view was opened.
-    location.write(new URLSearchParams("status=failed&page=1&size=50"));
+    navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
+      history: "replace",
+    });
 
     expect(session.state.get().current).toBeNull();
-    expect(provider.presentation.state.get().presentation).toEqual({});
+    expect(provider.store.preferences.state.get().presentation).toEqual({});
   });
 });

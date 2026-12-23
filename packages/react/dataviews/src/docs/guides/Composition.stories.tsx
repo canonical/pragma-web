@@ -1,5 +1,5 @@
 import {
-  createMemoryLocation,
+  createMemoryNavigation,
   type ViewDraft,
 } from "@canonical/dataviews-core";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -100,7 +100,7 @@ function Collection({
 }
 
 const selectTwo = (provider: MachineProvider): void => {
-  provider.selection.add(["m-02", "m-06"]);
+  provider.store.visit.selection.add(["m-02", "m-06"]);
 };
 
 /** A saved view the screen's store opens with. */
@@ -123,13 +123,13 @@ export const ConnectedParts: Story = {
   name: "Connected parts",
   parameters: showConsumerCode({
     parts: ["DataViews", "createColumns"],
-    core: ["createPlatformLocation"],
+    core: ["createWindowNavigation"],
     imports: `import { type Machine, machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
     declarations: `${columnsCode}
 
 ${nameMachineCode}`,
-    location: "createPlatformLocation(platform)",
+    navigation: "createWindowNavigation({ platform })",
     store: true,
     query: "page=1&size=5",
     render: `<DataViews provider={provider}>
@@ -148,15 +148,13 @@ ${nameMachineCode}`,
   }),
   render: function RenderConnectedParts(args) {
     // A memory location and a story's own store stand in for the browser's
-    // here, so the story never rewrites the page's own address or its views.
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines" }),
-    );
+    // here, so the story never moves the page's own address or its views.
+    const [navigation] = useState(() => createMemoryNavigation());
     const { store } = useStoryViewStore({ seed: [failedMachines] });
     const provider = useMachineProvider({
       query: "page=1&size=5",
       prepare: selectTwo,
-      location,
+      navigation,
       views: store,
     });
     return <Collection provider={provider} {...pickStoryWords(args)} />;
@@ -179,7 +177,7 @@ ${nameMachineCode}`,
 /** The code the stories of a query in the URL show. */
 const queryInTheUrlCode = showConsumerCode({
   parts: ["DataViews", "createColumns"],
-  core: ["createPlatformLocation"],
+  core: ["createWindowNavigation"],
   imports: `import { type Machine, machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
   declarations: `${columnsCode}
@@ -188,7 +186,7 @@ ${nameMachineCode}`,
   // The router's platform surface: anything with getLocation, navigate
   // and subscribe. The provider adopts the query it carries and writes
   // every edit back.
-  location: "createPlatformLocation(platform)",
+  navigation: "createWindowNavigation({ platform })",
   render: `<DataViews provider={provider}>
   <DataViews.Search label="Search machines" />
   <DataViews.Filters labels={{ status: "Status", cores: "Cores", name: "Host", region: "Region", owner: "Owner" }} />
@@ -216,17 +214,17 @@ export const QueryInTheUrl: Story = {
   parameters: queryInTheUrlCode,
   render: function RenderQueryInTheUrl(args) {
     // A memory location stands in for the browser's here, so the story
-    // never rewrites the page's own address.
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines?status=failed" }),
+    // never moves the page's own address.
+    const [navigation] = useState(() =>
+      createMemoryNavigation({ params: "status=failed" }),
     );
     const provider = useMachineProvider({
       query: "page=1&size=5",
-      location,
+      navigation,
     });
     return (
       <Collection provider={provider} {...pickStoryWords(args)}>
-        <QueryInTheLocation location={location} />
+        <QueryInTheLocation navigation={navigation} />
       </Collection>
     );
   },
@@ -264,13 +262,13 @@ export const LinkWithARefusedFilter: Story = {
   name: "Link with a refused filter",
   parameters: queryInTheUrlCode,
   render: function RenderLinkWithARefusedFilter(args) {
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines?status=melted" }),
+    const [navigation] = useState(() =>
+      createMemoryNavigation({ params: "status=melted" }),
     );
-    const provider = useMachineProvider({ query: "page=1&size=5", location });
+    const provider = useMachineProvider({ query: "page=1&size=5", navigation });
     return (
       <Collection provider={provider} {...pickStoryWords(args)}>
-        <QueryInTheLocation location={location} />
+        <QueryInTheLocation navigation={navigation} />
       </Collection>
     );
   },
@@ -302,13 +300,13 @@ export const LinkWithARefusedSort: Story = {
   name: "Link with a refused sort",
   parameters: queryInTheUrlCode,
   render: function RenderLinkWithARefusedSort(args) {
-    const [location] = useState(() =>
-      createMemoryLocation({ href: "/machines?sort=colour__asc" }),
+    const [navigation] = useState(() =>
+      createMemoryNavigation({ params: "sort=colour__asc" }),
     );
-    const provider = useMachineProvider({ query: "page=1&size=5", location });
+    const provider = useMachineProvider({ query: "page=1&size=5", navigation });
     return (
       <Collection provider={provider} {...pickStoryWords(args)}>
-        <QueryInTheLocation location={location} />
+        <QueryInTheLocation navigation={navigation} />
       </Collection>
     );
   },

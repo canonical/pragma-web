@@ -2,15 +2,17 @@ import type { QueryIssue } from "@canonical/dataviews-core";
 import type { ComponentProps } from "react";
 
 type OwnProps = {
-  /** Every refused parameter of the location, as the provider reports it. */
+  /** Every refused parameter, as the provider reports it. */
   readonly issues: readonly QueryIssue[];
   /** A field's visible name, from Filters' labels or the field itself. */
   readonly nameField: (field: string) => string;
+  /** The navigation's parameters, which each Clear removes one of. */
+  readonly params: URLSearchParams;
   /**
-   * The location's parameters, for the links that clear a clause before
-   * scripts run; null without a location, when there is nowhere to lead.
+   * The adapter's href of a set of parameters, or null when it spells none:
+   * only with one does each Clear render as a link before scripts run.
    */
-  readonly params: URLSearchParams | null;
+  readonly spellHref: ((params: URLSearchParams) => string) | null;
   /** Remove one refused clause: the parameter it was refused under. */
   readonly onClear: (issue: QueryIssue) => void;
   /** Move focus to the filters' group, where it goes once the list empties. */

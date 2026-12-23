@@ -1,18 +1,18 @@
+import type { QueryGroup } from "@canonical/dataviews-core";
 import type { KeyboardEvent } from "react";
+import type { QueryChipProps } from "../../../../../../../component/QueryChip/index.js";
 import type {
   QueryBarDraft,
   QueryBarPart,
-  QueryGroupStandIn,
   QueryRangeClause,
 } from "../../types.js";
 import type { QueryBarChipEdit } from "../QueryBarChip/index.js";
 
-/** Props of a field's two bounds shown as one chip. */
-export type RangeChipProps = {
+type OwnProps = {
   /** Where the range stands: its id and its two conjuncts. */
   readonly clause: QueryRangeClause;
   /** The query group the chip reads its bounds from. */
-  readonly group: QueryGroupStandIn;
+  readonly group: QueryGroup;
   /** The edit of one bound standing in the chip, or null. */
   readonly edit: QueryBarChipEdit | null;
   /** Called with a bound as it applies, and the part activated. */
@@ -24,3 +24,10 @@ export type RangeChipProps = {
   /** The Entry's keys, which the bar handles. */
   readonly onEntryKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
 };
+
+/** Props of a field's two bounds shown as one chip, and its chip's. */
+export type RangeChipProps = OwnProps &
+  Omit<
+    QueryChipProps,
+    keyof OwnProps | "id" | "label" | "removeHref" | "removeLabel" | "children"
+  >;

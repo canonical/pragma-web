@@ -6,14 +6,16 @@
 import {
   createCollection,
   createDataViewsProvider,
-  createMemoryLocation,
   DEFAULT_WINDOW,
   declareCapabilities,
   decodeQuery,
   EMPTY_SLICE,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -50,7 +52,7 @@ const follow = (href: string) =>
   createDataViewsProvider({
     collection,
     source: createManualSource<IdentifiedRecord>({ capabilities }).source,
-    location: createMemoryLocation({ href }),
+    navigation: createRecordingNavigation({ href }).navigation,
   });
 
 /** Build the filters over a provider, in a root. */
@@ -68,7 +70,7 @@ describe("FurtherConjunct", () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Clear Tags is any of ex-nvme" }),
     );
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "tags", operator: "isAny", operands: ["ex-gpu"] },
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
@@ -80,7 +82,7 @@ describe("FurtherConjunct", () => {
   it("leads its Clear to the query without it before scripts run, and carries it in a submission", () => {
     const html = renderToString(buildTree(follow(LINK)));
     expect(html).toContain(
-      'href="?cpu__gte=4&amp;tags=ex-gpu&amp;page=1&amp;size=50"',
+      'href="/machines?cpu__gte=4&amp;tags=ex-gpu&amp;page=1&amp;size=50"',
     );
     expect(html).toContain(
       'type="hidden" name="tags__isAny__1" value="ex-nvme"',
@@ -139,8 +141,8 @@ describe("FurtherConjunct", () => {
     const html = renderToString(buildTree(provider));
     expect(html).toContain("Cores from 8");
     expect(html).not.toContain("Clear Cores from 8");
-    // Still carried through a submission.
-    expect(html).toContain('type="hidden" name="cpu__gte__1" value="8"');
+    // Nor carried: with nowhere to lead, nothing submits.
+    expect(html).not.toContain('name="cpu__gte__1"');
   });
 
   it("hands a focused Clear link's focus to its button once scripts take over", async () => {

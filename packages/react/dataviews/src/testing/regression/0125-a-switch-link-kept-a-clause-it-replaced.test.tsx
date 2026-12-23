@@ -14,10 +14,12 @@
 
 import {
   createDataViewsProvider,
-  createMemoryLocation,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -37,16 +39,18 @@ describe("regression 0125 — a switch link kept a clause it replaced", () => {
           counts: COUNTED_EXACTLY,
         }),
       }).source,
-      location: createMemoryLocation({
+      navigation: createRecordingNavigation({
         href: "/machines?status=failed&status=melted",
-      }),
+      }).navigation,
     });
     const html = renderToString(
       <DataViews provider={provider}>
         <DataViews.Filters />
       </DataViews>,
     );
-    const switches = [...html.matchAll(/href="(\?[^"]*status__isNone[^"]*)"/g)];
+    const switches = [
+      ...html.matchAll(/href="\/machines(\?[^"]*status__isNone[^"]*)"/g),
+    ];
     expect(switches).toHaveLength(1);
     const [[, destination = ""] = []] = switches;
     const params = new URLSearchParams(destination.replaceAll("&amp;", "&"));

@@ -80,21 +80,21 @@ export function Machines() {
       'import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";',
     );
     expect(code).toContain('database: "operations-console-views",');
-    expect(code).toContain("      views: store,\n      presentation: store,");
+    expect(code).toContain(
+      "      views: createSavedViews(store),\n      persistor: store,",
+    );
   });
 
-  it("carries the starting query, location and facets", () => {
+  it("carries the starting query, navigation and facets", () => {
     const code = readCode({
       parts: ["DataTable"],
       query: "status=failed",
-      location: "createBrowserLocation()",
+      navigation: "createWindowNavigation()",
       facets: ["status", "cores"],
       render: "<DataTable />",
     });
-    expect(code).toContain("      location: createBrowserLocation(),");
-    expect(code).toContain(
-      '      snapshot: { query: "status=failed", presentation: {} },',
-    );
+    expect(code).toContain("      navigation: createWindowNavigation(),");
+    expect(code).toContain('      initialState: { query: "status=failed" },');
     expect(code).toContain('      facets: ["status", "cores"],');
   });
 
@@ -108,6 +108,22 @@ export function Machines() {
     expect(code).toContain(
       "\n    provider.refresh();\n    return provider;\n  });",
     );
+  });
+
+  it("gives a source that runs actions the runner built over it", () => {
+    const code = readCode({
+      parts: ["DataTable"],
+      source: "createArraySource({\n  rows: machines,\n  runAction: run,\n})",
+      render: "<DataTable />",
+    });
+    expect(code).toContain("  createActionRunner,\n");
+    expect(code).toContain(
+      "  const [provider] = useState(() => {\n    const source = createArraySource({\n      rows: machines,\n      runAction: run,\n    });\n",
+    );
+    expect(code).toContain(
+      "      source,\n      actions: createActionRunner,\n",
+    );
+    expect(code).toContain("    });\n    return provider;\n  });");
   });
 
   it("places further imports, declarations and hooks", () => {

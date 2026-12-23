@@ -2,7 +2,8 @@
  * A refused filter or search as a read-only chip in the error tone, which
  * reads its own refusal from the query state.
  */
-import { createMemoryLocation } from "@canonical/dataviews-core";
+
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -12,7 +13,6 @@ import {
 import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
 import DataViews from "../../../../../Provider.js";
-import useQueryGroup from "../../hooks/useQueryGroup.js";
 import type { QueryRefusedClause } from "../../types.js";
 import RefusedChip from "./RefusedChip.js";
 
@@ -31,20 +31,24 @@ const status: QueryRefusedClause = {
 };
 
 /** The chip over a provider at an address, or in memory, inside a field. */
-const mount = (config: { readonly href?: string; readonly query?: string }) => {
+const mount = (config: {
+  readonly href?: string;
+  readonly query?: string;
+  readonly root?: Readonly<Record<string, string>>;
+}) => {
   const onClear = vi.fn();
-  const location =
+  const navigation =
     config.href === undefined
       ? undefined
-      : createMemoryLocation({ href: config.href });
+      : createRecordingNavigation({ href: config.href }).navigation;
   const { provider } = createMachineProvider({
-    ...(location === undefined ? {} : { location }),
+    ...(navigation === undefined ? {} : { navigation }),
     ...(config.query === undefined
       ? {}
-      : { snapshot: { query: config.query, presentation: {} } }),
+      : { initialState: { query: config.query } }),
   });
   const Chip = () => {
-    const group = useQueryGroup(provider as never);
+    const group = provider.store.query;
     return (
       <QueryInput
         label="Filter"
@@ -53,7 +57,12 @@ const mount = (config: { readonly href?: string; readonly query?: string }) => {
         hiddenLabel={String}
       >
         <QueryChips label="Applied filters">
-          <RefusedChip clause={status} group={group} onClear={onClear} />
+          <RefusedChip
+            clause={status}
+            group={group}
+            onClear={onClear}
+            {...config.root}
+          />
         </QueryChips>
       </QueryInput>
     );
@@ -63,10 +72,20 @@ const mount = (config: { readonly href?: string; readonly query?: string }) => {
       <Chip />
     </DataViews>,
   );
-  return { onClear, location };
+  return { onClear, navigation };
 };
 
 describe("RefusedChip", () => {
+  it("takes a caller's native props on its chip", () => {
+    mount({
+      query: "status=melted",
+      root: { title: "Mine", className: "mine" },
+    });
+    const chip = document.querySelector(".ds.query-chip");
+    expect(chip).toHaveAttribute("title", "Mine");
+    expect(chip).toHaveClass("mine");
+  });
+
   it("names a refused filter by its field, describes why, and clears it", () => {
     const { onClear } = mount({ href: "/m?status=melted" });
     expect(document.querySelector(".ds.query-chip")).toHaveClass("error");
@@ -77,23 +96,26 @@ describe("RefusedChip", () => {
   });
 
   it("reads its own refusal, so another link's reason shows", () => {
-    const { location } = mount({ href: "/m?status=melted" });
+    const { navigation } = mount({ href: "/m?status=melted" });
     act(() => {
-      location?.write(new URLSearchParams("status=frozen"));
+      navigation?.navigate(new URLSearchParams("status=frozen"), {
+        history: "replace",
+      });
     });
     expect(
       screen.getByRole("button", { name: "Clear status" }),
     ).toHaveAccessibleDescription(/frozen/);
     // Once the refusal is gone, the chip shows nothing.
     act(() => {
-      location?.write(new URLSearchParams(""));
+      navigation?.navigate(new URLSearchParams(""), { history: "replace" });
     });
     expect(document.querySelector(".ds.query-chip")).toBeNull();
   });
 
-  it("offers no clear without a location, its reason read inline", () => {
+  it("offers a clear in memory, its reason as its description", () => {
     mount({ query: "status=melted" });
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText(/^status: .*melted/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Clear status" }),
+    ).toHaveAccessibleDescription(/melted/);
   });
 });

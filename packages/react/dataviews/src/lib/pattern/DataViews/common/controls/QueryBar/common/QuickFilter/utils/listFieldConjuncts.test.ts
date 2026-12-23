@@ -1,9 +1,9 @@
+import type { QueryState } from "@canonical/dataviews-core";
 import { DEFAULT_WINDOW, EMPTY_SLICE } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
-import type { QueryStateStandIn } from "../../../types.js";
 import listFieldConjuncts from "./listFieldConjuncts.js";
 
-const state: QueryStateStandIn = {
+const state: QueryState = {
   slice: {
     ...EMPTY_SLICE,
     filter: [

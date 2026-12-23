@@ -16,15 +16,18 @@ describe("public surface", () => {
     expect(Object.keys(dataviews).sort()).toEqual([
       "DEFAULT_WINDOW",
       "EMPTY_SLICE",
+      "createActionRunner",
       "createArraySource",
       "createCollection",
       "createDataViewsProvider",
-      "createMemoryLocation",
+      "createMemoryNavigation",
       "createPage",
-      "createPlatformLocation",
       "createQuerySource",
       "createRelaySource",
+      "createRequestNavigation",
+      "createSavedViews",
       "createSchema",
+      "createWindowNavigation",
       "declareCapabilities",
       "decodeQuery",
       "encodeQuery",
@@ -55,16 +58,16 @@ describe("public surface", () => {
       source,
     });
     expect(
-      provider.listRefusals({
+      provider.store.query.listRefusals({
         slice: EMPTY_SLICE,
         window: dataviews.DEFAULT_WINDOW,
       }),
     ).toEqual([]);
     // Nothing runs until something observes; the first observer asks for
     // the first page and the array source answers at once.
-    expect(provider.state.get().result.status).toBe("idle");
+    expect(provider.store.answer.state.get().result.status).toBe("idle");
     const release = provider.observe();
-    expect(provider.rows.get().ids).toEqual(["a"]);
+    expect(provider.store.answer.state.get().rows.ids).toEqual(["a"]);
     release();
   });
 
@@ -74,27 +77,27 @@ describe("public surface", () => {
       fields: [{ field: "status", kind: "choices", options: ["failed"] }],
     });
     const { schema } = machines;
-    const location = dataviews.createMemoryLocation({
-      href: "/machines?status=failed",
+    const navigation = dataviews.createMemoryNavigation({
+      params: "status=failed",
     });
     const provider = dataviews.createDataViewsProvider({
       collection: machines,
       source: dataviews.createArraySource({ rows: [], collection: machines }),
-      location,
+      navigation,
     });
     const release = provider.observe();
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
-    expect(provider.issues.get()).toEqual([]);
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(provider.store.query.state.get().refused).toEqual([]);
     release();
 
     expect(
       dataviews
         .encodeQuery({
           schema,
-          slice: provider.state.get().slice,
+          slice: provider.store.query.state.get().slice,
           window: { ...dataviews.DEFAULT_WINDOW, page: 2, size: 10 },
         })
         .toString(),
@@ -156,7 +159,6 @@ describe("public surface", () => {
       "placeSortTerm",
       "readProviderHost",
       "readSizingBounds",
-      "resetColumnArrangement",
       "resolveColumnArrangement",
       "resolveColumns",
       "resolveDisplayStatus",
@@ -165,6 +167,7 @@ describe("public surface", () => {
       "resolvePagination",
       "showColumn",
       "spellColumnArrangement",
+      "spellTableId",
       "spellWireKey",
       "spellWireValues",
     ]);

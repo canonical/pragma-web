@@ -12,7 +12,7 @@ import type { UseRowScopesProps, UseRowScopesResult } from "./types.js";
  * subscription. Scopes live for as long as their row is modelled and the
  * registry dies with the renderer.
  *
- * @note Impure: the registry observes the provider's rows and selection from
+ * @note Impure: the registry observes the store's answer and visit from
  * an effect while mounted.
  */
 export default function useRowScopes<
@@ -24,8 +24,8 @@ export default function useRowScopes<
   const scopes = useMemo(
     () =>
       createRowScopes<TRow>({
-        rows: provider.rows,
-        selection: provider.selection,
+        answer: provider.store.answer.state,
+        visit: provider.store.visit.state,
         fields,
       }),
     [provider, fields],

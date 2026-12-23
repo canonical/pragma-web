@@ -191,9 +191,10 @@ export type QueryCoordinator<TRow extends object = RowRecord> = {
     completion: Completion<TRow>,
   ) => boolean;
   /**
-   * Begin the next generation: query, window and result return to the
-   * configured start and the pending request dies, and nothing is withheld.
-   * Completions from the old generation never publish into the new one.
+   * Begin the next generation: query, window and result land on `to`, or
+   * the configured start, the pending request dies, and nothing is
+   * withheld. Completions from the old generation never publish into the
+   * new one.
    */
-  readonly reset: () => void;
+  readonly reset: (to?: Query) => void;
 };

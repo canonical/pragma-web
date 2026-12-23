@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   answerWith,
   createManualSource,
-  createRecordingLocation,
+  createRecordingNavigation,
   declare,
   observeUntilFinished,
   openIndexedDBTab,
@@ -25,6 +25,7 @@ import {
   createDataViewsProvider,
   readProviderHost,
 } from "../../lib/provider/index.js";
+import { createSavedViews } from "../../lib/views/index.js";
 
 const collection = createCollection({
   identify: readId,
@@ -43,9 +44,7 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
       query: "status=failed",
       presentation: {},
     });
-    const { location, writes, move } = createRecordingLocation({
-      href: "/machines",
-    });
+    const { navigation, writes, move } = createRecordingNavigation();
     const provider = createDataViewsProvider({
       collection,
       source: createManualSource({
@@ -54,8 +53,8 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
         }),
         answer: answerWith([]),
       }).source,
-      location,
-      views: store,
+      navigation,
+      views: createSavedViews(store),
     });
     const views = provider.views;
     if (views === null) {
@@ -77,10 +76,10 @@ describe("regression 0028 — Back to a removed view undid itself", () => {
     // Back, to the entry the view was opened in.
     move("view=a&status=failed&page=1&size=50");
 
-    expect(provider.state.get().slice.filter).toEqual([
+    expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);
-    expect(location.read().toString()).toBe("status=failed&page=1&size=50");
+    expect(navigation.read().toString()).toBe("status=failed&page=1&size=50");
     expect(writes).toEqual([["status=failed&page=1&size=50", "replace"]]);
   });
 });
