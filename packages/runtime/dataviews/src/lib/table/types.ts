@@ -13,6 +13,7 @@ import type { FocusCommands, FocusState, Machine } from "../machine/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
 import type { DeclaredColumn } from "../presentation/index.js";
 import type { SortDirection, SortTerm } from "../query/index.js";
+import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 
 /** A change to the ordering, by field. */
 type SortChange =
@@ -93,6 +94,14 @@ export type ColumnBase = DeclaredColumn & {
   /** At most one: it names each row and is never hidden. */
   readonly rowHeader?: boolean | undefined;
 };
+
+/** What names a column: its field, or an id of its own; never neither. */
+export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
+  | {
+      readonly field: FieldNameOf<TFields>;
+      readonly id?: string | undefined;
+    }
+  | { readonly id: string; readonly field?: undefined };
 
 /** One declared column as the arrangement in force places it. */
 type ArrangedSetting<TColumn extends ColumnBase> = {

@@ -126,6 +126,7 @@ export type {
   ColumnResize,
   SortControls,
 } from "../table/index.js";
+export { assertColumnsOver, declareColumns } from "../table/index.js";
 export type {
   ViewCommandState,
   ViewOutcome,
