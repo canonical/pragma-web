@@ -6,7 +6,7 @@ import type { QueryBar } from "@canonical/dataviews-core/bindings";
 import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useRef } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { RovingProvider } from "../../../../../../../common/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import DataViews from "../../../../../Provider.js";
@@ -81,17 +81,6 @@ describe("QueryBarChip", () => {
       screen.getByRole("button", { name: "Remove status is running" }),
     );
     expect(provider.store.query.state.get().slice.filter).toEqual([]);
-  });
-
-  it("asks for no focus where another clause takes its id", () => {
-    const { bar } = mount("cores__gte=2&cores__gte__1=8", "cores__gte__0");
-    const focused = vi.spyOn(bar, "focused");
-    fireEvent.click(screen.getByRole("button", { name: /^Remove/ }));
-    expect(bar.state.get().clauses.map(({ id }) => id)).toEqual([
-      "cores__gte__0",
-    ]);
-    expect(focused).toHaveBeenCalledOnce();
-    expect(bar.state.get().focus).toBeNull();
   });
 
   it("shows why its Entry's value cannot be read", () => {

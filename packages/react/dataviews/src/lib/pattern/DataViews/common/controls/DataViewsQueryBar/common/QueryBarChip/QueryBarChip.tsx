@@ -41,11 +41,6 @@ const QueryBarChip = ({
   // A clause removed shows nothing until the bar drops its chip.
   if (clause === undefined) return null;
   const { label, removeLabel, removeHref, refusal, entry } = clause;
-  const handleRemove = (): void => {
-    bar.remove(id);
-    // Another clause that takes this one's id keeps focus on its control.
-    if (bar.state.get().clauses.some((one) => one.id === id)) bar.focused();
-  };
   const parts = clause.parts.map((part) => (
     <QueryChip.Segment
       key={part.id}
@@ -84,7 +79,7 @@ const QueryBarChip = ({
       id={id}
       label={label}
       severity={refusal === null ? undefined : "error"}
-      onRemove={handleRemove}
+      onRemove={() => bar.remove(id)}
       removeLabel={removeLabel}
       removeHref={hydrated ? undefined : (removeHref ?? undefined)}
     >

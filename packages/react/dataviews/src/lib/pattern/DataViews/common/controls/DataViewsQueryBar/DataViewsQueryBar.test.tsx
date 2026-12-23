@@ -2373,6 +2373,21 @@ describe("DataViewsQueryBar", () => {
   });
 
   describe("keys and focus", () => {
+    it("moves focus to the other clause's field as one of two on a field is removed", async () => {
+      mount({ query: "memory__lte=8192&memory__lte__1=1024" });
+      const [, second] = screen.getAllByRole("button", {
+        name: /^Remove memory/,
+      });
+      if (second === undefined) throw new Error("two clauses apply");
+      act(() => second.focus());
+      fireEvent.click(second);
+      expect(screen.getByRole("button", { name: "memory" })).toHaveFocus();
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: "Delete",
+      });
+      expect(findEntry()).toHaveFocus();
+    });
+
     it("commits the highlighted option when focus leaves", async () => {
       const { provider } = mount({ query: "status=deployed" });
       fireEvent.click(await screen.findByRole("button", { name: "is" }));

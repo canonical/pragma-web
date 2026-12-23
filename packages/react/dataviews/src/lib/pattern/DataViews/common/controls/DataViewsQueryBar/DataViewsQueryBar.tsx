@@ -197,15 +197,8 @@ export default function DataViewsQueryBar({
       target.closest<HTMLElement>("[data-control]")?.dataset["control"];
     if (event.defaultPrevented || id === undefined) return;
     const input = target instanceof HTMLInputElement ? target : null;
-    if (!bar.press(id, readKeyPress(event.nativeEvent, input))) return;
-    event.preventDefault();
-    const chipId = target.closest(".ds.query-chip")?.id;
-    // Another clause that takes a removed one's id keeps focus on its part.
-    if (
-      (event.key === "Delete" || event.key === "Backspace") &&
-      bar.state.get().clauses.some((clause) => clause.id === chipId)
-    ) {
-      bar.focused();
+    if (bar.press(id, readKeyPress(event.nativeEvent, input))) {
+      event.preventDefault();
     }
   };
 
