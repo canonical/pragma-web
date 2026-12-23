@@ -14,6 +14,7 @@ import type { SortChange, SortControls, SortPlace } from "./types.js";
 /** A refused change, and the ordering it was refused over. */
 type Refusal = {
   readonly field: string;
+  readonly column: string | undefined;
   readonly reasons: readonly string[];
   readonly sort: readonly SortTerm[];
 };
@@ -205,6 +206,7 @@ export default function createSortControls<
           ? null
           : {
               field: refusal.field,
+              column: refusal.column,
               text: messages.sortRefused(refusal.reasons),
             },
       focus,
@@ -241,7 +243,7 @@ export default function createSortControls<
       const sort = readSort();
       if (refusals.length > 0) {
         const reasons = refusals.map(({ reason }) => reason);
-        refusal = { field: change.field, reasons, sort };
+        refusal = { field: change.field, column: change.column, reasons, sort };
         announcer.announce(messages.sortRefused(reasons), "sort-refusal");
         return;
       }

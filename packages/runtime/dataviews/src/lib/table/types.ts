@@ -17,9 +17,15 @@ import type { SortDirection, SortTerm } from "../query/index.js";
 import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 
 /** A change to the ordering, by field. */
-export type SortChange =
-  /** What activating a heading does. */
+export type SortChange = {
+  /**
+   * The column whose heading asked, which a refusal carries back: two columns
+   * can show one field, and the reason belongs beside the one pressed.
+   */
+  readonly column?: string | undefined;
+} & (
   | {
+      /** What activating a heading does. */
       readonly kind: "cycle";
       readonly field: string;
       /** Shift was held: keep the other terms. */
@@ -35,7 +41,8 @@ export type SortChange =
       readonly field: string;
       readonly offset: -1 | 1;
     }
-  | { readonly kind: "remove"; readonly field: string };
+  | { readonly kind: "remove"; readonly field: string }
+);
 
 /** Where a field stands in the ordering in force. */
 export type SortPlace = {
@@ -65,6 +72,8 @@ export type SortControls = Machine<
     /** Why the last change of a field did nothing, while that ordering holds. */
     readonly refusal: {
       readonly field: string;
+      /** The column the change named, if it named one. */
+      readonly column?: string | undefined;
       readonly text: string;
     } | null;
   } & FocusState

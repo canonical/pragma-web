@@ -328,6 +328,19 @@ describe("createSortControls", () => {
       expect(read().refusal).toBeNull();
     });
 
+    it("carries the column that was pressed, where two show one field", () => {
+      const { controls, read } = createHarness();
+      controls.change({ kind: "cycle", field: "status", column: "state" });
+      expect(read().refusal).toMatchObject({
+        field: "status",
+        column: "state",
+      });
+      controls.change({ kind: "cycle", field: "status", column: "status" });
+      expect(read().refusal?.column).toBe("status");
+      controls.change({ kind: "cycle", field: "status" });
+      expect(read().refusal?.column).toBeUndefined();
+    });
+
     it("is forgotten once a change applies, or when dismissed", () => {
       const { controls, read } = createHarness();
       controls.change({ kind: "cycle", field: "status" });
