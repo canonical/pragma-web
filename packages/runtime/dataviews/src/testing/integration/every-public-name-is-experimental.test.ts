@@ -23,7 +23,7 @@ describe("every public name is experimental", () => {
   it("tags every name ./testing exports", () => {
     expect(
       listUnmarkedNames(
-        path.resolve("testing/index.ts"),
+        path.resolve("testing/public/index.ts"),
         path.resolve("testing"),
       ),
     ).toEqual([]);

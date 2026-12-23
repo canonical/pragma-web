@@ -20,8 +20,8 @@
       "import": "./dist/esm/lib/indexeddb/index.js"
     },
     "./testing": {
-      "types": "./dist/types/testing/index.d.ts",
-      "import": "./dist/esm/testing/index.js"
+      "types": "./dist/types/testing/public/index.d.ts",
+      "import": "./dist/esm/testing/public/index.js"
     },
     "./virtualization": {
       "types": "./dist/types/lib/virtualization/index.d.ts",

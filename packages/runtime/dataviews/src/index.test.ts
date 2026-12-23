@@ -125,8 +125,8 @@ describe("public surface", () => {
       });
     }
     expect(readManifest().exports["./testing"]).toEqual({
-      types: "./dist/types/testing/index.d.ts",
-      import: "./dist/esm/testing/index.js",
+      types: "./dist/types/testing/public/index.d.ts",
+      import: "./dist/esm/testing/public/index.js",
     });
   });
 
