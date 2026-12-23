@@ -156,6 +156,7 @@ describe("public surface", () => {
       "placeSortTerm",
       "readCondition",
       "readKeyPress",
+      "readPageSelection",
       "readProviderHost",
       "readRowName",
       "readSizingBounds",

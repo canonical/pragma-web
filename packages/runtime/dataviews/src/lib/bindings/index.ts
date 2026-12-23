@@ -104,6 +104,7 @@ export type {
   Schema,
 } from "../schema/index.js";
 export type { PageSelection, SelectionState } from "../selection/index.js";
+export { readPageSelection } from "../selection/index.js";
 export {
   foldText,
   listOfferedOperators,

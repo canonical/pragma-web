@@ -41,6 +41,9 @@ export type Selection = {
   readonly clear: () => boolean;
 };
 
+/** What a page's selection is read from, and toggled through. */
+export type SelectionReader = Pick<Selection, "state" | "add" | "remove">;
+
 /**
  * Whether a page of records is selected, and the edit "select all" makes.
  *
