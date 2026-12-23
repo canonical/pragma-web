@@ -147,6 +147,7 @@ export default function DataViewsSavedViews({
             id={`${baseId}-${dialogs.saveAs.id}`}
             label={dialogs.saveAs.title}
             submit={dialogs.saveAs.submit}
+            submitId={dialogs.saveAs.submitId}
             nameLabel={messages.viewName}
             cancel={messages.cancel}
             name={dialogs.saveAs.name}
@@ -162,6 +163,7 @@ export default function DataViewsSavedViews({
               id={`${baseId}-${dialogs.rename.id}`}
               label={dialogs.rename.title}
               submit={dialogs.rename.submit}
+              submitId={dialogs.rename.submitId}
               nameLabel={messages.viewName}
               cancel={messages.cancel}
               name={dialogs.rename.name}

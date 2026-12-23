@@ -7,6 +7,7 @@ import type { NameFormProps } from "./types.js";
 const buildProps = (changes: Partial<NameFormProps> = {}): NameFormProps => ({
   label: "Save as a new view",
   submit: "Save view",
+  submitId: "submit-save-as",
   nameLabel: "Name",
   cancel: "Cancel",
   name: "Failed",

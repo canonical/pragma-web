@@ -31,6 +31,7 @@ const componentCssClassName = "ds data-views-saved-views-name-form";
 export default function NameForm({
   label,
   submit,
+  submitId,
   nameLabel,
   cancel,
   name,
@@ -95,6 +96,7 @@ export default function NameForm({
         )}
         <Button
           type="submit"
+          data-control={submitId}
           importance="primary"
           disabled={pending}
           onClick={() => {

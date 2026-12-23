@@ -5,6 +5,8 @@ type OwnProps = {
   readonly label: string;
   /** The submit button's text. */
   readonly submit: string;
+  /** The id by which focus finds that button. */
+  readonly submitId: string;
   /** The name input's label. */
   readonly nameLabel: string;
   /** The cancel button's text. */

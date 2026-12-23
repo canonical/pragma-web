@@ -450,6 +450,34 @@ describe("DataViewsSavedViews", () => {
     expect(getSelect()).toHaveFocus();
   });
 
+  it("returns focus to a dialog's button once its command failed", async () => {
+    const { store } = createMemoryViewStore([failed]);
+    let fail = (): void => {};
+    await mountListed({
+      ...store,
+      update: () =>
+        new Promise((_, reject) => {
+          fail = () => reject(new Error("full"));
+        }),
+    });
+    await choose(failed);
+    fireEvent.click(getButton("Rename…"));
+    const submit = getButton("Rename");
+    submit.focus();
+    fireEvent.click(submit);
+    await waitFor(() => {
+      expect(submit).toBeDisabled();
+    });
+    // Chromium takes focus from a disabled button as it draws; jsdom does not.
+    submit.blur();
+    expect(document.body).toHaveFocus();
+    fail();
+    await waitFor(() => {
+      expect(submit).toHaveFocus();
+    });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
   it("takes back only focus that was lost, never from another element the user moved it to", async () => {
     const { provider } = await mountListed(
       createMemoryViewStore([failed]).store,
