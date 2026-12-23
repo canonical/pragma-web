@@ -174,6 +174,7 @@ describe("public surface", () => {
       "spellTableId",
       "spellWireKey",
       "spellWireValues",
+      "watchDestinations",
     ]);
     for (const name of Object.keys(bindings)) {
       expect(dataviews).not.toHaveProperty(name);

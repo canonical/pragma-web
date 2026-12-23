@@ -5,3 +5,4 @@ export { default as readProviderHost } from "./readProviderHost.js";
 export { default as runSource } from "./runSource.js";
 export { default as syncLocation } from "./syncLocation.js";
 export type * from "./types.js";
+export { default as watchDestinations } from "./watchDestinations.js";

@@ -55,7 +55,11 @@ export {
   spellColumnArrangement,
 } from "../presentation/index.js";
 export type { ProviderHost } from "../provider/index.js";
-export { isDataViewsProvider, readProviderHost } from "../provider/index.js";
+export {
+  isDataViewsProvider,
+  readProviderHost,
+  watchDestinations,
+} from "../provider/index.js";
 export type {
   PredicateCondition,
   PredicateEdit,
