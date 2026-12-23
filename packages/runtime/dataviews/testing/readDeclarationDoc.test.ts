@@ -34,4 +34,12 @@ describe("readDeclarationDoc", () => {
       "/** D. */",
     );
   });
+
+  it.each(["export default fr;", "export default Object.freeze(fr);"])(
+    "reads a declaration a default export at the end names: %s",
+    (exported) => {
+      const source = `/** French. */\nconst fr = {};\n\n${exported}\n`;
+      expect(readDeclarationDoc(source, "fr")).toBe("/** French. */");
+    },
+  );
 });
