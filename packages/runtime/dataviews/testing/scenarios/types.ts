@@ -45,7 +45,10 @@ export type ScenarioDriver = {
    * out: a scenario reads that as `readAnnouncements`.
    */
   readonly readText: () => string;
-  /** Everything announced, in order. */
+  /**
+   * Everything announced, in order. A live region speaks only of what changes
+   * in it: words that arrive together with their region are not announced.
+   */
   readonly readAnnouncements: () => readonly string[];
   /**
    * Put this text in place of a field's own, or choose the option it names.
