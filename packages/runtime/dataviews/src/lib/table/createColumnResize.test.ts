@@ -6,6 +6,7 @@ import {
 import type { KeyPress } from "../keyboard/index.js";
 import { createMemoryPresentation } from "../presentation/index.js";
 import createColumnResize from "./createColumnResize.js";
+import type { ColumnResizeConfig } from "./types.js";
 
 const buildPress = (key: string): KeyPress => ({
   key,
@@ -16,7 +17,10 @@ const buildPress = (key: string): KeyPress => ({
 });
 
 /** The resize of a column 100 wide, allowed 50 to 300, over a real layout. */
-const createHarness = (direction: "ltr" | "rtl" = "ltr") => {
+const createHarness = (
+  direction: "ltr" | "rtl" = "ltr",
+  requestFrame?: ColumnResizeConfig["requestFrame"],
+) => {
   const layout = createColumnLayout({
     table: "fleet",
     columns: [
@@ -46,6 +50,7 @@ const createHarness = (direction: "ltr" | "rtl" = "ltr") => {
       direction,
     }),
     onPlacing,
+    requestFrame,
   });
   return { interaction, onPlacing, readPreview, readWidth, resize };
 };
@@ -119,6 +124,35 @@ describe("createColumnResize", () => {
         expect(readWidth()).toBe(100);
         expect(resize.state.get()).toBe("idle");
       }
+    });
+
+    it("previews once a frame, where the pointer was last", () => {
+      const frames: (() => void)[] = [];
+      const stop = vi.fn();
+      const { readPreview, readWidth, resize } = createHarness("ltr", (run) => {
+        frames.push(run);
+        return stop;
+      });
+      resize.pointerDown(10);
+      resize.pointerMove(12);
+      expect(frames).toHaveLength(0);
+      resize.pointerMove(40);
+      resize.pointerMove(14);
+      expect(frames).toHaveLength(1);
+      expect(readPreview()).toBe(100);
+      frames.at(0)?.();
+      expect(readPreview()).toBe(104);
+      // It left the slop between two frames, so it is a drag all the same.
+      resize.pointerMove(30);
+      expect(frames).toHaveLength(2);
+      resize.pointerUp(16);
+      expect(stop).toHaveBeenCalledOnce();
+      expect(readWidth()).toBe(106);
+      resize.pointerDown(10);
+      resize.pointerMove(40);
+      resize.cancel();
+      expect(stop).toHaveBeenCalledTimes(2);
+      expect(readPreview()).toBeNull();
     });
 
     it("goes on when another column's edge is let go of", () => {

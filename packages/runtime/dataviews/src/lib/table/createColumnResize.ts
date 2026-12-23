@@ -7,6 +7,8 @@ type Gesture = {
   readonly x: number;
   /** The pointer position that lands on the width allowed at `x`. */
   readonly aim: (x: number) => number;
+  /** Where the pointer was last. */
+  latest: number;
   /** The pointer left the slop, so this is a drag however it ends. */
   hasMoved: boolean;
 };
@@ -30,10 +32,17 @@ export default function createColumnResize({
   interaction,
   read,
   onPlacing,
+  requestFrame,
 }: ColumnResizeConfig): ColumnResize {
   const state = createChannel<ReturnType<ColumnResize["state"]["get"]>>("idle");
   let gesture: Gesture | null = null;
+  /** Calls off the preview waiting for a frame, if one waits. */
+  let stopFrame: (() => void) | null = null;
 
+  const dropFrame = (): void => {
+    stopFrame?.();
+    stopFrame = null;
+  };
   const clamp = (width: number): number => {
     const { min, max } = read().bounds;
     return Math.min(max, Math.max(min, width));
@@ -50,6 +59,7 @@ export default function createColumnResize({
   /** Drop this column's own drag: another's, over the same table, goes on. */
   const abandonDrag = (): void => {
     if (gesture === null) return;
+    dropFrame();
     gesture = null;
     interaction.cancel();
   };
@@ -71,6 +81,7 @@ export default function createColumnResize({
       gesture = {
         x,
         aim: (at) => x + clamp(width + sign * (at - x)) - width,
+        latest: x,
         hasMoved: false,
       };
       interaction.startResize(column, x, width);
@@ -78,8 +89,19 @@ export default function createColumnResize({
     },
     pointerMove: (x) => {
       if (gesture === null) return;
-      gesture.hasMoved ||= Math.abs(x - gesture.x) >= PRESS_SLOP;
-      if (gesture.hasMoved) interaction.preview(gesture.aim(x));
+      const drag = gesture;
+      drag.latest = x;
+      drag.hasMoved ||= Math.abs(x - drag.x) >= PRESS_SLOP;
+      if (!drag.hasMoved || stopFrame !== null) return;
+      const preview = (): void => interaction.preview(drag.aim(drag.latest));
+      if (requestFrame === undefined) {
+        preview();
+        return;
+      }
+      stopFrame = requestFrame(() => {
+        stopFrame = null;
+        preview();
+      });
     },
     pointerUp: (x) => {
       if (gesture === null) return;
@@ -96,6 +118,8 @@ export default function createColumnResize({
         cancel();
         return;
       }
+      // What is committed is where it let go, not where a frame would draw.
+      dropFrame();
       gesture = null;
       interaction.preview(target);
       interaction.commit();

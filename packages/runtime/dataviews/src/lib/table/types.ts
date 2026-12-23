@@ -220,6 +220,12 @@ export type ColumnResizeConfig = {
   };
   /** Say how placing works, once it starts. */
   readonly onPlacing?: (() => void) | undefined;
+  /**
+   * Run a preview as the browser next draws; its answer calls it off. Moves
+   * between two frames are then one preview, at the last position. Left out,
+   * each move previews at once.
+   */
+  readonly requestFrame?: ((run: () => void) => () => void) | undefined;
 };
 
 /**
@@ -237,7 +243,7 @@ export type ColumnResize = {
   readonly state: ReadonlyChannel<"idle" | "dragging" | "placing">;
   /** A press on the handle. While placing, it ends that. */
   readonly pointerDown: (x: number) => void;
-  /** Call it once a frame at most. */
+  /** Tell it every move: one that leaves the slop and returns is a drag. */
   readonly pointerMove: (x: number) => void;
   readonly pointerUp: (x: number) => void;
   /**
@@ -246,7 +252,7 @@ export type ColumnResize = {
    */
   readonly place: (width: number | null) => void;
   /** True when the key moved the edge, or stopped moving it. */
-  readonly press: (key: KeyPress) => boolean;
+  readonly press: (press: Pick<KeyPress, "key">) => boolean;
   /** The pointer was lost, focus left the heading, or the handle goes. */
   readonly cancel: () => void;
 };
