@@ -8,6 +8,7 @@ type KeyEvent = {
   readonly metaKey: boolean;
   readonly altKey: boolean;
   readonly isComposing: boolean;
+  readonly keyCode: number;
 };
 
 /** The members of a text field its caret is read from. */
@@ -51,7 +52,9 @@ export default function readKeyPress(
     key: event.key,
     shift: event.shiftKey,
     modified: event.ctrlKey || event.metaKey || event.altKey,
-    composing: event.isComposing,
+    // Safari ends a composition before the Enter that confirms it, and marks
+    // that key 229.
+    composing: event.isComposing || event.keyCode === 229,
     caret: readCaret(field),
   };
 }

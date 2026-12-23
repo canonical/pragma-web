@@ -1,4 +1,9 @@
 import {
+  BAR_CLAUSE_CASES,
+  BAR_FOCUS_CASES,
+  BAR_NARROW_CASES,
+  BAR_QUICK_CASES,
+  BAR_STATE_CASES,
   ENDPOINT_CASES,
   FILTER_CASES,
   PAGINATION_CASES,
@@ -14,6 +19,11 @@ import { runCase } from "./runner/index.js";
 import type { Scenario } from "./types.js";
 
 const CASES = [
+  ...BAR_CLAUSE_CASES,
+  ...BAR_STATE_CASES,
+  ...BAR_FOCUS_CASES,
+  ...BAR_QUICK_CASES,
+  ...BAR_NARROW_CASES,
   ...SEARCH_CASES,
   ...FILTER_CASES,
   ...SORT_PANEL_CASES,

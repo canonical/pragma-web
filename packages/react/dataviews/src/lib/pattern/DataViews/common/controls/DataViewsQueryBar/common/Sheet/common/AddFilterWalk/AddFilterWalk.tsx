@@ -7,6 +7,7 @@ import type {
 import {
   assertInvariant,
   listConjuncts,
+  readKeyPress,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
@@ -389,8 +390,14 @@ export default function AddFilterWalk({
             dispatch({ type: "type", text: event.target.value })
           }
           onKeyDown={(event) => {
+            const { key, composing } = readKeyPress(
+              event.nativeEvent,
+              event.currentTarget,
+            );
+            // An input method's Enter and Escape are for its candidate.
+            if (composing) return;
             handleKeyDown(event);
-            if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+            if (key !== "Enter") return;
             event.preventDefault();
             addValue();
           }}
