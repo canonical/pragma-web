@@ -91,12 +91,7 @@ export type MemoryNavigation = Omit<NavigationAdapter, "spellHref"> & {
  * name may change or move before the first release.
  */
 export type WindowNavigationConfig = {
-  /**
-   * The platform it reads and navigates; the browser's frame when left out.
-   * A router over the browser's Navigation API must keep its view
-   * transitions: with `viewTransition: false` it mounts a page before the
-   * address moved, and a table mounted by Back then cancels it.
-   */
+  /** The platform it reads and navigates; the browser's frame when left out. */
   readonly platform?: PlatformLocation | undefined;
 };
 
@@ -133,8 +128,14 @@ export type PlatformLocation = {
       readonly keepsQuery?: boolean;
     },
   ) => void;
-  /** Its listener is handed the address moved to, as `getLocation` spells it. */
+  /**
+   * Its listener is handed the address moved to, as `getLocation` spells it.
+   * A platform that tells of a move before the address changed hands over
+   * `moved` as well: it resolves `true` once `getLocation` names that
+   * address, `false` if the move was cancelled or overtaken first, and never
+   * rejects. Without `moved` the address has moved already.
+   */
   readonly subscribe: (
-    listener: (location: string | URL) => void,
+    listener: (location: string | URL, moved?: Promise<boolean>) => void,
   ) => () => void;
 };
