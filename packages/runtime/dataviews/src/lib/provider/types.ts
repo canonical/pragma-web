@@ -322,7 +322,8 @@ export type ProviderHost<
    * Remove one refused parameter of the location — a filter or the search
    * a followed link carried — as the link to the URL without it does: the
    * location moves, entering history as a filter or the search does, and
-   * the query it then carries is read.
+   * the query it then carries is read. One the initial state carried leaves
+   * the refusals, and moves nothing.
    */
   readonly clearRefused: (parameter: string) => void;
   /**
@@ -563,7 +564,8 @@ export type LocationSync = PortRun & {
   /**
    * Remove one refused parameter from the location, entering history as
    * `history` says, and read the location that leaves: the move a link to
-   * the URL without that parameter makes.
+   * the URL without that parameter makes. One the location does not carry
+   * leaves the refusals alone.
    */
   readonly clearRefused: (parameter: string, history: HistoryMode) => void;
   /** Forget every refused parameter, those the provider was built with too. */

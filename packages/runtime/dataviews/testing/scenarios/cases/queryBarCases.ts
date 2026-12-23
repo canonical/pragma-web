@@ -833,18 +833,26 @@ export const BAR_STATE_CASES: readonly ScenarioCase[] = [
   },
   {
     id: "BAR.REFUSED.3",
-    title: "In memory a refused filter has a Clear too",
+    title: "In memory a refused filter has a Clear too, which removes it",
     part: "QueryBar",
     given: {
       records: HOSTS,
       query: "status=melted&pool=gpu",
       parts: QUERY_BAR,
     },
-    steps: [],
+    steps: [
+      {
+        check: {
+          refused: 1,
+          controls: [["button", "Clear status", { disabled: false }]],
+        },
+      },
+      { press: ["button", "Clear status"] },
+    ],
     expect: {
-      refused: 1,
+      refused: 0,
       filter: ["pool isAny gpu"],
-      controls: [["button", "Clear status", { disabled: false }]],
+      absent: [["button", "Clear status"]],
     },
   },
   {

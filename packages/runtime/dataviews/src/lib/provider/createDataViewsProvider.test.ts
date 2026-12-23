@@ -1561,7 +1561,7 @@ describe("createDataViewsProvider", () => {
       release();
     });
 
-    it("clears a refused search, and nothing the location does not carry", () => {
+    it("clears a refused search", () => {
       const navigation = createMemoryNavigation({ params: "q=a&q=b" });
       const provider = createDataViewsProvider({
         collection: machines,
@@ -1574,32 +1574,55 @@ describe("createDataViewsProvider", () => {
       expect(navigation.read().has("q")).toBe(false);
       expect(provider.store.query.state.get().refused).toEqual([]);
       release();
-      // A refusal kept from the snapshot names nothing the location carries.
-      const unlinked = createMemoryNavigation();
-      const snapshotted = createDataViewsProvider({
-        collection: machines,
-        source: createManualSource<Machine>({ capabilities: permissive })
-          .source,
-        navigation: unlinked,
-        initialState: { query: "status=melted" },
-      });
-      const stop = snapshotted.observe();
-      expect(snapshotted.store.query.state.get().refused).toHaveLength(1);
-      const before = unlinked.read().toString();
-      readProviderHost(snapshotted).clearRefused("status");
-      expect(unlinked.read().toString()).toBe(before);
-      stop();
     });
 
-    it("clears nothing the memory default does not carry", () => {
+    it("clears one clause the initial state was refused, which no location carries", () => {
+      const navigation = createMemoryNavigation();
       const provider = createDataViewsProvider({
         collection: machines,
         source: createManualSource<Machine>({ capabilities: permissive })
           .source,
-        initialState: { query: "status=melted" },
+        navigation,
+        initialState: { query: "status=melted&cpu__gte=many&q=web" },
       });
+      const listRefused = () =>
+        provider.store.query.state
+          .get()
+          .refused.map((issue) => issue.parameter);
+      const host = readProviderHost(provider);
+      expect(listRefused()).toEqual(["status", "cpu__gte"]);
+      // Unobserved, and observed: neither moves the location or the query.
+      host.clearRefused("status");
+      expect(listRefused()).toEqual(["cpu__gte"]);
+      expect(provider.store.query.state.get().slice.search).toBe("web");
+      const release = provider.observe();
+      expect(listRefused()).toEqual(["cpu__gte"]);
+      const before = navigation.read().toString();
+      host.clearRefused("cpu__gte");
+      expect(listRefused()).toEqual([]);
+      expect(navigation.read().toString()).toBe(before);
+      release();
+      // What was cleared is not read back by the next observation.
+      const stop = provider.observe();
+      expect(listRefused()).toEqual([]);
+      stop();
+    });
+
+    it("clears a refused clause of a location already spelled in full", () => {
+      const navigation = createMemoryNavigation({
+        params: "status=melted&page=1&size=50",
+      });
+      const provider = createDataViewsProvider({
+        collection: machines,
+        source: createManualSource<Machine>({ capabilities: permissive })
+          .source,
+        navigation,
+      });
+      const release = provider.observe();
       readProviderHost(provider).clearRefused("status");
-      expect(provider.store.query.state.get().refused).toHaveLength(1);
+      expect(navigation.read().toString()).toBe("page=1&size=50");
+      expect(provider.store.query.state.get().refused).toEqual([]);
+      release();
     });
 
     it("spells a query as the location carries it, and nothing without an href", () => {
