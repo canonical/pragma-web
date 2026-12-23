@@ -150,8 +150,8 @@ Draw the select, the buttons, a dialog for each of `dialogs`, and two status reg
 - **The platform opens the dialogs.** A button with `opensDialog` is an invoker of a native `dialog` (`commandfor`, `command="show-modal"`), and its press is told with `choose` as any other is. Focus then starts in the dialog and returns to the button.
 - **The machine closes them.** Close a dialog whose `open` is no longer true, and do it before you move focus.
 - **Tell `close` only of a dialog that is closed.** Chromium sends the event a frame late, and the dialog may be open again by then.
-- **A refused name is the input's own validity.** Set `refusal` with `setCustomValidity`, report it, and show it beside the input. Let the browser refuse an empty name before you call `submit`.
-- **The submit button carries `submitId`,** disabled while `pending`. The machine asks for focus on it when the command failed.
+- **A refused name is the input's own validity.** Set `refusal` with `setCustomValidity`, report it, focus the input, and show the words beside it. Clear it as the submit button is pressed, or the browser keeps the same name from being sent again. Let the browser refuse an empty name before you call `submit`.
+- **The submit button of a name dialog carries `submitId`,** disabled while `pending`. The machine asks for focus on it when the command failed.
 
 ## Long tables
 
@@ -163,7 +163,9 @@ Draw the select, the buttons, a dialog for each of `dialogs`, and two status reg
 4. As a resize observer reports rows, call `measure` with their border-box heights and one row's width, then `place`.
 5. After each drawing, call `settle`. Where `get()` is then no longer what you drew, draw again before the browser paints.
 
-Where `measure` or `settle` answers a number, scroll there and `place` again. Call `retain` with the row that focus enters, and with null as focus leaves the body, but not as only the window loses it. Set `aria-busy` from `measuring`, and `aria-rowcount` from all the entries. A server, and the first drawing over its page, draw `readAll()`.
+Where `measure` or `settle` answers a number, scroll there and `place` again. Call `retain` with the row that focus enters, and with null as focus leaves the body, but not as only the window loses it. Set `aria-busy` from `measuring`, and `aria-rowcount` to the number of all the entries and one more, for the header row. A server, and the first drawing over its page, draw `readAll()`.
+
+Turn the browser's own scroll anchoring off on the viewport (`overflow-anchor: none`), so that only one of the two holds the rows.
 
 Keep this out of what a table loads by itself: the application hands it over, as React's `virtualizeRows` does.
 
@@ -181,19 +183,20 @@ When scripts take over:
 - keep focus: a reader on a link that becomes a button must land on that button. Before the links go, note the `data-control` of the one with the focus; after, `moveFocus(part, { kind: "control", id })` finds the button;
 - keep what the reader did meanwhile: tell the machine of text typed in the query bar's entry with `type`, and of "More filters" opened with `setMoreOpen`.
 
-The framework knows which page it draws over: React reads the server's snapshot while it hydrates, and a Lit element finds its shadow root there before it ever drew. A part created after that has no server's page to match. Observe its machine before its first drawing, or that drawing shows links for a moment. A binding that must create it in a render can observe it and stop at once: the machine then knows, and nothing is left listening.
+Whether a part draws over a server's page: React reads the server's snapshot while it hydrates, and a Lit element finds its shadow root there before it calls `super.connectedCallback()`, which makes one where there is none. Svelte says it nowhere: your binding has to be told, or draws the server's links first every time. A part created after that has no server's page to match. Observe its machine before its first drawing, or that drawing shows links for a moment. A binding that must create it in a render can observe it and stop at once: the machine then knows, and nothing is left listening.
 
 ## The scenarios to pass
 
 `listScenarios()` answers every shared scenario: what a reader finds and does, said by role and name, and what must then hold. A binding passes when all of them do; `listScenarios(["QueryBar"])` answers those of one part, to start with.
 
-Write one function that mounts the page a scenario asks for and answers with a [`ScenarioDriver`](testing/scenarios/types.ts), which reaches that page. `createPageDriver` makes one of any page: hand it the container, and how your framework draws and hydrates ([`DrivenPage`](testing/scenarios/driver/types.ts)). It needs `@testing-library/dom`, an optional peer of the core. While the page is mounted, install `installLayoutStandIn` and `installResizeObserverStandIn`, since jsdom lays nothing out: `resize` goes through the second. Then:
+Write one function that mounts the page a scenario asks for and answers with a [`ScenarioDriver`](testing/scenarios/types.ts), which reaches that page. `createPageDriver` makes one of any page: hand it the container, and how your framework draws and hydrates ([`DrivenPage`](testing/scenarios/driver/types.ts)). It needs `@testing-library/dom`, an optional peer of the core. While the page is mounted, install `installLayoutStandIn` and `installResizeObserverStandIn`, since jsdom lays nothing out: `resize` goes through the second. It opens no dialog either: `standInDialogs` does. Then:
 
 ```ts
 import {
   installFakeClock,
   installPopoverStandIn,
   listScenarios,
+  standInDialogs,
 } from "@canonical/dataviews-core/testing";
 import { afterAll, beforeAll, describe, it } from "vitest";
 import mountScenario from "./mountScenario.js";
@@ -201,6 +204,7 @@ import mountScenario from "./mountScenario.js";
 describe("the shared scenarios", () => {
   let uninstall: () => void;
   beforeAll(() => {
+    standInDialogs();
     uninstall = installPopoverStandIn();
   });
   afterAll(() => uninstall());
@@ -214,7 +218,7 @@ describe("the shared scenarios", () => {
 
 - `scripts: false` asks for the server's page, and `hydrate` starts the scripts over it. It must throw where the two differ, in an attribute too. A framework that does not report every difference, as Lit and Svelte do not, needs its own check: compare the server's markup with a fresh first drawing's.
 - `innerHTML` attaches no declarative shadow root: put a server's page that has some in place with `attachMarkup`.
-- `flush` draws what it changed before it returns, so each step of the driver does. React has `act` and Svelte `flushSync`; in Lit, call `performUpdate()` on each element that waits, the nested ones too.
+- `flush` draws what it changed before it returns, so each step of the driver does. React has `act` and Svelte `flushSync`; in Lit, run `performUpdate()` of each element that waits, the nested ones too. It is `protected`, so your base element has to offer it.
 - `advance` lets 100 ms go by on the fake clock, the time the announcer joins words for.
 - A table's `columns` are plain lists. Hand them to your `createColumns` over the provider's collection, once for each table: a table takes no other list.
 - A provider the binding refuses must fail the mount.
