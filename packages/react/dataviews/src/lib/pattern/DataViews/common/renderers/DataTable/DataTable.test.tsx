@@ -82,23 +82,30 @@ import { virtualizeRows } from "../../../../../virtualization/index.js";
 import {
   DataViews,
   DataViewsFilters,
+  type DataViewsProps,
   DataViewsTable,
   useDataViews,
 } from "../../../index.js";
+import type { DataViewsTableProps } from "../DataViewsTable/index.js";
 import createColumns from "./createColumns.js";
-import DataTable from "./DataTable.js";
 import type { DataTableColumn } from "./index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status" },
+  ],
+});
 
 /** The same columns, neither offering a sort. */
-const unsortedColumns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name" },
-  { id: "status", header: "Status" },
-];
+const unsortedColumns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name" },
+    { field: "status", header: "Status" },
+  ],
+});
 
 /** A page of rows, as the manual source delivers one. */
 const buildSucceeded = (rows: readonly Machine[]): SourceDelivery<Machine> => ({
@@ -129,17 +136,29 @@ const fail = (source: ManualSource<Machine>, reason: string): void => {
   });
 };
 
+/** The columns a case declares, over the machine collection. */
+type MachineColumns = Parameters<
+  typeof createColumns<MachineFields, Machine>
+>[0]["columns"];
+
+/** What a case gives the machines' table, beside its provider. */
+type MachineTableProps = Omit<
+  DataViewsTableProps<MachineFields, Machine>,
+  "provider" | "messages" | "labels"
+> &
+  Pick<DataViewsProps<MachineFields, Machine>, "messages" | "labels">;
+
 /** A table whose source answers every request at once with `rows`. */
 const renderLoadedTable = (
   rows: readonly Machine[] = [
     buildMachine("m-1", "alpha"),
     buildMachine("m-2", "beta"),
   ],
-  extra: Partial<Parameters<typeof DataTable<MachineFields, Machine>>[0]> = {},
+  extra: Partial<MachineTableProps> = {},
 ) => {
   const { provider, source } = createMachineProvider({ rows });
   const view = render(
-    <DataTable
+    <DataViewsTable
       id="t"
       provider={provider}
       columns={columns}
@@ -160,11 +179,11 @@ const renderDeliveredTable = (
     buildMachine("m-1", "alpha"),
     buildMachine("m-2", "beta"),
   ],
-  extra: Partial<Parameters<typeof DataTable<MachineFields, Machine>>[0]> = {},
+  extra: Partial<MachineTableProps> = {},
 ) => {
   const { provider, source } = createMachineProvider();
   const view = render(
-    <DataTable
+    <DataViewsTable
       id="t"
       provider={provider}
       columns={columns}
@@ -176,7 +195,7 @@ const renderDeliveredTable = (
   return { provider, source, view };
 };
 
-describe("DataTable", () => {
+describe("DataViewsTable", () => {
   let uninstallPopovers: () => void;
   beforeAll(() => {
     uninstallPopovers = installPopoverStandIn();
@@ -186,14 +205,14 @@ describe("DataTable", () => {
   });
 
   it("carries no settings menu as a member", () => {
-    expect(Object.keys(DataTable)).toEqual([]);
+    expect(Object.keys(DataViewsTable)).toEqual([]);
   });
 
   it("refuses a value that is not a provider", () => {
     const notAProvider = {} as Provider;
     expect(() =>
       render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={notAProvider}
           columns={columns}
@@ -201,7 +220,7 @@ describe("DataTable", () => {
         />,
       ),
     ).toThrow(
-      "DataTable requires a provider created by createDataViewsProvider",
+      "DataViewsTable requires a provider created by createDataViewsProvider",
     );
   });
 
@@ -213,9 +232,11 @@ describe("DataTable", () => {
       columns: [{ field: "name", header: "Name" }],
     });
     expect(() =>
-      render(<DataTable provider={provider} columns={racked} label="Fleet" />),
+      render(
+        <DataViewsTable provider={provider} columns={racked} label="Fleet" />,
+      ),
     ).toThrow(
-      'DataTable was given columns declared over another collection, of fields "name"',
+      'DataViewsTable was given columns declared over another collection, of fields "name"',
     );
   });
 
@@ -227,7 +248,7 @@ describe("DataTable", () => {
       collection: machines,
       columns: [{ field: "name", header: "Name" }],
     });
-    render(<DataTable provider={provider} columns={own} label="Fleet" />);
+    render(<DataViewsTable provider={provider} columns={own} label="Fleet" />);
     expect(screen.getByRole("cell")).toHaveTextContent("alpha");
   });
 
@@ -382,7 +403,7 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha"), buildMachine("m-2", "beta")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={columns}
         label="Machines"
@@ -400,7 +421,7 @@ describe("DataTable", () => {
     const { provider } = createMachineProvider();
     const seen: (HTMLDivElement | null)[] = [];
     const { unmount } = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -424,7 +445,7 @@ describe("DataTable", () => {
     const seen: (HTMLDivElement | null)[] = [];
     let cleanups = 0;
     const { unmount } = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -456,7 +477,7 @@ describe("DataTable", () => {
           <button type="button" onClick={() => setTick(tick + 1)}>
             rerender
           </button>
-          <DataTable
+          <DataViewsTable
             id="t"
             provider={provider}
             columns={columns}
@@ -482,7 +503,7 @@ describe("DataTable", () => {
     const { provider } = createMachineProvider();
     const ref = createRef<HTMLDivElement>();
     const { unmount } = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -504,11 +525,14 @@ describe("DataTable", () => {
         buildMachine("m-2", "beta", "running", 8),
       ],
       {
-        columns: [
-          { id: "name", header: "Name" },
-          { id: "cores", header: "Cores" },
-          { id: "status", header: "Status" },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            { field: "cores", header: "Cores" },
+            { field: "status", header: "Status" },
+          ],
+        }),
       },
     );
     const cells = within(elementAt(screen.getAllByRole("row"), 1)).getAllByRole(
@@ -526,7 +550,12 @@ describe("DataTable", () => {
     // their own, over a source that answers with the one odd row.
     const oddities = createCollection({
       identify: (row: OddRecord) => row.id,
-      fields: [{ field: "ready", kind: "presence" }],
+      fields: [
+        { field: "ready", kind: "presence" },
+        { field: "big", kind: "number" },
+        { field: "shape", kind: "presence" },
+        { field: "missing", kind: "text" },
+      ],
     });
     const source = createManualSource<OddRecord>({
       capabilities: declareCapabilities(oddities, {}),
@@ -540,15 +569,18 @@ describe("DataTable", () => {
       source: source.source,
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "ready", header: "Ready" },
-          { id: "big", header: "Big" },
-          { id: "shape", header: "Shape" },
-          { id: "missing", header: "Missing" },
-        ]}
+        columns={createColumns({
+          collection: oddities,
+          columns: [
+            { field: "ready", header: "Ready" },
+            { field: "big", header: "Big" },
+            { field: "shape", header: "Shape" },
+            { field: "missing", header: "Missing" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -561,7 +593,10 @@ describe("DataTable", () => {
 
   it("reads the record field a column names instead of its own id", () => {
     renderLoadedTable([buildMachine("m-1", "alpha")], {
-      columns: [{ id: "machine-name", header: "Name", field: "name" }],
+      columns: createColumns({
+        collection: machines,
+        columns: [{ id: "machine-name", header: "Name", field: "name" }],
+      }),
     });
     expect(elementAt(screen.getAllByRole("cell"), 0).textContent).toBe("alpha");
   });
@@ -580,7 +615,10 @@ describe("DataTable", () => {
       );
     };
     renderLoadedTable([buildMachine("m-1", "alpha", "failed")], {
-      columns: [{ id: "status", header: "Status", cell: Badge }],
+      columns: createColumns({
+        collection: machines,
+        columns: [{ field: "status", header: "Status", cell: Badge }],
+      }),
     });
     expect(screen.getByTestId("m-1-status").textContent).toBe(
       "failed of alpha",
@@ -655,10 +693,10 @@ describe("DataTable", () => {
   const renderOrderingTable = (
     terms: number | null,
     defaultSort: readonly SortTerm<MachineFieldName>[] = [],
-    columnsInView: readonly DataTableColumn[] = [
-      { id: "name", header: "Name", sortable: true },
-      { id: "status", header: "Status", sortable: true },
-      { id: "cores", header: "Cores", sortable: true },
+    columnsInView: MachineColumns = [
+      { field: "name", header: "Name", sortable: true },
+      { field: "status", header: "Status", sortable: true },
+      { field: "cores", header: "Cores", sortable: true },
     ],
   ) => {
     const { provider, source } = createMachineProvider({
@@ -669,10 +707,13 @@ describe("DataTable", () => {
       capabilities: declareMachineOrdering(terms, defaultSort),
     });
     const view = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={columnsInView}
+        columns={createColumns({
+          collection: machines,
+          columns: columnsInView,
+        })}
         label="Machines"
       />,
     );
@@ -874,13 +915,16 @@ describe("DataTable", () => {
           : [],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -1006,7 +1050,7 @@ describe("DataTable", () => {
     expect(orderingsOfOne).toHaveLength(7);
     expect(orderingsOfTwo).toHaveLength(31);
     const layouts: readonly {
-      readonly columns: readonly DataTableColumn[];
+      readonly columns: MachineColumns;
       readonly hidden: readonly string[];
       readonly order: readonly string[];
       /** The label of the first rendered column showing each field. */
@@ -1014,10 +1058,15 @@ describe("DataTable", () => {
     }[] = [
       {
         columns: [
-          { id: "again", header: "Name again", field: "name", sortable: true },
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores", sortable: true },
+          {
+            id: "again",
+            header: "Name again",
+            field: "name",
+            sortable: true,
+          },
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+          { field: "cores", header: "Cores", sortable: true },
         ],
         hidden: [],
         order: [],
@@ -1025,9 +1074,9 @@ describe("DataTable", () => {
       },
       {
         columns: [
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status" },
-          { id: "cores", header: "Cores", sortable: true },
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status" },
+          { field: "cores", header: "Cores", sortable: true },
         ],
         hidden: [],
         order: [],
@@ -1035,9 +1084,9 @@ describe("DataTable", () => {
       },
       {
         columns: [
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores", sortable: true },
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+          { field: "cores", header: "Cores", sortable: true },
         ],
         hidden: ["status"],
         order: [],
@@ -1046,10 +1095,15 @@ describe("DataTable", () => {
       {
         // The first of two columns over one field hidden: the other claims.
         columns: [
-          { id: "again", header: "Name again", field: "name", sortable: true },
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores", sortable: true },
+          {
+            id: "again",
+            header: "Name again",
+            field: "name",
+            sortable: true,
+          },
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+          { field: "cores", header: "Cores", sortable: true },
         ],
         hidden: ["again"],
         order: [],
@@ -1059,10 +1113,15 @@ describe("DataTable", () => {
         // The two reordered: the one rendered first claims, not the one
         // declared first.
         columns: [
-          { id: "again", header: "Name again", field: "name", sortable: true },
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores", sortable: true },
+          {
+            id: "again",
+            header: "Name again",
+            field: "name",
+            sortable: true,
+          },
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+          { field: "cores", header: "Cores", sortable: true },
         ],
         hidden: [],
         order: ["name", "again", "status", "cores"],
@@ -1072,9 +1131,9 @@ describe("DataTable", () => {
         // Moved and hidden as the settings menu leaves them: a column moved
         // first claims, and a hidden one claims nothing wherever it stood.
         columns: [
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores", sortable: true },
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+          { field: "cores", header: "Cores", sortable: true },
         ],
         hidden: ["name"],
         order: ["status", "cores", "name"],
@@ -1179,9 +1238,9 @@ describe("DataTable", () => {
       null,
       [],
       [
-        { id: "name", header: "Name", sortable: true },
+        { field: "name", header: "Name", sortable: true },
         { id: "again", header: "Name again", field: "name", sortable: true },
-        { id: "status", header: "Status", sortable: true },
+        { field: "status", header: "Status", sortable: true },
       ],
     );
     act(() => {
@@ -1211,8 +1270,8 @@ describe("DataTable", () => {
       null,
       [],
       [
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status" },
+        { field: "name", header: "Name", sortable: true },
+        { field: "status", header: "Status" },
       ],
     );
     act(() => {
@@ -1241,10 +1300,13 @@ describe("DataTable", () => {
         capabilities: declareMachineOrdering(3),
       }).provider;
     const buildTable = (provider: Provider) => (
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />
     );
@@ -1383,9 +1445,9 @@ describe("DataTable", () => {
       3,
       [],
       [
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status" },
-        { id: "cores", header: "Cores", hideable: false },
+        { field: "name", header: "Name", sortable: true },
+        { field: "status", header: "Status" },
+        { field: "cores", header: "Cores", hideable: false },
       ],
     );
     expect(
@@ -1408,8 +1470,8 @@ describe("DataTable", () => {
   });
 
   /** Columns that offer no control of their own, and alone no header menu. */
-  const plainName: DataTableColumn = { id: "name", header: "Name" };
-  const plainStatus: DataTableColumn = { id: "status", header: "Status" };
+  const plainName = { field: "name", header: "Name" } as const;
+  const plainStatus = { field: "status", header: "Status" } as const;
 
   it("is a tab stop where no control inside takes focus", () => {
     renderOrderingTable(3, [], [plainName]);
@@ -1422,14 +1484,24 @@ describe("DataTable", () => {
     [
       string,
       {
-        readonly columns?: readonly DataTableColumn[];
+        readonly columns?: MachineColumns;
         readonly selectable?: boolean;
         readonly settings?: ReactElement;
       },
     ]
   >([
-    ["a sortable column", { columns: [{ ...plainName, sortable: true }] }],
-    ["a resizable column", { columns: [{ ...plainName, resizable: true }] }],
+    [
+      "a sortable column",
+      {
+        columns: [{ ...plainName, sortable: true }],
+      },
+    ],
+    [
+      "a resizable column",
+      {
+        columns: [{ ...plainName, resizable: true }],
+      },
+    ],
     ["selection", { selectable: true }],
     ["settings and header menus", { settings: <DataTableSettingsMenu /> }],
   ])("is no tab stop with %s", (_, props) => {
@@ -1438,12 +1510,15 @@ describe("DataTable", () => {
       capabilities: declareMachineOrdering(3, []),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
         {...props}
-        columns={[...(props.columns ?? [plainName]), plainStatus]}
+        columns={createColumns({
+          collection: machines,
+          columns: [...(props.columns ?? [plainName]), plainStatus],
+        })}
       />,
     );
     expect(screen.getByRole("table", { name: "Machines" })).toHaveAttribute(
@@ -1479,12 +1554,12 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     const renderTable = (selectable: boolean) => (
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
         selectable={selectable}
-        columns={[plainName]}
+        columns={createColumns({ collection: machines, columns: [plainName] })}
       />
     );
     const view = render(renderTable(false));
@@ -1506,7 +1581,12 @@ describe("DataTable", () => {
       );
     const { provider, source } = renderDeliveredTable(
       [buildMachine("m-1", "alpha", "failed")],
-      { columns: [{ ...plainStatus, cell: LinkRunning }] },
+      {
+        columns: createColumns({
+          collection: machines,
+          columns: [{ ...plainStatus, cell: LinkRunning }],
+        }),
+      },
     );
     const table = screen.getByRole("table", { name: "Machines" });
     await waitFor(() => expect(table).toHaveAttribute("tabindex", "0"));
@@ -1531,7 +1611,12 @@ describe("DataTable", () => {
     );
     const { provider, source } = renderDeliveredTable(
       [buildMachine("m-1", "alpha", "failed")],
-      { columns: [{ ...plainStatus, cell: ActRunning }] },
+      {
+        columns: createColumns({
+          collection: machines,
+          columns: [{ ...plainStatus, cell: ActRunning }],
+        }),
+      },
     );
     const table = screen.getByRole("table", { name: "Machines" });
     await waitFor(() => expect(table).toHaveAttribute("tabindex", "0"));
@@ -1555,12 +1640,12 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     const renderTable = (selectable: boolean) => (
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
         selectable={selectable}
-        columns={[plainName]}
+        columns={createColumns({ collection: machines, columns: [plainName] })}
       />
     );
     const view = render(renderTable(false));
@@ -1578,14 +1663,14 @@ describe("DataTable", () => {
     renderOrderingTable(
       3,
       [],
-      [{ id: "name", header: "Name", hideable: false }],
+      [{ field: "name", header: "Name", hideable: false }],
     );
     expect(
       screen.queryByRole("button", { name: "Column options for Name" }),
     ).toBeNull();
     cleanup();
     // The last column shown, hideable, with nowhere to move: nothing either.
-    renderOrderingTable(3, [], [{ id: "name", header: "Name" }]);
+    renderOrderingTable(3, [], [{ field: "name", header: "Name" }]);
     expect(
       screen.queryByRole("button", { name: "Column options for Name" }),
     ).toBeNull();
@@ -1595,8 +1680,8 @@ describe("DataTable", () => {
       3,
       [],
       [
-        { id: "name", header: "Name", hideable: false },
-        { id: "status", header: "Status", hideable: false },
+        { field: "name", header: "Name", hideable: false },
+        { field: "status", header: "Status", hideable: false },
       ],
     );
     await openMenuOf("Name");
@@ -1611,9 +1696,9 @@ describe("DataTable", () => {
       3,
       [],
       [
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status" },
-        { id: "cores", header: "Cores", sortable: true },
+        { field: "name", header: "Name", sortable: true },
+        { field: "status", header: "Status" },
+        { field: "cores", header: "Cores", sortable: true },
       ],
     );
     const slice = provider.store.query.state.get().slice;
@@ -1639,8 +1724,8 @@ describe("DataTable", () => {
       3,
       [],
       [
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status" },
+        { field: "name", header: "Name", sortable: true },
+        { field: "status", header: "Status" },
       ],
     );
     act(() => {
@@ -1660,10 +1745,10 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[]}
+        columns={createColumns({ collection: machines, columns: [] })}
         label="Machines"
         settings={<DataTableSettingsMenu />}
       />,
@@ -1681,9 +1766,9 @@ describe("DataTable", () => {
       3,
       [],
       [
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status" },
-        { id: "cores", header: "Cores" },
+        { field: "name", header: "Name", sortable: true },
+        { field: "status", header: "Status" },
+        { field: "cores", header: "Cores" },
       ],
     );
     const slice = provider.store.query.state.get().slice;
@@ -1718,14 +1803,17 @@ describe("DataTable", () => {
       capabilities: declareMachineOrdering(1),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true, resizable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true, resizable: true },
+            { field: "status", header: "Status", sortable: true },
+            { field: "cores", header: "Cores" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -1796,10 +1884,13 @@ describe("DataTable", () => {
       }),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />,
     );
@@ -1857,7 +1948,7 @@ describe("DataTable", () => {
   it("renders pending in place of the rows, silently, before any arrive", () => {
     const { provider, source } = createMachineProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -1874,7 +1965,7 @@ describe("DataTable", () => {
   it("renders a failure in place of the rows, and announces it", () => {
     const { provider, source } = createMachineProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -1980,7 +2071,7 @@ describe("DataTable", () => {
     // A new renderer while a status shows is shown at once: the body is
     // not held behind the one it was mounted with.
     view.rerender(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -2120,10 +2211,13 @@ describe("DataTable", () => {
       <DataViews provider={provider}>
         <DataViewsTable
           id="t"
-          columns={[
-            { id: "name", header: "Name", cell: Host },
-            { id: "status", header: "Status", cell: Status },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name", cell: Host },
+              { field: "status", header: "Status", cell: Status },
+            ],
+          })}
           label="Machines"
           selectable
         />
@@ -2147,10 +2241,13 @@ describe("DataTable", () => {
     const { source } = renderDeliveredTable(
       [buildMachine("m-1", "alpha"), buildMachine("m-2", "beta")],
       {
-        columns: [
-          { id: "name", header: "Name", cell: Probe },
-          { id: "status", header: "Status", cell: Probe },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", cell: Probe },
+            { field: "status", header: "Status", cell: Probe },
+          ],
+        }),
       },
     );
     renders.length = 0;
@@ -2177,15 +2274,18 @@ describe("DataTable", () => {
           <button type="button" onClick={() => setTick(tick + 1)}>
             rerender
           </button>
-          <DataTable
+          <DataViewsTable
             id="t"
             provider={provider}
             // Rebuilt on every render: content, not array identity, keys the
             // rows' channels, so none may be made again.
-            columns={[
-              { id: "name", header: "Name", cell: Probe },
-              { id: "status", header: "Status", cell: Probe },
-            ]}
+            columns={createColumns({
+              collection: machines,
+              columns: [
+                { field: "name", header: "Name", cell: Probe },
+                { field: "status", header: "Status", cell: Probe },
+              ],
+            })}
             label="Machines"
           />
         </>
@@ -2224,10 +2324,17 @@ describe("DataTable", () => {
         .map((header) => header.querySelector(".label")?.textContent),
     ).toEqual(["Name", "Status"]);
     view.rerender(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[...columns, { id: "cores", header: "Cores" }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status" },
+            { field: "cores", header: "Cores" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -2251,7 +2358,12 @@ describe("DataTable", () => {
     };
     const { provider, source, view } = renderDeliveredTable(
       [buildMachine("m-1", "alpha")],
-      { columns: [{ id: "name", header: "Name", cell: Probe }] },
+      {
+        columns: createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", cell: Probe }],
+        }),
+      },
     );
     view.unmount();
     // The last observer left, so the source was released with it.
@@ -2275,20 +2387,20 @@ describe("DataTable", () => {
     silenceRenderErrors();
     expect(() =>
       render(
-        <DataTable
+        <DataViewsTable
           provider={provider}
           columns={columns}
           label="Machines"
           settings={<DataTableSettingsMenu />}
         />,
       ),
-    ).toThrow("DataTable takes an id with settings");
+    ).toThrow("DataViewsTable takes an id with settings");
   });
 
   it("draws its id on the table element", () => {
     const { provider } = createMachineProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="machines"
         provider={provider}
         columns={columns}
@@ -2305,12 +2417,15 @@ describe("DataTable", () => {
     const { provider } = createMachineProvider();
     provider.store.preferences.arrange({ "table.table.hidden": ["status"] });
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", resizable: true },
-          { id: "status", header: "Status" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", resizable: true },
+            { field: "status", header: "Status" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -2334,19 +2449,22 @@ describe("DataTable", () => {
     const { provider } = createMachineProvider({
       persistor: createStandInPersistor({ patchPresentation }),
     });
-    const resizable: readonly DataTableColumn[] = [
-      { id: "name", header: "Name", resizable: true },
-      { id: "status", header: "Status" },
-    ];
+    const resizable = createColumns({
+      collection: machines,
+      columns: [
+        { field: "name", header: "Name", resizable: true },
+        { field: "status", header: "Status" },
+      ],
+    });
     render(
       <>
-        <DataTable
+        <DataViewsTable
           id="machines"
           provider={provider}
           columns={resizable}
           label="Machines"
         />
-        <DataTable
+        <DataViewsTable
           id="elsewhere"
           provider={provider}
           columns={resizable}
@@ -2392,13 +2510,16 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "constructor", header: "Name", field: "name" },
-          { id: "status", header: "Status" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { id: "constructor", header: "Name", field: "name" },
+            { field: "status", header: "Status" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -2415,14 +2536,17 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", hideable: false },
-          { id: "status", header: "Status" },
-          { id: "cores", header: "Cores" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", hideable: false },
+            { field: "status", header: "Status" },
+            { field: "cores", header: "Cores" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -2470,13 +2594,13 @@ describe("DataTable", () => {
     });
     const { unmount } = render(
       <>
-        <DataTable
+        <DataViewsTable
           id="machines"
           provider={provider}
           columns={columns}
           label="Machines"
         />
-        <DataTable
+        <DataViewsTable
           id="elsewhere"
           provider={provider}
           columns={columns}
@@ -2554,17 +2678,24 @@ describe("DataTable", () => {
     try {
       const { provider } = createMachineProvider();
       const renderView = (selectable: boolean) => (
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[
-            { id: "name", header: "Name", sizing: { kind: "fixed", px: 100 } },
-            {
-              id: "status",
-              header: "Status",
-              sizing: { kind: "flex", weight: 1, minPx: 50 },
-            },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              {
+                field: "name",
+                header: "Name",
+                sizing: { kind: "fixed", px: 100 },
+              },
+              {
+                field: "status",
+                header: "Status",
+                sizing: { kind: "flex", weight: 1, minPx: 50 },
+              },
+            ],
+          })}
           label="Machines"
           selectable={selectable}
         />
@@ -2600,10 +2731,10 @@ describe("DataTable", () => {
     // `none` would invalidate the stylesheet's selectable template; with
     // nothing published, the selection track stands alone.
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={createMachineProvider().provider}
-        columns={[]}
+        columns={createColumns({ collection: machines, columns: [] })}
         label="Machines"
         selectable
       />,
@@ -2632,17 +2763,24 @@ describe("DataTable", () => {
     try {
       const { provider } = createMachineProvider();
       const { unmount } = render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[
-            { id: "name", header: "Name", sizing: { kind: "fixed", px: 100 } },
-            {
-              id: "status",
-              header: "Status",
-              sizing: { kind: "flex", weight: 1, minPx: 50 },
-            },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              {
+                field: "name",
+                header: "Name",
+                sizing: { kind: "fixed", px: 100 },
+              },
+              {
+                field: "status",
+                header: "Status",
+                sizing: { kind: "flex", weight: 1, minPx: 50 },
+              },
+            ],
+          })}
           label="Machines"
         />,
       );
@@ -2670,15 +2808,18 @@ describe("DataTable", () => {
 
   it("resizes a column from its header, publishing new tracks", () => {
     renderLoadedTable([buildMachine("m-1", "alpha")], {
-      columns: [
-        {
-          id: "name",
-          header: "Name",
-          resizable: true,
-          sizing: { kind: "flex", weight: 1, minPx: 50 },
-        },
-        { id: "status", header: "Status" },
-      ],
+      columns: createColumns({
+        collection: machines,
+        columns: [
+          {
+            field: "name",
+            header: "Name",
+            resizable: true,
+            sizing: { kind: "flex", weight: 1, minPx: 50 },
+          },
+          { field: "status", header: "Status" },
+        ],
+      }),
     });
     const handle = screen.getByRole("separator");
     expect(handle).toHaveAccessibleName("Name");
@@ -2698,15 +2839,18 @@ describe("DataTable", () => {
     });
     try {
       const { provider } = renderLoadedTable([buildMachine("m-1", "alpha")], {
-        columns: [
-          {
-            id: "name",
-            header: "Name",
-            resizable: true,
-            sizing: { kind: "flex", weight: 1, minPx: 50 },
-          },
-          { id: "status", header: "Status" },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            {
+              field: "name",
+              header: "Name",
+              resizable: true,
+              sizing: { kind: "flex", weight: 1, minPx: 50 },
+            },
+            { field: "status", header: "Status" },
+          ],
+        }),
       });
       fireEvent.pointerDown(screen.getByRole("separator"), {
         isPrimary: true,
@@ -2744,7 +2888,7 @@ describe("DataTable", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     const { container } = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={unsortedColumns}
@@ -2782,7 +2926,7 @@ describe("DataTable", () => {
     try {
       const { unmount } = render(
         <StrictMode>
-          <DataTable
+          <DataViewsTable
             id="t"
             provider={provider}
             // Sortable columns: a header menu mounts only while open, so a
@@ -2825,7 +2969,7 @@ describe("DataTable", () => {
     const { provider, source } = createMachineProvider();
     const table = (
       <StrictMode>
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}
@@ -2867,7 +3011,7 @@ describe("DataTable", () => {
       </DataViews>,
     );
     const standalone = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -2912,16 +3056,19 @@ describe("DataTable", () => {
     renderLoadedTable(
       [buildMachine("m-1", "alpha"), buildMachine("m-2", "beta")],
       {
-        columns: [
-          {
-            id: "name",
-            header: "Name",
-            cell: Probe,
-            resizable: true,
-            sizing: { kind: "flex", weight: 1, minPx: 50 },
-          },
-          { id: "status", header: "Status", cell: Probe },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            {
+              field: "name",
+              header: "Name",
+              cell: Probe,
+              resizable: true,
+              sizing: { kind: "flex", weight: 1, minPx: 50 },
+            },
+            { field: "status", header: "Status", cell: Probe },
+          ],
+        }),
       },
     );
     renders.length = 0;
@@ -2940,10 +3087,13 @@ describe("DataTable", () => {
     const { provider, view } = renderLoadedTable(
       [buildMachine("m-1", "alpha")],
       {
-        columns: [
-          { id: "name", header: "Name", resizable: true },
-          { id: "status", header: "Status", resizable: true },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", resizable: true },
+            { field: "status", header: "Status", resizable: true },
+          ],
+        }),
       },
     );
     // Status declares itself resizable, but no column follows it to trade
@@ -2951,10 +3101,13 @@ describe("DataTable", () => {
     expect(screen.getAllByRole("separator")).toHaveLength(1);
     expect(screen.getByRole("separator")).toHaveAccessibleName("Name");
     view.rerender(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", resizable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", resizable: true }],
+        })}
         label="Machines"
       />,
     );
@@ -2980,22 +3133,25 @@ describe("DataTable", () => {
     try {
       const { provider } = createMachineProvider();
       render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[
-            {
-              id: "name",
-              header: "Name",
-              resizable: true,
-              sizing: { kind: "fixed", px: 100 },
-            },
-            {
-              id: "status",
-              header: "Status",
-              sizing: { kind: "flex", weight: 1, minPx: 100 },
-            },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              {
+                field: "name",
+                header: "Name",
+                resizable: true,
+                sizing: { kind: "fixed", px: 100 },
+              },
+              {
+                field: "status",
+                header: "Status",
+                sizing: { kind: "flex", weight: 1, minPx: 100 },
+              },
+            ],
+          })}
           label="Machines"
         />,
       );
@@ -3056,17 +3212,20 @@ describe("DataTable", () => {
         notified.length = 0;
         const { provider } = createMachineProvider();
         const view = render(
-          <DataTable
+          <DataViewsTable
             id="t"
             provider={provider}
-            columns={[
-              {
-                id: "name",
-                header: "Name",
-                sizing: { kind: "fixed", px: 100 },
-              },
-              { id: "status", header: "Status", sizing },
-            ]}
+            columns={createColumns({
+              collection: machines,
+              columns: [
+                {
+                  field: "name",
+                  header: "Name",
+                  sizing: { kind: "fixed", px: 100 },
+                },
+                { field: "status", header: "Status", sizing },
+              ],
+            })}
             label="Machines"
           />,
         );
@@ -3098,15 +3257,18 @@ describe("DataTable", () => {
 
   it("holds every resize to the column's declared bounds", () => {
     renderLoadedTable([buildMachine("m-1", "alpha")], {
-      columns: [
-        {
-          id: "name",
-          header: "Name",
-          resizable: true,
-          sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 80 },
-        },
-        { id: "status", header: "Status" },
-      ],
+      columns: createColumns({
+        collection: machines,
+        columns: [
+          {
+            field: "name",
+            header: "Name",
+            resizable: true,
+            sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 80 },
+          },
+          { field: "status", header: "Status" },
+        ],
+      }),
     });
     const handle = screen.getByRole("separator");
     const readTracks = (): string =>
@@ -3132,15 +3294,18 @@ describe("DataTable", () => {
     });
     try {
       renderLoadedTable([buildMachine("m-1", "alpha")], {
-        columns: [
-          {
-            id: "name",
-            header: "Name",
-            resizable: true,
-            sizing: { kind: "fixed", px: 100 },
-          },
-          { id: "status", header: "Status" },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            {
+              field: "name",
+              header: "Name",
+              resizable: true,
+              sizing: { kind: "fixed", px: 100 },
+            },
+            { field: "status", header: "Status" },
+          ],
+        }),
       });
       const table = screen.getByRole("table", { name: "Machines" });
       const handle = screen.getByRole("separator");
@@ -3201,10 +3366,13 @@ describe("DataTable", () => {
     // The declaration is the source's own, read through the provider: a
     // column asking for sorting on a field outside it gets no control.
     renderLoadedTable(undefined, {
-      columns: [
-        { id: "name", header: "Name", sortable: true },
-        { id: "status", header: "Status", sortable: true },
-      ],
+      columns: createColumns({
+        collection: machines,
+        columns: [
+          { field: "name", header: "Name", sortable: true },
+          { field: "status", header: "Status", sortable: true },
+        ],
+      }),
     });
     const headers = screen.getAllByRole("columnheader");
     const name = elementAt(headers, 0);
@@ -3224,7 +3392,7 @@ describe("DataTable", () => {
       },
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -3252,10 +3420,16 @@ describe("DataTable", () => {
     fail(source, "offline");
     const statusMessage = screen.getByRole("status");
     view.rerender(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[...columns]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status" },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -3332,20 +3506,26 @@ describe("DataTable", () => {
   describe("accessibility", () => {
     it("has no axe violation over loaded rows with sorting and resizing offered", async () => {
       const { view } = renderLoadedTable(undefined, {
-        columns: [
-          { id: "name", header: "Name", sortable: true, resizable: true },
-          { id: "status", header: "Status" },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true, resizable: true },
+            { field: "status", header: "Status" },
+          ],
+        }),
       });
       await expectNoAxeViolations(view.container);
     });
 
     it("has no axe violation while a column's edge is being placed", async () => {
       const { view } = renderLoadedTable(undefined, {
-        columns: [
-          { id: "name", header: "Name", sortable: true, resizable: true },
-          { id: "status", header: "Status" },
-        ],
+        columns: createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true, resizable: true },
+            { field: "status", header: "Status" },
+          ],
+        }),
       });
       const handle = screen.getByRole("separator");
       fireEvent.pointerDown(handle, { isPrimary: true, clientX: 100 });
@@ -3379,14 +3559,17 @@ describe("DataTable", () => {
         capabilities: declareMachineOrdering(2),
       });
       const view = render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[
-            { id: "name", header: "Name", sortable: true },
-            { id: "status", header: "Status", sortable: true },
-            { id: "cores", header: "Cores" },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name", sortable: true },
+              { field: "status", header: "Status", sortable: true },
+              { field: "cores", header: "Cores" },
+            ],
+          })}
           label="Machines"
         />,
       );
@@ -3405,7 +3588,7 @@ describe("DataTable", () => {
     it("has no axe violation while rows are pending, and once they have failed", async () => {
       const { provider, source } = createMachineProvider();
       const view = render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}
@@ -3426,7 +3609,7 @@ describe("DataTable", () => {
       const markup = (
         <DataViews provider={provider}>
           <DataViewsFilters />
-          <DataTable
+          <DataViewsTable
             id="t"
             provider={provider}
             columns={columns}
@@ -3455,7 +3638,7 @@ describe("DataTable", () => {
         rows: [buildMachine("m-1", "alpha")],
       });
       const view = render(
-        <DataTable
+        <DataViewsTable
           provider={provider}
           columns={columns}
           label="Machines"
@@ -3476,14 +3659,17 @@ describe("DataTable", () => {
       });
       const container = document.createElement("div");
       container.innerHTML = renderToString(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[
-            { id: "name", header: "Name", sortable: true },
-            { id: "status", header: "Status", sortable: true },
-            { id: "cores", header: "Cores" },
-          ]}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name", sortable: true },
+              { field: "status", header: "Status", sortable: true },
+              { field: "cores", header: "Cores" },
+            ],
+          })}
           label="Machines"
         />,
       );

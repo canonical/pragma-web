@@ -11,6 +11,7 @@ import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "react";
@@ -19,7 +20,7 @@ import {
   declareMachineOrdering,
   openMenuFrom,
 } from "../../../testing/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsSortPanel,
@@ -27,11 +28,14 @@ import {
 } from "../../lib/pattern/DataViews/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-  { id: "cores", header: "Cores", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+    { field: "cores", header: "Cores", sortable: true },
+  ],
+});
 
 /**
  * Choose one item from the table's settings menu: the trigger read within

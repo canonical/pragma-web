@@ -8,22 +8,24 @@ const readCode = (config: Parameters<typeof showConsumerCode>[0]): string =>
 describe("showConsumerCode", () => {
   it("shows tsx", () => {
     expect(
-      showConsumerCode({ parts: ["DataTable"], render: "<DataTable />" }).docs
-        .source.language,
+      showConsumerCode({
+        parts: ["DataViewsTable"],
+        render: "<DataViewsTable />",
+      }).docs.source.language,
     ).toBe("tsx");
   });
 
   it("wires the machines over a local array by default", () => {
     const code = readCode({
-      parts: ["DataViews", "DataTable"],
+      parts: ["DataViews", "DataViewsTable"],
       render:
-        "<DataViews provider={provider}>\n\n  <DataTable />\n</DataViews>",
+        "<DataViews provider={provider}>\n\n  <DataViewsTable />\n</DataViews>",
     });
     expect(code).toBe(`import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { DataViews, DataTable } from "@canonical/dataviews-react";
+import { DataViews, DataViewsTable } from "@canonical/dataviews-react";
 import { useState } from "react";
 import { machineCollection, machines } from "./machines.js";
 
@@ -42,7 +44,7 @@ export function Machines() {
   return (
     <DataViews provider={provider}>
 
-      <DataTable />
+      <DataViewsTable />
     </DataViews>
   );
 }`);
@@ -83,10 +85,10 @@ export function Machines() {
 
   it("names the core's functions and types the declarations use", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       core: ["createCollection"],
       coreTypes: ["Query"],
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).toContain(
       "  createDataViewsProvider,\n  createCollection,\n  type Query,\n}",
@@ -95,9 +97,9 @@ export function Machines() {
 
   it("imports no array source a custom source does not use", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       source: "createRestSource()",
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).not.toContain("createArraySource,");
     expect(code).toContain("source: createRestSource(),");
@@ -105,9 +107,9 @@ export function Machines() {
 
   it("gives the provider the browser's store", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       store: true,
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).toContain(
       'import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";',
@@ -120,11 +122,11 @@ export function Machines() {
 
   it("carries the starting query, navigation and facets", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       query: "status=failed",
       navigation: "createWindowNavigation()",
       facets: ["status", "cores"],
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).toContain("      navigation: createWindowNavigation(),");
     expect(code).toContain('      initialState: { query: "status=failed" },');
@@ -133,9 +135,9 @@ export function Machines() {
 
   it("issues the commands once the provider is built", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       prepare: "provider.refresh();",
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).toContain("const [provider] = useState(() => {");
     expect(code).toContain(
@@ -145,9 +147,9 @@ export function Machines() {
 
   it("gives a source that runs actions the runner built over it", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       source: "createArraySource({\n  rows: machines,\n  runAction: run,\n})",
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).toContain("  createActionRunner,\n");
     expect(code).toContain(
@@ -161,11 +163,11 @@ export function Machines() {
 
   it("places further imports, declarations and hooks", () => {
     const code = readCode({
-      parts: ["DataTable"],
+      parts: ["DataViewsTable"],
       imports: 'import { racks } from "./racks.js";',
       declarations: "const columns = [];",
       hooks: ["useMemo"],
-      render: "<DataTable />",
+      render: "<DataViewsTable />",
     });
     expect(code).toContain('import { useState, useMemo } from "react";');
     expect(code).toContain('import { racks } from "./racks.js";');

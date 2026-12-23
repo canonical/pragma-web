@@ -12,6 +12,7 @@ import {
   buildMachine,
   createMachineProvider,
   installFakeClock,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,13 +21,16 @@ import {
   readAnnouncements,
 } from "../../../testing/index.js";
 import { COALESCE_DELAY_MS } from "../../lib/common/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+  ],
+});
 
 // What counts as one moment is this case's subject, so it decides the time.
 beforeEach(() => {
@@ -40,7 +44,7 @@ describe("regression 0061 — an ordering was read as it passed through", () => 
       capabilities: declareMachineOrdering(2),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}

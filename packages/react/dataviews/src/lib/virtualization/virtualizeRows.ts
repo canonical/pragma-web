@@ -3,13 +3,13 @@ import { VIRTUALIZED } from "./constants.js";
 import type { DataTableVirtualization, VirtualRowsConfig } from "./types.js";
 
 /**
- * Mount only the rows near a DataTable's viewport, however many rows its
+ * Mount only the rows near a DataViewsTable's viewport, however many rows its
  * result window holds.
  *
  * ```tsx
  * const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
  *
- * <DataTable provider={provider} columns={columns} label="Machines" virtualization={virtualization} />;
+ * <DataViewsTable provider={provider} columns={columns} label="Machines" virtualization={virtualization} />;
  * ```
  *
  * The result is an immutable descriptor, not a running virtualizer: every

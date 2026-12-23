@@ -61,7 +61,7 @@ describe("SettingsCell", () => {
     silenceRenderErrors();
     const Wrapped = () => <DataTableSettingsMenu />;
     expect(() => mount({ settings: <Wrapped /> })).toThrow(
-      "DataTableSettingsMenu must be given to a DataTable as its settings",
+      "DataTableSettingsMenu must be given to a DataViewsTable as its settings",
     );
   });
 

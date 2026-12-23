@@ -11,15 +11,14 @@ import {
   buildMachine,
   createMachineProvider,
   type Machine,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { elementAt } from "../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../common/index.js";
-import {
-  DataTable,
-  type DataTableColumn,
-} from "../pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import virtualizeRows from "./virtualizeRows.js";
 
 const rows: readonly Machine[] = Array.from({ length: 10_000 }, (_, position) =>
@@ -39,10 +38,13 @@ function CountedCell({ value }: DisplayFieldCellProps) {
   return <>{String(value)}</>;
 }
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", cell: CountedCell, resizable: true },
-  { id: "status", header: "Status" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", cell: CountedCell, resizable: true },
+    { field: "status", header: "Status" },
+  ],
+});
 
 /** A ResizeObserver the test drives. */
 class FakeResizeObserver {
@@ -81,7 +83,7 @@ class FakeResizeObserver {
 const renderLargeTable = (selectable = false) => {
   const { provider } = createMachineProvider({ rows });
   const view = render(
-    <DataTable
+    <DataViewsTable
       id="t"
       provider={provider}
       columns={columns}
@@ -131,7 +133,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("virtualized DataTable, bounded work", () => {
+describe("virtualized DataViewsTable, bounded work", () => {
   // Every hundredth row of the window, a quarter of it per case: each
   // scroll mounts a range none before it held.
   it.each([0, 1, 2, 3])(
@@ -241,7 +243,7 @@ describe("virtualized DataTable, bounded work", () => {
     });
     for (let cycle = 0; cycle < 25; cycle += 1) {
       const { unmount } = render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}

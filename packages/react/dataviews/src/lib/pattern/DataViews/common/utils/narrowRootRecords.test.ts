@@ -18,7 +18,9 @@ describe("narrowRootRecords", () => {
       collection: machines,
       columns: [{ field: "name", header: "Name" }],
     });
-    expect(narrowRootRecords(provider, columns, "DataTable")).toBe(provider);
+    expect(narrowRootRecords(provider, columns, "DataViewsTable")).toBe(
+      provider,
+    );
   });
 
   it("hands back the root's provider for columns written by hand", () => {
@@ -27,7 +29,7 @@ describe("narrowRootRecords", () => {
       narrowRootRecords(
         provider,
         [{ id: "name", header: "Name" }],
-        "DataTable",
+        "DataViewsTable",
       ),
     ).toBe(provider);
   });

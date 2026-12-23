@@ -17,6 +17,7 @@ import {
   createMachineProvider,
   fakeAnnouncerClock,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
@@ -30,7 +31,8 @@ import {
 } from "vitest";
 import { openMenuFrom, readAnnouncements } from "../../../testing/index.js";
 import HeaderCell from "../../lib/pattern/DataViews/common/renderers/DataTable/common/HeaderCell/HeaderCell.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 vi.mock(
@@ -64,13 +66,16 @@ describe("regression 0054 — an announcement rendered the header row again", ()
       rows: [buildMachine("m-1", "alpha")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", hideable: false },
-          { id: "status", header: "Status" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", hideable: false },
+            { field: "status", header: "Status" },
+          ],
+        })}
         label="Machines"
         settings={<DataTableSettingsMenu />}
       />,

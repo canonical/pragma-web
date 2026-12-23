@@ -13,11 +13,13 @@ import {
   createMachineProvider,
   createStandInPersistor,
   createStandInViewStore,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { Profiler } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import {
   DataViews,
   DataViewsSavedViews,
@@ -43,10 +45,13 @@ describe("regression 0004 — a presentation reason re-rendered every table", ()
           commits += 1;
         }}
       >
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={[{ id: "name", header: "Name" }]}
+          columns={createColumns({
+            collection: machines,
+            columns: [{ field: "name", header: "Name" }],
+          })}
           label="Machines"
         />
       </Profiler>,

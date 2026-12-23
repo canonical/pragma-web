@@ -172,7 +172,7 @@ export default function DataTableSettingsMenu({
   const menu = useContext(SettingsMenuContext);
   if (menu === null) {
     throw new Error(
-      "DataTableSettingsMenu must be given to a DataTable as its settings",
+      "DataTableSettingsMenu must be given to a DataViewsTable as its settings",
     );
   }
   const {

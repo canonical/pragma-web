@@ -2,13 +2,9 @@
 
 export type {
   DataTableColumn,
-  DataTableProps,
   DeclaredColumns,
 } from "./DataViews/common/renderers/DataTable/index.js";
-export {
-  createColumns,
-  DataTable,
-} from "./DataViews/common/renderers/DataTable/index.js";
+export { createColumns } from "./DataViews/common/renderers/DataTable/index.js";
 export type {
   DataViewsActionBarProps,
   DataViewsFiltersProps,

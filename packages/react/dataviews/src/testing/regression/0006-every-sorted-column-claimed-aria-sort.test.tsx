@@ -10,12 +10,14 @@
 import {
   buildMachine,
   createMachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { render, screen, within } from "@testing-library/react";
 import { act } from "react";
 import { describe, expect, it } from "vitest";
 import { declareMachineOrdering, elementAt } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0006 — every sorted column claimed aria-sort", () => {
   it("puts aria-sort on the first term's header alone", () => {
@@ -24,13 +26,16 @@ describe("regression 0006 — every sorted column claimed aria-sort", () => {
       capabilities: declareMachineOrdering(null),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );

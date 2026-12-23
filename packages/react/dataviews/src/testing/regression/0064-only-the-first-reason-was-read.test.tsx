@@ -12,6 +12,7 @@ import {
   buildMachine,
   createMachineProvider,
   fakeAnnouncerClock,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -19,13 +20,16 @@ import {
   declareMachineOrdering,
   readAnnouncements,
 } from "../../../testing/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+  ],
+});
 
 /** Two reasons one ordering is refused for, which no declaration states. */
 const [FIRST_REASON, SECOND_REASON] = [
@@ -66,7 +70,7 @@ describe("regression 0064 — only the first reason was read", () => {
             ],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}

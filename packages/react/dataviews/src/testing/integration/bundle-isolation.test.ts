@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
  * Bundle isolation, read from the output module graph of consumer bundles:
- * one rendering DataTable without virtualization ships no part of the
+ * one rendering DataViewsTable without virtualization ships no part of the
  * virtualization and none of the composition, one importing the
  * virtualization ships the implementation over a single copy of the core
  * both share, and the virtualized body loads no part of the table it is
@@ -89,7 +89,7 @@ const ACTION_RUNNER = "this source runs no actions";
 /** A consumer mounting a table over an array source, given the provider's other ports. */
 const tableOver = (ports: string, imports = ""): string =>
   `import { createArraySource, createCollection, createDataViewsProvider${imports} } from "@canonical/dataviews-core";
-export { DataTable } from ${quotePath("index.ts")};
+export { DataViewsTable } from ${quotePath("index.ts")};
 const collection = createCollection({ identify: (row) => row.id, fields: [{ field: "name", kind: "text" }] });
 const source = createArraySource({ rows: [{ id: "m1", name: "alder" }], collection });
 export const provider = createDataViewsProvider({ collection, source${ports} });`;
@@ -97,7 +97,7 @@ export const provider = createDataViewsProvider({ collection, source${ports} });
 describe("bundle isolation", () => {
   it("stands the table alone: no virtualization, no composition", async () => {
     const { modules, css } = await bundle(
-      `export { DataTable } from ${quotePath("index.ts")};`,
+      `export { DataViewsTable } from ${quotePath("index.ts")};`,
     );
     // The table's own graph is there, down to the core modules it runs on.
     expect(modules.some((id) => id.endsWith("DataTable.tsx"))).toBe(true);
@@ -113,19 +113,24 @@ describe("bundle isolation", () => {
           !id.endsWith("/lib/virtualization/constants.ts"),
       ),
     ).toEqual([]);
-    // The standalone table is an adoption boundary of its own: a consumer
-    // who never mounts a DataViews root ships no root, no connected part
-    // and no context, only the table, the shared hooks and the core.
+    // The table is an adoption boundary of its own: a consumer who gives it
+    // a provider ships no root and no other part, only the table, the
+    // context it reads where it is given none, the shared hooks and the core.
     expect(
-      modules.filter(
-        (id) =>
-          id.includes("/DataViews/") &&
-          !id.includes("/DataViews/common/renderers/DataTable/"),
-      ),
-    ).toEqual([]);
-    expect(modules.filter((id) => id.endsWith("/DataViewsTable.tsx"))).toEqual(
-      [],
-    );
+      modules
+        .filter(
+          (id) =>
+            id.includes("/DataViews/") &&
+            !/\/common\/renderers\/(DataTable|DataViewsTable)\//.test(id),
+        )
+        .map((id) => path.basename(id))
+        .sort(),
+    ).toEqual([
+      "Context.tsx",
+      "narrowRootRecords.ts",
+      "usePartScope.ts",
+      "widenRootProvider.ts",
+    ]);
     expect(modules.filter((id) => id.includes("/PaginationBar/"))).toEqual([]);
     expect(css).toContain("data-table");
     expect(css).not.toContain("virtual");
@@ -206,7 +211,7 @@ export const parts = [entry.DataViews, entry.DataViewsSearch, entry.DataViewsFil
 
   it("ships the implementation over one copy of the shared core", async () => {
     const { modules, css } = await bundle(
-      `export { DataTable } from ${quotePath("index.ts")};
+      `export { DataViewsTable } from ${quotePath("index.ts")};
 export { virtualizeRows } from ${quotePath("virtualization/index.ts")};`,
     );
     expect(modules.some((id) => id.endsWith("VirtualBody.tsx"))).toBe(true);

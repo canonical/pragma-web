@@ -13,11 +13,13 @@ import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { openMenuFrom } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0057 — hiding a column left focus on a heading with no control", () => {
@@ -34,13 +36,16 @@ describe("regression 0057 — hiding a column left focus on a heading with no co
       rows: [buildMachine("m-1", "alpha")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "status", header: "Status" },
-          { id: "name", header: "Name", hideable: false },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "status", header: "Status" },
+            { field: "name", header: "Name", hideable: false },
+          ],
+        })}
         label="Machines"
         settings={<DataTableSettingsMenu />}
       />,

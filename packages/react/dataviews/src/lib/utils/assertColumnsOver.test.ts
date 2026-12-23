@@ -11,7 +11,7 @@ describe("assertColumnsOver", () => {
     const columns = [{ id: "zone", header: "Zone" }];
     readColumnRegistry().set(columns, RACK_COLLECTION);
     expect(() =>
-      assertColumnsOver(columns, RACK_COLLECTION, "DataTable"),
+      assertColumnsOver(columns, RACK_COLLECTION, "DataViewsTable"),
     ).not.toThrow();
   });
 
@@ -30,7 +30,7 @@ describe("assertColumnsOver", () => {
       assertColumnsOver(
         [{ id: "x", header: "X" }],
         RACK_COLLECTION,
-        "DataTable",
+        "DataViewsTable",
       ),
     ).not.toThrow();
   });

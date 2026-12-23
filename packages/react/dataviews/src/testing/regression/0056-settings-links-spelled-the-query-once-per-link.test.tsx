@@ -12,10 +12,12 @@ import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0056 — settings links spelled the query once per link", () => {
@@ -30,14 +32,17 @@ describe("regression 0056 — settings links spelled the query once per link", (
       navigation: { ...navigation, spellHref: spell },
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name" },
-          { id: "status", header: "Status" },
-          { id: "cores", header: "Cores" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            { field: "status", header: "Status" },
+            { field: "cores", header: "Cores" },
+          ],
+        })}
         label="Machines"
         settings={<DataTableSettingsMenu />}
       />,

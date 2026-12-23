@@ -27,7 +27,7 @@ type OwnProps = {
   readonly renderers: readonly RendererChoice[];
   /**
    * The words the switch speaks, over English. A spike is its own root, so it
-   * takes them itself, as a standalone `DataTable` or `PaginationBar` does.
+   * takes them itself, as a standalone `DataViewsTable` or `PaginationBar` does.
    */
   readonly messages?: Partial<DataViewsMessages>;
 };

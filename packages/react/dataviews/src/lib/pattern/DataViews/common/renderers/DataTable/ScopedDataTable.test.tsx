@@ -22,16 +22,19 @@ import { createRef } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openMenuFrom } from "../../../../../../../testing/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import type { DataTableColumn } from "./common/index.js";
+import { createColumns } from "./index.js";
 import ScopedDataTable from "./ScopedDataTable.js";
 
 /** The names the fixture collection gives its data: its own. */
 const NAMES = resolveLabels(machines);
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", resizable: true },
-  { id: "status", header: "Status" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", resizable: true },
+    { field: "status", header: "Status" },
+  ],
+});
 
 describe("ScopedDataTable", () => {
   it("refuses a provider createDataViewsProvider did not create", () => {
@@ -49,7 +52,7 @@ describe("ScopedDataTable", () => {
         />,
       ),
     ).toThrow(
-      "DataTable requires a provider created by createDataViewsProvider",
+      "DataViewsTable requires a provider created by createDataViewsProvider",
     );
     failure.mockRestore();
   });

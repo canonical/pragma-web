@@ -181,7 +181,7 @@ const spellActionsCode = ({
 } = {}) =>
   showConsumerCode({
     parts: [
-      "DataTable",
+      "DataViewsTable",
       "DataViews",
       "createColumns",
       "useDataViews",
@@ -208,7 +208,7 @@ ${declarations}`,
     query: "page=1&size=5",
     prepare,
     render: `<DataViews provider={provider}>
-  <DataTable
+  <DataViewsTable
     provider={provider}
     columns={columns}
     label="Machines"

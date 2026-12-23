@@ -1,5 +1,5 @@
 /**
- * The connected table: the DataTable, bound to the enclosing root's
+ * The connected table: the DataViewsTable, bound to the enclosing root's
  * provider. The table's own behaviour is pinned beside it; this pins the
  * binding, which is the whole of the part.
  */
@@ -18,10 +18,13 @@ import {
 import * as entry from "../../../../../../index.js";
 import { DataViewsPagination } from "../../../index.js";
 import DataViews from "../../../Provider.js";
-import { createColumns, type DataTableColumn } from "../DataTable/index.js";
+import { createColumns } from "../DataTable/index.js";
 import DataViewsTable from "./DataViewsTable.js";
 
-const columns: readonly DataTableColumn[] = [{ id: "name", header: "Name" }];
+const columns = createColumns({
+  collection: machines,
+  columns: [{ field: "name", header: "Name" }],
+});
 
 describe("DataViewsTable", () => {
   it("is exported from the package by name", () => {

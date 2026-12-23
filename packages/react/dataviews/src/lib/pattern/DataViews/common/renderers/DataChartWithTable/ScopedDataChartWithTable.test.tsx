@@ -6,6 +6,7 @@ import { machines } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { createFacetedFleet } from "../../../../../../../testing/index.js";
+import { createColumns } from "../DataTable/index.js";
 import ScopedDataChartWithTable from "./ScopedDataChartWithTable.js";
 
 describe("ScopedDataChartWithTable", () => {
@@ -14,7 +15,13 @@ describe("ScopedDataChartWithTable", () => {
       <ScopedDataChartWithTable
         provider={createFacetedFleet()}
         chartProps={{ type: "bar", field: "status" }}
-        tableProps={{ columns: [{ id: "name" }], label: "Machines" }}
+        tableProps={{
+          columns: createColumns({
+            collection: machines,
+            columns: [{ field: "name" }],
+          }),
+          label: "Machines",
+        }}
         messages={resolveMessages()}
         names={resolveLabels(machines, {
           fields: { status: "State", name: "Host name" },

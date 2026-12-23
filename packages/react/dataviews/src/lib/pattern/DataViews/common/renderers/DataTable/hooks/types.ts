@@ -1,5 +1,5 @@
 /**
- * Hook domain types for the DataTable domain. Each hook declares its props
+ * Hook domain types for the DataViewsTable domain. Each hook declares its props
  * and result types here.
  */
 

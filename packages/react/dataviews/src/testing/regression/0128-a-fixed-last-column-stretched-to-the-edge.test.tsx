@@ -8,10 +8,14 @@
  * takes it, and only up to its maximum.
  */
 
-import { createMachineProvider } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 afterEach(() => {
   cleanup();
@@ -34,13 +38,25 @@ describe("regression 0128 — a fixed last column stretched to the edge", () => 
     );
     const { provider } = createMachineProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sizing: { kind: "fixed", px: 200 } },
-          { id: "owner", header: "Owner", sizing: { kind: "fixed", px: 120 } },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            {
+              field: "name",
+              header: "Name",
+              sizing: { kind: "fixed", px: 200 },
+            },
+            {
+              id: "owner",
+              header: "Owner",
+              cell: () => null,
+              sizing: { kind: "fixed", px: 120 },
+            },
+          ],
+        })}
         label="Machines"
       />,
     );

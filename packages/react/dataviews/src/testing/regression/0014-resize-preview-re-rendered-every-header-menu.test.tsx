@@ -16,6 +16,7 @@ import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -24,7 +25,8 @@ import {
   openMenuFrom,
 } from "../../../testing/index.js";
 import MenuList from "../../lib/common/DropdownButtonStandIn/common/MenuList/MenuList.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 // Each call of the spied list is a render of the open column menu.
 vi.mock(
@@ -55,19 +57,22 @@ describe("regression 0014 — a resize preview re-rendered every header menu", (
       capabilities: declareMachineOrdering(null),
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          {
-            id: "name",
-            header: "Name",
-            sortable: true,
-            resizable: true,
-            sizing: { kind: "flex", weight: 1, minPx: 50 },
-          },
-          { id: "status", header: "Status", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            {
+              field: "name",
+              header: "Name",
+              sortable: true,
+              resizable: true,
+              sizing: { kind: "flex", weight: 1, minPx: 50 },
+            },
+            { field: "status", header: "Status", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );

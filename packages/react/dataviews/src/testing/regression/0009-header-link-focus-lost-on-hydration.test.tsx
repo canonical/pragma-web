@@ -10,13 +10,15 @@ import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { declareMachineOrdering } from "../../../testing/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 describe("regression 0009 — a header link's focus lost on hydration", () => {
   it("hands the link's focus to the button that replaces it", async () => {
@@ -30,10 +32,13 @@ describe("regression 0009 — a header link's focus lost on hydration", () => {
         capabilities: declareMachineOrdering(3),
       }).provider;
     const buildTable = (provider: ReturnType<typeof build>) => (
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />
     );

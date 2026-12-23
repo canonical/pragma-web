@@ -155,7 +155,7 @@ export default function ScopedDataTable<
 }: ScopedDataTableProps<TFields, TRow>): ReactElement {
   if (!isDataViewsProvider(provider)) {
     throw new Error(
-      "DataTable requires a provider created by createDataViewsProvider",
+      "DataViewsTable requires a provider created by createDataViewsProvider",
     );
   }
   const hasSettings = isValidElement(settings);
@@ -166,7 +166,7 @@ export default function ScopedDataTable<
     hasSettings,
     { id },
   );
-  assertColumnsOver(declaredColumns, provider.collection, "DataTable");
+  assertColumnsOver(declaredColumns, provider.collection, "DataViewsTable");
   // Each column headed, its own header or its field's label, and the row
   // header never hidden.
   const columns = useMemo(

@@ -14,10 +14,12 @@
 import {
   buildMachine,
   createMachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0052 — a false child drew an empty settings cell", () => {
@@ -27,10 +29,13 @@ describe("regression 0052 — a false child drew an empty settings cell", () => 
     });
     const canConfigure = (): boolean => false;
     const { container } = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name" }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name" }],
+        })}
         label="Machines"
         settings={canConfigure() ? <DataTableSettingsMenu /> : undefined}
       />,
@@ -38,10 +43,13 @@ describe("regression 0052 — a false child drew an empty settings cell", () => 
     // The children's conditional, carried over to the prop from untyped
     // code: false is no element, and draws no cell either.
     const untyped = render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name" }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name" }],
+        })}
         label="Machines"
         // @ts-expect-error — a conditional's false is no element.
         settings={canConfigure() && <DataTableSettingsMenu />}

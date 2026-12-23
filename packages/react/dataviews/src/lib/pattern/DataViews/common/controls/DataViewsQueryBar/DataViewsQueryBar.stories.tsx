@@ -17,7 +17,8 @@ import { withAppScope } from "../../../../../../storybook/decorators/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import DataViews from "../../../Provider.js";
-import { createColumns, DataTable } from "../../renderers/DataTable/index.js";
+import { createColumns } from "../../renderers/DataTable/index.js";
+import { DataViewsTable } from "../../renderers/DataViewsTable/index.js";
 import Component from "./DataViewsQueryBar.js";
 
 const meta = {
@@ -259,7 +260,7 @@ function StatusAliasInstances({
   return (
     <DataViews provider={provider} {...words}>
       <Component {...args} />
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={instanceColumns}
         label="Instances"

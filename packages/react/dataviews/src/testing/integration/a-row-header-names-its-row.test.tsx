@@ -29,11 +29,7 @@ import {
   type HostedWorkload,
   renderAtRest,
 } from "../../../testing/index.js";
-import {
-  createColumns,
-  DataTable,
-  type DataTableColumn,
-} from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsTable,
@@ -66,7 +62,7 @@ const renderTable = (
   return {
     provider,
     ...render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={columns}
         label="Machines"
@@ -97,7 +93,7 @@ describe("a row header names its row", () => {
     const host = readProviderHost(provider);
     host.complete(host.refresh(), deliverRows(ROWS));
     const markup = renderToString(
-      <DataTable provider={provider} columns={columns} label="Machines" />,
+      <DataViewsTable provider={provider} columns={columns} label="Machines" />,
     );
     expect(markup).toContain('scope="row"');
   });
@@ -112,7 +108,7 @@ describe("a row header names its row", () => {
       return provider;
     };
     const composeTable = (provider: ReturnType<typeof serve>) => (
-      <DataTable provider={provider} columns={columns} label="Machines" />
+      <DataViewsTable provider={provider} columns={columns} label="Machines" />
     );
     const container = document.createElement("div");
     container.innerHTML = renderToString(composeTable(serve()));
@@ -139,7 +135,7 @@ describe("a row header names its row", () => {
     onTestFinished(() => standIn.uninstall());
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={columns}
         label="Machines"
@@ -196,7 +192,7 @@ describe("a row header names its row", () => {
       }),
     });
     await renderAtRest(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={createColumns({
           collection: workloads,
@@ -218,7 +214,7 @@ describe("a row header names its row", () => {
   it("names a checkbox by a number its header shows", () => {
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={createColumns({
           collection: machines,
@@ -249,7 +245,7 @@ describe("a row header names its row", () => {
   it("names a row by its text, as its checkbox, where the header draws its own cell", () => {
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={createColumns({
           collection: machines,
@@ -307,26 +303,16 @@ describe("a row header names its row", () => {
         ],
       }),
     ).toThrow(/"name" and "status"/);
-    const plain: readonly DataTableColumn[] = [
-      { id: "name", header: "Host", rowHeader: true },
-      { id: "status", header: "Status", rowHeader: true },
-    ];
-    const { provider } = createMachineProvider({ rows: ROWS });
-    // React reports the render's throw on the console as well.
-    const failure = vi.spyOn(console, "error").mockImplementation(() => {});
-    onTestFinished(() => failure.mockRestore());
-    expect(() =>
-      render(
-        <DataTable provider={provider} columns={plain} label="Machines" />,
-      ),
-    ).toThrow(/"name" and "status"/);
   });
 
   it("names rows by nothing new where no column heads them", () => {
-    const plain: readonly DataTableColumn[] = [{ id: "name", header: "Host" }];
+    const plain = createColumns({
+      collection: machines,
+      columns: [{ field: "name", header: "Host" }],
+    });
     const { provider } = createMachineProvider({ rows: ROWS });
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={plain}
         label="Machines"

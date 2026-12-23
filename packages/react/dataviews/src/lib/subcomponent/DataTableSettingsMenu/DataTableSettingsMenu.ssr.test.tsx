@@ -10,18 +10,22 @@ import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import type { DataTableColumn } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 import { DataTableSettingsMenu } from "./index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", hideable: false },
-  { id: "status", header: "Status", sortable: true },
-  { id: "cores", header: "Cores", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", hideable: false },
+    { field: "status", header: "Status", sortable: true },
+    { field: "cores", header: "Cores", sortable: true },
+  ],
+});
 
 /** A provider over one machine, standing on `href`, or on no location. */
 const createProvider = (href: string | null) =>

@@ -13,7 +13,9 @@ import {
   createRecordingNavigation,
   fakeAnnouncerClock,
   installPopoverStandIn,
+  type Machine,
   type MachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
@@ -39,18 +41,19 @@ import {
   waitForFrames,
 } from "../../../../testing/index.js";
 import * as entry from "../../../index.js";
-import {
-  DataTable,
-  type DataTableColumn,
-} from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import type { DeclaredColumns } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 import { DataTableSettingsMenu } from "./index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", hideable: false },
-  { id: "status", header: "Status", sortable: true },
-  { id: "cores", header: "Cores", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", hideable: false },
+    { field: "status", header: "Status", sortable: true },
+    { field: "cores", header: "Cores", sortable: true },
+  ],
+});
 
 /** A provider over one machine, ordering by every field. */
 const createProvider = (navigation?: NavigationAdapter) =>
@@ -66,7 +69,7 @@ const Composition = ({
   declared = columns,
 }: {
   readonly provider: MachineProvider;
-  readonly declared?: readonly DataTableColumn[];
+  readonly declared?: DeclaredColumns<Machine>;
 }) => (
   <DataViews provider={provider}>
     <DataViewsTable
@@ -150,7 +153,7 @@ describe("DataTableSettingsMenu", () => {
         </DataViews>,
       ),
     ).toThrow(
-      "DataTableSettingsMenu must be given to a DataTable as its settings",
+      "DataTableSettingsMenu must be given to a DataViewsTable as its settings",
     );
   });
 
@@ -187,7 +190,7 @@ describe("DataTableSettingsMenu", () => {
     ).toBe(findTrigger());
     view.unmount();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -202,7 +205,7 @@ describe("DataTableSettingsMenu", () => {
   it("works in a standalone table, with no root", async () => {
     const { provider } = createProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -268,10 +271,13 @@ describe("DataTableSettingsMenu", () => {
     await choose("Name is always shown");
     expect(await readAnnouncement()).toBe("Name is always shown");
     expect(listShown()).toEqual(["Name", "Status", "Cores"]);
-    const hideable: readonly DataTableColumn[] = [
-      { id: "status", header: "Status" },
-      { id: "cores", header: "Cores" },
-    ];
+    const hideable = createColumns({
+      collection: machines,
+      columns: [
+        { field: "status", header: "Status" },
+        { field: "cores", header: "Cores" },
+      ],
+    });
     const other = createProvider();
     const view = render(
       <Composition provider={other.provider} declared={hideable} />,
@@ -446,7 +452,7 @@ describe("DataTableSettingsMenu", () => {
           .navigation,
       );
       const view = render(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}

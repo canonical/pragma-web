@@ -27,7 +27,8 @@ import {
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
 import DataViews from "../../../Provider.js";
-import { createColumns, DataTable } from "../../renderers/DataTable/index.js";
+import { createColumns } from "../../renderers/DataTable/index.js";
+import { DataViewsTable } from "../../renderers/DataViewsTable/index.js";
 import Component from "./DataViewsFilters.js";
 import type { DataViewsFiltersProps } from "./types.js";
 
@@ -66,10 +67,10 @@ const columnsCode = `const columns = createColumns({
 
 const composition = `<DataViews provider={provider}>
   <DataViewsFilters />
-  <DataTable provider={provider} columns={columns} label="Machines" />
+  <DataViewsTable provider={provider} columns={columns} label="Machines" />
 </DataViews>`;
 
-const parts = ["DataTable", "DataViews", "createColumns"];
+const parts = ["DataViewsTable", "DataViews", "createColumns"];
 
 /** A composed collection: a root, its filters and its table, in its words. */
 function FilteredMachines({
@@ -84,7 +85,7 @@ function FilteredMachines({
   return (
     <DataViews provider={provider} {...words}>
       <Component {...args} />
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={columns}
         label="Machines"
@@ -383,7 +384,7 @@ export const NoneOfApplied: Story = {
 /** What the primary-filters story renders, as source text. */
 const primaryComposition = `<DataViews provider={provider}>
   <DataViewsFilters primary={["status"]} />
-  <DataTable provider={provider} columns={columns} label="Machines" />
+  <DataViewsTable provider={provider} columns={columns} label="Machines" />
 </DataViews>`;
 
 /**
@@ -444,7 +445,7 @@ function FilteredSpareMachines({
   return (
     <DataViews provider={provider} {...words}>
       <Component {...args} />
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={spareColumns}
         label="Spare machines"
@@ -697,7 +698,7 @@ function RegionMachines({ messages, ...args }: StoryArgs): ReactElement {
   return (
     <DataViews provider={provider} {...words}>
       <Component {...args} />
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={regionColumns}
         label="Machines"

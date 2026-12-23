@@ -18,7 +18,11 @@ import type {
   SourceRefusal,
 } from "@canonical/dataviews-core";
 import type { RefCallback, RefObject, ToggleEvent } from "react";
-import type { ContextOptions, DataViewsProps } from "../types.js";
+import type {
+  ContextOptions,
+  DataViewsProps,
+  ProviderProps,
+} from "../types.js";
 
 /**
  * What the root's state hook takes: the root's provider, then its words
@@ -43,6 +47,34 @@ export type UseDataViewsRootProps = readonly [part: string];
 
 /** What a connected part reads off the enclosing root: its value. */
 export type UseDataViewsRootResult = ContextOptions;
+
+/**
+ * What `usePartScope` takes: the part's name, for its errors, then the
+ * provider, words and names it was given, if any.
+ */
+export type UsePartScopeProps<
+  TFields extends readonly SchemaFieldDefinition[],
+  TRow extends object = RowRecord,
+> = readonly [
+  part: string,
+  options: {
+    readonly [TName in keyof ProviderProps<TFields, TRow>]:
+      | ProviderProps<TFields, TRow>[TName]
+      | undefined;
+  },
+];
+
+/**
+ * What `usePartScope` returns: the root's provider, words, names and way to
+ * speak, or a standalone part's own, with the ref to render its announcer by.
+ */
+export type UsePartScopeResult = Pick<
+  ContextOptions,
+  "provider" | "messages" | "names" | "announce"
+> & {
+  /** The ref of a standalone part's own announcer; absent inside a root. */
+  readonly announcer?: ContextOptions["announcer"];
+};
 
 /** What the applied-search hook takes: the provider whose search it reads. */
 export type UseAppliedSearchProps = readonly [

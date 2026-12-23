@@ -12,6 +12,7 @@ import {
   createMachineProvider,
   createRecordingNavigation,
   createStandInPersistor,
+  type Machine,
   machines,
 } from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
@@ -24,24 +25,28 @@ import {
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
-import DataTable from "./DataTable.js";
-import type { DataTableColumn } from "./index.js";
+import { createColumns } from "../DataTable/index.js";
+import { DataViewsTable } from "../DataViewsTable/index.js";
+import type { DeclaredColumns } from "./index.js";
 
-const columns: readonly DataTableColumn[] = [
-  {
-    id: "name",
-    header: "Name",
-    resizable: true,
-    sizing: { kind: "flex", weight: 2, minPx: 120 },
-  },
-  {
-    id: "status",
-    header: "Status",
-    sizing: { kind: "fixed", px: 80 },
-  },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    {
+      field: "name",
+      header: "Name",
+      resizable: true,
+      sizing: { kind: "flex", weight: 2, minPx: 120 },
+    },
+    {
+      field: "status",
+      header: "Status",
+      sizing: { kind: "fixed", px: 80 },
+    },
+  ],
+});
 
-describe("DataTable SSR", () => {
+describe("DataViewsTable SSR", () => {
   it("renders the declarative tracks, the roles and the controls", () => {
     // Rows the server already holds, fed to the provider by hand: nothing
     // observes it, so nothing else would ask the source.
@@ -59,7 +64,7 @@ describe("DataTable SSR", () => {
     const host = readProviderHost(provider);
     host.complete(host.refresh(), deliverRows([buildMachine("m-1", "alpha")]));
     const html = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
@@ -84,7 +89,7 @@ describe("DataTable SSR", () => {
   it("sends the frame: the table, then the footer, then the announcer", () => {
     const { provider } = createMachineProvider();
     const html = renderToString(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         label="Machines"
         columns={columns}
@@ -101,7 +106,7 @@ describe("DataTable SSR", () => {
     const host = readProviderHost(provider);
     host.complete(host.refresh(), deliverRows([buildMachine("m-1", "alpha")]));
     const html = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
@@ -120,7 +125,7 @@ describe("DataTable SSR", () => {
     // No location: the checkboxes are disabled and no handle is sent.
     const { provider } = createMachineProvider();
     const html = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
@@ -133,7 +138,7 @@ describe("DataTable SSR", () => {
 
   /** The table's server markup, standing on a location. */
   const renderLocated = (props: {
-    readonly columns?: readonly DataTableColumn[];
+    readonly columns?: DeclaredColumns<Machine>;
     readonly settings?: ReactElement;
   }): string => {
     const { provider } = createMachineProvider({
@@ -141,7 +146,7 @@ describe("DataTable SSR", () => {
       navigation: createRecordingNavigation({ href: "/machines" }).navigation,
     });
     return renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
@@ -154,7 +159,12 @@ describe("DataTable SSR", () => {
   it.each([
     [
       "a sortable column",
-      { columns: [{ id: "name", header: "Name", sortable: true }] },
+      {
+        columns: createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        }),
+      },
     ],
     ["settings", { settings: <DataTableSettingsMenu /> }],
   ])("is no tab stop before scripts run with a location and %s", (_, props) => {
@@ -181,11 +191,14 @@ describe("DataTable SSR", () => {
     });
     provider.refresh();
     const html = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
-        columns={[{ id: "name", header: "Name", cell: Link }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", cell: Link }],
+        })}
       />,
     );
     expect(html).toContain('<a href="/machines/m-1">alpha</a>');
@@ -200,7 +213,7 @@ describe("DataTable SSR", () => {
       rows: [buildMachine("m-1", "alpha")],
     });
     const html = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         label="Machines"
@@ -214,7 +227,7 @@ describe("DataTable SSR", () => {
     // Deterministic: the same idle provider renders the same markup.
     expect(
       renderToString(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           label="Machines"
@@ -243,16 +256,19 @@ describe("DataTable SSR", () => {
       capabilities: declareMachineOrdering(3),
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name", sortable: true },
-          { id: "status", header: "Status", sortable: true },
-          { id: "cores", header: "Cores" },
-          // A column named apart from the field it shows links by its field.
-          { id: "host", header: "Host", field: "name", sortable: true },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name", sortable: true },
+            { field: "status", header: "Status", sortable: true },
+            { field: "cores", header: "Cores" },
+            // A column named apart from the field it shows links by its field.
+            { id: "host", header: "Host", field: "name", sortable: true },
+          ],
+        })}
         label="Machines"
       />,
     );
@@ -297,10 +313,13 @@ describe("DataTable SSR", () => {
       ]),
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />,
     );
@@ -321,10 +340,13 @@ describe("DataTable SSR", () => {
       capabilities: declareMachineOrdering(3),
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[{ id: "name", header: "Name", sortable: true }]}
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
         label="Machines"
       />,
     );
@@ -340,14 +362,17 @@ describe("DataTable SSR", () => {
       }).navigation,
     });
     const markup = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name" },
-          { id: "status", header: "Status" },
-          { id: "cores", header: "Cores" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            { field: "status", header: "Status" },
+            { field: "cores", header: "Cores" },
+          ],
+        })}
         label="Machines"
       />,
     );

@@ -16,12 +16,14 @@ import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { openMenuFrom } from "../../../testing/index.js";
 import MenuList from "../../lib/common/DropdownButtonStandIn/common/MenuList/MenuList.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 // Each call of the spied list is a render of the open column menu.
 vi.mock(
@@ -51,15 +53,18 @@ describe("regression 0058 — a column change renewed every header's offers", ()
       rows: [buildMachine("m-1", "alpha")],
     });
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name" },
-          { id: "status", header: "Status" },
-          { id: "cores", header: "Cores" },
-          { id: "owner", header: "Owner" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            { field: "status", header: "Status" },
+            { field: "cores", header: "Cores" },
+            { id: "owner", header: "Owner", cell: () => null },
+          ],
+        })}
         label="Machines"
       />,
     );

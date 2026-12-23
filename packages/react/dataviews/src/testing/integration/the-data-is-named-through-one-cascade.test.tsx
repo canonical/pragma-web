@@ -35,10 +35,7 @@ import {
   DataChart,
 } from "../../lib/pattern/DataViews/common/renderers/DataChart/index.js";
 import { ConnectedDataChartWithTable } from "../../lib/pattern/DataViews/common/renderers/DataChartWithTable/index.js";
-import {
-  createColumns,
-  DataTable,
-} from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsActionBar,
@@ -284,7 +281,7 @@ describe("the data is named through one cascade", () => {
 
   it("takes labels on a standalone table", async () => {
     await renderAtRest(
-      <DataTable
+      <DataViewsTable
         provider={provide()}
         columns={columns}
         label="Machines"
@@ -344,7 +341,7 @@ describe("the data is named through one cascade", () => {
       source: createArraySource({ collection: workloads, rows: WORKLOADS }),
     });
     await renderAtRest(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={workloadColumns}
         label="Workloads"

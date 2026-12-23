@@ -35,7 +35,6 @@ export {
 } from "./hooks/index.js";
 export type {
   DataTableColumn,
-  DataTableProps,
   DataViewsActionBarProps,
   DataViewsFiltersProps,
   DataViewsPaginationProps,
@@ -54,7 +53,6 @@ export type {
 } from "./pattern/index.js";
 export {
   createColumns,
-  DataTable,
   DataViews,
   DataViewsActionBar,
   DataViewsFilters,

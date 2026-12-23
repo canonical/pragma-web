@@ -20,10 +20,7 @@ import { I18nProvider, useLocale, useLocalized } from "@canonical/i18n-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
-import {
-  createColumns,
-  DataTable,
-} from "../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViewsActionBar,
   DataViewsFilters,
@@ -208,7 +205,7 @@ export const StandaloneParts: Story = {
     const provider = useMachineProvider({ query: "page=1&size=5" });
     return (
       <div lang="fr">
-        <DataTable
+        <DataViewsTable
           provider={provider}
           columns={columns}
           label="Machines"

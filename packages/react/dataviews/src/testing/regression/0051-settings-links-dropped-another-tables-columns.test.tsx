@@ -13,10 +13,12 @@ import {
   buildMachine,
   createMachineProvider,
   createRecordingNavigation,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 
 describe("regression 0051 — settings links dropped another table's columns", () => {
@@ -29,13 +31,16 @@ describe("regression 0051 — settings links dropped another table's columns", (
     });
     const container = document.createElement("div");
     container.innerHTML = renderToString(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name" },
-          { id: "status", header: "Status" },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            { field: "status", header: "Status" },
+          ],
+        })}
         label="Machines"
         settings={<DataTableSettingsMenu />}
       />,

@@ -24,7 +24,8 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../lib/pattern/DataViews/common/renderers/DataViewsTable/index.js";
 
 afterEach(() => {
   cleanup();
@@ -37,18 +38,21 @@ const mountTable = () => {
     capabilities: declareCapabilities(machines, {}),
   });
   render(
-    <DataTable
+    <DataViewsTable
       id="t"
       provider={provider}
-      columns={[
-        {
-          id: "name",
-          header: "Name",
-          resizable: true,
-          sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 300 },
-        },
-        { id: "status", header: "Status" },
-      ]}
+      columns={createColumns({
+        collection: machines,
+        columns: [
+          {
+            field: "name",
+            header: "Name",
+            resizable: true,
+            sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 300 },
+          },
+          { field: "status", header: "Status" },
+        ],
+      })}
       label="Machines"
     />,
   );

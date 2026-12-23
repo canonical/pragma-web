@@ -16,9 +16,8 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { buildFleet } from "../../../../testing/index.js";
 import { ConnectedDataCards as DataCards } from "../../pattern/DataViews/common/renderers/DataCards/index.js";
-import type { DataTableColumn } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
-import type { DisplayField } from "../DisplayField/index.js";
 import RendererSwitch from "./RendererSwitch.js";
 import type { RendererChoice } from "./types.js";
 
@@ -45,11 +44,13 @@ describe("RendererSwitch SSR", () => {
     it("draws the first renderer over the provider, with the baseline it keeps", () => {
       // One declaration serves both renderers: a column is a display field
       // with what only a table adds, so the cards take the same list.
-      const columns: readonly DataTableColumn[] = [
-        { id: "name", header: "Host", sortable: true },
-        { id: "status", header: "Status" },
-      ];
-      const fields: readonly DisplayField[] = columns;
+      const columns = createColumns({
+        collection: machines,
+        columns: [
+          { field: "name", header: "Host", sortable: true },
+          { field: "status", header: "Status" },
+        ],
+      });
       const provider = createDataViewsProvider({
         collection: machines,
         source: createArraySource({
@@ -83,7 +84,7 @@ describe("RendererSwitch SSR", () => {
                 label: "Cards",
                 content: (
                   <DataCards
-                    fields={fields}
+                    fields={columns}
                     title="name"
                     label="Machines as cards"
                     selectable

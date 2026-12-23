@@ -32,17 +32,17 @@ import {
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
+import type { StoryWords } from "../../../../../../storybook/types.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
 import { DataViews, useDataViews } from "../../../index.js";
-import Component from "./DataTable.js";
 import {
-  createColumns,
-  type DataTableColumn,
-  type DataTableProps,
-} from "./index.js";
+  DataViewsTable as Component,
+  type DataViewsTableProps,
+} from "../DataViewsTable/index.js";
+import { createColumns, type DeclaredColumns } from "./index.js";
 
 const meta = {
   title: "patterns/DataViews/Renderers/DataTable",
@@ -65,13 +65,14 @@ const meta = {
 } satisfies Meta<typeof Component>;
 
 export default meta;
-type Story = StoryObj<typeof Component>;
-
-/** The table's own props, less the ones a story's collection supplies. */
+/** The table's own props, less the ones a story's collection supplies: its args. */
 type StoryTableProps = Omit<
-  DataTableProps<MachineFields, Machine>,
-  "provider" | "columns" | "getRowLabel"
->;
+  DataViewsTableProps<MachineFields, Machine>,
+  "provider" | "messages" | "labels" | "columns" | "getRowLabel"
+> &
+  StoryWords;
+
+type Story = StoryObj<StoryTableProps>;
 
 /** The table over a provider bound to the story's own source. */
 function MachinesTable({
@@ -79,7 +80,7 @@ function MachinesTable({
   options,
   ...args
 }: StoryTableProps & {
-  readonly columns: readonly DataTableColumn<Machine>[];
+  readonly columns: DeclaredColumns<Machine>;
   readonly options?: MachineProviderConfig | undefined;
 }): ReactElement {
   const provider = useMachineProvider(options);
@@ -96,7 +97,7 @@ function MachinesTable({
 /** A story's render: its args, over its own collection and columns. */
 const renderMachines =
   (
-    columns: readonly DataTableColumn<Machine>[],
+    columns: DeclaredColumns<Machine>,
     options?: MachineProviderConfig,
   ): NonNullable<Story["render"]> =>
   (args) => <MachinesTable {...args} columns={columns} options={options} />;
@@ -112,15 +113,22 @@ const renderRuledHeader = (name: string, rule: string): ReactNode => (
   </>
 );
 
+/** The columns a story declares, over the machine collection. */
+type MachineColumns = Parameters<
+  typeof createColumns<MachineFields, Machine>
+>[0]["columns"];
+
+const plainColumnList: MachineColumns = [
+  { field: "name", header: "Host" },
+  { field: "status", header: "Status" },
+  { field: "region", header: "Region" },
+  { field: "cores", header: "Cores" },
+  { field: "owner", header: "Owner" },
+];
+
 const plainColumns = createColumns({
   collection: machineCollection,
-  columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "region", header: "Region" },
-    { field: "cores", header: "Cores" },
-    { field: "owner", header: "Owner" },
-  ],
+  columns: plainColumnList,
 });
 
 // Every sortable column below is built through this helper, whose type holds
@@ -129,65 +137,70 @@ const plainColumns = createColumns({
 const declareSortableColumn = (field: SortableField, header: string) =>
   ({ field, header, sortable: true }) as const;
 
+const sortableColumnList: MachineColumns = [
+  declareSortableColumn("name", "Host"),
+  declareSortableColumn("status", "Status"),
+  { field: "region", header: "Region" },
+  declareSortableColumn("cores", "Cores"),
+  { field: "owner", header: "Owner" },
+];
+
 const sortableColumns = createColumns({
   collection: machineCollection,
-  columns: [
-    declareSortableColumn("name", "Host"),
-    declareSortableColumn("status", "Status"),
-    { field: "region", header: "Region" },
-    declareSortableColumn("cores", "Cores"),
-    { field: "owner", header: "Owner" },
-  ],
+  columns: sortableColumnList,
 });
+
+const sizedColumnList: MachineColumns = [
+  {
+    field: "name",
+    header: renderRuledHeader("Host", "flex ×2 · min 160"),
+    sizing: { kind: "flex", weight: 2, minPx: 160 },
+  },
+  {
+    field: "status",
+    header: renderRuledHeader("Status", "fixed 112"),
+    sizing: { kind: "fixed", px: 112 },
+  },
+  {
+    field: "region",
+    header: renderRuledHeader("Region", "flex ×1 · 96–144"),
+    sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 },
+  },
+  {
+    field: "cores",
+    header: renderRuledHeader("Cores", "fixed 80"),
+    sizing: { kind: "fixed", px: 80 },
+  },
+  {
+    field: "owner",
+    header: renderRuledHeader("Owner", "flex ×1 · min 96"),
+    sizing: { kind: "flex", weight: 1, minPx: 96 },
+  },
+];
 
 const sizedColumns = createColumns({
   collection: machineCollection,
-  columns: [
-    {
-      field: "name",
-      header: renderRuledHeader("Host", "flex ×2 · min 160"),
-      sizing: { kind: "flex", weight: 2, minPx: 160 },
-    },
-    {
-      field: "status",
-      header: renderRuledHeader("Status", "fixed 112"),
-      sizing: { kind: "fixed", px: 112 },
-    },
-    {
-      field: "region",
-      header: renderRuledHeader("Region", "flex ×1 · 96–144"),
-      sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 },
-    },
-    {
-      field: "cores",
-      header: renderRuledHeader("Cores", "fixed 80"),
-      sizing: { kind: "fixed", px: 80 },
-    },
-    {
-      field: "owner",
-      header: renderRuledHeader("Owner", "flex ×1 · min 96"),
-      sizing: { kind: "flex", weight: 1, minPx: 96 },
-    },
-  ],
+  columns: sizedColumnList,
 });
 
 /** The sized columns under their plain headings. */
-const plainSizedColumns: readonly DataTableColumn<Machine>[] = sizedColumns.map(
-  (column) => ({
-    ...column,
-    header:
-      plainColumns.find(({ id }) => id === column.id)?.header ?? column.header,
-  }),
-);
+const plainSizedColumnList: MachineColumns = sizedColumnList.map((column) => ({
+  ...column,
+  header:
+    plainColumnList.find(({ field }) => field === column.field)?.header ??
+    column.header,
+}));
 
-/** Mark the named columns resizable, leaving the rest as they are. */
-const markResizable = (
-  columns: readonly DataTableColumn<Machine>[],
-  ids: readonly string[],
-): readonly DataTableColumn<Machine>[] =>
-  columns.map((column) =>
-    ids.includes(column.id) ? { ...column, resizable: true } : column,
-  );
+/** Declare the columns with the named fields' marked resizable. */
+const declareResizable = (columns: MachineColumns, fields: readonly string[]) =>
+  createColumns({
+    collection: machineCollection,
+    columns: columns.map((column) =>
+      column.field !== undefined && fields.includes(column.field)
+        ? { ...column, resizable: true }
+        : column,
+    ),
+  });
 
 const sortBy =
   (field: SortableField, direction: "asc" | "desc") =>
@@ -208,13 +221,13 @@ const searchForNothing = (provider: MachineProvider): void => {
 };
 
 /** What every table story imports from the package. */
-const tableParts = ["DataTable", "createColumns"];
+const tableParts = ["DataViewsTable", "createColumns"];
 
 /** The table, as a story's consumer code renders it. */
-const tableCode = `<DataTable provider={provider} columns={columns} label="Machines" />`;
+const tableCode = `<DataViewsTable provider={provider} columns={columns} label="Machines" />`;
 
 /** The table with its selection column, named by host. */
-const selectableTableCode = `<DataTable
+const selectableTableCode = `<DataViewsTable
   provider={provider}
   columns={columns}
   label="Machines"
@@ -350,10 +363,10 @@ const measureBox = (element: Element) => {
 /** With a pagination footer: the bar passed as `footer`. */
 export const WithPaginationFooter: Story = {
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: plainColumnsCode,
     query: "page=1&size=5",
-    render: `<DataTable
+    render: `<DataViewsTable
   provider={provider}
   columns={columns}
   label="Machines"
@@ -954,7 +967,7 @@ export const SortLimitedToOneTerm: Story = {
     declarations: oneTermColumnsCode,
     render: tableCode,
   }),
-  render: renderMachines(markResizable(sortableColumns, ["status"]), {
+  render: renderMachines(declareResizable(sortableColumnList, ["status"]), {
     source: createOneTermSource,
   }),
   play: async ({ canvas }) => {
@@ -1176,7 +1189,7 @@ export const RowHeader: Story = {
     parts: tableParts,
     declarations: headedColumnsCode,
     query: "page=1&size=5",
-    render: `<DataTable provider={provider} columns={columns} label="Machines" selectable />`,
+    render: `<DataViewsTable provider={provider} columns={columns} label="Machines" selectable />`,
   }),
   args: { selectable: true },
   render: (args) => <HeadedMachinesTable {...args} />,
@@ -1232,7 +1245,7 @@ export const HorizontalScroll: Story = {
 };
 
 /** The sized columns, with Host, Region and Owner marked resizable. */
-const resizableColumns = markResizable(plainSizedColumns, [
+const resizableColumns = declareResizable(plainSizedColumnList, [
   "name",
   "region",
   "owner",
@@ -1304,7 +1317,7 @@ export const MixedResizableColumns: Story = {
     render: tableCode,
   }),
   decorators: [withFrame("48rem")],
-  render: renderMachines(markResizable(plainColumns, ["name", "region"])),
+  render: renderMachines(declareResizable(plainColumnList, ["name", "region"])),
   play: async ({ canvas }) => {
     await canvas.findByRole("separator", { name: "Host" });
     await expect(
@@ -1482,7 +1495,7 @@ export const ResizePastTheContainer: Story = {
     render: spellFramedTableCode("36rem"),
   }),
   decorators: [withFrame("36rem")],
-  render: renderMachines(markResizable(sizedColumns, ["name", "region"])),
+  render: renderMachines(declareResizable(sizedColumnList, ["name", "region"])),
   play: async ({ canvas }) => {
     const table = await canvas.findByRole("table");
     const host = await canvas.findByRole("separator", { name: /^Host/ });
@@ -1614,7 +1627,7 @@ const statusColumns = createColumns({
 export const CustomCellRenderer: Story = {
   name: "Custom cell renderer",
   parameters: showConsumerCode({
-    parts: ["DataTable", "type DisplayFieldCellProps", "createColumns"],
+    parts: ["DataViewsTable", "type DisplayFieldCellProps", "createColumns"],
     imports: `import type { IconName } from "@canonical/ds-assets";
 import { Icon } from "@canonical/react-ds-global";
 import { type Machine, machineCollection, machines } from "./machines.js";`,
@@ -1717,7 +1730,7 @@ export const CellHandedItsRecord: Story = {
   name: "Cell handed its record",
   parameters: showConsumerCode({
     parts: [
-      "DataTable",
+      "DataViewsTable",
       "type DisplayFieldCellProps",
       "createColumns",
       "DataViews",
@@ -1949,9 +1962,7 @@ const tenThousand = {
 
 /** A virtualized story's render: its args, virtualized, over ten thousand machines. */
 const renderVirtualized =
-  (
-    columns: readonly DataTableColumn<Machine>[],
-  ): NonNullable<Story["render"]> =>
+  (columns: DeclaredColumns<Machine>): NonNullable<Story["render"]> =>
   (args) => (
     <MachinesTable
       {...args}
@@ -1981,7 +1992,7 @@ ${nameMachineCode}
 
 ${columns}`,
     query: "page=1&size=10000",
-    render: `<DataTable
+    render: `<DataViewsTable
   provider={provider}
   columns={columns}
   label="Machines"
@@ -2073,7 +2084,7 @@ const columns = createColumns({
     },
   ],
 });`,
-    ["DataTable", "type DisplayFieldCellProps", "createColumns"],
+    ["DataViewsTable", "type DisplayFieldCellProps", "createColumns"],
   ),
   args: {
     selectable: true,

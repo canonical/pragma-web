@@ -22,13 +22,13 @@ export default function useTableArrangement(
   const named = id === "" ? undefined : id;
   if (hasSettings && named === undefined) {
     throw new Error(
-      "DataTable takes an id with settings: its settings are kept under it",
+      "DataViewsTable takes an id with settings: its settings are kept under it",
     );
   }
   // A lone surrogate cannot be URI-encoded, so it can name no key.
   if (named !== undefined && LONE_SURROGATE.test(named)) {
     throw new Error(
-      "DataTable takes a well-formed id: a lone surrogate names no key",
+      "DataViewsTable takes a well-formed id: a lone surrogate names no key",
     );
   }
   // Built once per mount, and read only while the table has no id.

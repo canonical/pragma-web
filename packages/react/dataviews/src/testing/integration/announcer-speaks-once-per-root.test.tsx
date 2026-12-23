@@ -13,6 +13,7 @@ import {
   createMachineProvider,
   installFakeClock,
   installPopoverStandIn,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
@@ -24,8 +25,7 @@ import {
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";
-import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,
   DataViewsPagination,
@@ -34,10 +34,13 @@ import {
 } from "../../lib/pattern/DataViews/index.js";
 import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", sortable: true },
-  { id: "status", header: "Status", sortable: true },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+  ],
+});
 
 /** A provider over one machine, ordering by up to two terms. */
 const createProvider = (
@@ -86,7 +89,12 @@ describe("the announcer speaks once per root", () => {
             footer={<DataViewsPagination />}
           />
         </DataViews>
-        <DataTable id="t" provider={provider} columns={columns} label="Alone" />
+        <DataViewsTable
+          id="t"
+          provider={provider}
+          columns={columns}
+          label="Alone"
+        />
       </>,
     );
     expect(listRegions()).toHaveLength(2);
@@ -95,7 +103,7 @@ describe("the announcer speaks once per root", () => {
   it("puts a standalone table's region in its frame, after its footer, the page's only one", () => {
     const provider = createProvider();
     render(
-      <DataTable
+      <DataViewsTable
         provider={provider}
         columns={columns}
         label="Alone"
@@ -232,7 +240,7 @@ describe("the announcer speaks once per root", () => {
   it("says each term of a further ordering, each by the heading showing it", async () => {
     const provider = createProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -253,7 +261,7 @@ describe("the announcer speaks once per root", () => {
   it("says the source's own order once the reader states nothing, by a field no column shows", async () => {
     const provider = createProvider([{ field: "cores", direction: "desc" }]);
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -272,7 +280,7 @@ describe("the announcer speaks once per root", () => {
   it("says that nothing orders the rows where the source documents no order", async () => {
     const provider = createProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -291,16 +299,19 @@ describe("the announcer speaks once per root", () => {
   it("speaks a heading drawn as an element as it is drawn", async () => {
     const provider = createProvider();
     render(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
-        columns={[
-          { id: "name", header: "Name" },
-          {
-            id: "status",
-            header: <abbr title="Status">St</abbr>,
-          },
-        ]}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            {
+              field: "status",
+              header: <abbr title="Status">St</abbr>,
+            },
+          ],
+        })}
         label="Machines"
       />,
     );

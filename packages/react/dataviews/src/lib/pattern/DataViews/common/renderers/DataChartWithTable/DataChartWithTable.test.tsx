@@ -1,3 +1,4 @@
+import { machines } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
@@ -5,13 +6,16 @@ import {
   createFacetedFleet,
   silenceRenderErrors,
 } from "../../../../../../../testing/index.js";
-import type { DataTableColumn } from "../DataTable/index.js";
+import { createColumns } from "../DataTable/index.js";
 import DataChartWithTable from "./DataChartWithTable.js";
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Host" },
-  { id: "status", header: "Status" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Host" },
+    { field: "status", header: "Status" },
+  ],
+});
 
 /** The chart and its table over a fleet whose source counts the status. */
 const mount = () =>
@@ -45,7 +49,13 @@ describe("DataChartWithTable", () => {
         provider={createFacetedFleet()}
         labels={{ fields: { status: "State", name: "Host name" } }}
         chartProps={{ type: "bar", field: "status" }}
-        tableProps={{ columns: [{ id: "name" }], label: "Machines" }}
+        tableProps={{
+          columns: createColumns({
+            collection: machines,
+            columns: [{ field: "name" }],
+          }),
+          label: "Machines",
+        }}
       />,
     );
     expect(screen.getByRole("figure", { name: "State" })).toBeInTheDocument();

@@ -17,7 +17,7 @@ import useIsScriptedSource from "./hooks/useIsScripted.ts?raw";
 
 # Build your own renderer
 
-A renderer draws the rows of a DataViews provider. `DataTable`, `DataCards` and `DataChart` are renderers. They do not fetch, sort or page. The provider does that, and the renderer draws what the provider publishes and sends it the reader's commands.
+A renderer draws the rows of a DataViews provider. `DataViewsTable`, `DataCards` and `DataChart` are renderers. They do not fetch, sort or page. The provider does that, and the renderer draws what the provider publishes and sends it the reader's commands.
 
 This page builds a renderer of your own, a list, in four steps:
 
@@ -59,7 +59,7 @@ The bindings entry is for code that binds DataViews to a UI, as a renderer does.
 
 ## Standalone and connected
 
-Each renderer comes in two forms. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataTable` and `DataViewsTable` are such a pair. Step 4 builds one.
+Each renderer comes in two forms. The **standalone** form takes `provider` as a prop and never reads context, so it behaves the same alone as inside a root. The **connected** twin takes the same props less `provider`, reads the enclosing `DataViews` root, and throws outside one. `DataViewsTable` and `DataViewsTable` are such a pair. Step 4 builds one.
 
 ## Step 1: a plain list
 
@@ -127,7 +127,7 @@ Each item reads its own `record` and `selected` channels, so a change to one rec
 
 ### Selection
 
-The checkbox calls `provider.store.selection.toggle(id)`. The selection belongs to the provider, so every renderer on the provider shows the same selection: a record selected here is selected in a `DataTable` over the same provider. The checkbox is named with the `selectRow` message and the record's name.
+The checkbox calls `provider.store.selection.toggle(id)`. The selection belongs to the provider, so every renderer on the provider shows the same selection: a record selected here is selected in a `DataViewsTable` over the same provider. The checkbox is named with the `selectRow` message and the record's name.
 
 ### Sort and refusals
 

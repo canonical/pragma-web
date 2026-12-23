@@ -12,8 +12,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createWorkloadProvider } from "../../../../../../../testing/index.js";
 import { readColumnRegistry } from "../../../../../utils/index.js";
+import { DataViewsTable } from "../DataViewsTable/index.js";
 import createColumns from "./createColumns.js";
-import DataTable from "./DataTable.js";
 
 describe("createColumns", () => {
   describe("each column", () => {
@@ -71,7 +71,9 @@ describe("createColumns", () => {
           },
         ],
       });
-      render(<DataTable provider={provider} columns={columns} label="Fleet" />);
+      render(
+        <DataViewsTable provider={provider} columns={columns} label="Fleet" />,
+      );
       expect(screen.getByRole("cell")).toHaveTextContent("8 for alpha");
     });
 
@@ -89,7 +91,9 @@ describe("createColumns", () => {
           },
         ],
       });
-      render(<DataTable provider={provider} columns={columns} label="Fleet" />);
+      render(
+        <DataViewsTable provider={provider} columns={columns} label="Fleet" />,
+      );
       expect(
         screen.getAllByRole("cell").map((cell) => cell.textContent),
       ).toEqual(["idle", "4.0"]);
@@ -123,7 +127,9 @@ describe("createColumns", () => {
           },
         ],
       });
-      render(<DataTable provider={provider} columns={columns} label="Pods" />);
+      render(
+        <DataViewsTable provider={provider} columns={columns} label="Pods" />,
+      );
       expect(
         screen.getAllByRole("cell").map((cell) => cell.textContent),
       ).toEqual(["CORE", "unowned"]);
@@ -145,7 +151,9 @@ describe("createColumns", () => {
         ],
       });
       expect(columns.at(0)).not.toHaveProperty("field");
-      render(<DataTable provider={provider} columns={columns} label="Fleet" />);
+      render(
+        <DataViewsTable provider={provider} columns={columns} label="Fleet" />,
+      );
       expect(screen.getByRole("cell")).toHaveTextContent("Restart alpha");
     });
 

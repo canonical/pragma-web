@@ -26,7 +26,8 @@ import type {
   DisplayField,
   DisplayFieldCellProps,
 } from "../../../../../common/index.js";
-import { createColumns, DataTable } from "../DataTable/index.js";
+import { createColumns } from "../DataTable/index.js";
+import { DataViewsTable } from "../DataViewsTable/index.js";
 import DataCards from "./DataCards.js";
 import type { DataCardsProps } from "./types.js";
 
@@ -301,10 +302,16 @@ describe("DataCards", () => {
           selectable
           getRowLabel={(row) => row.name}
         />
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
-          columns={fields}
+          columns={createColumns({
+            collection: machines,
+            columns: [
+              { field: "name", header: "Name" },
+              { field: "status", header: "Status" },
+            ],
+          })}
           label="Machine table"
           selectable
           getRowLabel={(row) => row.name}

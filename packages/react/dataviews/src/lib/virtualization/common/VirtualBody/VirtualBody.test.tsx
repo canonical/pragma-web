@@ -16,6 +16,7 @@ import {
   type Machine,
   type MachineFields,
   type ManualSource,
+  machines,
   type MachineProvider as Provider,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
@@ -25,11 +26,11 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deliverRows, elementAt } from "../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../common/index.js";
+import { createColumns } from "../../../pattern/DataViews/common/renderers/DataTable/index.js";
 import {
-  DataTable,
-  type DataTableColumn,
-  type DataTableProps,
-} from "../../../pattern/DataViews/common/renderers/DataTable/index.js";
+  DataViewsTable,
+  type DataViewsTableProps,
+} from "../../../pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import virtualizeRows from "../../virtualizeRows.js";
 
 /** `count` machines from `m-<from>`, each named `host-<n>`. */
@@ -38,10 +39,13 @@ const buildMachines = (count: number, from = 0): Machine[] =>
     buildMachine(`m-${from + position}`, `host-${from + position}`),
   );
 
-const columns: readonly DataTableColumn[] = [
-  { id: "name", header: "Name", resizable: true },
-  { id: "status", header: "Status" },
-];
+const columns = createColumns({
+  collection: machines,
+  columns: [
+    { field: "name", header: "Name", resizable: true },
+    { field: "status", header: "Status" },
+  ],
+});
 
 /** Rows placed at 10px until measured; the viewport shows 100px. */
 const virtualization = virtualizeRows({ estimatedRowHeight: 10 });
@@ -165,13 +169,18 @@ const makeScrollable = (table: HTMLElement): HTMLElement => {
 /** A virtualized table over `rows`, delivered by hand, scrolled to the top. */
 const renderVirtualizedTable = (
   rows: readonly Machine[] = buildMachines(1000),
-  props: Partial<DataTableProps<MachineFields, Machine>> = {},
+  props: Partial<
+    Omit<
+      DataViewsTableProps<MachineFields, Machine>,
+      "provider" | "messages" | "labels"
+    >
+  > = {},
   wrap: (table: ReactElement) => ReactElement = (table) => table,
 ) => {
   const { provider, source } = createMachineProvider();
   const view = render(
     wrap(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -286,7 +295,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("virtualized DataTable", () => {
+describe("virtualized DataViewsTable", () => {
   it("mounts the rows in view and a few past each edge, not the whole window", () => {
     const { table } = renderVirtualizedTable();
     expect(listMountedHosts()).toEqual(
@@ -360,7 +369,10 @@ describe("virtualized DataTable", () => {
       return <>{String(value)}</>;
     };
     const { table } = renderVirtualizedTable(buildMachines(1000), {
-      columns: [{ id: "name", header: "Name", cell: Counted }],
+      columns: createColumns({
+        collection: machines,
+        columns: [{ field: "name", header: "Name", cell: Counted }],
+      }),
     });
     scrollTo(table, 5000);
     renders = 0;
@@ -419,7 +431,10 @@ describe("virtualized DataTable", () => {
       };
       const { table } = renderVirtualizedTable(buildMachines(1000), {
         selectable: true,
-        columns: [{ id: "name", header: "Name", cell: Counted }],
+        columns: createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", cell: Counted }],
+        }),
       });
       act(() => {
         screen.getByRole("checkbox", { name: "Select m-3" }).focus();
@@ -459,7 +474,7 @@ describe("virtualized DataTable", () => {
         screen.getByRole("checkbox", { name: "Select m-3" }).focus();
       });
       view.rerender(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}
@@ -487,7 +502,10 @@ describe("virtualized DataTable", () => {
         </table>
       );
       const { table } = renderVirtualizedTable(buildMachines(1000), {
-        columns: [{ id: "name", header: "Name", cell: Nested }],
+        columns: createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", cell: Nested }],
+        }),
       });
       const button = screen.getByRole("button", { name: "Open host-3" });
       act(() => {
@@ -829,7 +847,7 @@ describe("virtualized DataTable", () => {
       fail(source, "unreachable");
       const calls = renderStatus.mock.calls.length;
       view.rerender(
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}
@@ -871,14 +889,14 @@ describe("virtualized DataTable", () => {
     });
     render(
       <>
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={first}
           columns={columns}
           label="First"
           virtualization={virtualization}
         />
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={second}
           columns={columns}
@@ -926,7 +944,7 @@ describe("virtualized DataTable", () => {
     preload(provider, buildMachines(1000));
     render(
       <StrictMode>
-        <DataTable
+        <DataViewsTable
           id="t"
           provider={provider}
           columns={columns}
@@ -946,7 +964,7 @@ describe("virtualized DataTable", () => {
   it("starts a new range when the estimate changes", () => {
     const { provider, view } = renderVirtualizedTable();
     view.rerender(
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}
@@ -993,7 +1011,7 @@ describe("virtualized DataTable", () => {
     const { provider, source } = createMachineProvider();
     preload(provider, buildMachines(100));
     const table = (
-      <DataTable
+      <DataViewsTable
         id="t"
         provider={provider}
         columns={columns}

@@ -23,10 +23,8 @@ import {
   useMachineProvider,
 } from "../../../storybook/machines/index.js";
 import pickStoryWords from "../../../storybook/pickStoryWords.js";
-import {
-  createColumns,
-  DataTable,
-} from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import { createColumns } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
+import { DataViewsTable } from "../../pattern/DataViews/common/renderers/DataViewsTable/index.js";
 import Component from "./PaginationBar.js";
 import type { PaginationBarProps } from "./types.js";
 
@@ -66,7 +64,7 @@ const columnsCode = `const columns = createColumns({
   ],
 });`;
 
-const pageCode = `<DataTable
+const pageCode = `<DataViewsTable
   provider={provider}
   columns={columns}
   label="Machines"
@@ -92,7 +90,7 @@ function MachinesPage({
   });
   const bar = <Component {...args} provider={provider} />;
   const table = (
-    <DataTable
+    <DataViewsTable
       provider={provider}
       columns={columns}
       label="Machines"
@@ -148,7 +146,7 @@ const expectAvailable = async (
 export const FirstPage: Story = {
   name: "First page",
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
     query: "page=1&size=5",
     render: pageCode,
@@ -169,7 +167,7 @@ export const FirstPage: Story = {
 export const MiddlePage: Story = {
   name: "Middle page",
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
     query: "page=1&size=5",
     prepare: "provider.store.query.navigateWindow({ page: 2 });",
@@ -193,7 +191,7 @@ export const MiddlePage: Story = {
 export const LastPage: Story = {
   name: "Last page",
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
     query: "page=1&size=5",
     prepare: "provider.store.query.navigateWindow({ page: 3 });",
@@ -223,7 +221,7 @@ export const LastPage: Story = {
 export const RealDestinations: Story = {
   name: "Real destinations",
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     core: ["createWindowNavigation"],
     imports: `import { machineCollection, machines } from "./machines.js";
 import { platform } from "./router.js";`,
@@ -271,7 +269,7 @@ import { platform } from "./router.js";`,
 export const WithoutACount: Story = {
   name: "Without a count",
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     imports: `import { machineCollection, machinesApi } from "./machines.js";`,
     declarations: `${columnsCode}
 
@@ -300,7 +298,7 @@ export const WithoutACount: Story = {
  */
 export const Loading: Story = {
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: `${columnsCode}
 
 // Shown while the source has not answered its first request.`,
@@ -331,10 +329,10 @@ export const Loading: Story = {
 export const StickyInAScrollingFrame: Story = {
   name: "Sticky in a scrolling frame",
   parameters: showConsumerCode({
-    parts: ["DataTable", "PaginationBar", "createColumns"],
+    parts: ["DataViewsTable", "PaginationBar", "createColumns"],
     declarations: columnsCode,
     render: `<div style={{ maxHeight: "16rem", overflow: "auto" }}>
-  <DataTable provider={provider} columns={columns} label="Machines" />
+  <DataViewsTable provider={provider} columns={columns} label="Machines" />
   <PaginationBar provider={provider} sizes={[5, 10, 25]} />
 </div>`,
   }),
