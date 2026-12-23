@@ -1,10 +1,10 @@
-import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import BarDrawing from "./BarDrawing.js";
+import type { BarDrawingProps } from "./types.js";
 
 /** Two values, counted exactly. */
-const counted: readonly FacetValue[] = [
+const counted: BarDrawingProps["values"] = [
   { value: "failed", count: { kind: "exact", value: 4 } },
   { value: "running", count: { kind: "exact", value: 8 } },
 ];

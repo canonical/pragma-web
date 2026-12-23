@@ -4,14 +4,7 @@
  * menu and the resize handle it offers, and where a refusal's reason goes.
  */
 
-import {
-  createColumnLayout,
-  createGridInteraction,
-} from "@canonical/dataviews-core/bindings";
-import {
-  createMachineProvider,
-  installPopoverStandIn,
-} from "@canonical/dataviews-core/testing";
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
@@ -25,6 +18,7 @@ import {
 } from "vitest";
 import {
   type HeaderCellCaseProps as CaseProps,
+  createColumnGeometry,
   openMenuFrom,
 } from "../../../../../../../../../testing/index.js";
 import HeaderCell from "./HeaderCell.js";
@@ -69,11 +63,9 @@ const mount = ({
   menu = sortable ? MENU : null,
   ...props
 }: CaseProps = {}) => {
-  const layout = createColumnLayout({
-    table: "t",
-    columns: [{ id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } }],
-    presentation: createMachineProvider().provider.store.preferences,
-  });
+  const { interaction } = createColumnGeometry([
+    { id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } },
+  ]);
   const callbacks = {
     onSort: vi.fn(),
     onChangeColumn: vi.fn(),
@@ -90,7 +82,7 @@ const mount = ({
         hydrated
         reason={null}
         columnsReason={null}
-        interaction={createGridInteraction(layout)}
+        interaction={interaction}
         bounds={{ min: 50, max: Number.POSITIVE_INFINITY }}
         width={120}
         labelId="name-label"
@@ -294,14 +286,7 @@ describe("HeaderCell", () => {
             hydrated
             reason={null}
             columnsReason={null}
-            interaction={createGridInteraction(
-              createColumnLayout({
-                table: "t",
-                columns: [],
-                presentation:
-                  createMachineProvider().provider.store.preferences,
-              }),
-            )}
+            interaction={createColumnGeometry([]).interaction}
             bounds={{ min: 50, max: Number.POSITIVE_INFINITY }}
             width={120}
             labelId="name-label"

@@ -8,6 +8,7 @@ export {
   COALESCE_DELAY_MS,
   MOCK_API_ORIGIN,
 } from "./constants.js";
+export { default as createColumnGeometry } from "./createColumnGeometry.js";
 export { default as createFacetedFleet } from "./createFacetedFleet.js";
 export { default as createFacetedManual } from "./createFacetedManual.js";
 export { default as createFakeChannel } from "./createFakeChannel.js";

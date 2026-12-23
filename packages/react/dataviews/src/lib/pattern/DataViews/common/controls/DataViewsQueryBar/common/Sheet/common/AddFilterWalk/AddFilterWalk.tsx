@@ -7,7 +7,6 @@ import type {
 import {
   assertInvariant,
   listChipClauses,
-  listConjuncts,
   type QueryBarOption,
   readEntryFormat,
   readKeyPress,
@@ -200,10 +199,7 @@ export default function AddFilterWalk({
     operands: readonly PredicateOperand[],
   ): void => {
     const predicate: Predicate = { field, operator, operands };
-    const isHeld = listConjuncts(group.state.get().slice, field, operator).some(
-      (conjunct) => isSameSet(conjunct.operands, operands),
-    );
-    if (!isHeld) {
+    if (findChipId(group, predicate) === undefined) {
       const refusals = group.addPredicate(predicate);
       if (refusals.length > 0) {
         markInvalid(

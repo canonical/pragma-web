@@ -5,14 +5,10 @@
  * the space past a last column that cannot grow staying the table's.
  */
 
-import {
-  type ColumnToSize,
-  createColumnLayout,
-  createGridInteraction,
-} from "@canonical/dataviews-core/bindings";
-import { createMachineProvider } from "@canonical/dataviews-core/testing";
+import type { ColumnBase } from "@canonical/dataviews-core/bindings";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { createColumnGeometry } from "../../../../../../../../testing/index.js";
 import useTableGeometry from "./useTableGeometry.js";
 
 /** An element whose layout width is `width`, as jsdom measures nothing. */
@@ -26,26 +22,19 @@ const createMeasuredNode = <TTag extends "table" | "th">(
   return node;
 };
 
-const mount = (columns: readonly ColumnToSize[]) => {
-  const layout = createColumnLayout({
-    table: "t",
-    columns,
-    presentation: createMachineProvider().provider.store.preferences,
-  });
-  const interaction = createGridInteraction(layout);
+const mount = (columns: readonly ColumnBase[]) => {
+  const { layout, interaction, preferences } = createColumnGeometry(columns);
   const ids = columns.map((column) => column.id);
-  const hook = renderHook(() =>
-    useTableGeometry(layout.state, interaction, ids),
-  );
-  return { layout, interaction, hook };
+  const hook = renderHook(() => useTableGeometry(layout, interaction, ids));
+  return { layout, interaction, preferences, hook };
 };
 
-const FIXED_NAME: ColumnToSize = {
+const FIXED_NAME: ColumnBase = {
   id: "name",
   sizing: { kind: "fixed", px: 100 },
 };
 
-const FLEX_STATUS: ColumnToSize = {
+const FLEX_STATUS: ColumnBase = {
   id: "status",
   sizing: { kind: "flex", weight: 1, minPx: 50 },
 };
@@ -177,22 +166,22 @@ describe("useTableGeometry", () => {
   });
 
   it("keeps its tracks' reference across an equal layout publication", () => {
-    const { layout, hook } = mount([FIXED_NAME, FLEX_STATUS]);
+    const { layout, preferences, hook } = mount([FIXED_NAME, FLEX_STATUS]);
     const { widths } = hook.result.current;
     // An override equal to the declaration: the layout publishes, and the
     // tracks it yields read the same.
     act(() => {
-      layout.setOverride("name", { kind: "fixed", px: 100 });
+      preferences.arrange({ "table.t.width.name": 100 });
     });
-    expect(Object.hasOwn(layout.state.get().overrides, "name")).toBe(true);
+    expect(Object.hasOwn(layout.get().overrides, "name")).toBe(true);
     expect(hook.result.current.widths).toBe(widths);
   });
 
   it("rebuilds its tracks when an override changes", () => {
-    const { layout, hook } = mount([FIXED_NAME, FLEX_STATUS]);
+    const { preferences, hook } = mount([FIXED_NAME, FLEX_STATUS]);
     const { widths } = hook.result.current;
     act(() => {
-      layout.setOverride("name", { kind: "fixed", px: 140 });
+      preferences.arrange({ "table.t.width.name": 140 });
     });
     expect(hook.result.current.widths).not.toBe(widths);
     expect(hook.result.current.widths).toEqual([140, 50]);

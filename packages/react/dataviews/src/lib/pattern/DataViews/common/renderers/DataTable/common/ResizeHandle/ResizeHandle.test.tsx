@@ -5,27 +5,11 @@
  * A press that does not travel places the edge with the next press.
  */
 
-import {
-  type ColumnLayout,
-  createColumnLayout,
-  createGridInteraction,
-  type GridInteraction,
-} from "@canonical/dataviews-core/bindings";
-import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { CSSProperties, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createColumnGeometry } from "../../../../../../../../../testing/index.js";
 import ResizeHandle from "./ResizeHandle.js";
-
-/** A layout over a fresh provider's preferences, kept in memory. */
-const createLayoutOf = (
-  columns: Parameters<typeof createColumnLayout>[0]["columns"],
-): ColumnLayout =>
-  createColumnLayout({
-    table: "t",
-    columns,
-    presentation: createMachineProvider().provider.store.preferences,
-  });
 
 /**
  * The table's root, header row and header cell, as it draws them: the
@@ -94,18 +78,18 @@ const mount = ({
 }: {
   readonly width?: number;
   readonly direction?: "ltr" | "rtl";
-} = {}): {
-  layout: ColumnLayout;
-  interaction: GridInteraction;
+} = {}): Pick<
+  ReturnType<typeof createColumnGeometry>,
+  "layout" | "interaction"
+> & {
   handle: HTMLElement;
   sort: ReturnType<typeof vi.fn>;
   announce: ReturnType<typeof vi.fn>;
   rerender: (width: number) => void;
 } => {
-  const layout = createLayoutOf([
+  const { layout, interaction } = createColumnGeometry([
     { id: "name", sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 300 } },
   ]);
-  const interaction = createGridInteraction(layout);
   const sort = vi.fn();
   const announce = vi.fn();
   const draw = (resolved: number) => (
@@ -198,9 +182,9 @@ describe("ResizeHandle", () => {
     flushFrames();
     expect(interaction.state.get()).toMatchObject({ previewWidth: 160 });
     // The authority is untouched while the preview is live.
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
     releasePointer("pointerUp");
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 160 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 160 });
     expect(interaction.state.get().status).toBe("idle");
   });
 
@@ -220,7 +204,7 @@ describe("ResizeHandle", () => {
     movePointer(1000);
     flushFrames();
     releasePointer("pointerUp");
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 300 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 300 });
   });
 
   it("abandons the drag when the pointer is cancelled", () => {
@@ -230,7 +214,7 @@ describe("ResizeHandle", () => {
     flushFrames();
     releasePointer("pointerCancel");
     expect(interaction.state.get().status).toBe("idle");
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
   });
 
   it("drops a pending frame when the drag ends before it runs", () => {
@@ -258,7 +242,7 @@ describe("ResizeHandle", () => {
     flushFrames();
     fireEvent.keyDown(handle, { key: "Escape" });
     expect(interaction.state.get().status).toBe("idle");
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
     // The listeners went with it.
     movePointer(400);
     flushFrames();
@@ -269,15 +253,15 @@ describe("ResizeHandle", () => {
     const { layout, interaction, handle } = mount();
     fireEvent.keyDown(handle, { key: "Escape" });
     expect(interaction.state.get().status).toBe("idle");
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
   });
 
   it("resizes from the keyboard through the same commands", () => {
     const { layout, handle } = mount();
     fireEvent.keyDown(handle, { key: "ArrowRight" });
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 116 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 116 });
     fireEvent.keyDown(handle, { key: "ArrowLeft" });
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 84 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 84 });
   });
 
   it.each([
@@ -288,7 +272,7 @@ describe("ResizeHandle", () => {
     (key, px) => {
       const { layout, handle } = mount({ direction: "rtl" });
       fireEvent.keyDown(handle, { key });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px });
+      expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px });
     },
   );
 
@@ -299,7 +283,7 @@ describe("ResizeHandle", () => {
     flushFrames();
     expect(interaction.state.get()).toMatchObject({ previewWidth: 160 });
     releasePointer("pointerUp");
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 160 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 160 });
   });
 
   it("commits where a drag let go, though no frame ran before the release", () => {
@@ -307,7 +291,7 @@ describe("ResizeHandle", () => {
     fireEvent.pointerDown(handle, { isPrimary: true, clientX: 100 });
     movePointer(150);
     releasePointer("pointerUp");
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 150 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 150 });
   });
 
   it("commits nothing for a drag let go where it started", () => {
@@ -317,7 +301,7 @@ describe("ResizeHandle", () => {
     flushFrames();
     movePointer(100);
     releasePointer("pointerUp");
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
     expect(interaction.state.get().status).toBe("idle");
   });
 
@@ -333,7 +317,7 @@ describe("ResizeHandle", () => {
     const event = fireEvent.keyDown(handle, { key: "a" });
     expect(event).toBe(true);
     expect(interaction.state.get().status).toBe("idle");
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
   });
 
   it("abandons a running drag when a second pointer goes down", () => {
@@ -352,10 +336,9 @@ describe("ResizeHandle", () => {
   });
 
   it("abandons a drag the unmounting table can no longer finish", () => {
-    const layout = createLayoutOf([
+    const { layout, interaction } = createColumnGeometry([
       { id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } },
     ]);
-    const interaction = createGridInteraction(layout);
     const { unmount } = render(
       <ResizeHandle
         interaction={interaction}
@@ -375,7 +358,7 @@ describe("ResizeHandle", () => {
     unmount();
     movePointer(400);
     flushFrames();
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
   });
 
   it("reports the bounds it holds the column to", () => {
@@ -391,39 +374,38 @@ describe("ResizeHandle", () => {
     fireEvent.keyDown(handle, { key: "ArrowRight" });
     // The first resize committed a fixed override, which carries no bounds
     // of its own: the declared ones must still hold every later drag.
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 116 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 116 });
     fireEvent.pointerDown(handle, { isPrimary: true, clientX: 100 });
     movePointer(1000);
     flushFrames();
     releasePointer("pointerUp");
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 300 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 300 });
     fireEvent.pointerDown(handle, { isPrimary: true, clientX: 100 });
     movePointer(-1000);
     flushFrames();
     releasePointer("pointerUp");
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 50 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 50 });
   });
 
   it("steps no further than a bound, after an override too", () => {
     const { layout, handle } = mount({ width: 290 });
     fireEvent.keyDown(handle, { key: "ArrowLeft" });
     // The column now carries a fixed override with no bounds of its own.
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 274 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 274 });
     fireEvent.keyDown(handle, { key: "ArrowRight" });
-    expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 300 });
+    expect(layout.get().overrides["name"]).toEqual({ kind: "fixed", px: 300 });
   });
 
   it("commits nothing at a bound, and still owns the key", () => {
     const { layout, handle } = mount({ width: 300 });
     expect(fireEvent.keyDown(handle, { key: "ArrowRight" })).toBe(false);
-    expect(layout.state.get().overrides["name"]).toBeUndefined();
+    expect(layout.get().overrides["name"]).toBeUndefined();
   });
 
   it("reveals nothing outside a table, through a drag and after it", () => {
-    const layout = createLayoutOf([
+    const { interaction } = createColumnGeometry([
       { id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } },
     ]);
-    const interaction = createGridInteraction(layout);
     const renderHandle = (width: number) => (
       <ResizeHandle
         interaction={interaction}
@@ -457,7 +439,7 @@ describe("ResizeHandle", () => {
         releasePointer("pointerUp");
       });
       expect(interaction.state.get().status).toBe("idle");
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).toHaveAttribute("data-mode", "placing");
       expect(handle).toHaveAccessibleDescription(
         "Click or tap in the header row where the Name column should end. Press the edge again or Escape to cancel.",
@@ -477,7 +459,10 @@ describe("ResizeHandle", () => {
       });
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
       // No frame ran; the release still commits where it let go.
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 108 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 108,
+      });
     });
 
     it("moves the edge to the second press, clamped, without sorting", () => {
@@ -489,7 +474,10 @@ describe("ResizeHandle", () => {
       });
       fireEvent.click(button);
       expect(sort).not.toHaveBeenCalled();
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 160 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 160,
+      });
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
       // The press was consumed once: the next click is the control's own.
       fireEvent.click(button);
@@ -505,7 +493,10 @@ describe("ResizeHandle", () => {
           clientX: 900,
         });
       });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 300 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 300,
+      });
     });
 
     it("measures from the cell's right edge right to left", () => {
@@ -517,7 +508,10 @@ describe("ResizeHandle", () => {
           clientX: 60,
         });
       });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 150 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 150,
+      });
     });
 
     it("commits nothing for a second press where the edge already is", () => {
@@ -529,7 +523,7 @@ describe("ResizeHandle", () => {
           clientX: 110,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
     });
 
@@ -544,7 +538,7 @@ describe("ResizeHandle", () => {
       act(() => {
         releasePointer("pointerUp");
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
     });
 
@@ -559,7 +553,7 @@ describe("ResizeHandle", () => {
       });
       fireEvent.click(elsewhere);
       expect(click).toHaveBeenCalledTimes(1);
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
     });
 
@@ -569,7 +563,7 @@ describe("ResizeHandle", () => {
       act(() => {
         fireEvent.pointerDown(window, { isPrimary: true, clientX: 170 });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
     });
 
@@ -602,7 +596,7 @@ describe("ResizeHandle", () => {
           clientX: 170,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
     });
 
     it("ends placing once focus leaves the header cell, not within it", () => {
@@ -643,7 +637,10 @@ describe("ResizeHandle", () => {
       const { layout, handle, rerender } = mount();
       pressHandle(handle);
       fireEvent.keyDown(handle, { key: "ArrowRight" });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 116 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 116,
+      });
       rerender(116);
       // The cell starts at 10: a press at 110 puts the edge back at 100.
       act(() => {
@@ -652,7 +649,10 @@ describe("ResizeHandle", () => {
           clientX: 110,
         });
       });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 100 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 100,
+      });
     });
 
     it("keeps placing while the window, not the column, loses focus", () => {
@@ -706,7 +706,7 @@ describe("ResizeHandle", () => {
         releasePointer("pointerUp");
       });
       expect(interaction.state.get().status).toBe("idle");
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).toHaveAttribute("data-mode", "placing");
     });
 
@@ -719,7 +719,10 @@ describe("ResizeHandle", () => {
       act(() => {
         releasePointer("pointerUp");
       });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 104 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 104,
+      });
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
     });
 
@@ -739,15 +742,14 @@ describe("ResizeHandle", () => {
           clientX: 170,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).toHaveAttribute("data-mode", "placing");
     });
 
     it("stops listening for the second press once it unmounts", () => {
-      const layout = createLayoutOf([
+      const { layout, interaction } = createColumnGeometry([
         { id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } },
       ]);
-      const interaction = createGridInteraction(layout);
       const { unmount } = render(
         <Table>
           <HeaderRow>
@@ -769,17 +771,16 @@ describe("ResizeHandle", () => {
       pressHandle(screen.getByRole("separator"));
       unmount();
       fireEvent.pointerDown(document.body, { isPrimary: true, clientX: 170 });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
     });
 
     it.each([
       ["outside a header cell", false],
       ["in a header cell outside a header row", true],
     ])("places nothing %s", (_where, inCell) => {
-      const layout = createLayoutOf([
+      const { layout, interaction } = createColumnGeometry([
         { id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } },
       ]);
-      const interaction = createGridInteraction(layout);
       const control = (
         <ResizeHandle
           interaction={interaction}
@@ -806,7 +807,7 @@ describe("ResizeHandle", () => {
           clientX: 170,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
       // Focus leaving a handle with no cell around it ends placing too.
       pressHandle(handle);
@@ -823,13 +824,12 @@ describe("ResizeHandle", () => {
   describe("ResizeHandle in a table, a press then a press", () => {
     /** The handle's header row inside a table, laid out on screen. */
     const mountInTable = () => {
-      const layout = createLayoutOf([
+      const { layout, interaction } = createColumnGeometry([
         {
           id: "name",
           sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 300 },
         },
       ]);
-      const interaction = createGridInteraction(layout);
       render(
         <Table label="Machines">
           <HeaderRow>
@@ -871,7 +871,10 @@ describe("ResizeHandle", () => {
           clientY: 16,
         });
       });
-      expect(layout.readEffective("name")).toEqual({ kind: "fixed", px: 240 });
+      expect(layout.get().overrides["name"]).toEqual({
+        kind: "fixed",
+        px: 240,
+      });
     });
 
     it("places nothing for a press in the table below the header row", () => {
@@ -884,7 +887,7 @@ describe("ResizeHandle", () => {
           clientY: 80,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
       expect(handle.parentElement).not.toHaveAttribute("data-mode");
     });
 
@@ -898,7 +901,7 @@ describe("ResizeHandle", () => {
           clientY: -8,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
     });
 
     it("places nothing for a press outside the table", () => {
@@ -911,7 +914,7 @@ describe("ResizeHandle", () => {
           clientY: 16,
         });
       });
-      expect(layout.state.get().overrides["name"]).toBeUndefined();
+      expect(layout.get().overrides["name"]).toBeUndefined();
     });
   });
 });
