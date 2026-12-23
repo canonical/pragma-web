@@ -13,7 +13,6 @@ export {
 } from "../clauses/index.js";
 export type {
   DisplayEntry,
-  DisplayPagination,
   PaginationView,
 } from "../display/index.js";
 export {
@@ -23,7 +22,6 @@ export {
   listDisplayEntries,
   readPagination,
   resolveDisplayStatus,
-  resolvePagination,
 } from "../display/index.js";
 export type {
   FilterFeedback,
@@ -39,21 +37,13 @@ export type {
 } from "../filtersForm/index.js";
 export { createFilters } from "../filtersForm/index.js";
 export type {
-  ColumnLayout,
-  ColumnLayoutState,
   ColumnSizing,
-  ColumnToSize,
   GridInteraction,
-  ResolvedColumn,
   SizingBounds,
 } from "../geometry/index.js";
 export {
   areSizingsEqual,
-  buildColumnTemplate,
-  createColumnLayout,
-  createGridInteraction,
   readSizingBounds,
-  resolveColumns,
   resolveTableGeometry,
 } from "../geometry/index.js";
 export type { KeyPress } from "../keyboard/index.js";
@@ -64,41 +54,15 @@ export type { BindingContext, FocusTarget, Machine } from "../machine/index.js";
 export { createOutcome } from "../machine/index.js";
 export { resolveMessages } from "../messages/index.js";
 export { isPlainClick } from "../navigation/index.js";
-export type {
-  ColumnCommandConfig,
-  JsonValue,
-  PreferencePatch,
-  ViewPresentation,
-} from "../presentation/index.js";
-export {
-  createMemoryPresentation,
-  hideColumn,
-  moveColumn,
-  resolveColumnArrangement,
-  showColumn,
-  spellColumnArrangement,
-} from "../presentation/index.js";
+export { createMemoryPresentation } from "../presentation/index.js";
 export {
   hasDestinations,
   isDataViewsProvider,
   readApplicability,
   watchDestinations,
 } from "../provider/index.js";
-export type {
-  PredicateCondition,
-  PredicateEdit,
-  PredicateRef,
-  QueryCommand,
-} from "../query/index.js";
-export {
-  applyQueryCommand,
-  areListsEqual,
-  canonicalizeSlice,
-  cycleSortTerm,
-  listConjuncts,
-  placeSortTerm,
-  readCondition,
-} from "../query/index.js";
+export type { PredicateCondition } from "../query/index.js";
+export { areListsEqual } from "../query/index.js";
 export type {
   QueryBar,
   QueryBarClause,
@@ -114,7 +78,6 @@ export type {
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
 export { createQuickFilters, reduceFilterWalk } from "../quickFilters/index.js";
-export type { FacetValue } from "../result/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {
   FieldValueOf,
@@ -127,17 +90,9 @@ export {
   readRowName,
   spellFieldValue,
 } from "../rows/index.js";
-export type {
-  EmptyOr,
-  NumberUnits,
-  Schema,
-} from "../schema/index.js";
+export type { EmptyOr } from "../schema/index.js";
 export type { PageSelection, SelectionState } from "../selection/index.js";
 export { readPageSelection } from "../selection/index.js";
-export {
-  foldText,
-  resolveEffectiveOrdering,
-} from "../source/index.js";
 export type { QueryDestination } from "../store/index.js";
 export type {
   ArrangedSetting,
@@ -162,14 +117,9 @@ export {
   createSortPanel,
   declareColumns,
 } from "../table/index.js";
-export type {
-  ViewCommandState,
-  ViewOutcome,
-  ViewsState,
-} from "../views/index.js";
+export type { ViewOutcome } from "../views/index.js";
 export { describeViewStatus } from "../views/index.js";
 export {
   listHiddenFields,
   QUERY_KEYS,
-  spellTableId,
 } from "../wire/index.js";
