@@ -68,12 +68,18 @@
   });
   // Lets the announcer speak while the root is mounted.
   $effect(announcer.observe);
+  // Reads the link that has the focus before any part is observed: the core
+  // spells no href from then on, and the link goes.
+  let handedId: string | undefined;
+  $effect.pre(() => {
+    handedId = document.activeElement?.id;
+  });
   // Tells the parts, once, that scripts run: links become buttons. The
   // button takes the focus of the link it replaces, by the id both carry.
   $effect(() => {
-    const { id } = document.activeElement ?? {};
     hydrated = true;
-    if (!id) return;
+    if (!handedId) return;
+    const id = handedId;
     tick().then(() => {
       if (document.activeElement === document.body) {
         document.getElementById(id)?.focus();

@@ -5,6 +5,8 @@
     DataViews,
     DataViewsFilters,
     DataViewsPagination,
+    DataViewsSavedViews,
+    DataViewsSortPanel,
     DataViewsTable,
   } from "../../src/lib/index.js";
 
@@ -38,6 +40,10 @@
       />
     {:else if name === "Filters"}
       <DataViewsFilters {...props} />
+    {:else if name === "SavedViews"}
+      <DataViewsSavedViews {...props} />
+    {:else if name === "SortPanel"}
+      <DataViewsSortPanel {...props} />
     {:else if name === "Pagination"}
       <DataViewsPagination {...props} />
     {:else}

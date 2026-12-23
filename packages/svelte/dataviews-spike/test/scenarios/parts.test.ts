@@ -9,6 +9,8 @@ import createMount from "./mountScenario.js";
 
 /** What this trial draws. */
 const PARTS = [
+  "SavedViews",
+  "SortPanel",
   "Table",
   "Filters",
   "Pagination",
