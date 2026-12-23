@@ -6,11 +6,9 @@ export { assertInvariant } from "../assertion/index.js";
 export type { QueryBarOption } from "../clauses/index.js";
 export {
   listChipClauses,
-  listFacetOptions,
   readAnswerCount,
   readEntryFormat,
   speakClause,
-  spellCommandHref,
   suggestOptions,
 } from "../clauses/index.js";
 export type {
@@ -118,7 +116,7 @@ export type {
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
 export { createQuickFilters, reduceFilterWalk } from "../quickFilters/index.js";
-export type { FacetValue, QueryIssue } from "../result/index.js";
+export type { FacetValue } from "../result/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {
   FieldValueOf,
@@ -133,7 +131,6 @@ export {
 } from "../rows/index.js";
 export type {
   EmptyOr,
-  FieldKind,
   NumberUnits,
   Schema,
 } from "../schema/index.js";
@@ -141,7 +138,6 @@ export type { PageSelection, SelectionState } from "../selection/index.js";
 export { readPageSelection } from "../selection/index.js";
 export {
   foldText,
-  listOfferedOperators,
   resolveEffectiveOrdering,
 } from "../source/index.js";
 export type { QueryDestination } from "../store/index.js";
@@ -175,10 +171,7 @@ export type {
 } from "../views/index.js";
 export { describeViewStatus } from "../views/index.js";
 export {
-  isNarrowingIssue,
   listHiddenFields,
   QUERY_KEYS,
   spellTableId,
-  spellWireKey,
-  spellWireValues,
 } from "../wire/index.js";
