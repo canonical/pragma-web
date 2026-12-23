@@ -147,6 +147,7 @@ export type {
   QuickFilters,
   QuickFiltersConfig,
 } from "../quickFilters/index.js";
+export { createQuickFilters, reduceFilterWalk } from "../quickFilters/index.js";
 export type { FacetValue, QueryIssue } from "../result/index.js";
 export { areFieldFacetsEqual } from "../result/index.js";
 export type {

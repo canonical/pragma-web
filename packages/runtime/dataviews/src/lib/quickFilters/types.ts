@@ -4,14 +4,20 @@
  * narrow sheet.
  */
 
+import type { PlacedConjunct } from "../clauses/index.js";
 import type { KeyPress } from "../keyboard/index.js";
+import type { ResolvedLabels } from "../labels/index.js";
 import type { FocusCommands, FocusState, Machine } from "../machine/index.js";
+import type { DataViewsMessages } from "../messages/index.js";
 import type {
   PredicateCondition,
   PredicateOperand,
   PredicateOperator,
+  QueryCommand,
 } from "../query/index.js";
-import type { FieldKind } from "../schema/index.js";
+import type { Facet } from "../result/index.js";
+import type { FieldKind, SchemaFieldDefinition } from "../schema/index.js";
+import type { QueryGroup } from "../store/index.js";
 import type { HiddenField } from "../wire/index.js";
 
 /** How a quick filter shows: its values as words, or a button with a panel. */
@@ -169,12 +175,15 @@ export type QuickFilters = Machine<
   QuickFiltersConfig
 > &
   FocusCommands & {
-    /** A word, a checkbox, a radio or the switch was chosen. */
+    /**
+     * A word, a checkbox, a radio or the switch was chosen. An id that stands
+     * no more changes nothing.
+     */
     readonly choose: (controlId: string) => void;
     /**
      * Text changed, in an input or in a search. `readable` is false where a
      * native date field holds a part that is no date yet: it reads as empty,
-     * which is not a removal.
+     * which is not a removal. An id that stands no more throws.
      */
     readonly type: (
       controlId: string,
@@ -187,9 +196,18 @@ export type QuickFilters = Machine<
      * not taken, so the panel still closes.
      */
     readonly press: (controlId: string, key: KeyPress) => boolean;
+    /**
+     * Focus is on a control. If it goes, `focus` asks for the one that takes
+     * its place, and for none once `leave` said that focus left it. What is
+     * typed in the control that had it before applies, as on leaving.
+     */
     readonly arrive: (controlId: string) => void;
-    /** Focus left an input: what is typed applies. */
-    readonly leave: (controlId: string) => void;
+    /**
+     * Focus left the control it was on: what is typed in it applies. Say it at
+     * once, even during a press, so that typed text applies before the press
+     * that left it lands.
+     */
+    readonly leave: () => void;
   };
 
 /** One step of the narrow sheet's "Add filter". */
@@ -212,4 +230,103 @@ export type FilterWalkState = {
   readonly typed: string;
   /** Why the value cannot apply, once Add tried it. */
   readonly invalid: string | null;
+};
+
+/** Everything that moves the "Add filter" walk. */
+export type FilterWalkAction =
+  | { readonly type: "open" }
+  | { readonly type: "chooseField"; readonly field: string }
+  | { readonly type: "chooseOperator"; readonly operator: PredicateOperator }
+  | { readonly type: "toggleValue"; readonly operand: PredicateOperand }
+  | { readonly type: "type"; readonly text: string }
+  | { readonly type: "invalid"; readonly reason: string }
+  | { readonly type: "back" }
+  | { readonly type: "leave" };
+
+/** One field asked for, with the arrangement it takes. */
+export type ListedFilter = {
+  readonly definition: SchemaFieldDefinition;
+  readonly arrangement: QuickFilterArrangement;
+};
+
+/** What an input holds while it differs from what applies. */
+export type TypedInput = {
+  readonly text: string;
+  /** False for a native field holding a part that is no value yet. */
+  readonly readable: boolean;
+  readonly fault: string | null;
+};
+
+/** The commands a quick filter's control runs. */
+export type FilterCommand = Extract<
+  QueryCommand,
+  { readonly kind: "setPredicate" | "editPredicates" }
+>;
+
+/** What a control does. */
+export type FilterAct =
+  | {
+      readonly kind: "command";
+      /** Null for a word that would change nothing. */
+      readonly command: FilterCommand | null;
+      /** One of the options Up and Down move through. */
+      readonly isListed: boolean;
+    }
+  | { readonly kind: "search" }
+  | {
+      readonly kind: "input";
+      readonly operator: PredicateOperator;
+      /** The conjunct it edits, or null while none stands. */
+      readonly standing: PlacedConjunct | null;
+    };
+
+/** One control that can take focus, and what it does. */
+export type FilterControl = {
+  readonly id: string;
+  readonly field: string;
+  readonly act: FilterAct;
+};
+
+/** A field's facet, as a panel reads it. */
+export type FilterFacet = {
+  /** The latest result's: what the server's options are listed from. */
+  readonly latest: Facet | null;
+  /** The one that answers the query as it stands: what counts are read from. */
+  readonly answered: Facet | null;
+  /** The server's options are on their way. */
+  readonly isAwaited: boolean;
+};
+
+/** What one quick filter is presented from. */
+export type FilterScene<TKind extends FieldKind = FieldKind> = {
+  readonly definition: Extract<SchemaFieldDefinition, { readonly kind: TKind }>;
+  readonly label: string;
+  /** The field's conjuncts, in the query's order. */
+  readonly conjuncts: readonly PlacedConjunct[];
+  readonly offered: readonly PredicateOperator[];
+  readonly group: Pick<QueryGroup, "state" | "spellHref">;
+  readonly messages: DataViewsMessages;
+  readonly names: ResolvedLabels;
+  /** Whether the query has an address: a panel's controls are named then. */
+  readonly hasHref: boolean;
+  /** Whether scripts ran: links and hidden fields are for before. */
+  readonly isScripted: boolean;
+  readonly facet: FilterFacet;
+  /** Whether the options were seen on their way, so their arrival is said. */
+  readonly wasAwaited: boolean;
+  /** What is typed in the search over the options. */
+  readonly search: string;
+  readonly readTyped: (controlId: string) => TypedInput | null;
+};
+
+/** A quick filter's own words, with what each of its controls does. */
+export type PresentedFilter<TWords> = {
+  readonly words: TWords;
+  readonly controls: readonly FilterControl[];
+};
+
+/** One quick filter as it shows, and what each of its controls does. */
+export type PresentedQuickFilter = {
+  readonly filter: QuickFilter;
+  readonly controls: readonly FilterControl[];
 };
