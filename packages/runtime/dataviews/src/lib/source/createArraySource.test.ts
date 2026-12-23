@@ -17,6 +17,7 @@ const buildRequest = (
   slice: emptySlice,
   window: { ...DEFAULT_WINDOW, size: 2 },
   facets: [],
+  refresh: false,
   ...overrides,
 });
 

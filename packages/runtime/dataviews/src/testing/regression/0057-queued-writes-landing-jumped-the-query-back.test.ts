@@ -76,7 +76,7 @@ const buildLagging = () => {
     },
     landAll: () => {
       for (const next of pending.splice(0)) {
-        memory.navigate(next, { history: "replace" });
+        memory.navigate(next, { history: "replace", keepsQuery: false });
       }
     },
   };

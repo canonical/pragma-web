@@ -60,7 +60,10 @@ export default function createRecordingNavigation(
     countReads: () => reads,
     countSubscriptions: () => subscriptions,
     move(params: string): void {
-      memory.navigate(new URLSearchParams(params), { history: "replace" });
+      memory.navigate(new URLSearchParams(params), {
+        history: "replace",
+        keepsQuery: false,
+      });
     },
     back: () => memory.back(),
     forward: () => memory.forward(),

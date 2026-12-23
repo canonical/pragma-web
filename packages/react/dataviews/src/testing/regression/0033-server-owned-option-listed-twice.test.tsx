@@ -37,6 +37,7 @@ describe("regression 0033 — server-owned option listed twice", () => {
         filter: { region: true },
         facets: ["region"],
       }),
+      readDelivery: () => null,
       execute: (_request, deliver) => {
         deliver({
           status: "succeeded",

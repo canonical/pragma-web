@@ -44,6 +44,7 @@ describe("regression 0014 — a reset the loop heard leaves a moved location to 
     // Back, while nothing observes.
     navigation.navigate(new URLSearchParams("sort=cpu__desc&page=1&size=50"), {
       history: "replace",
+      keepsQuery: false,
     });
     const second = provider.observe();
     expect(provider.store.query.state.get().slice.sort).toEqual([

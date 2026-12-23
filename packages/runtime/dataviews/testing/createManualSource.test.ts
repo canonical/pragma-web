@@ -10,6 +10,7 @@ const REQUEST: SourceRequest = {
   slice: EMPTY_SLICE,
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 describe("createManualSource", () => {
@@ -28,10 +29,10 @@ describe("createManualSource", () => {
     expect(manual.callAt(0).releases).toBe(2);
   });
 
-  it("declares nothing and reads nothing without an answer", () => {
+  it("declares nothing and holds nothing without an answer", () => {
     const { source } = createManualSource();
     expect(source.capabilities).toBe(NOTHING_DECLARED);
-    expect(source.readDelivery).toBeUndefined();
+    expect(source.readDelivery(REQUEST)).toBeNull();
     expect(source.listRefusals).toBeUndefined();
     expect(source.runAction).toBeUndefined();
   });
@@ -42,7 +43,7 @@ describe("createManualSource", () => {
     const delivered: unknown[] = [];
     manual.source.execute(REQUEST, (delivery) => delivered.push(delivery));
     expect(delivered).toEqual([{ status: "succeeded", page }]);
-    expect(manual.source.readDelivery?.(REQUEST)).toEqual({
+    expect(manual.source.readDelivery(REQUEST)).toEqual({
       status: "succeeded",
       page,
     });

@@ -160,7 +160,6 @@ function ServerRenderedPagination({
       }),
       navigation: navigation(),
     });
-    provider.refresh();
     return renderToString(
       <DataViews provider={provider} {...pickStoryWords({ messages })}>
         <ComposedMachines {...args} />

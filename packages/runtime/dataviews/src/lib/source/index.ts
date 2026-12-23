@@ -1,5 +1,6 @@
 export { default as copyCapabilities } from "./copyCapabilities.js";
 export { default as createArraySource } from "./createArraySource.js";
+export { default as createLoadedSource } from "./createLoadedSource.js";
 export { default as createPage } from "./createPage.js";
 export { default as createQuerySource } from "./createQuerySource.js";
 export { default as createRelaySource } from "./createRelaySource.js";

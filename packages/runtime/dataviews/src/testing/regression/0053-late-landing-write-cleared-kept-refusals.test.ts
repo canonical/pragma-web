@@ -73,7 +73,7 @@ const buildLagging = (drops = false) => {
     landNext: () => {
       const next = pending.shift();
       if (next !== undefined) {
-        memory.navigate(next, { history: "replace" });
+        memory.navigate(next, { history: "replace", keepsQuery: false });
       }
     },
     readRefused: () =>
@@ -100,6 +100,7 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     // And a later move of the reader's own is read as one.
     memory.navigate(new URLSearchParams("status=running"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(readRefused()).toEqual([]);
     expect(readFilter()).toEqual([["running"]]);
@@ -109,7 +110,10 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     const { memory, provider, landNext, readFilter } = buildLagging();
     observeUntilFinished(provider);
     landNext();
-    memory.navigate(new URLSearchParams(""), { history: "replace" });
+    memory.navigate(new URLSearchParams(""), {
+      history: "replace",
+      keepsQuery: false,
+    });
     expect(readFilter()).toEqual([]);
   });
 
@@ -138,6 +142,7 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     expect(pending.at(0)?.toString()).toBe(SNAPSHOT_SPELLING);
     memory.navigate(new URLSearchParams("status=running"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(readFilter()).toEqual([["running"]]);
     landNext();
@@ -150,11 +155,13 @@ describe("regression 0053 — a late-landing write cleared kept refusals", () =>
     release();
     memory.navigate(new URLSearchParams("status=running"), {
       history: "replace",
+      keepsQuery: false,
     });
     observeUntilFinished(provider);
     expect(readFilter()).toEqual([["running"]]);
     memory.navigate(new URLSearchParams(SNAPSHOT_SPELLING), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(readFilter()).toEqual([["failed"]]);
   });

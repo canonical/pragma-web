@@ -67,7 +67,7 @@ describe("regression 0059 — a write back to the standing spelling dropped queu
       published += 1;
     });
     for (const next of pending.splice(0)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     expect(published).toBe(0);
     expect(provider.store.query.state.get().slice.filter).toEqual([]);

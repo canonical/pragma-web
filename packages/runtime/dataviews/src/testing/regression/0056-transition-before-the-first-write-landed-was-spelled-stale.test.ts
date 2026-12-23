@@ -81,7 +81,7 @@ describe("regression 0056 — a transition before the first write landed was spe
     // A step the reader took: it enters history as a filter change does.
     expect(histories.at(-1)).toBe("push");
     for (const next of pending.splice(0)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     expect(readFilter()).toEqual([]);
     expect(memory.read().toString()).toBe("page=1&size=50");
@@ -96,7 +96,7 @@ describe("regression 0056 — a transition before the first write landed was spe
       operands: ["running"],
     });
     for (const next of pending.splice(0).reverse()) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     expect(memory.read().get("status")).toBe("failed");
     expect(readFilter()).toEqual([["failed"]]);

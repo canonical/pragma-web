@@ -12,6 +12,7 @@ describe("QueryInTheLocation", () => {
     act(() => {
       navigation.navigate(new URLSearchParams("q=beta"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
     expect(output).toHaveTextContent("/machines?q=beta");

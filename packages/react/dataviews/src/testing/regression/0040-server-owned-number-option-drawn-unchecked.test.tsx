@@ -39,6 +39,7 @@ const listing: Source<Placed> = {
     filter: { region: true },
     facets: ["region"],
   }),
+  readDelivery: () => null,
   execute: (_request, deliver) => {
     deliver({
       status: "succeeded",

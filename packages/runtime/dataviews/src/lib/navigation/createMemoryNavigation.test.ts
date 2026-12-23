@@ -19,7 +19,7 @@ describe("createMemoryNavigation", () => {
     next.append("status", "failed");
     next.append("status", "cancelled");
     next.append("sort", "updated__desc");
-    navigation.navigate(next, { history: "push" });
+    navigation.navigate(next, { history: "push", keepsQuery: false });
     expect(navigation.read().getAll("status")).toEqual(["failed", "cancelled"]);
     expect(navigation.read().get("sort")).toBe("updated__desc");
   });
@@ -38,11 +38,13 @@ describe("createMemoryNavigation", () => {
     });
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "push",
+      keepsQuery: false,
     });
     expect(notifications).toBe(1);
     unsubscribe();
     navigation.navigate(new URLSearchParams("status=cancelled"), {
       history: "push",
+      keepsQuery: false,
     });
     expect(notifications).toBe(1);
   });
@@ -55,6 +57,7 @@ describe("createMemoryNavigation", () => {
     expect(() =>
       navigation.navigate(new URLSearchParams("status=failed"), {
         history: "replace",
+        keepsQuery: false,
       }),
     ).toThrow("listener exploded");
     expect(navigation.read().get("status")).toBe("failed");
@@ -68,9 +71,11 @@ describe("createMemoryNavigation", () => {
     });
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "push",
+      keepsQuery: false,
     });
     navigation.navigate(new URLSearchParams("status=cancelled"), {
       history: "push",
+      keepsQuery: false,
     });
     expect(navigation.back()).toBe(true);
     expect(navigation.back()).toBe(true);
@@ -93,9 +98,11 @@ describe("createMemoryNavigation", () => {
     const navigation = createMemoryNavigation();
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "push",
+      keepsQuery: false,
     });
     navigation.navigate(new URLSearchParams("status=cancelled"), {
       history: "replace",
+      keepsQuery: false,
     });
     navigation.back();
     expect(navigation.read().toString()).toBe("");
@@ -107,9 +114,13 @@ describe("createMemoryNavigation", () => {
     const navigation = createMemoryNavigation();
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "push",
+      keepsQuery: false,
     });
     navigation.back();
-    navigation.navigate(new URLSearchParams("q=yak"), { history: "push" });
+    navigation.navigate(new URLSearchParams("q=yak"), {
+      history: "push",
+      keepsQuery: false,
+    });
     expect(navigation.forward()).toBe(false);
     navigation.back();
     expect(navigation.read().toString()).toBe("");

@@ -61,12 +61,14 @@ describe("readStartingPoint", () => {
       }),
     ).toEqual({
       start: undefined,
+      hasInitialQuery: false,
       initial: undefined,
       issues: [],
       withheld: [],
       view: null,
       startView: null,
       linked: undefined,
+      preferences: {},
     });
   });
 
@@ -140,7 +142,28 @@ describe("readStartingPoint", () => {
     },
   );
 
-  it("reads nothing of an initial state but its query", () => {
+  it.each([
+    ['{"preferences":{"table.t.hidden":["cores"]}}', ["cores"]],
+    ['{"preferences":null}', undefined],
+    ['{"preferences":["table.t.hidden"]}', undefined],
+    ['{"preferences":"table.t.hidden"}', undefined],
+    ["null", undefined],
+  ])(
+    "reads the preferences of %s, a record of them or none",
+    (text, hidden) => {
+      const initialState: InitialState = JSON.parse(text);
+      const { preferences } = readStartingPoint({
+        collection: machines,
+        capabilities,
+        navigation: createMemoryNavigation(),
+        initialState,
+        keepsViews: false,
+      });
+      expect(preferences["table.t.hidden"]).toEqual(hidden);
+    },
+  );
+
+  it("reads nothing of an initial state but its query and preferences", () => {
     const initialState: InitialState = JSON.parse(
       '{"query":"status=failed","presentation":{"table.t.hidden":["cores"]}}',
     );
@@ -153,5 +176,6 @@ describe("readStartingPoint", () => {
     });
     expect(point.start?.slice.filter.at(0)?.operands).toEqual(["failed"]);
     expect(point.linked).toBeUndefined();
+    expect(point.preferences).toEqual({});
   });
 });

@@ -60,6 +60,7 @@ describe("query transport through the router", () => {
     const { router, navigation } = createHarness();
     navigation.navigate(new URLSearchParams("status=failed&status=cancelled"), {
       history: "replace",
+      keepsQuery: false,
     });
     await waitForRouter(
       router,
@@ -78,6 +79,7 @@ describe("the router's scalar search helpers", () => {
     const { router, navigation } = createHarness();
     navigation.navigate(new URLSearchParams("status=failed&status=cancelled"), {
       history: "replace",
+      keepsQuery: false,
     });
     await waitForRouter(
       router,
@@ -93,6 +95,7 @@ describe("the router's scalar search helpers", () => {
     const { router, navigation } = createHarness();
     navigation.navigate(new URLSearchParams("status=failed&status=cancelled"), {
       history: "replace",
+      keepsQuery: false,
     });
     // The adapter's own state is synchronous; the router's store settles
     // through its async load pipeline.

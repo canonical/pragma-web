@@ -14,6 +14,7 @@ const request: SourceRequest = {
   slice: { filter: [], search: null, sort: [], group: [] },
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 /** Every delivery one execution makes, in order. */
@@ -44,11 +45,15 @@ describe("createUncountedSource", () => {
         },
       },
     });
+    expect(source.readDelivery(request)).toEqual(delivery);
   });
 
   it("passes a delivery that is not a page through as it is", () => {
     expect(
       listDeliveries(createUncountedSource(createFailingSource())),
     ).toEqual(listDeliveries(createFailingSource()));
+    expect(
+      createUncountedSource(createFailingSource()).readDelivery(request),
+    ).toBeNull();
   });
 });

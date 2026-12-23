@@ -97,12 +97,12 @@ describe("regression 0062 — a write landing while released jumped the query ba
     // The router applies the older write while nothing observes.
     const older = pending.shift();
     if (older !== undefined) {
-      memory.navigate(older, { history: "replace" });
+      memory.navigate(older, { history: "replace", keepsQuery: false });
     }
     const stop = record();
     observeUntilFinished(provider);
     for (const next of pending.splice(0)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     stop();
     expect(operands).not.toContain("failed");
@@ -117,7 +117,7 @@ describe("regression 0062 — a write landing while released jumped the query ba
     filterBy("running");
     release();
     for (const next of pending.splice(0)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     const stop = record();
     observeUntilFinished(provider);
@@ -140,12 +140,12 @@ describe("regression 0062 — a write landing while released jumped the query ba
     release();
     // The router applies the two older writes while nothing observes.
     for (const next of pending.splice(0, 2)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     const stop = record();
     observeUntilFinished(provider);
     for (const next of pending.splice(0)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     stop();
     expect(operands).not.toContain("failed");

@@ -72,7 +72,7 @@ describe("regression 0063 — a repeated spelling landed writes still in flight"
     // The router applies the first write.
     const first = pending.shift();
     if (first !== undefined) {
-      memory.navigate(first, { history: "replace" });
+      memory.navigate(first, { history: "replace", keepsQuery: false });
     }
     filterBy("ready");
     let published = 0;
@@ -80,7 +80,7 @@ describe("regression 0063 — a repeated spelling landed writes still in flight"
       published += 1;
     });
     for (const next of pending.splice(0)) {
-      memory.navigate(next, { history: "replace" });
+      memory.navigate(next, { history: "replace", keepsQuery: false });
     }
     stop();
     expect(published).toBe(0);

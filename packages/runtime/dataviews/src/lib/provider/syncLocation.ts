@@ -1,4 +1,4 @@
-import { readWithheld } from "../coordinator/index.js";
+import { type DataViewsState, readWithheld } from "../coordinator/index.js";
 import type { HistoryMode } from "../navigation/index.js";
 import { createChannel, protectChannel } from "../observable/index.js";
 import type { Query } from "../query/index.js";
@@ -48,7 +48,7 @@ export default function syncLocation<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 >(config: LocationSyncConfig<TFields, TRow>): LocationSync {
-  const { host, navigation, keepsViews } = config;
+  const { host, navigation, keepsViews, hasInitialQuery } = config;
   const { schema } = host.collection;
   const issues = createChannel<readonly QueryIssue[]>(config.issues, {
     equals: areQueryIssuesEqual,
@@ -93,6 +93,27 @@ export default function syncLocation<
    * it.
    */
   let keptIssues: readonly QueryIssue[] | null = config.issues;
+  /**
+   * Where the provider was built standing, and how the edits made since enter
+   * history: a push where any of them is a step of its own, null while none
+   * enters it. Kept until an observation has written them; null from then on.
+   */
+  let early: {
+    readonly state: DataViewsState<TRow>;
+    readonly view: string | null;
+    history: HistoryMode | null;
+    readonly stop: () => void;
+  } | null = {
+    state: host.state.get(),
+    view: host.view.get(),
+    history: null,
+    stop: host.transitions.subscribe(() => {
+      const history = host.transitions.get()?.history ?? null;
+      if (early !== null && early.history !== "push" && history !== null) {
+        early.history = history;
+      }
+    }),
+  };
 
   /**
    * A query as the location spells it, with the saved view open beside it,
@@ -131,6 +152,13 @@ export default function syncLocation<
    * moves the location to its spelling at once lands every write made before
    * it, and stays awaited itself; one to where the location already stood waits
    * for its echo like any other.
+   *
+   * Each write says whether it keeps the query of the newest spelling before
+   * it, awaited or standing, by what the two addresses decode to: the host's
+   * own query is no part of it, since a router loads by the address alone. A
+   * router's loader may read an address without a query, or naming only a view,
+   * as the initial state's, so leaving one keeps nothing where the initial
+   * state carries a query.
    */
   const writeLocation = (next: URLSearchParams, history: HistoryMode): void => {
     const spelling = next.toString();
@@ -138,9 +166,17 @@ export default function syncLocation<
     if (awaited.at(0) === before) {
       landThrough(0);
     }
+    const left = new URLSearchParams(awaited.at(-1) ?? before);
+    const from = decodeAt(left);
+    const to = decodeAt(next);
+    const keepsQuery =
+      (!hasInitialQuery ||
+        isCarryingQuery({ params: left, schema, keepsViews: false })) &&
+      isSameQuery(from, to) &&
+      areQueryIssuesEqual(listNarrowing(from), listNarrowing(to));
     awaited.push(spelling);
     try {
-      navigation.navigate(next, { history });
+      navigation.navigate(next, { history, keepsQuery });
     } catch (error) {
       if (navigation.read().toString() !== spelling) {
         const thrown = awaited.lastIndexOf(spelling);
@@ -222,12 +258,16 @@ export default function syncLocation<
 
   /**
    * Move a table's arrangement a read location carries into the preferences
-   * of the view the host now stands on: the read's replace stripped it.
+   * of the view the location stands on, the host's unless given: the read's
+   * replace stripped it.
    */
-  const adoptArrangement = (params: URLSearchParams): void => {
+  const adoptArrangement = (
+    params: URLSearchParams,
+    view: string | null = host.view.get(),
+  ): void => {
     const located = readLocatedArrangement(params);
     if (located !== null) {
-      config.arrange({ view: host.view.get(), presentation: located });
+      config.arrange({ view, presentation: located });
     }
   };
 
@@ -257,7 +297,7 @@ export default function syncLocation<
     params: URLSearchParams,
   ): {
     readonly spelled: URLSearchParams;
-    readonly keepsQuery: boolean;
+    readonly placesViewOnly: boolean;
     readonly here: DecodedQuery;
   } => {
     const view = host.view.get();
@@ -265,15 +305,15 @@ export default function syncLocation<
     const withheld = readWithheld(host.state.get());
     // A refused clause removed is a move of the query, though the slice
     // reads the same.
-    const keepsQuery =
+    const placesViewOnly =
       transition.cause !== "reset" &&
       isSameQuery(here, transition.query) &&
       areQueryIssuesEqual(listNarrowing(here), withheld);
     return {
-      spelled: keepsQuery
+      spelled: placesViewOnly
         ? placeView(omitArrangementParams(params), view)
         : spell(transition.query, view, params, withheld),
-      keepsQuery,
+      placesViewOnly,
       here,
     };
   };
@@ -324,8 +364,11 @@ export default function syncLocation<
       return;
     }
     const params = readSpellingBase();
-    const { spelled, keepsQuery, here } = chooseSpelling(transition, params);
-    if (!keepsQuery) {
+    const { spelled, placesViewOnly, here } = chooseSpelling(
+      transition,
+      params,
+    );
+    if (!placesViewOnly) {
       keptIssues = null;
     }
     const spelledText = spelled.toString();
@@ -347,7 +390,7 @@ export default function syncLocation<
         return;
       }
     }
-    readLocation(spelled, keepsQuery ? here : decodeAt(spelled));
+    readLocation(spelled, placesViewOnly ? here : decodeAt(spelled));
   };
 
   /**
@@ -448,6 +491,61 @@ export default function syncLocation<
       stopRecording();
     }
     return recorded;
+  };
+
+  /**
+   * Name how the edits made before the first observation enter history, or
+   * null where the location is read instead: no edit moved the store, a reset
+   * was the last one, or the location moved away from where the provider was
+   * built standing, which is the reader's own later move.
+   */
+  const readEarlyHistory = (
+    params: URLSearchParams,
+    carriesQuery: boolean,
+    unheardReset: boolean,
+  ): HistoryMode | null => {
+    if (early === null || unheardReset) {
+      return null;
+    }
+    const { state, view } = early;
+    const decoded = decodeAt(params);
+    const locationMoved =
+      carriesQuery &&
+      shouldAdoptLocation({
+        state,
+        standingView: view,
+        decoded,
+        view: keepsViews ? readOpenView(params) : null,
+        narrowing: listNarrowing(decoded),
+      });
+    const now = host.state.get();
+    const storeMoved =
+      !isSameQuery(now, state) ||
+      host.view.get() !== view ||
+      !areQueryIssuesEqual(readWithheld(now), readWithheld(state));
+    return storeMoved && !locationMoved ? early.history : null;
+  };
+
+  /**
+   * Run a first pass that keeps the edits made before it. Where they are a
+   * step of their own, the location the reader came with is first written in
+   * full, so Back returns to it; the edits themselves are written once the
+   * loop listens.
+   */
+  const runEarlyPass = (
+    params: URLSearchParams,
+    query: Query,
+    view: string | null,
+    history: HistoryMode,
+  ): void => {
+    const standing = navigation.read().toString();
+    if (history === "push") {
+      const { slice, window } = query;
+      const { issues: refused } = decodeAt(params);
+      respellLocation(params, { slice, window, issues: refused }, view);
+    }
+    adoptArrangement(params, view);
+    readUnheardMoves(standing);
   };
 
   /**
@@ -564,16 +662,25 @@ export default function syncLocation<
       const unheardReset = hostMoved && last?.cause === "reset";
       const carriesQuery = isCarryingQuery({ params, schema, keepsViews });
       forgetStaleIssues(params, carriesQuery, hostMoved);
-      const unwritten = runRecordedFirstPass(
-        params,
-        carriesQuery && !unheardReset,
-        unheardReset,
-      );
+      const history = readEarlyHistory(params, carriesQuery, unheardReset);
+      let unwritten: Transition | null;
+      if (early !== null && last !== null && history !== null) {
+        runEarlyPass(params, early.state, early.view, history);
+        unwritten = { ...last, history };
+      } else {
+        unwritten = runRecordedFirstPass(
+          params,
+          carriesQuery && !unheardReset,
+          unheardReset,
+        );
+      }
       heard = host.transitions.get();
       const stop = listen();
       if (unwritten !== null) {
         replayUnwritten(unwritten, stop);
       }
+      early?.stop();
+      early = null;
       return function release(): void {
         if (!live) {
           return;

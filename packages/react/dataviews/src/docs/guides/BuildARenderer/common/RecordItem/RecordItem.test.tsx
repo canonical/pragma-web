@@ -22,8 +22,6 @@ const readChannels = () => {
       collection: machines,
     }),
   });
-  // Unobserved, an array source answers within the call.
-  provider.refresh();
   const scopes = createRowScopes({
     result: provider.store.result.state,
     selection: provider.store.selection.state,

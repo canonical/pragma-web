@@ -13,6 +13,7 @@ const request: SourceRequest = {
   slice: { filter: [], search: null, sort: [], group: [] },
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 /** Every delivery one execution makes, in order. */
@@ -38,5 +39,9 @@ describe("createFailingSource", () => {
         },
       },
     ]);
+  });
+
+  it("holds nothing", () => {
+    expect(createFailingSource().readDelivery(request)).toBeNull();
   });
 });

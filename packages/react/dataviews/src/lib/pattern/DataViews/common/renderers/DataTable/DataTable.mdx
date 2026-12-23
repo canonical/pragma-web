@@ -14,7 +14,7 @@ Inside a root, `DataViewsTable` renders the same table for the root's provider, 
 
 ## A table over a provider
 
-Declare the collection once, at module scope: its fields, and the identity every record carries. It is the witness the provider is built over and every hook is handed, and the record type is inferred from `identify`, so nothing is spelled twice. Then build the provider once, in state, over the collection and its source. Building it starts nothing: the table observes the provider for as long as it is mounted, and the first observer runs the source and asks for the first page. From then on every sort, search or page change issues its own request, and the last observer to leave stops it all. The source declares what it can filter and sort, the provider reads that declaration, and the table offers only what the source can run.
+Declare the collection once, at module scope: its fields, and the identity every record carries. It is the witness the provider is built over and every hook is handed, and the record type is inferred from `identify`, so nothing is spelled twice. Then build the provider once, in state, over the collection and its source. Building it starts nothing: the table observes the provider for as long as it is mounted, and the first observer runs the source. A page the source already holds is there as the provider is built; any other is asked for then. From then on every sort, search or page change issues its own request, and the last observer to leave stops it all. The source declares what it can filter and sort, the provider reads that declaration, and the table offers only what the source can run.
 
 ```tsx
 import {

@@ -378,6 +378,7 @@ describe("createQueryBar", () => {
       stop();
       made.navigation.navigate(new URLSearchParams("pool=east"), {
         history: "push",
+        keepsQuery: false,
       });
       made.bar.observe();
       expect(made.listLabels()).toEqual(["pool is east"]);

@@ -77,6 +77,7 @@ describe("HiddenQueryFields", () => {
     act(() => {
       navigation.navigate(new URLSearchParams("tab=details"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
     expect(listHidden()).toContainEqual(["tab", "details"]);

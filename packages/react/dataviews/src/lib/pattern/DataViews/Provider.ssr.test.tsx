@@ -1,12 +1,13 @@
 /**
- * A server render of a root: the children read the provider's idle state
- * through the channel's server snapshot, and nothing observes — the source
- * is never asked, since observing happens in an effect the server does not
- * run.
+ * A server render of a root: the children read the provider's state through
+ * the channel's server snapshot, and nothing observes — the source is never
+ * asked for more than it holds, since observing happens in an effect the
+ * server does not run.
  */
 
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import {
+  buildMachine,
   createMachineProvider,
   machines,
 } from "@canonical/dataviews-core/testing";
@@ -33,8 +34,22 @@ const ScopeProbe = ({ onRead }: { onRead: () => void }) => {
 };
 
 describe("DataViews SSR", () => {
-  it("renders the idle state on the server, and asks the source for nothing", () => {
-    const { provider, source } = createMachineProvider({ rows: [] });
+  it("renders the page the source holds, and asks the source for nothing", () => {
+    const { provider, source } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha")],
+    });
+    const html = renderToString(
+      <DataViews provider={provider}>
+        <ScopeProbe onRead={() => {}} />
+      </DataViews>,
+    );
+    expect(html).toContain('data-testid="status">ready<');
+    expect(source.calls).toHaveLength(0);
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
+  });
+
+  it("renders the idle state over a source that holds nothing, and asks it for nothing", () => {
+    const { provider, source } = createMachineProvider();
     const read = vi.fn();
     const html = renderToString(
       <DataViews provider={provider}>
@@ -67,7 +82,7 @@ describe("DataViews SSR", () => {
     );
     // The location's query renders, read when the provider was built; the
     // server observes nothing, so nothing was asked for it.
-    expect(html).toContain('data-testid="status">idle<');
+    expect(html).toContain('data-testid="status">ready<');
     expect(provider.store.query.state.get().slice.filter).toEqual([
       { field: "status", operator: "isAny", operands: ["failed"] },
     ]);

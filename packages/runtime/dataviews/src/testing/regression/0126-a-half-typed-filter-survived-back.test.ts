@@ -47,6 +47,7 @@ describe("regression 0126 — a half-typed filter survived Back", () => {
     inputs.handles.cpu.gte.edit("4e");
     navigation.navigate(new URLSearchParams("cpu__gte=4&page=1&size=50"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(inputs.handles.cpu.gte.state.get().input).toBe("4");
     stop();

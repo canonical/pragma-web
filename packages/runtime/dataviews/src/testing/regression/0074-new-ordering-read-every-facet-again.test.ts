@@ -42,27 +42,30 @@ describe("regression 0074 — a new ordering read every facet again", () => {
     createArraySource({
       rows: bare.rows,
       collection: machines,
-    }).readDelivery?.({
+    }).readDelivery({
       requestId: "bare",
       slice: reordered,
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     });
 
     const { rows, readCount } = createCountedRows(10, "status");
     const source = createArraySource({ rows, collection: machines });
-    source.readDelivery?.({
+    source.readDelivery({
       requestId: "first",
       slice: restricted,
       window: DEFAULT_WINDOW,
       facets: ["status"],
+      refresh: false,
     });
     const before = readCount();
-    const delivery = source.readDelivery?.({
+    const delivery = source.readDelivery({
       requestId: "reordered",
       slice: reordered,
       window: DEFAULT_WINDOW,
       facets: ["status"],
+      refresh: false,
     });
     expect(readCount() - before).toBe(bare.readCount());
     expect(

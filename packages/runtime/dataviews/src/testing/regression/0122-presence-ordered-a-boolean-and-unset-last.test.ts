@@ -51,6 +51,7 @@ const orderBy = (
       slice: { ...EMPTY_SLICE, sort: [{ field, direction }] },
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     },
     (delivery) => {
       if (delivery.status === "succeeded") {

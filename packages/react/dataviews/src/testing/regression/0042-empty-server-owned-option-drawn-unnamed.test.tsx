@@ -35,6 +35,7 @@ describe("regression 0042 — empty server-owned option drawn unnamed", () => {
         filter: { region: true },
         facets: ["region"],
       }),
+      readDelivery: () => null,
       execute: (_request, deliver) => {
         deliver({
           status: "succeeded",

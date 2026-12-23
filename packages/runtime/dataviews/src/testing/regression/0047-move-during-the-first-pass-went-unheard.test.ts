@@ -46,6 +46,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
     // Moved while nothing observed, so the first pass adopts.
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     let moved = false;
     readProviderHost(provider).state.subscribe(() => {
@@ -53,6 +54,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
         moved = true;
         navigation.navigate(new URLSearchParams("size=25"), {
           history: "replace",
+          keepsQuery: false,
         });
       }
     });
@@ -72,6 +74,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
     // Moved while nothing observed, so the first pass adopts and respells.
     navigation.navigate(new URLSearchParams("status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     let moved = false;
     readProviderHost(provider).state.subscribe(() => {
@@ -79,6 +82,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
         moved = true;
         navigation.navigate(new URLSearchParams("page=1&size=25"), {
           history: "replace",
+          keepsQuery: false,
         });
       }
     });
@@ -86,6 +90,7 @@ describe("regression 0047 — a move during the first pass went unheard", () => 
     expect(provider.store.query.state.get().window.size).toBe(25);
     navigation.navigate(new URLSearchParams("status=failed&page=1&size=50"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(provider.store.query.state.get().window.size).toBe(50);
     expect(

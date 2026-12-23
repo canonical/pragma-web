@@ -162,7 +162,8 @@ export type Presentation = {
   /**
    * Read the store and hear its changes until the release is called; the
    * last release writes every change still gathering. Nothing reads the
-   * store before, so a server render stays at the declared arrangement.
+   * store before, so a server render stays at the declared arrangement, or at
+   * the preferences the initial state carries.
    */
   readonly observe: () => () => void;
   /**
@@ -242,6 +243,12 @@ export type PresentationConfig = {
    * default arrangement is never drawn beneath it; none when left out.
    */
   readonly opening?: string | null | undefined;
+  /**
+   * The viewer's own preferences as they are known before the store is read:
+   * those of the view opened on, or the defaults with none. The store's first
+   * read replaces them; with no store given, the session's starts with them.
+   */
+  readonly preferences?: ViewPresentation | undefined;
 };
 
 /**

@@ -24,12 +24,14 @@ describe("useRedrawOnDestinationInputs", () => {
     act(() => {
       navigation.navigate(new URLSearchParams("tab=history"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
     expect(renders).toBe(drawn + 2);
     act(() => {
       navigation.navigate(new URLSearchParams("tab=history"), {
         history: "replace",
+        keepsQuery: false,
       });
     });
     expect(renders).toBe(drawn + 2);

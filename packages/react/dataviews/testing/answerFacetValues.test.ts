@@ -13,6 +13,7 @@ describe("answerFacetValues", () => {
         slice: EMPTY_SLICE,
         window: DEFAULT_WINDOW,
         facets: [],
+        refresh: false,
       },
       (delivery) => {
         delivered.push(delivery);

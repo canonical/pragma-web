@@ -2,9 +2,8 @@
  * A client hydrating a server render draws what the server drew. The server
  * renders the connected composition from the request's URL and hands the
  * client its provider's initial state; the client's provider starts from
- * that state over the same URL, asks its source for the page before
- * hydrating, and the hydration finds the markup it would have rendered: no
- * recoverable error, nothing on the console, and no row of another page
+ * that state over the same URL, on the page its source holds, and the
+ * hydration finds the markup it would have rendered: no recoverable error, nothing on the console, and no row of another page
  * ever reaching the document.
  */
 
@@ -59,7 +58,6 @@ describe("hydrating a server render", () => {
 
     // The server hands the query alone: never the arrangement.
     const server = build({ query: "" });
-    server.refresh();
     const markup = renderToString(<MachineComposition provider={server} />);
     const handed: InitialState = JSON.parse(
       JSON.stringify(server.store.readSnapshot()),
@@ -90,9 +88,8 @@ describe("hydrating a server render", () => {
       attributeFilter: ["aria-busy"],
     });
 
-    // The client: the server's initial state, the same URL, the page asked for.
+    // The client: the server's initial state, and the same URL.
     const client = build(handed);
-    client.refresh();
     // Nothing the client publishes while hydrating: the page drawn stands.
     const published = vi.fn();
     for (const group of [

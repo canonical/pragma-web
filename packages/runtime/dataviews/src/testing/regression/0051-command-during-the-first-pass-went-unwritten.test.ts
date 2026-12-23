@@ -55,7 +55,10 @@ const buildProvider = (moved: string, steps: (() => void)[]) => {
     }).source,
     navigation,
   });
-  navigation.navigate(new URLSearchParams(moved), { history: "replace" });
+  navigation.navigate(new URLSearchParams(moved), {
+    history: "replace",
+    keepsQuery: false,
+  });
   writes.length = 0;
   readProviderHost(provider).state.subscribe(() => {
     steps.shift()?.();
@@ -97,6 +100,7 @@ describe("regression 0051 — a command during the first pass went unwritten", (
       () =>
         navigation.navigate(new URLSearchParams("status=failed&size=25"), {
           history: "replace",
+          keepsQuery: false,
         }),
     );
     observeUntilFinished(provider);
@@ -123,7 +127,7 @@ describe("regression 0051 — a command during the first pass went unwritten", (
       () =>
         navigation.navigate(
           new URLSearchParams("status=running&page=1&size=50"),
-          { history: "replace" },
+          { history: "replace", keepsQuery: false },
         ),
     );
     observeUntilFinished(provider);

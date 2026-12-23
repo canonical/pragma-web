@@ -907,6 +907,7 @@ describe("DataViewsFilters", () => {
           filter: { status: true },
           facets: ["status"],
         }),
+        readDelivery: () => null,
         execute: (_request, deliver) => {
           deliver({
             status: "succeeded",
@@ -1168,6 +1169,7 @@ describe("DataViewsFilters", () => {
           filter: { region: true },
           facets: ["region"],
         }),
+        readDelivery: () => null,
         execute: (_request, deliver) => {
           deliver({
             status: "succeeded",
@@ -1342,6 +1344,7 @@ describe("DataViewsFilters", () => {
           filter: { region: true },
           facets: ["region"],
         }),
+        readDelivery: () => null,
         execute: (_request, deliver) => {
           deliver({
             status: "succeeded",

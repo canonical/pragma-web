@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import PlainList from "./PlainList.js";
 
 describe("PlainList on the server", () => {
-  it("lists the rows a refreshed provider holds", () => {
+  it("lists the rows a provider holds", () => {
     const provider = createDataViewsProvider({
       collection: machines,
       source: createArraySource({
@@ -16,7 +16,6 @@ describe("PlainList on the server", () => {
         collection: machines,
       }),
     });
-    provider.refresh();
     const markup = renderToString(
       <PlainList
         provider={provider}

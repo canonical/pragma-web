@@ -107,6 +107,7 @@ describe("createRestMachineSource", () => {
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
       facets: ["status", "cores"],
+      refresh: false,
     });
     expect(delivery).toMatchObject({
       status: "succeeded",
@@ -133,6 +134,7 @@ describe("createRestMachineSource", () => {
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     });
     expect(delivery).toMatchObject({ status: "succeeded" });
   });
@@ -153,6 +155,7 @@ describe("createRestMachineSource", () => {
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     });
     expect(delivery).toMatchObject({ status: "succeeded" });
   });
@@ -183,6 +186,7 @@ describe("createRestMachineSource", () => {
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
       facets: [],
+      refresh: false,
     });
     expect(delivery).toMatchObject({
       status: "succeeded",

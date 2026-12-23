@@ -18,6 +18,7 @@ import type {
   PreferenceScope,
   Presentation,
   ViewArrangement,
+  ViewPresentation,
 } from "../presentation/index.js";
 import type {
   Predicate,
@@ -88,7 +89,10 @@ export type DataViewsProvider<
   readonly views: SavedViews | null;
   /**
    * Request the current query again, keeping the rows shown; unobserved, it
-   * reads the source within the call. A withheld query is not asked for.
+   * reads the source within the call, and a source that must load to answer
+   * does so once the provider is observed. The first page needs no refresh: a
+   * provider shows what its source holds once built, and asks for the rest
+   * once observed. A withheld query is not asked for.
    */
   readonly refresh: () => void;
   /**
@@ -103,7 +107,8 @@ export type DataViewsProvider<
   readonly runAction: ((request: ActionRequest) => Promise<ActionRun>) | null;
   /**
    * Start the ports and return the release. Ref-counted: every mount calls it
-   * in an effect, and construction starts nothing.
+   * in an effect. Construction starts nothing: it only reads, once, what the
+   * source already holds.
    */
   readonly observe: () => () => void;
 };
@@ -149,7 +154,9 @@ export type DataViewsProviderConfig<
    */
   readonly persistor?: Persistor | undefined;
   /**
-   * Where the store starts and a reset lands; an adapter carrying a query wins.
+   * Where the store starts and a reset lands; an adapter carrying a query
+   * wins. Its preferences are drawn from the first frame, until the persistor
+   * is read.
    */
   readonly initialState?: InitialState | undefined;
   /**
@@ -421,6 +428,11 @@ export type LocationSyncConfig<
    */
   readonly issues: readonly QueryIssue[];
   /**
+   * Whether the initial state carries a query, which a router's loader may
+   * read an address without one as.
+   */
+  readonly hasInitialQuery: boolean;
+  /**
    * Move a table's order and hidden columns a read carries into the
    * preferences of the view it names: every read after the construction's.
    */
@@ -439,6 +451,8 @@ export type StartingPoint = {
    * returns to; none without one, when it starts on the empty query.
    */
   readonly start: Query | undefined;
+  /** Whether the initial state carries a query, read as a location's is. */
+  readonly hasInitialQuery: boolean;
   /** The location's query, when it carries one. */
   readonly initial: Query | undefined;
   /**
@@ -457,6 +471,8 @@ export type StartingPoint = {
   readonly startView: string | null;
   /** The arrangement a followed link carries, with the view it named, if any. */
   readonly linked: ViewArrangement | undefined;
+  /** The viewer's preferences the initial state carries; empty for none. */
+  readonly preferences: ViewPresentation;
 };
 
 /** One preference path a reset clears, with its scope: none for all. */
@@ -482,17 +498,23 @@ export type PortRun = {
   readonly observe: () => () => void;
 };
 
-/** The source's run: a port, and the request it can answer unobserved. */
+/** The source's run: a port, and what it can answer unobserved. */
 export type SourceRun = PortRun & {
   /**
-   * Complete the pending request while nothing observes the run, from what
-   * the source reads within the call — refused when the source cannot run
-   * it, published when the source answers, and left pending for the first
-   * observer when it cannot answer without waiting. Nothing is executed or
-   * subscribed. Does nothing while observed, where the live run executes
-   * every request, or with nothing pending.
+   * Ask for the query in force again, as the reader does. Observed, the live
+   * run executes it. Unobserved, it completes from what the source reads
+   * within the call — refused when the source cannot run it, published when
+   * the source answers, and left pending for the first observer when it
+   * cannot answer without waiting; nothing is executed or subscribed.
    */
-  readonly completePending: () => void;
+  readonly refresh: () => void;
+  /**
+   * Publish the first page from what the source already holds for the query
+   * the provider was built on, or why there is none; a source that holds
+   * nothing leaves the provider idle, with no request issued, until it is
+   * observed.
+   */
+  readonly publishHeld: () => void;
 };
 
 /** One ref-counted observation over several ports. */

@@ -13,6 +13,7 @@ const request: SourceRequest = {
   slice: { filter: [], search: null, sort: [], group: [] },
   window: DEFAULT_WINDOW,
   facets: [],
+  refresh: false,
 };
 
 /** Every delivery one execution makes, in order. */
@@ -36,5 +37,9 @@ describe("createForbiddingSource", () => {
   it("stops once it has answered", () => {
     const stop = createForbiddingSource().execute(request, () => {});
     expect(stop()).toBeUndefined();
+  });
+
+  it("holds nothing", () => {
+    expect(createForbiddingSource().readDelivery(request)).toBeNull();
   });
 });

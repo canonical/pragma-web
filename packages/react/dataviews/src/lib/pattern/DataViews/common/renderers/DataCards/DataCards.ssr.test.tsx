@@ -33,7 +33,6 @@ describe("DataCards on the server", () => {
       source: createArraySource({ rows: fleet, collection: machines }),
       navigation: createMemoryNavigation({ params: "status=failed" }),
     });
-    provider.refresh();
     const markup = renderToString(
       <DataCards
         provider={provider}
@@ -59,7 +58,6 @@ describe("DataCards on the server", () => {
 
   it("renders pending when the source cannot answer within the call", () => {
     const { provider } = createMachineProvider();
-    provider.refresh();
     const markup = renderToString(
       <DataCards
         provider={provider}

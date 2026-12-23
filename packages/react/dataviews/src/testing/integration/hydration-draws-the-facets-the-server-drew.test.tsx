@@ -59,7 +59,6 @@ describe("hydrating filters drawn with facets", () => {
       errors.mockRestore();
     });
     const server = createFaceted();
-    server.refresh();
     const markup = renderToString(
       <DataViews provider={server}>
         <DataViewsFilters />
@@ -78,7 +77,6 @@ describe("hydrating filters drawn with facets", () => {
     const client = createFaceted(
       JSON.parse(JSON.stringify(server.store.readSnapshot())),
     );
-    client.refresh();
     const recovered = vi.fn();
     await act(async () => {
       const root = hydrateRoot(

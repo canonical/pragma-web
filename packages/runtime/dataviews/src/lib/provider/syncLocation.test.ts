@@ -144,7 +144,7 @@ const ADAPTER_KINDS: readonly AdapterKind[] = ["memory", "window"];
 const NO_ARRANGEMENT = (): void => {};
 
 /** How a move from outside the loop enters the adapter: in place. */
-const REPLACE: NavigateOptions = { history: "replace" };
+const REPLACE: NavigateOptions = { history: "replace", keepsQuery: false };
 
 /**
  * An adapter of the given kind standing on `href`: a memory one on its
@@ -183,6 +183,7 @@ const setUpOver = (kind: AdapterKind, options: SetUp = {}) => {
     navigation,
     keepsViews: true,
     issues: [],
+    hasInitialQuery: false,
     arrange: NO_ARRANGEMENT,
   });
   return { provider, host, navigation, sync };
@@ -270,6 +271,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
     // Once, for the query the location carried; the respelling is not a
@@ -350,6 +352,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
     adopt.mockClear();
@@ -372,6 +375,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
     const inputs = createFilterInputs({ host });
@@ -403,6 +407,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
     read.mockClear();
@@ -465,6 +470,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     provider.store.query.setSearch("ya");
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "replace",
+      keepsQuery: false,
     });
     release();
 
@@ -478,6 +484,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     pushing.store.query.setSearch("yak");
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "push",
+      keepsQuery: false,
     });
     releasePushing();
   });
@@ -1020,16 +1027,19 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
     const release = sync.observe();
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "replace",
+      keepsQuery: true,
     });
     // Back to an entry spelled another way: canonicalized in place.
     navigation.navigate(new URLSearchParams("status=ready"), REPLACE);
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "replace",
+      keepsQuery: true,
     });
     expect(navigation.read().toString()).toBe("status=ready&page=1&size=50");
     provider.store.query.navigateWindow({ page: 2 });
     expect(write).toHaveBeenLastCalledWith(expect.anything(), {
       history: "push",
+      keepsQuery: false,
     });
     release();
   });
@@ -1128,6 +1138,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     });
     const release = sync.observe();
@@ -1170,6 +1181,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
     expect(provider.store.result.state.get().outcome.status).toBe("ready");
@@ -1741,6 +1753,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     });
     const release = sync.observe();
@@ -1814,6 +1827,7 @@ describe.each(ADAPTER_KINDS)("syncLocation over %s navigation", (kind) => {
       navigation,
       keepsViews: true,
       issues: [],
+      hasInitialQuery: false,
       arrange: NO_ARRANGEMENT,
     }).observe();
     release();

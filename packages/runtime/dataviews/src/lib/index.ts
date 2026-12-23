@@ -47,7 +47,7 @@ export type {
   SortDirection,
   SortTerm,
 } from "./query/index.js";
-export { DEFAULT_WINDOW, EMPTY_SLICE } from "./query/index.js";
+export { DEFAULT_WINDOW, EMPTY_SLICE, spellQueryKey } from "./query/index.js";
 export type {
   Count,
   Facet,
@@ -65,6 +65,9 @@ export type {
   ArraySource,
   ArraySourceConfig,
   CapabilityDeclaration,
+  LoadedAnswer,
+  LoadedSource,
+  LoadedSourceConfig,
   PageConfig,
   QuerySourceConfig,
   RelaySourceConfig,
@@ -75,6 +78,7 @@ export type {
 } from "./source/index.js";
 export {
   createArraySource,
+  createLoadedSource,
   createPage,
   createQuerySource,
   createRelaySource,

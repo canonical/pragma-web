@@ -50,6 +50,7 @@ describe("regression 0055 — a write was read back over a listener's move", () 
         stop();
         navigation.navigate(new URLSearchParams("status=failed&size=25"), {
           history: "replace",
+          keepsQuery: false,
         });
       }
     });

@@ -105,6 +105,7 @@ const readFacetsInArraySource = (tested: FacetCase): unknown => {
       // One record a page: only the whole matching set can answer.
       window: { ...DEFAULT_WINDOW, size: 1 },
       facets: FACETS,
+      refresh: false,
     },
     (delivery) => {
       deliveries.push(delivery);

@@ -15,6 +15,7 @@ describe("readFailureReason", () => {
     let stopped = false;
     const source: Source<Machine> = {
       ...createMachineSource(),
+      readDelivery: () => null,
       execute: (_request, deliver) => {
         queueMicrotask(() => {
           deliver({

@@ -51,6 +51,7 @@ describe("regression 0040 — a view id was kept without views", () => {
     expect(navigation.read().has("view")).toBe(false);
     navigation.navigate(new URLSearchParams("view=y&status=failed"), {
       history: "replace",
+      keepsQuery: false,
     });
     expect(navigation.read().has("view")).toBe(false);
     expect(isNamingView(provider.store.readSnapshot().query)).toBe(false);

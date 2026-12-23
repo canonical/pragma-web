@@ -37,7 +37,6 @@ const renderOver = (navigation: NavigationAdapter): string => {
     }),
     navigation,
   });
-  provider.refresh();
   return renderToString(<MachineComposition provider={provider} />);
 };
 

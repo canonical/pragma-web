@@ -1,5 +1,6 @@
 import type { Collection } from "../collection/index.js";
 import type { NavigationAdapter } from "../navigation/index.js";
+import type { ViewPresentation } from "../presentation/index.js";
 import type { RowRecord } from "../rows/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import type { SourceCapabilities } from "../source/index.js";
@@ -22,17 +23,30 @@ type StartingPointConfig<
   readonly keepsViews: boolean;
 };
 
+/** Whether a value that crossed a JSON boundary is a keyed record. */
+const isRecord = (value: unknown): value is ViewPresentation =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 /**
- * An initial state's query as it crosses a JSON boundary, checked: the text
- * when it is text, the empty query when it is anything else, and none at
- * all when the value is not an object. Nothing else it carries is read.
+ * An initial state as it crosses a JSON boundary, checked: its query the text
+ * when it is text, the empty query when it is anything else, and none at all
+ * when the value is not an object; its preferences the record when they are
+ * one, empty otherwise. Nothing else it carries is read.
  */
-const parseInitialQuery = (value: unknown): string | null => {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return null;
+const parseInitialState = (
+  value: unknown,
+): {
+  readonly query: string | null;
+  readonly preferences: ViewPresentation;
+} => {
+  if (!isRecord(value)) {
+    return { query: null, preferences: {} };
   }
-  const query = "query" in value ? value.query : undefined;
-  return typeof query === "string" ? query : "";
+  const { query, preferences } = value;
+  return {
+    query: typeof query === "string" ? query : "",
+    preferences: isRecord(preferences) ? preferences : {},
+  };
 };
 
 /**
@@ -46,7 +60,9 @@ const parseInitialQuery = (value: unknown): string | null => {
  * arrangement, with the view the provider stands on: drawn over every layer,
  * so a server render and its hydration draw the columns the link named, and
  * the viewer's own change to that view once observed, when the location sync
- * drops them from the location. Nothing is subscribed and nothing requested.
+ * drops them from the location. The initial state's preferences are the
+ * viewer's own beneath it, until the persistor is read. Nothing is subscribed
+ * and nothing requested.
  *
  * @note Impure by design: it reads the navigation port once, which is what
  * standing on the location's query before anything observes it takes.
@@ -66,10 +82,9 @@ export default function readStartingPoint<
           decoded: decodeQuery({ schema, params, capabilities }),
           view: readOpenView(params),
         };
-  const handed = parseInitialQuery(initialState);
-  const fromInitial = readParams(
-    handed === null ? null : new URLSearchParams(handed),
-  );
+  const { query, preferences } = parseInitialState(initialState);
+  const initialParams = query === null ? null : new URLSearchParams(query);
+  const fromInitial = readParams(initialParams);
   const params = navigation.read();
   const fromLocation = readParams(
     isCarryingQuery({ params, schema, keepsViews }) ? params : null,
@@ -87,6 +102,9 @@ export default function readStartingPoint<
             slice: fromInitial.decoded.slice,
             window: fromInitial.decoded.window,
           },
+    hasInitialQuery:
+      initialParams !== null &&
+      isCarryingQuery({ params: initialParams, schema, keepsViews }),
     initial:
       fromLocation === null
         ? undefined
@@ -103,5 +121,6 @@ export default function readStartingPoint<
       located === null
         ? undefined
         : { view: keepsViews ? view : null, presentation: located },
+    preferences,
   };
 }

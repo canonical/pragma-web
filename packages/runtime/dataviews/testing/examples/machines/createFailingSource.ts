@@ -11,6 +11,7 @@ import type { Machine } from "./types.js";
 export default function createFailingSource(): Source<Machine> {
   return {
     ...createMachineSource(),
+    readDelivery: () => null,
     execute: (_request, deliver) => {
       deliver({
         status: "failed",

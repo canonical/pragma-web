@@ -146,6 +146,9 @@ const isSameResult = <TRow extends object>(
   );
 };
 
+/** What a source is asked under before any request is issued. */
+const UNISSUED = "unissued";
+
 /** One live execution: the request it runs and how to release it. Its own
  * object identity distinguishes it from every superseding execution. */
 type Execution = {
@@ -168,9 +171,10 @@ type Execution = {
  * stops the live request and detaches from the host — never the source's
  * own client or cache. Rows published while nothing ran them are taken up
  * on `observe()` under the request they answer, so the source is live
- * again without asking for the page anew. Unobserved, `completePending()`
- * completes the pending request from what the source can read within the
- * call, starting and subscribing to nothing.
+ * again without asking for the page anew. Unobserved, `refresh()` completes
+ * its request from what the source can read within the call, starting and
+ * subscribing to nothing, and `publishHeld()` publishes what it already holds
+ * as the first page.
  *
  * @note Impure by design: observing subscribes to the host and starts the
  * source executing, and completing a pending request unobserved reads the
@@ -192,6 +196,8 @@ export default function runSource<
   let unsubscribe: (() => void) | null = null;
   /** True while the run itself is issuing a request on the host. */
   let driving = false;
+  /** The latest request the reader asked for through `refresh()`. */
+  let refreshed: string | null = null;
 
   const stop = (): void => {
     if (execution === null) {
@@ -265,35 +271,61 @@ export default function runSource<
     handleHostChange();
   };
 
-  /**
-   * Complete a request its query is refused for, and say whether it was: the
-   * one check both an execution and a read within the call make first.
-   */
-  const refuseUnsupported = (query: Query, requestId: string): boolean => {
+  /** The refusal of a query the source cannot run, or null. */
+  const refuseUnsupported = (query: Query): Completion<TRow> | null => {
     const refusals = host.listRefusals(query);
-    if (refusals.length === 0) {
-      return false;
+    return refusals.length === 0 ? null : { status: "refused", refusals };
+  };
+
+  /**
+   * What the query in force is answered with within the call, or null when
+   * only an execution could answer. Nothing is executed or subscribed to.
+   */
+  const answerWithin = (requestId: string): Completion<TRow> | null => {
+    const { slice, window } = host.state.get();
+    const query = { slice, window };
+    const refusal = refuseUnsupported(query);
+    if (refusal !== null) {
+      return refusal;
     }
-    host.complete(requestId, { status: "refused", refusals });
-    return true;
+    try {
+      const held = source.readDelivery({
+        requestId,
+        ...query,
+        facets,
+        refresh: requestId === refreshed,
+      });
+      return held === null ? null : settle(held);
+    } catch (error) {
+      return failWith(error);
+    }
   };
 
   /**
    * Execute one request against the source. A refused request and a source
    * that throws complete instead, leaving no execution.
    */
-  const start = (state: DataViewsState<TRow>, requestId: string): void => {
+  const start = (
+    state: DataViewsState<TRow>,
+    requestId: string,
+    refresh: boolean,
+  ): void => {
     const query = { slice: state.slice, window: state.window };
-    if (refuseUnsupported(query, requestId)) {
+    const refusal = refuseUnsupported(query);
+    if (refusal !== null) {
+      host.complete(requestId, refusal);
       return;
     }
     const started: Execution = { release: null, requestId };
     execution = started;
     let release: () => void;
     try {
-      release = source.execute({ requestId, ...query, facets }, (delivery) => {
-        publish(started, delivery);
-      });
+      release = source.execute(
+        { requestId, ...query, facets, refresh },
+        (delivery) => {
+          publish(started, delivery);
+        },
+      );
     } catch (error) {
       // A source that cannot even start is a failed request, not an
       // exception thrown back through the host's publication.
@@ -337,7 +369,7 @@ export default function runSource<
         // and its first answer, the same page, republishes nothing. One that
         // cannot start is asked for as a request, so its refusal or failure
         // is published rather than lost under a settled identity.
-        start(state, provenance.requestId);
+        start(state, provenance.requestId, false);
         if (execution === null) {
           host.refresh();
         }
@@ -348,7 +380,7 @@ export default function runSource<
       return;
     }
     stop();
-    start(state, pending);
+    start(state, pending, pending === refreshed);
   }
 
   return {
@@ -360,37 +392,35 @@ export default function runSource<
       handleHostChange();
       return detach;
     },
-    completePending(): void {
-      if (unsubscribe !== null) {
-        // Observed: the live run has already executed it.
-        return;
-      }
-      const state = host.state.get();
-      const pending = state.pendingRequestId;
-      if (pending === null) {
-        return;
-      }
-      const query = { slice: state.slice, window: state.window };
-      if (refuseUnsupported(query, pending)) {
-        return;
-      }
-      if (source.readDelivery === undefined) {
-        // Only an execution could answer, and nothing may start here.
-        return;
-      }
-      let delivery: SourceDelivery<TRow> | null;
+    refresh(): void {
+      driving = true;
       try {
-        delivery = source.readDelivery({
-          requestId: pending,
-          ...query,
-          facets,
-        });
-      } catch (error) {
-        host.complete(pending, failWith(error));
+        refreshed = host.refresh();
+      } finally {
+        driving = false;
+        // Observed, the live run executes it, or whatever a listener asked
+        // for since.
+        handleHostChange();
+      }
+      if (
+        unsubscribe !== null ||
+        refreshed !== host.state.get().pendingRequestId
+      ) {
         return;
       }
-      if (delivery !== null) {
-        host.complete(pending, settle(delivery));
+      const answer = answerWithin(refreshed);
+      if (answer !== null) {
+        host.complete(refreshed, answer);
+      }
+    },
+    publishHeld(): void {
+      if (host.state.get().result.status !== "idle") {
+        // The query is withheld: its rows would be wider than the link asked.
+        return;
+      }
+      const answer = answerWithin(UNISSUED);
+      if (answer !== null) {
+        host.complete(host.refresh(), answer);
       }
     },
   };

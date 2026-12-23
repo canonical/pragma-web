@@ -12,6 +12,8 @@ import {
   LINKS_COLLECTION,
   LINKS_VALID_TODAY,
   NOTHING_DECLARED,
+  RELAY_MACHINES_QUERY,
+  RELAY_PAGE_ARGUMENTS,
 } from "./fixtures.js";
 import readId from "./readId.js";
 
@@ -71,6 +73,17 @@ describe("fixtures", () => {
     it("holds each link once", () => {
       const params = LINKS_VALID_TODAY.map((link) => link.params);
       expect(new Set(params).size).toBe(params.length);
+    });
+  });
+
+  describe("RELAY_MACHINES_QUERY", () => {
+    it("selects the machines by the page's arguments", () => {
+      expect(RELAY_MACHINES_QUERY.operation.selections).toEqual([
+        expect.objectContaining({
+          name: "machines",
+          args: RELAY_PAGE_ARGUMENTS,
+        }),
+      ]);
     });
   });
 });

@@ -36,11 +36,12 @@ describe("regression 0069 — another facet list selected the rows again", () =>
     };
     const source = createArraySource({ rows, collection: machines });
     for (const facets of [["status"], ["cpu"], ["status"]]) {
-      source.readDelivery?.({
+      source.readDelivery({
         requestId: "alternating",
         slice,
         window: DEFAULT_WINDOW,
         facets,
+        refresh: false,
       });
     }
     expect(readCount()).toBe(10);
