@@ -48,6 +48,7 @@
     "@canonical/react-ds-global": "^0.54.0",
     "@canonical/react-hooks": "^0.54.0",
     "@canonical/styles": "^0.54.0",
+    "@canonical/styles-ds-app": "^0.54.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },

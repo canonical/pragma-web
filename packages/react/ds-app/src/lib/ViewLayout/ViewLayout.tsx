@@ -2,7 +2,7 @@
 
 import type React from "react";
 import type { ViewLayoutProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-ds-app/layout/ViewLayout/styles.css";
 
 const componentCssClassName = "ds view-layout";
 

@@ -1,5 +1,4 @@
-/* Ported from @canonical/react-ds-app ContentLayout
- * Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
+/* Layer: ds.components.apps (@canonical/styles README, "Cascade layers"). */
 
 @layer ds.components.apps {
   .ds.content-layout {
