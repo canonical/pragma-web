@@ -42,5 +42,16 @@
     "svelte-check": "^4.4.5",
     "typescript": "~6.0.3",
     "vite": "^8.0.1"
+  },
+  "chromatic": {
+    "secret": "CHROMATIC_TOKEN_CANONICAL_SVELTE",
+    "externals": [
+      "configs/storybook/**",
+      "packages/ds-assets/**",
+      "packages/styles/{debug,main,typography}/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/runtime/ds-utils/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/svelte/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "apps/react/storybook-hub/src/docs/@(CLI|AIEditors).mdx"
+    ]
   }
 }
