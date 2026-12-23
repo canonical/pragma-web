@@ -1,0 +1,48 @@
+{
+  "name": "@canonical/styles-markdown",
+  "description": "The stylesheets of the Markdown elements, for React and Svelte",
+  "version": "0.54.0",
+  "type": "module",
+  "exports": {
+    "./index.css": "./src/index.css",
+    "./*.css": "./src/*.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "src"
+  ],
+  "author": {
+    "email": "webteam@canonical.com",
+    "name": "Canonical Webteam"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/canonical/pragma-web"
+  },
+  "license": "LGPL-3.0",
+  "bugs": {
+    "url": "https://github.com/canonical/pragma-web/issues"
+  },
+  "homepage": "https://github.com/canonical/pragma-web#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "check": "bun run check:biome && bun run check:webarchitect",
+    "check:fix": "bun run check:biome:fix",
+    "check:biome": "biome check",
+    "check:biome:fix": "biome check --write",
+    "check:webarchitect": "webarchitect assets"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@canonical/biome-config": "^0.51.0",
+    "@canonical/webarchitect": "^0.51.0"
+  },
+  "dependencies": {
+    "@canonical/styles": "^0.54.0"
+  }
+}

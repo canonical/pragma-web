@@ -103,7 +103,7 @@
     "externals": [
       "configs/storybook/**",
       "packages/ds-assets/**",
-      "packages/styles/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
+      "packages/styles/{debug,main,typography}/**/!(*.test.*|*.stories.*|*.md|*.mdx)",
       "packages/runtime/ds-utils/**/!(*.test.*|*.stories.*|*.md|*.mdx)"
     ]
   }
