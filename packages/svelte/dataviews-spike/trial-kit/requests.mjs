@@ -74,6 +74,8 @@ try {
     sort,
     back,
   ]);
+  const photo = ["open a photo", (page) => page.click("#modal")];
+  await visit("/load", [photo, back, sort, back]);
   await visit("/initial", [refresh, sort, back]);
   await visit("/views?page=1&size=5", [
     [
@@ -101,6 +103,20 @@ try {
     back,
     back,
     reload,
+  ]);
+  await visit("/views?page=1&size=5", [
+    [
+      "save as a view",
+      async (page) => {
+        await page.locator("[commandfor$=save-as][command=show-modal]").click();
+        await page.keyboard.type("Mine");
+        await page.keyboard.press("Enter");
+      },
+    ],
+    photo,
+    back,
+    reload,
+    back,
   ]);
   await visit("/views?page=1&size=5", [
     [

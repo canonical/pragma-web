@@ -22,6 +22,8 @@ type Move = {
  * builds on it. Only the browser writes them: a server never moves an address.
  */
 let asked: Move | null = null;
+/** Where the list last stood, and the address its rows were loaded for. */
+let beneath: { readonly loaded: string; readonly href: string } | null = null;
 const listeners = new Set<() => void>();
 const tell = (): void => {
   for (const listener of [...listeners]) listener();
@@ -37,12 +39,15 @@ export default function useKitNavigation(): NavigationAdapter {
   let isStarted = false;
 
   /**
-   * Where the page stands: its own shallow moves count, but what an
-   * application lays over it with one, such as a photo, is not the list's.
+   * Where the page stands: its own shallow moves count. What an application
+   * lays over it with one, such as a photo, is not the list's: the list then
+   * stands where it last stood on the page still loaded beneath.
    */
   const readStanding = (): string => {
     const { shallow, url } = page;
-    return shallow?.url.pathname === url.pathname ? shallow.url.href : url.href;
+    if (shallow === null) return url.href;
+    if (shallow.url.pathname === url.pathname) return shallow.url.href;
+    return beneath?.loaded === url.href ? beneath.href : url.href;
   };
   const readUrl = (): string => untrack(() => asked?.href ?? readStanding());
 
@@ -73,7 +78,7 @@ export default function useKitNavigation(): NavigationAdapter {
   // Every way the address moves shows here: a link, Back, `pushState`, and a
   // navigation that ends without moving it.
   $effect(() => {
-    readStanding();
+    beneath = { loaded: page.url.href, href: readStanding() };
     void navigating.to;
     untrack(settle);
   });
