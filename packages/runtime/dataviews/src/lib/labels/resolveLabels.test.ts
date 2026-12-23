@@ -66,6 +66,30 @@ describe("resolveLabels", () => {
     expect(labels.readOptionLabel("status", "broken")).toBe("En panne");
   });
 
+  it("takes a blank label as none given, the root's or the collection's", () => {
+    const blank = createCollection({
+      identify: readName,
+      fields: [
+        { field: "name", kind: "text", label: " " },
+        {
+          field: "status",
+          kind: "choices",
+          options: ["up", "down"],
+          optionLabels: { up: "Up", down: "" },
+        },
+      ],
+    });
+    const declared = resolveLabels(blank);
+    expect(declared.readFieldLabel("name")).toBe("name");
+    expect(declared.readOptionLabel("status", "down")).toBe("down");
+    const given = resolveLabels(machines, {
+      fields: { status: "" },
+      options: { status: { ready: " " } },
+    });
+    expect(given.readFieldLabel("status")).toBe("Status");
+    expect(given.readOptionLabel("status", "ready")).toBe("Ready");
+  });
+
   it("names no option of a field that is not a choices field", () => {
     const fields: readonly SchemaFieldDefinition[] = [
       { field: "name", kind: "text" },

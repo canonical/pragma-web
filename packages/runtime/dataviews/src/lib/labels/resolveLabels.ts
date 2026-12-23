@@ -10,11 +10,15 @@ const readOwn = <TValue>(
 ): TValue | undefined =>
   record !== undefined && Object.hasOwn(record, key) ? record[key] : undefined;
 
+/** A label as given, or undefined where it is blank and names nothing. */
+const dropBlank = (label: string | undefined): string | undefined =>
+  label?.trim() === "" ? undefined : label;
+
 /**
  * The names a root's parts use: the root's labels, then what the
  * collection declares, then each field's name and each option's value. A
- * label given as `undefined` is left out, so a lookup that missed keeps
- * the collection's name. Frozen, so no part can rename another's data.
+ * label given as `undefined`, or blank, is left out, so a lookup that
+ * missed keeps the collection's name and no control is left without one. Frozen, so no part can rename another's data.
  *
  * @param collection - The collection whose data is named.
  * @param labels - The root's labels, in the reader's language.
@@ -40,7 +44,9 @@ export default function resolveLabels<
   return Object.freeze({
     noun: labels.noun ?? collection.noun,
     readFieldLabel: (field: string): string =>
-      readOwn(fields, field) ?? schema.findField(field)?.label ?? field,
+      dropBlank(readOwn(fields, field)) ??
+      dropBlank(schema.findField(field)?.label) ??
+      field,
     readOptionLabel: (field: string, value: PredicateOperand): string => {
       const spelled = String(value);
       const definition = schema.findField(field);
@@ -49,8 +55,8 @@ export default function resolveLabels<
         return spelled;
       }
       return (
-        readOwn(readOwn(options, field), spelled) ??
-        readOwn(definition.optionLabels, spelled) ??
+        dropBlank(readOwn(readOwn(options, field), spelled)) ??
+        dropBlank(readOwn(definition.optionLabels, spelled)) ??
         spelled
       );
     },
