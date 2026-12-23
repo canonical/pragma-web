@@ -150,6 +150,7 @@ describe("public surface", () => {
       "createFilterInputs",
       "createGridInteraction",
       "createMemoryPresentation",
+      "createQueryBar",
       "createQuickFilters",
       "createRowScopes",
       "createSortControls",

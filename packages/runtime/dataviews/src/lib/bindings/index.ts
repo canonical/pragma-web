@@ -141,6 +141,7 @@ export type {
   QueryBarPreset,
   QueryBarState,
 } from "../queryBar/index.js";
+export { createQueryBar } from "../queryBar/index.js";
 export type {
   FilterWalkState,
   QuickFilter,
