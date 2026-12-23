@@ -36,6 +36,9 @@ const askAnyOf = (
  *
  * @param config - The field, its values and its conjuncts.
  * @returns The words, in order.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function readQuickFilterOptions({
   field,

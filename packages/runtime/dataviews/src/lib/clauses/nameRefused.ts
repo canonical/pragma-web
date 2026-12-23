@@ -11,6 +11,9 @@ import { QUERY_KEYS } from "../wire/index.js";
  * @param names - The words the data is named by.
  * @param messages - The root's messages.
  * @returns Its name.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function nameRefused(
   issue: QueryIssue,

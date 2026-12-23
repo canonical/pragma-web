@@ -11,6 +11,9 @@ import type { PredicateOperand, PredicateOperator } from "../query/index.js";
  * @param operands - Its operands, which can change its words.
  * @param messages - The root's messages.
  * @returns What the chip shows and what it speaks.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function spellOperator(
   operator: PredicateOperator,

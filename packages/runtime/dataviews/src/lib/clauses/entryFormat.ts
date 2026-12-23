@@ -25,6 +25,9 @@ const DATE_TEMPLATE = "YYYY-MM-DD";
  * @param typed - What is typed in it.
  * @param messages - The root's messages.
  * @returns The Entry's `template`, `formatDescription` and `suffix`.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function entryFormat(
   definition: SchemaFieldDefinition | undefined,

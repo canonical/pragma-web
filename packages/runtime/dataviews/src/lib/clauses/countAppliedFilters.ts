@@ -7,6 +7,9 @@ import type { QueryClause } from "./types.js";
  *
  * @param clauses - The chips' clauses.
  * @returns The count.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function countAppliedFilters(
   clauses: readonly QueryClause[],

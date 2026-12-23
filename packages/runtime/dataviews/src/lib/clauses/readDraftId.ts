@@ -7,6 +7,9 @@ import type { QueryBarDraft } from "./types.js";
  *
  * @param draft - The draft.
  * @returns The chip's id, which prefixes its roving items.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function readDraftId(draft: QueryBarDraft): string {
   return draft.origin?.id ?? DRAFT_ID;

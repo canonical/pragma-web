@@ -16,6 +16,9 @@ import type { Facet, QueryIssue } from "../result/index.js";
 
 /**
  * One conjunct of a slice, with its place among those at its address.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type PlacedConjunct = {
   readonly predicate: Predicate;
@@ -24,6 +27,9 @@ export type PlacedConjunct = {
 
 /**
  * One conjunct of the filter, read as its own chip.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryPredicateClause = {
   readonly kind: "predicate";
@@ -40,6 +46,9 @@ export type QueryPredicateClause = {
  * A field's one lower and one upper bound, read as one range chip where the
  * lower stands at or below the upper. A grouping of two conjuncts only:
  * the query holds them as two.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryRangeClause = {
   readonly kind: "range";
@@ -57,6 +66,9 @@ export type QueryRangeClause = {
 
 /**
  * The search text, read as a one-part chip.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QuerySearchClause = {
   readonly kind: "search";
@@ -68,6 +80,9 @@ export type QuerySearchClause = {
 
 /**
  * A parameter the link carried that was refused, read as an error chip.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryRefusedClause = {
   readonly kind: "refused";
@@ -81,6 +96,9 @@ export type QueryRefusedClause = {
 /**
  * One chip the query reads as. Derived from the query state on every read
  * and never stored.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryClause =
   | QueryPredicateClause
@@ -103,6 +121,9 @@ export type QueryContradictionKind =
  * Conjuncts on one field that cannot all hold, so the query matches
  * nothing. The query still applies; the bar explains the empty result and
  * offers the merge where there is one.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryContradiction = {
   readonly field: string;
@@ -129,6 +150,9 @@ export type TypedSymbol = {
 
 /**
  * The operator a typed symbol reads as on a field, and whether widened.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type TypedSymbolReading = {
   readonly operator: PredicateOperator;
@@ -141,6 +165,9 @@ export type QueryBarPart = QueryBarClause["parts"][number]["part"];
 /**
  * A clause being built or edited: the session's own, never a copy of what
  * applies. It stands in its chip while the chip holds an Entry.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryBarDraft =
   | {
@@ -167,6 +194,9 @@ export type QueryBarDraft =
 
 /**
  * What choosing one of the bar's suggestions writes into its draft.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryBarChoice =
   | { readonly kind: "field"; readonly field: string }
@@ -181,6 +211,9 @@ export type QueryBarChoice =
 
 /**
  * One of the bar's suggestions, with what choosing it writes.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryBarOption = {
   readonly id: string;
@@ -211,6 +244,9 @@ export type SuggestedFacets = {
 
 /**
  * The query bar's edit session, the one state the bar keeps of its own.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryBarSession = {
   /** What is typed in the free-text entry. */
@@ -236,6 +272,9 @@ export type QueryBarSession = {
 
 /**
  * Everything that moves the edit session.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type QueryBarSessionAction =
   | { readonly type: "typeText"; readonly text: string }

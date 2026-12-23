@@ -9,6 +9,9 @@ import type { QueryBarDraft, QueryBarPart, QueryBarSession } from "./types.js";
  *
  * @param session - The bar's edit session.
  * @returns The session, its draft a field's clause and its part set.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function readOpenEntry(
   session: QueryBarSession,

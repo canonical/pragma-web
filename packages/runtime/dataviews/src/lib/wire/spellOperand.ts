@@ -28,7 +28,12 @@ const spellPlainDecimal = (value: number): string => {
   return negative ? `-${body}` : body;
 };
 
-/** One bound or text operand as the input grammar spells it. Pure. */
+/**
+ * One bound or text operand as the input grammar spells it. Pure.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export default function spellOperand(operand: PredicateOperand): string {
   return typeof operand === "number"
     ? spellPlainDecimal(operand)

@@ -6,6 +6,9 @@ import type { PlacedConjunct } from "./types.js";
  * numbered among those at its address from 0, as the query commands count
  * a conjunct's `nth`. The one numbering every clause reader names
  * conjuncts by. Pure.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function placeConjuncts(
   slice: Slice,

@@ -20,6 +20,9 @@ const WORDS_AT_MOST = 5;
  * @param offered - The operators the source offers on the field.
  * @returns The arrangement.
  * @throws Error where words are asked for of a field they cannot show.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function chooseArrangement(
   definition: SchemaFieldDefinition,

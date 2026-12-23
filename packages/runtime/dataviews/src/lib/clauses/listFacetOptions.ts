@@ -6,6 +6,9 @@ import type { Facet } from "../result/index.js";
  * it, so 42 and "42" are one option — in the facet's order, less the empty
  * text, which names no checkbox and reads back from the wire as no
  * restriction. A facet of another kind, or none, lists nothing.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function listFacetOptions(
   facet: Facet | undefined,

@@ -7,6 +7,9 @@ import type { QueryBarDraft, QueryBarPart } from "./types.js";
  *
  * @param draft - The clause.
  * @returns Its parts, in order.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function listParts(
   draft: QueryBarDraft,

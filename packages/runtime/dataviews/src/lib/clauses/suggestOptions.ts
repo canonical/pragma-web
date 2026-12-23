@@ -163,6 +163,9 @@ const suggestValues = (
  *
  * @param config - The part, the draft, what is typed, and what the root knows.
  * @returns The options, in order.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function suggestOptions(
   config: SuggestOptionsConfig,

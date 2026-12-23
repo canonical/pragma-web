@@ -12,6 +12,9 @@ import resolveTypedSymbol from "./resolveTypedSymbol.js";
  * @param typed - What is typed in the operator's Entry.
  * @param offered - The operators offered on the field, in order.
  * @returns The operator, whether it is widened, and the rest, or null.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function readTypedOperator(
   typed: string,

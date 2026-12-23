@@ -6,6 +6,9 @@ import type { QueryBarDraft } from "./types.js";
  *
  * @param draft - The draft.
  * @returns Whether it stands in a range's chip.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function isRangeBound(draft: QueryBarDraft): boolean {
   return (

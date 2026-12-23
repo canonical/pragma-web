@@ -40,6 +40,9 @@ const close = (
  * @param session - The session.
  * @param action - What happened.
  * @returns The next session.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function reduceSession(
   session: QueryBarSession,

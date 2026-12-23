@@ -189,6 +189,9 @@ const findSetAndUnset = (
  * the merge that resolves them, where one stands out: one set of every
  * option asked for, or a single crossed range's two bounds swapped. A
  * contradictory query still applies and matches nothing. Pure.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function findContradictions(
   slice: Slice,
