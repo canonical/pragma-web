@@ -47,9 +47,9 @@ tree-shaken.
 ## Fields
 
 - `Field` routes on `inputType` (`text`, `email`, `tel`, `url`, `password`,
-  `number`, `textarea`, `select`, `checkbox`, `switch`, `choices`,
+  `number`, `textarea`, `select`, `combobox`, `checkbox`, `switch`, `choices`,
   `rich-choices`, `range`, `date`, `time`, `datetime`, `file`, `phone`,
-  `hidden`, `custom`, and the work-in-progress `color`, `rating`, `combobox`).
+  `hidden`, `custom`, and the work-in-progress `color`, `rating`).
 - `value` is bindable and its type follows `inputType`: a string for text-like
   inputs, a number (or `null` while empty) for `number` and `range`, a boolean
   for `checkbox` and `switch`, a `string[]` for multiple `select` and
