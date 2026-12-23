@@ -1,19 +1,15 @@
+import {
+  readRowName,
+  spellFieldValue,
+} from "@canonical/dataviews-core/bindings";
 import { useContext } from "react";
 import { DataLabelsContext } from "../../../../../../common/index.js";
 import { useDataViewsValue } from "../../../../../../hooks/index.js";
-import { spellFieldValue } from "../../../../../../utils/index.js";
 import type { UseRowNameProps, UseRowNameResult } from "./types.js";
 
-/** A text as a name, or null where there is none or it is blank. */
-const readName = (text: string | null): string | null =>
-  text === null || text.trim() === "" ? null : text;
-
 /**
- * A row's name, worked out once: `getRowLabel`'s text where given and not
- * blank, else the row header's text where it applies and is not blank, else
- * the record's identity. Says whether the header's text is the name, so the
- * row can point at the header rather than repeat it: never where the header
- * draws its own cell, whose content is not that text.
+ * A row's name, as the core reads it from `getRowLabel`, the row header's
+ * text where it applies, and the record's identity, followed as each moves.
  *
  * @param channels - The row's channels.
  * @param headerField - The field of the column heading the row, or null.
@@ -37,12 +33,9 @@ export default function useRowName<TRow extends object>(
     // The scopes observe every field the columns show, the header's too.
     throw new Error(`no channel observes the field "${headerField}"`);
   }
-  // Blank is no name at all, given or read from the header.
   const labelled = useDataViewsValue(channels.record, {
     select: (record) =>
-      getRowLabel === undefined
-        ? null
-        : readName(getRowLabel(record, channels.id)),
+      getRowLabel === undefined ? null : getRowLabel(record, channels.id),
   });
   const applies = useDataViewsValue(channels.record, {
     select: (record) =>
@@ -54,14 +47,13 @@ export default function useRowName<TRow extends object>(
   const headerValue = useDataViewsValue(headerChannel ?? channels.record, {
     select: (value: unknown) => (headerChannel === null ? null : value),
   });
-  if (labelled !== null) {
-    return { name: labelled, fromHeader: false };
-  }
-  const spelled =
-    headerField === null || !applies
-      ? null
-      : readName(spellFieldValue(headerField, headerValue, names));
-  return spelled !== null
-    ? { name: spelled, fromHeader: !drawsCell }
-    : { name: channels.id, fromHeader: false };
+  return readRowName({
+    id: channels.id,
+    label: labelled,
+    header:
+      headerField === null || !applies
+        ? null
+        : spellFieldValue(headerField, headerValue, names),
+    drawsHeader: drawsCell,
+  });
 }

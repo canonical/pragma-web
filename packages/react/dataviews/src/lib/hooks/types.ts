@@ -14,6 +14,7 @@ import type {
   SelectionGroup,
 } from "@canonical/dataviews-core";
 import type {
+  PageSelection,
   ResolvedLabels,
   RowScopes,
 } from "@canonical/dataviews-core/bindings";
@@ -75,19 +76,8 @@ export type UseSelectAllOnPageProps = readonly [
   ids: readonly string[],
 ];
 
-/**
- * What `useSelectAllOnPage` returns: whether every record on the page is
- * selected, whether only some are, and the toggle that selects or clears them
- * all.
- */
-export type UseSelectAllOnPageResult = {
-  /** Every identity on the page is selected, and the page has at least one. */
-  readonly checked: boolean;
-  /** Some identities on the page are selected, but not all. */
-  readonly mixed: boolean;
-  /** Clear the page's identities when checked, otherwise add them all. */
-  readonly toggle: () => void;
-};
+/** What `useSelectAllOnPage` returns: how much of the page is selected, and its toggle. */
+export type UseSelectAllOnPageResult = PageSelection;
 
 /** What `useHydrationFocusHandoff` takes: whether scripts have taken over. */
 export type UseHydrationFocusHandoffProps = readonly [hydrated: boolean];

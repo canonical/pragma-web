@@ -1,3 +1,4 @@
+import { spellFieldValue } from "@canonical/dataviews-core/bindings";
 import { Card } from "@canonical/react-ds-global";
 import { CheckboxInput } from "@canonical/react-ds-global-form";
 import { memo, type ReactElement, useContext, useId } from "react";
@@ -6,10 +7,7 @@ import {
   MessagesContext,
 } from "../../../../../../../common/index.js";
 import { useDataViewsValue } from "../../../../../../../hooks/index.js";
-import {
-  readFieldName,
-  spellFieldValue,
-} from "../../../../../../../utils/index.js";
+import { readFieldName } from "../../../../../../../utils/index.js";
 import { FieldValue } from "../FieldValue/index.js";
 import type { CardItemProps } from "./types.js";
 

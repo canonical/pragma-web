@@ -12,5 +12,3 @@ export { default as isSameFacet } from "./isSameFacet.js";
 export { default as listNiceTicks } from "./listNiceTicks.js";
 export { default as readFieldName } from "./readFieldName.js";
 export { default as spellCount } from "./spellCount.js";
-export { default as spellFieldValue } from "./spellFieldValue.js";
-export { default as spellPrimitiveValue } from "./spellPrimitiveValue.js";

@@ -1,3 +1,7 @@
+import {
+  type PageSelection,
+  readPageSelection,
+} from "@canonical/dataviews-core/bindings";
 import { useCallback, useMemo } from "react";
 import type {
   UseSelectAllOnPageProps,
@@ -5,37 +9,28 @@ import type {
 } from "./types.js";
 import useDataViewsValue from "./useDataViewsValue.js";
 
+/** Whether two readings show the same; each has a toggle of its own. */
+const isShownAlike = (a: PageSelection, b: PageSelection): boolean =>
+  a.checked === b.checked && a.mixed === b.mixed;
+
 /**
- * Select every record on the page at once, and say how much of the page is
- * selected. Its scope is the identities given, which a control's name should
- * say: toggling adds or removes exactly those and leaves a selection made
- * elsewhere in the collection alone. Checked only when every one is
- * selected, and never over an empty page; mixed when some are.
+ * Follow how much of the page is selected, and what selects or clears it all.
+ * Its scope is the identities given, which a control's name should say.
  */
 export default function useSelectAllOnPage(
   ...[selection, ids]: UseSelectAllOnPageProps
 ): UseSelectAllOnPageResult {
-  const state = useDataViewsValue(selection.state);
-  // Counted, not filtered: this runs on every render of its control, and an
-  // intermediate array per render is one allocation and one scan the count
-  // does not need.
-  const selected = useMemo(() => {
-    let count = 0;
-    for (const id of ids) {
-      if (state.ids.has(id)) {
-        count += 1;
-      }
-    }
-    return count;
-  }, [ids, state]);
-  const checked = ids.length > 0 && selected === ids.length;
-  const mixed = selected > 0 && !checked;
+  const readPage = useCallback(
+    () => readPageSelection(selection, ids),
+    [selection, ids],
+  );
+  const { checked, mixed } = useDataViewsValue(selection.state, {
+    select: readPage,
+    isEqual: isShownAlike,
+  });
+  // Read as it is pressed: the reading held may be of an earlier page.
   const toggle = useCallback(() => {
-    if (checked) {
-      selection.remove(ids);
-    } else {
-      selection.add(ids);
-    }
-  }, [checked, selection, ids]);
+    readPage().toggle();
+  }, [readPage]);
   return useMemo(() => ({ checked, mixed, toggle }), [checked, mixed, toggle]);
 }

@@ -1,6 +1,7 @@
+import { spellFieldValue } from "@canonical/dataviews-core/bindings";
 import { type ReactNode, useContext } from "react";
 import { useDataViewsValue } from "../../hooks/index.js";
-import { areRecordsEqual, spellFieldValue } from "../../utils/index.js";
+import { areRecordsEqual } from "../../utils/index.js";
 import { DataLabelsContext } from "../contexts/index.js";
 import { NotApplicable } from "../NotApplicable/index.js";
 import type { FieldContentProps } from "./types.js";
