@@ -17,6 +17,8 @@ Give the chart an ID to enable links such as `#launch/B`. Keep an ordinary HTML 
 </table>
 ```
 
+The chart asks for every column of the grid it stands in (`grid-column: 1 / -1`). In a desk page, put it directly in `main`, beside the sections, and it is as wide as the page. Inside a section it is as wide as that section.
+
 Rows need a unique ID and a `data-needs` attribute listing prerequisite IDs separated by spaces. Use an empty string for independent work. The chart watches the table for changes. A short `data-label` overrides the first strong text. Use `data-band` for a workstream and `data-duration` for remaining effort. If the state is omitted, the chart reads the opening words in `td.s`. Prefer explicit states when the status column contains prose.
 
 ## Task kinds

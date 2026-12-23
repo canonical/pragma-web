@@ -461,3 +461,12 @@ Only `main` is required. A direct `nav` or `desk-menu` owns the left column. A d
 The grid grows in groups of four. Put metadata in the page header's `dl`, and sibling
 articles in a section for a directory. Figures, tables and desk charts can use all tracks.
 Use `class="wide"` for other full-width exhibits. Wrap wide tables in a figure for local scrolling.
+
+A chart gets the page only as a direct child of `main`, so put it beside the sections, not inside one:
+
+```html
+<main>
+  <section><h2>What waits for what</h2><p>This paragraph keeps the width of a text column.</p></section>
+  <desk-plan-chart for="plan"></desk-plan-chart>
+</main>
+```
