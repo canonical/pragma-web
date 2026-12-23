@@ -250,6 +250,15 @@ describe("createFilters", () => {
     expect(inside.readFocus()).toEqual({ kind: "control", id: "name:0:match" });
   });
 
+  it("links the Clear of the last refused filter to the query spelled in full, until it is observed", () => {
+    const readClear = (href: string, isObserved = false) =>
+      drive({ href, isObserved }).filters.state.get().refusals.at(0)?.clear
+        ?.href;
+    expect(readClear("/m?tab=a&status=melted")).toBe("/m?tab=a&page=1&size=50");
+    expect(readClear("/m?status=melted&cpu__gte=4")).toBe("/m?cpu__gte=4");
+    expect(readClear("/m?status=melted", true)).toBeNull();
+  });
+
   it("makes one step of history of what is typed until focus moves or the form is submitted", () => {
     const { filters, writes } = drive();
     const listModes = (run: () => void) => {

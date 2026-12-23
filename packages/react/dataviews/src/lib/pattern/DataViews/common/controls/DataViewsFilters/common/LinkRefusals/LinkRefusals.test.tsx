@@ -243,14 +243,14 @@ describe("LinkRefusals", () => {
     expect(html).not.toContain('<button type="button"');
   });
 
-  it("leads to the bare page when the clause was all the link carried", () => {
+  it("leads to the query spelled in full when the clause was all the link carried", () => {
     const { provider } = follow("status=melted");
     const html = renderToString(
       <DataViews provider={provider}>
         <DataViewsFilters />
       </DataViews>,
     );
-    expect(html).toContain('href="/machines"');
+    expect(html).toContain('href="/machines?page=1&amp;size=50"');
   });
 
   it("offers no link without a location to lead from", () => {

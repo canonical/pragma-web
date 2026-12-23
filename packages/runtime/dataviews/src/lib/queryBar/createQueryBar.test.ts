@@ -416,7 +416,7 @@ describe("createQueryBar", () => {
   describe("a page without scripts", () => {
     const params = (href: string | null) =>
       [...new URLSearchParams(href?.split("?").at(1)).keys()].sort();
-    const createServerBar = (url: string) => {
+    const createServerBar = (url: string, query?: string) => {
       const { context } = createBar();
       const provider = createDataViewsProvider({
         collection: machines,
@@ -426,6 +426,7 @@ describe("createQueryBar", () => {
           searchFields: ["name"],
         }),
         navigation: createRequestNavigation({ url }),
+        initialState: { query },
       });
       return drive({ ...context, provider });
     };
@@ -458,6 +459,22 @@ describe("createQueryBar", () => {
         ...after.notices.map(({ mergeHref }) => mergeHref),
       ]).toEqual([null, null, null, null, null, null, null, null]);
       expect(after.text).toBe("");
+    });
+
+    it("spells the query in full where removing a refused filter leaves none", () => {
+      const listRemovals = (url: string, query: string) =>
+        createServerBar(url, query)
+          .readState()
+          .clauses.map(({ kind, removeHref }) => [kind, removeHref]);
+      // A bare address would read as the initial state's query.
+      expect(listRemovals("/m?tab=a&status=melted", "cores__gte=3")).toEqual([
+        ["refused", "/m?tab=a&page=1&size=50"],
+      ]);
+      // Refused of the initial state: what else that state asks for stays.
+      expect(listRemovals("/m", "cores__gte=3&status=melted")).toContainEqual([
+        "refused",
+        "/m?cores__gte=3&page=1&size=50",
+      ]);
     });
 
     it("links nothing where the query has no address", () => {

@@ -19,7 +19,10 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../../lib/collection/index.js";
 import type { NavigationAdapter } from "../../lib/navigation/index.js";
-import { createDataViewsProvider } from "../../lib/provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../../lib/provider/index.js";
 import { createLoadedSource } from "../../lib/source/index.js";
 import { createSavedViews } from "../../lib/views/index.js";
 import { decodeQuery } from "../../lib/wire/index.js";
@@ -132,7 +135,7 @@ const buildLoading = (opened: string, initial?: string) => {
     source.accept(load(""));
     recording[move]("");
   };
-  return { arrive, load, read };
+  return { arrive, load, provider, read };
 };
 
 describe("moves of the address say whether they keep the query", () => {
@@ -239,5 +242,22 @@ describe("moves of the address say whether they keep the query", () => {
       expect(read()).toEqual(["page=1&size=50", "ready", ["every"]]),
     );
     expect(load).toHaveBeenCalledOnce();
+  });
+
+  it("spells the query in full as the last refused filter is removed, for a loader that reads a bare address as the initial state", async () => {
+    const { provider, read } = buildLoading("status=melted", "status=failed");
+    readProviderHost(provider).clearRefused("status");
+    await vi.waitFor(() =>
+      expect(read()).toEqual(["page=1&size=50", "ready", ["every"]]),
+    );
+  });
+
+  it("keeps the view an address names as its last refused filter is removed", () => {
+    const { provider, takeMoves } = build("view=v1&status=melted", {
+      query: "status=failed",
+    });
+    expect(takeMoves()).toEqual([]);
+    readProviderHost(provider).clearRefused("status");
+    expect(takeMoves()).toEqual([["view=v1&page=1&size=50", "push", false]]);
   });
 });

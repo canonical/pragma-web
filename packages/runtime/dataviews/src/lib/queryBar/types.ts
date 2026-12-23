@@ -306,7 +306,7 @@ export type ListFocus = {
 export type QueryBarScope = Omit<MachineScope, "update"> & {
   readonly host: Pick<
     ProviderHost,
-    "transitions" | "navigation" | "clearRefused"
+    "transitions" | "clearRefused" | "spellRefusedHref"
   >;
   readonly readPresets: (field: string) => readonly QueryBarPreset[];
   readonly listOffered: (field: string) => readonly PredicateOperator[];

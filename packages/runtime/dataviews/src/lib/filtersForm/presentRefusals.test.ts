@@ -6,7 +6,10 @@ import {
   createRequestNavigation,
   type NavigationAdapter,
 } from "../navigation/index.js";
-import { createDataViewsProvider } from "../provider/index.js";
+import {
+  createDataViewsProvider,
+  readProviderHost,
+} from "../provider/index.js";
 import { createArraySource } from "../source/index.js";
 import presentRefusals from "./presentRefusals.js";
 
@@ -18,7 +21,7 @@ const machines = createCollection({
   ],
 });
 
-const follow = (params: string, isScripted = false) => {
+const follow = (params: string) => {
   const navigation: NavigationAdapter = createRequestNavigation({
     url: `/m?${params}`,
   });
@@ -30,10 +33,9 @@ const follow = (params: string, isScripted = false) => {
   return {
     issues: provider.store.query.state.get().refused,
     params: navigation.read(),
-    spellHref: navigation.spellHref,
+    spellClearHref: readProviderHost(provider).spellRefusedHref,
     messages: resolveMessages({}),
     names: resolveLabels(machines, {}),
-    isScripted,
   };
 };
 const listNames = (params: string) =>
@@ -96,16 +98,13 @@ describe("presentRefusals", () => {
     ]);
   });
 
-  it("has no Clear for what the address no longer carries, and no link once scripts run or without an address", () => {
+  it("has no Clear for what the address no longer carries, and no link where nothing spells one", () => {
     const scene = follow("status=melted");
     expect(
       presentRefusals({ ...scene, params: new URLSearchParams() }).refusals,
     ).toMatchObject([{ clear: null }]);
     expect(
-      presentRefusals(follow("status=melted", true)).refusals,
-    ).toMatchObject([{ clear: { href: null } }]);
-    expect(
-      presentRefusals({ ...scene, spellHref: undefined }).refusals,
+      presentRefusals({ ...scene, spellClearHref: () => null }).refusals,
     ).toMatchObject([{ clear: { href: null } }]);
   });
 });

@@ -10,10 +10,10 @@ type RefusalsScene = {
   readonly issues: readonly QueryIssue[];
   /** The parameters the address carries now. */
   readonly params: URLSearchParams;
-  readonly spellHref: ((params: URLSearchParams) => string) | undefined;
+  /** Where the Clear of a parameter leads before scripts run, or null. */
+  readonly spellClearHref: (parameter: string) => string | null;
   readonly messages: DataViewsMessages;
   readonly names: ResolvedLabels;
-  readonly isScripted: boolean;
 };
 
 /** What a refused parameter is called: its field, or its control's words. */
@@ -40,17 +40,6 @@ const nameParameter = (
         : grouped.map((name) => names.readFieldLabel(name)).join(", ");
     }
   }
-};
-
-/** The address less one parameter, or null where nothing spells it. */
-const spellWithout = (
-  { params, spellHref, isScripted }: RefusalsScene,
-  parameter: string,
-): string | null => {
-  if (isScripted || spellHref === undefined) return null;
-  const rest = new URLSearchParams(params);
-  rest.delete(parameter);
-  return spellHref(rest);
 };
 
 /**
@@ -80,7 +69,7 @@ export default function presentRefusals(scene: RefusalsScene): {
             ? {
                 id: `${id}:clear`,
                 label: messages.clearFilter(name),
-                href: spellWithout(scene, parameter),
+                href: scene.spellClearHref(parameter),
               }
             : null,
       },

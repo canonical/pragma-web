@@ -334,6 +334,12 @@ export type ProviderHost<
    */
   readonly clearRefused: (parameter: string) => void;
   /**
+   * Where a link that removes one refused parameter leads before scripts
+   * run, or null where the adapter spells no URLs: to the query
+   * `clearRefused` leaves.
+   */
+  readonly spellRefusedHref: (parameter: string) => string | null;
+  /**
    * The adapter's read side, with its `spellHref` when it has one; never
    * `navigate`, since the location sync is the one writer.
    */
@@ -585,6 +591,11 @@ export type LocationSync = PortRun & {
    * leaves the refusals alone.
    */
   readonly clearRefused: (parameter: string, history: HistoryMode) => void;
+  /**
+   * What the location carries without one refused parameter, a table's
+   * arrangement kept: where a link that removes it leads before scripts run.
+   */
+  readonly spellWithoutRefused: (parameter: string) => URLSearchParams;
   /** Forget every refused parameter, those the provider was built with too. */
   readonly forgetRefused: () => void;
 };

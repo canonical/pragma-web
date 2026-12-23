@@ -64,7 +64,7 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
       "This link could not be followed: &quot;melted&quot; is not an option of &quot;status&quot;.",
     );
     expect(html).toContain("Not applied from the link");
-    expect(html).toContain('href="/machines"');
+    expect(html).toContain('href="/machines?page=1&amp;size=50"');
     expect(html).not.toContain("alpha");
     // The heading's sort link keeps the refused clause.
     expect(html).toMatch(
