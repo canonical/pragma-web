@@ -74,35 +74,6 @@
   }}
 />
 
-<!-- Complete popover with search input, scrollable 8-row list, and sticky Select all / Clear / Reset footer. -->
-<Story
-  name="With Search And Footer"
-  {template}
-  args={{
-    items: longFlatItems,
-    multiple: true,
-    showSearch: true,
-    showFooter: true,
-    selectedValues: ["item-1", "item-3"],
-    initialSelectedValues: ["item-1"],
-  }}
-/>
-
-<!-- Categorized filter popover combining search, collapsible groups, live badges, and footer actions. -->
-<Story
-  name="Categorized With Search And Footer"
-  {template}
-  args={{
-    items: categorizedItems,
-    multiple: true,
-    showSearch: true,
-    showGroupCounts: true,
-    showFooter: true,
-    selectedValues: ["item-2-1", "item-2-2"],
-    initialSelectedValues: ["item-2-1"],
-  }}
-/>
-
 <!-- Disabled category group and disabled options in selected and unselected states. -->
 <Story
   name="Disabled States"
@@ -167,3 +138,32 @@
     />
   </div>
 </Story>
+
+<!-- Complete popover with search input, scrollable 8-row list, and sticky Select all / Clear / Reset footer. -->
+<Story
+  name="With Search And Footer"
+  {template}
+  args={{
+    items: longFlatItems,
+    multiple: true,
+    showSearch: true,
+    showFooter: true,
+    selectedValues: ["item-1", "item-3"],
+    initialSelectedValues: ["item-1"],
+  }}
+/>
+
+<!-- Categorized filter popover combining search, collapsible groups, live badges, and footer actions. -->
+<Story
+  name="Categorized With Search And Footer"
+  {template}
+  args={{
+    items: categorizedItems,
+    multiple: true,
+    showSearch: true,
+    showGroupCounts: true,
+    showFooter: true,
+    selectedValues: ["item-2-1", "item-2-2"],
+    initialSelectedValues: ["item-2-1"],
+  }}
+/>

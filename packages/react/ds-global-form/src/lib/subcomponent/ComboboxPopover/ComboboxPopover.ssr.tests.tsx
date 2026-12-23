@@ -1,6 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import Component from "./ComboboxPopover.js";
+import Component from "../../../testing/ComboboxPopoverHost.js";
 import type { ComboboxItem } from "./types.js";
 
 const ssrItems: ComboboxItem[] = [
@@ -22,12 +22,11 @@ describe("ComboboxPopover (SSR)", () => {
     }).not.toThrow();
   });
 
-  it("renders options, search, and footer into static HTML", () => {
+  it("renders options and footer into static HTML", () => {
     const html = renderToString(
       <Component
         items={ssrItems}
         multiple
-        showSearch
         showGroupCounts
         showFooter
         selectedValues={["a"]}
@@ -36,7 +35,6 @@ describe("ComboboxPopover (SSR)", () => {
     );
 
     expect(html).toContain("ds combobox-popover");
-    expect(html).toContain("Search options");
     expect(html).toContain("Group 1");
     expect(html).toContain("Option A");
     expect(html).toContain("Select all");
@@ -47,6 +45,5 @@ describe("ComboboxPopover (SSR)", () => {
   it("renders the empty state on the server when items are empty", () => {
     const html = renderToString(<Component items={[]} />);
     expect(html).toContain("No matching options");
-    expect(html).toContain('role="status"');
   });
 });

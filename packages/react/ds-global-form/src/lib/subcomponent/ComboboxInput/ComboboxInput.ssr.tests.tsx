@@ -35,6 +35,20 @@ describe("ComboboxInput (SSR)", () => {
     expect(html).toContain('type="hidden" name="fruit" value="banana"');
   });
 
+  it("draws no combobox or list role before scripts run", () => {
+    const html = renderToString(
+      <ComboboxInput
+        aria-label="Fruit"
+        multiple
+        options={[...fruits, { label: "Citrus", options: fruits }]}
+      />,
+    );
+    expect(html).toContain("Apple");
+    expect(html).not.toMatch(
+      /role="(combobox|listbox|option)"|aria-(selected|expanded|autocomplete)/,
+    );
+  });
+
   it("renders locked icon suffix and static chips in readOnly mode", () => {
     const html = renderToString(
       <ComboboxInput

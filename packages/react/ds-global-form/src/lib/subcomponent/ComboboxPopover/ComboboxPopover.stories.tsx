@@ -1,6 +1,6 @@
-import { Button } from "@canonical/react-ds-global";
 import type { Meta, StoryFn, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { userEvent } from "storybook/test";
 import {
   categorizedItems,
   disabledItems,
@@ -8,8 +8,8 @@ import {
   longFlatItems,
   nonSelectableGroupItems,
 } from "../../../storybook/combobox-popover/fixtures.js";
-import Component from "./ComboboxPopover.js";
-import type { ComboboxPopoverProps } from "./types.js";
+import type { ComboboxPopoverHostProps } from "../../../testing/ComboboxPopoverHost.js";
+import Component from "../../../testing/ComboboxPopoverHost.js";
 
 const meta = {
   title: "subcomponents/ComboboxPopover",
@@ -23,7 +23,10 @@ const meta = {
   ],
   args: {
     items: longFlatItems.slice(0, 6),
-    listLabel: "Options",
+  },
+  // The field says which list it drives once it is open.
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("combobox"));
   },
 } satisfies Meta<typeof Component>;
 
@@ -31,7 +34,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const InteractiveTemplate: StoryFn<ComboboxPopoverProps> = (args) => {
+const InteractiveTemplate: StoryFn<ComboboxPopoverHostProps> = (args) => {
   const [selectedValues, setSelectedValues] = useState<string[]>([
     ...(args.selectedValues ?? []),
   ]);
@@ -44,7 +47,7 @@ const InteractiveTemplate: StoryFn<ComboboxPopoverProps> = (args) => {
   );
 };
 
-/** Flat single-select options list without search or footer. */
+/** Flat single-select options list without a footer. */
 export const Default: Story = {
   render: InteractiveTemplate,
   args: {
@@ -84,33 +87,6 @@ export const NonSelectableGroups: Story = {
   },
 };
 
-/** Complete popover with search input, scrollable 8-row list, and sticky Select all / Clear / Reset footer. */
-export const WithSearchAndFooter: Story = {
-  render: InteractiveTemplate,
-  args: {
-    items: longFlatItems,
-    multiple: true,
-    showSearch: true,
-    showFooter: true,
-    selectedValues: ["item-1", "item-3"],
-    initialSelectedValues: ["item-1"],
-  },
-};
-
-/** Categorized filter popover combining search, collapsible groups, live badges, and footer actions. */
-export const CategorizedWithSearchAndFooter: Story = {
-  render: InteractiveTemplate,
-  args: {
-    items: categorizedItems,
-    multiple: true,
-    showSearch: true,
-    showGroupCounts: true,
-    showFooter: true,
-    selectedValues: ["item-2-1", "item-2-2"],
-    initialSelectedValues: ["item-2-1"],
-  },
-};
-
 /** Disabled category group and disabled options in selected and unselected states. */
 export const DisabledStates: Story = {
   args: {
@@ -125,61 +101,6 @@ export const DisabledStates: Story = {
 export const EmptyState: Story = {
   args: {
     items: [],
-    showSearch: true,
     showFooter: true,
-    searchValue: "nonexistent",
-  },
-};
-
-/** Native top-layer popover opened and closed from a trigger button. */
-export const NativePopoverOverlay: Story = {
-  parameters: {
-    docs: {
-      story: {
-        inline: false,
-        iframeHeight: "480px",
-      },
-    },
-  },
-  render: (args) => {
-    const [open, setOpen] = useState(false);
-    const [selectedValues, setSelectedValues] = useState<string[]>([
-      "item-2-1",
-    ]);
-
-    return (
-      <div>
-        <Button
-          type="button"
-          importance="secondary"
-          style={
-            { anchorName: "--story-combobox-trigger" } as React.CSSProperties
-          }
-          aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
-        >
-          {open ? "Close options" : `Filter (${selectedValues.length})`}
-        </Button>
-        <Component
-          {...args}
-          items={categorizedItems}
-          multiple
-          showSearch
-          showGroupCounts
-          showFooter
-          popover="manual"
-          open={open}
-          selectedValues={selectedValues}
-          initialSelectedValues={["item-2-1"]}
-          onSelectedValuesChange={setSelectedValues}
-          style={
-            {
-              positionAnchor: "--story-combobox-trigger",
-              inlineSize: "300px",
-            } as React.CSSProperties
-          }
-        />
-      </div>
-    );
   },
 };

@@ -266,6 +266,17 @@
       }
     }
 
+    /* Read by screen readers only. */
+    & > .status {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
     & > .trigger:focus-within,
     &[data-open="true"] > .trigger {
       background-color: var(--combobox-input-color-background-active);

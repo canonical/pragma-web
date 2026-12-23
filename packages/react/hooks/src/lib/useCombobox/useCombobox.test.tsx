@@ -296,6 +296,13 @@ describe("useCombobox", () => {
       fireEvent.mouseMove(getOption("2"));
       expect(scrollIntoView).not.toHaveBeenCalled();
     });
+
+    it("moves the active option where nothing can scroll", () => {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+      render(<Probe />);
+      press("ArrowDown");
+      expect(readState()).toBe("open, 0");
+    });
   });
 
   describe("a field that cannot change", () => {
@@ -530,6 +537,25 @@ describe("useCombobox", () => {
         "aria-activedescendant",
         within(citrus).getByRole("option", { name: "Lemon" }).id,
       );
+    });
+  });
+
+  describe("actions", () => {
+    it("are passed over at first, and leave the list open when chosen", () => {
+      const onChoose = vi.fn();
+      const fold: Option = { id: "fold", isAction: true };
+      render(<Probe options={[fold, ...threeOptions]} onChoose={onChoose} />);
+      press("ArrowDown");
+      expect(readState()).toBe("open, 0");
+      press("ArrowUp");
+      expect(readState()).toBe("open, fold");
+      press("Enter");
+      expect(onChoose).toHaveBeenLastCalledWith(fold);
+      expect(readState()).toBe("open, fold");
+      fireEvent.click(getOption("fold"));
+      expect(readState()).toBe("open, fold");
+      fireEvent.click(getOption("0"));
+      expect(readState()).toMatch(/^closed/);
     });
   });
 

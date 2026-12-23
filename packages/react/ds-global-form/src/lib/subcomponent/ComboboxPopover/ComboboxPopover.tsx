@@ -1,16 +1,10 @@
 import { Badge, Icon } from "@canonical/react-ds-global";
 import type React from "react";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useId, useMemo, useRef } from "react";
 import { DEFAULT_COMBOBOX_POPOVER_MESSAGES } from "./constants.js";
 import type {
-  ComboboxGroupSelectionState,
+  ComboboxEntry,
+  ComboboxItem,
   ComboboxOption,
   ComboboxOptionGroup,
   ComboboxPopoverProps,
@@ -18,103 +12,38 @@ import type {
 import {
   areValueSetsEqual,
   clearSelectableOptions,
-  collectNavigableOptions,
-  filterComboboxItems,
   flattenComboboxOptions,
   getComboboxGroupKey,
-  getComboboxOptionId,
   getGroupSelectionState,
   isComboboxOptionGroup,
+  listComboboxEntries,
   selectAllOptions,
-  toggleGroupSelection,
-  toggleOptionSelection,
 } from "./utils/index.js";
 import "@canonical/styles-ds-global-form/subcomponent/ComboboxPopover/styles.css";
 
 const componentCssClassName = "ds combobox-popover";
 
-type GroupCheckboxProps = {
-  id: string;
-  state: ComboboxGroupSelectionState;
-  disabled: boolean;
-  ariaLabel: string;
-  rootPath?: string;
-  onChange: () => void;
-};
-
-const GroupCheckbox = ({
-  id,
-  state,
-  disabled,
-  ariaLabel,
-  rootPath,
-  onChange,
-}: GroupCheckboxProps): React.ReactElement => {
-  const inputRef = useCallback(
-    (node: HTMLInputElement | null) => {
-      if (node) {
-        node.indeterminate = state === "indeterminate";
-      }
-    },
-    [state],
-  );
-
-  return (
-    <span className="checkbox-control">
-      <input
-        id={id}
-        ref={inputRef}
-        type="checkbox"
-        className="checkbox-input"
-        checked={state === "checked"}
-        disabled={disabled}
-        aria-label={ariaLabel}
-        onChange={onChange}
-      />
-      {state === "checked" ? (
-        <span className="checkbox-glyph" aria-hidden="true">
-          <Icon icon="checkmark" rootPath={rootPath} />
-        </span>
-      ) : state === "indeterminate" ? (
-        <span className="checkbox-glyph" aria-hidden="true">
-          <Icon icon="minus" rootPath={rootPath} />
-        </span>
-      ) : null}
-    </span>
-  );
-};
-
 /**
  * A combobox popover is the panel that opens below a combobox trigger and shows
  * the options users can choose from. It holds a scrollable list of options,
- * which can be grouped into categories, an optional search field, an optional
- * footer with list actions such as Select all, Clear and Reset, and an empty
- * state when nothing matches.
- *
- * `import { ComboboxPopover } from "@canonical/react-ds-global-form";`
+ * which can be grouped into categories, an optional footer with list actions
+ * such as Select all, Clear and Reset, and an empty state when nothing matches.
  *
  * @implements ds:global.subcomponent.combobox_popover
  */
 const ComboboxPopover = <Value extends string = string>(
   props: ComboboxPopoverProps<Value>,
 ): React.ReactElement => {
-  const isHighlightControlled = "highlightedValue" in props;
   const {
     items,
     selectedValues = [],
     onSelectedValuesChange,
-    onOptionSelect,
     multiple = false,
     open,
     listLabel,
     listLabelledBy,
-    listId,
-    highlightedValue: controlledHighlightedValue,
-    onHighlightChange,
-    showSearch = false,
-    searchValue: controlledSearchValue,
-    onSearchChange,
-    filterOption,
+    combobox,
+    foldedGroups,
     showGroupCounts = false,
     showFooter = false,
     initialSelectedValues,
@@ -129,7 +58,6 @@ const ComboboxPopover = <Value extends string = string>(
     ...rest
   } = props;
   const generatedId = useId();
-  const resolvedListId = listId ?? `${generatedId}-list`;
   const messages = useMemo(
     () => ({ ...DEFAULT_COMBOBOX_POPOVER_MESSAGES, ...messageOverrides }),
     [messageOverrides],
@@ -148,72 +76,7 @@ const ComboboxPopover = <Value extends string = string>(
     [consumerRef],
   );
 
-  const [uncontrolledSearch, setUncontrolledSearch] = useState("");
-  const isSearchControlled = controlledSearchValue !== undefined;
-  const searchQuery = isSearchControlled
-    ? controlledSearchValue
-    : uncontrolledSearch;
-
-  const [uncontrolledHighlight, setUncontrolledHighlight] = useState<
-    string | undefined
-  >(undefined);
-  const activeHighlightedValue = isHighlightControlled
-    ? controlledHighlightedValue
-    : uncontrolledHighlight;
-
-  const setHighlightedValue = useCallback(
-    (next: string | undefined) => {
-      if (!isHighlightControlled) {
-        setUncontrolledHighlight(next);
-      }
-      onHighlightChange?.(next);
-    },
-    [isHighlightControlled, onHighlightChange],
-  );
-
-  const [groupExpansionOverrides, setGroupExpansionOverrides] = useState<
-    Record<string, boolean>
-  >({});
-
-  const expandedGroups = useMemo(() => {
-    const expanded = new Set<string>();
-    for (const item of items) {
-      if (isComboboxOptionGroup(item)) {
-        const key = getComboboxGroupKey(item);
-        const isExpanded =
-          key in groupExpansionOverrides
-            ? groupExpansionOverrides[key]
-            : item.defaultExpanded !== false;
-        if (isExpanded) {
-          expanded.add(key);
-        }
-      }
-    }
-    return expanded;
-  }, [items, groupExpansionOverrides]);
-
-  const hasActiveSearch = showSearch && searchQuery.trim() !== "";
-  const visibleItems = useMemo(
-    () =>
-      showSearch
-        ? filterComboboxItems(items, searchQuery, filterOption)
-        : [...items],
-    [items, showSearch, searchQuery, filterOption],
-  );
-
-  const visibleFlatOptions = useMemo(
-    () => flattenComboboxOptions(visibleItems),
-    [visibleItems],
-  );
-  const navigableOptions = useMemo(
-    () =>
-      collectNavigableOptions(visibleItems, expandedGroups, hasActiveSearch),
-    [visibleItems, expandedGroups, hasActiveSearch],
-  );
-  const hasGroups = useMemo(
-    () => visibleItems.some(isComboboxOptionGroup),
-    [visibleItems],
-  );
+  const flatOptions = useMemo(() => flattenComboboxOptions(items), [items]);
   const selectedSet = useMemo(() => new Set(selectedValues), [selectedValues]);
 
   // Sync the native Popover API when the `popover` attribute is in use.
@@ -234,119 +97,13 @@ const ComboboxPopover = <Value extends string = string>(
     }
   }, [popover, open]);
 
-  // Keep the keyboard-highlighted option visible inside the scrollable list.
-  useEffect(() => {
-    if (activeHighlightedValue === undefined) {
-      return;
-    }
-    const optionId = getComboboxOptionId(
-      resolvedListId,
-      activeHighlightedValue,
-    );
-    const optionEl = document.getElementById(optionId);
-    optionEl?.scrollIntoView?.({ block: "nearest" });
-  }, [activeHighlightedValue, resolvedListId]);
-
-  const handleSearchInputChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const nextQuery = event.target.value;
-    if (!isSearchControlled) {
-      setUncontrolledSearch(nextQuery);
-    }
-    setHighlightedValue(undefined);
-    onSearchChange?.(nextQuery);
-  };
-
-  const handleOptionActivate = useCallback(
-    (option: ComboboxOption<Value>) => {
-      if (option.disabled) {
-        return;
-      }
-      onOptionSelect?.(option);
-      const next = toggleOptionSelection(
-        selectedValues,
-        option.value,
-        multiple,
-      );
-      onSelectedValuesChange?.(next);
-    },
-    [multiple, onOptionSelect, onSelectedValuesChange, selectedValues],
-  );
-
-  const handleSearchKeyDown = (
-    event: React.KeyboardEvent<HTMLInputElement>,
-  ) => {
-    if (navigableOptions.length === 0) {
-      if (event.key === "Escape" && searchQuery !== "") {
-        event.preventDefault();
-        if (!isSearchControlled) {
-          setUncontrolledSearch("");
-        }
-        onSearchChange?.("");
-      }
-      return;
-    }
-
-    const currentIndex =
-      activeHighlightedValue === undefined
-        ? -1
-        : navigableOptions.findIndex(
-            (option) => option.value === activeHighlightedValue,
-          );
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      const nextIndex =
-        currentIndex < navigableOptions.length - 1 ? currentIndex + 1 : 0;
-      setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      const nextIndex =
-        currentIndex > 0 ? currentIndex - 1 : navigableOptions.length - 1;
-      setHighlightedValue(navigableOptions.at(nextIndex)?.value);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      setHighlightedValue(navigableOptions.at(0)?.value);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      setHighlightedValue(navigableOptions.at(-1)?.value);
-    } else if (event.key === "Enter" && currentIndex >= 0) {
-      event.preventDefault();
-      const activeOption = navigableOptions.at(currentIndex);
-      if (activeOption) {
-        handleOptionActivate(activeOption);
-      }
-    } else if (event.key === "Escape" && searchQuery !== "") {
-      event.preventDefault();
-      if (!isSearchControlled) {
-        setUncontrolledSearch("");
-      }
-      setHighlightedValue(undefined);
-      onSearchChange?.("");
-    }
-  };
-
-  const handleToggleGroupExpand = (group: ComboboxOptionGroup<Value>) => {
-    const key = getComboboxGroupKey(group);
-    setGroupExpansionOverrides((prev) => ({
-      ...prev,
-      [key]: !expandedGroups.has(key),
-    }));
-  };
-
-  const handleToggleGroupSelection = (group: ComboboxOptionGroup<Value>) => {
-    const next = toggleGroupSelection(selectedValues, group);
-    onSelectedValuesChange?.(next);
-  };
-
-  const visibleEnabledOptions = useMemo(
-    () => visibleFlatOptions.filter((option) => !option.disabled),
-    [visibleFlatOptions],
+  const enabledOptions = useMemo(
+    () => flatOptions.filter((option) => !option.disabled),
+    [flatOptions],
   );
   const isSelectAllDisabled =
-    visibleEnabledOptions.length === 0 ||
-    visibleEnabledOptions.every((option) => selectedSet.has(option.value));
+    enabledOptions.length === 0 ||
+    enabledOptions.every((option) => selectedSet.has(option.value));
 
   const clearedValues = useMemo(
     () => clearSelectableOptions(selectedValues, items),
@@ -361,7 +118,7 @@ const ComboboxPopover = <Value extends string = string>(
     areValueSetsEqual(selectedValues, initialSelectedValues);
 
   const handleSelectAll = () => {
-    onSelectedValuesChange?.(selectAllOptions(selectedValues, visibleItems));
+    onSelectedValuesChange?.(selectAllOptions(selectedValues, items));
   };
 
   const handleClear = () => {
@@ -375,228 +132,187 @@ const ComboboxPopover = <Value extends string = string>(
     onReset?.();
   };
 
-  const activeDescendantId =
-    activeHighlightedValue !== undefined &&
-    navigableOptions.some((option) => option.value === activeHighlightedValue)
-      ? getComboboxOptionId(resolvedListId, activeHighlightedValue)
-      : undefined;
+  const listProps = combobox.getListProps({
+    className: "list",
+    ...(listLabelledBy
+      ? { "aria-labelledby": listLabelledBy }
+      : { "aria-label": listLabel ?? "Options" }),
+  });
 
-  const resolvedListLabel = listLabelledBy
-    ? undefined
-    : (listLabel ?? "Options");
+  /** What makes an element the option that stands for an entry. */
+  const getEntryProps = (
+    entry: ComboboxEntry<Value>,
+    entryClassName: string,
+  ) => ({
+    ...combobox.getOptionProps(entry),
+    tabIndex: -1,
+    className: [
+      entryClassName,
+      combobox.activeOption?.id === entry.id && "highlighted",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  });
 
   const renderOptionRow = (
+    entry: ComboboxEntry<Value>,
     option: ComboboxOption<Value>,
-    isIndented: boolean,
-    inheritedDisabled = false,
-  ): React.ReactElement => {
-    const isDisabled = Boolean(inheritedDisabled || option.disabled);
-    const isSelected = selectedSet.has(option.value);
-    const isHighlighted =
-      !isDisabled && activeHighlightedValue === option.value;
-    const optionId = getComboboxOptionId(resolvedListId, option.value);
+    entryClassName: string,
+  ): React.ReactElement => (
+    <div key={entry.id} {...getEntryProps(entry, entryClassName)}>
+      {multiple ? (
+        <span className="checkbox" aria-hidden="true">
+          {selectedSet.has(option.value) ? (
+            <Icon icon="checkmark" rootPath={rootPath} />
+          ) : null}
+        </span>
+      ) : null}
+      <span className="label" lang={option.lang}>
+        {option.label}
+      </span>
+      {option.count !== undefined ? (
+        <span className="count">{option.count}</span>
+      ) : null}
+    </div>
+  );
 
-    return (
-      // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard activation is owned by the combobox input via aria-activedescendant
-      <div
-        key={option.value}
-        id={optionId}
-        role="option"
-        tabIndex={-1}
-        aria-selected={isSelected}
-        aria-disabled={isDisabled || undefined}
-        className={[
-          "option",
-          isIndented && "indented",
-          isHighlighted && "highlighted",
-        ]
+  const renderGroupHeader = (
+    group: ComboboxOptionGroup<Value>,
+    entries: readonly ComboboxEntry<Value>[],
+    labelId: string,
+  ): React.ReactElement => {
+    const findEntry = (action: "fold" | "select") =>
+      entries.find((entry) => "group" in entry && entry.action === action);
+    const foldEntry = findEntry("fold");
+    const selectEntry = findEntry("select");
+    const isFolded = foldedGroups?.has(getComboboxGroupKey(group)) ?? false;
+    const { state, selectedCount } = getGroupSelectionState(group, selectedSet);
+    const badgeCount =
+      group.count ??
+      (showGroupCounts && selectedCount > 0 ? selectedCount : undefined);
+    const badgeId = `${labelId}-badge`;
+
+    const label = (
+      <span
+        id={labelId}
+        className={["label", state !== "unchecked" && "selected"]
           .filter(Boolean)
           .join(" ")}
-        onMouseDown={(event) => {
-          event.preventDefault();
-        }}
-        onClick={() =>
-          handleOptionActivate(
-            isDisabled ? { ...option, disabled: true } : option,
-          )
-        }
       >
-        {multiple ? (
-          <span className="checkbox" aria-hidden="true">
-            {isSelected ? <Icon icon="checkmark" rootPath={rootPath} /> : null}
-          </span>
-        ) : null}
-        <span className="label" lang={option.lang}>
-          {option.label}
-        </span>
-        {option.count !== undefined ? (
-          <span className="count">{option.count}</span>
-        ) : null}
-      </div>
+        {group.label}
+      </span>
     );
-  };
-
-  const renderGroup = (
-    group: ComboboxOptionGroup<Value>,
-    index: number,
-  ): React.ReactElement => {
-    const groupKey = getComboboxGroupKey(group);
-    const isExpanded = hasActiveSearch || expandedGroups.has(groupKey);
-    const isDisabled = Boolean(group.disabled);
-    const isSelectable = multiple && group.selectable !== false;
-    const { state, selectedCount, enabledCount } = getGroupSelectionState(
-      group,
-      selectedSet,
-    );
-    const isCheckboxDisabled = isDisabled || enabledCount === 0;
-    const isHeaderActive = state === "checked" || state === "indeterminate";
-    const groupLabelId = `${resolvedListId}-group-label-${index}`;
-    const groupCheckboxId = `${resolvedListId}-group-checkbox-${index}`;
-    const groupOptionsId = `${resolvedListId}-group-options-${index}`;
-
-    const badgeCount =
-      group.count !== undefined
-        ? group.count
-        : showGroupCounts && selectedCount > 0
-          ? selectedCount
-          : undefined;
-
+    const badge =
+      badgeCount !== undefined ? (
+        <Badge id={badgeId} value={badgeCount} />
+      ) : null;
     const chevron = (
       <span
-        className={["chevron", !isExpanded && "collapsed"]
+        className={["chevron", isFolded && "collapsed"]
           .filter(Boolean)
           .join(" ")}
         aria-hidden="true"
       >
         <Icon
-          icon={isExpanded ? "chevron-down" : "chevron-right"}
+          icon={isFolded ? "chevron-right" : "chevron-down"}
           rootPath={rootPath}
         />
       </span>
     );
+    // An option can be neither `aria-expanded` nor `aria-selected` in part, so
+    // the names say what choosing it does and how much is selected.
+    const foldProps = {
+      "aria-label": isFolded
+        ? messages.expandGroup(group.label)
+        : messages.collapseGroup(group.label),
+      "aria-describedby": badge ? badgeId : undefined,
+    };
 
-    const badge =
-      badgeCount !== undefined ? <Badge value={badgeCount} /> : null;
+    const selectProps = {
+      "aria-label": messages.selectGroup(
+        group.label,
+        state === "indeterminate"
+          ? { selectedCount, optionCount: group.options.length }
+          : undefined,
+      ),
+    };
+
+    if (foldEntry && !selectEntry) {
+      return (
+        <div
+          {...getEntryProps(foldEntry, "group-header-button")}
+          {...foldProps}
+        >
+          {chevron}
+          {label}
+          {badge}
+        </div>
+      );
+    }
 
     return (
-      <fieldset key={groupKey} className="group" aria-labelledby={groupLabelId}>
-        {isSelectable ? (
-          <div className="group-header" aria-disabled={isDisabled || undefined}>
-            <button
-              type="button"
-              className="group-toggle"
-              disabled={isDisabled}
-              aria-expanded={isExpanded}
-              aria-controls={groupOptionsId}
-              aria-label={
-                isExpanded
-                  ? messages.collapseGroup(group.label)
-                  : messages.expandGroup(group.label)
-              }
-              onClick={() => handleToggleGroupExpand(group)}
-            >
-              {chevron}
-            </button>
-            <label htmlFor={groupCheckboxId} className="group-checkbox-label">
-              <GroupCheckbox
-                id={groupCheckboxId}
-                state={state}
-                disabled={isCheckboxDisabled}
-                ariaLabel={messages.selectGroup(group.label)}
-                rootPath={rootPath}
-                onChange={() => handleToggleGroupSelection(group)}
-              />
-              <span
-                id={groupLabelId}
-                className={["label", isHeaderActive && "selected"]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                {group.label}
-              </span>
-            </label>
-            {badge}
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="group-header-button"
-            disabled={isDisabled}
-            aria-expanded={isExpanded}
-            aria-controls={groupOptionsId}
-            onClick={() => handleToggleGroupExpand(group)}
-          >
+      <div className="group-header">
+        {foldEntry ? (
+          <span {...getEntryProps(foldEntry, "group-toggle")} {...foldProps}>
             {chevron}
-            <span
-              id={groupLabelId}
-              className={["label", isHeaderActive && "selected"]
-                .filter(Boolean)
-                .join(" ")}
-            >
-              {group.label}
-            </span>
-            {badge}
-          </button>
-        )}
-
-        {isExpanded ? (
-          <div
-            id={groupOptionsId}
-            className="group-options"
-            role="listbox"
-            aria-labelledby={groupLabelId}
-            aria-multiselectable={multiple || undefined}
-          >
-            {group.options.map((option) =>
-              renderOptionRow(option, true, isDisabled),
-            )}
-          </div>
+          </span>
         ) : null}
-      </fieldset>
+        {selectEntry ? (
+          <span
+            {...getEntryProps(selectEntry, `group-checkbox-label ${state}`)}
+            {...selectProps}
+          >
+            <span className="checkbox" aria-hidden="true">
+              {state !== "unchecked" ? (
+                <Icon
+                  icon={state === "checked" ? "checkmark" : "minus"}
+                  rootPath={rootPath}
+                />
+              ) : null}
+            </span>
+            {label}
+          </span>
+        ) : (
+          label
+        )}
+        {badge}
+      </div>
     );
   };
 
-  const renderGroupedListItems = (): React.ReactNode => {
-    const nodes: React.ReactNode[] = [];
-    let ungroupedBuffer: ComboboxOption<Value>[] = [];
-    let ungroupedChunk = 0;
-
-    const flushUngrouped = () => {
-      if (ungroupedBuffer.length === 0) {
-        return;
-      }
-      const chunk = ungroupedBuffer;
-      ungroupedBuffer = [];
-      nodes.push(
-        <div
-          key={`ungrouped-${ungroupedChunk}`}
-          className="ungrouped-options"
-          role="listbox"
-          aria-label={resolvedListLabel}
-          aria-labelledby={listLabelledBy}
-          aria-multiselectable={multiple || undefined}
-        >
-          {chunk.map((option) => renderOptionRow(option, false))}
-        </div>,
+  const renderItem = (
+    item: ComboboxItem<Value>,
+    index: number,
+  ): React.ReactNode => {
+    const entries = listComboboxEntries([item], multiple, foldedGroups);
+    const renderOptions = (entryClassName: string) =>
+      entries.map((entry) =>
+        "option" in entry
+          ? renderOptionRow(entry, entry.option, entryClassName)
+          : null,
       );
-      ungroupedChunk += 1;
-    };
+    if (!isComboboxOptionGroup(item)) {
+      return renderOptions("option");
+    }
 
-    visibleItems.forEach((item, index) => {
-      if (isComboboxOptionGroup(item)) {
-        flushUngrouped();
-        nodes.push(renderGroup(item, index));
-      } else {
-        ungroupedBuffer.push(item);
-      }
-    });
-    flushUngrouped();
-
-    return nodes;
+    const labelId = `${generatedId}-group-label-${index}`;
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: a listbox takes options and groups, not a fieldset
+      <div
+        key={getComboboxGroupKey(item)}
+        role="group"
+        className="group"
+        aria-labelledby={labelId}
+        aria-disabled={item.disabled || undefined}
+      >
+        {renderGroupHeader(item, entries, labelId)}
+        {renderOptions("option indented")}
+      </div>
+    );
   };
 
   const isInlineHidden = popover === undefined && open === false;
-  const isEmpty = visibleFlatOptions.length === 0;
+  const isEmpty = flatOptions.length === 0;
 
   return (
     <div
@@ -606,62 +322,10 @@ const ComboboxPopover = <Value extends string = string>(
       hidden={hidden ?? (isInlineHidden || undefined)}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      {showSearch ? (
-        <div className="search">
-          {hasGroups ? (
-            <input
-              type="search"
-              className="search-input"
-              value={searchQuery}
-              placeholder={messages.searchPlaceholder}
-              aria-label={messages.searchLabel}
-              aria-controls={isEmpty ? undefined : resolvedListId}
-              onChange={handleSearchInputChange}
-              onKeyDown={handleSearchKeyDown}
-            />
-          ) : (
-            <input
-              type="search"
-              role="combobox"
-              className="search-input"
-              value={searchQuery}
-              placeholder={messages.searchPlaceholder}
-              aria-label={messages.searchLabel}
-              aria-autocomplete="list"
-              aria-expanded={!isEmpty}
-              aria-controls={isEmpty ? undefined : resolvedListId}
-              aria-activedescendant={activeDescendantId}
-              onChange={handleSearchInputChange}
-              onKeyDown={handleSearchKeyDown}
-            />
-          )}
-          <span className="search-icon" aria-hidden="true">
-            <Icon icon="search" rootPath={rootPath} />
-          </span>
-        </div>
-      ) : null}
-
       {isEmpty ? (
-        <div id={resolvedListId} className="empty" role="status">
-          {emptyState ?? messages.emptyState}
-        </div>
-      ) : hasGroups ? (
-        <div id={resolvedListId} className="list">
-          {renderGroupedListItems()}
-        </div>
+        <div className="empty">{emptyState ?? messages.emptyState}</div>
       ) : (
-        <div
-          id={resolvedListId}
-          className="list"
-          role="listbox"
-          aria-label={resolvedListLabel}
-          aria-labelledby={listLabelledBy}
-          aria-multiselectable={multiple || undefined}
-        >
-          {visibleItems.map((item) =>
-            isComboboxOptionGroup(item) ? null : renderOptionRow(item, false),
-          )}
-        </div>
+        <div {...listProps}>{items.map(renderItem)}</div>
       )}
 
       {showFooter ? (

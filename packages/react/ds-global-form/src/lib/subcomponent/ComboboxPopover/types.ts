@@ -1,3 +1,5 @@
+import type { ListOption } from "@canonical/ds-utils";
+import type { UseComboboxResult } from "@canonical/react-hooks";
 import type { ComponentProps, ReactNode } from "react";
 import type { Option, OptionGroup } from "../types.js";
 
@@ -36,16 +38,26 @@ export type ComboboxOptionGroup<Value extends string = string> = OptionGroup<
 export type ComboboxItem<Value extends string = string> =
   ComboboxOption<Value> | ComboboxOptionGroup<Value>;
 
+/**
+ * What the keys and the pointer reach in the list: an option, or one of the two
+ * things a group's header does.
+ */
+export type ComboboxEntry<Value extends string = string> = ListOption &
+  (
+    | { readonly option: ComboboxOption<Value> }
+    | {
+        readonly group: ComboboxOptionGroup<Value>;
+        /** Fold or unfold the group, or select it as a whole. */
+        readonly action: "fold" | "select";
+      }
+  );
+
 /** Selection state of a category group's options. */
 export type ComboboxGroupSelectionState =
   "unchecked" | "indeterminate" | "checked";
 
 /** Localisable copy for ComboboxPopover controls and empty state. */
 export type ComboboxPopoverMessages = {
-  /** Placeholder text for the optional search input. */
-  searchPlaceholder?: string;
-  /** Accessible label for the optional search input. */
-  searchLabel?: string;
   /** Message displayed when no options match. */
   emptyState?: string;
   /** Label for the footer "Select all" action. */
@@ -58,8 +70,16 @@ export type ComboboxPopoverMessages = {
   expandGroup?: (groupLabel: string) => string;
   /** Accessible label for collapsing an expanded category group. */
   collapseGroup?: (groupLabel: string) => string;
-  /** Accessible label for a selectable category group's checkbox. */
-  selectGroup?: (groupLabel: string) => string;
+  /**
+   * Accessible label for a selectable category group's checkbox. `partial` is
+   * given while some, but not all, of the options that can be selected are, or
+   * of all options where none can be. Its counts include disabled options. Say
+   * them, since the group's option itself reads as not selected.
+   */
+  selectGroup?: (
+    groupLabel: string,
+    partial?: { selectedCount: number; optionCount: number },
+  ) => string;
 };
 
 type OwnProps<Value extends string = string> = {
@@ -67,10 +87,8 @@ type OwnProps<Value extends string = string> = {
   items: readonly ComboboxItem<Value>[];
   /** Currently selected option values. */
   selectedValues?: readonly NoInfer<Value>[];
-  /** Called with the updated selection whenever an option, group, or footer action changes it. */
+  /** Called with the updated selection when a footer action changes it. */
   onSelectedValuesChange?: (values: NoInfer<Value>[]) => void;
-  /** Called when an individual option row is activated. */
-  onOptionSelect?: (option: ComboboxOption<NoInfer<Value>>) => void;
   /**
    * Whether multiple options can be selected. Enables checkboxes on option rows
    * and tri-state checkboxes on selectable category group headers.
@@ -86,27 +104,10 @@ type OwnProps<Value extends string = string> = {
   listLabel?: string;
   /** ID of an element labelling the options list (for example a field label). */
   listLabelledBy?: string;
-  /** Explicit ID applied to the scrollable list container (used by hosts for `aria-controls`). */
-  listId?: string;
-  /** Value of the currently keyboard-highlighted option (for `aria-activedescendant` coordination). */
-  highlightedValue?: string;
-  /** Called when internal keyboard navigation updates the highlighted option value. */
-  onHighlightChange?: (value: string | undefined) => void;
-  /**
-   * Whether to render the search input at the top of the popover.
-   * Shown in filter triggers; hidden when the host trigger is itself the search input.
-   * @default false
-   */
-  showSearch?: boolean;
-  /** Controlled search query when `showSearch` is true. */
-  searchValue?: string;
-  /** Called when the user types in the popover's search input. */
-  onSearchChange?: (query: string) => void;
-  /** Custom filter predicate used when `showSearch` is true and filtering locally. */
-  filterOption?: (
-    option: ComboboxOption<NoInfer<Value>>,
-    query: string,
-  ) => boolean;
+  /** The combobox of the text field that drives the list. */
+  combobox: UseComboboxResult<ComboboxEntry<NoInfer<Value>>>;
+  /** The keys of the folded groups, or undefined where groups cannot fold. */
+  foldedGroups?: ReadonlySet<string>;
   /**
    * Whether to show a live selected-count badge on group headers that do not
    * specify an explicit `group.count`.

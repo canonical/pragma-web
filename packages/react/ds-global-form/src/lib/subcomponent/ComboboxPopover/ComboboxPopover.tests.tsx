@@ -1,9 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
-import Component from "./ComboboxPopover.js";
+import Component from "../../../testing/ComboboxPopoverHost.js";
 import type { ComboboxItem } from "./types.js";
-import { getComboboxOptionId } from "./utils/index.js";
 
 const flatItems: ComboboxItem[] = [
   { value: "alpha", label: "Alpha", count: 3 },
@@ -52,7 +51,6 @@ describe("ComboboxPopover", () => {
       const listbox = screen.getByRole("listbox", { name: "Choices" });
       expect(within(listbox).getAllByRole("option")).toHaveLength(3);
       expect(screen.getByText("20")).toHaveClass("count");
-      expect(container.querySelector(".search")).toBeNull();
       expect(container.querySelector(".footer")).toBeNull();
     });
 
@@ -129,39 +127,38 @@ describe("ComboboxPopover", () => {
 
     it("renders the empty state instead of the list when there are no options", () => {
       render(<Component items={[]} />);
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "No matching options",
-      );
+      expect(screen.getByText("No matching options")).toBeVisible();
       expect(screen.queryByRole("listbox")).toBeNull();
     });
 
     it("supports custom emptyState content and rootPath on icons", () => {
       const { container } = render(
-        <Component
-          items={[]}
-          showSearch
-          rootPath="/custom-icons"
-          emptyState={<span>Nothing found</span>}
-        />,
+        <>
+          <Component items={[]} emptyState={<span>Nothing found</span>} />
+          <Component
+            items={flatItems}
+            multiple
+            selectedValues={["alpha"]}
+            rootPath="/custom-icons"
+          />
+        </>,
       );
-      expect(screen.getByRole("status")).toHaveTextContent("Nothing found");
+      expect(screen.getByText("Nothing found")).toBeVisible();
       expect(container.querySelector("use")).toHaveAttribute(
         "href",
-        "/custom-icons/search.svg#search",
+        "/custom-icons/checkmark.svg#checkmark",
       );
     });
   });
 
   describe("single and multiple selection", () => {
     it("selects a single option on click and ignores disabled options", () => {
-      const onOptionSelect = vi.fn();
       const onSelectedValuesChange = vi.fn();
 
       render(
         <Component
           items={flatItems}
           selectedValues={["alpha"]}
-          onOptionSelect={onOptionSelect}
           onSelectedValuesChange={onSelectedValuesChange}
         />,
       );
@@ -174,13 +171,12 @@ describe("ComboboxPopover", () => {
       const beta = screen.getByRole("option", { name: /Beta/ });
       expect(fireEvent.mouseDown(beta)).toBe(false);
       fireEvent.click(beta);
-      expect(onOptionSelect).toHaveBeenCalledWith(flatItems.at(1));
       expect(onSelectedValuesChange).toHaveBeenCalledWith(["beta"]);
 
       const gamma = screen.getByRole("option", { name: /Gamma/ });
       expect(gamma).toHaveAttribute("aria-disabled", "true");
       fireEvent.click(gamma);
-      expect(onOptionSelect).toHaveBeenCalledTimes(1);
+      expect(onSelectedValuesChange).toHaveBeenCalledTimes(1);
     });
 
     it("toggles options in multi-select mode and sets aria-multiselectable", () => {
@@ -208,52 +204,12 @@ describe("ComboboxPopover", () => {
       fireEvent.click(screen.getByRole("option", { name: /Alpha/ }));
       expect(onSelectedValuesChange).toHaveBeenLastCalledWith([]);
     });
-
-    it("applies the highlighted class and scrolls the highlighted option into view", () => {
-      const scrollIntoView = vi.fn();
-      render(
-        <Component
-          items={flatItems}
-          listId="combo-list"
-          highlightedValue="beta"
-        />,
-      );
-      const beta = screen.getByRole("option", { name: /Beta/ });
-      expect(beta).toHaveAttribute(
-        "id",
-        getComboboxOptionId("combo-list", "beta"),
-      );
-      expect(beta).toHaveClass("highlighted");
-
-      beta.scrollIntoView = scrollIntoView;
-      const { rerender } = render(
-        <Component
-          items={flatItems}
-          listId="combo-list-2"
-          highlightedValue="alpha"
-        />,
-      );
-      const optionEl = document.getElementById(
-        getComboboxOptionId("combo-list-2", "beta"),
-      );
-      if (optionEl) {
-        optionEl.scrollIntoView = scrollIntoView;
-      }
-      rerender(
-        <Component
-          items={flatItems}
-          listId="combo-list-2"
-          highlightedValue="beta"
-        />,
-      );
-      expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
-    });
   });
 
   describe("category groups", () => {
-    it("expands and collapses groups and renders tri-state group checkboxes with badges", () => {
+    it("expands and collapses groups and draws tri-state group checkboxes with badges", () => {
       const onSelectedValuesChange = vi.fn();
-      render(
+      const { rerender } = render(
         <Component
           items={groupedItems}
           multiple
@@ -267,28 +223,90 @@ describe("ComboboxPopover", () => {
       expect(screen.getByRole("option", { name: /Item 2\.1/ })).toBeVisible();
       expect(screen.getByRole("option", { name: "Standalone" })).toBeVisible();
 
-      const group2Checkbox = screen.getByRole("checkbox", {
-        name: "Select all in Group 2",
-      }) as HTMLInputElement;
-      expect(group2Checkbox.checked).toBe(false);
-      expect(group2Checkbox.indeterminate).toBe(true);
+      const selectGroup2 = screen.getByRole("option", {
+        name: "Select all in Group 2, 2 of 3 selected",
+      });
+      expect(selectGroup2).toHaveAttribute("aria-selected", "false");
+      // The style sheet fills the checkbox by this class.
+      expect(selectGroup2).toHaveClass("indeterminate");
+      expect(selectGroup2.querySelector("use")).toHaveAttribute(
+        "href",
+        "/icons/minus.svg#minus",
+      );
       expect(screen.getByText("2")).toHaveClass("ds", "badge");
 
-      fireEvent.click(screen.getByRole("button", { name: "Expand Group 1" }));
+      fireEvent.click(screen.getByRole("option", { name: "Expand Group 1" }));
       expect(screen.getByRole("option", { name: /Item 1\.1/ })).toBeVisible();
 
-      fireEvent.click(group2Checkbox);
+      fireEvent.click(selectGroup2);
       expect(onSelectedValuesChange).toHaveBeenCalledWith([
         "g2-a",
         "g2-b",
         "g2-c",
       ]);
 
-      fireEvent.click(screen.getByRole("button", { name: "Collapse Group 2" }));
+      fireEvent.click(screen.getByRole("option", { name: "Collapse Group 2" }));
       expect(screen.queryByRole("option", { name: /Item 2\.1/ })).toBeNull();
+
+      rerender(
+        <Component
+          items={groupedItems}
+          multiple
+          selectedValues={["g2-a", "g2-b", "g2-c"]}
+          onSelectedValuesChange={onSelectedValuesChange}
+        />,
+      );
+      const deselectGroup2 = screen.getByRole("option", {
+        name: "Select all in Group 2",
+      });
+      expect(deselectGroup2).toHaveAttribute("aria-selected", "true");
+      fireEvent.click(deselectGroup2);
+      expect(onSelectedValuesChange).toHaveBeenLastCalledWith([]);
     });
 
-    it("renders non-selectable groups as a single toggle button and respects explicit group count", () => {
+    it("counts no part of a group that is selected but for a disabled option", () => {
+      const items: ComboboxItem[] = [
+        {
+          label: "Berries",
+          options: [
+            { value: "a", label: "Acai" },
+            { value: "b", label: "Blueberry" },
+            { value: "c", label: "Cranberry", disabled: true },
+          ],
+        },
+      ];
+      const { rerender } = render(
+        <Component items={items} multiple selectedValues={["a", "b"]} />,
+      );
+      expect(
+        screen.getByRole("option", { name: "Select all in Berries" }),
+      ).toHaveAttribute("aria-selected", "true");
+
+      rerender(
+        <Component items={items} multiple selectedValues={["a", "c"]} />,
+      );
+      expect(
+        screen.getByRole("option", {
+          name: "Select all in Berries, 2 of 3 selected",
+        }),
+      ).toHaveAttribute("aria-selected", "false");
+    });
+
+    it("puts the options of all groups in one listbox, with nothing in it to focus", () => {
+      render(<Component items={groupedItems} multiple listLabel="Choices" />);
+      const listbox = screen.getByRole("listbox", { name: "Choices" });
+      expect(listbox.querySelector("button, input, [tabindex='0']")).toBeNull();
+      expect(
+        within(listbox)
+          .getAllByRole("group")
+          .map((group) => within(group).getAllByRole("option").length),
+      ).toEqual([2, 5]);
+      expect(
+        within(listbox).getByRole("group", { name: "Group 2" }),
+      ).toBeInTheDocument();
+    });
+
+    it("draws the header of a non-selectable group as a single option and respects explicit group count", () => {
       render(
         <Component
           items={[
@@ -304,15 +322,15 @@ describe("ComboboxPopover", () => {
         />,
       );
 
-      expect(screen.queryByRole("checkbox")).toBeNull();
-      const headerBtn = screen.getByRole("button", {
-        name: /Non-selectable/,
+      expect(screen.queryByRole("option", { name: /^Select all/ })).toBeNull();
+      const header = screen.getByRole("option", {
+        name: "Collapse Non-selectable",
       });
-      expect(headerBtn).toHaveAttribute("aria-expanded", "true");
-      expect(within(headerBtn).getByText("42")).toHaveClass("ds", "badge");
+      expect(header).toHaveAccessibleDescription("42");
+      expect(within(header).getByText("42")).toHaveClass("ds", "badge");
 
-      fireEvent.click(headerBtn);
-      expect(headerBtn).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(header);
+      expect(header).toHaveAccessibleName("Expand Non-selectable");
       expect(screen.queryByRole("option", { name: "Option X" })).toBeNull();
     });
 
@@ -334,200 +352,18 @@ describe("ComboboxPopover", () => {
       );
 
       expect(
-        screen.getByRole("button", { name: "Collapse Locked group" }),
-      ).toBeDisabled();
+        screen.getByRole("option", { name: "Collapse Locked group" }),
+      ).toHaveAttribute("aria-disabled", "true");
+      const selectAll = screen.getByRole("option", {
+        name: "Select all in Locked group",
+      });
       expect(
-        screen.getByRole("checkbox", { name: "Select all in Locked group" }),
-      ).toBeDisabled();
+        screen.getByRole("group", { name: "Locked group" }),
+      ).toHaveAttribute("aria-disabled", "true");
+      expect(selectAll).toHaveAttribute("aria-disabled", "true");
+      fireEvent.click(selectAll);
       fireEvent.click(screen.getByRole("option", { name: "Locked 1" }));
       expect(onSelectedValuesChange).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("search and keyboard navigation", () => {
-    it("filters options locally, auto-expands matching groups, and shows empty state when nothing matches", () => {
-      render(<Component items={groupedItems} showSearch multiple />);
-
-      const search = screen.getByRole("searchbox", { name: "Search options" });
-      fireEvent.change(search, { target: { value: "1.1" } });
-
-      expect(screen.getByRole("option", { name: /Item 1\.1/ })).toBeVisible();
-      expect(screen.queryByRole("option", { name: /Item 2\.1/ })).toBeNull();
-
-      fireEvent.change(search, { target: { value: "no-such-item" } });
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "No matching options",
-      );
-
-      fireEvent.keyDown(search, { key: "Escape" });
-      expect(search).toHaveValue("");
-      expect(screen.getByRole("option", { name: /Item 2\.1/ })).toBeVisible();
-    });
-
-    it("navigates flat options with ArrowDown, ArrowUp, Home, End, Enter, and Escape", () => {
-      const onSelectedValuesChange = vi.fn();
-      const onHighlightChange = vi.fn();
-      render(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="kb-list"
-          onSelectedValuesChange={onSelectedValuesChange}
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-
-      const input = screen.getByRole("combobox", { name: "Search options" });
-      expect(input).toHaveAttribute("aria-controls", "kb-list");
-
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "alpha"),
-      );
-
-      fireEvent.keyDown(input, { key: "End" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "beta"),
-      );
-
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "alpha"),
-      );
-
-      fireEvent.keyDown(input, { key: "ArrowUp" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "beta"),
-      );
-
-      fireEvent.keyDown(input, { key: "Home" });
-      expect(input).toHaveAttribute(
-        "aria-activedescendant",
-        getComboboxOptionId("kb-list", "alpha"),
-      );
-
-      fireEvent.keyDown(input, { key: "Enter" });
-      expect(onSelectedValuesChange).toHaveBeenCalledWith(["alpha"]);
-
-      fireEvent.change(input, { target: { value: "al" } });
-      fireEvent.keyDown(input, { key: "Escape" });
-      expect(input).toHaveValue("");
-      expect(onHighlightChange).toHaveBeenLastCalledWith(undefined);
-    });
-
-    it("supports controlled searchValue and onSearchChange", () => {
-      const onSearchChange = vi.fn();
-      render(
-        <Component
-          items={flatItems}
-          showSearch
-          searchValue="bet"
-          onSearchChange={onSearchChange}
-        />,
-      );
-
-      const input = screen.getByRole("combobox", { name: "Search options" });
-      expect(input).toHaveValue("bet");
-      expect(screen.getAllByRole("option")).toHaveLength(1);
-
-      fireEvent.change(input, { target: { value: "al" } });
-      expect(onSearchChange).toHaveBeenCalledWith("al");
-
-      fireEvent.keyDown(input, { key: "Escape" });
-      expect(onSearchChange).toHaveBeenLastCalledWith("");
-    });
-
-    it("handles controlled highlightedValue and keyboard edge cases", () => {
-      const onHighlightChange = vi.fn();
-      const onSelectedValuesChange = vi.fn();
-      render(
-        <Component
-          items={flatItems}
-          showSearch
-          highlightedValue="alpha"
-          onHighlightChange={onHighlightChange}
-          onSelectedValuesChange={onSelectedValuesChange}
-        />,
-      );
-
-      const input = screen.getByRole("combobox", { name: "Search options" });
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(onHighlightChange).toHaveBeenCalledWith("beta");
-
-      fireEvent.keyDown(input, { key: "Escape" });
-      expect(onSelectedValuesChange).not.toHaveBeenCalled();
-
-      const onSearchChange = vi.fn();
-      render(
-        <Component
-          items={[]}
-          showSearch
-          searchValue="zzz"
-          onSearchChange={onSearchChange}
-          listLabelledBy="external-label"
-        />,
-      );
-      const emptyInput = screen.getAllByRole("combobox").at(1);
-      if (emptyInput) {
-        fireEvent.keyDown(emptyInput, { key: "ArrowDown" });
-        fireEvent.keyDown(emptyInput, { key: "Escape" });
-      }
-      expect(onSearchChange).toHaveBeenCalledWith("");
-    });
-
-    it("does not resurface stale uncontrolled highlight when controlled highlightedValue resets to undefined", () => {
-      const onHighlightChange = vi.fn();
-      const { rerender } = render(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="ctrl-hl"
-          highlightedValue={undefined}
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-
-      const input = screen.getByRole("combobox", { name: "Search options" });
-      fireEvent.keyDown(input, { key: "ArrowDown" });
-      expect(onHighlightChange).toHaveBeenCalledWith("alpha");
-      // Still controlled at undefined, so nothing is highlighted.
-      expect(screen.getByRole("option", { name: /Alpha/ })).not.toHaveClass(
-        "highlighted",
-      );
-
-      rerender(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="ctrl-hl"
-          highlightedValue="beta"
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-      expect(screen.getByRole("option", { name: /Beta/ })).toHaveClass(
-        "highlighted",
-      );
-
-      rerender(
-        <Component
-          items={flatItems}
-          showSearch
-          listId="ctrl-hl"
-          highlightedValue={undefined}
-          onHighlightChange={onHighlightChange}
-        />,
-      );
-      expect(screen.getByRole("option", { name: /Alpha/ })).not.toHaveClass(
-        "highlighted",
-      );
-      expect(screen.getByRole("option", { name: /Beta/ })).not.toHaveClass(
-        "highlighted",
-      );
-      expect(input).not.toHaveAttribute("aria-activedescendant");
     });
   });
 
@@ -553,7 +389,7 @@ describe("ComboboxPopover", () => {
 
     it("renders checked group state, leading ungrouped items, listLabelledBy, and callback-only Reset", () => {
       const onReset = vi.fn();
-      const { container } = render(
+      render(
         <>
           <span id="heading">Categories</span>
           <Component
@@ -574,11 +410,9 @@ describe("ComboboxPopover", () => {
         </>,
       );
 
-      const groupCheckbox = screen.getByRole("checkbox", {
-        name: "Select all in All checked",
-      }) as HTMLInputElement;
-      expect(groupCheckbox.checked).toBe(true);
-      expect(container.querySelector(".checkbox-glyph")).not.toBeNull();
+      expect(
+        screen.getByRole("option", { name: "Select all in All checked" }),
+      ).toHaveAttribute("aria-selected", "true");
       expect(screen.getByRole("option", { name: "Top option" })).toBeVisible();
 
       fireEvent.click(screen.getByRole("button", { name: "Reset" }));

@@ -30,7 +30,8 @@ const isEnabled = ({ disabled }: ListOption): boolean => !disabled;
 
 /**
  * Find the option a move leads to, by id, or null where none is enabled. With
- * no option active, the move enters the list at the end it comes from.
+ * no option active, the move enters the list at the end it comes from, and
+ * passes over actions unless they are all there is.
  */
 const findMoveId = (
   options: readonly ListOption[],
@@ -39,8 +40,13 @@ const findMoveId = (
 ): string | null => {
   const activeIndex = options.findIndex(({ id }) => id === activeId);
   const from = activeIndex === -1 && delta < 0 ? options.length : activeIndex;
-  const option = findLanding(options, isEnabled, from, delta, isRound);
-  return option?.id ?? null;
+  const find = (isAccepted: (option: ListOption) => boolean) =>
+    findLanding(options, isAccepted, from, delta, isRound);
+  const value =
+    activeIndex === -1
+      ? find((option) => isEnabled(option) && !option.isAction)
+      : undefined;
+  return (value ?? find(isEnabled))?.id ?? null;
 };
 
 /** Keep the state object when the next one says the same. */
@@ -52,15 +58,19 @@ const settleState = (
     ? state
     : next;
 
-/** Choose an option: a list of several stays open on it, another closes. */
+/**
+ * Choose an option: the list stays open on an action, or where several options
+ * can be selected, and closes otherwise.
+ */
 const chooseOption = (
   state: ComboboxState,
-  id: string,
+  { id, isAction }: ListOption,
   isMultiple: boolean | undefined,
 ): Omit<ComboboxStep, "isTaken"> => ({
-  state: isMultiple
-    ? settleState(state, { isOpen: true, activeId: id })
-    : settleState(state, CLOSED_COMBOBOX),
+  state:
+    isMultiple || isAction
+      ? settleState(state, { isOpen: true, activeId: id })
+      : settleState(state, CLOSED_COMBOBOX),
   chosenId: id,
 });
 
@@ -111,7 +121,7 @@ const reducePress = (
   if (key === "Escape") return takeKey(CLOSED_COMBOBOX);
   const active = options.find(({ id }) => id === state.activeId);
   return key === "Enter" && active !== undefined && isEnabled(active)
-    ? { ...chooseOption(state, active.id, isMultiple), isTaken: true }
+    ? { ...chooseOption(state, active, isMultiple), isTaken: true }
     : leaveKey();
 };
 
@@ -135,6 +145,10 @@ const reducePress = (
  * option that has become disabled. An active option that has left the list has
  * no place in it, so the next move starts at an end.
  *
+ * With no option active, a move passes over actions too, so the first Down and
+ * Enter choose a value. From an active option, a move reaches them. Choosing an
+ * action leaves the list open on it.
+ *
  * @param state - The state the last event left, at first `CLOSED_COMBOBOX`
  * @param event - What happened
  * @param list - The options as drawn now, and whether several can be chosen
@@ -152,8 +166,8 @@ export default function reduceCombobox(
     chosenId: null,
     isTaken: false,
   });
-  const isEnabledId = (id: string | null): boolean =>
-    list.options.some((option) => option.id === id && isEnabled(option));
+  const findEnabled = (id: string | null): ListOption | undefined =>
+    list.options.find((option) => option.id === id && isEnabled(option));
 
   switch (event.type) {
     case "press":
@@ -163,13 +177,15 @@ export default function reduceCombobox(
       return moveTo({ isOpen: true, activeId: null });
     case "point": {
       // The pointer can still move over a list that has just closed.
-      const isPointed = state.isOpen && isEnabledId(event.id);
+      const isPointed = state.isOpen && findEnabled(event.id) !== undefined;
       return moveTo({ ...state, activeId: isPointed ? event.id : null });
     }
-    case "choose":
-      return isEnabledId(event.id)
-        ? { ...chooseOption(state, event.id, list.isMultiple), isTaken: false }
-        : moveTo(state);
+    case "choose": {
+      const option = findEnabled(event.id);
+      return option === undefined
+        ? moveTo(state)
+        : { ...chooseOption(state, option, list.isMultiple), isTaken: false };
+    }
     case "close":
       return moveTo(CLOSED_COMBOBOX);
   }

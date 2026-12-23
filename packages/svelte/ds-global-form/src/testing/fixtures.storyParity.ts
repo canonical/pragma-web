@@ -109,11 +109,17 @@ export const storyFilePairs: ReadonlyArray<readonly [string, string]> = [
 
 /**
  * Stories a Svelte file adds to its React counterpart, by Svelte path. Binding
- * a field to an owner outside a `Form` has no React equivalent, and the React
- * guide shows no asynchronous schema.
+ * a field to an owner outside a `Form` has no React equivalent, the React guide
+ * shows no asynchronous schema, and the React popover is a private part of the
+ * combobox input, with no search input and no trigger of its own.
  */
 export const svelteOnlyStories: Readonly<Record<string, readonly string[]>> = {
   "lib/pattern/Form/Form.stories.svelte": ["Bind Field"],
+  "lib/subcomponent/ComboboxPopover/ComboboxPopover.stories.svelte": [
+    "Native Popover Overlay",
+    "With Search And Footer",
+    "Categorized With Search And Footer",
+  ],
   "docs/GettingStarted.stories.svelte": ["Asynchronous schema validation"],
 };
 

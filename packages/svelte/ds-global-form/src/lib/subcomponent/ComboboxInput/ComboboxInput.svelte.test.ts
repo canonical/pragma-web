@@ -1,5 +1,6 @@
 import { flushSync } from "svelte";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { expectNoAxeViolations } from "../../../testing/index.js";
 import type { ComboboxItem } from "../ComboboxPopover/index.js";
@@ -635,6 +636,34 @@ describe("ComboboxInput", () => {
         value: ["apple"],
       });
       await expectNoAxeViolations(disabledPage.container);
+    });
+  });
+
+  describe("in a small window", () => {
+    // 1280 x 1024 at 400% zoom.
+    beforeEach(() => page.viewport(320, 256));
+    afterEach(() => page.viewport(414, 896));
+
+    it("shows the list and its footer beside the input, and whole labels", async () => {
+      const { container } = await render(ComboboxInput, {
+        "aria-label": "Fruit",
+        multiple: true,
+        showFooter: true,
+        options: [
+          { value: "long", label: "Donaudampfschifffahrt ".repeat(4) },
+          ...manyFruits,
+        ],
+      });
+      const input = getInput(container);
+      press(input, "ArrowDown");
+
+      const readBox = (selector: string) =>
+        container.querySelector(selector)?.getBoundingClientRect() as DOMRect;
+      const footer = readBox(".footer");
+      expect(footer.top).toBeGreaterThanOrEqual(readBox(".trigger").bottom);
+      expect(footer.bottom).toBeLessThanOrEqual(window.innerHeight);
+      const label = container.querySelector(".option .label") as HTMLElement;
+      expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     });
   });
 });

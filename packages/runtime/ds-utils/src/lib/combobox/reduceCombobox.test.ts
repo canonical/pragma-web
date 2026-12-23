@@ -291,6 +291,60 @@ describe("reduceCombobox", () => {
     });
   });
 
+  describe("options that are actions", () => {
+    /** Tell the options apart by letter: "a" is an action, "v" a value. */
+    const createList = (kinds: string, isMultiple = false): ComboboxList => ({
+      options: [...kinds].map((kind, index) => ({
+        id: `${index}`,
+        isAction: kind === "a",
+      })),
+      isMultiple,
+    });
+
+    it.each([
+      ["aavva", null, "ArrowDown", "2"],
+      ["aavva", null, "ArrowUp", "3"],
+      ["aavva", null, "PageDown", "3"],
+      ["aavva", null, "PageUp", "2"],
+      ["aavva", "gone", "ArrowDown", "2"],
+      ["aavva", "2", "ArrowUp", "1"],
+      ["aavva", "3", "ArrowDown", "4"],
+      ["aavva", "4", "ArrowDown", "0"],
+      ["aaa", null, "ArrowDown", "0"],
+      ["aaa", null, "ArrowUp", "2"],
+    ])("in %s, from %s, %s leads to %s", (kinds, activeId, key, next) => {
+      const list = createList(kinds);
+      expect(reduceCombobox(openOn(activeId), press(key), list).state).toEqual(
+        openOn(next),
+      );
+    });
+
+    it.each([
+      ["ArrowDown", "1"],
+      ["ArrowUp", "2"],
+    ])("%s opens a closed list past them", (key, next) => {
+      const list = createList("avva");
+      expect(reduceCombobox(CLOSED_COMBOBOX, press(key), list).state).toEqual(
+        openOn(next),
+      );
+    });
+
+    it.each([false, true])(
+      "leave the list open once chosen, with isMultiple %s",
+      (isMultiple) => {
+        const list = createList("av", isMultiple);
+        const step = { state: openOn("0"), chosenId: "0" };
+        expect(reduceCombobox(openOn("0"), press("Enter"), list)).toEqual({
+          ...step,
+          isTaken: true,
+        });
+        expect(
+          reduceCombobox(openOn(null), { type: "choose", id: "0" }, list),
+        ).toEqual({ ...step, isTaken: false });
+      },
+    );
+  });
+
   describe("options that change", () => {
     it("moves on from the place of an active option now disabled", () => {
       const list = { options: createOptions(9, [5]) };

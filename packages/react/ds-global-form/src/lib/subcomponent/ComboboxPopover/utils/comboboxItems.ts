@@ -1,4 +1,5 @@
 import type {
+  ComboboxEntry,
   ComboboxGroupSelectionState,
   ComboboxItem,
   ComboboxOption,
@@ -19,21 +20,6 @@ export function getComboboxGroupKey<Value extends string = string>(
   return group.id ?? group.label;
 }
 
-/**
- * Produces a deterministic, collision-free HTML ID for an option within a list,
- * suitable for `aria-activedescendant` coordination between a host input and
- * the popover list.
- */
-export function getComboboxOptionId(listId: string, value: string): string {
-  const escaped = value.replace(/[^a-zA-Z0-9-]/g, (char) => {
-    if (char === "_") {
-      return "__";
-    }
-    return `_${char.charCodeAt(0).toString(16)}_`;
-  });
-  return `${listId}-option-${escaped}`;
-}
-
 /** Default case-insensitive substring match against an option's label. */
 export function matchComboboxOption<Value extends string = string>(
   option: ComboboxOption<Value>,
@@ -49,7 +35,7 @@ export function matchComboboxOption<Value extends string = string>(
 /**
  * Filters standalone options and category groups by a search query. Groups with
  * no matching options are omitted; matching groups keep only their matching
- * options.
+ * options, and cannot be selected as a whole, since they no longer are one.
  */
 export function filterComboboxItems<Value extends string = string>(
   items: readonly ComboboxItem<Value>[],
@@ -71,7 +57,7 @@ export function filterComboboxItems<Value extends string = string>(
         predicate(option, trimmed),
       );
       if (matchingOptions.length > 0) {
-        filtered.push({ ...item, options: matchingOptions });
+        filtered.push({ ...item, selectable: false, options: matchingOptions });
       }
     } else if (predicate(item, trimmed)) {
       filtered.push(item);
@@ -101,35 +87,69 @@ export function flattenComboboxOptions<Value extends string = string>(
 }
 
 /**
- * Collects currently visible enabled options in keyboard navigation order.
- * Options inside a collapsed group are excluded unless `forceExpandAll` is true
- * (for example while a search query is active).
+ * Lists what the keys and the pointer reach as `useCombobox` takes it, in
+ * render order. An entry's id holds its group's key, since a value can stand in
+ * several groups. A folded group gives only its header.
+ *
+ * @param foldedGroups - The keys of the folded groups, or undefined where the
+ *   groups cannot fold, as while text filters them
  */
-export function collectNavigableOptions<Value extends string = string>(
+export function listComboboxEntries<Value extends string = string>(
   items: readonly ComboboxItem<Value>[],
-  expandedGroups: ReadonlySet<string>,
-  forceExpandAll = false,
-): ComboboxOption<Value>[] {
-  const result: ComboboxOption<Value>[] = [];
-  for (const item of items) {
-    if (isComboboxOptionGroup(item)) {
-      if (item.disabled) {
-        continue;
-      }
-      const groupKey = getComboboxGroupKey(item);
-      if (!forceExpandAll && !expandedGroups.has(groupKey)) {
-        continue;
-      }
-      for (const option of item.options) {
-        if (!option.disabled) {
-          result.push(option);
-        }
-      }
-    } else if (!item.disabled) {
-      result.push(item);
+  multiple: boolean,
+  foldedGroups: ReadonlySet<string> | undefined,
+): ComboboxEntry<Value>[] {
+  return items.flatMap((item): ComboboxEntry<Value>[] => {
+    const group = isComboboxOptionGroup(item) ? item : null;
+    const groupKey = group && getComboboxGroupKey(group);
+    const entries: ComboboxEntry<Value>[] = [];
+    if (group && foldedGroups) {
+      entries.push({
+        id: JSON.stringify(["fold", groupKey]),
+        disabled: group.disabled,
+        isAction: true,
+        group,
+        action: "fold",
+      });
     }
-  }
-  return result;
+    if (group && multiple && group.selectable !== false) {
+      entries.push({
+        id: JSON.stringify(["select", groupKey]),
+        disabled: flattenComboboxOptions([group]).every(
+          (option) => option.disabled,
+        ),
+        isAction: true,
+        group,
+        action: "select",
+      });
+    }
+    if (groupKey !== null && foldedGroups?.has(groupKey)) {
+      return entries;
+    }
+    const options = flattenComboboxOptions([item]).map((option) => ({
+      id: JSON.stringify(["option", groupKey, option.value]),
+      disabled: option.disabled,
+      option,
+    }));
+    return [...entries, ...options];
+  });
+}
+
+/**
+ * Finds the ids of the entries that read as selected: the selected options, and
+ * the option that selects a whole group once all it can select is.
+ */
+export function findSelectedEntryIds<Value extends string = string>(
+  entries: readonly ComboboxEntry<Value>[],
+  selectedValues: readonly Value[],
+): Set<string> {
+  const selectedSet = new Set(selectedValues);
+  const isSelected = (entry: ComboboxEntry<Value>): boolean =>
+    "option" in entry
+      ? selectedSet.has(entry.option.value)
+      : entry.action === "select" &&
+        getGroupSelectionState(entry.group, selectedSet).state === "checked";
+  return new Set(entries.filter(isSelected).map(({ id }) => id));
 }
 
 /** Computes the checked / indeterminate / unchecked state of a category group. */
@@ -283,17 +303,4 @@ export function areValueSetsEqual(
     }
   }
   return true;
-}
-
-/** Builds the initial set of expanded group keys from each group's `defaultExpanded`. */
-export function createInitialExpandedGroups<Value extends string = string>(
-  items: readonly ComboboxItem<Value>[],
-): Set<string> {
-  const expanded = new Set<string>();
-  for (const item of items) {
-    if (isComboboxOptionGroup(item) && item.defaultExpanded !== false) {
-      expanded.add(getComboboxGroupKey(item));
-    }
-  }
-  return expanded;
 }

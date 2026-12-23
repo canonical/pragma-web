@@ -3,14 +3,13 @@ import type { ComboboxItem, ComboboxOptionGroup } from "../types.js";
 import {
   areValueSetsEqual,
   clearSelectableOptions,
-  collectNavigableOptions,
-  createInitialExpandedGroups,
   filterComboboxItems,
+  findSelectedEntryIds,
   flattenComboboxOptions,
   getComboboxGroupKey,
-  getComboboxOptionId,
   getGroupSelectionState,
   isComboboxOptionGroup,
+  listComboboxEntries,
   matchComboboxOption,
   selectAllOptions,
   toggleGroupSelection,
@@ -58,26 +57,6 @@ describe("getComboboxGroupKey", () => {
     expect(getComboboxGroupKey({ label: "Regions", options: [] })).toBe(
       "Regions",
     );
-  });
-});
-
-describe("getComboboxOptionId", () => {
-  it("keeps alphanumeric and hyphen values readable", () => {
-    expect(getComboboxOptionId("list-1", "item-1")).toBe(
-      "list-1-option-item-1",
-    );
-  });
-
-  it("escapes spaces, underscores, and special characters without collisions", () => {
-    const withSpace = getComboboxOptionId("list", "a b");
-    const withHyphen = getComboboxOptionId("list", "a-b");
-    const withUnderscore = getComboboxOptionId("list", "a_b");
-    const withEncodedLike = getComboboxOptionId("list", "a_20_b");
-
-    expect(withSpace).not.toMatch(/\s/);
-    expect(
-      new Set([withSpace, withHyphen, withUnderscore, withEncodedLike]).size,
-    ).toBe(4);
   });
 });
 
@@ -155,39 +134,105 @@ describe("flattenComboboxOptions", () => {
   });
 });
 
-describe("collectNavigableOptions", () => {
-  it("skips disabled options, disabled groups, and collapsed groups", () => {
-    const expanded = createInitialExpandedGroups(mixedItems);
-    const navigable = collectNavigableOptions(mixedItems, expanded);
-    expect(navigable.map((o) => o.value)).toEqual(["aws", "gcp", "lxd"]);
-  });
+describe("listComboboxEntries", () => {
+  /** Tell what each entry stands for, and whether it is disabled. */
+  const readEntries = (
+    ...args: Parameters<typeof listComboboxEntries>
+  ): [string, boolean][] =>
+    listComboboxEntries(...args).map((entry) => [
+      "option" in entry
+        ? entry.option.value
+        : `${entry.action} ${entry.group.label}`,
+      Boolean(entry.disabled),
+    ]);
 
-  it("includes options inside collapsed groups when forceExpandAll is true", () => {
-    const expanded = createInitialExpandedGroups(mixedItems);
-    const navigable = collectNavigableOptions(mixedItems, expanded, true);
-    expect(navigable.map((o) => o.value)).toEqual([
-      "maas",
-      "aws",
-      "gcp",
-      "lxd",
+  it("lists the options of every group in order, disabled ones marked", () => {
+    const off = {
+      label: "Off",
+      disabled: true,
+      options: [{ value: "x", label: "X" }],
+    };
+    expect(readEntries([...mixedItems, off], false, undefined)).toEqual([
+      ["maas", false],
+      ["aws", false],
+      ["gcp", false],
+      ["azure", true],
+      ["lxd", false],
+      ["locked", true],
+      ["x", true],
     ]);
   });
 
-  it("skips options inside disabled groups even when forceExpandAll is true", () => {
+  it("starts each group with what its header does", () => {
+    const { options } = sampleGroup;
     const items: ComboboxItem[] = [
-      {
-        id: "off",
-        label: "Off",
-        disabled: true,
-        options: [{ value: "x", label: "X" }],
-      },
-      { value: "y", label: "Y" },
+      sampleGroup,
+      { label: "Parts", selectable: false, options },
+      { label: "Off", disabled: true, options },
+      { label: "Empty", options: [] },
     ];
-    expect(
-      collectNavigableOptions(items, new Set(["off"]), true).map(
-        (o) => o.value,
-      ),
-    ).toEqual(["y"]);
+    const headers = readEntries(items, true, new Set()).filter(([name]) =>
+      name.includes(" "),
+    );
+    expect(headers).toEqual([
+      ["fold Cloud", false],
+      ["select Cloud", false],
+      ["fold Parts", false],
+      ["fold Off", true],
+      ["select Off", true],
+      ["fold Empty", false],
+      ["select Empty", true],
+    ]);
+  });
+
+  it("leaves out the options of a folded group", () => {
+    expect(readEntries([sampleGroup], false, new Set(["cloud"]))).toEqual([
+      ["fold Cloud", false],
+    ]);
+  });
+
+  it("gives every entry an id of its own", () => {
+    const options = [{ value: "a", label: "A" }];
+    const entries = listComboboxEntries(
+      [{ label: "a", options }, { label: "b", options }, ...options],
+      true,
+      new Set(),
+    );
+    expect(entries).toHaveLength(7);
+    expect(new Set(entries.map(({ id }) => id)).size).toBe(7);
+  });
+});
+
+describe("findSelectedEntryIds", () => {
+  it("finds a value in every group that holds it", () => {
+    const options = [
+      { value: "a", label: "A" },
+      { value: "b", label: "B" },
+    ];
+    const entries = listComboboxEntries(
+      [
+        { label: "One", options },
+        { label: "Two", options },
+      ],
+      false,
+      undefined,
+    );
+    expect(findSelectedEntryIds(entries, ["a"])).toEqual(
+      new Set([entries.at(0)?.id, entries.at(2)?.id]),
+    );
+  });
+
+  it("finds a whole group once every option it can select is", () => {
+    const entries = listComboboxEntries(
+      [sampleGroup],
+      true,
+      new Set(["cloud"]),
+    );
+    const [, select] = entries;
+    expect(findSelectedEntryIds(entries, ["aws"])).toEqual(new Set());
+    expect(findSelectedEntryIds(entries, ["aws", "gcp"])).toEqual(
+      new Set([select?.id]),
+    );
   });
 });
 
@@ -304,13 +349,5 @@ describe("areValueSetsEqual", () => {
     expect(areValueSetsEqual(["a", "a"], ["a"])).toBe(true);
     expect(areValueSetsEqual(["a"], ["a", "b"])).toBe(false);
     expect(areValueSetsEqual(["a", "c"], ["a", "b"])).toBe(false);
-  });
-});
-
-describe("createInitialExpandedGroups", () => {
-  it("expands groups by default unless defaultExpanded is false", () => {
-    const expanded = createInitialExpandedGroups(mixedItems);
-    expect(expanded.has("cloud")).toBe(true);
-    expect(expanded.has("bare-metal")).toBe(false);
   });
 });

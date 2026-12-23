@@ -83,6 +83,16 @@ describe("describeCombobox", () => {
       expect(readSelected(list)).toEqual(expected);
     });
 
+    it("reads as selected only when named, for an action", () => {
+      const fold = { id: "a", isAction: true };
+      const readFold = (selected?: ReadonlySet<string>) =>
+        describeCombobox(state, { options: [fold], selected }, "l").readOption(
+          fold,
+        )["aria-selected"];
+      expect(readFold()).toBe(false);
+      expect(readFold(new Set(["a"]))).toBe(true);
+    });
+
     it("reads as disabled", () => {
       const { readOption } = describeCombobox(state, { options }, "l");
       expect(options.map((o) => readOption(o)["aria-disabled"])).toEqual([

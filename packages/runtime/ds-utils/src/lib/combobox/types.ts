@@ -9,6 +9,12 @@ export type ListOption = {
   readonly id: string;
   /** The option can be neither pointed at nor chosen. */
   readonly disabled?: boolean | undefined;
+  /**
+   * The option does something to the list, such as folding a group, and is no
+   * value of its own. Choosing it leaves the list open on it. A move that
+   * enters the list goes to it only where no other option is enabled.
+   */
+  readonly isAction?: boolean | undefined;
 };
 
 /**
@@ -21,8 +27,8 @@ export type ComboboxList = {
   readonly options: readonly ListOption[];
   /**
    * The ids of the options that read as selected. It changes nothing else.
-   * Without it, the active option of a single choice reads as selected, and
-   * no option of several does.
+   * Without it, the active option of a single choice reads as selected unless
+   * it is an action, and no option of several does.
    */
   readonly selected?: ReadonlySet<string> | undefined;
   /** Several options can be selected, so choosing one keeps the list open. */
