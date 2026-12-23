@@ -86,13 +86,13 @@ export type QueryGroup = {
   /** Replace the ordering; each term names one of the collection's fields. */
   readonly setSort: (sort: readonly SortTerm[]) => readonly SourceRefusal[];
   /**
-   * Replace the grouping levels. Reserved: refused while no source declares
-   * a groupable field.
+   * Work in progress: replace the grouping levels. Refused while no source
+   * declares a groupable field.
    */
   readonly setGroup: (group: readonly GroupTerm[]) => readonly SourceRefusal[];
   /**
-   * Replace the collapsed group paths. Reserved: refused while no source
-   * honours collapse.
+   * Work in progress: replace the collapsed group paths. Refused while no
+   * source honours collapse.
    */
   readonly setCollapsed: (
     collapsed: readonly GroupPath[],
