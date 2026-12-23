@@ -1,7 +1,7 @@
 import type { SortTerm } from "@canonical/dataviews-core";
+import { createSortPanel } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
-  type FocusEvent,
   type ReactElement,
   useCallback,
   useId,
@@ -9,33 +9,26 @@ import {
   useRef,
 } from "react";
 import {
-  ORDERING_TOPIC,
-  SORT_REFUSAL_TOPIC,
-} from "../../../../../common/index.js";
-import { useIsHydrated, useMergedRef } from "../../../../../hooks/index.js";
-import { describeOrdering } from "../../../../../utils/index.js";
-import { useAppliedSort, useDataViewsRoot } from "../../../hooks/index.js";
-import { spellCommandHref } from "../../utils/index.js";
-import chooseFocusFallback from "./chooseFocusFallback.js";
+  useDataViewsValue,
+  useFocusReport,
+  useFocusRequest,
+  useIsHydrated,
+  useMachine,
+  useMergedRef,
+} from "../../../../../hooks/index.js";
+import { useDataViewsRoot } from "../../../hooks/index.js";
 import type { DataViewsSortPanelProps } from "./types.js";
 
 const componentCssClassName = "ds data-views-sort-panel";
 
-/** The ordering with one of its terms moved by `offset` places, the rest in order. */
-const moveTerm = (
-  sort: readonly SortTerm[],
-  term: SortTerm,
-  offset: number,
-): readonly SortTerm[] =>
-  sort
-    .filter((other) => other !== term)
-    .toSpliced(sort.indexOf(term) + offset, 0, term);
+/** The panel's machine takes no config: one identity for none. */
+const NO_CONFIG = Object.freeze({});
 
 /**
  * The collection's ordering as a list: each of the reader's terms in precedence
- * order, moved up, moved down or removed through `setSort`. Before scripts run,
- * each change is a link to the ordering it leads to, where the navigation adapter
- * spells addresses.
+ * order, moved up, moved down or removed. Before scripts run, each change is a
+ * link to the ordering it leads to, where the navigation adapter spells
+ * addresses.
  *
  * With no term of the reader's, it says what orders the rows instead: the
  * source's own order, or nothing. A term whose column a table hides is still
@@ -58,10 +51,11 @@ export default function DataViewsSortPanel({
   ref,
   ...rest
 }: DataViewsSortPanelProps): ReactElement {
-  const { provider, messages, names, announce } =
-    useDataViewsRoot("DataViewsSortPanel");
-  // The terms alone: a result arriving re-renders no panel.
-  const sort = useAppliedSort(provider);
+  const scope = useDataViewsRoot("DataViewsSortPanel");
+  const { messages, names } = scope;
+  const controls = useMachine(createSortPanel, scope, NO_CONFIG);
+  // The ordering alone: a result arriving re-renders no panel.
+  const { stated, summary } = useDataViewsValue(controls.state);
   // Its buttons work only once scripts run: the server and the hydrating
   // render offer links instead.
   const hydrated = useIsHydrated();
@@ -69,46 +63,6 @@ export default function DataViewsSortPanel({
   /** A term as the panel names it: by its field's label, with its direction. */
   const describe = ({ field, direction }: SortTerm): string =>
     messages.sortTerm({ name: names.readFieldLabel(field), direction });
-  /**
-   * Apply an ordering one of the panel's controls leads to, and say what it
-   * did through the root's announcer, under the ordering's topic: the
-   * ordering now in force — the source's own once the reader states none — or
-   * why the source refused it, under the refusal's topic, since a refusal is
-   * not an ordering. Each term is named by its field's label, as the panel
-   * lists it and as a heading's change says it.
-   *
-   * @note Impure: sets the collection's ordering and speaks through the
-   * root's announcer.
-   */
-  const applyOrdering = (next: readonly SortTerm[]): void => {
-    const refusals = provider.store.query.setSort(next);
-    if (refusals.length > 0) {
-      // Every reason the source gave, as a refused filter reports them.
-      announce(
-        messages.sortRefused(refusals.map(({ reason }) => reason)),
-        SORT_REFUSAL_TOPIC,
-      );
-      return;
-    }
-    announce(
-      describeOrdering(
-        provider.store.query.state.get().slice.sort,
-        provider.capabilities.sort.default,
-        names.readFieldLabel,
-        messages,
-      ),
-      ORDERING_TOPIC,
-    );
-  };
-
-  // The control last focused inside the list, until focus leaves it. A
-  // button disabled or removed while focused reports no blur, so focus
-  // would be stranded on nothing. It moves to the same term's Remove while
-  // that term is still listed, to the Remove now standing where the term
-  // stood once it is gone, and to the panel itself once no term is left.
-  const focused = useRef<HTMLElement | null>(null);
-  // The term that control acts on, and where it stood when focus arrived.
-  const focusedTerm = useRef({ field: "", place: 0 });
   const root = useRef<HTMLElement | null>(null);
   // The panel's own reference, merged with a caller's, so neither is dropped.
   const attachRoot = useCallback((element: HTMLElement) => {
@@ -118,22 +72,8 @@ export default function DataViewsSortPanel({
     };
   }, []);
   const attach = useMergedRef(attachRoot, { ref });
-  useLayoutEffect(() => {
-    const control = focused.current;
-    // The section renders on every path, and React attaches its ref before
-    // any layout effect runs, so the panel is always there by now; reading
-    // it here only narrows the reference's type.
-    const panel = root.current;
-    if (
-      control === null ||
-      panel === null ||
-      (control.isConnected && !control.matches(":disabled"))
-    ) {
-      return;
-    }
-    focused.current = null;
-    chooseFocusFallback(panel, focusedTerm.current).focus();
-  });
+  useFocusRequest(root, controls);
+  const reportFocus = useFocusReport(root, controls);
   // The link a reader was on as scripts took over, by the control it names:
   // the button that replaces it takes that focus, or the reader who tabbed
   // to it before hydration is left on nothing.
@@ -160,67 +100,53 @@ export default function DataViewsSortPanel({
         }
       });
   }, [hydrated]);
-  const trackFocus = {
-    onFocus: (event: FocusEvent<HTMLElement>) => {
-      focused.current = event.target;
-    },
-    onBlur: () => {
-      focused.current = null;
-    },
-  };
-
-  // What orders the rows while the reader states no term: the source's own.
-  const ordering = provider.capabilities.sort.default;
 
   return (
     <section
       {...rest}
       ref={attach}
+      data-control="panel"
       // The panel itself takes focus only when the last term leaves.
       tabIndex={-1}
       aria-label={label ?? messages.sortPanel}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
     >
-      {sort.length === 0 ? (
-        <p>
-          {ordering.length === 0
-            ? messages.sortAbsent
-            : messages.sortDefaulted(ordering.map(describe))}
-        </p>
+      {stated.length === 0 ? (
+        <p>{summary}</p>
       ) : (
-        <ol {...trackFocus}>
-          {sort.map((term, at) => {
-            const termId = `${baseId}-${term.field}`;
-            // Which term, and where, for whichever of its controls has focus.
-            const trackTerm = () => {
-              focusedTerm.current = { field: term.field, place: at };
-            };
-            // Each control and the ordering it leads to; none where the
-            // term cannot move that way.
-            const controls = [
+        <ol {...reportFocus}>
+          {stated.map((term, at) => {
+            const { field } = term;
+            const termId = `${baseId}-${field}`;
+            // Each control, the change it makes, and whether the term can
+            // move that way.
+            const actions = [
               {
                 action: "up",
                 text: messages.moveSortTermUp,
-                next: at === 0 ? null : moveTerm(sort, term, -1),
+                change: { kind: "move", field, offset: -1 },
+                isOffered: at > 0,
               },
               {
                 action: "down",
                 text: messages.moveSortTermDown,
-                next: at === sort.length - 1 ? null : moveTerm(sort, term, 1),
+                change: { kind: "move", field, offset: 1 },
+                isOffered: at < stated.length - 1,
               },
               {
                 action: "remove",
                 text: messages.removeSortTerm,
-                next: sort.filter((other) => other.field !== term.field),
+                change: { kind: "remove", field },
+                isOffered: true,
               },
             ] as const;
             return (
               // Keyed by field, so a moved term keeps its controls and the
               // focus on them.
-              <li key={term.field}>
+              <li key={field}>
                 <span id={termId}>{describe(term)}</span>
-                {controls.map(({ action, text, next }) => {
-                  const control = `${term.field}:${action}`;
+                {actions.map(({ action, text, change, isOffered }) => {
+                  const control = `${field}:${action}`;
                   const removal = action === "remove" ? "remove" : undefined;
                   if (hydrated) {
                     return (
@@ -229,18 +155,13 @@ export default function DataViewsSortPanel({
                         type="button"
                         importance="tertiary"
                         className={removal}
-                        data-field={term.field}
+                        data-field={field}
                         data-control={control}
                         aria-describedby={termId}
-                        onFocus={trackTerm}
-                        disabled={next === null}
-                        onClick={
-                          next === null
-                            ? undefined
-                            : () => {
-                                applyOrdering(next);
-                              }
-                        }
+                        disabled={!isOffered}
+                        onClick={() => {
+                          controls.change(change);
+                        }}
                       >
                         {text}
                       </Button>
@@ -248,13 +169,9 @@ export default function DataViewsSortPanel({
                   }
                   // Where the ordering leads without scripts, from its first
                   // page; none where there is no location to lead to.
-                  const destination =
-                    next === null
-                      ? null
-                      : spellCommandHref(provider.store.query, {
-                          kind: "setSort",
-                          sort: next,
-                        });
+                  const destination = isOffered
+                    ? controls.spellHref(change)
+                    : null;
                   return destination === null ? null : (
                     <a
                       key={action}

@@ -6,7 +6,6 @@ export { default as findContradictions } from "./findContradictions.js";
 export { default as findFirstControl } from "./findFirstControl.js";
 export { default as findMissingPart } from "./findMissingPart.js";
 export { default as findNextPart } from "./findNextPart.js";
-export { default as findTabbableBeyond } from "./findTabbableBeyond.js";
 export { default as isRangeBound } from "./isRangeBound.js";
 export { default as listChipClauses } from "./listChipClauses.js";
 export { default as listParts } from "./listParts.js";

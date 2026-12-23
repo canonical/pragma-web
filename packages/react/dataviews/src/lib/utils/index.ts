@@ -5,6 +5,7 @@ export { default as areSortListsEqual } from "./areSortListsEqual.js";
 export { default as areSortTermsEqual } from "./areSortTermsEqual.js";
 export { default as composeMessage } from "./composeMessage.js";
 export { default as describeOrdering } from "./describeOrdering.js";
+export { default as findTabbableBeyond } from "./findTabbableBeyond.js";
 export { default as hasDestinations } from "./hasDestinations.js";
 export { default as headFields } from "./headFields.js";
 export { default as interceptSubmit } from "./interceptSubmit.js";

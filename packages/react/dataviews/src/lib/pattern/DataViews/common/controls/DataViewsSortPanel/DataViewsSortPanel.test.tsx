@@ -246,6 +246,18 @@ describe("DataViewsSortPanel", () => {
     expect(document.activeElement).toBe(findControl("status", "Remove"));
   });
 
+  it("hands focus on when a change made elsewhere takes the term it was on", () => {
+    const { provider } = mount(statusFirst);
+    findControl("cores", "Remove").focus();
+    act(() => {
+      provider.store.query.setSort([
+        { field: "status", direction: "asc" },
+        { field: "name", direction: "asc" },
+      ]);
+    });
+    expect(document.activeElement).toBe(findControl("name", "Remove"));
+  });
+
   it("leaves focus alone once it has moved out of the panel", () => {
     const { provider } = mount(statusFirst);
     findControl("cores", "Remove").focus();

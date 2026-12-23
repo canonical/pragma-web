@@ -28,6 +28,7 @@ import {
   useIsHydrated,
   useStableCallback,
 } from "../../../../../hooks/index.js";
+import { findTabbableBeyond } from "../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { DraftChip } from "./common/DraftChip/index.js";
 import { FiltersDisclosure } from "./common/FiltersDisclosure/index.js";
@@ -79,7 +80,6 @@ import {
   findContradictions,
   findMissingPart,
   findNextPart,
-  findTabbableBeyond,
   isRangeBound,
   listChipClauses,
   nameRefused,

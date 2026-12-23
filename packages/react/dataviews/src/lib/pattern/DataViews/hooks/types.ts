@@ -11,7 +11,6 @@ import type {
   PredicateOperator,
   RowRecord,
   SchemaFieldDefinition,
-  SortTerm,
   SourceRefusal,
 } from "@canonical/dataviews-core";
 import type {
@@ -85,17 +84,6 @@ export type UseAppliedSearchProps = readonly [
 
 /** What the applied-search hook returns: the applied search, empty for none. */
 export type UseAppliedSearchResult = string;
-
-/** What the applied-sort hook takes: the provider whose ordering it reads. */
-export type UseAppliedSortProps = readonly [
-  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "store">,
-];
-
-/**
- * What the applied-sort hook returns: the applied terms, at one identity while
- * they read the same.
- */
-export type UseAppliedSortResult = readonly SortTerm[];
 
 /** What the restricted-fields hook takes: the provider whose query it reads. */
 export type UseRestrictedFieldsProps = readonly [
