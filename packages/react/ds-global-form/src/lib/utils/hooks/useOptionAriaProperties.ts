@@ -5,19 +5,13 @@ import { useId, useMemo } from "react";
  * Pure (no react-hook-form) — lives in the presentational tier so option-group
  * inputs (Choices, RichChoices) can use it standalone. The field description
  * describes the whole group, so it is referenced from the group's fieldset
- * instead; an option's input carries `aria-describedby` only when the option
- * renders its own description, so it never references an id that is not in
- * the DOM.
+ * instead. An option that renders its own description references `description.id`
+ * from its input itself, so the id never points at a missing element.
  * @param {string} name - The base name of the input field.
  * @param {string} optionValue - The value of the specific option.
- * @param {boolean} hasDescription - Whether the option renders a description.
  * @returns An object containing ARIA attributes for the option.
  */
-const useOptionAriaProps = (
-  name: string,
-  optionValue: string,
-  hasDescription = false,
-) => {
+const useOptionAriaProps = (name: string, optionValue: string) => {
   const uniqueId = useId();
   const props = useMemo(() => {
     const baseId = `${uniqueId}-${name}`;
@@ -29,8 +23,6 @@ const useOptionAriaProps = (
       input: {
         id: optionBaseId,
         "aria-labelledby": optionLabelId,
-        // Undefined, and so not rendered, unless the description exists.
-        "aria-describedby": hasDescription ? descriptionId : undefined,
       },
       label: {
         id: optionLabelId,
@@ -40,7 +32,7 @@ const useOptionAriaProps = (
         id: descriptionId,
       },
     };
-  }, [name, optionValue, hasDescription, uniqueId]);
+  }, [name, optionValue, uniqueId]);
   return props;
 };
 

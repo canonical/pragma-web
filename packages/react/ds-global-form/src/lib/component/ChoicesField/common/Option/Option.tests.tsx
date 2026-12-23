@@ -87,6 +87,24 @@ describe("Choices Option", () => {
     );
   });
 
+  it("describes a checkbox by its description and the group's error", () => {
+    render(
+      <Option
+        name="group"
+        type="checkbox"
+        option={{ ...baseOption, description: "Described choice" }}
+        checked={false}
+        disabled={false}
+        aria-describedby="group-error"
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("checkbox")).toHaveAttribute(
+      "aria-describedby",
+      `${screen.getByText("Described choice").id} group-error`,
+    );
+  });
+
   it("renders no description element for an undescribed option", () => {
     const { container } = render(
       <Option

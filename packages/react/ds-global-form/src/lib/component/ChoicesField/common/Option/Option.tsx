@@ -29,11 +29,10 @@ const Option = ({
   "aria-errormessage": ariaErrorMessage,
   "aria-describedby": ariaDescribedBy,
 }: OptionProps): React.ReactElement => {
-  const ariaProps = useOptionAriaProperties(
-    name,
-    option.value,
-    Boolean(option.description),
-  );
+  const ariaProps = useOptionAriaProperties(name, option.value);
+  const descriptionId = option.description
+    ? ariaProps.description.id
+    : undefined;
   return (
     <div
       className={[componentCssClassName, disabled && "disabled"]
@@ -48,6 +47,7 @@ const Option = ({
           required={required}
           checked={checked}
           onChange={onChange}
+          aria-describedby={descriptionId}
           {...ariaProps.input}
         />
       ) : (
@@ -59,7 +59,10 @@ const Option = ({
           onChange={onChange}
           aria-invalid={ariaInvalid}
           aria-errormessage={ariaErrorMessage}
-          aria-describedby={ariaDescribedBy}
+          aria-describedby={
+            [descriptionId, ariaDescribedBy].filter(Boolean).join(" ") ||
+            undefined
+          }
           {...ariaProps.input}
         />
       )}
