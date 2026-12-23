@@ -125,6 +125,12 @@ export type MachineCoreConfig<TState> = {
   readonly catchUp: () => void;
   /** The last observer left. */
   readonly rest: () => void;
+  /**
+   * The state to publish in place of the one that stands: that one itself
+   * where nothing changed. By its content, unless a state holds objects
+   * that must be handed on whole.
+   */
+  readonly keep?: ((previous: TState, next: TState) => TState) | undefined;
 };
 
 /** What every machine is built on: the rules `Machine` promises, once. */

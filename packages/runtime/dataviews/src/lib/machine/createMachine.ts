@@ -17,6 +17,7 @@ export default function createMachine<TState>({
   follow,
   catchUp,
   rest,
+  keep = keepContent,
 }: MachineCoreConfig<TState>): MachineCore<TState> {
   const listeners = new Set<() => void>();
   /** The state published last; none before anyone read it. */
@@ -34,7 +35,7 @@ export default function createMachine<TState>({
   const publish = (): void => {
     if (commands > 0) return;
     const before = readState();
-    const state = keepContent(before, read());
+    const state = keep(before, read());
     if (Object.is(state, before)) return;
     current = { state };
     for (const listener of [...listeners]) listener();

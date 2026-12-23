@@ -53,6 +53,24 @@ describe("createMachine", () => {
     expect(machine.state.get()).toEqual({ isObserved: true });
   });
 
+  it("hands an object on whole where a machine compares by identity", () => {
+    let column = { id: "name", header: ["Name"] };
+    const machine = createMachine({
+      read: () => ({ column }),
+      follow: () => () => {},
+      catchUp: () => {},
+      rest: () => {},
+      keep: (previous, next) =>
+        previous.column === next.column ? previous : next,
+    });
+    const before = machine.state.get();
+    machine.publish();
+    expect(machine.state.get()).toBe(before);
+    column = { id: "name", header: ["Name"] };
+    machine.publish();
+    expect(machine.state.get().column).toBe(column);
+  });
+
   it("publishes once for commands inside a command", () => {
     const { machine, heard, add } = createCounter();
     machine.command(() => {
