@@ -9,5 +9,4 @@ Each stylesheet has a path of its own, the component's:
 import "@canonical/styles-markdown/elements/MarkdownTable/styles.css";
 ```
 
-`@canonical/styles-markdown/index.css` holds them all. The rules read the tokens of `@canonical/styles`, which
-the page loads.
+The rules read the tokens of `@canonical/styles`, which the page loads.

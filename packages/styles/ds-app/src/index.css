@@ -1,5 +1,0 @@
-/* Every stylesheet of the package, for an application that wants them all. */
-
-@import url("./layout/ApplicationLayout/styles.css");
-@import url("./layout/ContentLayout/styles.css");
-@import url("./layout/ViewLayout/styles.css");

@@ -1,4 +1,0 @@
-/* The stylesheet of every Markdown element, for an application that wants them all. */
-
-@import url("./elements/MarkdownCodeBlock/styles.css");
-@import url("./elements/MarkdownTable/styles.css");
