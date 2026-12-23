@@ -9,5 +9,5 @@ Each stylesheet has a path of its own, the component's:
 import "@canonical/styles-ds-global-form/subcomponent/TextInput/styles.css";
 ```
 
-`@canonical/styles-ds-global-form/index.css` holds them all. The input frame and the density rules are still in the
-`index.css` of each framework's package. The rules read the tokens of `@canonical/styles`, which the page loads.
+The input frame and the density rules are still in the `index.css` of each framework's package. The rules read
+the tokens of `@canonical/styles`, which the page loads.

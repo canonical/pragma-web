@@ -4,7 +4,6 @@
   "version": "0.54.0",
   "type": "module",
   "exports": {
-    "./index.css": "./src/index.css",
     "./*.css": "./src/*.css",
     "./package.json": "./package.json"
   },
