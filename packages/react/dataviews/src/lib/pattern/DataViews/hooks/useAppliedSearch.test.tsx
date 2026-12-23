@@ -2,10 +2,10 @@
  * The applied search text of a provider's state, so a result landing
  * re-renders no search box.
  */
-import { buildPage } from "@canonical/dataviews-core/testing";
+import { buildMachine, buildPage } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, renderInRoot } from "../../../../../testing/index.js";
+import { renderInRoot } from "../../../../../testing/index.js";
 import useAppliedSearch from "./useAppliedSearch.js";
 
 /** A root over the machine provider, and a hook reading its search through it. */

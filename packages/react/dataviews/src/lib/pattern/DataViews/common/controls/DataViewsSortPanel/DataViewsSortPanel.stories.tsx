@@ -1,3 +1,4 @@
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -6,10 +7,7 @@ import {
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
 import type { MachineProvider } from "../../../../../../storybook/machines/index.js";
-import {
-  machineCollection,
-  showConsumerCode,
-} from "../../../../../../storybook/machines/index.js";
+import { showConsumerCode } from "../../../../../../storybook/machines/index.js";
 import { DataViewsTable } from "../../../index.js";
 import { createColumns } from "../../renderers/DataTable/index.js";
 import Component from "./DataViewsSortPanel.js";

@@ -12,6 +12,15 @@ import {
 } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import {
+  ar,
+  buildMachine,
+  createMachineProvider,
+  createTokenMessages,
+  findEnglish,
+  installPopoverStandIn,
+  type MachineProvider,
+} from "@canonical/dataviews-core/testing";
+import {
   act,
   fireEvent,
   render,
@@ -30,14 +39,8 @@ import {
   onTestFinished,
 } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   createMemoryViewStore,
-  createTokenMessages,
   declareMachineOrdering,
-  findEnglish,
-  installPopoverStandIn,
-  type MachineProvider,
   openMenuFrom,
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
@@ -52,7 +55,6 @@ import {
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
-import ar from "../../storybook/locales/ar.js";
 
 const english = resolveMessages();
 

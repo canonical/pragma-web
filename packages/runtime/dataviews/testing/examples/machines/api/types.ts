@@ -1,0 +1,102 @@
+/**
+ * The mock machine API's own vocabulary: the records it serves, the
+ * scenarios a request can ask for by its path, the query it asks, and the
+ * answers each endpoint sends.
+ */
+
+import type { Facet, FieldKindOperators } from "../../../../src/lib/index.js";
+import type { API_SCENARIOS } from "./constants.js";
+
+/** One value a values facet lists, with how many matching records hold it. */
+export type FacetValue = Extract<
+  Facet,
+  { readonly kind: "values" }
+>["values"][number];
+
+/** One record the API serves: an identity, and fields read defensively. */
+export type ApiRecord = { readonly id: string } & Readonly<
+  Record<string, unknown>
+>;
+
+/**
+ * How the endpoint behaves, chosen by the path a request is sent to, so
+ * every scenario is served at once and no request's answer depends on
+ * another's: `live` answers, `unanswered` never does, `down` fails every
+ * request, and `first-page-only` fails every request past the first page.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type ApiScenario = (typeof API_SCENARIOS)[number];
+
+/** What one text field's value must match, by one of the text operators. */
+export type ApiTextMatch = {
+  readonly field: string;
+  readonly operator: FieldKindOperators["text"];
+  readonly text: string;
+};
+
+/** The query one request asks, as the endpoint reads it. */
+export type ApiQuery = {
+  /** What each text field's value must match. */
+  readonly text: readonly ApiTextMatch[];
+  /**
+   * The statuses a record must have one of, and those it must have none of;
+   * each empty for no restriction.
+   */
+  readonly statuses: {
+    readonly isAny: readonly string[];
+    readonly isNone: readonly string[];
+  };
+  /** The inclusive bounds on cores. */
+  readonly cores: { readonly gte: number | null; readonly lte: number | null };
+  /** Free text looked for in the searched fields, or null. */
+  readonly search: string | null;
+  /** The fields whose facets the answer must carry. */
+  readonly facets: readonly string[];
+  /** The one ordered term, or null for the endpoint's own order. */
+  readonly sort: {
+    readonly field: string;
+    readonly direction: "asc" | "desc";
+  } | null;
+};
+
+/** The data the GraphQL `MachinesQuery` answers with: a forward connection. */
+export type MachinesData = {
+  readonly machines: {
+    /** Null: the endpoint does not count what a query matches. */
+    readonly totalCount: number | null;
+    /** The facets the query asked for, keyed by field. */
+    readonly facets: Readonly<Record<string, Facet>>;
+    readonly pageInfo: {
+      readonly endCursor: string | null;
+      readonly hasNextPage: boolean;
+    };
+    readonly edges: readonly {
+      readonly cursor: string;
+      readonly node: ApiRecord;
+    }[];
+  };
+};
+
+/** What the executor answers one query with. */
+export type ApiAnswer = {
+  /** The records from the offset asked for, at most as many as the limit. */
+  readonly rows: readonly ApiRecord[];
+  /** Records matching the query. */
+  readonly matched: number;
+  /** The facets the query asked for, keyed by field. */
+  readonly facets: Readonly<Record<string, Facet>>;
+};
+
+/** Answers one query with the records from an offset, at most `limit` of them. */
+export type ApiExecutor = (
+  query: ApiQuery,
+  offset: number,
+  limit: number,
+) => ApiAnswer;
+
+/** Why a request cannot be run, as either endpoint's reader returns it. */
+export type ApiProblem = {
+  readonly reason: string;
+};

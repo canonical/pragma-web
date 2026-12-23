@@ -1,11 +1,11 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   machines,
-  silenceRenderErrors,
-} from "../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { silenceRenderErrors } from "../../../../../../../testing/index.js";
 import type { DisplayField } from "../../../../../common/index.js";
 import DataViews from "../../../Provider.js";
 import { createColumns } from "../DataTable/index.js";

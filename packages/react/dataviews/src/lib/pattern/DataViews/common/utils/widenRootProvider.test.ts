@@ -1,5 +1,5 @@
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../testing/index.js";
 import widenRootProvider from "./widenRootProvider.js";
 
 describe("widenRootProvider", () => {

@@ -1,3 +1,12 @@
+import {
+  answerBehind,
+  createEmptySource,
+  createFailingSource,
+  createPendingSource,
+  type Machine,
+  machineCollection,
+  readHostName,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -5,26 +14,17 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
-import {
-  answerBehind,
-  createRestHandlers,
-} from "../../../../../../storybook/machines/api/index.js";
+import createExampleHandlers from "../../../../../../storybook/machines/createExampleHandlers.js";
+import createRestStorySource from "../../../../../../storybook/machines/createRestStorySource.js";
 import type {
-  Machine,
   MachineFields,
   MachineProviderConfig,
 } from "../../../../../../storybook/machines/index.js";
 import {
-  createEmptySource,
-  createFailingSource,
-  createPendingSource,
-  machineCollection,
-  readHostName,
   readPaginationSummary,
   showConsumerCode,
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
-import { createRestMachineSource } from "../../../../../../storybook/machines/sources/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
 import type {
@@ -62,7 +62,7 @@ const meta = {
   // The REST-backed story's endpoint, served through the Storybook MSW
   // addon before a story first renders. Every story here carries it, so a
   // docs page that renders them all together never clears it.
-  parameters: { msw: { handlers: createRestHandlers({ latency: 300 }) } },
+  parameters: { msw: { handlers: createExampleHandlers({ latency: 300 }) } },
 } satisfies Meta<typeof Component>;
 
 export default meta;
@@ -457,7 +457,7 @@ export const RestBacked: Story = {
   name: "REST backed",
   decorators: [
     withMachineRoot({
-      source: () => createRestMachineSource("live"),
+      source: () => createRestStorySource("live"),
       query: "page=1&size=5",
     }),
   ],

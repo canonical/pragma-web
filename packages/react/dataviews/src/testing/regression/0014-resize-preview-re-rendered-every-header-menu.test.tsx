@@ -12,13 +12,15 @@
  * one, spied.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
   installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  declareMachineOrdering,
   openMenuFrom,
 } from "../../../testing/index.js";
 import MenuList from "../../lib/common/DropdownButtonStandIn/common/MenuList/MenuList.js";

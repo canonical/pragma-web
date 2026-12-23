@@ -1,6 +1,6 @@
+import { fakeAnnouncerClock } from "@canonical/dataviews-core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COALESCE_DELAY_MS } from "../src/lib/common/index.js";
-import fakeAnnouncerClock from "./fakeAnnouncerClock.js";
 import readAnnouncements from "./readAnnouncements.js";
 
 afterEach(() => {

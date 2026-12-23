@@ -1,4 +1,5 @@
 import type { NavigationAdapter, Source } from "@canonical/dataviews-core";
+import type { Machine } from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import {
   DataViews,
@@ -8,10 +9,12 @@ import {
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
 import type { StoryWords } from "../types.js";
-import { SERVER_BACKED_FACETS, SERVER_BACKED_PARTS } from "./constants.js";
-import { SERVER_BACKED_COLUMNS } from "./fixtures.js";
+import {
+  SERVER_BACKED_COLUMNS,
+  SERVER_BACKED_FACETS,
+  SERVER_BACKED_PARTS,
+} from "./constants.js";
 import { useMachineProvider } from "./hooks/index.js";
-import type { Machine } from "./types.js";
 
 /** How one server-backed screen is set up. Read once, when it mounts. */
 type ServerBackedMachinesProps = StoryWords & {

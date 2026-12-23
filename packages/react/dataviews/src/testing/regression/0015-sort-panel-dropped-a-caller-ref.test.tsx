@@ -6,14 +6,14 @@
  * attached, and the caller held null with no warning.
  */
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { createRef } from "react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { createRef } from "react";
+import { describe, expect, it } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import {
   DataViews,
   DataViewsSortPanel,

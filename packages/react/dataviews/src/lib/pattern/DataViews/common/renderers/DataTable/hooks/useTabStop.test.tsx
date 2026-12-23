@@ -4,10 +4,12 @@
  */
 
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../testing/index.js";
 import type { DataTableColumn } from "../common/index.js";
 import useTabStop from "./useTabStop.js";
 

@@ -2,9 +2,9 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
+import { buildMachine, machines } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { buildMachine, machines } from "../../../../../../testing/index.js";
 import ScopedRecordList from "./ScopedRecordList.js";
 
 describe("ScopedRecordList on the server", () => {

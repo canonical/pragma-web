@@ -1,7 +1,9 @@
+import {
+  createEmptySource,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import createEmptySource from "../createEmptySource.js";
-import { machineCollection } from "../fixtures.js";
 import useMachineProvider from "./useMachineProvider.js";
 
 describe("useMachineProvider", () => {

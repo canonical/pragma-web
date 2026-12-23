@@ -1,4 +1,5 @@
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import {
   act,
   fireEvent,
@@ -10,7 +11,6 @@ import { type ReactNode, useLayoutEffect, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { installPopoverStandIn } from "../../../../../../testing/index.js";
 import { Menu } from "../Menu/index.js";
 import type { PanelState } from "./hooks/index.js";
 import { usePanelState } from "./hooks/index.js";

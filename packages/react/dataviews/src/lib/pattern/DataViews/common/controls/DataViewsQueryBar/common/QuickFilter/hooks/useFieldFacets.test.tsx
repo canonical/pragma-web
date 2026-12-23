@@ -9,9 +9,9 @@ import {
 } from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { QuickHost } from "../../../../../../../../../../testing/index.js";
 import {
   createQuickFilterProvider,
+  type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../testing/index.js";

@@ -1,8 +1,8 @@
+import { machines } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   createFacetedFleet,
-  machines,
   silenceRenderErrors,
 } from "../../../../../../../testing/index.js";
 import DataViews from "../../../Provider.js";

@@ -1,13 +1,13 @@
 import type { DataViewsProvider } from "@canonical/dataviews-core";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   type Machine,
   type MachineFields,
-  silenceRenderErrors,
-} from "../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { silenceRenderErrors } from "../../../../../../testing/index.js";
 import RecordList from "./RecordList.js";
 
 describe("RecordList", () => {

@@ -1,5 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+// Namespaces: a story loads this entry in a browser, where naming a member of a
+// Node module in an import throws.
+import * as files from "node:fs";
+import * as paths from "node:path";
 import judgeExports from "./judgeExports.js";
 import listExports from "./listExports.js";
 import readFileRole from "./readFileRole.js";
@@ -22,18 +24,18 @@ function listColocatedTests(
 
 /** Judge every source file under one folder, depth first, into `findings`. */
 function judgeFolder(root: string, folder: string, findings: string[]): void {
-  const entries = readdirSync(folder, { withFileTypes: true });
+  const entries = files.readdirSync(folder, { withFileTypes: true });
   const siblings = entries.map((entry) => entry.name);
   for (const entry of entries) {
-    const path = join(folder, entry.name);
-    const file = relative(root, path).split(sep).join("/");
+    const path = paths.join(folder, entry.name);
+    const file = paths.relative(root, path).split(paths.sep).join("/");
     if (entry.isDirectory()) {
       judgeFolder(root, path, findings);
     } else if (TYPES_TEST.test(entry.name)) {
       findings.push(`${file} types-test`);
     } else if (readFileRole(entry.name) === "source") {
       const stem = entry.name.replace(/\.tsx?$/, "");
-      const exports = listExports(readFileSync(path, "utf8"));
+      const exports = listExports(files.readFileSync(path, "utf8"));
       for (const finding of judgeExports(stem, exports)) {
         findings.push(`${file} export:${finding}`);
       }
@@ -52,7 +54,10 @@ function judgeFolder(root: string, folder: string, findings: string[]): void {
       if (isPureType) {
         // A pure type file gets no test: one beside it is a type test.
         for (const name of tests) {
-          const test = relative(root, join(folder, name)).split(sep).join("/");
+          const test = paths
+            .relative(root, paths.join(folder, name))
+            .split(paths.sep)
+            .join("/");
           findings.push(`${test} types-test`);
         }
       } else if (tests.length === 0) {
@@ -78,8 +83,8 @@ export default function listFileRuleFindings(
 ): readonly string[] {
   const findings: string[] = [];
   for (const top of ["src", "testing"]) {
-    const folder = join(packageRoot, top);
-    if (existsSync(folder)) {
+    const folder = paths.join(packageRoot, top);
+    if (files.existsSync(folder)) {
       judgeFolder(packageRoot, folder, findings);
     }
   }

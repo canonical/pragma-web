@@ -2,9 +2,11 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { workloadCollection } from "../src/storybook/workloads/index.js";
+import {
+  type Workload,
+  workloadCollection,
+} from "@canonical/dataviews-core/testing";
 import { WORKLOAD_RECORDS } from "./fixtures.js";
-import type { Workload } from "./types.js";
 
 /**
  * A provider over the workload collection, and the local source answering

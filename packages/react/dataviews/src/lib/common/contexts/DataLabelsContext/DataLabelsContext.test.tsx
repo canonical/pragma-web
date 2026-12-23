@@ -1,8 +1,8 @@
 import { resolveLabels } from "@canonical/dataviews-core/bindings";
+import { machines } from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import { useContext } from "react";
 import { describe, expect, it } from "vitest";
-import { machines } from "../../../../../testing/index.js";
 import DataLabelsContext from "./DataLabelsContext.js";
 
 describe("DataLabelsContext", () => {

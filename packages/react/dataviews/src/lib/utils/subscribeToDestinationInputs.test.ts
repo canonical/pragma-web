@@ -1,7 +1,7 @@
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../testing/index.js";
 import subscribeToDestinationInputs from "./subscribeToDestinationInputs.js";
 
 describe("subscribeToDestinationInputs", () => {

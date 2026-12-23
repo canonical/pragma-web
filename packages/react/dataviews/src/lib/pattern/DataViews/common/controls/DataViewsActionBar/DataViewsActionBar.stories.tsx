@@ -4,6 +4,11 @@ import {
   type Source,
   type VisitState,
 } from "@canonical/dataviews-core";
+import {
+  type Machine,
+  machineCollection,
+  storyMachines,
+} from "@canonical/dataviews-core/testing";
 import { Button, type ButtonProps } from "@canonical/react-ds-global";
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement, ReactNode } from "react";
@@ -12,12 +17,7 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
-import type { Machine } from "../../../../../../storybook/machines/index.js";
-import {
-  machineCollection,
-  showConsumerCode,
-  storyMachines,
-} from "../../../../../../storybook/machines/index.js";
+import { showConsumerCode } from "../../../../../../storybook/machines/index.js";
 import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { useDataViews } from "../../../hooks/index.js";
 import { DataViewsTable } from "../../../index.js";

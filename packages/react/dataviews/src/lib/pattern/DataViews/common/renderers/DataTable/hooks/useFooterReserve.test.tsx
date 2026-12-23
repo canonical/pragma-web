@@ -2,12 +2,12 @@
  * The footer's reserve: the footer's measured height, written onto the
  * frame while the footer is drawn, and taken off again when it goes.
  */
-import { renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   installResizeObserverStandIn,
   type ResizeObserverStandIn,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import useFooterReserve from "./useFooterReserve.js";
 
 const RESERVE = "--data-table-footer-reserve";

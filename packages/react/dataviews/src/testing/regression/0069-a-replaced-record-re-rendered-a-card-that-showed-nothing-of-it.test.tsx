@@ -6,10 +6,13 @@
  * replaced without changing what it is called re-renders nothing.
  */
 
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildPage,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import type {
   DisplayField,
   DisplayFieldCellProps,

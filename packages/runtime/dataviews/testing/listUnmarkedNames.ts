@@ -1,5 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+// Namespaces: a story loads this entry in a browser, where naming a member of a
+// Node module in an import throws.
+import * as files from "node:fs";
+import * as paths from "node:path";
 import listExports from "./listExports.js";
 import listReexportAliases from "./listReexportAliases.js";
 import readDeclarationDoc from "./readDeclarationDoc.js";
@@ -8,14 +10,14 @@ import readFileRole from "./readFileRole.js";
 
 /** Every source file's text under one folder, depth first, by its path. */
 function readSources(folder: string): [string, string][] {
-  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(folder, entry.name);
+  return files.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const path = paths.join(folder, entry.name);
     if (entry.isDirectory()) {
       return readSources(path);
     }
     return readFileRole(entry.name) === "source" ||
       readFileRole(entry.name) === "barrel"
-      ? [[path, readFileSync(path, "utf8")] as [string, string]]
+      ? [[path, files.readFileSync(path, "utf8")] as [string, string]]
       : [];
   });
 }
@@ -64,8 +66,9 @@ export default function listUnmarkedNames(
   folder: string,
 ): readonly string[] {
   const sources = new Map(readSources(folder));
-  const names = listExports(readFileSync(barrel, "utf8")).flatMap((record) =>
-    record.name === null || record.name === "*" ? [] : [record.name],
+  const names = listExports(files.readFileSync(barrel, "utf8")).flatMap(
+    (record) =>
+      record.name === null || record.name === "*" ? [] : [record.name],
   );
   return [...new Set(names)]
     .filter((name) => {

@@ -1,8 +1,8 @@
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { Button } from "@canonical/react-ds-global";
 import { render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { withDropdownMenu } from "../src/lib/common/DropdownButtonStandIn/index.js";
-import installPopoverStandIn from "./installPopoverStandIn.js";
 import openMenuFrom from "./openMenuFrom.js";
 
 const Actions = withDropdownMenu(Button);

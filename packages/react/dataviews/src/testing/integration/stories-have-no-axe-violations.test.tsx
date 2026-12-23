@@ -3,6 +3,7 @@
  * nothing out, so contrast is left to a browser.
  */
 
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
 import { render } from "@testing-library/react";
 import { afterAll, beforeAll, describe, it } from "vitest";
@@ -10,7 +11,6 @@ import preview from "../../../.storybook/preview.js";
 import {
   expectNoAxeViolations,
   FACETED_FILTER_STORIES,
-  installPopoverStandIn,
   serveMockApi,
 } from "../../../testing/index.js";
 import * as graphqlStories from "../../docs/data-sources/Graphql.stories.js";
@@ -33,10 +33,7 @@ import * as dataChartWithTableStories from "../../lib/pattern/DataViews/common/r
 import * as tableStories from "../../lib/pattern/DataViews/common/renderers/DataTable/DataTable.stories.js";
 import * as rootStories from "../../lib/pattern/DataViews/DataViews.stories.js";
 import * as settingsStories from "../../lib/subcomponent/DataTableSettingsMenu/DataTableSettingsMenu.stories.js";
-import {
-  createGraphQLHandlers,
-  createRestHandlers,
-} from "../../storybook/machines/api/index.js";
+import createExampleHandlers from "../../storybook/machines/createExampleHandlers.js";
 
 // The package's own preview, as Storybook applies it, so every story here
 // renders with the parameters and annotations it has in Storybook.
@@ -44,7 +41,7 @@ setProjectAnnotations([preview]);
 
 // Storybook's MSW addon serves the stories' handlers through a service
 // worker, which jsdom lacks: msw/node answers the same handlers here instead.
-serveMockApi([...createRestHandlers(), ...createGraphQLHandlers()]);
+serveMockApi(createExampleHandlers());
 
 /** The composition's stories over a link the provider refused a clause of. */
 const REFUSED_LINK_STORIES: ReadonlySet<string> = new Set([

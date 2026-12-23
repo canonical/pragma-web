@@ -4,6 +4,14 @@ import type {
 } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import {
+  ar,
+  buildMachines,
+  createMachineSource,
+  fr,
+  machineCollection,
+  readHostName,
+} from "@canonical/dataviews-core/testing";
+import {
   createLocaleSource,
   getDirection,
   type Translations,
@@ -26,15 +34,7 @@ import {
 import Component from "../lib/pattern/DataViews/Provider.js";
 import { PaginationBar } from "../lib/subcomponent/PaginationBar/index.js";
 import { withAppScope } from "../storybook/decorators/index.js";
-import ar from "../storybook/locales/ar.js";
-import fr from "../storybook/locales/fr.js";
-import {
-  buildMachines,
-  createMachineSource,
-  machineCollection,
-  readHostName,
-  useMachineProvider,
-} from "../storybook/machines/index.js";
+import { useMachineProvider } from "../storybook/machines/index.js";
 
 const meta = {
   title: "Documentation/Messages and internationalization",

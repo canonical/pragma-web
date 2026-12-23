@@ -1,10 +1,10 @@
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { Button } from "@canonical/react-ds-global";
 import { act } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { installPopoverStandIn } from "../../../../testing/index.js";
 import withDropdownMenu from "./withDropdownMenu.js";
 
 let uninstall: () => void;

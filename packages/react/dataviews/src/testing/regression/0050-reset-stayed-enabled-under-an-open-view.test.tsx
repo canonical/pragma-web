@@ -10,15 +10,17 @@
  * layer alone.
  */
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  createMemoryViewStore,
-  declareMachineOrdering,
   fakeAnnouncerClock,
   installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  createMemoryViewStore,
+  declareMachineOrdering,
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";

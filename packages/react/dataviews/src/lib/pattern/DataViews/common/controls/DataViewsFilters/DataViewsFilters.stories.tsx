@@ -5,25 +5,25 @@ import {
   createRequestNavigation,
   createWindowNavigation,
 } from "@canonical/dataviews-core";
+import {
+  createSourceWithoutCores,
+  type Machine,
+  machineCollection,
+  spareMachineCollection,
+  spareMachines,
+  storyMachines,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useCallback, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import type {
-  Machine,
-  MachineProviderConfig,
-} from "../../../../../../storybook/machines/index.js";
+import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
 import "../../../../../../storybook/noScripts.css";
 import {
-  createSourceWithoutCores,
-  machineCollection,
   showConsumerCode,
-  spareMachineCollection,
-  spareMachines,
-  storyMachines,
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
 import DataViews from "../../../Provider.js";

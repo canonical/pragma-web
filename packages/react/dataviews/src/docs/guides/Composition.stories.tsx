@@ -2,6 +2,7 @@ import {
   createMemoryNavigation,
   type ViewDraft,
 } from "@canonical/dataviews-core";
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -18,7 +19,6 @@ import Component from "../../lib/pattern/DataViews/Provider.js";
 import { withAppScope } from "../../storybook/decorators/index.js";
 import type { MachineProvider } from "../../storybook/machines/index.js";
 import {
-  machineCollection,
   QueryInTheLocation,
   showConsumerCode,
   useMachineProvider,

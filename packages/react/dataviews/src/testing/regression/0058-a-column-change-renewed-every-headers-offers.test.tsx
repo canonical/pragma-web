@@ -12,14 +12,14 @@
  * list, as regression 0014 counts it: a menu given new offers renders again.
  */
 
-import { act, render, screen } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
-  openMenuFrom,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, render, screen } from "@testing-library/react";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { openMenuFrom } from "../../../testing/index.js";
 import MenuList from "../../lib/common/DropdownButtonStandIn/common/MenuList/MenuList.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 

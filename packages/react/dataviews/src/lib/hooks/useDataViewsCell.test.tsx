@@ -4,15 +4,13 @@
  * witness matches, and a cell over another collection, or no cell at all,
  * is refused.
  */
+
 import { createCollection } from "@canonical/dataviews-core";
+import { buildMachine, machines } from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import {
-  buildMachine,
-  createFakeChannel,
-  machines,
-} from "../../../testing/index.js";
+import { createFakeChannel } from "../../../testing/index.js";
 import { CellContext, type CellContextValue } from "../common/index.js";
 import useDataViewsCell from "./useDataViewsCell.js";
 

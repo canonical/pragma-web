@@ -2,6 +2,7 @@
  * A presence's panel over the quick filters' hosts: three radios, each
  * committing at once.
  */
+
 import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
@@ -17,9 +18,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useMemo } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { QuickHost } from "../../../../../../../../../../../testing/index.js";
 import {
   createQuickFilterProvider,
+  type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../../testing/index.js";

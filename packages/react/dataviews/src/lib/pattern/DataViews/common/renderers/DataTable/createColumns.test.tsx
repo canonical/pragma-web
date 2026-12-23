@@ -3,14 +3,14 @@ import {
   createCollection,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, onTestFinished } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  createWorkloadProvider,
   machines,
-} from "../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { createWorkloadProvider } from "../../../../../../../testing/index.js";
 import { readColumnRegistry } from "../../../../../utils/index.js";
 import createColumns from "./createColumns.js";
 import DataTable from "./DataTable.js";

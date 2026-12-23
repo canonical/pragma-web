@@ -11,9 +11,12 @@
  * draws nothing either.
  */
 
+import {
+  buildMachine,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 

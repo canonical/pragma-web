@@ -2,11 +2,14 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  type MachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import buildFleet from "./buildFleet.js";
 import { CHART_FACETS } from "./constants.js";
-import { machines } from "./machines.js";
-import type { FacetedFleetConfig, MachineProvider } from "./types.js";
+import type { FacetedFleetConfig } from "./types.js";
 
 /**
  * A provider over a fleet in the local array source, which counts and

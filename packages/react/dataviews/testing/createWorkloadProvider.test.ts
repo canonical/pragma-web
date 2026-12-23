@@ -1,5 +1,5 @@
+import { workloadCollection } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { workloadCollection } from "../src/storybook/workloads/index.js";
 import createWorkloadProvider from "./createWorkloadProvider.js";
 import elementAt from "./elementAt.js";
 import { WORKLOAD_RECORDS, WORKLOAD_RETYPED } from "./fixtures.js";

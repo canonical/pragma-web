@@ -2,12 +2,14 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
+import {
+  buildMachine,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   deliverRows,
   observeWorkloadRows,
 } from "../../../../../../../../../testing/index.js";

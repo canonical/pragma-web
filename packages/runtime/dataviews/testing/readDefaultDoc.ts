@@ -1,4 +1,6 @@
-import { dirname, join } from "node:path";
+// Namespaces: a story loads this entry in a browser, where naming a member of a
+// Node module in an import throws.
+import * as paths from "node:path";
 import listExports from "./listExports.js";
 import readDeclarationDoc from "./readDeclarationDoc.js";
 
@@ -12,7 +14,7 @@ export default function readDefaultDoc(
   from: string,
   specifier: string,
 ): string | null {
-  const base = join(dirname(from), specifier).replace(/\.js$/, "");
+  const base = paths.join(paths.dirname(from), specifier).replace(/\.js$/, "");
   const text = sources.get(`${base}.ts`) ?? sources.get(`${base}.tsx`) ?? "";
   const declared = listExports(text).find((record) => record.isDefault);
   return readDeclarationDoc(text, declared?.name ?? "");

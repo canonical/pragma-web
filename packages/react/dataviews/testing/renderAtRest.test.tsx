@@ -2,12 +2,12 @@ import {
   createDeferred,
   installFakeClock,
   runFailureHandlers,
+  subscribeToBusy,
 } from "@canonical/dataviews-core/testing";
 import { cleanup, screen } from "@testing-library/react";
 import { type ReactElement, useEffect, useState } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import renderAtRest from "./renderAtRest.js";
-import subscribeToBusy from "./subscribeToBusy.js";
 
 /** Resolve once the render's wait observes it. */
 const listenForWait = (): Promise<void> => {

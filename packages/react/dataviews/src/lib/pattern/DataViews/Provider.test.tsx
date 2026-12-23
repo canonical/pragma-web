@@ -4,16 +4,16 @@
  * through, so two roots over one provider share the query and never a
  * half-typed input.
  */
-import { buildPage } from "@canonical/dataviews-core/testing";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type ReactElement, type ReactNode, StrictMode } from "react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
+  buildPage,
   createMachineProvider,
   type MachineProvider,
   machines,
-} from "../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type ReactElement, type ReactNode, StrictMode } from "react";
+import { describe, expect, it } from "vitest";
 import type { DataTableColumn } from "./common/renderers/DataTable/index.js";
 import useDataViewsFilter from "./hooks/useDataViewsFilter.js";
 import { DataViewsPagination, DataViewsTable } from "./index.js";

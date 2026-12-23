@@ -1,9 +1,9 @@
-import { buildPage } from "@canonical/dataviews-core/testing";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
+  buildPage,
   createMachineProvider,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { describe, expect, it } from "vitest";
 import readAnswerCount from "./readAnswerCount.js";
 
 /** A provider settled on a page of two machines. */

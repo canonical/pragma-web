@@ -1,8 +1,8 @@
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import SummaryButton from "./SummaryButton.js";
 import type { SummaryButtonProps } from "./types.js";

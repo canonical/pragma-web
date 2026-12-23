@@ -1,9 +1,13 @@
 import { createDataViewsProvider } from "@canonical/dataviews-core";
-import type { ManualSource } from "@canonical/dataviews-core/testing";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createManualSource,
+  type Machine,
+  type MachineProvider,
+  type ManualSource,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { CHART_FACETS } from "./constants.js";
-import { MACHINE_CAPABILITIES, machines } from "./machines.js";
-import type { Machine, MachineProvider } from "./types.js";
+import { MACHINE_CAPABILITIES } from "./fixtures.js";
 
 /**
  * A provider over a manual source that declares the status and cores facets,

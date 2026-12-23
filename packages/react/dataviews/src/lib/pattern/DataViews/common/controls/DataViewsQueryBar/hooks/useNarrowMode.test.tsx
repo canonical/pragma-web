@@ -2,13 +2,13 @@
  * Narrow mode: the container's width followed, and the stop and focus moved
  * off the hidden chips as the bar narrows.
  */
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type ReactElement, useRef } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   installResizeObserverStandIn,
   type ResizeObserverStandIn,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type ReactElement, useRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import useNarrowMode from "./useNarrowMode.js";
 
 /** A bar's shape: a chip list and an entry, saying whether it is narrow. */

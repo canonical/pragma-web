@@ -1,9 +1,7 @@
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import {
-  createFakeChannel,
-  createMachineProvider,
-} from "../../../../../../../../../testing/index.js";
+import { createFakeChannel } from "../../../../../../../../../testing/index.js";
 import SelectAllOnPage from "./SelectAllOnPage.js";
 
 /** The control over a page of two identities, with the collection's selection. */

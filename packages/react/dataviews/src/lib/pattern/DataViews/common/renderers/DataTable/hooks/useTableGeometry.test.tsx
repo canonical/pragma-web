@@ -4,14 +4,15 @@
  * after, the room the reserving cells take, a live resize's preview, and
  * the space past a last column that cannot grow staying the table's.
  */
+
 import {
   type ColumnToSize,
   createColumnLayout,
   createGridInteraction,
 } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../testing/index.js";
 import useTableGeometry from "./useTableGeometry.js";
 
 /** An element whose layout width is `width`, as jsdom measures nothing. */

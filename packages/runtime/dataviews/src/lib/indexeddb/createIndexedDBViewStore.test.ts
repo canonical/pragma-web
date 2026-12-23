@@ -64,6 +64,14 @@ const failed = {
   presentation: {},
 };
 
+/** Close a connection as the platform would. */
+const closeAsPlatform = (
+  connection: InstanceType<typeof IDBDatabase> | undefined,
+): void => {
+  // @ts-expect-error The published type asks for the connection's class.
+  forceCloseDatabase(connection);
+};
+
 /** The saved view, or a failure naming what came back instead. */
 const readSaved = (outcome: { readonly status: string }): SavedView => {
   if (!("view" in outcome) || outcome.status !== "saved") {
@@ -660,7 +668,7 @@ describe("createIndexedDBViewStore", () => {
       let deletes = 0;
       vi.spyOn(IDBObjectStore.prototype, "delete").mockImplementation(function (
         this: InstanceType<typeof IDBObjectStore>,
-        key: unknown,
+        key: IDBValidKey | IDBKeyRange,
       ) {
         deletes += 1;
         if (deletes === 2) {
@@ -817,7 +825,7 @@ describe("createIndexedDBViewStore", () => {
 
     it("reopens on the next call after the platform closes the connection", async () => {
       const indexedDB = new IDBFactory();
-      const connections: unknown[] = [];
+      const connections: InstanceType<typeof IDBDatabase>[] = [];
       const store = openStoreOver({
         open(name, version) {
           const request = indexedDB.open(name, version);
@@ -828,7 +836,7 @@ describe("createIndexedDBViewStore", () => {
         },
       });
       await store.create(failed);
-      forceCloseDatabase(connections.at(0));
+      closeAsPlatform(connections.at(0));
       expect((await store.list()).views).toHaveLength(1);
       expect(connections).toHaveLength(2);
     });
@@ -1010,7 +1018,7 @@ describe("createIndexedDBViewStore", () => {
       await expect(reading).rejects.toThrow(/^view storage is unavailable: /);
 
       const fresh = new IDBFactory();
-      const connections: unknown[] = [];
+      const connections: InstanceType<typeof IDBDatabase>[] = [];
       const closing = openStoreOver({
         open(name, version) {
           const request = fresh.open(name, version);
@@ -1023,7 +1031,7 @@ describe("createIndexedDBViewStore", () => {
       await closing.list();
       closing.dispose();
       await vi.waitFor(() => expect(connections).toHaveLength(1));
-      forceCloseDatabase(connections.at(0));
+      closeAsPlatform(connections.at(0));
       await expect(closing.list()).rejects.toThrow("disposed");
     });
   });

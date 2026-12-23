@@ -4,10 +4,14 @@
  * is never asked, since observing happens in an effect the server does not
  * run.
  */
+
 import { createMemoryNavigation } from "@canonical/dataviews-core";
+import {
+  createMachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { createMachineProvider, machines } from "../../../../testing/index.js";
 import { useDataViewsValue } from "../../hooks/index.js";
 import useDataViews from "./hooks/useDataViews.js";
 import useDataViewsFilter from "./hooks/useDataViewsFilter.js";

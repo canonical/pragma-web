@@ -8,10 +8,13 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { buildFleet, machines } from "../../../../testing/index.js";
+import { buildFleet } from "../../../../testing/index.js";
 import { ConnectedDataCards as DataCards } from "../../pattern/DataViews/common/renderers/DataCards/index.js";
 import type { DataTableColumn } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";

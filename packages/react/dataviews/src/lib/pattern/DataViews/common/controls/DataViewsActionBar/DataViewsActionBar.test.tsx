@@ -2,13 +2,13 @@
  * The connected action bar: it reads the root's selection, shows only while
  * something is selected, and clears it.
  */
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { createRef, StrictMode } from "react";
-import { describe, expect, it, vi } from "vitest";
 import {
   createMachineProvider,
   type MachineProvider,
-} from "../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { createRef, StrictMode } from "react";
+import { describe, expect, it, vi } from "vitest";
 import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import DataViewsActionBar from "./DataViewsActionBar.js";

@@ -2,12 +2,12 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, onTestFinished } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-} from "../../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, onTestFinished } from "vitest";
 import type { DisplayField } from "../../../../../../../common/index.js";
 import CardList from "./CardList.js";
 

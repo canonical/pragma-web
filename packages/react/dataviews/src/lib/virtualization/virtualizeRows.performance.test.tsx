@@ -6,14 +6,15 @@
  * mounting that leaves nothing subscribed. Layout, paint and latency need
  * a browser and are not measured here.
  */
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
   buildMachine,
   createMachineProvider,
-  elementAt,
   type Machine,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { elementAt } from "../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../common/index.js";
 import {
   DataTable,

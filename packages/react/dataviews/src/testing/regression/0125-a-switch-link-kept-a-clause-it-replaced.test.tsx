@@ -19,14 +19,12 @@ import {
 import {
   createManualSource,
   createRecordingNavigation,
+  type Machine,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  COUNTED_EXACTLY,
-  type Machine,
-  machines,
-} from "../../../testing/index.js";
+import { COUNTED_EXACTLY } from "../../../testing/index.js";
 import { DataViewsFilters } from "../../lib/pattern/DataViews/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
 

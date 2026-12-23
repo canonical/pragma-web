@@ -4,19 +4,20 @@
  * own record, its applied value follows the field's kind, and it
  * re-renders for its own filter and nothing else.
  */
+
 import {
   createCollection,
   type PredicateOperator,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { act, renderHook } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
 import {
   createMachineProvider,
   type MachineFixture,
   machines,
-} from "../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
 import DataViews from "../Provider.js";
 import useDataViewsFilter from "./useDataViewsFilter.js";
 

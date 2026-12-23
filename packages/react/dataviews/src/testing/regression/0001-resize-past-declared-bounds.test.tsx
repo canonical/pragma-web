@@ -10,13 +10,13 @@
  */
 
 import { declareCapabilities } from "@canonical/dataviews-core";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   machines,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 afterEach(cleanup);

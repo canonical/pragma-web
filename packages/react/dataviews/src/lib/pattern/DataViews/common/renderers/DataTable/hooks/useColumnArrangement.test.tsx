@@ -3,9 +3,9 @@
  * stored order, less the hidden ones, held at one reference while they are
  * the same.
  */
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../../../testing/index.js";
 import type { DataTableColumn } from "../common/index.js";
 import useColumnArrangement from "./useColumnArrangement.js";
 

@@ -6,9 +6,9 @@ import {
   createRowScopes,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
+import { buildMachine, machines } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, machines } from "../../../../../../testing/index.js";
 import RecordItem from "./RecordItem.js";
 
 const english = resolveMessages();

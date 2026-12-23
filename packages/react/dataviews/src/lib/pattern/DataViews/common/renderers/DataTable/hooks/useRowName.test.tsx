@@ -2,13 +2,13 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  deliverRows,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { deliverRows } from "../../../../../../../../testing/index.js";
 import useRowName from "./useRowName.js";
 
 /** One delivered machine's channels, each of its fields observed. */

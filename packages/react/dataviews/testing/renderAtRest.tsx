@@ -1,4 +1,7 @@
-import { waitForState } from "@canonical/dataviews-core/testing";
+import {
+  subscribeToBusy,
+  waitForState,
+} from "@canonical/dataviews-core/testing";
 import {
   act,
   getConfig,
@@ -7,7 +10,6 @@ import {
 } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { vi } from "vitest";
-import subscribeToBusy from "./subscribeToBusy.js";
 
 /**
  * Render `ui`, then resolve once its container holds no element marked

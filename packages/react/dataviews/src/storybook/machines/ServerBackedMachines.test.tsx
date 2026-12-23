@@ -1,7 +1,7 @@
+import { createMachineSource } from "@canonical/dataviews-core/testing";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { SERVER_BACKED_PARTS } from "./constants.js";
-import createMachineSource from "./createMachineSource.js";
 import ServerBackedMachines from "./ServerBackedMachines.js";
 
 describe("ServerBackedMachines", () => {

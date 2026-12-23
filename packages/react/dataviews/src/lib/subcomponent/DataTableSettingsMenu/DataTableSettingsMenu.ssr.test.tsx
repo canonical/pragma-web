@@ -6,13 +6,13 @@
  */
 
 import { resolveColumnArrangement } from "@canonical/dataviews-core/bindings";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
-import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-} from "../../../../testing/index.js";
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
 import type { DataTableColumn } from "../../pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataViews, DataViewsTable } from "../../pattern/DataViews/index.js";
 import { DataTableSettingsMenu } from "./index.js";

@@ -1,13 +1,13 @@
 import type { Query, SourceRefusal } from "@canonical/dataviews-core";
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildPage,
+  createMachineProvider,
+  type MachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { describe, expect, it } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  type MachineProvider,
-} from "../../../../../../testing/index.js";
 import ScopedRecordList from "./ScopedRecordList.js";
 import type { RecordListOwnProps } from "./types.js";
 

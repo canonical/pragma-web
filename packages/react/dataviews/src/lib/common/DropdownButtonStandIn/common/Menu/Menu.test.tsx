@@ -1,4 +1,5 @@
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { Button } from "@canonical/react-ds-global";
 import {
   act,
@@ -8,7 +9,6 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { installPopoverStandIn } from "../../../../../../testing/index.js";
 import withDropdownMenu from "../../withDropdownMenu.js";
 import type { PanelState } from "../Panel/hooks/index.js";
 import Menu from "./Menu.js";

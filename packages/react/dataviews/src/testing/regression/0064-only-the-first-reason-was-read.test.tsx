@@ -8,13 +8,15 @@
  * every one is said together, as a refused filter reports its own.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
   fakeAnnouncerClock,
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  declareMachineOrdering,
   readAnnouncements,
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";

@@ -3,23 +3,24 @@
  * given and through the announcer it is given, never resolving its own,
  * and takes its root's native props.
  */
+
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import {
   resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
-import { createStandInViewStore } from "@canonical/dataviews-core/testing";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { createRef } from "react";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
+  createStandInViewStore,
   installPopoverStandIn,
   installResizeObserverStandIn,
   machines,
-  openMenuFrom,
-} from "../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { createRef } from "react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { openMenuFrom } from "../../../../../../../testing/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import type { DataTableColumn } from "./common/index.js";
 import ScopedDataTable from "./ScopedDataTable.js";

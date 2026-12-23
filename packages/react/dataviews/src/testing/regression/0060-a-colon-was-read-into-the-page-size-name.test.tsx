@@ -6,9 +6,9 @@
  * where the table counts rows.
  */
 
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../testing/index.js";
 import { PaginationBar } from "../../lib/subcomponent/PaginationBar/index.js";
 
 describe("regression 0060 — a colon was read into the page size name", () => {

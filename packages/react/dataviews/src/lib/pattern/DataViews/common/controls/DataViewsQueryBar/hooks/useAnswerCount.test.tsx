@@ -2,14 +2,14 @@
  * The live count of the records the applied query matches.
  */
 
-import { buildPage } from "@canonical/dataviews-core/testing";
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
-  createFakeChannel,
+  buildPage,
   createMachineProvider,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { createFakeChannel } from "../../../../../../../../testing/index.js";
 import useAnswerCount from "./useAnswerCount.js";
 
 /** The hook over an observed provider. */

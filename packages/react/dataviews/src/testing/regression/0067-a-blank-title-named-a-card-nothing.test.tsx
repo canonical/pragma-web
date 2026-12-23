@@ -5,9 +5,12 @@
  * itself had no name at all.
  */
 
+import {
+  buildMachine,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import type { DisplayField } from "../../lib/common/index.js";
 import { DataCards } from "../../lib/pattern/DataViews/common/renderers/DataCards/index.js";
 

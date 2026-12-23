@@ -4,16 +4,17 @@
  * Pointer previews are coalesced to one publication per animation frame.
  * A press that does not travel places the edge with the next press.
  */
+
 import {
   type ColumnLayout,
   createColumnLayout,
   createGridInteraction,
   type GridInteraction,
 } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { CSSProperties, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import ResizeHandle from "./ResizeHandle.js";
 
 /** A layout over a fresh provider's preferences, kept in memory. */

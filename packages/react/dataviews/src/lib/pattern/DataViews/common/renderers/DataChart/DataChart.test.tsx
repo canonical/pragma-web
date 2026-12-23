@@ -8,6 +8,10 @@ import {
   assertInvariant,
   resolveDisplayStatus,
 } from "@canonical/dataviews-core/bindings";
+import {
+  createMachineProvider,
+  type MachineProvider as Provider,
+} from "@canonical/dataviews-core/testing";
 import { act, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -16,11 +20,9 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   createFacetedFleet,
   createFacetedManual,
-  createMachineProvider,
   deliverFacets,
   expectNoAxeViolations,
   type MemoryRecord,
-  type MachineProvider as Provider,
   silenceRenderErrors,
 } from "../../../../../../../testing/index.js";
 import DataChart from "./DataChart.js";

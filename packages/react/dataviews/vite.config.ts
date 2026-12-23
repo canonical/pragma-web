@@ -12,14 +12,13 @@ const plugins: any[] = [react()];
 const testConfig = reactTestConfig({
   glob: "test",
   ssr: true,
-  // Unmeasured: stories, tests, types and the keyboard suites.
+  // Unmeasured: stories, tests and types.
   coverage: {
     include: ["src/**/*.{ts,tsx}", "testing/**/*.{ts,tsx}"],
     exclude: [
       "**/*.stories.{ts,tsx}",
       "testing/**/*.d.ts",
       "testing/**/*.test.{ts,tsx}",
-      "testing/keyboard/**",
       "testing/playwright.config.ts",
       "testing/types.ts",
     ],

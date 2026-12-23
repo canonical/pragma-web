@@ -1,3 +1,4 @@
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderDecorated } from "../../../testing/index.js";
@@ -5,7 +6,6 @@ import {
   DataViewsSearch,
   DataViewsTable,
 } from "../../lib/pattern/DataViews/index.js";
-import { machineCollection } from "../machines/index.js";
 import withMachineRoot from "./withMachineRoot.js";
 
 describe("withMachineRoot", () => {

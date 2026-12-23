@@ -2,8 +2,8 @@ import {
   createFilterInputs,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../testing/index.js";
 import findFilterHandle from "./findFilterHandle.js";
 
 /** The filter records one root would build over the machine provider. */

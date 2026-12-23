@@ -1,10 +1,10 @@
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps, ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   type MachineProvider,
-  machineCollection,
   showConsumerCode,
   useMachineProvider,
 } from "../../../storybook/machines/index.js";

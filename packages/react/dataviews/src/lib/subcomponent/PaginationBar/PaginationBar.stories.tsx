@@ -1,3 +1,10 @@
+import {
+  createAddressedNavigation,
+  createPendingSource,
+  createUncountedSource,
+  type Machine,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
@@ -7,16 +14,11 @@ import {
 } from "../../../storybook/decorators/index.js";
 import getHiddenButton from "../../../storybook/getHiddenButton.js";
 import type {
-  Machine,
   MachineFields,
   MachineProvider,
   MachineProviderConfig,
 } from "../../../storybook/machines/index.js";
 import {
-  createAddressedNavigation,
-  createPendingSource,
-  createUncountedSource,
-  machineCollection,
   showConsumerCode,
   useMachineProvider,
 } from "../../../storybook/machines/index.js";

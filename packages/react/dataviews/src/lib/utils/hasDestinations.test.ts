@@ -1,7 +1,7 @@
 import { createRequestNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../testing/index.js";
 import hasDestinations from "./hasDestinations.js";
 
 describe("hasDestinations", () => {

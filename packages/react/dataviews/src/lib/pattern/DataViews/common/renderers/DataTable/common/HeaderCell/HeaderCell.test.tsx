@@ -3,10 +3,15 @@
  * renders before and after scripts, how it says the ordering in force, the
  * menu and the resize handle it offers, and where a refusal's reason goes.
  */
+
 import {
   createColumnLayout,
   createGridInteraction,
 } from "@canonical/dataviews-core/bindings";
+import {
+  createMachineProvider,
+  installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import {
@@ -20,8 +25,6 @@ import {
 } from "vitest";
 import {
   type HeaderCellCaseProps as CaseProps,
-  createMachineProvider,
-  installPopoverStandIn,
   openMenuFrom,
 } from "../../../../../../../../../testing/index.js";
 import HeaderCell from "./HeaderCell.js";

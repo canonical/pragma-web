@@ -12,6 +12,11 @@
 
 import { declareCapabilities } from "@canonical/dataviews-core";
 import {
+  buildMachine,
+  createMachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
+import {
   act,
   cleanup,
   fireEvent,
@@ -19,11 +24,6 @@ import {
   screen,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  machines,
-} from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 afterEach(() => {

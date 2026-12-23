@@ -1,7 +1,8 @@
 {
   "extends": "@canonical/typescript-config",
   "compilerOptions": {
-    "lib": ["ES2023", "ES2024.Promise"],
+    // The DOM is for the test entry's stand-ins; the package build leaves it out.
+    "lib": ["ES2023", "ES2024.Promise", "DOM"],
     "exactOptionalPropertyTypes": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,

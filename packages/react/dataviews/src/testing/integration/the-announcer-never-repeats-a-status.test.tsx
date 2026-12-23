@@ -7,17 +7,19 @@
  */
 
 import { createPage, DEFAULT_WINDOW } from "@canonical/dataviews-core";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactElement } from "react";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  createMemoryViewStore,
   fakeAnnouncerClock,
   installPopoverStandIn,
   type Machine,
   type MachineProvider,
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  createMemoryViewStore,
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";

@@ -2,12 +2,12 @@ import {
   createFilterInputs,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { describe, expect, it } from "vitest";
 import {
   createMachineProvider,
   machines,
-  RACK_COLLECTION,
-} from "../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { describe, expect, it } from "vitest";
+import { RACK_COLLECTION } from "../../../../../../testing/index.js";
 import narrowRootScope from "./narrowRootScope.js";
 import widenRootProvider from "./widenRootProvider.js";
 

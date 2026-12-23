@@ -2,12 +2,15 @@ import type {
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import {
+  createMachineProvider,
+  type MachineProviderConfig,
+} from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { useDataViewsRoot } from "../src/lib/pattern/DataViews/hooks/index.js";
 import DataViews from "../src/lib/pattern/DataViews/Provider.js";
-import createMachineProvider from "./createMachineProvider.js";
-import type { MachineProviderConfig, RootedHook } from "./types.js";
+import type { RootedHook } from "./types.js";
 
 /**
  * Render a hook inside a DataViews root over a fresh machine provider, as

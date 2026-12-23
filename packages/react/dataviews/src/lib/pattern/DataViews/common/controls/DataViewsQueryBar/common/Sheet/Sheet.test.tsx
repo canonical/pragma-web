@@ -5,7 +5,11 @@
  */
 
 import type { QueryGroup } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  createMachineProvider,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import {
   act,
   fireEvent,
@@ -16,10 +20,6 @@ import {
 } from "@testing-library/react";
 import { type ReactElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-} from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import { useSheetAnnouncer } from "../../hooks/index.js";
 import { spellInvoker } from "../../utils/index.js";

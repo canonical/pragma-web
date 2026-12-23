@@ -9,14 +9,16 @@
  * says what belongs to that place and nothing of the refusal.
  */
 
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
+  fakeAnnouncerClock,
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
   createMemoryViewStore,
   declareMachineOrdering,
-  fakeAnnouncerClock,
   readAnnouncements,
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";

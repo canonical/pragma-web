@@ -17,10 +17,7 @@ import {
 import * as graphqlStories from "../../docs/data-sources/Graphql.stories.js";
 import * as restStories from "../../docs/data-sources/Rest.stories.js";
 import * as filtersStories from "../../lib/pattern/DataViews/common/controls/DataViewsFilters/DataViewsFilters.stories.js";
-import {
-  createGraphQLHandlers,
-  createRestHandlers,
-} from "../../storybook/machines/api/index.js";
+import createExampleHandlers from "../../storybook/machines/createExampleHandlers.js";
 import {
   readPaginationSummary,
   SERVER_BACKED_PARTS,
@@ -32,7 +29,7 @@ setProjectAnnotations([preview]);
 
 // Storybook's MSW addon serves the stories' handlers through a service
 // worker, which jsdom lacks: msw/node answers the same handlers here instead.
-serveMockApi([...createRestHandlers(), ...createGraphQLHandlers()]);
+serveMockApi(createExampleHandlers());
 
 /** Each story file's composed stories, by the endpoint they reach. */
 const endpoints = {

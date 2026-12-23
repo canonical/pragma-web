@@ -1,3 +1,16 @@
+import {
+  buildMachines,
+  createEmptySource,
+  createFailingSource,
+  createForbiddingSource,
+  createMachineSource,
+  createOneTermSource,
+  createPendingSource,
+  type Machine,
+  machineCollection,
+  readHostName,
+  type SortableField,
+} from "@canonical/dataviews-core/testing";
 import { Icon } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
@@ -10,22 +23,11 @@ import {
   withScrollingFrame,
 } from "../../../../../../storybook/decorators/index.js";
 import type {
-  Machine,
   MachineFields,
   MachineProvider,
   MachineProviderConfig,
-  SortableField,
 } from "../../../../../../storybook/machines/index.js";
 import {
-  buildMachines,
-  createEmptySource,
-  createFailingSource,
-  createForbiddingSource,
-  createMachineSource,
-  createOneTermSource,
-  createPendingSource,
-  machineCollection,
-  readHostName,
   showConsumerCode,
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";

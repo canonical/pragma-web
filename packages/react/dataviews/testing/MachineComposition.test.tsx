@@ -1,7 +1,9 @@
+import {
+  buildMachine,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import buildMachine from "./buildMachine.js";
-import createMachineProvider from "./createMachineProvider.js";
 import MachineComposition from "./MachineComposition.js";
 
 describe("MachineComposition", () => {

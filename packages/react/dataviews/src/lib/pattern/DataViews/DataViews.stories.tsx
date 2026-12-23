@@ -1,4 +1,8 @@
 import type { AnswerState } from "@canonical/dataviews-core";
+import {
+  type Machine,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, waitFor, within } from "storybook/test";
@@ -6,11 +10,7 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../storybook/decorators/index.js";
-import {
-  type Machine,
-  machineCollection,
-  showConsumerCode,
-} from "../../../storybook/machines/index.js";
+import { showConsumerCode } from "../../../storybook/machines/index.js";
 import { useDataViewsValue } from "../../hooks/index.js";
 import { createColumns } from "./common/renderers/DataTable/index.js";
 import { useDataViews } from "./hooks/index.js";

@@ -2,6 +2,10 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
+import {
+  buildMachine,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { act, render, screen, within } from "@testing-library/react";
 import {
   type ComponentProps,
@@ -10,11 +14,7 @@ import {
   type Ref,
 } from "react";
 import { describe, expect, it, onTestFinished } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  deliverRows,
-} from "../../../../../../../../../testing/index.js";
+import { deliverRows } from "../../../../../../../../../testing/index.js";
 import Row from "./Row.js";
 
 const COLUMNS = [

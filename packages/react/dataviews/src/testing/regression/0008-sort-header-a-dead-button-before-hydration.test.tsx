@@ -8,14 +8,14 @@
  */
 
 import { decodeQuery } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
-import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
 import {
   createMachineProvider,
-  declareMachineOrdering,
+  createRecordingNavigation,
   machines,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0008 — a sort header was a dead button before hydration", () => {

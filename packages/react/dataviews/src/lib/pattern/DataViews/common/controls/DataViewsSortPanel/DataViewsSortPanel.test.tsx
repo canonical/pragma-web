@@ -5,19 +5,21 @@
  * states no term.
  */
 
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  createMachineProvider,
+  createRecordingNavigation,
+  fakeAnnouncerClock,
+  type MachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { Profiler } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   declareMachineOrdering,
   expectNoAxeViolations,
-  fakeAnnouncerClock,
-  type MachineProvider,
   readAnnouncements,
 } from "../../../../../../../testing/index.js";
 import * as entry from "../../../../../../index.js";

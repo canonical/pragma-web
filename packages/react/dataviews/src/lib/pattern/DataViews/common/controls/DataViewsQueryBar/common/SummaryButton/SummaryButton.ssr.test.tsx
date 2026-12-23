@@ -1,6 +1,6 @@
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import SummaryButton from "./SummaryButton.js";
 

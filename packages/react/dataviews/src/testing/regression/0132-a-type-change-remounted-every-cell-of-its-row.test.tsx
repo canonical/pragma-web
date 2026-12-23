@@ -3,6 +3,7 @@
  * without remounting them, so a column's own content keeps its state.
  */
 
+import type { Workload } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -11,7 +12,6 @@ import {
   elementAt,
   WORKLOAD_RECORDS,
   WORKLOAD_RETYPED,
-  type Workload,
 } from "../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../lib/common/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";

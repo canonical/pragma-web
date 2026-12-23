@@ -2,10 +2,10 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
+import type { Workload } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { onTestFinished } from "vitest";
 import createWorkloadProvider from "./createWorkloadProvider.js";
-import type { Workload } from "./types.js";
 
 /**
  * A workload provider observed with its rows' scopes over name, image and

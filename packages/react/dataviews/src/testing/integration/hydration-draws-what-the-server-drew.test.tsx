@@ -13,7 +13,10 @@ import {
   createDataViewsProvider,
   type InitialState,
 } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createRecordingNavigation,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
@@ -21,7 +24,6 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildFleet,
   MachineComposition,
-  machines,
   SERVER_RENDER_HREF,
 } from "../../../testing/index.js";
 

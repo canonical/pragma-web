@@ -3,11 +3,8 @@
  * and page sizes of the parts, and the source text written from them.
  */
 
-/** What the stories call the records: machines. */
-export const MACHINE_NOUN = Object.freeze({
-  singular: "machine",
-  plural: "machines",
-});
+import { machineCollection } from "@canonical/dataviews-core/testing";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 /**
  * The machine columns as declared, each headed by its field's label and
@@ -20,6 +17,12 @@ export const SERVER_BACKED_DECLARATIONS = [
   { field: "region", sortable: true },
   { field: "owner", sortable: true },
 ] as const;
+
+/** The server-backed machine columns, over the machine collection. */
+export const SERVER_BACKED_COLUMNS = createColumns({
+  collection: machineCollection,
+  columns: SERVER_BACKED_DECLARATIONS,
+});
 
 /** The machine columns, as source text written from their declarations. */
 export const SERVER_BACKED_COLUMNS_CODE = `const columns = createColumns({
