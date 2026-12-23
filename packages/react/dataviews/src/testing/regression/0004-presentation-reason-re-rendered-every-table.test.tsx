@@ -17,7 +17,10 @@ import { Profiler } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsSavedViews,
+} from "../../lib/pattern/DataViews/index.js";
 
 afterEach(cleanup);
 
@@ -81,7 +84,7 @@ describe("regression 0004 — a presentation reason re-rendered every table", ()
             commits += 1;
           }}
         >
-          <DataViews.SavedViews />
+          <DataViewsSavedViews />
         </Profiler>
       </DataViews>,
     );

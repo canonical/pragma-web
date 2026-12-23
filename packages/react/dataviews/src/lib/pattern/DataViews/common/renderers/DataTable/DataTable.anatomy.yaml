@@ -58,11 +58,11 @@
 #                       live region; a settled outcome — failed, refused, stale,
 #                       refresh-failed, no-access, no-data, no-results — wraps
 #                       its text in `role=status`, a passing state is silent.
-#   settings cell       "DataTable.SettingsMenu" (1.3.1, 2.1.1, 2.4.3, 2.5.7,
+#   settings cell       "DataTableSettingsMenu" (1.3.1, 2.1.1, 2.4.3, 2.5.7,
 #                       4.1.2-4.1.3): present only when the table is given
-#                       `DataTable.SettingsMenu` as its `settings`; the settings
+#                       `DataTableSettingsMenu` as its `settings`; the settings
 #                       menu's own file states its contract
-#   announcement        "DataTable.SettingsMenu", "Column header menu" and the
+#   announcement        "DataTableSettingsMenu", "Column header menu" and the
 #                       sort (4.1.3): one polite live region per root, last
 #                       in the root, coalescing what is said in one moment and
 #                       adding each announcement as a new node, saying what

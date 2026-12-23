@@ -1,14 +1,17 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderDecorated } from "../../../testing/index.js";
-import DataViews from "../../lib/pattern/DataViews/Provider.js";
+import {
+  DataViewsSearch,
+  DataViewsTable,
+} from "../../lib/pattern/DataViews/index.js";
 import { machineCollection } from "../machines/index.js";
 import withMachineRoot from "./withMachineRoot.js";
 
 describe("withMachineRoot", () => {
   it("renders the story inside a root over the machines", async () => {
     renderDecorated(withMachineRoot(), () => (
-      <DataViews.DataTable
+      <DataViewsTable
         id="t"
         columns={[{ id: "name", header: "Host" }]}
         label="Machines"
@@ -21,7 +24,7 @@ describe("withMachineRoot", () => {
   });
 
   it("speaks the story's messages arg", () => {
-    renderDecorated(withMachineRoot(), () => <DataViews.Search />, {
+    renderDecorated(withMachineRoot(), () => <DataViewsSearch />, {
       messages: { search: "Chercher" },
     });
     expect(

@@ -17,7 +17,10 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { CpuRecord as Row } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const collection = createCollection({
   identify: (row: Row) => row.id,
@@ -59,7 +62,7 @@ describe("hydrating filters drawn with facets", () => {
     server.refresh();
     const markup = renderToString(
       <DataViews provider={server}>
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     const container = document.createElement("div");
@@ -81,7 +84,7 @@ describe("hydrating filters drawn with facets", () => {
       const root = hydrateRoot(
         container,
         <DataViews provider={client}>
-          <DataViews.Filters />
+          <DataViewsFilters />
         </DataViews>,
         { onRecoverableError: recovered },
       );

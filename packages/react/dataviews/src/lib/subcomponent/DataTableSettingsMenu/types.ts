@@ -79,7 +79,7 @@ export type SettingsMenuFacts = {
 };
 
 /**
- * Props of `DataTable.SettingsMenu`: an icon button's, less its content,
+ * Props of `DataTableSettingsMenu`: an icon button's, less its content,
  * state and name, which the menu owns, and the keys its menu sets.
  * `className` merges with its own.
  *

@@ -24,7 +24,10 @@ import {
   answerFacetValues,
   type IdentifiedRecord as Owned,
 } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const owned = createCollection({
   identify: (row: Owned) => row.id,
@@ -47,7 +50,7 @@ describe("regression 0043 — flag count computed but never shown", () => {
           facets: ["owner"],
         })}
       >
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     answerFacetValues(manual, "owner", [
@@ -87,7 +90,7 @@ describe("regression 0043 — flag count computed but never shown", () => {
           facets: ["owner"],
         })}
       >
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     const owner = screen.getByRole("radio", { name: "Has a value" });

@@ -25,7 +25,7 @@ import type { DataViewsDataCardsProps } from "./types.js";
 export default function ConnectedDataCards<TRow extends object = RowRecord>(
   props: DataViewsDataCardsProps<TRow>,
 ): ReactElement {
-  const { provider, messages, names } = useDataViewsRoot("DataCards");
+  const { provider, messages, names } = useDataViewsRoot("DataViews.DataCards");
   return (
     <ScopedDataCards
       {...props}

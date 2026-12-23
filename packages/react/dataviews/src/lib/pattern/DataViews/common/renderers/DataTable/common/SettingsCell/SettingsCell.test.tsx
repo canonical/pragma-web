@@ -57,11 +57,11 @@ describe("SettingsCell", () => {
     expect(screen.getByRole("columnheader")).toHaveTextContent("Arrange");
   });
 
-  it("hands its facts to DataTable.SettingsMenu alone: a wrapped menu still throws", () => {
+  it("names the menu as it is imported when it is wrapped", () => {
     silenceRenderErrors();
     const Wrapped = () => <DataTableSettingsMenu />;
     expect(() => mount({ settings: <Wrapped /> })).toThrow(
-      "DataTable.SettingsMenu must be given to a DataTable as its settings",
+      "DataTableSettingsMenu must be given to a DataTable as its settings",
     );
   });
 

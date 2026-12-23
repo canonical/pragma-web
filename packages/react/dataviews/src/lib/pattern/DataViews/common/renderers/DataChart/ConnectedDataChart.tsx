@@ -21,7 +21,7 @@ import type { DataViewsDataChartProps } from "./types.js";
 export default function ConnectedDataChart(
   props: DataViewsDataChartProps,
 ): ReactElement {
-  const { provider, messages, names } = useDataViewsRoot("DataChart");
+  const { provider, messages, names } = useDataViewsRoot("DataViews.DataChart");
   return (
     <ScopedDataChart
       {...props}

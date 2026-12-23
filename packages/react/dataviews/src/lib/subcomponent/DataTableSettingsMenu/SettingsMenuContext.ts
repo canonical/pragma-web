@@ -3,7 +3,7 @@ import type { SettingsMenuFacts } from "./types.js";
 
 /**
  * The menu's facts and commands, which the table's settings cell provides
- * to `DataTable.SettingsMenu` given directly as `settings`; null anywhere
+ * to `DataTableSettingsMenu` given directly as `settings`; null anywhere
  * else.
  */
 const SettingsMenuContext = createContext<SettingsMenuFacts | null>(null);

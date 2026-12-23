@@ -149,18 +149,16 @@ const listItems = (
 };
 
 /**
- * Almost all configurable aspects of the table are available through the
- * table settings menu. This menu provides a centralized interface accessed
- * through a settings wheel (gear) icon button in the table header for
- * column reordering, column pinning, column visibility, and resetting user
- * customizations. It also links to a keyboard shortcuts reference modal.
+ * Almost all configurable aspects of the table are available through the table
+ * settings menu. This menu provides a centralized interface accessed through a
+ * settings wheel (gear) icon button in the table header for column reordering,
+ * column pinning, column visibility, and resetting user customizations. It also
+ * links to a keyboard shortcuts reference modal.
  *
- * This part, `DataTable.SettingsMenu`, is placed in a table as its child,
- * the `settings`: it covers each column's visibility and place and the
- * reset, with no pinning, and reads its columns from the table's settings
- * cell; its table needs an id. Its trigger takes a button's native props.
+ * Given to a table with an `id` as its `settings`; covers visibility, place and
+ * the reset, with no pinning.
  *
- * `import { DataTable } from "@canonical/dataviews-react";`
+ * `import { DataTableSettingsMenu } from "@canonical/dataviews-react";`
  *
  * @implements ds:apps.subcomponent.data_table-settings_menu
  *
@@ -174,7 +172,7 @@ export default function DataTableSettingsMenu({
   const menu = useContext(SettingsMenuContext);
   if (menu === null) {
     throw new Error(
-      "DataTable.SettingsMenu must be given to a DataTable as its settings",
+      "DataTableSettingsMenu must be given to a DataTable as its settings",
     );
   }
   const {

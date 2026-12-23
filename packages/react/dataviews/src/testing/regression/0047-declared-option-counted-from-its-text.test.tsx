@@ -17,7 +17,10 @@ import {
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { TaggedRecord as Tagged } from "../../../testing/index.js";
-import { DataViews } from "../../lib/pattern/DataViews/index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+} from "../../lib/pattern/DataViews/index.js";
 
 const tagged = createCollection({
   identify: (row: Tagged) => row.id,
@@ -41,7 +44,7 @@ describe("regression 0047 — declared option counted from its text", () => {
           facets: ["tag"],
         })}
       >
-        <DataViews.Filters />
+        <DataViewsFilters />
       </DataViews>,
     );
     expect(

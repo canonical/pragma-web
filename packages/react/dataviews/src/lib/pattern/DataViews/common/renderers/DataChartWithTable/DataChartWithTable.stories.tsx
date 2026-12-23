@@ -16,7 +16,7 @@ import {
 } from "../../../../../../storybook/machines/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
-import { DataViews } from "../../../index.js";
+import { DataViewsFilters, DataViewsPagination } from "../../../index.js";
 import type { DataChartProps } from "../DataChart/index.js";
 import { createColumns } from "../DataTable/index.js";
 import Component from "./DataChartWithTable.js";
@@ -182,7 +182,7 @@ export const RangeOrTable: Story = {
 function BesideFiltersMachines(): ReactElement {
   return (
     <>
-      <DataViews.Filters />
+      <DataViewsFilters />
       <ConnectedChartWithTable
         chartProps={statusCounts}
         tableProps={{
@@ -191,7 +191,7 @@ function BesideFiltersMachines(): ReactElement {
           getRowLabel: (row) => row.name,
         }}
       />
-      <DataViews.Pagination sizes={[5, 10]} />
+      <DataViewsPagination sizes={[5, 10]} />
     </>
   );
 }
@@ -219,12 +219,12 @@ import { DataChartWithTable } from "./DataViews/DataChartWithTable.js";`,
     facets: ["status", "cores"],
     declarations: columnsCode,
     render: `<DataViews provider={provider}>
-  <DataViews.Filters />
+  <DataViewsFilters />
   <DataChartWithTable
     chartProps={{ type: "bar", field: "status", label: "Machines by status" }}
     tableProps={{ columns, label: "Machines" }}
   />
-  <DataViews.Pagination sizes={[5, 10]} />
+  <DataViewsPagination sizes={[5, 10]} />
 </DataViews>`,
   }),
   play: async ({ canvas }) => {

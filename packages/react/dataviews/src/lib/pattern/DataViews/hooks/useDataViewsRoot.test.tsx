@@ -15,9 +15,9 @@ describe("useDataViewsRoot", () => {
     expect(result.current.provider).toBe(provider);
   });
 
-  it("throws outside a root, naming the part", () => {
-    expect(() => renderHook(() => useDataViewsRoot("Search"))).toThrow(
-      "DataViews.Search must be used inside a DataViews root",
+  it("throws outside a root, naming the part as it is imported", () => {
+    expect(() => renderHook(() => useDataViewsRoot("DataViewsSearch"))).toThrow(
+      /^DataViewsSearch must be used inside a DataViews root$/,
     );
   });
 });
