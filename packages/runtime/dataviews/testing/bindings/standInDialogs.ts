@@ -58,9 +58,9 @@ const handleEscapeKeyDown = (event: KeyboardEvent): void => {
  * `showModal` focuses the `autofocus` element or the first control, `close`
  * returns the focus to the opener, a button's `commandfor` and `command`
  * open or close the dialog it names, and Escape cancels the modal opened last.
- * A dialog in a shadow root behaves the same. The page behind a modal stays reachable: that
- * it is inert is a browser test's. Does nothing without a DOM, or where
- * dialogs are native.
+ * A dialog in a shadow root behaves the same. The page behind a modal stays
+ * reachable: that it is inert is a browser test's. Does nothing without a
+ * DOM, or where dialogs are native.
  *
  * @note Impure: patches `HTMLDialogElement.prototype` and listens on the
  * document.

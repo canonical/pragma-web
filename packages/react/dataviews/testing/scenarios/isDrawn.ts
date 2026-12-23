@@ -14,8 +14,9 @@ const isReplaced = (element: Element): boolean =>
 /**
  * Whether the places an element stands in are drawn, all the way out: no
  * closed disclosure holds it, its host gives it a slot, it is no fallback of
- * a slot that was given something, and no host is hidden. Whether its own tree hides it is the queries' to say: they read no
- * further than a shadow root.
+ * a slot that was given something, and no host is hidden. Whether its own
+ * tree hides it is the queries' to say: they read no further than a shadow
+ * root.
  */
 export default function isDrawn(element: Element): boolean {
   const parent = findParent(element);
