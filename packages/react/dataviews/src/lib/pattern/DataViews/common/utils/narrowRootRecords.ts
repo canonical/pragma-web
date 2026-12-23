@@ -2,7 +2,7 @@ import type {
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { assertColumnsOver } from "../../../../utils/index.js";
+import { assertColumnsOver } from "@canonical/dataviews-core/bindings";
 import type { ConnectedColumns, ContextOptions } from "../../types.js";
 
 /**

@@ -5,6 +5,7 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   areDisplayStatusesEqual,
+  assertColumnsOver,
   assertInvariant,
   type ColumnToSize,
   createColumnLayout,
@@ -43,11 +44,7 @@ import {
   DataTableSettingsMenu,
   type SettingsMenuFacts,
 } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import {
-  assertColumnsOver,
-  headFields,
-  readFieldName,
-} from "../../../../../utils/index.js";
+import { headFields, readFieldName } from "../../../../../utils/index.js";
 import { VIRTUALIZED } from "../../../../../virtualization/constants.js";
 import type {
   DataTableVirtualization,

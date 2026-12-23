@@ -6,6 +6,7 @@ import type {
 import {
   areDisplayStatusesEqual,
   areListsEqual,
+  assertColumnsOver,
   describeStatus,
   listDisplayEntries,
   readProviderHost,
@@ -24,7 +25,6 @@ import {
 } from "../../../../../hooks/index.js";
 import {
   areDisplayFieldsEqual,
-  assertColumnsOver,
   headFields,
   readFieldName,
 } from "../../../../../utils/index.js";
