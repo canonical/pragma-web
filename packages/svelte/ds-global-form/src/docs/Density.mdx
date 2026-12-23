@@ -167,7 +167,7 @@ disturbing the other. Giving the vertical gap its own block token
 
 ## Control height
 
-A density control's height is **intrinsic**: no `block-size` anywhere. The
+A form control's height is **intrinsic**: no `block-size` anywhere. The
 control's text carries an interior line box (`--control-seat-line`, the cell
 minus one baseline of headroom per side), a seat pad lands its baseline on the
 density _target_ — `round(nearest, height × 2/3, --baseline-height)` — and a
@@ -179,16 +179,9 @@ for the full formula.
 
 <Canvas of={Examples.ButtonAndInput} />
 
-A borderless importance (e.g. a primary button) and a bordered one (a
-secondary) are the same height and seat **identically**, because the border is
-a **constant of the control**: every importance carries the same nominal border
-width, and the borderless variant paints it `transparent` rather than removing
-it (the outline flag toggles the border's colour, never its width). The
-history of getting here is instructive — first the seat subtracted the border
-only when rendered (the borderless primary sat a pixel high), then a nominal
-subtraction papered over a width-toggled border (under intrinsic height the
-primary came out 2px _shorter_). Both bugs had one root: per-importance
-geometry. The constant border removes the fork entirely.
+The exception is the button. The context sets its size, and `.dense` and
+`.comfortable` do not change it. See
+[Seating by Element Type](?path=/docs/documentation-guides-seating-by-element-type--docs).
 
 ## Composition: density and running prose
 

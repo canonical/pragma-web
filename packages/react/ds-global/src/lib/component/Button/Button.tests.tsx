@@ -120,7 +120,10 @@ describe("Button component", () => {
       );
 
       expect(container.querySelector("svg.ds.icon")).toBeInTheDocument();
-      expect(screen.getByRole("button")).toHaveAttribute("aria-label", "Close");
+      const button = screen.getByRole("button");
+      expect(button).toHaveAttribute("aria-label", "Close");
+      // The square is styled from the missing label.
+      expect(button.querySelector(":scope > .label")).toBeNull();
     });
 
     it("wraps the Icon in the icon slot class", () => {

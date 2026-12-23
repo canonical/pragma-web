@@ -171,8 +171,9 @@
       flex: none;
       align-items: center;
       justify-content: center;
-      min-inline-size: var(--dimension-300);
-      min-block-size: var(--dimension-300);
+      inline-size: var(--dimension-300);
+      block-size: var(--dimension-300);
+      margin: 0;
       padding: 0;
       color: inherit;
       text-decoration: none;

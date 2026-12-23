@@ -28,7 +28,7 @@ padding-block-start: var(--seat-before);
 ```
 
 For a `line-height: 1` element (the field label / description / error) the first
-term reduces to `(1em + 1cap) / 2`. For a boxed control the line-height is the
+term reduces to `(1em + 1cap) / 2`. For a boxed form control the line-height is the
 **intrinsic seat's** interior line, `--control-seat-line` — the density cell
 minus one baseline of headroom per side — and a complement pad closes the box to
 exactly the cell with no `block-size` anywhere (see
@@ -78,53 +78,34 @@ reach for the global prose tags.
 
 ## Buttons
 
-**Route: the intrinsic seat, on the button element itself.**
+**Route: the shared control layout, on the button element itself.**
 
-A button sets **no height**. Its label carries the interior line box
-(`line-height: var(--control-seat-line)`), the seat pad lands the baseline on
-the density target — `round(nearest, height × 2/3, --baseline-height)` — and a
-complement pad closes the box to exactly the density cell:
-`border + seat-before + line + seat-after + border = the cell`. An earlier
-revision instead fixed `block-size` to the cell (border-box, `line-height: 1`
-crush); the intrinsic seat replaced it so the height is a *result*, not an
-input, and taller content can never be cropped by a hard-coded height.
+A button sets **no height**. It is one line of body text with the same padding
+above and below, and a margin that closes it to the next grid line. The three
+values come from `@canonical/styles` (`modifiers.density.css`):
+
+```css
+line-height: var(--typography-text-primary-line-height-dimension);
+padding-block: var(--control-padding-block);
+margin-block-end: var(--control-margin-block-end);
+```
+
+`--control-padding-block` is the context's inset plus the offset that puts the
+label's baseline on a grid line. The painted box can therefore end between grid
+lines. The margin makes the space the button occupies a whole number of
+baselines, so whatever follows it starts on the grid.
+
+The context (`.app`, `.site`, `.docs`) sets the size. `.dense` and
+`.comfortable` do not change a button.
 
 <Canvas of={Examples.BorderlessAndBordered} />
 
-### The border, and the two bugs that taught us how it works
+### The border takes no part in the height
 
-A button's border and its label live on the **same element**, so the border
-occupies space above the label and enters the seat as the subtracted
-`border-top` term. Both historical bugs here came from letting the border
-*vary* per importance:
-
-- **Bug one — subtracting the rendered border.** The seat first subtracted
-  `calc(var(--modifier-outline, 0) * var(--button-border-width))` — 0 for a
-  borderless primary, 1px for a bordered secondary. The primary seated a pixel
-  higher; the two importances no longer shared a line. The fix at the time:
-  subtract a **nominal** border for both.
-- **Bug two — rendering a width-toggled border.** The nominal subtraction was
-  still built on sand, because the border *itself* was width-toggled
-  (`border-width: calc(outline × width)`). Under the intrinsic seat — where the
-  border is real layout, not absorbed into a fixed height — the borderless
-  primary became **2px shorter** than the secondary and its label sat a pixel
-  high again.
-
-The structural resolution: the border is a **constant** of the control. Every
-importance carries the same nominal width; the outline flag toggles the border's
-**colour**, never its width:
-
-```css
-border-width: var(--button-border-width);            /* constant, both importances */
-border-color: color-mix(in srgb,
-  var(--modifier-color-border) calc(var(--modifier-outline, 0) * 100%),
-  transparent);
-```
-
-A borderless primary and a bordered secondary are now byte-identical boxes —
-only the paint differs — and the seat subtracts one constant. This is
-load-bearing: reintroducing any per-importance geometry (width toggles,
-importance-conditional seat terms) forks the box model again.
+A borderless primary and a bordered secondary are the same size, and their
+labels share one line. The outline flag selects the border's **colour**, never
+its width, and the border adds nothing to the padding. Any geometry that
+depends on importance would break this.
 
 ---
 
@@ -144,7 +125,7 @@ pads read the *same* variable, so the complement always closes the box to the
 cell.
 
 A single-element chrome — the `<select>`, the `<textarea>` — is simpler still:
-border and text live on one element, so it seats exactly like the button.
+border and text live on one element, so that element takes the whole seat.
 
 <Canvas of={Examples.ButtonAndInput} />
 
@@ -205,7 +186,7 @@ dense's 16px line to 16.8px would knock every row off the grid.
 | --- | --- | --- | --- | --- |
 | Prose / `.editorial` | — (engine-owned) | nearest grid line | — | Not density-seated; snapped line-height keeps every wrapped line on-grid |
 | Field label / description / error | bare text | `round(nearest, h × 2/3)` | 0 | The remaining `line-height: 1` crush seat |
-| Button | the button element | `round(nearest, h × 2/3)` | constant `--button-border-width`, colour-toggled | Intrinsic: no height; box closes to the cell |
+| Button | the button element | next grid line below the inset | takes no part | One body line, equal padding, and a margin that closes to the grid |
 | Input (single-line, composite) | chrome wrapper + inner leaf | `round(nearest, h × 2/3)` | chrome border, folded into the shared `--seat-before` | Line floored at `1.2em` (the UA `<input>` floor); no drift knob |
 | Select | the element | `round(nearest, h × 2/3)` | own border | Single-element intrinsic seat; gradient-drawn caret takes the theme colour |
 | Textarea | the element | first row on target | own border | Same seat, N rows: `--control-seat-line` is a whole multiple, so the invariant comes free |

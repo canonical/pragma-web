@@ -13,9 +13,8 @@
  * textarea) — sizing their boxes to the density cell and seating their text on the
  * 4px grid. The --form-* token mapping lives in frame.css.
  *
- * NB the BUTTON is a ds-global component, so its density seat lives in ds-global
- * (Button/styles.css), reading the same shared --density-* primitives — an app
- * that ships ds-global without the form package still gets a seated button.
+ * NB the BUTTON is a ds-global component with its own layout, the shared
+ * --control-* properties in modifiers.density.css (see Button/styles.css).
  *
  * Text baseline sits on the density target — round(nearest, height × 2/3) — so
  * every control shares one baseline index. Controls use the INTRINSIC seat from
@@ -57,7 +56,7 @@
     font-family: var(--typography-text-primary-font-family);
   }
 
-  /* The input WRAPPER is the box (like the button element): don't stretch its
+  /* The input WRAPPER is the box: don't stretch its
    * child, top-reference it so the input's own space-before governs. Needs to beat
    * the TextInput's `.ds.input.text { align-items: stretch }` (0,3,0). */
   :is(.comfortable, .dense, .app, .site, .docs) .ds.input.text,
@@ -65,7 +64,7 @@
     align-items: flex-start;
   }
 
-  /* The <input> is the text carrier — treat it exactly like the button label:
+  /* The <input> is the text carrier:
    * same body font tier, and normalised so only the space-before (below) positions
    * its text. (It's content-box with an intrinsic height, so reset that.) */
   :is(.comfortable, .dense, .app, .site, .docs) .ds.input > input {
@@ -236,8 +235,8 @@
   }
 
   /* ── Textarea: many rows of the SAME intrinsic seat ──────────────────────────
-   * The textarea is a single element (it carries the chrome itself), so it seats
-   * like the button: the interior line box is `--control-seat-line` — which is a
+   * The textarea is a single element (it carries the chrome itself), so it takes
+   * the whole seat: the interior line box is `--control-seat-line` — which is a
    * WHOLE baseline multiple in every cell (cell − 2 bU) — so EVERY row advances
    * one grid interval, not just the first. The complement pad closes the box so
    * border + seat-before + N·line + seat-after + border ends on a grid line for

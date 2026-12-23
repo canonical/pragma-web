@@ -139,8 +139,8 @@ model.
 
 - **Controls** — seated by the **density model** on the density _target_ line
   (`round(nearest, height × 2/3, baseline)`, as worked above). This is what
-  makes a 32px button's label and a 32px input's value share one line. Boxed
-  controls (the button, the single-line input) use the **intrinsic seat**
+  makes a 32px select's value and a 32px input's value share one line. Boxed
+  form controls (the single-line input, the select) use the **intrinsic seat**
   described below — their text carries a real line box that _is_ the control
   interior. The field label / description / error, which are bare text rather
   than boxes, use the simpler `line-height: 1` crush + `--space-before` pad.
@@ -159,8 +159,8 @@ line — controls and prose answer to different seating rules by design.
 
 ## The intrinsic control seat
 
-A boxed control (the button, the single-line input chrome) does **not** set a
-height. Its height _emerges_: the text's own line box is the control interior,
+A boxed form control (the single-line input chrome, the select) does **not** set
+a height. Its height _emerges_: the text's own line box is the control interior,
 and border + padding + line-height add up to exactly the density cell.
 
 The shared styles layer (`@canonical/styles`, `modifiers.density.css`) exports
@@ -205,20 +205,16 @@ the element that applies the seat. (`--seat-before` is rounded to ¼px so the pa
 is exactly representable in the browser's 1/64px layout units; the fractional
 cap term otherwise leaves ~1/60px residues on the box height.)
 
+A button does not use this seat. It uses the shared control layout, described in
+[Seating by Element Type](?path=/docs/documentation-guides-seating-by-element-type--docs).
+
 ## The border is always present
 
 For the geometry above to be _one_ formula, the border must be a **constant** of
 the control, not a variant knob: every importance carries the same nominal
 border width, and a "borderless" variant paints it `transparent` rather than
-removing it. The button implements exactly this — its outline flag toggles the
-border's **colour**, never its width:
-
-```css
-border-width: var(--button-border-width);          /* constant, both importances */
-border-color: color-mix(in srgb,
-  var(--modifier-color-border) calc(var(--modifier-outline, 0) * 100%),
-  transparent);
-```
+removing it. The button follows the same rule: its outline flag selects the
+border's **colour**, never its width.
 
 A width-toggled border (an earlier revision multiplied the width by the flag)
 makes the borderless variant 2px shorter and seats its label a pixel high — the
@@ -244,7 +240,7 @@ without a specificity war, and — since the engine snaps prose line-height to a
 whole baseline multiple — wrapped-prose drift is gone as well.
 
 The second ("Stage B", the intrinsic seat above) retired the crush from the
-**boxed** controls too: the button and the single-line input now carry a real
+**boxed** controls too: the single-line input now carries a real
 line box (`--control-seat-line`) instead of `line-height: 1` + a fixed box
 height. The crush survives only on the field label / description / error — bare
 single-line text where it is harmless — and even there it is an implementation

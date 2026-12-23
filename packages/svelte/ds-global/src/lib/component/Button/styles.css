@@ -193,44 +193,30 @@
     }
   }
 
-  /* Density seat: consumes the shared control seat from @canonical/styles
-     (modifiers.density.css) so the box height is intrinsic and lands exactly on
-     the density cell. Lives here, not in ds-global-form, so an app shipping
-     ds-global alone still gets a seated button.
+  /* Block layout: the shared control layout from @canonical/styles
+     (modifiers.density.css). The border is part of the padding, so it does not
+     change the height.
 
-     Order, not specificity, arbitrates against the base rule: every global-tier
-     package shares the `ds.components.global` layer, and escalating this
-     selector would also override other packages' (0,2,0) rules. `:where()`
-     keeps the density-scope gate without adding specificity.
-
-     `.nested` buttons are their own dense scope (the `dense` class is set by the
-     component), so they seat without an ancestor scope. */
-  :where(.comfortable, .dense, .app, .site, .docs) .ds.button,
-  .ds.button:where(.nested) {
-    /* The border is folded in here because a var() in a custom property resolves at its declaring element. Rounded to ¼px to stay on the 1/64px layout grid. */
-    --seat-before: round(
-      nearest,
-      max(
-        0px,
-        calc(var(--control-seat-basis) - var(--button-border-width, 0px))
-      ),
-      0.25px
-    );
-    --seat-after: max(
+     This rule has the base rule's specificity and wins on order: every
+     global-tier package shares the `ds.components.global` layer, and a longer
+     selector would also override other packages' (0,2,0) rules. */
+  .ds.button {
+    --button-padding-block: max(
       0px,
-      calc(
-        var(--density-line-height-effective) -
-        var(--control-seat-line) -
-        var(--seat-before) -
-        2 *
-        var(--button-border-width, 0px)
-      )
+      calc(var(--control-padding-block) - var(--button-border-width))
     );
 
     box-sizing: border-box;
-    block-size: auto;
     align-items: flex-start;
-    line-height: var(--control-seat-line);
-    padding-block: var(--seat-before) var(--seat-after);
+    line-height: var(--typography-text-primary-line-height-dimension);
+    margin-block-end: var(--control-margin-block-end);
+    padding-block: var(--button-padding-block);
+  }
+
+  /* A nested button sits inside another control, which owns the block padding
+     and the closing margin. */
+  .ds.button:where(.nested) {
+    margin-block-end: 0;
+    padding-block: 0;
   }
 }
