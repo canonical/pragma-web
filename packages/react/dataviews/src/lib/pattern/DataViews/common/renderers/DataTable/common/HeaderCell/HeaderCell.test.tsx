@@ -30,12 +30,28 @@ import {
 import HeaderCell from "./HeaderCell.js";
 import type { HeaderCellProps } from "./types.js";
 
-/** No change to the column's place or visibility is on offer. */
-const NONE: HeaderCellProps["offers"] = {
-  hide: false,
-  "move-left": false,
-  "move-right": false,
+/** The name column's menu, as the core lists it. */
+const MENU: NonNullable<HeaderCellProps["heading"]["menu"]> = {
+  sort: [],
+  column: [
+    { id: "hide", label: "Hide column", disabled: false, change: "hide" },
+  ],
 };
+
+/** What activating the name column's heading asks for. */
+const CYCLE = { kind: "cycle", column: "name", field: "name" };
+
+/** The name column's heading. */
+const buildHeading = (
+  parts: Pick<
+    HeaderCellProps["heading"],
+    "appliesTo" | "menu" | "resizable" | "sortable"
+  >,
+): HeaderCellProps["heading"] => ({
+  column: { id: "name", header: "Name" },
+  field: "name",
+  ...parts,
+});
 
 /** The table's header row, as it draws it. */
 const HeaderRow = ({ children }: { readonly children: ReactNode }) => (
@@ -46,7 +62,13 @@ const HeaderRow = ({ children }: { readonly children: ReactNode }) => (
   </table>
 );
 
-const mount = (props: CaseProps = {}) => {
+const mount = ({
+  sortable = false,
+  resizable = false,
+  appliesTo = null,
+  menu = sortable ? MENU : null,
+  ...props
+}: CaseProps = {}) => {
   const layout = createColumnLayout({
     table: "t",
     columns: [{ id: "name", sizing: { kind: "flex", weight: 1, minPx: 50 } }],
@@ -54,8 +76,6 @@ const mount = (props: CaseProps = {}) => {
   });
   const callbacks = {
     onSort: vi.fn(),
-    onPlace: vi.fn(),
-    onRemoveFromSort: vi.fn(),
     onChangeColumn: vi.fn(),
     onClearRefusal: vi.fn(),
     announce: vi.fn(),
@@ -63,20 +83,14 @@ const mount = (props: CaseProps = {}) => {
   const view = render(
     <HeaderRow>
       <HeaderCell
-        column={{ id: "name", header: "Name" }}
-        sortable={false}
-        scope={null}
+        heading={buildHeading({ sortable, resizable, appliesTo, menu })}
         precedence={null}
         primary={false}
         destination={null}
         hydrated
         reason={null}
-        removable={false}
-        hideable={true}
-        offers={NONE}
         columnsReason={null}
         interaction={createGridInteraction(layout)}
-        resizable={false}
         bounds={{ min: 50, max: Number.POSITIVE_INFINITY }}
         width={120}
         labelId="name-label"
@@ -122,9 +136,9 @@ describe("HeaderCell", () => {
       const { onSort } = mount({ sortable: true });
       const sort = screen.getByRole("button", { name: "Name" });
       fireEvent.click(sort);
-      expect(onSort).toHaveBeenLastCalledWith("name", false);
+      expect(onSort).toHaveBeenLastCalledWith({ ...CYCLE, additive: false });
       fireEvent.click(sort, { shiftKey: true });
-      expect(onSort).toHaveBeenLastCalledWith("name", true);
+      expect(onSort).toHaveBeenLastCalledWith({ ...CYCLE, additive: true });
     });
 
     it("adds a further term on Shift with Enter or Space, whose click carries no modifier", () => {
@@ -132,10 +146,10 @@ describe("HeaderCell", () => {
       const sort = screen.getByRole("button", { name: "Name" });
       fireEvent.keyDown(sort, { key: "Enter", shiftKey: true });
       fireEvent.click(sort, { detail: 0 });
-      expect(onSort).toHaveBeenLastCalledWith("name", true);
+      expect(onSort).toHaveBeenLastCalledWith({ ...CYCLE, additive: true });
       fireEvent.keyUp(sort, { key: "Enter" });
       fireEvent.click(sort, { detail: 0 });
-      expect(onSort).toHaveBeenLastCalledWith("name", false);
+      expect(onSort).toHaveBeenLastCalledWith({ ...CYCLE, additive: false });
     });
 
     it("forgets a held Shift once a key other than an activation is pressed, or focus leaves", () => {
@@ -144,11 +158,11 @@ describe("HeaderCell", () => {
       fireEvent.keyDown(sort, { key: " ", shiftKey: true });
       fireEvent.blur(sort);
       fireEvent.click(sort, { detail: 0 });
-      expect(onSort).toHaveBeenLastCalledWith("name", false);
+      expect(onSort).toHaveBeenLastCalledWith({ ...CYCLE, additive: false });
       fireEvent.keyDown(sort, { key: "a", shiftKey: true });
       fireEvent.keyUp(sort, { key: "a" });
       fireEvent.click(sort, { detail: 0 });
-      expect(onSort).toHaveBeenLastCalledWith("name", false);
+      expect(onSort).toHaveBeenLastCalledWith({ ...CYCLE, additive: false });
     });
   });
 
@@ -187,7 +201,7 @@ describe("HeaderCell", () => {
     it("reads the record types it applies to with its control", () => {
       mount({
         sortable: true,
-        scope: ["vm"],
+        appliesTo: "Applies to vm",
         precedence: { direction: "asc", position: 1, count: 1 },
       });
       expect(
@@ -196,7 +210,7 @@ describe("HeaderCell", () => {
     });
 
     it("reads them with a header that has no control of its own", () => {
-      mount({ scope: ["container", "vm"] });
+      mount({ appliesTo: "Applies to container, vm" });
       expect(getHeader()).toHaveAccessibleDescription(
         "Applies to container, vm",
       );
@@ -263,22 +277,22 @@ describe("HeaderCell", () => {
     /** Draw the cell again with these props, as the table does. */
     const redraw = (
       rerender: (ui: ReactNode) => void,
-      props: Partial<HeaderCellProps>,
+      { sortable = true, ...props }: CaseProps,
     ) =>
       rerender(
         <HeaderRow>
           <HeaderCell
-            column={{ id: "name", header: "Name" }}
-            sortable
-            scope={null}
+            heading={buildHeading({
+              sortable,
+              resizable: false,
+              appliesTo: null,
+              menu: null,
+            })}
             precedence={null}
             primary={false}
             destination={null}
             hydrated
             reason={null}
-            removable={false}
-            hideable={true}
-            offers={NONE}
             columnsReason={null}
             interaction={createGridInteraction(
               createColumnLayout({
@@ -288,13 +302,10 @@ describe("HeaderCell", () => {
                   createMachineProvider().provider.store.preferences,
               }),
             )}
-            resizable={false}
             bounds={{ min: 50, max: Number.POSITIVE_INFINITY }}
             width={120}
             labelId="name-label"
             onSort={() => {}}
-            onPlace={() => {}}
-            onRemoveFromSort={() => {}}
             onChangeColumn={() => {}}
             onClearRefusal={() => {}}
             announce={() => {}}
@@ -373,7 +384,7 @@ describe("HeaderCell", () => {
 
   describe("its menu and handle", () => {
     it("offers a menu once scripts run, wherever it has something to do", () => {
-      mount({ offers: { ...NONE, hide: true } });
+      mount({ menu: MENU });
       expect(
         screen.getByRole("button", { name: "Column options for Name" }),
       ).toBeInTheDocument();

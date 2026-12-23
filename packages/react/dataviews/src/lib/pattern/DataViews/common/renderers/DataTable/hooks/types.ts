@@ -4,11 +4,9 @@
  */
 
 import type {
-  DataViewsProvider,
   ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
-  SortDirection,
 } from "@canonical/dataviews-core";
 import type {
   ColumnControls,
@@ -16,18 +14,13 @@ import type {
   GridInteraction,
   ProviderHost,
   RowChannels,
+  SortControls,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
 import type { MachineScope } from "../../../../../../hooks/index.js";
 import type {
-  ColumnChange,
-  ColumnSetting,
-  SettingsDestinations,
-} from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
-import type {
   AnyDataTableColumn,
   HeadedDataTableColumn,
-  SortPrecedence,
 } from "../common/index.js";
 
 /**
@@ -46,42 +39,18 @@ export type UseColumnManagementProps<
   options?: { readonly id?: string | undefined },
 ];
 
-/** The table's column management, as its menus read it. */
-export type UseColumnManagementResult<TColumn extends HeadedDataTableColumn> = {
-  /** The columns as the core holds them, for what follows which are shown. */
-  readonly columns: ColumnControls<TColumn, ReactNode>["state"];
-  /** The columns shown, in order; one list while they are the same. */
-  readonly shown: readonly TColumn[];
-  /** Their widths, a resize's live preview, and what moves an edge. */
-  readonly geometry: ReturnType<
-    ColumnControls<TColumn, ReactNode>["state"]["get"]
-  >["geometry"];
-  /** Every declared column in the arrangement's order, with the changes it takes. */
-  readonly settings: readonly ColumnSetting[];
-  /** Whether a reset would change the viewer's own layer. */
-  readonly resettable: boolean;
-  /**
-   * Why no column can change yet — the view a link opened is still being
-   * listed — or null.
-   */
-  readonly reason: string | null;
-  /**
-   * The changes one shown column takes once `reason` is null, one object per
-   * column while those changes hold.
-   */
-  readonly readOffers: (columnId: string) => ColumnSetting["offers"];
-  /** Whether the reader may ever hide one column. */
-  readonly isHideable: (columnId: string) => boolean;
-  /** Apply one change to one column; one identity for every column. */
-  readonly changeColumn: (columnId: string, change: ColumnChange) => void;
-  /** Return to the arrangement beneath the viewer's own changes. */
-  readonly resetColumns: () => void;
-  /**
-   * Where every change and the reset lead without scripting, spelled over
-   * one reading of the query, or null where the navigation adapter spells none.
-   */
-  readonly listDestinations: () => SettingsDestinations | null;
-};
+/** The table's column management: the core's state, and its commands. */
+export type UseColumnManagementResult<TColumn extends HeadedDataTableColumn> =
+  ReturnType<ColumnControls<TColumn, ReactNode>["state"]["get"]> & {
+    /** The columns as the core holds them, for what follows which are shown. */
+    readonly columns: ColumnControls<TColumn, ReactNode>["state"];
+    /** Apply one change to one column; one identity for every column. */
+    readonly changeColumn: ColumnControls<TColumn, ReactNode>["change"];
+    /** Return to the arrangement beneath the viewer's own changes. */
+    readonly resetColumns: () => void;
+    /** Where a change, or the reset, leads before scripts run. */
+    readonly spellHref: ColumnControls<TColumn, ReactNode>["spellHref"];
+  };
 
 /**
  * What one table's geometry is resolved from: its column layout, its grid
@@ -130,47 +99,22 @@ export type UseHeaderSortProps<
 ];
 
 /** What the header row's sort hook gives each header. */
-export type UseHeaderSortResult = {
-  /** Where each field stands in the ordering in force, by field. */
-  readonly places: ReadonlyMap<string, SortPrecedence>;
-  /** The one column that carries `aria-sort`, or null when none shows the first term. */
-  readonly primaryColumnId: string | null;
-  /** The fields the reader's own ordering names, which a column's menu can remove. */
-  readonly stated: ReadonlySet<string>;
-  /** Why the last activation of a column changed nothing, worded, or null. */
-  readonly readReason: (columnId: string) => string | null;
-  /**
-   * Where a plain activation of a column leads without scripting, as
-   * `?query`, or null for a column not shown.
-   */
-  readonly spellDestination: (columnId: string) => string | null;
-  /**
-   * Activate a column's sort, as a further term when `additive`. Each action
-   * takes the column's id alone and reads its field from the columns shown.
-   */
-  readonly sortColumn: (columnId: string, additive: boolean) => void;
-  /** Sort by a column in a direction, from its menu. */
-  readonly placeColumn: (columnId: string, direction: SortDirection) => void;
-  /** Take a column out of the reader's ordering, from its menu. */
-  readonly removeFromSort: (columnId: string) => void;
-  /** Let a refusal's reason go. */
-  readonly clearRefusal: () => void;
-};
+export type UseHeaderSortResult = Pick<
+  ReturnType<SortControls["state"]["get"]>,
+  "linked" | "places" | "primary" | "refusal"
+> &
+  Pick<SortControls, "change" | "spellHref"> & {
+    /** Let a refusal's reason go. */
+    readonly clearRefusal: () => void;
+  };
 
 /**
- * What the tab stop hook reads: the provider, the header row whose table is
- * read once committed, the columns shown, whether a column's header draws a
- * sort, and whether the table has settings.
+ * What the tab stop hook reads: the header row, whose table is read once
+ * committed, and whether the table draws links of its own before then.
  */
-export type UseTabStopProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = readonly [
-  provider: DataViewsProvider<TFields, TRow>,
+export type UseTabStopProps = readonly [
   headerRow: RefObject<HTMLTableRowElement | null>,
-  columns: readonly AnyDataTableColumn[],
-  isSortable: (column: AnyDataTableColumn) => boolean,
-  arranged: boolean,
+  hasLinks: boolean,
 ];
 
 /** The table's tab index: 0 where Tab reaches nothing inside, else -1. */

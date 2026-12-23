@@ -1,51 +1,26 @@
-/**
- * The header cell's contract — its props — and the one ordering fact it
- * renders from, a column's precedence, which the table derives once per
- * ordering and hands to every header.
- */
+/** The header cell's contract: its props. */
 
-import type { SortDirection } from "@canonical/dataviews-core";
 import type {
+  ColumnChange,
+  ColumnHeading,
   GridInteraction,
   SizingBounds,
+  SortChange,
+  SortPlace,
 } from "@canonical/dataviews-core/bindings";
 import type { ComponentProps, ReactNode } from "react";
-import type {
-  AnyDataTableColumn,
-  HeaderColumnChange,
-  HeaderColumnOffers,
-} from "../types.js";
-
-/** Where one column's field stands in the ordering in force. */
-export type SortPrecedence = {
-  readonly direction: SortDirection;
-  /** One-based precedence among the ordering's terms. */
-  readonly position: number;
-  /** How many terms the ordering has. */
-  readonly count: number;
-};
+import type { HeadedDataTableColumn } from "../types.js";
 
 type OwnProps = {
-  /** The column this header names, sorts and resizes. */
-  readonly column: AnyDataTableColumn;
-  /**
-   * Whether this header offers sorting: the column asks for it and the
-   * provider's capabilities declare its field sortable and allow at least
-   * one sort term.
-   */
-  readonly sortable: boolean;
-  /**
-   * The record types the column's field applies to, read with the heading,
-   * or null where it applies to every record.
-   */
-  readonly scope: readonly string[] | null;
+  /** The column, whether it sorts and resizes, and its menu, from the core. */
+  readonly heading: ColumnHeading<HeadedDataTableColumn>;
   /**
    * Where this column's field stands in the ordering in force — the query's
    * own terms, or the source's default when it states none — or null when
    * the ordering does not name it. Shown whether or not the column offers
    * sorting: a column the rows are ordered by says so.
    */
-  readonly precedence: SortPrecedence | null;
+  readonly precedence: SortPlace | null;
   /**
    * Whether this header carries `aria-sort`: the column of the ordering's
    * first term, and only the first column showing that field. Every other
@@ -70,46 +45,20 @@ type OwnProps = {
    */
   readonly reason: string | null;
   /**
-   * Activate a column's sort, as a further term when `additive`. This,
-   * `onPlace`, `onRemoveFromSort` and `onClearRefusal` are the table's, one
-   * identity for every column, so a render of the header row renders no
-   * column's menu again. Each takes the column's id alone: the table reads
-   * the column's field itself.
+   * Change the ordering, from the heading or its menu. This,
+   * `onChangeColumn` and `onClearRefusal` are the table's, one identity for
+   * every column, so a render of the header row renders no column's menu
+   * again.
    */
-  readonly onSort: (columnId: string, additive: boolean) => void;
-  /**
-   * Whether the reader's own ordering names this column, so its menu can
-   * remove it.
-   */
-  readonly removable: boolean;
-  /** Sort by a column in a direction, from its menu. */
-  readonly onPlace: (columnId: string, direction: SortDirection) => void;
-  /** Take a column out of the reader's ordering, from its menu. */
-  readonly onRemoveFromSort: (columnId: string) => void;
-  /** Whether the reader may ever hide the column; its menu says when not. */
-  readonly hideable: boolean;
-  /**
-   * Which changes to its visibility and place the column takes now. The
-   * table's, one object per column while the arrangement holds.
-   */
-  readonly offers: HeaderColumnOffers;
+  readonly onSort: (change: SortChange) => void;
   /** Why no column can change yet, or null; its menu says it first. */
   readonly columnsReason: string | null;
   /** Hide or move a column, from its menu; one identity for every column. */
-  readonly onChangeColumn: (
-    columnId: string,
-    change: HeaderColumnChange,
-  ) => void;
+  readonly onChangeColumn: (columnId: string, change: ColumnChange) => void;
   /** Let a refusal's reason go, once focus leaves the header and its menu. */
   readonly onClearRefusal: () => void;
   /** The table's grid interaction, which every resize path commands. */
   readonly interaction: GridInteraction;
-  /**
-   * Offer a resize handle at this header cell's trailing edge. False for the
-   * last column whatever it declares: its trailing edge is the table's own
-   * edge.
-   */
-  readonly resizable: boolean;
   /**
    * The widths a resize may leave this column at, from the declared sizing
    * the table's widths are solved from.

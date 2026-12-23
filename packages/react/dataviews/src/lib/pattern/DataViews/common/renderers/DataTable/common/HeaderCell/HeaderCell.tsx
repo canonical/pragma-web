@@ -55,25 +55,17 @@ const isActivationKey = (event: KeyboardEvent<HTMLButtonElement>): boolean =>
  * @implements ds:apps.subcomponent.data_table-header_cell
  */
 export default function HeaderCell({
-  column,
-  sortable,
-  scope,
+  heading,
   precedence,
   primary,
   destination,
   hydrated,
   reason,
   onSort,
-  removable,
-  onPlace,
-  onRemoveFromSort,
-  hideable,
-  offers,
   columnsReason,
   onChangeColumn,
   onClearRefusal,
   interaction,
-  resizable,
   bounds,
   width,
   labelId,
@@ -81,6 +73,7 @@ export default function HeaderCell({
   className,
   ...rest
 }: HeaderCellProps): ReactElement {
+  const { column, field, sortable, resizable, appliesTo, menu } = heading;
   const messages = useContext(MessagesContext);
   // Whether Shift was held when a key began activating the button: a click
   // a key produces carries `detail` 0, and not every browser copies the
@@ -121,7 +114,7 @@ export default function HeaderCell({
   const describedBy =
     [
       precedence === null ? null : descriptionId,
-      scope === null ? null : scopeId,
+      appliesTo === null ? null : scopeId,
     ]
       .filter(Boolean)
       .join(" ") || undefined;
@@ -196,7 +189,7 @@ export default function HeaderCell({
             const additive =
               event.shiftKey || (event.detail === 0 && shiftedKey.current);
             shiftedKey.current = false;
-            onSort(column.id, additive);
+            onSort({ kind: "cycle", column: column.id, field, additive });
           }}
         >
           {label}
@@ -230,9 +223,9 @@ export default function HeaderCell({
           })}
         </span>
       )}
-      {scope === null ? null : (
+      {appliesTo === null ? null : (
         <span id={scopeId} hidden>
-          {messages.columnAppliesTo({ types: scope })}
+          {appliesTo}
         </span>
       )}
       {drawsReason ? (
@@ -243,21 +236,13 @@ export default function HeaderCell({
         </span>
       ) : null}
       {/* Offered once scripts run, wherever the menu has something to do. */}
-      {hydrated &&
-      (sortable ||
-        offers.hide ||
-        offers["move-left"] ||
-        offers["move-right"]) ? (
+      {hydrated && menu !== null ? (
         <HeaderMenu
           columnId={column.id}
           header={column.header}
-          sortable={sortable}
-          removable={removable}
-          hideable={hideable}
-          offers={offers}
+          menu={menu}
           columnsReason={columnsReason}
-          onPlace={onPlace}
-          onRemoveFromSort={onRemoveFromSort}
+          onSort={onSort}
           onChangeColumn={onChangeColumn}
         />
       ) : null}

@@ -1,4 +1,3 @@
-import type { DataViewsMessages } from "@canonical/dataviews-core";
 import {
   memo,
   type ReactElement,
@@ -23,64 +22,32 @@ const componentCssClassName = "ds data-table-header-menu";
 const MenuTrigger = withDropdownMenu(IconButtonStandIn);
 
 /**
- * The menu's items: the column's sort where it offers one, with remove
- * where it applies, then its visibility and its place, in the table's words.
+ * The menu's entries: why nothing about the column can change yet, then the
+ * core's items, its sort apart from the rest.
  */
-const listItems = (
-  {
-    sortable,
-    removable,
-    hideable,
-    offers,
-    columnsReason,
-  }: Pick<
-    HeaderMenuProps,
-    "sortable" | "removable" | "hideable" | "offers" | "columnsReason"
-  >,
-  messages: DataViewsMessages,
+const listEntries = (
+  { sort, column }: HeaderMenuProps["menu"],
+  columnsReason: string | null,
 ): DropdownMenuEntry[] => {
-  const sort: DropdownMenuEntry[] = sortable
-    ? [
-        { key: "asc", label: messages.sortAscending },
-        { key: "desc", label: messages.sortDescending },
-        ...(removable
-          ? [{ key: "remove", label: messages.removeFromSort }]
-          : []),
-        { type: "separator", key: "separator" },
-      ]
-    : [];
-  // Waiting, the reason stands first and no column change can be chosen.
-  const waiting = columnsReason !== null;
-  const reason: DropdownMenuEntry[] = waiting
-    ? [
-        { key: "reason", label: columnsReason, disabled: true },
-        { type: "separator", key: "separator:reason" },
-      ]
-    : [];
-  const hide: DropdownMenuEntry[] = hideable
-    ? [
-        {
-          key: "hide",
-          label: messages.hideColumn,
-          disabled: waiting || !offers.hide,
-        },
-      ]
-    : [];
-  return [
-    ...reason,
-    ...sort,
-    ...hide,
-    {
-      key: "move-left",
-      label: messages.moveColumnLeft,
-      disabled: waiting || !offers["move-left"],
-    },
-    {
-      key: "move-right",
-      label: messages.moveColumnRight,
-      disabled: waiting || !offers["move-right"],
-    },
-  ];
+  const reason: DropdownMenuEntry[] =
+    columnsReason === null
+      ? []
+      : [
+          { key: "reason", label: columnsReason, disabled: true },
+          { type: "separator", key: "separator:reason" },
+        ];
+  const separator: DropdownMenuEntry[] =
+    sort.length === 0 ? [] : [{ type: "separator", key: "separator" }];
+  const build = ({
+    id,
+    label,
+    disabled,
+  }: (typeof sort | typeof column)[number]): DropdownMenuEntry => ({
+    key: id,
+    label,
+    disabled,
+  });
+  return [...reason, ...sort.map(build), ...separator, ...column.map(build)];
 };
 
 /**
@@ -95,44 +62,26 @@ const listItems = (
 const HeaderMenu = ({
   columnId,
   header,
-  sortable,
-  removable,
-  hideable,
-  offers,
+  menu,
   columnsReason,
-  onPlace,
-  onRemoveFromSort,
+  onSort,
   onChangeColumn,
 }: HeaderMenuProps): ReactElement => {
   const messages = useContext(MessagesContext);
   const labelId = useId();
   const items = useMemo(
-    () =>
-      listItems(
-        { sortable, removable, hideable, offers, columnsReason },
-        messages,
-      ),
-    [sortable, removable, hideable, offers, columnsReason, messages],
+    () => listEntries(menu, columnsReason),
+    [menu, columnsReason],
   );
-  // One identity while the column holds, so the menu's own context holds.
+  // One identity while the menu holds, so the menu's own context holds.
   const choose = useCallback(
-    (item: DropdownMenuItem) => {
-      switch (item.key) {
-        case "remove":
-          onRemoveFromSort(columnId);
-          return;
-        case "asc":
-        case "desc":
-          onPlace(columnId, item.key);
-          return;
-        case "hide":
-        case "move-left":
-        case "move-right":
-          onChangeColumn(columnId, item.key);
-          return;
-      }
+    ({ key }: DropdownMenuItem) => {
+      const sort = menu.sort.find(({ id }) => id === key);
+      if (sort !== undefined) onSort(sort.change);
+      const column = menu.column.find(({ id }) => id === key);
+      if (column !== undefined) onChangeColumn(columnId, column.change);
     },
-    [columnId, onPlace, onRemoveFromSort, onChangeColumn],
+    [columnId, menu, onSort, onChangeColumn],
   );
   // A menu's name does not follow the button's reference, so a text heading
   // names the menu itself, and any other is referenced again.

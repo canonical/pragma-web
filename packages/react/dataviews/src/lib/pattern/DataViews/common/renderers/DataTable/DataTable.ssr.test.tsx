@@ -169,6 +169,25 @@ describe("DataViewsTable SSR", () => {
     expect(renderLocated({})).toMatch(/<table[^>]* tabindex="0"/);
   });
 
+  it("is a tab stop before scripts run with a sort and settings but no location", () => {
+    const { provider } = createMachineProvider({
+      capabilities: declareMachineOrdering(3, []),
+    });
+    const html = renderToString(
+      <DataViewsTable
+        id="t"
+        provider={provider}
+        label="Machines"
+        columns={createColumns({
+          collection: machines,
+          columns: [{ field: "name", header: "Name", sortable: true }],
+        })}
+        settings={<DataTableSettingsMenu />}
+      />,
+    );
+    expect(html).toMatch(/<table[^>]* tabindex="0"/);
+  });
+
   it("is a tab stop before scripts run with settings of its own", () => {
     // Only the settings menu draws links; another element draws none.
     expect(renderLocated({ settings: <span>Mine</span> })).toMatch(

@@ -6,46 +6,72 @@ import { openMenuFrom } from "../../../../../../../../../testing/index.js";
 import HeaderMenu from "./HeaderMenu.js";
 import type { HeaderMenuProps } from "./types.js";
 
-/** Every change a column in the middle of a table takes. */
-const MIDDLE: HeaderMenuProps["offers"] = {
-  hide: true,
-  "move-left": true,
-  "move-right": true,
-};
+const PLACE = { kind: "place", column: "state", field: "status" } as const;
+const REMOVAL = { kind: "remove", column: "state", field: "status" } as const;
+
+/** The sort of a column, as the core lists it. */
+const SORT: HeaderMenuProps["menu"]["sort"] = [
+  {
+    id: "asc",
+    label: "Sort ascending",
+    disabled: false,
+    change: { ...PLACE, direction: "asc" },
+  },
+  {
+    id: "desc",
+    label: "Sort descending",
+    disabled: false,
+    change: { ...PLACE, direction: "desc" },
+  },
+];
+
+/** The same, of a column the reader's ordering names. */
+const STATED: HeaderMenuProps["menu"]["sort"] = [
+  ...SORT,
+  { id: "remove", label: "Remove from sort", disabled: false, change: REMOVAL },
+];
+
+/** Every change of a column in the middle of a table, but those refused. */
+const listChanges = (
+  ...refused: readonly string[]
+): HeaderMenuProps["menu"]["column"] =>
+  (
+    [
+      ["hide", "Hide column"],
+      ["move-left", "Move column left"],
+      ["move-right", "Move column right"],
+    ] as const
+  ).map(([change, label]) => ({
+    id: change,
+    label,
+    disabled: refused.includes(change),
+    change,
+  }));
 
 const mount = ({
   header = "Status",
-  sortable = true,
-  removable = false,
-  hideable = true,
-  offers = MIDDLE,
+  sort = SORT,
+  column = listChanges(),
   columnsReason = null,
 }: {
   readonly header?: ReactNode;
-  readonly sortable?: boolean;
-  readonly removable?: boolean;
-  readonly hideable?: boolean;
-  readonly offers?: HeaderMenuProps["offers"];
+  readonly sort?: HeaderMenuProps["menu"]["sort"];
+  readonly column?: HeaderMenuProps["menu"]["column"];
   readonly columnsReason?: string | null;
 } = {}) => {
-  const onPlace = vi.fn();
-  const onRemoveFromSort = vi.fn();
+  const onSort = vi.fn();
   const onChangeColumn = vi.fn();
   render(
     <HeaderMenu
       columnId="state"
       header={header}
-      sortable={sortable}
-      removable={removable}
-      hideable={hideable}
-      offers={offers}
+      menu={{ sort, column }}
       columnsReason={columnsReason}
-      onPlace={onPlace}
-      onRemoveFromSort={onRemoveFromSort}
+      onSort={onSort}
       onChangeColumn={onChangeColumn}
     />,
   );
-  return { onPlace, onRemoveFromSort, onChangeColumn };
+  return { onSort, onChangeColumn };
 };
 
 const findTrigger = (): HTMLElement =>
@@ -125,22 +151,26 @@ describe("HeaderMenu", () => {
     expect(findTrigger()).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("offers remove only while the reader's ordering names the column", async () => {
-    mount({ removable: true });
+  it("offers remove where the core lists it", async () => {
+    mount({ sort: STATED });
     await openMenu();
     expect(
       screen.getByRole("menuitem", { name: "Remove from sort" }),
     ).toBeInTheDocument();
   });
 
-  it("offers no sort on a column that offers none, and no hide on a column that may not be hidden", async () => {
-    mount({ sortable: false, hideable: false });
-    await openMenu();
+  it("draws no sort, no separator and no hide where the core lists none", async () => {
+    mount({ sort: [], column: listChanges().slice(1) });
+    const menu = await openMenu();
     expect(listItemNames()).toEqual(["Move column left", "Move column right"]);
+    expect(menu.querySelector("[role=separator], hr")).toBeNull();
   });
 
   it("puts the reason first and disables every column change while waiting", async () => {
-    mount({ columnsReason: "Not yet." });
+    mount({
+      column: listChanges("hide", "move-left", "move-right"),
+      columnsReason: "Not yet.",
+    });
     await openMenu();
     expect(listItemNames().at(0)).toBe("Not yet.");
     const disabled = screen
@@ -157,12 +187,8 @@ describe("HeaderMenu", () => {
 
   it("disables the changes a column does not take now, and chooses nothing from them", async () => {
     const { onChangeColumn } = mount({
-      sortable: false,
-      offers: {
-        hide: false,
-        "move-left": false,
-        "move-right": true,
-      },
+      sort: [],
+      column: listChanges("hide", "move-left"),
     });
     await openMenu();
     const disabled = screen
@@ -176,14 +202,14 @@ describe("HeaderMenu", () => {
   });
 
   it("places the column in the direction chosen and returns focus to the trigger", async () => {
-    const { onPlace } = mount();
+    const { onSort } = mount();
     await openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort descending" }));
-    expect(onPlace).toHaveBeenCalledWith("state", "desc");
+    expect(onSort).toHaveBeenCalledWith({ ...PLACE, direction: "desc" });
     await waitFor(() => expect(findTrigger()).toHaveFocus());
     await openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Sort ascending" }));
-    expect(onPlace).toHaveBeenLastCalledWith("state", "asc");
+    expect(onSort).toHaveBeenLastCalledWith({ ...PLACE, direction: "asc" });
   });
 
   it("closes on Escape, returning focus to the trigger", async () => {
@@ -196,16 +222,16 @@ describe("HeaderMenu", () => {
   });
 
   it("removes the column when remove is chosen", async () => {
-    const { onPlace, onRemoveFromSort } = mount({ removable: true });
+    const { onChangeColumn, onSort } = mount({ sort: STATED });
     await openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Remove from sort" }));
-    expect(onRemoveFromSort).toHaveBeenCalledWith("state");
-    expect(onPlace).not.toHaveBeenCalled();
+    expect(onSort).toHaveBeenCalledExactlyOnceWith(REMOVAL);
+    expect(onChangeColumn).not.toHaveBeenCalled();
     await waitFor(() => expect(findTrigger()).toHaveFocus());
   });
 
   it("hands back each change to the column's visibility and place, returning focus to the trigger", async () => {
-    const { onChangeColumn, onPlace } = mount();
+    const { onChangeColumn, onSort } = mount();
     for (const [name, change] of [
       ["Hide column", "hide"],
       ["Move column left", "move-left"],
@@ -217,6 +243,6 @@ describe("HeaderMenu", () => {
       await waitFor(() => expect(findTrigger()).toHaveFocus());
     }
     expect(onChangeColumn).toHaveBeenCalledTimes(3);
-    expect(onPlace).not.toHaveBeenCalled();
+    expect(onSort).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,9 @@
-import type { SortDirection } from "@canonical/dataviews-core";
+import type {
+  ColumnChange,
+  ColumnHeading,
+  SortChange,
+} from "@canonical/dataviews-core/bindings";
 import type { ReactNode } from "react";
-import type { HeaderColumnChange, HeaderColumnOffers } from "../types.js";
 
 /**
  * Props of one column header's menu.
@@ -14,40 +17,15 @@ export type HeaderMenuProps = {
   readonly columnId: string;
   /** The column's heading, which names the menu's trigger. */
   readonly header: ReactNode;
-  /** Whether the column offers sorting, so the menu carries its sort. */
-  readonly sortable: boolean;
   /**
-   * Whether the reader's own ordering names this column, so it can be
-   * removed.
+   * The items, as the core lists them: one object while they say the same,
+   * so a render of the header row renders no menu again.
    */
-  readonly removable: boolean;
-  /**
-   * Whether the viewer may hide the column: not declared `hideable: false`.
-   * A column that may not is offered no Hide at all.
-   */
-  readonly hideable: boolean;
-  /**
-   * Which changes the column takes now: the menu's Hide, Move left and Move
-   * right are disabled where the change would do nothing. One object while
-   * the arrangement holds, so a render of the header row renders no menu
-   * again.
-   */
-  readonly offers: HeaderColumnOffers;
-  /** Why no column can change yet, shown first, Hide and Move disabled. */
+  readonly menu: NonNullable<ColumnHeading["menu"]>;
+  /** Why no column can change yet, shown first. */
   readonly columnsReason: string | null;
-  /**
-   * Sort by a column in a direction. One identity for every column, so a
-   * render of the header row renders no menu again.
-   */
-  readonly onPlace: (columnId: string, direction: SortDirection) => void;
-  /**
-   * Take a column out of the reader's ordering; one identity for every
-   * column.
-   */
-  readonly onRemoveFromSort: (columnId: string) => void;
+  /** Change the ordering; one identity for every column. */
+  readonly onSort: (change: SortChange) => void;
   /** Hide or move a column; one identity for every column. */
-  readonly onChangeColumn: (
-    columnId: string,
-    change: HeaderColumnChange,
-  ) => void;
+  readonly onChangeColumn: (columnId: string, change: ColumnChange) => void;
 };

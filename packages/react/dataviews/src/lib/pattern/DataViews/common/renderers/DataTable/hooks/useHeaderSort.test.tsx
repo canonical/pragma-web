@@ -34,12 +34,13 @@ describe("useHeaderSort", () => {
         columns,
       ),
     );
-    result.current.sortColumn("gone", true);
-    result.current.placeColumn("gone", "desc");
-    result.current.removeFromSort("gone");
+    const gone = { column: "gone", field: "status" };
+    result.current.change({ kind: "cycle", ...gone, additive: true });
+    result.current.change({ kind: "place", ...gone, direction: "desc" });
+    result.current.change({ kind: "remove", ...gone });
     expect(provider.store.query.state.get().slice.sort).toBe(before);
-    expect(result.current.readReason("gone")).toBeNull();
-    expect(result.current.spellDestination("gone")).toBeNull();
+    expect(result.current.refusal).toBeNull();
+    expect(result.current.spellHref({ kind: "cycle", ...gone })).toBeNull();
     expect(announce).not.toHaveBeenCalled();
   });
 });

@@ -4,21 +4,9 @@
  */
 
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import {
-  createMachineProvider,
-  createRecordingNavigation,
-} from "@canonical/dataviews-core/testing";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { DataTableColumn } from "../common/index.js";
 import useTabStop from "./useTabStop.js";
-
-const NAME: DataTableColumn = { id: "name", header: "Name" };
-const DRAWN: DataTableColumn = {
-  id: "name",
-  header: "Name",
-  cell: () => null,
-};
 
 /** A committed table with one header row and one empty cell. */
 const drawTable = () => {
@@ -32,36 +20,11 @@ const drawTable = () => {
 };
 
 /** The hook over a fresh table, with each render's tab index in order. */
-const mount = (
-  columns: readonly DataTableColumn[],
-  {
-    located = false,
-    arranged = false,
-    sortable = false,
-  }: {
-    readonly located?: boolean;
-    readonly arranged?: boolean;
-    readonly sortable?: boolean;
-  } = {},
-) => {
-  const { provider } = createMachineProvider(
-    located
-      ? {
-          navigation: createRecordingNavigation({ href: "/machines" })
-            .navigation,
-        }
-      : {},
-  );
+const mount = ({ hasLinks = false }: { readonly hasLinks?: boolean } = {}) => {
   const drawn = drawTable();
   const renders: number[] = [];
   const hook = renderHook(() => {
-    const tabIndex = useTabStop(
-      provider,
-      drawn.headerRow,
-      columns,
-      () => sortable,
-      arranged,
-    );
+    const tabIndex = useTabStop(drawn.headerRow, hasLinks);
     renders.push(tabIndex);
     return tabIndex;
   });
@@ -74,31 +37,19 @@ afterEach(() => {
 });
 
 describe("useTabStop", () => {
-  it.each([
-    ["a location with settings", { located: true, arranged: true }, -1],
-    ["a location with a sort", { located: true, sortable: true }, -1],
-    ["a location alone", { located: true }, 0],
-    [
-      "settings and a sort with no location",
-      { arranged: true, sortable: true },
-      0,
-    ],
-  ])("predicts %s before the layout effect", (_, options, expected) => {
-    expect(mount([NAME], options).renders.at(0)).toBe(expected);
-  });
-
-  it("predicts no link in a column's own content", () => {
-    expect(mount([DRAWN], { located: true }).renders.at(0)).toBe(0);
+  it("follows the links the table draws before the layout effect", () => {
+    expect(mount({ hasLinks: true }).renders.at(0)).toBe(-1);
+    expect(mount().renders.at(0)).toBe(0);
   });
 
   it("measures the committed table after the layout effect", () => {
-    const { hook, renders } = mount([NAME], { located: true, sortable: true });
+    const { hook, renders } = mount({ hasLinks: true });
     expect(renders.at(0)).toBe(-1);
     expect(hook.result.current).toBe(0);
   });
 
   it("flips when a child that takes focus is added or removed", async () => {
-    const { cell, hook } = mount([NAME]);
+    const { cell, hook } = mount();
     const button = document.createElement("button");
     act(() => cell.append(button));
     await waitFor(() => expect(hook.result.current).toBe(-1));
@@ -107,7 +58,7 @@ describe("useTabStop", () => {
   });
 
   it("flips when a watched attribute changes", async () => {
-    const { cell, hook } = mount([NAME]);
+    const { cell, hook } = mount();
     await act(async () => {
       cell.innerHTML = "<a>Open</a>";
     });
@@ -120,16 +71,13 @@ describe("useTabStop", () => {
   });
 
   it("judges a table in a hidden wrapper within the table", () => {
-    const { provider } = createMachineProvider();
     const { table, headerRow } = drawTable();
     const wrapper = document.createElement("div");
     wrapper.hidden = true;
     wrapper.append(table);
     document.body.append(wrapper);
     table.querySelector("th")?.append(document.createElement("button"));
-    const hook = renderHook(() =>
-      useTabStop(provider, headerRow, [NAME], () => true, false),
-    );
+    const hook = renderHook(() => useTabStop(headerRow, false));
     expect(hook.result.current).toBe(-1);
     act(() => wrapper.removeAttribute("hidden"));
     expect(hook.result.current).toBe(-1);
@@ -137,7 +85,7 @@ describe("useTabStop", () => {
 
   it("disconnects its observer on unmount", () => {
     const disconnect = vi.spyOn(MutationObserver.prototype, "disconnect");
-    const { hook } = mount([NAME]);
+    const { hook } = mount();
     expect(disconnect).not.toHaveBeenCalled();
     hook.unmount();
     expect(disconnect).toHaveBeenCalledOnce();
