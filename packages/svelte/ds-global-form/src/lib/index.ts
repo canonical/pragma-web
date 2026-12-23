@@ -23,6 +23,12 @@ export { VALIDITY_EVENT } from "./common/constants.js";
 export * from "./pattern/index.js";
 export type {
   CheckboxInputProps,
+  ComboboxGroupSelectionState,
+  ComboboxItem,
+  ComboboxOption,
+  ComboboxOptionGroup,
+  ComboboxPopoverMessages,
+  ComboboxPopoverProps,
   DateInputProps,
   DateTimeInputProps,
   FileMessage,
@@ -49,6 +55,7 @@ export type {
 } from "./subcomponent/index.js";
 export {
   CheckboxInput,
+  ComboboxPopover,
   DateInput,
   DateTimeInput,
   FileUploadInput,

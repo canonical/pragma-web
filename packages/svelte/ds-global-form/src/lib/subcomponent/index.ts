@@ -2,6 +2,7 @@
 // no form owner, plus the Field chrome subcomponents (Label, Description,
 // Error). The work-in-progress inputs live under `_work_in_progress/`.
 export * from "./CheckboxInput/index.js";
+export * from "./ComboboxPopover/index.js";
 export * from "./DateInput/index.js";
 export * from "./DateTimeInput/index.js";
 export * from "./Field/index.js";
