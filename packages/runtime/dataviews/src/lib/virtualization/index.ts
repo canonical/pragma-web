@@ -1,2 +1,2 @@
-export { default as createVirtualRange } from "./createVirtualRange.js";
-export type { MountedRange } from "./types.js";
+export { default as createVirtualRows } from "./createVirtualRows.js";
+export type { MountedRows, VirtualRows } from "./types.js";
