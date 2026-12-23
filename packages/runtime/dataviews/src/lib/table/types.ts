@@ -52,48 +52,77 @@ export type SortPlace = {
   readonly count: number;
 };
 
+/** The ordering, as whatever shows it reads it. */
+type SortState = {
+  /** The reader's own terms, or none. */
+  readonly stated: readonly SortTerm[];
+  /** The ordering in force: the reader's, else the source's. */
+  readonly places: ReadonlyMap<string, SortPlace>;
+  /** What orders the rows, in words. */
+  readonly summary: string;
+  /** Why the last change of a field did nothing, while that ordering holds. */
+  readonly refusal: {
+    readonly field: string;
+    /** The column the change named, if it named one. */
+    readonly column?: string | undefined;
+    readonly text: string;
+  } | null;
+};
+
+/** What changes the ordering. */
+type SortCommands = {
+  /** Change the ordering and say what became of it. */
+  readonly change: (change: SortChange) => void;
+  /**
+   * Where that change leads, on page one; null without an address, and once
+   * observed. Observing alone publishes nothing for it, so a binding draws
+   * its links again on mount.
+   */
+  readonly spellHref: (change: SortChange) => string | null;
+  readonly dismissRefusal: () => void;
+};
+
 /**
- * The ordering, as headings and the sort panel show it. After "move" or
- * "remove" it asks for focus on the first control left of the panel, by these
- * ids: `<field>:up`, `<field>:down`, `<field>:remove`, and "panel". A heading
- * menu has none of them, so nothing moves there. `arrive` takes the same ids.
+ * The ordering, as a table's headings show it.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
 export type SortControls = Machine<
-  {
-    /** The reader's own terms, or none. */
-    readonly stated: readonly SortTerm[];
-    /** The ordering in force: the reader's, else the source's. */
-    readonly places: ReadonlyMap<string, SortPlace>;
-    /** What orders the rows, in words. */
-    readonly summary: string;
-    /** Why the last change of a field did nothing, while that ordering holds. */
-    readonly refusal: {
-      readonly field: string;
-      /** The column the change named, if it named one. */
-      readonly column?: string | undefined;
-      readonly text: string;
-    } | null;
-  } & FocusState
-> &
-  FocusCommands & {
-    /** Change the ordering and say what became of it. */
-    readonly change: (change: SortChange) => void;
+  SortState & {
     /**
-     * Where that change leads, on page one; null without an address, and once
-     * observed. Observing alone publishes nothing for it, so a binding draws
-     * its links again on mount.
+     * The one column whose heading carries `aria-sort`: the first shown of
+     * the field that orders the rows first. Null when none shows it, and
+     * without columns.
      */
-    readonly spellHref: (change: SortChange) => string | null;
-    readonly dismissRefusal: () => void;
+    readonly primary: string | null;
+  }
+> &
+  SortCommands;
+
+/**
+ * The ordering, as the sort panel shows it. After "move" or "remove" it asks
+ * for focus on the first control left of the panel, by these ids:
+ * `<field>:up`, `<field>:down`, `<field>:remove`, and "panel". `arrive` takes
+ * the same ids.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type SortPanel = Machine<SortState & FocusState> &
+  SortCommands &
+  FocusCommands & {
     /**
-     * Focus is on a control of the sort panel. If the ordering moves
-     * elsewhere and takes that control, `focus` asks for the one that takes
-     * its place, and for none once `leave` said that focus left the panel.
+     * Focus is on a control of the panel. If the ordering moves elsewhere and
+     * takes that control, `focus` asks for the one that takes its place, and
+     * for none once `leave` said that focus left the panel.
      */
     readonly arrive: (controlId: string) => void;
+    /**
+     * Focus left the panel. A request already waiting is kept: a control that
+     * a change removes can report the loss of focus before the request is
+     * handled.
+     */
     readonly leave: () => void;
   };
 

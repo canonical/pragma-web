@@ -1,6 +1,7 @@
 import { spellCommandHref } from "../clauses/index.js";
-import type { BindingContext, FocusTarget } from "../machine/index.js";
+import type { BindingContext } from "../machine/index.js";
 import { createMachine } from "../machine/index.js";
+import type { ReadonlyChannel } from "../observable/index.js";
 import {
   areListsEqual,
   cycleSortTerm,
@@ -9,7 +10,12 @@ import {
 } from "../query/index.js";
 import type { SchemaFieldDefinition } from "../schema/index.js";
 import { resolveEffectiveOrdering } from "../source/index.js";
-import type { SortChange, SortControls, SortPlace } from "./types.js";
+import type {
+  ColumnBase,
+  SortChange,
+  SortControls,
+  SortPlace,
+} from "./types.js";
 
 /** A refused change, and the ordering it was refused over. */
 type Refusal = {
@@ -18,15 +24,6 @@ type Refusal = {
   readonly reasons: readonly string[];
   readonly sort: readonly SortTerm[];
 };
-
-/** The panel's control that has focus, and the place of its term. */
-type HeldControl = {
-  readonly change: PanelChange;
-  readonly place: number;
-};
-
-/** A change one of the panel's controls makes. */
-type PanelChange = Extract<SortChange, { readonly kind: "move" | "remove" }>;
 
 const areSortsEqual = (
   a: readonly SortTerm[],
@@ -62,50 +59,20 @@ const moveTerm = (
   return sort.filter((one) => one !== term).toSpliced(place, 0, term);
 };
 
-/** The three changes the panel offers of one term. */
-const listPanelChanges = (field: string): readonly PanelChange[] => [
-  { kind: "move", field, offset: -1 },
-  { kind: "move", field, offset: 1 },
-  { kind: "remove", field },
-];
-
-/** The id of the panel's control that makes a change. */
-const spellControlId = (change: PanelChange): string => {
-  if (change.kind === "remove") return `${change.field}:remove`;
-  return `${change.field}:${change.offset === -1 ? "up" : "down"}`;
-};
-
-/** Whether the panel shows the control of a change, and it does something. */
-const isOffered = (sort: readonly SortTerm[], change: PanelChange): boolean => {
-  const place = sort.findIndex(({ field }) => field === change.field);
-  if (place === -1) return false;
-  return change.kind === "remove" || place + change.offset in sort;
-};
-
 /**
- * The controls to ask for focus once the ordering moved: the one that had
- * it, the term it was of, the term now in its place, the panel.
- */
-const listFocusIds = (
-  { change, place }: HeldControl,
-  sort: readonly SortTerm[],
-): readonly string[] => {
-  if (sort.some(({ field }) => field === change.field)) {
-    const ids = [spellControlId(change), `${change.field}:remove`, "panel"];
-    return [...new Set(ids)];
-  }
-  const near = sort.at(Math.min(place, sort.length - 1));
-  return near === undefined ? ["panel"] : [`${near.field}:remove`, "panel"];
-};
-
-/**
- * Create the machine of a table's ordering: what its headings and its sort
- * panel show, and the changes both make. It says what became of each
- * change, and keeps the reasons of a refused one until the ordering moves.
+ * Create the machine of a table's ordering: what its headings show, and the
+ * changes they make. It says what became of each change, and keeps the
+ * reasons of a refused one until the ordering moves or its column is hidden.
  *
  * @note Impure: commands write the query and speak through the announcer.
  *
  * @param context - The provider, and the root's words.
+ * @param config - `columns` is the state of the table's columns, such as
+ * `createColumnControls` holds: the headings that show the ordering. It is
+ * read as the machine is created, and followed while anyone observes.
+ * Observing this machine does not observe that one: observe both, or a column
+ * hidden elsewhere keeps its claim to `aria-sort`. Name the `column` in each
+ * change too: a refusal without one outlives the column it was about.
  * @returns The machine.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -114,14 +81,21 @@ const listFocusIds = (
 export default function createSortControls<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object,
->(context: BindingContext<TFields, TRow>): SortControls {
+>(
+  context: BindingContext<TFields, TRow>,
+  {
+    columns,
+  }: {
+    readonly columns?:
+      | ReadonlyChannel<{ readonly shown: readonly ColumnBase[] }>
+      | undefined;
+  } = {},
+): SortControls {
   const { provider } = context;
   let { messages, names, announcer } = context;
   const group = provider.store.query;
   const declared = provider.capabilities.sort;
   let refusal: Refusal | null = null;
-  let focus: FocusTarget | null = null;
-  let held: HeldControl | null = null;
 
   const readSort = (): readonly SortTerm[] => group.state.get().slice.sort;
   /** What orders the rows, in words. */
@@ -155,29 +129,20 @@ export default function createSortControls<
         return sort.filter(({ field }) => field !== change.field);
     }
   };
-  /** A reason stands only over the ordering it was refused for. */
+  const listShown = (): readonly ColumnBase[] => columns?.get().shown ?? [];
+  /**
+   * A reason stands only over the ordering it was refused for, and beside its
+   * column: hidden, it goes for good, so showing the column again brings back
+   * none nobody asked for.
+   */
   const dropStaleRefusal = (): void => {
-    if (refusal !== null && !areSortsEqual(refusal.sort, readSort())) {
-      refusal = null;
-    }
-  };
-
-  const holdControl = (change: PanelChange): HeldControl => ({
-    change,
-    place: readSort().findIndex(({ field }) => field === change.field),
-  });
-  const askFocus = (control: HeldControl): void => {
-    focus = { kind: "first", ids: listFocusIds(control, readSort()) };
-  };
-  /** Take in a change made elsewhere, which can take the focused control. */
-  const followFocus = (): void => {
-    if (held === null) return;
-    if (isOffered(readSort(), held.change)) {
-      held = holdControl(held.change);
-      return;
-    }
-    askFocus(held);
-    held = null;
+    if (refusal === null) return;
+    const { column, sort } = refusal;
+    const isHidden =
+      columns !== undefined &&
+      column !== undefined &&
+      !listShown().some(({ id }) => id === column);
+    if (isHidden || !areSortsEqual(sort, readSort())) refusal = null;
   };
 
   /** The places read last, kept while the ordering in force is the same. */
@@ -196,10 +161,19 @@ export default function createSortControls<
     return placed.places;
   };
 
+  /** The first column that shows the field the rows are ordered by first. */
+  const findPrimary = (): string | null => {
+    const places = readPlaces();
+    const claims = ({ field, id }: ColumnBase): boolean =>
+      places.get(field ?? id)?.position === 1;
+    return listShown().find(claims)?.id ?? null;
+  };
+
   const machine = createMachine({
     read: () => ({
       stated: readSort(),
       places: readPlaces(),
+      primary: findPrimary(),
       summary: describe(readSort()),
       refusal:
         refusal === null
@@ -209,20 +183,20 @@ export default function createSortControls<
               column: refusal.column,
               text: messages.sortRefused(refusal.reasons),
             },
-      focus,
     }),
-    follow: () =>
-      group.state.subscribe(() => {
+    follow: () => {
+      const hear = (): void => {
         dropStaleRefusal();
-        followFocus();
         machine.publish();
-      }),
-    catchUp: () => {
-      dropStaleRefusal();
-      // Nobody has focus in a control that was not there.
-      held = null;
-      focus = null;
+      };
+      const stopQuery = group.state.subscribe(hear);
+      const stopColumns = columns?.subscribe(hear);
+      return () => {
+        stopQuery();
+        stopColumns?.();
+      };
     },
+    catchUp: dropStaleRefusal,
     rest: () => {},
   });
 
@@ -235,10 +209,6 @@ export default function createSortControls<
       announcer = next.announcer ?? announcer;
     }),
     change: machine.command((change: SortChange): void => {
-      const pressed =
-        change.kind === "move" || change.kind === "remove"
-          ? holdControl(change)
-          : null;
       const refusals = group.setSort(build(change));
       const sort = readSort();
       if (refusals.length > 0) {
@@ -249,7 +219,6 @@ export default function createSortControls<
       }
       refusal = null;
       announcer.announce(describe(sort), "ordering");
-      if (pressed !== null) askFocus(pressed);
     }),
     spellHref: (change) =>
       machine.wasObserved()
@@ -257,18 +226,6 @@ export default function createSortControls<
         : spellCommandHref(group, { kind: "setSort", sort: build(change) }),
     dismissRefusal: machine.command((): void => {
       refusal = null;
-    }),
-    arrive: machine.command((controlId: string): void => {
-      const change = readSort()
-        .flatMap(({ field }) => listPanelChanges(field))
-        .find((one) => spellControlId(one) === controlId);
-      held = change === undefined ? null : holdControl(change);
-    }),
-    leave: machine.command((): void => {
-      held = null;
-    }),
-    focused: machine.command((): void => {
-      focus = null;
     }),
   };
 }

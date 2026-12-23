@@ -125,12 +125,14 @@ export type {
   ColumnControlsConfig,
   ColumnResize,
   SortControls,
+  SortPanel,
 } from "../table/index.js";
 export {
   assertColumnsOver,
   createColumnControls,
   createColumnResize,
   createSortControls,
+  createSortPanel,
   declareColumns,
 } from "../table/index.js";
 export type {

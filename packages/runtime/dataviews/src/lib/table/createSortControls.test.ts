@@ -9,9 +9,11 @@ import {
 import { createCollection } from "../collection/index.js";
 import { resolveLabels } from "../labels/index.js";
 import { resolveMessages } from "../messages/index.js";
+import { createChannel } from "../observable/index.js";
 import { createDataViewsProvider } from "../provider/index.js";
 import type { SortTerm } from "../query/index.js";
 import createSortControls from "./createSortControls.js";
+import type { ColumnBase } from "./types.js";
 
 const machines = createCollection({
   identify: readId,
@@ -28,10 +30,12 @@ const createHarness = ({
   href = "/machines",
   hasAddress = true,
   defaults = [],
+  columns,
 }: {
   readonly href?: string;
   readonly hasAddress?: boolean;
   readonly defaults?: readonly SortTerm[];
+  readonly columns?: readonly ColumnBase[];
 } = {}) => {
   const provider = createDataViewsProvider({
     collection: machines,
@@ -51,7 +55,13 @@ const createHarness = ({
     names: resolveLabels(machines),
     announcer: { announce },
   };
-  const controls = createSortControls(context);
+  const shown = createChannel<{ readonly shown: readonly ColumnBase[] }>({
+    shown: columns ?? [],
+  });
+  const controls = createSortControls(
+    context,
+    columns === undefined ? {} : { columns: shown },
+  );
   const heard = vi.fn();
   controls.state.subscribe(heard);
   return {
@@ -61,6 +71,9 @@ const createHarness = ({
     heard,
     query: provider.store.query,
     read: controls.state.get,
+    show: (next: readonly ColumnBase[]) => {
+      shown.set({ shown: next });
+    },
   };
 };
 
@@ -186,33 +199,22 @@ describe("createSortControls", () => {
       controls.change({ kind: "cycle", field: "cores" });
       expect(read().stated).toEqual([desc("cores")]);
       expect(announce).toHaveBeenLastCalledWith(read().summary, "ordering");
-      expect(read().focus).toBeNull();
     });
 
     it("places a term in a direction", () => {
       const { controls, read } = createHarness();
       controls.change({ kind: "place", field: "name", direction: "desc" });
       expect(read().stated).toEqual([desc("name")]);
-      expect(read().focus).toBeNull();
     });
 
-    it("moves a term, asking for focus on the button pressed", () => {
+    it("moves a term past its neighbour, and removes one", () => {
       const { controls, read } = createHarness({
         href: "/machines?sort=name__asc&sort=cores__asc",
       });
       controls.change({ kind: "move", field: "cores", offset: -1 });
       expect(read().stated).toEqual([asc("cores"), asc("name")]);
-      expect(read().focus).toEqual({
-        kind: "first",
-        ids: ["cores:up", "cores:remove", "panel"],
-      });
-      controls.change({ kind: "move", field: "cores", offset: 1 });
-      expect(read().stated).toEqual([asc("name"), asc("cores")]);
-      expect(read().focus).toMatchObject({
-        ids: ["cores:down", "cores:remove", "panel"],
-      });
-      controls.focused();
-      expect(read().focus).toBeNull();
+      controls.change({ kind: "remove", field: "cores" });
+      expect(read().stated).toEqual([asc("name")]);
     });
 
     it("moves nothing past an end, nor a field that orders nothing", () => {
@@ -224,85 +226,6 @@ describe("createSortControls", () => {
       controls.change({ kind: "move", field: "cores", offset: 1 });
       controls.change({ kind: "move", field: "status", offset: 1 });
       expect(read().stated).toEqual(stated);
-    });
-
-    it("removes a term, asking for focus on the one now in its place", () => {
-      const { controls, read } = createHarness({
-        href: "/machines?sort=name__asc&sort=cores__asc",
-      });
-      controls.change({ kind: "remove", field: "name" });
-      expect(read().stated).toEqual([asc("cores")]);
-      expect(read().focus).toEqual({
-        kind: "first",
-        ids: ["cores:remove", "panel"],
-      });
-      controls.change({ kind: "remove", field: "cores" });
-      expect(read().focus).toMatchObject({ ids: ["panel"] });
-    });
-
-    it("asks for focus on the last term when the one after it is gone", () => {
-      const { controls, read } = createHarness({
-        href: "/machines?sort=name__asc&sort=cores__asc",
-      });
-      controls.change({ kind: "remove", field: "cores" });
-      expect(read().focus).toMatchObject({ ids: ["name:remove", "panel"] });
-    });
-
-    it("forgets a focus nobody took once observed again", () => {
-      const { controls, read } = createHarness({
-        href: "/machines?sort=name__asc",
-      });
-      controls.change({ kind: "remove", field: "name" });
-      controls.observe();
-      expect(read().focus).toBeNull();
-    });
-  });
-
-  describe("focus as the ordering moves elsewhere", () => {
-    const createFocused = (controlId: string) => {
-      const harness = createHarness({
-        href: "/machines?sort=name__asc&sort=cores__asc",
-      });
-      harness.controls.observe();
-      harness.controls.arrive(controlId);
-      return harness;
-    };
-
-    it("goes to the same term where the control does nothing any more", () => {
-      const { query, read } = createFocused("name:down");
-      query.setSort([asc("name")]);
-      expect(read().focus).toEqual({
-        kind: "first",
-        ids: ["name:down", "name:remove", "panel"],
-      });
-    });
-
-    it("goes to the term now in its place, then to the panel", () => {
-      const { controls, query, read } = createFocused("name:remove");
-      query.setSort([asc("cores")]);
-      expect(read().focus).toMatchObject({ ids: ["cores:remove", "panel"] });
-      controls.focused();
-      controls.arrive("cores:remove");
-      query.setSort([]);
-      expect(read().focus).toMatchObject({ ids: ["panel"] });
-    });
-
-    it("follows a term to its new place", () => {
-      const { query, read } = createFocused("cores:remove");
-      query.setSort([asc("cores"), asc("name")]);
-      expect(read().focus).toBeNull();
-      query.setSort([asc("name")]);
-      expect(read().focus).toMatchObject({ ids: ["name:remove", "panel"] });
-    });
-
-    it("stays where it is once it left, or was on no control", () => {
-      const { controls, query, read } = createFocused("cores:up");
-      controls.leave();
-      query.setSort([asc("name")]);
-      expect(read().focus).toBeNull();
-      controls.arrive("panel");
-      query.setSort([]);
-      expect(read().focus).toBeNull();
     });
   });
 
@@ -350,6 +273,53 @@ describe("createSortControls", () => {
       expect(read().refusal).not.toBeNull();
       controls.dismissRefusal();
       expect(read().refusal).toBeNull();
+    });
+  });
+
+  describe("the columns shown", () => {
+    const NAME: ColumnBase = { id: "name" };
+    const HOST: ColumnBase = { id: "host", field: "name" };
+    const CORES: ColumnBase = { id: "cores", field: "cores" };
+
+    it("claims the sort for the first of them that shows the first term", () => {
+      const { controls, heard, read, show } = createHarness({
+        href: "/machines?sort=name__asc&sort=cores__asc",
+        columns: [CORES, HOST, NAME],
+      });
+      expect(read().primary).toBe("host");
+      const stop = controls.observe();
+      show([CORES, NAME]);
+      expect(read().primary).toBe("name");
+      show([CORES]);
+      expect(read().primary).toBeNull();
+      expect(heard).toHaveBeenCalledTimes(2);
+      stop();
+      show([NAME]);
+      expect(heard).toHaveBeenCalledTimes(2);
+    });
+
+    it("claims the sort for none of them, or where none are given", () => {
+      expect(createHarness({ columns: [NAME] }).read().primary).toBeNull();
+      const { read } = createHarness({ href: "/machines?sort=name__asc" });
+      expect(read().primary).toBeNull();
+    });
+
+    it("lets a reason go for good once its column is hidden", () => {
+      const { controls, read, show } = createHarness({
+        columns: [NAME, CORES],
+      });
+      controls.observe();
+      const refuse = { kind: "cycle", field: "status" } as const;
+      controls.change({ ...refuse, column: "cores" });
+      show([CORES]);
+      expect(read().refusal).not.toBeNull();
+      show([NAME]);
+      expect(read().refusal).toBeNull();
+      show([NAME, CORES]);
+      expect(read().refusal).toBeNull();
+      controls.change(refuse);
+      show([]);
+      expect(read().refusal).not.toBeNull();
     });
   });
 
