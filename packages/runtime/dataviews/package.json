@@ -15,6 +15,10 @@
       "types": "./dist/types/lib/bindings/index.d.ts",
       "import": "./dist/esm/lib/bindings/index.js"
     },
+    "./focus": {
+      "types": "./dist/types/lib/focus/index.d.ts",
+      "import": "./dist/esm/lib/focus/index.js"
+    },
     "./indexeddb": {
       "types": "./dist/types/lib/indexeddb/index.d.ts",
       "import": "./dist/esm/lib/indexeddb/index.js"
@@ -51,7 +55,7 @@
     "node": "^24.0.0 || ^26.0.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && bun run build:testing",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.build.focus.json && bun run build:testing",
     "build:testing": "tsc -p tsconfig.build.testing.json && cp -R dist/testing-build/esm/testing dist/esm/ && cp -R dist/testing-build/types/testing dist/types/ && rm -rf dist/testing-build && find dist/esm/testing dist/types/testing -type f -exec perl -pi -e 's#\\.\\./src/lib/#../lib/#g' {} +",
     "build:all": "bun run build",
     "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",

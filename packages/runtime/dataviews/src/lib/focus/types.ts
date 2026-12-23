@@ -42,9 +42,10 @@ export type WatchFocusOptions = {
    * need that: what they do on hearing it could take the pressed control from
    * under the pointer.
    *
-   * True, leaving any control is told at once, for another of the part too.
-   * The quick filters need that: what is typed must apply before the press
-   * that left it lands.
+   * True, each move is told at once, in a press too: arriving on a control,
+   * and leaving as focus goes to none of the part's. The quick filters need
+   * that: what is typed must apply before the press that left it lands. A
+   * part that carries a `data-control` of its own is left only as a whole.
    */
   readonly atOnce?: boolean | undefined;
 };
