@@ -12,6 +12,8 @@
     display: inline-grid;
     align-items: center;
     grid-template-areas: "select";
+    /* The density rules start-align the track, which would then hug the text. */
+    grid-template-columns: 1fr;
     padding: 0;
 
     & > * {
