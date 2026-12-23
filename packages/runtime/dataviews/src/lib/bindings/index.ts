@@ -92,7 +92,11 @@ export type {
   RowModel,
   RowScopes,
 } from "../rows/index.js";
-export { createRowScopes } from "../rows/index.js";
+export {
+  createRowScopes,
+  readRowName,
+  spellFieldValue,
+} from "../rows/index.js";
 export type {
   EmptyOr,
   FieldKind,
