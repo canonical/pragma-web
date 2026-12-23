@@ -1,4 +1,4 @@
-import { readWithheld } from "../coordinator/index.js";
+import { type DataViewsState, readWithheld } from "../coordinator/index.js";
 import type { HistoryMode } from "../navigation/index.js";
 import { createChannel, protectChannel } from "../observable/index.js";
 import type { Query } from "../query/index.js";
@@ -93,6 +93,27 @@ export default function syncLocation<
    * it.
    */
   let keptIssues: readonly QueryIssue[] | null = config.issues;
+  /**
+   * Where the provider was built standing, and how the edits made since enter
+   * history: a push where any of them is a step of its own, null while none
+   * enters it. Kept until an observation has written them; null from then on.
+   */
+  let early: {
+    readonly state: DataViewsState<TRow>;
+    readonly view: string | null;
+    history: HistoryMode | null;
+    readonly stop: () => void;
+  } | null = {
+    state: host.state.get(),
+    view: host.view.get(),
+    history: null,
+    stop: host.transitions.subscribe(() => {
+      const history = host.transitions.get()?.history ?? null;
+      if (early !== null && early.history !== "push" && history !== null) {
+        early.history = history;
+      }
+    }),
+  };
 
   /**
    * A query as the location spells it, with the saved view open beside it,
@@ -222,12 +243,16 @@ export default function syncLocation<
 
   /**
    * Move a table's arrangement a read location carries into the preferences
-   * of the view the host now stands on: the read's replace stripped it.
+   * of the view the location stands on, the host's unless given: the read's
+   * replace stripped it.
    */
-  const adoptArrangement = (params: URLSearchParams): void => {
+  const adoptArrangement = (
+    params: URLSearchParams,
+    view: string | null = host.view.get(),
+  ): void => {
     const located = readLocatedArrangement(params);
     if (located !== null) {
-      config.arrange({ view: host.view.get(), presentation: located });
+      config.arrange({ view, presentation: located });
     }
   };
 
@@ -451,6 +476,61 @@ export default function syncLocation<
   };
 
   /**
+   * Name how the edits made before the first observation enter history, or
+   * null where the location is read instead: no edit moved the store, a reset
+   * was the last one, or the location moved away from where the provider was
+   * built standing, which is the reader's own later move.
+   */
+  const readEarlyHistory = (
+    params: URLSearchParams,
+    carriesQuery: boolean,
+    unheardReset: boolean,
+  ): HistoryMode | null => {
+    if (early === null || unheardReset) {
+      return null;
+    }
+    const { state, view } = early;
+    const decoded = decodeAt(params);
+    const locationMoved =
+      carriesQuery &&
+      shouldAdoptLocation({
+        state,
+        standingView: view,
+        decoded,
+        view: keepsViews ? readOpenView(params) : null,
+        narrowing: listNarrowing(decoded),
+      });
+    const now = host.state.get();
+    const storeMoved =
+      !isSameQuery(now, state) ||
+      host.view.get() !== view ||
+      !areQueryIssuesEqual(readWithheld(now), readWithheld(state));
+    return storeMoved && !locationMoved ? early.history : null;
+  };
+
+  /**
+   * Run a first pass that keeps the edits made before it. Where they are a
+   * step of their own, the location the reader came with is first written in
+   * full, so Back returns to it; the edits themselves are written once the
+   * loop listens.
+   */
+  const runEarlyPass = (
+    params: URLSearchParams,
+    query: Query,
+    view: string | null,
+    history: HistoryMode,
+  ): void => {
+    const standing = navigation.read().toString();
+    if (history === "push") {
+      const { slice, window } = query;
+      const { issues: refused } = decodeAt(params);
+      respellLocation(params, { slice, window, issues: refused }, view);
+    }
+    adoptArrangement(params, view);
+    readUnheardMoves(standing);
+  };
+
+  /**
    * Listen to the location and the host once an observation's first pass is
    * done, and name the stop of both. Awaited writes made before the one the
    * location already shows have landed, and are awaited no more; the one it
@@ -564,16 +644,25 @@ export default function syncLocation<
       const unheardReset = hostMoved && last?.cause === "reset";
       const carriesQuery = isCarryingQuery({ params, schema, keepsViews });
       forgetStaleIssues(params, carriesQuery, hostMoved);
-      const unwritten = runRecordedFirstPass(
-        params,
-        carriesQuery && !unheardReset,
-        unheardReset,
-      );
+      const history = readEarlyHistory(params, carriesQuery, unheardReset);
+      let unwritten: Transition | null;
+      if (early !== null && last !== null && history !== null) {
+        runEarlyPass(params, early.state, early.view, history);
+        unwritten = { ...last, history };
+      } else {
+        unwritten = runRecordedFirstPass(
+          params,
+          carriesQuery && !unheardReset,
+          unheardReset,
+        );
+      }
       heard = host.transitions.get();
       const stop = listen();
       if (unwritten !== null) {
         replayUnwritten(unwritten, stop);
       }
+      early?.stop();
+      early = null;
       return function release(): void {
         if (!live) {
           return;
