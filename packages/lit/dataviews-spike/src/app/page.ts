@@ -8,13 +8,16 @@ import type { ChoiceFilter } from "../lib/types.js";
 import { columns, slottedColumns } from "./columns.js";
 import { type Cve, PRIORITIES } from "./cves.js";
 
-export type Route = "composed" | "one" | "slots";
+export type Route = "composed" | "one" | "slots" | "bar";
 
 export const ROUTES: Readonly<Record<string, Route>> = {
   "/": "composed",
   "/one": "one",
   "/slots": "slots",
+  "/bar": "bar",
 };
+
+export const QUICK = [{ field: "priority", arrangement: "button" }] as const;
 
 export const SIZES = [25, 50, 100];
 
@@ -39,6 +42,8 @@ export const renderRoute = (route: Route, provider: AnyProvider): unknown => {
       return html`<ds-data-views-one-root .provider=${provider} .columns=${columns} .filter=${filter} label="CVEs"></ds-data-views-one-root>`;
     case "slots":
       return html`<ds-data-views .provider=${provider}><ds-data-table label="CVEs" .columns=${slottedColumns}>${renderSlotted(provider)}</ds-data-table></ds-data-views>`;
+    case "bar":
+      return html`<ds-data-views .provider=${provider}><ds-data-views-query-bar .quickFilters=${QUICK}></ds-data-views-query-bar><ds-data-table id="cves" label="CVEs" .settings=${true} .columns=${columns}></ds-data-table><ds-pagination-bar .sizes=${SIZES}></ds-pagination-bar></ds-data-views>`;
     default:
       return html`<ds-data-views .provider=${provider}><ds-data-views-filters .filter=${filter}></ds-data-views-filters><ds-data-table label="CVEs" .columns=${columns}></ds-data-table><ds-pagination-bar .sizes=${SIZES}></ds-pagination-bar></ds-data-views>`;
   }

@@ -16,10 +16,11 @@ import type DataViews from "../lib/DataViews/DataViews.js";
 import type DataViewsFilters from "../lib/DataViewsFilters/DataViewsFilters.js";
 import type OneRoot from "../lib/OneRoot/OneRoot.js";
 import type PaginationBar from "../lib/PaginationBar/PaginationBar.js";
+import type QueryBar from "../lib/QueryBar/QueryBar.js";
 import stats from "../lib/stats.js";
 import { columns, slottedColumns } from "./columns.js";
 import { type Cve, capabilities, cves } from "./cves.js";
-import { filter, ROUTES, SIZES, renderSlotted } from "./page.js";
+import { filter, QUICK, ROUTES, SIZES, renderSlotted } from "./page.js";
 
 type Handoff = {
   readonly initialState: InitialState;
@@ -57,6 +58,7 @@ provider.store.query.state.subscribe(load);
 const table = document.querySelector<DataTable>("ds-data-table");
 if (table !== null) {
   const route = ROUTES[location.pathname];
+  table.settings = route === "bar";
   table.columns = route === "slots" ? slottedColumns : columns;
   if (route === "slots") {
     // The page, not the table, must follow the rows and redraw its slots.
@@ -75,6 +77,10 @@ if (filters !== null) {
 const bar = document.querySelector<PaginationBar>("ds-pagination-bar");
 if (bar !== null) {
   bar.sizes = SIZES;
+}
+const search = document.querySelector<QueryBar>("ds-data-views-query-bar");
+if (search !== null) {
+  search.quickFilters = QUICK;
 }
 const one = document.querySelector<OneRoot>("ds-data-views-one-root");
 if (one !== null) {

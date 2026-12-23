@@ -31,7 +31,7 @@ export const cves = createCollection({
       label: "Priority",
       options: PRIORITIES,
     },
-    { field: "score", kind: "number", min: 0, max: 10 },
+    { field: "score", label: "Score", kind: "number", min: 0, max: 10 },
     { field: "published", kind: "date" },
   ],
 });
@@ -42,7 +42,8 @@ export { DEFAULT_SORT };
 
 /** What the endpoint can execute, as the client must declare it by hand. */
 export const capabilities = declareCapabilities(cves, {
-  filter: { priority: ["isAny"] },
+  filter: { priority: true, score: true },
+  search: ["id", "package"],
   sort: {
     fields: ["id", "package", "priority", "score", "published"],
     terms: null,

@@ -12,7 +12,7 @@ import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
 import "../lib/index.js";
 import "../lib/OneRoot/OneRoot.js";
 import records from "../../data/cves.json" with { type: "json" };
-import { type Cve, cves, DEFAULT_SORT } from "../app/cves.js";
+import { type Cve, capabilities, cves, DEFAULT_SORT } from "../app/cves.js";
 import { ROUTES, renderRoute } from "../app/page.js";
 import labPages from "../lab/pages.js";
 import connectDataViews from "../lib/server.js";
@@ -35,7 +35,7 @@ export async function renderPage(url: URL): Promise<string | null> {
   }
   const provider = createDataViewsProvider({
     collection: cves,
-    source,
+    source: { ...source, capabilities },
     navigation: createRequestNavigation({ url }),
   });
   provider.refresh();
