@@ -4,8 +4,11 @@ import { fileURLToPath } from "node:url";
 import {
   createArraySource,
   createDataViewsProvider,
+  createLoadedSource,
+  createSavedViews,
   createRequestNavigation,
   decodeQuery,
+  type LoadedAnswer,
 } from "@canonical/dataviews-core";
 import { render } from "@lit-labs/ssr";
 import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
@@ -14,6 +17,7 @@ import "../lib/OneRoot/OneRoot.js";
 import records from "../../data/cves.json" with { type: "json" };
 import { type Cve, capabilities, cves, DEFAULT_SORT } from "../app/cves.js";
 import { ROUTES, renderRoute } from "../app/page.js";
+import { createViewStore } from "../app/views.js";
 import labPages from "../lab/pages.js";
 import connectDataViews from "../lib/server.js";
 
@@ -27,28 +31,50 @@ const source = createArraySource<typeof cves.schema.fields, Cve>({
 
 export const counts = { api: 0 };
 
+/** The rows an address asks for, as a page's loader or the endpoint reads them. */
+const load = (params: URLSearchParams): LoadedAnswer<Cve> => {
+  const { slice, window } = decodeQuery({
+    schema: cves.schema,
+    params,
+    capabilities,
+  });
+  const query = { slice, window };
+  if (params.has("fail")) {
+    return { query, failure: "the list is down" };
+  }
+  const delivery = source.readDelivery({
+    requestId: "load",
+    slice,
+    window,
+    facets: [],
+    refresh: false,
+  });
+  return delivery?.status === "succeeded"
+    ? { query, page: delivery.page }
+    : { query, failure: "the rows could not be read" };
+};
+
+// A view store opens a channel to other tabs as it is made, which would keep
+// the process: closed at once, since a server never reads it.
+const store = createViewStore();
+store.dispose();
+const views = createSavedViews(store);
+
 /** One request's page: its own provider, over the request's address. */
 export async function renderPage(url: URL): Promise<string | null> {
   const route = ROUTES[url.pathname];
   if (route === undefined) {
     return null;
   }
+  const loaded = load(url.searchParams);
   const provider = createDataViewsProvider({
     collection: cves,
-    source: { ...source, capabilities },
+    source: createLoadedSource({ loaded, capabilities }),
     navigation: createRequestNavigation({ url }),
+    views,
   });
   provider.refresh();
-  const { slice, window } = provider.store.query.state.get();
-  const { outcome } = provider.store.result.state.get();
-  const { rows, counts, facets, more, cursors } = outcome;
-  const handoff = {
-    initialState: provider.store.readSnapshot(),
-    loaded: {
-      query: { slice, window },
-      page: { rows, groups: null, counts, facets, more, cursors },
-    },
-  };
+  const handoff = { initialState: provider.store.readSnapshot(), loaded };
   const body = await collectResult(render(renderRoute(route, provider)));
   const json = JSON.stringify(handoff).replaceAll("<", "\\u003c");
   return `<!DOCTYPE html>
@@ -75,22 +101,11 @@ export const server = createServer((request, response) => {
   }
   if (url.pathname === "/api/cves") {
     counts.api += 1;
-    const { slice, window } = decodeQuery({
-      schema: cves.schema,
-      params: url.searchParams,
-      capabilities: source.capabilities,
-    });
-    const delivery = source.readDelivery?.({
-      requestId: "api",
-      slice,
-      window,
-      facets: [],
-      refresh: false,
-    });
+    const loaded = load(url.searchParams);
     answer(
-      200,
+      "page" in loaded ? 200 : 500,
       "application/json",
-      JSON.stringify(delivery?.status === "succeeded" ? delivery.page : null),
+      JSON.stringify("page" in loaded ? loaded.page : loaded.failure),
     );
     return;
   }

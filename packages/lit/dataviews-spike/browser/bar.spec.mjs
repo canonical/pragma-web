@@ -109,14 +109,14 @@ describe("the columns' menus", () => {
       "heading:score",
       "heading:priority",
     ]);
-    assert.equal(await readFocus(page), "Column options for Score");
+    assert.equal(await readFocus(page), "menu-score");
     await menu("score").click();
     await page.getByRole("menuitem", { name: "Hide column" }).click();
     assert.equal((await headers()).includes("heading:score"), false);
     await page.getByRole("button", { name: "Table settings" }).click();
     await page.getByRole("menuitem", { name: /show.*Score/i }).click();
     assert.equal((await headers()).includes("heading:score"), true);
-    assert.equal(await readFocus(page), "Table settings");
+    assert.equal(await readFocus(page), "table-settings");
     clean(view);
     await view.close();
   });

@@ -1,6 +1,0 @@
-/* Lit draws no binding inside a noscript element. */
-@media (scripting: enabled) {
-  .unscripted {
-    display: none;
-  }
-}

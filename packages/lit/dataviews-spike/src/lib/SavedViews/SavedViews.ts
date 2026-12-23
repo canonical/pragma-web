@@ -12,7 +12,6 @@ import { repeat } from "lit/directives/repeat.js";
 import DataViewsValueController from "../controllers/DataViewsValueController.js";
 import flag from "../directives/flag.js";
 import ProviderElement from "../ProviderElement.js";
-import styles from "./styles.css";
 
 /** Nothing can hold the focus there now. */
 const isStranded = (element: Element): boolean =>
@@ -22,8 +21,6 @@ const isStranded = (element: Element): boolean =>
 /** The saved views: which is open, and what can be done with it. */
 @customElement("ds-data-views-saved-views")
 export default class SavedViews extends ProviderElement {
-  static override styles = styles;
-
   private readonly state = new DataViewsValueController(
     this,
     () => this.source?.views?.state,
@@ -180,7 +177,9 @@ export default class SavedViews extends ProviderElement {
       views.state.get();
     const label = messages.savedViews;
     if (listing.status === "idle") {
-      return html`<fieldset aria-label=${label}><p class="unscripted">${messages.viewsUnscripted}</p></fieldset>`;
+      // Lit draws no binding inside a noscript element, so it is shown until
+      // scripts run.
+      return html`<fieldset aria-label=${label}><p ?hidden=${this.hydrated}>${messages.viewsUnscripted}</p></fieldset>`;
     }
     const reason = this.preferences.value ?? null;
     const isPending = command?.status === "pending";

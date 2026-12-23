@@ -56,6 +56,7 @@ export async function open(path, { held = false, change, ...options } = {}) {
   return {
     page,
     errors,
+    release: () => release(),
     logged,
     requests,
     hydrated: async () => {

@@ -36,3 +36,10 @@ export const columns = typed as readonly AnyColumn[];
 export const slottedColumns: readonly AnyColumn[] = columns.map((column) =>
   column.field === "priority" ? { ...column, slotted: true } : column,
 );
+
+/** The same columns, whose edges move. */
+export const resizableColumns: readonly AnyColumn[] = columns.map((column) => ({
+  ...column,
+  resizable: true,
+  sizing: { kind: "flex", weight: 1, minPx: 80 },
+}));

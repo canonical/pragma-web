@@ -18,9 +18,10 @@ import type OneRoot from "../lib/OneRoot/OneRoot.js";
 import type PaginationBar from "../lib/PaginationBar/PaginationBar.js";
 import type QueryBar from "../lib/QueryBar/QueryBar.js";
 import stats from "../lib/stats.js";
-import { columns, slottedColumns } from "./columns.js";
+import { columns, resizableColumns, slottedColumns } from "./columns.js";
 import { type Cve, capabilities, cves } from "./cves.js";
 import { filter, QUICK, ROUTES, SIZES, renderSlotted } from "./page.js";
+import { createViews } from "./views.js";
 
 type Handoff = {
   readonly initialState: InitialState;
@@ -40,7 +41,10 @@ const load = async (): Promise<void> => {
     const response = await fetch(
       `/api/cves${new URL(href, location.href).search}`,
     );
-    source.accept({ query, page: await response.json() });
+    const answer = await response.json();
+    source.accept(
+      response.ok ? { query, page: answer } : { query, failure: answer },
+    );
   } catch (error) {
     source.accept({ query, failure: String(error) });
   }
@@ -52,6 +56,7 @@ const provider = createDataViewsProvider({
   source,
   navigation: createWindowNavigation(),
   initialState,
+  views: createViews(),
 });
 provider.store.query.state.subscribe(load);
 
@@ -59,7 +64,8 @@ const table = document.querySelector<DataTable>("ds-data-table");
 if (table !== null) {
   const route = ROUTES[location.pathname];
   table.settings = route === "bar";
-  table.columns = route === "slots" ? slottedColumns : columns;
+  table.columns =
+    { slots: slottedColumns, bar: resizableColumns }[String(route)] ?? columns;
   if (route === "slots") {
     // The page, not the table, must follow the rows and redraw its slots.
     hydrate(renderSlotted(provider), table);
