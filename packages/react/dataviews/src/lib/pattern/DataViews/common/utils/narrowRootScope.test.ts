@@ -11,8 +11,7 @@ import widenRootProvider from "./widenRootProvider.js";
 /** A root's scope over a fresh machine provider, as its context holds it. */
 const buildRoot = () => {
   const provider = widenRootProvider(createMachineProvider().provider);
-  const { handles } = createFilterInputs({ provider });
-  return { provider, filters: handles };
+  return { provider, inputs: createFilterInputs({ provider }) };
 };
 
 describe("narrowRootScope", () => {
@@ -20,7 +19,7 @@ describe("narrowRootScope", () => {
     const root = buildRoot();
     const scope = narrowRootScope(root, machines);
     expect(scope.provider).toBe(root.provider);
-    expect(scope.filters).toBe(root.filters);
+    expect(scope.filters).toBe(root.inputs.handles);
   });
 
   it("throws for a collection the provider was not built over", () => {

@@ -14,8 +14,9 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { type ReactElement, type ReactNode, StrictMode } from "react";
 import { describe, expect, it } from "vitest";
+import { useDataViewsValue } from "../../hooks/index.js";
 import { createColumns } from "./common/renderers/DataTable/index.js";
-import { useDataViews, useFilterHandle } from "./hooks/index.js";
+import { useDataViews } from "./hooks/index.js";
 import { DataViewsPagination, DataViewsTable } from "./index.js";
 import DataViews from "./Provider.js";
 
@@ -33,17 +34,19 @@ const listLive = (source: ReturnType<typeof createMachineProvider>["source"]) =>
 
 /** A control over the `cores` lower bound, as a child of one root. */
 const CoresFilter = ({ name }: { name: string }): ReactElement => {
-  const filter = useFilterHandle(useDataViews(machines).filters.cores.gte);
+  const handle = useDataViews(machines).filters.cores.gte;
+  const { input, feedback } = useDataViewsValue(handle.state);
+  const applied = useDataViewsValue(handle.applied);
   return (
     <div>
       <input
         aria-label={name}
-        value={filter.input}
-        onChange={(event) => filter.edit(event.target.value)}
+        value={input}
+        onChange={(event) => handle.edit(event.target.value)}
       />
-      <output data-testid={`${name}-feedback`}>{filter.feedback.status}</output>
+      <output data-testid={`${name}-feedback`}>{feedback.status}</output>
       <output data-testid={`${name}-applied`}>
-        {filter.applied.kind === "value" ? String(filter.applied.value) : ""}
+        {applied.kind === "value" ? String(applied.value) : ""}
       </output>
     </div>
   );

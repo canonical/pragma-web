@@ -1,26 +1,22 @@
 /**
  * The further conjuncts under a filter control: nothing while its address
  * holds one conjunct, a row for each beyond it otherwise, numbered for a
- * submission from 1, and how each operator's row reads.
+ * submission from 1.
  */
 
 import {
   createCollection,
   createDataViewsProvider,
   declareCapabilities,
-  type FilterHandle,
-  type PredicateOperator,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   createManualSource,
   createRecordingNavigation,
 } from "@canonical/dataviews-core/testing";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   COUNTED_EXACTLY,
-  createFakeChannel,
   expectNoAxeViolations,
   type IdentifiedRecord,
 } from "../../../../../../../../../testing/index.js";
@@ -67,13 +63,6 @@ const mount = (href: string) => {
   const release = provider.observe();
   return { provider, view, release };
 };
-
-/** Build a handle whose further conjuncts are the ones given. */
-const buildHandle = (
-  others: ReturnType<FilterHandle<unknown>["others"]["get"]>,
-) => ({
-  others: createFakeChannel(others),
-});
 
 describe("FurtherConjuncts", () => {
   it("draws nothing while the address holds one conjunct", () => {
@@ -125,62 +114,22 @@ describe("FurtherConjuncts", () => {
     release();
   });
 
-  it("reads each row as the control above it reads", () => {
-    const provider = follow("/machines");
-    const host = readProviderHost(provider);
-    const readRowText = (
-      operator: PredicateOperator,
-      operands: readonly (string | number | boolean)[],
-      unit?: string,
-    ) => {
-      const { container, unmount } = render(
-        <DataViews provider={provider}>
-          <FurtherConjuncts
-            handle={buildHandle([{ nth: 1, operands }])}
-            field="cpu"
-            operator={operator}
-            label="Cores"
-            unit={unit}
-            host={host}
-            onLeave={() => {}}
-          />
-        </DataViews>,
-      );
-      const text = container.querySelector(".conjunct")?.textContent;
-      unmount();
-      return text;
-    };
-    expect(readRowText("isNone", ["ex-gpu"])).toBe("Cores is none of ex-gpu");
-    expect(readRowText("lte", [8])).toBe("Cores to 8");
-    // A bound with units names its base unit, as its control does.
-    expect(readRowText("gte", [16_384], "MiB")).toBe("Cores from (MiB) 16384");
-    expect(readRowText("contains", ["ex"])).toBe("Cores contains ex");
-    expect(readRowText("notContains", ["ex"])).toBe(
-      "Cores does not contain ex",
-    );
-    expect(readRowText("startsWith", ["ex"])).toBe("Cores starts with ex");
-    expect(readRowText("endsWith", ["ex"])).toBe("Cores ends with ex");
-    expect(readRowText("is", ["ex"])).toBe("Cores is ex");
-    expect(readRowText("isNot", ["ex"])).toBe("Cores is not ex");
-    // Presence reads as the field and its choice.
-    expect(readRowText("isSet", [true])).toBe("Cores has a value");
-    expect(readRowText("isSet", [false])).toBe("Cores has no value");
-  });
   it("passes native props to its list, keeping its own class first", () => {
-    const provider = follow("/machines");
     const { container } = render(
-      <DataViews provider={provider}>
-        <FurtherConjuncts
-          handle={buildHandle([{ nth: 1, operands: [8] }])}
-          field="cpu"
-          operator="gte"
-          label="Cores"
-          host={readProviderHost(provider)}
-          onLeave={() => {}}
-          className="extra"
-          data-testid="further"
-        />
-      </DataViews>,
+      <FurtherConjuncts
+        conjuncts={[
+          {
+            id: "tags:also:isAny:1",
+            label: "Tags is any of nvme",
+            clear: { id: "clear", label: "Clear", href: null },
+            name: null,
+            values: ["nvme"],
+          },
+        ]}
+        filters={{ choose: vi.fn() }}
+        className="extra"
+        data-testid="further"
+      />,
     );
     const list = screen.getByTestId("further");
     expect(list.tagName).toBe("UL");

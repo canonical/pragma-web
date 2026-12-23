@@ -2,7 +2,6 @@ export type * from "./types.js";
 export { default as useAnnouncer } from "./useAnnouncer.js";
 export { default as useAnsweredFacets } from "./useAnsweredFacets.js";
 export { default as useDataViewsValue } from "./useDataViewsValue.js";
-export { default as useFacets } from "./useFacets.js";
 export { default as useFocusReport } from "./useFocusReport.js";
 export { default as useFocusRequest } from "./useFocusRequest.js";
 export { default as useFocusRescue } from "./useFocusRescue.js";

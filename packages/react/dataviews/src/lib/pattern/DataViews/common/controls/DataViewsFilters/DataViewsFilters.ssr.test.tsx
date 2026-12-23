@@ -214,7 +214,9 @@ describe("DataViewsFilters SSR", () => {
       </DataViews>,
     );
     // Inert: the standing set shows, with no name and no link.
-    expect(html).toMatch(/<input type="checkbox" checked="" value="failed"/);
+    expect(html).toMatch(
+      /<input type="checkbox"[^>]* checked="" value="failed"/,
+    );
     expect(html).not.toContain(' name="');
     expect(html).not.toContain("Match none of these instead");
   });

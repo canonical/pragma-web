@@ -3,6 +3,7 @@
 import type {
   Count,
   DataViewsProvider,
+  Facet,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
@@ -19,7 +20,7 @@ import type { AnnouncerHandle } from "../../../../../../common/index.js";
 import type { FilterButtonPanelHandle } from "../../../../../../component/FilterButton/index.js";
 import type {
   MachineScope,
-  UseFacetsResult,
+  UseAnsweredFacetsResult,
   UseMergedRefResult,
 } from "../../../../../../hooks/index.js";
 import type { ContextOptions } from "../../../../types.js";
@@ -45,7 +46,19 @@ export type UseSuggestedFacetsProps = readonly [
 ];
 
 /** The facets the values are suggested from; none while no field is. */
-export type UseSuggestedFacetsResult = UseFacetsResult;
+export type UseSuggestedFacetsResult = {
+  /**
+   * The facets of the result answering the applied filter and search, or
+   * null while no result answers it: what counts and ranges are read from.
+   */
+  readonly answered: UseAnsweredFacetsResult;
+  /**
+   * The facets the latest result answered, whichever query it answered, or
+   * null before any: what the server's options are listed from, so they stay
+   * until a newer result lands.
+   */
+  readonly latest: Readonly<Record<string, Facet>> | null;
+};
 
 /** What the field's overflow reads: the bar's root. */
 export type UseFieldOverflowProps = readonly [

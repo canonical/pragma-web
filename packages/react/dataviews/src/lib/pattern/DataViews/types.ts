@@ -6,7 +6,7 @@ import type {
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type {
-  FilterHandles,
+  FilterInputs,
   ResolvedLabels,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
@@ -107,14 +107,7 @@ export type ContextOptions = {
    * The root's, not the provider's: two roots on one provider share the
    * applied query and never each other's half-typed input.
    */
-  readonly filters: FilterHandles<readonly SchemaFieldDefinition[]>;
-  /**
-   * End every input session of the root's filter records, as leaving an
-   * input or submitting the filters does: the next edit of a typed value —
-   * text, a number or a date — is a history step of its own, where a
-   * session's later edits replace its first.
-   */
-  readonly endSessions: () => void;
+  readonly inputs: FilterInputs<readonly SchemaFieldDefinition[]>;
   /** The ref the root renders its announcer's region with; no part reads it. */
   readonly announcer: RefObject<AnnouncerHandle | null>;
 };

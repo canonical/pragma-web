@@ -20,7 +20,7 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   COUNTED_EXACTLY,
   type IdentifiedRecord,
@@ -174,25 +174,23 @@ describe("FurtherConjunct", () => {
       screen.getByRole("button", { name: "Clear Tags is any of ex-nvme" }),
     ).toHaveFocus();
   });
+
   it("passes native props to its row, keeping its own class first", () => {
-    const provider = follow(LINK);
     render(
-      <DataViews provider={provider}>
-        <ul>
-          <FurtherConjunct
-            field="cpu"
-            operator="gte"
-            nth={1}
-            ordinal={1}
-            operands={[8]}
-            phrase="Cores from"
-            host={readProviderHost(provider)}
-            onLeave={() => {}}
-            className="extra"
-            data-testid="row"
-          />
-        </ul>
-      </DataViews>,
+      <ul>
+        <FurtherConjunct
+          conjunct={{
+            id: "tags:also:isAny:1",
+            label: "Tags is any of nvme",
+            clear: { id: "clear", label: "Clear", href: null },
+            name: null,
+            values: ["nvme"],
+          }}
+          filters={{ choose: vi.fn() }}
+          className="extra"
+          data-testid="row"
+        />
+      </ul>,
     );
     const row = screen.getByTestId("row");
     expect(row.tagName).toBe("LI");

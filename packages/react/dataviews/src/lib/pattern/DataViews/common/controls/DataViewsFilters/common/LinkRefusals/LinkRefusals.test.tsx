@@ -16,7 +16,7 @@ import {
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   COUNTED_EXACTLY,
   expectNoAxeViolations,
@@ -299,12 +299,8 @@ describe("LinkRefusals", () => {
     const { container } = render(
       <DataViews provider={provider}>
         <LinkRefusals
-          issues={provider.store.query.state.get().refused}
-          nameField={(field) => field}
-          params={new URLSearchParams()}
-          spellHref={null}
-          onClear={() => {}}
-          focusGroup={() => {}}
+          refusals={[{ id: "status", text: "Status: no.", clear: null }]}
+          filters={{ choose: vi.fn() }}
           className="mine"
           data-testid="refusals"
         />
