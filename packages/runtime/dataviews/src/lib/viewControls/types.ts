@@ -38,6 +38,11 @@ type ViewDialog = {
 
 /** A dialog that asks for a view's name. */
 export type ViewNameDialog = ViewDialog & {
+  /**
+   * The id of the button that submits it. That button is disabled while the
+   * command runs, so the machine asks for its focus back where that fails.
+   */
+  readonly submitId: string;
   /** The name as typed, or the one it starts with. */
   readonly name: string;
   /**

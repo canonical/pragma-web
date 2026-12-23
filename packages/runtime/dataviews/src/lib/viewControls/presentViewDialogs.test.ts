@@ -22,6 +22,7 @@ describe("presentViewDialogs", () => {
         id: "save-as",
         title: "Save as a new view",
         submit: "Save view",
+        submitId: "submit-save-as",
         open: false,
         name: "",
         refusal: null,

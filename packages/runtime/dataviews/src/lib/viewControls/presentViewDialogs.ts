@@ -1,5 +1,6 @@
 import type { DataViewsMessages } from "../messages/index.js";
 import type { SavedView } from "../views/index.js";
+import spellSubmitId from "./spellSubmitId.js";
 import type {
   OpenViewDialog,
   ViewControlsState,
@@ -33,6 +34,7 @@ export default function presentViewDialogs(
       id,
       title,
       submit,
+      submitId: spellSubmitId(id),
       open: own !== null,
       name: own?.typed ?? initial,
       refusal: own?.refusal ?? null,

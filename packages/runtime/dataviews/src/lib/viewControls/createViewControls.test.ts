@@ -268,8 +268,7 @@ describe("createViewControls", () => {
         open: true,
         name: "Theirs",
       });
-      // An open dialog keeps the focus.
-      expect(read().focus).toBeNull();
+      expect(read().focus).toEqual({ kind: "control", id: "submit-rename" });
       controls.submit();
       await reach(({ dialogs }) => dialogs.rename?.open === false, "the end");
       expect(update).toHaveBeenLastCalledWith(

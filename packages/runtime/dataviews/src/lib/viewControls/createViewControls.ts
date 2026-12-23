@@ -8,6 +8,7 @@ import { describeViewStatus, type ViewOutcome } from "../views/index.js";
 import listViewActions from "./listViewActions.js";
 import listViewNotices from "./listViewNotices.js";
 import presentViewDialogs from "./presentViewDialogs.js";
+import spellSubmitId from "./spellSubmitId.js";
 import type {
   OpenViewDialog,
   ViewAction,
@@ -213,7 +214,10 @@ export default function createViewControls<
     // asked about again.
     if (outcome.status === "saved" || standing.id === "remove") {
       closeDialog(standing);
+      return;
     }
+    // The button that submitted it was disabled meanwhile.
+    focus = { kind: "control", id: spellSubmitId(standing.id) };
   });
   /** Run the command the standing dialog is about. */
   const answer = ({ id, typed }: OpenViewDialog): Promise<ViewOutcome> => {
