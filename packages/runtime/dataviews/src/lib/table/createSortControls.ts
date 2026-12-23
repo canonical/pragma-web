@@ -18,6 +18,15 @@ type Refusal = {
   readonly sort: readonly SortTerm[];
 };
 
+/** The panel's control that has focus, and the place of its term. */
+type HeldControl = {
+  readonly change: PanelChange;
+  readonly place: number;
+};
+
+/** A change one of the panel's controls makes. */
+type PanelChange = Extract<SortChange, { readonly kind: "move" | "remove" }>;
+
 const areSortsEqual = (
   a: readonly SortTerm[],
   b: readonly SortTerm[],
@@ -52,21 +61,39 @@ const moveTerm = (
   return sort.filter((one) => one !== term).toSpliced(place, 0, term);
 };
 
+/** The three changes the panel offers of one term. */
+const listPanelChanges = (field: string): readonly PanelChange[] => [
+  { kind: "move", field, offset: -1 },
+  { kind: "move", field, offset: 1 },
+  { kind: "remove", field },
+];
+
+/** The id of the panel's control that makes a change. */
+const spellControlId = (change: PanelChange): string => {
+  if (change.kind === "remove") return `${change.field}:remove`;
+  return `${change.field}:${change.offset === -1 ? "up" : "down"}`;
+};
+
+/** Whether the panel shows the control of a change, and it does something. */
+const isOffered = (sort: readonly SortTerm[], change: PanelChange): boolean => {
+  const place = sort.findIndex(({ field }) => field === change.field);
+  if (place === -1) return false;
+  return change.kind === "remove" || place + change.offset in sort;
+};
+
 /**
- * The controls to ask for focus after a move or a removal: the control that
- * was pressed, the term it was of, the term now in its place, the panel.
+ * The controls to ask for focus once the ordering moved: the one that had
+ * it, the term it was of, the term now in its place, the panel.
  */
 const listFocusIds = (
-  change: Extract<SortChange, { readonly kind: "move" | "remove" }>,
-  before: readonly SortTerm[],
+  { change, place }: HeldControl,
   sort: readonly SortTerm[],
 ): readonly string[] => {
-  if (change.kind === "move") {
-    const pressed = change.offset === -1 ? "up" : "down";
-    return [`${change.field}:${pressed}`, `${change.field}:remove`, "panel"];
+  if (sort.some(({ field }) => field === change.field)) {
+    const ids = [spellControlId(change), `${change.field}:remove`, "panel"];
+    return [...new Set(ids)];
   }
-  const at = before.findIndex(({ field }) => field === change.field);
-  const near = sort.at(Math.min(at, sort.length - 1));
+  const near = sort.at(Math.min(place, sort.length - 1));
   return near === undefined ? ["panel"] : [`${near.field}:remove`, "panel"];
 };
 
@@ -93,6 +120,7 @@ export default function createSortControls<
   const declared = provider.capabilities.sort;
   let refusal: Refusal | null = null;
   let focus: FocusTarget | null = null;
+  let held: HeldControl | null = null;
 
   const readSort = (): readonly SortTerm[] => group.state.get().slice.sort;
   /** What orders the rows, in words. */
@@ -133,6 +161,24 @@ export default function createSortControls<
     }
   };
 
+  const holdControl = (change: PanelChange): HeldControl => ({
+    change,
+    place: readSort().findIndex(({ field }) => field === change.field),
+  });
+  const askFocus = (control: HeldControl): void => {
+    focus = { kind: "first", ids: listFocusIds(control, readSort()) };
+  };
+  /** Take in a change made elsewhere, which can take the focused control. */
+  const followFocus = (): void => {
+    if (held === null) return;
+    if (isOffered(readSort(), held.change)) {
+      held = holdControl(held.change);
+      return;
+    }
+    askFocus(held);
+    held = null;
+  };
+
   /** The places read last, kept while the ordering in force is the same. */
   let placed: {
     readonly terms: readonly SortTerm[];
@@ -166,10 +212,13 @@ export default function createSortControls<
     follow: () =>
       group.state.subscribe(() => {
         dropStaleRefusal();
+        followFocus();
         machine.publish();
       }),
     catchUp: () => {
       dropStaleRefusal();
+      // Nobody has focus in a control that was not there.
+      held = null;
       focus = null;
     },
     rest: () => {},
@@ -184,7 +233,10 @@ export default function createSortControls<
       announcer = next.announcer ?? announcer;
     }),
     change: machine.command((change: SortChange): void => {
-      const before = readSort();
+      const pressed =
+        change.kind === "move" || change.kind === "remove"
+          ? holdControl(change)
+          : null;
       const refusals = group.setSort(build(change));
       const sort = readSort();
       if (refusals.length > 0) {
@@ -195,9 +247,7 @@ export default function createSortControls<
       }
       refusal = null;
       announcer.announce(describe(sort), "ordering");
-      if (change.kind === "move" || change.kind === "remove") {
-        focus = { kind: "first", ids: listFocusIds(change, before, sort) };
-      }
+      if (pressed !== null) askFocus(pressed);
     }),
     spellHref: (change) =>
       machine.wasObserved()
@@ -205,6 +255,15 @@ export default function createSortControls<
         : spellCommandHref(group, { kind: "setSort", sort: build(change) }),
     dismissRefusal: machine.command((): void => {
       refusal = null;
+    }),
+    arrive: machine.command((controlId: string): void => {
+      const change = readSort()
+        .flatMap(({ field }) => listPanelChanges(field))
+        .find((one) => spellControlId(one) === controlId);
+      held = change === undefined ? null : holdControl(change);
+    }),
+    leave: machine.command((): void => {
+      held = null;
     }),
     focused: machine.command((): void => {
       focus = null;

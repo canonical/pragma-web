@@ -49,7 +49,7 @@ export type SortPlace = {
  * The ordering, as headings and the sort panel show it. After "move" or
  * "remove" it asks for focus on the first control left of the panel, by these
  * ids: `<field>:up`, `<field>:down`, `<field>:remove`, and "panel". A heading
- * menu has none of them, so nothing moves there.
+ * menu has none of them, so nothing moves there. `arrive` takes the same ids.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -79,6 +79,13 @@ export type SortControls = Machine<
      */
     readonly spellHref: (change: SortChange) => string | null;
     readonly dismissRefusal: () => void;
+    /**
+     * Focus is on a control of the sort panel. If the ordering moves
+     * elsewhere and takes that control, `focus` asks for the one that takes
+     * its place, and for none once `leave` said that focus left the panel.
+     */
+    readonly arrive: (controlId: string) => void;
+    readonly leave: () => void;
   };
 
 /** One change to one column. */

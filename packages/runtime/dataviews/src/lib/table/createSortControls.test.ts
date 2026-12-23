@@ -258,6 +258,54 @@ describe("createSortControls", () => {
     });
   });
 
+  describe("focus as the ordering moves elsewhere", () => {
+    const createFocused = (controlId: string) => {
+      const harness = createHarness({
+        href: "/machines?sort=name__asc&sort=cores__asc",
+      });
+      harness.controls.observe();
+      harness.controls.arrive(controlId);
+      return harness;
+    };
+
+    it("goes to the same term where the control does nothing any more", () => {
+      const { query, read } = createFocused("name:down");
+      query.setSort([asc("name")]);
+      expect(read().focus).toEqual({
+        kind: "first",
+        ids: ["name:down", "name:remove", "panel"],
+      });
+    });
+
+    it("goes to the term now in its place, then to the panel", () => {
+      const { controls, query, read } = createFocused("name:remove");
+      query.setSort([asc("cores")]);
+      expect(read().focus).toMatchObject({ ids: ["cores:remove", "panel"] });
+      controls.focused();
+      controls.arrive("cores:remove");
+      query.setSort([]);
+      expect(read().focus).toMatchObject({ ids: ["panel"] });
+    });
+
+    it("follows a term to its new place", () => {
+      const { query, read } = createFocused("cores:remove");
+      query.setSort([asc("cores"), asc("name")]);
+      expect(read().focus).toBeNull();
+      query.setSort([asc("name")]);
+      expect(read().focus).toMatchObject({ ids: ["name:remove", "panel"] });
+    });
+
+    it("stays where it is once it left, or was on no control", () => {
+      const { controls, query, read } = createFocused("cores:up");
+      controls.leave();
+      query.setSort([asc("name")]);
+      expect(read().focus).toBeNull();
+      controls.arrive("panel");
+      query.setSort([]);
+      expect(read().focus).toBeNull();
+    });
+  });
+
   describe("a refused change", () => {
     it("keeps the ordering, and says why until it moves", () => {
       const { announce, controls, query, read } = createHarness();
