@@ -1,15 +1,10 @@
-import type {
-  DataViewsMessages,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import type {
-  ResolvedLabels,
-  Schema,
-} from "@canonical/dataviews-core/bindings";
-import type { QueryClause } from "../types.js";
+import type { ResolvedLabels } from "../labels/index.js";
+import type { DataViewsMessages } from "../messages/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import nameRefused from "./nameRefused.js";
 import speakClause from "./speakClause.js";
 import speakRange from "./speakRange.js";
+import type { QueryClause } from "./types.js";
 
 /**
  * One chip's clause as it is spoken: a conjunct as `speakClause` speaks

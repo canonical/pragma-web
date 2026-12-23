@@ -1,9 +1,5 @@
-import {
-  EMPTY_SLICE,
-  type Predicate,
-  type Slice,
-} from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
+import { EMPTY_SLICE, type Predicate, type Slice } from "../query/index.js";
 import placeConjuncts from "./placeConjuncts.js";
 
 const sliceOf = (...filter: Predicate[]): Slice => ({ ...EMPTY_SLICE, filter });

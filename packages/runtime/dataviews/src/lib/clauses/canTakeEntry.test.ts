@@ -9,7 +9,7 @@ const draft = {
 } as const;
 
 describe("canTakeEntry", () => {
-  it("keeps a draft's field while it is the chip's only Segment", () => {
+  it("keeps a draft's field while it is the chip's only part", () => {
     expect(canTakeEntry({ ...draft, operator: null }, "field")).toBe(false);
     expect(canTakeEntry({ ...draft, operator: null }, "operator")).toBe(true);
     expect(canTakeEntry({ ...draft, operator: "isAny" }, "field")).toBe(true);

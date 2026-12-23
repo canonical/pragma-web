@@ -1,26 +1,22 @@
-import type {
-  Count,
-  DataViewsMessages,
-  Facet,
-  PredicateOperand,
-  SchemaFieldDefinition,
-  SourceCapabilities,
-} from "@canonical/dataviews-core";
+import type { ResolvedLabels } from "../labels/index.js";
+import type { DataViewsMessages } from "../messages/index.js";
+import type { PredicateOperand } from "../query/index.js";
+import type { QueryBarPreset } from "../queryBar/index.js";
+import type { Count, Facet } from "../result/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import {
   listOfferedOperators,
-  type ResolvedLabels,
-  type Schema,
-} from "@canonical/dataviews-core/bindings";
-import type { UseFacetsResult } from "../../../../../../hooks/index.js";
-import { listFacetOptions } from "../../../utils/index.js";
-import { OPERATOR_SYMBOLS } from "../constants.js";
+  type SourceCapabilities,
+} from "../source/index.js";
+import { OPERATOR_SYMBOLS } from "./constants.js";
+import listFacetOptions from "./listFacetOptions.js";
+import spellOperator from "./spellOperator.js";
 import type {
-  DataViewsQueryBarPreset,
   QueryBarDraft,
   QueryBarOption,
   QueryBarPart,
-} from "../types.js";
-import spellOperator from "./spellOperator.js";
+  SuggestedFacets,
+} from "./types.js";
 
 /** What the suggestions are read from. */
 type SuggestOptionsConfig = {
@@ -34,9 +30,9 @@ type SuggestOptionsConfig = {
   readonly capabilities: SourceCapabilities;
   readonly messages: DataViewsMessages;
   readonly names: ResolvedLabels;
-  readonly facets: UseFacetsResult;
+  readonly facets: SuggestedFacets;
   /** The draft's field's presets, offered first among its values. */
-  readonly presets: readonly DataViewsQueryBarPreset[];
+  readonly presets: readonly QueryBarPreset[];
   /** What narrows the presets: what is typed, less the value an edit opens with. */
   readonly presetFilter: string;
 };
@@ -158,7 +154,7 @@ const suggestValues = (
 };
 
 /**
- * The suggestions for the part being typed, as QueryInput's options: the
+ * The suggestions for the part being typed, as the list's options: the
  * fields that offer an operator, the operators the source declares on the
  * draft's field, or its value's presets, then the options of a choice. A
  * typed value — a number, a date, text — takes its presets alone, and the

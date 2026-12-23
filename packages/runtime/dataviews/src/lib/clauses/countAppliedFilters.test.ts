@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { QueryClause } from "../types.js";
 import countAppliedFilters from "./countAppliedFilters.js";
+import type { QueryClause } from "./types.js";
 
 describe("countAppliedFilters", () => {
   it("counts each conjunct and a range once, never the search or a refusal", () => {

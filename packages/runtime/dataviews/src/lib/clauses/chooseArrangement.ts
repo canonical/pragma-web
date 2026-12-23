@@ -1,8 +1,6 @@
-import type {
-  PredicateOperator,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import type { QuickFilterArrangement } from "../types.js";
+import type { PredicateOperator } from "../query/index.js";
+import type { QuickFilter } from "../quickFilters/index.js";
+import type { SchemaFieldDefinition } from "../schema/index.js";
 
 /** The fewest declared values a quick filter shows as words by default. */
 const WORDS_AT_LEAST = 2;
@@ -25,9 +23,9 @@ const WORDS_AT_MOST = 5;
  */
 export default function chooseArrangement(
   definition: SchemaFieldDefinition,
-  asked: QuickFilterArrangement | undefined,
+  asked: QuickFilter["arrangement"] | undefined,
   offered: readonly PredicateOperator[],
-): QuickFilterArrangement {
+): QuickFilter["arrangement"] {
   const options =
     definition.kind === "choices" ? definition.options : undefined;
   if (asked === "words" && options === undefined) {

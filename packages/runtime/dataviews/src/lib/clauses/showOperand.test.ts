@@ -1,24 +1,21 @@
-import { createCollection } from "@canonical/dataviews-core";
-import { resolveLabels } from "@canonical/dataviews-core/bindings";
-import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
+import { LINKS_COLLECTION } from "../../../testing/index.js";
+import { resolveLabels } from "../labels/index.js";
+import { createSchema } from "../schema/index.js";
 import showOperand from "./showOperand.js";
 
-const schema = createCollection({
-  identify: ({ id }: { readonly id: string }) => id,
-  fields: [
-    { field: "status", kind: "choices", options: ["running", "failed"] },
-    { field: "cores", kind: "number" },
-  ],
-}).schema;
-const names = resolveLabels(machines, {
-  options: { status: { running: "Running" } },
+const schema = createSchema([
+  { field: "status", kind: "choices", options: ["ready", "failed"] },
+  { field: "cores", kind: "number" },
+]);
+const names = resolveLabels(LINKS_COLLECTION, {
+  options: { status: { ready: "Ready" } },
 });
 
 describe("showOperand", () => {
   it("shows an option by its label, else by its value", () => {
-    expect(showOperand(schema.findField("status"), "running", names, ".")).toBe(
-      "Running",
+    expect(showOperand(schema.findField("status"), "ready", names, ".")).toBe(
+      "Ready",
     );
     expect(showOperand(schema.findField("status"), "failed", names, ".")).toBe(
       "failed",

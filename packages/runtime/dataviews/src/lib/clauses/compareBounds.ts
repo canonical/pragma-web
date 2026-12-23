@@ -1,4 +1,4 @@
-import type { PredicateOperand } from "@canonical/dataviews-core";
+import type { PredicateOperand } from "../query/index.js";
 
 /**
  * Order two range bounds: negative, zero or positive as the first stands

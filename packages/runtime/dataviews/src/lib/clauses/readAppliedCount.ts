@@ -1,6 +1,5 @@
-import { readCondition } from "@canonical/dataviews-core/bindings";
-import type { PlacedConjunct } from "../../../types.js";
-import type { QuickFilterApplied } from "../types.js";
+import { readCondition } from "../query/index.js";
+import type { PlacedConjunct, QuickFilterApplied } from "./types.js";
 
 /**
  * A quick filter's applied values: every operand its field's conjuncts

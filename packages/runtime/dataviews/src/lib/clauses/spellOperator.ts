@@ -1,8 +1,5 @@
-import type {
-  DataViewsMessages,
-  PredicateOperand,
-  PredicateOperator,
-} from "@canonical/dataviews-core";
+import type { DataViewsMessages } from "../messages/index.js";
+import type { PredicateOperand, PredicateOperator } from "../query/index.js";
 
 /**
  * An operator's words as a chip shows and speaks them, from the messages

@@ -1,4 +1,4 @@
-import type { QueryClause } from "../types.js";
+import type { QueryClause } from "./types.js";
 
 /**
  * How many filter chips apply, as the bar's summaries count them: one per

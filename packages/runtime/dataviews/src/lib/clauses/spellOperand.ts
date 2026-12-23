@@ -1,7 +1,5 @@
-import type {
-  PredicateOperand,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import type { PredicateOperand } from "../query/index.js";
+import type { SchemaFieldDefinition } from "../schema/index.js";
 import spellNumberWithUnit from "./spellNumberWithUnit.js";
 
 /**

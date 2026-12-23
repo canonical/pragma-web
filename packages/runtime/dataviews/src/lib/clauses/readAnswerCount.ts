@@ -1,5 +1,5 @@
-import type { Count, ResultGroupState } from "@canonical/dataviews-core";
-import { UNCOUNTED } from "../constants.js";
+import { type Count, UNKNOWN_COUNT } from "../result/index.js";
+import type { ResultGroupState } from "../store/index.js";
 
 /**
  * The count of the records answering the applied query, as exactly as the
@@ -16,7 +16,7 @@ export default function readAnswerCount(
 ): Count | null {
   if (result.pendingRequestId !== null) return null;
   if (!result.resultMatchesQuery || result.outcome.status !== "ready") {
-    return UNCOUNTED;
+    return UNKNOWN_COUNT;
   }
-  return result.outcome.counts?.matched ?? UNCOUNTED;
+  return result.outcome.counts?.matched ?? UNKNOWN_COUNT;
 }

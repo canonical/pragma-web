@@ -1,5 +1,5 @@
-import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
+import type { SchemaFieldDefinition } from "../schema/index.js";
 import chooseArrangement from "./chooseArrangement.js";
 
 const choices = (

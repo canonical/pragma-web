@@ -1,14 +1,10 @@
+import { canonicalizeSlice, EMPTY_SLICE } from "../query/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import {
-  EMPTY_SLICE,
-  type SchemaFieldDefinition,
-  type SourceCapabilities,
-} from "@canonical/dataviews-core";
-import {
-  canonicalizeSlice,
   listOfferedOperators,
-  type Schema,
-} from "@canonical/dataviews-core/bindings";
-import type { QueryBarChoice, QueryBarDraft } from "../types.js";
+  type SourceCapabilities,
+} from "../source/index.js";
+import type { QueryBarChoice, QueryBarDraft } from "./types.js";
 
 /** A clause on one field: the draft kind a choice writes into. */
 type PredicateDraft = Extract<QueryBarDraft, { readonly kind: "predicate" }>;

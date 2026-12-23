@@ -1,13 +1,8 @@
-import type {
-  DataViewsMessages,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import type {
-  ResolvedLabels,
-  Schema,
-} from "@canonical/dataviews-core/bindings";
-import type { QueryBarDraft } from "../types.js";
+import type { ResolvedLabels } from "../labels/index.js";
+import type { DataViewsMessages } from "../messages/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import showOperand from "./showOperand.js";
+import type { QueryBarDraft } from "./types.js";
 
 /**
  * A clause as it is spoken, from the messages record: its field's label,

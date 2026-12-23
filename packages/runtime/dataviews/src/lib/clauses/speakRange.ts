@@ -1,12 +1,7 @@
-import type {
-  DataViewsMessages,
-  Predicate,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import type {
-  ResolvedLabels,
-  Schema,
-} from "@canonical/dataviews-core/bindings";
+import type { ResolvedLabels } from "../labels/index.js";
+import type { DataViewsMessages } from "../messages/index.js";
+import type { Predicate } from "../query/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import spellOperand from "./spellOperand.js";
 
 /**

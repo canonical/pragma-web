@@ -1,5 +1,5 @@
-import type { Count } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
+import type { Count } from "../result/index.js";
 import listFacetOptions from "./listFacetOptions.js";
 
 const ONE: Count = { kind: "exact", value: 1 };

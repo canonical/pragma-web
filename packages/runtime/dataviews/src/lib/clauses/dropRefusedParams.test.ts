@@ -1,5 +1,5 @@
-import type { QueryIssue } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
+import type { QueryIssue } from "../result/index.js";
 import dropRefusedParams from "./dropRefusedParams.js";
 
 /** A refused filter on status, a refused search and a refused ordering. */

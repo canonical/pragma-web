@@ -1,5 +1,5 @@
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
+import { resolveMessages } from "../messages/index.js";
 import spellOperator from "./spellOperator.js";
 
 const ENGLISH = resolveMessages();

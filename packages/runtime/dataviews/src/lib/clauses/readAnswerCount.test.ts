@@ -1,10 +1,32 @@
-import {
-  buildMachine,
-  buildPage,
-  createMachineProvider,
-} from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
+import {
+  buildPage,
+  createManualSource,
+  readId,
+} from "../../../testing/index.js";
+import { createCollection } from "../collection/index.js";
+import { createDataViewsProvider } from "../provider/index.js";
+import { declareCapabilities } from "../source/index.js";
 import readAnswerCount from "./readAnswerCount.js";
+
+const machines = createCollection({
+  identify: readId,
+  fields: [{ field: "name", kind: "text" }],
+});
+
+/** A provider over a source that answers when told to. */
+const createMachineProvider = () => {
+  const source = createManualSource<{ readonly id: string }>({
+    capabilities: declareCapabilities(machines, {
+      counts: { pageable: "exact", matched: "exact" },
+    }),
+  });
+  const provider = createDataViewsProvider({
+    collection: machines,
+    source: source.source,
+  });
+  return { provider, source };
+};
 
 /** A provider settled on a page of two machines. */
 const settle = () => {
@@ -12,7 +34,7 @@ const settle = () => {
   const stop = provider.observe();
   source.readLatest().deliver({
     status: "succeeded",
-    page: buildPage([buildMachine("m1", "alpha"), buildMachine("m2", "beta")]),
+    page: buildPage([{ id: "m1" }, { id: "m2" }]),
   });
   return { provider, stop };
 };

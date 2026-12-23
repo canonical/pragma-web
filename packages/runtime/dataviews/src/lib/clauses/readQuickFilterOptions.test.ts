@@ -1,8 +1,9 @@
-import { createCollection, type Predicate } from "@canonical/dataviews-core";
-import { resolveLabels } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import type { PlacedConjunct } from "../../../types.js";
+import { createCollection } from "../collection/index.js";
+import { resolveLabels } from "../labels/index.js";
+import type { Predicate } from "../query/index.js";
 import readQuickFilterOptions from "./readQuickFilterOptions.js";
+import type { PlacedConjunct } from "./types.js";
 
 /** The names a bar over the status field gives it: "ready" as "Ready". */
 const NAMES = resolveLabels(

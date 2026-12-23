@@ -1,4 +1,4 @@
-import type { QueryBarChoice } from "../types.js";
+import type { QueryBarChoice } from "./types.js";
 
 /**
  * The field a choice names, or null for a choice of anything else. Pure.

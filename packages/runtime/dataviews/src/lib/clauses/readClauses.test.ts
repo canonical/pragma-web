@@ -1,18 +1,16 @@
-import {
-  DEFAULT_WINDOW,
-  EMPTY_SLICE,
-  type Predicate,
-  type QueryState,
-  type Slice,
-} from "@canonical/dataviews-core";
+import { describe, expect, it } from "vitest";
 import {
   applyQueryCommand,
   canonicalizeSlice,
-  type QueryIssue,
-} from "@canonical/dataviews-core/bindings";
-import { describe, expect, it } from "vitest";
-import type { QueryClause } from "../types.js";
+  DEFAULT_WINDOW,
+  EMPTY_SLICE,
+  type Predicate,
+  type Slice,
+} from "../query/index.js";
+import type { QueryIssue } from "../result/index.js";
+import type { QueryState } from "../store/index.js";
 import readClauses from "./readClauses.js";
+import type { QueryClause } from "./types.js";
 
 const stateOf = (
   slice: Partial<Slice>,

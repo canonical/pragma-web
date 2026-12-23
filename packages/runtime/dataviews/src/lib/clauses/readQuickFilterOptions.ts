@@ -1,7 +1,6 @@
-import type { Predicate, PredicateOperand } from "@canonical/dataviews-core";
-import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
-import type { PlacedConjunct } from "../../../types.js";
-import type { QuickFilterWord } from "../types.js";
+import type { ResolvedLabels } from "../labels/index.js";
+import type { Predicate, PredicateOperand } from "../query/index.js";
+import type { PlacedConjunct, QuickFilterWord } from "./types.js";
 
 /** What one field's words are read from. */
 type ReadQuickFilterOptionsConfig = {

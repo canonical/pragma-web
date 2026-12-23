@@ -1,11 +1,11 @@
+import readDraftId from "./readDraftId.js";
 import type {
   QueryBarDraft,
   QueryBarSession,
   QueryBarSessionAction,
-} from "../types.js";
-import readDraftId from "./readDraftId.js";
+} from "./types.js";
 
-/** The roving items a draft's chip holds: its first Segment and its Entry. */
+/** The roving items a draft's chip holds: its first part and its Entry. */
 const listDraftItems = (draft: QueryBarDraft): readonly string[] => {
   const id = readDraftId(draft);
   return [id, `${id}:entry`];
@@ -32,7 +32,7 @@ const close = (
  * edits, the part it takes, and where the stop rests. Opening an Entry
  * puts the stop on it, and a clause built from the free-text entry takes
  * its text; closing one rests the stop on an item and, for an edit, names
- * the Segment that takes focus; the stop leaving the Entry's chip for
+ * the part that takes focus; the stop leaving the Entry's chip for
  * another item ends its edit unwritten. It holds no copy of what applies:
  * a commit is the bar's to write, and closing is all the session hears of
  * it. Pure.

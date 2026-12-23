@@ -1,6 +1,6 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import { DEFAULT_WINDOW, EMPTY_SLICE } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_WINDOW, EMPTY_SLICE } from "../query/index.js";
+import type { QueryState } from "../store/index.js";
 import listFieldConjuncts from "./listFieldConjuncts.js";
 
 const state: QueryState = {

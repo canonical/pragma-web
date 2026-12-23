@@ -1,5 +1,5 @@
-import type { PredicateOperator } from "@canonical/dataviews-core";
-import type { QueryBarDraft } from "../types.js";
+import type { PredicateOperator } from "../query/index.js";
+import type { QueryBarDraft } from "./types.js";
 
 /**
  * The operator a draft's clause holds: a field's, null until chosen, and

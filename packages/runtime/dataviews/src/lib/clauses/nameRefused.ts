@@ -1,9 +1,7 @@
-import type { DataViewsMessages } from "@canonical/dataviews-core";
-import {
-  QUERY_KEYS,
-  type QueryIssue,
-  type ResolvedLabels,
-} from "@canonical/dataviews-core/bindings";
+import type { ResolvedLabels } from "../labels/index.js";
+import type { DataViewsMessages } from "../messages/index.js";
+import type { QueryIssue } from "../result/index.js";
+import { QUERY_KEYS } from "../wire/index.js";
 
 /**
  * What a refused parameter is called: its field's label, the search's

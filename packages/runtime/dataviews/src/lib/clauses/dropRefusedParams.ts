@@ -1,7 +1,5 @@
-import {
-  isNarrowingIssue,
-  type QueryIssue,
-} from "@canonical/dataviews-core/bindings";
+import type { QueryIssue } from "../result/index.js";
+import { isNarrowingIssue } from "../wire/index.js";
 
 /**
  * An href less the parameters of the refused clauses that narrow, the rest

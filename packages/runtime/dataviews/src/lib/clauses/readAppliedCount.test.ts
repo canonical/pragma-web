@@ -1,7 +1,7 @@
-import type { Predicate } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
-import type { PlacedConjunct } from "../../../types.js";
+import type { Predicate } from "../query/index.js";
 import readAppliedCount from "./readAppliedCount.js";
+import type { PlacedConjunct } from "./types.js";
 
 const place = (predicate: Predicate): PlacedConjunct => ({
   predicate,

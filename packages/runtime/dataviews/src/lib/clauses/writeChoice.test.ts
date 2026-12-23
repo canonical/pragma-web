@@ -1,8 +1,6 @@
-import {
-  createCollection,
-  declareCapabilities,
-} from "@canonical/dataviews-core";
 import { describe, expect, it, vi } from "vitest";
+import { createCollection } from "../collection/index.js";
+import { declareCapabilities } from "../source/index.js";
 import writeChoice from "./writeChoice.js";
 
 const collection = createCollection({

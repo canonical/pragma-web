@@ -1,6 +1,6 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import type { PlacedConjunct } from "../../../types.js";
-import { placeConjuncts } from "../../../utils/index.js";
+import type { QueryState } from "../store/index.js";
+import placeConjuncts from "./placeConjuncts.js";
+import type { PlacedConjunct } from "./types.js";
 
 /**
  * The conjuncts the query state holds on one field, each with its place,

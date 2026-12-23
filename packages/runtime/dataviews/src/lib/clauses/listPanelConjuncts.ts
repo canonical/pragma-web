@@ -1,8 +1,6 @@
-import type {
-  PredicateOperator,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import type { PlacedConjunct } from "../../../types.js";
+import type { PredicateOperator } from "../query/index.js";
+import type { SchemaFieldDefinition } from "../schema/index.js";
+import type { PlacedConjunct } from "./types.js";
 
 /** The addresses a bounded kind's panel has a control for. */
 const BOUNDS: readonly PredicateOperator[] = ["gte", "lte"];

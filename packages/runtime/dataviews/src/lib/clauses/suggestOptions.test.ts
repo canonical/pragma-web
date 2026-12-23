@@ -1,14 +1,10 @@
-import {
-  createCollection,
-  declareCapabilities,
-} from "@canonical/dataviews-core";
-import {
-  resolveLabels,
-  resolveMessages,
-} from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import type { QueryBarDraft } from "../types.js";
+import { createCollection } from "../collection/index.js";
+import { resolveLabels } from "../labels/index.js";
+import { resolveMessages } from "../messages/index.js";
+import { declareCapabilities } from "../source/index.js";
 import suggestOptions from "./suggestOptions.js";
+import type { QueryBarDraft } from "./types.js";
 
 const collection = createCollection({
   identify: (record: { readonly id: string }) => record.id,

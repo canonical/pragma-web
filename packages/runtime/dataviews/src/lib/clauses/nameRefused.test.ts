@@ -1,9 +1,7 @@
-import {
-  resolveLabels,
-  resolveMessages,
-} from "@canonical/dataviews-core/bindings";
-import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
+import { LINKS_COLLECTION } from "../../../testing/index.js";
+import { resolveLabels } from "../labels/index.js";
+import { resolveMessages } from "../messages/index.js";
 import nameRefused from "./nameRefused.js";
 
 const issue = (parameter: string, field: string | null) =>
@@ -11,7 +9,7 @@ const issue = (parameter: string, field: string | null) =>
 
 describe("nameRefused", () => {
   it("names a filter by its field, the search as such, and the rest as spelled", () => {
-    const names = resolveLabels(machines);
+    const names = resolveLabels(LINKS_COLLECTION);
     const messages = resolveMessages();
     expect(
       nameRefused(issue("status__isNone", "status"), names, messages),

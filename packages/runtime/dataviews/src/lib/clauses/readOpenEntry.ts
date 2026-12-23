@@ -1,6 +1,6 @@
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import type { QueryBarDraft, QueryBarPart, QueryBarSession } from "../types.js";
+import { assertInvariant } from "../assertion/index.js";
 import readPredicateDraft from "./readPredicateDraft.js";
+import type { QueryBarDraft, QueryBarPart, QueryBarSession } from "./types.js";
 
 /**
  * The session while a chip's Entry is open on a field's clause, narrowed to

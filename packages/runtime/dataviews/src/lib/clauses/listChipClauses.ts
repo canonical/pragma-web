@@ -1,7 +1,7 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import { isNarrowingIssue } from "@canonical/dataviews-core/bindings";
-import type { QueryClause } from "../types.js";
+import type { QueryState } from "../store/index.js";
+import { isNarrowingIssue } from "../wire/index.js";
 import readClauses from "./readClauses.js";
+import type { QueryClause } from "./types.js";
 
 /**
  * The clauses the bar shows as chips, in order: one per conjunct, a

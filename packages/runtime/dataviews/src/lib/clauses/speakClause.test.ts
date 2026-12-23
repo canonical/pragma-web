@@ -1,22 +1,17 @@
-import { createCollection } from "@canonical/dataviews-core";
-import {
-  resolveLabels,
-  resolveMessages,
-} from "@canonical/dataviews-core/bindings";
-import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
+import { LINKS_COLLECTION } from "../../../testing/index.js";
+import { resolveLabels } from "../labels/index.js";
+import { resolveMessages } from "../messages/index.js";
+import { createSchema } from "../schema/index.js";
 import speakClause from "./speakClause.js";
 
-const schema = createCollection({
-  identify: ({ id }: { readonly id: string }) => id,
-  fields: [
-    { field: "status", kind: "choices", options: ["ready", "deployed"] },
-    { field: "cores", kind: "number" },
-    { field: "owner", kind: "presence" },
-  ],
-}).schema;
+const schema = createSchema([
+  { field: "status", kind: "choices", options: ["ready", "deployed"] },
+  { field: "cores", kind: "number" },
+  { field: "owner", kind: "presence" },
+]);
 const messages = resolveMessages();
-const names = resolveLabels(machines);
+const names = resolveLabels(LINKS_COLLECTION);
 
 /** A clause on a field, as far as it is chosen. */
 const clause = (

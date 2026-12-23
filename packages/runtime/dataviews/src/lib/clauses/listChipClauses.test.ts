@@ -1,6 +1,6 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import { DEFAULT_WINDOW } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_WINDOW } from "../query/index.js";
+import type { QueryState } from "../store/index.js";
 import listChipClauses from "./listChipClauses.js";
 
 /** A query state over a filter and a search, with two refused parameters. */

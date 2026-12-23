@@ -1,4 +1,4 @@
-import type { QueryBarDraft } from "../types.js";
+import type { QueryBarDraft } from "./types.js";
 
 /**
  * A draft on a field's clause, or null for the search's draft and for none.

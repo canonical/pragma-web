@@ -1,4 +1,4 @@
-import type { Facet } from "@canonical/dataviews-core";
+import type { Facet } from "../result/index.js";
 
 /**
  * The options a facet lists for a field whose options are the server's, each

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { QueryBarDraft, QueryBarSession } from "../types.js";
 import reduceSession from "./reduceSession.js";
+import type { QueryBarDraft, QueryBarSession } from "./types.js";
 
 const idle: QueryBarSession = {
   text: "sta",
@@ -92,7 +92,7 @@ describe("reduceSession", () => {
     ).toBe("not a number");
   });
 
-  it("closes the Entry onto an item, naming the Segment to focus for an edit", () => {
+  it("closes the Entry onto an item, naming the part to focus for an edit", () => {
     const open = { ...idle, draft: edited, part: "value", typed: "x" } as const;
     expect(
       reduceSession(open, {
@@ -144,7 +144,7 @@ describe("reduceSession", () => {
     ).toEqual({ ...idle, activeItem: "a" });
   });
 
-  it("forgets the Segment once it has focus", () => {
+  it("forgets the part once it has focus", () => {
     expect(
       reduceSession(
         { ...idle, focus: { item: "a", part: "value", operator: null } },

@@ -1,10 +1,19 @@
-import {
-  resolveLabels,
-  resolveMessages,
-} from "@canonical/dataviews-core/bindings";
-import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
+import { readId } from "../../../testing/index.js";
+import { createCollection } from "../collection/index.js";
+import { resolveLabels } from "../labels/index.js";
+import { resolveMessages } from "../messages/index.js";
 import speakChip from "./speakChip.js";
+
+/** Machines, as a page of them is filtered. */
+const machines = createCollection({
+  identify: readId,
+  fields: [
+    { field: "name", kind: "text" },
+    { field: "status", kind: "choices", options: ["failed", "running"] },
+    { field: "cores", kind: "number", min: 0 },
+  ],
+});
 
 const names = resolveLabels(machines);
 const messages = resolveMessages();

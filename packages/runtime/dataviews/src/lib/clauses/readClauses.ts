@@ -1,13 +1,13 @@
-import type { QueryState, Slice } from "@canonical/dataviews-core";
-import { readCondition } from "@canonical/dataviews-core/bindings";
+import { readCondition, type Slice } from "../query/index.js";
+import type { QueryState } from "../store/index.js";
+import compareBounds from "./compareBounds.js";
+import placeConjuncts from "./placeConjuncts.js";
 import type {
   QueryClause,
   QueryPredicateClause,
   QueryRangeClause,
   QueryRefusedClause,
-} from "../types.js";
-import compareBounds from "./compareBounds.js";
-import placeConjuncts from "./placeConjuncts.js";
+} from "./types.js";
 
 /** One field's bound clauses, by operator. */
 type Bounds = {

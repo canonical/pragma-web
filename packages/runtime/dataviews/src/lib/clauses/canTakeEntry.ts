@@ -1,9 +1,9 @@
-import type { QueryBarDraft, QueryBarPart } from "../types.js";
+import type { QueryBarDraft, QueryBarPart } from "./types.js";
 
 /**
  * Whether a part of a clause can take the Entry: a chip keeps at least one
- * Segment, so another of its parts must hold a value. A draft's field,
- * before its operator is chosen, is its only Segment. Pure.
+ * part shown, so another of its parts must hold a value. A draft's field,
+ * before its operator is chosen, is its only part. Pure.
  *
  * @param draft - The clause in the chip.
  * @param part - The part the Entry would take.
