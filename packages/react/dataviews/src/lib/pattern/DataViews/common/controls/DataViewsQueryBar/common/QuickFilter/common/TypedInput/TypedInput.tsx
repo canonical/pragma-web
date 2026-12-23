@@ -59,8 +59,6 @@ export default function TypedInput({
             // A date with a part cleared or half typed reads as empty.
             filters.type(id, target.value, !target.validity.badInput)
           }
-          onFocus={() => filters.arrive(id)}
-          onBlur={filters.leave}
           onKeyDown={(event) => {
             const press = readKeyPress(event.nativeEvent, event.currentTarget);
             if (filters.press(id, press)) event.preventDefault();

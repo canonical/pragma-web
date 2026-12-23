@@ -56,8 +56,6 @@ export default function ChoicesPanel({
             data-control={search.id}
             onChange={(event) => filters.type(search.id, event.target.value)}
             onKeyDown={handleKeyDown}
-            onFocus={() => filters.arrive(search.id)}
-            onBlur={filters.leave}
           />
         </div>
       )}
@@ -78,8 +76,6 @@ export default function ChoicesPanel({
                 disabled={disabled}
                 onChange={() => filters.choose(id)}
                 onKeyDown={handleKeyDown}
-                onFocus={() => filters.arrive(id)}
-                onBlur={filters.leave}
               />
               {label}
               {count !== null && (
@@ -99,8 +95,6 @@ export default function ChoicesPanel({
           className="switch"
           data-control={other.id}
           onClick={() => filters.choose(other.id)}
-          onFocus={() => filters.arrive(other.id)}
-          onBlur={filters.leave}
         >
           {other.label}
         </Button>

@@ -16,12 +16,12 @@ export default function QuickFilterHost({
 }: QuickFilterHostProps): ReactElement {
   const part = useRef<HTMLDivElement>(null);
   const root = useDataViewsRoot("QuickFilterHost");
-  const { machine, filters } = useQuickFilters(
+  const { machine, filters, attach } = useQuickFilters(
     part,
     { ...root, announce: announce ?? root.announce },
     fields,
   );
   return (
-    <div ref={part}>{filters.map((filter) => children(filter, machine))}</div>
+    <div ref={attach}>{filters.map((filter) => children(filter, machine))}</div>
   );
 }

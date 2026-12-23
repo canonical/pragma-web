@@ -21,6 +21,11 @@ import type {
   ResolvedLabels,
   RowScopes,
 } from "@canonical/dataviews-core/bindings";
+import type {
+  FocusListener,
+  MoveFocusOptions,
+  WatchFocusOptions,
+} from "@canonical/dataviews-core/focus";
 import type { FocusEvent, ReactNode, Ref, RefObject } from "react";
 import type { AnnouncerHandle, AnnouncerTopic } from "../common/index.js";
 
@@ -262,36 +267,23 @@ export type UseFocusRequestProps = readonly [
     /** Called once a request was handled, whether or not focus moved. */
     readonly focused: () => void;
   },
-  options?: {
-    /** Leave focus on any control that still has it, in the part or not. */
-    readonly onlyIfLost?: boolean | undefined;
-  },
+  options?: MoveFocusOptions,
 ];
 
 /** What `useFocusRequest` returns: nothing, since it only moves focus. */
 export type UseFocusRequestResult = undefined;
 
-/**
- * What `useFocusReport` takes: the part's element, and the machine to tell
- * where focus is.
- */
+/** What `useFocusReport` takes: the machine to tell, and when to tell it. */
 export type UseFocusReportProps = readonly [
-  part: RefObject<HTMLElement | null>,
-  machine: {
-    /** Focus is on the control of this id, as `data-control` carries it. */
-    readonly arrive: (controlId: string) => void;
-    /** Focus left the part. */
-    readonly leave: () => void;
-  },
+  machine: FocusListener,
+  options?: WatchFocusOptions,
 ];
 
-/** What `useFocusReport` returns: the handlers to spread on the part. */
-export type UseFocusReportResult = {
-  readonly onFocus: () => void;
-  readonly onBlur: (event: FocusEvent<HTMLElement>) => void;
-  /** A press holds what is reported until it ends. */
-  readonly onPointerDownCapture: () => void;
-};
+/**
+ * What `useFocusReport` returns: what attaches to the part, for
+ * `useMergedRef`, answering its cleanup.
+ */
+export type UseFocusReportResult = (part: HTMLElement) => () => void;
 
 /** What `useStableCallback` takes: the caller's function, rebuilt or not. */
 export type UseStableCallbackProps<
