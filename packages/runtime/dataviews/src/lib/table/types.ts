@@ -12,7 +12,7 @@ import type {
 import type { KeyPress } from "../keyboard/index.js";
 import type { FocusCommands, FocusState, Machine } from "../machine/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
-import type { DeclaredColumn } from "../presentation/index.js";
+import type { DeclaredColumn, Presentation } from "../presentation/index.js";
 import type { SortDirection, SortTerm } from "../query/index.js";
 import type { FieldNameOf, SchemaFieldDefinition } from "../schema/index.js";
 
@@ -140,6 +140,12 @@ export type ArrangedSetting<TColumn extends ColumnBase> = {
 export type ColumnControlsConfig<TColumn extends ColumnBase, TWords> = {
   /** The table's id. Without one, its columns are kept for the mount only. */
   readonly table?: string | undefined;
+  /**
+   * Where a table without an id keeps its arrangement, read as the machine is
+   * created: a binding that creates one for each provider hands each the same.
+   * Left out, the arrangement goes with the machine.
+   */
+  readonly preferences?: Pick<Presentation, "state" | "arrange"> | undefined;
   readonly columns: readonly TColumn[];
   /**
    * Put a column's heading into a sentence. React's heading may be a node;

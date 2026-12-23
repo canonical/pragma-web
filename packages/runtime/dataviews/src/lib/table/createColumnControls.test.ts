@@ -9,10 +9,11 @@ import {
 import { createCollection } from "../collection/index.js";
 import { resolveLabels } from "../labels/index.js";
 import { resolveMessages } from "../messages/index.js";
+import { createMemoryPresentation } from "../presentation/index.js";
 import { createDataViewsProvider } from "../provider/index.js";
 import { createSavedViews, type ViewStore } from "../views/index.js";
 import createColumnControls from "./createColumnControls.js";
-import type { ColumnBase } from "./types.js";
+import type { ColumnBase, ColumnControlsConfig } from "./types.js";
 
 const machines = createCollection({
   identify: readId,
@@ -57,15 +58,18 @@ const createHarness = ({
     names: resolveLabels(machines),
     announcer: { announce },
   };
-  const controls = createColumnControls(context, {
+  const config: ColumnControlsConfig<HeadedColumn, string> = {
     table,
     columns,
     sayHeading: (column, write) => write(column.header.node),
-  });
+  };
+  const controls = createColumnControls(context, config);
   const heard = vi.fn();
   controls.state.subscribe(heard);
   return {
     announce,
+    config,
+    context,
     controls,
     heard,
     provider,
@@ -294,6 +298,18 @@ describe("createColumnControls", () => {
       expect(provider.store.preferences.state.get().presentation).not.toEqual(
         {},
       );
+    });
+
+    it("keeps its arrangement past the machine where it is told to", () => {
+      const { config, context } = createHarness();
+      const unnamed = {
+        ...config,
+        table: undefined,
+        preferences: createMemoryPresentation(),
+      };
+      createColumnControls(context, unnamed).change("status", "hide");
+      const next = createColumnControls(context, unnamed);
+      expect(next.state.get().shown).toEqual([NAME, CORES]);
     });
   });
 

@@ -101,7 +101,7 @@ const readTable = <TColumn extends ColumnBase>(
  * Create the machine of a table's columns: which show, in what order, how
  * wide, and the changes a heading's menu and the settings menu make. A named
  * table's arrangement is the provider's preferences, which links and views
- * carry; without a name it is kept here and goes with the machine.
+ * carry; without a name it is kept apart, for as long as the machine is.
  *
  * @note Impure: commands write the preferences and speak through the
  * announcer.
@@ -130,7 +130,7 @@ export default function createColumnControls<
   let table = readTable(config.table, config.columns);
   let focus: FocusTarget | null = null;
   /** Where an unnamed table keeps its arrangement. */
-  const own = createMemoryPresentation();
+  const own = config.preferences ?? createMemoryPresentation();
 
   const readPreferences = () => (table.isNamed ? store.preferences : own);
   const readPresentation = (): ViewPresentation =>
