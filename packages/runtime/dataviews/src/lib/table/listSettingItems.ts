@@ -1,16 +1,9 @@
 import type { DataViewsMessages } from "../messages/index.js";
-import type {
-  ArrangedSetting,
-  ColumnBase,
-  ColumnChange,
-  SettingItem,
-} from "./types.js";
+import type { ColumnChange, ColumnOffer, SettingItem } from "./types.js";
 
 /** What one column's items are read from. */
-type SettingItemsConfig = Pick<
-  ArrangedSetting<ColumnBase>,
-  "changes" | "hidden" | "hideable"
-> & {
+type SettingItemsConfig = ColumnOffer & {
+  readonly hidden: boolean;
   /** The column's id. */
   readonly id: string;
   /** Whether no column can change yet. */
@@ -34,16 +27,20 @@ export default function listSettingItems({
   const build = (
     change: ColumnChange,
     write: SettingItem["write"],
-    isOffered = changes[change],
   ): SettingItem => ({
     id: `${change}:${id}`,
+    kind: "change",
     write,
-    disabled: isWaiting || !isOffered,
+    disabled: isWaiting || !changes[change],
     change,
   });
-  const hiding = hideable
+  const hiding: SettingItem = hideable
     ? build("hide", messages.hideNamedColumn)
-    : build("hide", messages.columnAlwaysShown, true);
+    : {
+        ...build("hide", messages.columnAlwaysShown),
+        kind: "always-shown",
+        disabled: isWaiting,
+      };
   return [
     hidden ? build("show", messages.showNamedColumn) : hiding,
     build("move-left", messages.moveNamedColumnLeft),

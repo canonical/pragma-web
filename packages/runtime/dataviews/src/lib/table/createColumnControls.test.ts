@@ -15,7 +15,12 @@ import { createMemoryPresentation } from "../presentation/index.js";
 import { createDataViewsProvider } from "../provider/index.js";
 import { createSavedViews, type ViewStore } from "../views/index.js";
 import createColumnControls from "./createColumnControls.js";
-import type { ColumnBase, ColumnControlsConfig } from "./types.js";
+import type {
+  ArrangedSetting,
+  ColumnBase,
+  ColumnChange,
+  ColumnControlsConfig,
+} from "./types.js";
 
 const machines = createCollection({
   identify: readId,
@@ -85,6 +90,12 @@ const createHarness = ({
     arrange: provider.store.preferences.arrange,
   };
 };
+
+/** A column's item, by the change it makes. */
+const findItem = (
+  setting: ArrangedSetting<ColumnBase> | undefined,
+  change: ColumnChange,
+) => setting?.items.find((item) => item.change === change);
 
 describe("createColumnControls", () => {
   describe("the rules of a machine", () => {
@@ -179,12 +190,12 @@ describe("createColumnControls", () => {
       const { controls, read } = createHarness();
       controls.change("status", "hide");
       expect(
-        read().settings.map(({ column, hidden, changes }) => [
+        read().settings.map(({ column, hidden, items }) => [
           column.id,
           hidden,
-          Object.entries(changes)
-            .filter(([, isOffered]) => isOffered)
-            .map(([change]) => change),
+          items
+            .filter(({ kind, disabled }) => kind === "change" && !disabled)
+            .map(({ change }) => change),
         ]),
       ).toEqual([
         ["name", false, ["move-right"]],
@@ -198,9 +209,44 @@ describe("createColumnControls", () => {
         columns: [STATUS, CORES],
       });
       controls.change("status", "hide");
-      expect(read().settings.at(1)?.changes.hide).toBe(false);
+      expect(findItem(read().settings.at(1), "hide")?.disabled).toBe(true);
       controls.change("cores", "hide");
       expect(listShown()).toEqual(["cores"]);
+    });
+  });
+
+  describe("a control that is no menu", () => {
+    /** A checkbox that shows a column, from its items alone. */
+    const readCheckbox = (setting: ArrangedSetting<ColumnBase>) => {
+      const item = findItem(setting, "hide") ?? findItem(setting, "show");
+      return {
+        checked: item?.change === "hide",
+        locked: item?.kind === "always-shown" || item?.disabled === true,
+        change: item?.change,
+      };
+    };
+
+    it("shows a column with a checkbox, locked where that cannot change", () => {
+      const { controls, read } = createHarness();
+      controls.change("status", "hide");
+      expect(read().settings.map(readCheckbox)).toEqual([
+        { checked: true, locked: true, change: "hide" },
+        { checked: false, locked: false, change: "show" },
+        { checked: true, locked: false, change: "hide" },
+      ]);
+    });
+
+    it("drags a column as far as its moves go", () => {
+      const { controls, listShown, read } = createHarness();
+      controls.change("name", "move-right");
+      expect(listShown()).toEqual(["status", "name", "cores"]);
+      const drag = () =>
+        read().settings.find(({ column }) => column.id === "name");
+      const move = findItem(drag(), "move-right");
+      expect(move?.disabled).toBe(false);
+      if (move !== undefined) controls.change("name", move.change);
+      expect(listShown()).toEqual(["status", "cores", "name"]);
+      expect(findItem(drag(), "move-right")?.disabled).toBe(true);
     });
   });
 
@@ -339,11 +385,9 @@ describe("createColumnControls", () => {
       const { announce, controls, listShown, read } = createHarness({
         columns: [NAME, { ...STATUS, hideable: false }, CORES],
       });
-      expect(read().settings.map(({ hideable }) => hideable)).toEqual([
-        false,
-        false,
-        true,
-      ]);
+      expect(
+        read().settings.map((setting) => findItem(setting, "hide")?.kind),
+      ).toEqual(["always-shown", "always-shown", "change"]);
       controls.change("name", "hide");
       expect(announce).toHaveBeenLastCalledWith(
         messages.columnAlwaysShown("Name"),

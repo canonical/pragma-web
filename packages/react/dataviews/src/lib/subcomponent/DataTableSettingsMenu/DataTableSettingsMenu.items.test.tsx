@@ -41,6 +41,7 @@ const listItems = (
     ])[]
   ).map(([change, say]) => ({
     id: `${change}:${id}`,
+    kind: "change",
     write: say,
     disabled: refused.includes(change),
     change,

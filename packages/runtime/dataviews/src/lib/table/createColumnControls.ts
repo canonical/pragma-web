@@ -39,6 +39,7 @@ import type {
   ColumnControls,
   ColumnControlsConfig,
   ColumnHeading,
+  ColumnOffer,
 } from "./types.js";
 
 /** The base a relative address is read against; only its path is kept. */
@@ -214,30 +215,38 @@ export default function createColumnControls<
   };
 
   let shown: readonly TColumn[] = [];
+  /** What a column takes in the arrangement in force. */
+  const readOffer = (
+    column: TColumn,
+    hidden: boolean,
+    hideable: boolean,
+  ): ColumnOffer => {
+    const place = shown.indexOf(column);
+    return {
+      hideable,
+      changes: {
+        hide: !hidden && hideable && shown.length > 1,
+        show: hidden,
+        "move-left": place > 0,
+        "move-right": place !== -1 && place < shown.length - 1,
+      },
+    };
+  };
   let settings: readonly ArrangedSetting<TColumn>[] = [];
   /** Every column's setting, each kept while what it says is the same. */
   const readSettings = (): readonly ArrangedSetting<TColumn>[] => {
     const next = arrange().map(
-      ({ column: { column, hideable }, hidden }): ArrangedSetting<TColumn> => {
-        const place = shown.indexOf(column);
-        const said = {
-          hidden,
-          hideable,
-          changes: {
-            hide: !hidden && hideable && shown.length > 1,
-            show: hidden,
-            "move-left": place > 0,
-            "move-right": place !== -1 && place < shown.length - 1,
-          },
-        };
-        const items = listSettingItems({
-          ...said,
+      ({ column: { column, hideable }, hidden }): ArrangedSetting<TColumn> => ({
+        column,
+        hidden,
+        items: listSettingItems({
+          ...readOffer(column, hidden, hideable),
           id: column.id,
+          hidden,
           isWaiting: isWaiting(),
           messages,
-        });
-        return { column, ...said, items };
-      },
+        }),
+      }),
     );
     return keepByColumn(settings, next);
   };
@@ -257,9 +266,10 @@ export default function createColumnControls<
   /** Every shown column's heading, each kept as its setting is. */
   const readHeadings = (): readonly ColumnHeading<TColumn>[] => {
     const { sort } = store.query.state.get().slice;
-    const next = settings
+    const next = arrange()
       .filter(({ hidden }) => !hidden)
-      .map(({ column, hideable, changes }): ColumnHeading<TColumn> => {
+      .map(({ column: { column, hideable } }): ColumnHeading<TColumn> => {
+        const offer = readOffer(column, false, hideable);
         const field = readColumnField(column);
         const sortable = column.sortable === true && isOrderable(field);
         return {
@@ -267,15 +277,14 @@ export default function createColumnControls<
           field,
           sortable,
           // The last shown is the one that cannot move right.
-          resizable: column.resizable === true && changes["move-right"],
+          resizable: column.resizable === true && offer.changes["move-right"],
           appliesTo: describeTypes(field),
           menu: listHeadingMenu({
+            ...offer,
             id: column.id,
             field,
             sortable,
             isStated: sort.some((term) => term.field === field),
-            hideable,
-            changes,
             isWaiting: isWaiting(),
             messages,
           }),

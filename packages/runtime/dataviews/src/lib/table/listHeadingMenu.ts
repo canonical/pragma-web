@@ -1,18 +1,14 @@
 import type { DataViewsMessages } from "../messages/index.js";
 import type {
-  ArrangedSetting,
-  ColumnBase,
   ColumnChange,
   ColumnHeading,
+  ColumnOffer,
   MenuItem,
   SortChange,
 } from "./types.js";
 
 /** What one heading's menu is read from. */
-type HeadingMenuConfig = Pick<
-  ArrangedSetting<ColumnBase>,
-  "changes" | "hideable"
-> &
+type HeadingMenuConfig = ColumnOffer &
   Pick<ColumnHeading, "field" | "sortable"> & {
     /** The column's id. */
     readonly id: string;

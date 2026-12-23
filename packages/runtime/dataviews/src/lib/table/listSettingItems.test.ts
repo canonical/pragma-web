@@ -59,6 +59,11 @@ describe("listSettingItems", () => {
       messages.columnAlwaysShown("Status"),
       false,
     ]);
+    expect(listSettingItems(kept).map(({ kind }) => kind)).toEqual([
+      "always-shown",
+      "change",
+      "change",
+    ]);
     // One that may be hidden, but is the last shown, cannot be chosen.
     expect(
       draw({ ...kept, hideable: true })

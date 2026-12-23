@@ -183,10 +183,18 @@ export type MenuItem<TChange> = {
  * One item of the settings menu. Its words name the column, so it writes them
  * around the heading: `write(label)`, or a node put in its place.
  *
+ * Another control, such as a checkbox or a drag, finds its item by `change`,
+ * never by place: `kind` and `disabled` say whether that change can be made.
+ *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
 export type SettingItem = Omit<MenuItem<ColumnChange>, "label"> & {
+  /**
+   * "always-shown" is the hiding of a column that may never be hidden: it
+   * changes nothing, and choosing it says why.
+   */
+  readonly kind: "change" | "always-shown";
   readonly write: (heading: string) => string;
 };
 
@@ -221,6 +229,17 @@ export type ColumnHeading<TColumn extends ColumnBase = ColumnBase> = {
   } | null;
 };
 
+/** What one column takes, which its items are listed from. */
+export type ColumnOffer = {
+  /**
+   * Whether it may be hidden at all: not where it heads the row, nor where it
+   * declares `hideable: false`.
+   */
+  readonly hideable: boolean;
+  /** What each change would do now: false where it would do nothing. */
+  readonly changes: Readonly<Record<ColumnChange, boolean>>;
+};
+
 /** What names a column: its field, or an id of its own; never neither. */
 export type ColumnIdentity<TFields extends readonly SchemaFieldDefinition[]> =
   | {
@@ -239,17 +258,8 @@ export type ArrangedSetting<TColumn extends ColumnBase> = {
   readonly column: TColumn;
   readonly hidden: boolean;
   /**
-   * Whether the column may be hidden at all: not where it heads the row, nor
-   * where it declares `hideable: false`. A menu that offers no hiding says so
-   * only of the columns this is false for.
-   */
-  readonly hideable: boolean;
-  /** What each change would do now: false where it would do nothing. */
-  readonly changes: Readonly<Record<ColumnChange, boolean>>;
-  /**
-   * What the settings menu lists for the column, in order: whether it shows,
-   * then its moves. One that may not be hidden says so in that place, and
-   * choosing it says so again.
+   * What the settings menu lists for the column, in order: "hide", or "show"
+   * where it is hidden, then its moves.
    */
   readonly items: readonly SettingItem[];
 };
