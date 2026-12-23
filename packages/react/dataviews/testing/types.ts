@@ -5,10 +5,17 @@ import type {
   ViewStore,
 } from "@canonical/dataviews-core";
 import type {
+  QuickFilter,
+  QuickFilters,
+  QuickFiltersConfig,
+} from "@canonical/dataviews-core/bindings";
+import type {
   MachineFields,
   MachineFixture,
 } from "@canonical/dataviews-core/testing";
 import type { RenderHookResult } from "@testing-library/react";
+import type { ReactNode } from "react";
+import type { MachineScope } from "../src/lib/hooks/index.js";
 import type { BoundFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/types.js";
 import type { PresenceFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/types.js";
 import type { TextFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/types.js";
@@ -66,6 +73,16 @@ export type QuickFilterProviderConfig = {
   readonly facets?:
     | readonly Exclude<keyof QuickHost, "id" | "name">[]
     | undefined;
+};
+
+/** What the quick filters without their bar are drawn from. */
+export type QuickFilterHostProps = {
+  /** The fields, in order, as the bar takes them. */
+  readonly fields: QuickFiltersConfig["fields"];
+  /** Where the filters speak; the root's own announcer by default. */
+  readonly announce?: MachineScope<never, never>["announce"] | undefined;
+  /** Draw one filter, with the machine its controls run. */
+  readonly children: (filter: QuickFilter, filters: QuickFilters) => ReactNode;
 };
 
 /** What a mock server has done with the one request a test follows. */

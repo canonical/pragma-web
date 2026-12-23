@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react";
-import type { QuickFilterPanelProps } from "../../types.js";
+import type { PanelFilter, QuickFilterPanelProps } from "../../types.js";
 
-type OwnProps = QuickFilterPanelProps<"number" | "date">;
+type OwnProps = QuickFilterPanelProps<
+  Extract<PanelFilter, { readonly kind: "number" | "date" | "text" }>
+>;
 
 /**
  * The props of a number's or a date's panel, a lower and an upper bound:

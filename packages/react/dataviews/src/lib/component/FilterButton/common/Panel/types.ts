@@ -19,6 +19,8 @@ export type PanelProps = {
   handleRef?: Ref<FilterButtonPanelHandle> | undefined;
   /** The host's listener for the panel's native toggle event. */
   onToggle?: ComponentProps<"div">["onToggle"] | undefined;
+  /** The id the host asks focus for the panel by. */
+  control?: string | undefined;
   /** The panel's content. */
   children: ReactNode;
 };

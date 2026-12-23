@@ -52,6 +52,8 @@ export default function useFocusReport(
       const options = { signal: press.signal };
       document.addEventListener("pointerup", end, options);
       document.addEventListener("pointercancel", end, options);
+      // A context menu can take the pointerup of the press that opened it.
+      document.addEventListener("contextmenu", end, options);
     },
   };
 }

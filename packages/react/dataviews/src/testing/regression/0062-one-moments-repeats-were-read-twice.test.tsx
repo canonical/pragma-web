@@ -13,11 +13,8 @@ import { installFakeClock } from "@canonical/dataviews-core/testing";
 import { act, render } from "@testing-library/react";
 import { createRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  Announcer,
-  type AnnouncerHandle,
-  COALESCE_DELAY_MS,
-} from "../../lib/common/index.js";
+import { COALESCE_DELAY_MS } from "../../../testing/index.js";
+import { Announcer, type AnnouncerHandle } from "../../lib/common/index.js";
 
 beforeEach(() => {
   installFakeClock("every");

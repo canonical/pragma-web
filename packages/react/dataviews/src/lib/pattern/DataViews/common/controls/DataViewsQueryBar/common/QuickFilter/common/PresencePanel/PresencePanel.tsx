@@ -1,14 +1,7 @@
-import {
-  listOfferedOperators,
-  spellWireKey,
-  spellWireValues,
-} from "@canonical/dataviews-core/bindings";
 import { RadioInput } from "@canonical/react-ds-global-form";
 import type { ReactElement } from "react";
 import { useId } from "react";
 import { useIsHydrated } from "../../../../../../../../../hooks/index.js";
-import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
-import { PRESENCE_CHOICES } from "../../../../../../constants.js";
 import type { PresencePanelProps } from "./types.js";
 import "./styles.css";
 
@@ -21,92 +14,51 @@ const componentCssClassName = "ds data-views-quick-filter-presence";
  * move within the group natively, choosing each radio they reach.
  */
 export default function PresencePanel({
-  definition,
-  label,
-  conjuncts,
-  group,
-  named,
-  onCommit,
-  // Choosing a radio types nothing, so nothing it takes is invalid.
-  onInvalid,
+  filter,
+  filters,
   className,
   ...rest
 }: PresencePanelProps): ReactElement {
-  const { provider, messages } = useDataViewsRoot("DataViewsQueryBar");
-  const { field } = definition;
   const hydrated = useIsHydrated();
   // Radios group by their name: without the wire's, a name of the panel's
   // own, once scripts run, so the arrow keys move within the group.
   const groupName = useId();
   const choiceId = useId();
-  const standing = conjuncts.find(
-    ({ ref }) => ref.operator === "isSet" && ref.nth === 0,
-  );
-  const applied =
-    standing === undefined ? null : standing.predicate.operands.at(0) !== false;
-
-  /** Replace the presence clause with the choice's, or none, in one edit. */
-  const choose = (choice: boolean | null): void => {
-    onCommit(
-      group.editPredicates({
-        remove: standing === undefined ? [] : [standing.ref],
-        add:
-          choice === null
-            ? []
-            : [{ field, operator: "isSet", operands: [choice] }],
-      }),
-    );
-  };
-
   const rootClassName = [componentCssClassName, className]
     .filter(Boolean)
     .join(" ");
-  // A source that offers no presence clause leaves nothing to choose.
-  if (
-    !listOfferedOperators(definition, provider.capabilities).includes("isSet")
-  ) {
+  if (filter.emptyText !== null) {
     return (
       <p {...rest} className={rootClassName}>
-        {messages.optionsNone}
+        {filter.emptyText}
       </p>
     );
   }
 
   return (
     <fieldset {...rest} className={rootClassName}>
-      <legend className="legend">{label}</legend>
-      {PRESENCE_CHOICES.map((choice) => (
-        <label
-          key={String(choice.applied)}
-          htmlFor={`${choiceId}${String(choice.applied)}`}
-          className="option"
-        >
+      <legend className="legend">{filter.label}</legend>
+      {filter.choices.map(({ id, label, current, name, value }) => (
+        <label key={id} htmlFor={`${choiceId}${id}`} className="option">
           <RadioInput
-            id={`${choiceId}${String(choice.applied)}`}
-            {...(named
-              ? {
-                  name: spellWireKey(field, "isSet"),
-                  value:
-                    choice.applied === null
-                      ? ""
-                      : spellWireValues({
-                          field,
-                          operator: "isSet",
-                          operands: [choice.applied],
-                        }).join(""),
-                }
-              : hydrated
+            id={`${choiceId}${id}`}
+            data-control={id}
+            {...(name === null
+              ? hydrated
                 ? { name: groupName }
-                : {})}
-            checked={applied === choice.applied}
+                : {}
+              : { name, value })}
+            checked={current}
             // Once scripts run, only the checked radio takes Tab, so opening
             // the panel lands on it; the arrow keys still reach the others.
             // Before, the browser roves the named group itself, and a radio
             // an arrow key checks must keep its place in the Tab order.
-            tabIndex={hydrated && applied !== choice.applied ? -1 : undefined}
-            onChange={() => choose(choice.applied)}
+            tabIndex={hydrated && !current ? -1 : undefined}
+            onChange={() => filters.choose(id)}
+            onFocus={() => filters.arrive(id)}
+            onBlur={filters.leave}
           />
-          {messages[choice.message]}
+          {label}
         </label>
       ))}
     </fieldset>

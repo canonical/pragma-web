@@ -5,63 +5,46 @@
 
 import type {
   DataViewsProvider,
-  QueryState,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { listFieldConjuncts } from "@canonical/dataviews-core/bindings";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useMemo } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
-import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
+import { describe, expect, it } from "vitest";
+import {
+  createQuickFilterProvider,
+  QuickFilterHost,
+} from "../../../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../../../Provider.js";
-import { isSameConjuncts } from "../../utils/index.js";
 import TextPanel from "./TextPanel.js";
 import type { TextPanelProps } from "./types.js";
 
 type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
 
-function Host({
-  provider,
-  root,
-}: {
-  readonly provider: Provider;
-  /** What a caller hands the panel's root. */
-  readonly root?: Partial<TextPanelProps>;
-}) {
-  const group = provider.store.query;
-  const select = useMemo(
-    () => (state: QueryState) => listFieldConjuncts(state, "name"),
-    [],
+/** The panel of the hosts' name, with what a caller hands its root. */
+const mount = (provider: Provider, root: Partial<TextPanelProps> = {}) =>
+  render(
+    <DataViews provider={provider}>
+      <QuickFilterHost fields={["name"]}>
+        {(filter, filters) =>
+          filter.arrangement === "button" &&
+          filter.kind === "text" && (
+            <TextPanel
+              {...root}
+              key={filter.field}
+              filter={filter}
+              filters={filters}
+            />
+          )
+        }
+      </QuickFilterHost>
+    </DataViews>,
   );
-  const conjuncts = useDataViewsValue(group.state, {
-    select: select,
-    isEqual: isSameConjuncts,
-  });
-  return (
-    <TextPanel
-      {...root}
-      definition={{ field: "name", kind: "text" }}
-      label="name"
-      conjuncts={conjuncts}
-      group={group}
-      named={false}
-      onCommit={vi.fn()}
-      onInvalid={vi.fn()}
-    />
-  );
-}
 
 describe("TextPanel", () => {
   it("offers one input per operator, each committing its own clause", () => {
     const provider = createQuickFilterProvider({
       query: "name__startsWith=ex",
     }) as unknown as Provider;
-    render(
-      <DataViews provider={provider}>
-        <Host provider={provider} />
-      </DataViews>,
-    );
+    mount(provider);
     expect(
       screen.getByRole("textbox", { name: "name starts with" }),
     ).toHaveValue("ex");
@@ -79,14 +62,7 @@ describe("TextPanel", () => {
 
   it("takes a caller's native props on its root", () => {
     const provider = createQuickFilterProvider({}) as unknown as Provider;
-    render(
-      <DataViews provider={provider}>
-        <Host
-          provider={provider}
-          root={{ id: "panel", className: "mine", title: "Name" }}
-        />
-      </DataViews>,
-    );
+    mount(provider, { id: "panel", className: "mine", title: "Name" });
     const panel = document.getElementById("panel");
     expect(panel).toHaveClass("ds", "data-views-quick-filter-text", "mine");
     expect(panel).toHaveAttribute("title", "Name");

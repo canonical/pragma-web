@@ -1,173 +1,87 @@
-import type {
-  QueryState,
-  SchemaFieldDefinition,
-  SourceRefusal,
-} from "@canonical/dataviews-core";
-import {
-  assertInvariant,
-  listFieldConjuncts,
-  listOfferedOperators,
-  listPanelConjuncts,
-  type PredicateEdit,
-  readAppliedCount,
-  readQuickFilterOptions,
-  spellCommandHref,
-} from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
-import { memo, useId, useMemo, useRef } from "react";
+import { memo, useId } from "react";
 import { FilterButton } from "../../../../../../../component/FilterButton/index.js";
 import { FilterOptions } from "../../../../../../../component/FilterOptions/index.js";
-import {
-  useDataViewsValue,
-  useIsHydrated,
-} from "../../../../../../../hooks/index.js";
-import { useDataViewsRoot } from "../../../../../hooks/index.js";
+import { useIsHydrated } from "../../../../../../../hooks/index.js";
 import { BoundsPanel } from "./common/BoundsPanel/index.js";
 import { ChoicesPanel } from "./common/ChoicesPanel/index.js";
 import { PanelForm } from "./common/PanelForm/index.js";
 import { PresencePanel } from "./common/PresencePanel/index.js";
 import { TextPanel } from "./common/TextPanel/index.js";
-import { useFocusRescue } from "./hooks/index.js";
-import type { QuickFilterPanelProps, QuickFilterProps } from "./types.js";
-import { isSameConjuncts } from "./utils/index.js";
+import type {
+  PanelFilter,
+  QuickFilterPanelProps,
+  QuickFilterProps,
+} from "./types.js";
 
-/** The edit that leaves the query as it stands. */
-const NO_EDIT: PredicateEdit = Object.freeze({ remove: [], add: [] });
-
-/** The panel each field kind edits through. */
-const PANELS: {
-  readonly [TKind in SchemaFieldDefinition["kind"]]: (
-    props: QuickFilterPanelProps<TKind>,
-  ) => ReactElement;
-} = {
-  choices: ChoicesPanel,
-  number: BoundsPanel,
-  date: BoundsPanel,
-  text: TextPanel,
-  presence: PresencePanel,
+/** The controls a filter's kind edits through. */
+const renderPanel = (
+  filter: PanelFilter,
+  filters: QuickFilterPanelProps<PanelFilter>["filters"],
+): ReactElement => {
+  switch (filter.kind) {
+    case "choices":
+      return <ChoicesPanel filter={filter} filters={filters} />;
+    case "presence":
+      return <PresencePanel filter={filter} filters={filters} />;
+    case "text":
+      return <TextPanel filter={filter} filters={filters} />;
+    default:
+      return <BoundsPanel filter={filter} filters={filters} />;
+  }
 };
 
 /**
  * One field's quick filter, beside the bar's field: its values as words,
  * or a filter button opening a panel of the controls its kind edits
- * through. It reads only its own field's conjuncts from the query state,
- * so a commit on another field renders nothing here; its words' marks,
- * its button's count and condition, and its controls' state are derived
- * from them on each read. While something applies, the words' name says
- * so with its Condition's mark, and an excluded value shows the Exclusion
- * mark. Each choice commits at once, and says what it did. Before scripts
- * run, where the navigation adapter spells hrefs, each word is a link to the
- * query with its condition set or removed, and the panel is a GET form.
+ * through. It draws its own filter alone, which keeps its identity while it
+ * says the same, so a commit on another field renders nothing here. While
+ * something applies, the words' name says so with its Condition's mark, and
+ * an excluded value shows the Exclusion mark. Each choice commits at once,
+ * and says what it did. Before scripts run, where the navigation adapter
+ * spells hrefs, each word is a link to the query with its condition set or
+ * removed, and the panel is a GET form.
  */
 const QuickFilter = ({
-  field,
-  arrangement,
-  group,
+  filter,
+  filters,
   hasHref,
   panelRef,
-  onRefused,
-  onCommitted,
-  onInvalid,
   ...rest
 }: QuickFilterProps): ReactElement => {
-  const { provider, messages, names } = useDataViewsRoot("DataViewsQueryBar");
   const hydrated = useIsHydrated();
   const wordsId = useId();
-  const bodyRef = useRef<HTMLDivElement>(null);
-  useFocusRescue(bodyRef);
-  const select = useMemo(
-    () => (state: QueryState) => listFieldConjuncts(state, field),
-    [field],
-  );
-  const conjuncts = useDataViewsValue(group.state, {
-    select: select,
-    isEqual: isSameConjuncts,
-  });
-  const definition = assertInvariant(
-    provider.collection.schema.findField(field),
-    "the bar refuses a field the schema lacks",
-  );
-  const label = names.readFieldLabel(field);
+  const { label, applied, appliedLabel } = filter;
+  const condition = filter.condition ?? undefined;
 
-  /** Where a word leads before scripts: the query its edit makes. */
-  const spellWordHref = (edit: PredicateEdit): string =>
-    assertInvariant(
-      spellCommandHref(group, { kind: "editPredicates", ...edit }),
-      "an adapter that spells the query spells every edit of it",
-    );
-
-  /** Say how a commit went: why it was refused, or what it did. */
-  const settle = (refusals: readonly SourceRefusal[]): void => {
-    if (refusals.length > 0) {
-      onRefused(refusals);
-      return;
-    }
-    onCommitted(
-      field,
-      conjuncts.map(({ predicate }) => predicate),
-    );
-  };
-
-  const commit = (edit: PredicateEdit): void => {
-    settle(group.editPredicates(edit));
-  };
-
-  const { count, condition } = readAppliedCount(conjuncts);
-  const appliedLabel =
-    count > 0 ? messages.appliedCount({ count, condition }) : undefined;
-
-  // Words take a choice's declared values, which the bar checked.
-  if (
-    arrangement === "words" &&
-    definition.kind === "choices" &&
-    definition.options !== undefined
-  ) {
-    const words = readQuickFilterOptions({
-      field,
-      options: definition.options,
-      multiple: definition.multiple === true,
-      conjuncts,
-      allLabel: messages.allOptions,
-      names,
-    });
-    // Links only before scripts: read once, as rendered, when nothing
-    // moves the query under them.
-    const isLinked = hasHref && !hydrated;
+  if (filter.arrangement === "words") {
     return (
       <FilterOptions
         {...rest}
         id={wordsId}
         label={label}
-        multiple={definition.multiple === true}
+        multiple={filter.multiple}
         condition={condition}
-        appliedLabel={appliedLabel}
-        options={words.map(
-          ({ value, label: word, current, excluded, edit }) => ({
-            // Two values that print alike stay two words.
-            value: value === null ? "" : `${typeof value}:${String(value)}`,
+        appliedLabel={appliedLabel ?? undefined}
+        options={filter.words.map(
+          ({ id, label: word, current, excludedLabel, href }) => ({
+            value: id,
             label: word,
             current,
-            ...(excluded
-              ? { excludedLabel: messages.optionExcluded({ value: word }) }
-              : {}),
-            // A word that changes nothing leads to the query as it stands,
-            // and chooses nothing once scripts run.
-            href: isLinked ? spellWordHref(edit ?? NO_EDIT) : undefined,
-            onSelect: edit === null ? undefined : () => commit(edit),
+            excludedLabel: excludedLabel ?? undefined,
+            // Links only before scripts: buttons take their place.
+            href: hydrated ? undefined : (href ?? undefined),
+            onSelect: () => filters.choose(id),
           }),
         )}
       />
     );
   }
 
-  // Narrowed by the same discriminant the record is keyed by.
-  const Panel = PANELS[definition.kind] as (
-    props: QuickFilterPanelProps<SchemaFieldDefinition["kind"]>,
-  ) => ReactElement;
   const appliedProps:
     | { readonly applied: number; readonly appliedLabel: string }
     | { readonly applied?: 0 } =
-    appliedLabel === undefined ? {} : { applied: count, appliedLabel };
+    appliedLabel === null ? {} : { applied, appliedLabel };
   return (
     <FilterButton
       {...rest}
@@ -175,26 +89,11 @@ const QuickFilter = ({
       condition={condition}
       {...appliedProps}
       panelRef={panelRef}
+      panelControl={filter.panelId}
     >
-      {/* Focus stays in the panel when the control holding it goes. */}
-      <div ref={bodyRef} className="body">
-        <PanelForm
-          claimed={listPanelConjuncts(
-            definition,
-            conjuncts,
-            listOfferedOperators(definition, provider.capabilities),
-          )}
-          hasHref={hasHref}
-        >
-          <Panel
-            definition={definition}
-            label={label}
-            conjuncts={conjuncts}
-            group={group}
-            named={hasHref}
-            onCommit={settle}
-            onInvalid={onInvalid}
-          />
+      <div className="body">
+        <PanelForm hidden={filter.hidden} hasHref={hasHref}>
+          {renderPanel(filter, filters)}
         </PanelForm>
       </div>
     </FilterButton>

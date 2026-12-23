@@ -29,11 +29,13 @@ export default function listFilters(
     const definition = schema.findField(field);
     if (definition === undefined) {
       throw new Error(
-        `the schema has no field "${field}" to show as a quick filter`,
+        `DataViewsQueryBar: the schema has no field "${field}" to show as a quick filter`,
       );
     }
     if (seen.has(field)) {
-      throw new Error(`the quick filter "${field}" is listed twice`);
+      throw new Error(
+        `DataViewsQueryBar: the quick filter "${field}" is listed twice`,
+      );
     }
     seen.add(field);
     return {

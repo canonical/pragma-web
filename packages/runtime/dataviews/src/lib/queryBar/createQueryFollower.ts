@@ -22,6 +22,8 @@ type QueryFollower = {
   readonly followQuery: (config: { readonly isMissed: boolean }) => void;
   /** End the edit where Back, a view or a reset moved the query. */
   readonly followTransition: () => void;
+  /** Say each contradiction nobody was told of yet. */
+  readonly sayContradictions: () => void;
 };
 
 /**
@@ -49,6 +51,8 @@ export default function createQueryFollower(
   const listContradictionIds = (): ReadonlySet<string> =>
     new Set(scope.listContradictions().map(readContradictionId));
   let said = listContradictionIds();
+  /** Whether the query moved since its contradictions were said. */
+  let hasMoved = false;
   let search = group.state.get().slice.search ?? "";
   let transition = host.transitions.get();
 
@@ -61,7 +65,21 @@ export default function createQueryFollower(
     return standing !== undefined && arePredicatesEqual(standing, held);
   };
 
+  const sayContradictions = (): void => {
+    if (!hasMoved) return;
+    hasMoved = false;
+    const { names, messages } = scope.readWords();
+    const standing = scope.listContradictions();
+    for (const contradiction of standing) {
+      if (said.has(readContradictionId(contradiction))) continue;
+      const label = names.readFieldLabel(contradiction.field);
+      scope.say(messages.queryContradiction({ label }));
+    }
+    said = new Set(standing.map(readContradictionId));
+  };
+
   return {
+    sayContradictions,
     followTransition: () => {
       const last = host.transitions.get();
       if (last === transition) return;
@@ -87,16 +105,9 @@ export default function createQueryFollower(
       if (isSettled && view.findControl(activeItem) === null) {
         editing.dispatch({ type: "moveStop", item: ENTRY_ID });
       }
-      const standing = scope.listContradictions();
-      if (!isMissed) {
-        const { names, messages } = scope.readWords();
-        for (const contradiction of standing) {
-          if (said.has(readContradictionId(contradiction))) continue;
-          const label = names.readFieldLabel(contradiction.field);
-          scope.say(messages.queryContradiction({ label }));
-        }
-      }
-      said = new Set(standing.map(readContradictionId));
+      hasMoved = true;
+      if (isMissed) said = listContradictionIds();
+      else if (!isCommanding()) sayContradictions();
     },
   };
 }

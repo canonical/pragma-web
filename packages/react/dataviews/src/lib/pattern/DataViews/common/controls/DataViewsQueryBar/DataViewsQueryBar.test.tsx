@@ -778,7 +778,7 @@ describe("DataViewsQueryBar", () => {
         press(findPart("Value for pool"), "Escape");
       }
       await waitFor(() =>
-        expect(screen.getByRole("button", { name: "status" })).toHaveFocus(),
+        expect(screen.getByRole("button", { name: "deployed" })).toHaveFocus(),
       );
       expect(findChip("status is deployed")).toBeInTheDocument();
     });

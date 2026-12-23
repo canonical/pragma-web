@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react";
-import type { QuickFilterPanelProps } from "../../types.js";
+import type { PanelFilter, QuickFilterPanelProps } from "../../types.js";
 
-type OwnProps = QuickFilterPanelProps<"choices">;
+type OwnProps = QuickFilterPanelProps<
+  Extract<PanelFilter, { readonly kind: "choices" }>
+>;
 
 /**
  * The props of a choice's panel, a checkbox list of its options: its own,

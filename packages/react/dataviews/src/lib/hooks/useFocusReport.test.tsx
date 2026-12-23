@@ -82,7 +82,7 @@ describe("useFocusReport", () => {
     expect(told.at(-1)).toEqual(["leave"]);
   });
 
-  it.each(["pointerUp", "pointerCancel"] as const)(
+  it.each(["pointerUp", "pointerCancel", "contextMenu"] as const)(
     "waits for %s before telling what a press moved",
     (end) => {
       const { focus, told } = mount();

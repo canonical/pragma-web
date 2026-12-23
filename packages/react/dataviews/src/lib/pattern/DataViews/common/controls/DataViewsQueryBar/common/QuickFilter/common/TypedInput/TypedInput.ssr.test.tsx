@@ -1,54 +1,46 @@
-import type {
-  DataViewsProvider,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
+import {
+  createQuickFilterProvider,
+  QuickFilterHost,
+} from "../../../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../../../Provider.js";
 import TypedInput from "./TypedInput.js";
 
-type Provider = DataViewsProvider<readonly SchemaFieldDefinition[]>;
-
 /** The memory's lower bound, with a separator of `,`, as the server draws it. */
-function Host({
-  provider,
-  named,
-}: {
-  readonly provider: Provider;
-  readonly named: boolean;
-}) {
-  const group = provider.store.query;
-  return (
-    <TypedInput
-      definition={
-        provider.collection.schema.findField("memory") as Extract<
-          SchemaFieldDefinition,
-          { readonly kind: "number" }
-        >
-      }
-      operator="gte"
-      label="memory from"
-      standing={{
-        predicate: { field: "memory", operator: "gte", operands: [1536] },
-        ref: { field: "memory", operator: "gte", nth: 0 },
-      }}
-      group={group}
-      named={named}
-      onCommit={() => undefined}
-      onInvalid={() => undefined}
-    />
-  );
-}
-
-const renderInput = (named: boolean): string => {
-  const provider = createQuickFilterProvider() as unknown as Provider;
-  return renderToString(
-    <DataViews provider={provider} messages={{ decimalSeparator: "," }}>
-      <Host provider={provider} named={named} />
+const renderInput = (hasAddress: boolean): string =>
+  renderToString(
+    <DataViews
+      provider={createQuickFilterProvider(
+        hasAddress
+          ? {
+              navigation: createRecordingNavigation({
+                href: "/hosts?memory__gte=1536",
+              }).navigation,
+            }
+          : { query: "memory__gte=1536" },
+      )}
+      messages={{ decimalSeparator: "," }}
+    >
+      <QuickFilterHost fields={["memory"]}>
+        {(filter, filters) =>
+          filter.arrangement === "button" &&
+          filter.kind === "number" &&
+          filter.inputs
+            .filter(({ operator }) => operator === "gte")
+            .map((input) => (
+              <TypedInput
+                key={input.id}
+                kind={filter.kind}
+                input={input}
+                filters={filters}
+              />
+            ))
+        }
+      </QuickFilterHost>
     </DataViews>,
   );
-};
 
 describe("TypedInput SSR", () => {
   it("shows a number with a point in a form, as the wire reads it", () => {

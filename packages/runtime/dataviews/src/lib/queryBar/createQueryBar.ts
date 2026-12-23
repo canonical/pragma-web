@@ -59,14 +59,22 @@ export default function createQueryBar<
     ...parts,
     pressInEdit: createEntryKeys(scope, editing, list, clause),
   });
-  /** Focus left the bar, and is not back. */
-  let hasLeft = false;
+  /**
+   * Where focus is: on the query, that is the entry or a clause, on another
+   * control of the bar, such as Clear, or outside it.
+   */
+  let focusAt: "query" | "aside" | "outside" = "query";
 
-  /** Take in a change; once focus left, it asks for none. */
+  /**
+   * Take in a change; once focus left the query, it asks for none. The bar's
+   * other controls go with the last clause, and focus on them moves on.
+   */
   const takeIn = (follow: () => void): void => {
     const wish = editing.readWish();
     follow();
-    if (hasLeft) editing.wish(wish);
+    const isKept =
+      focusAt === "query" || (focusAt === "aside" && !view.read().clearable);
+    if (!isKept) editing.wish(wish);
     machine.publish();
   };
 
@@ -89,7 +97,7 @@ export default function createQueryBar<
     },
     catchUp: () => {
       // Nobody has focus in a part that was not there.
-      hasLeft = true;
+      focusAt = "outside";
       editing.closeList();
       follower.followTransition();
       follower.followQuery({ isMissed: true });
@@ -99,7 +107,15 @@ export default function createQueryBar<
     },
     rest: outcome.drop,
   });
-  const { command } = machine;
+  /** A command, which says what it did before what now contradicts. */
+  const command = <TArgs extends readonly unknown[], TResult>(
+    run: (...args: TArgs) => TResult,
+  ) =>
+    machine.command((...args: TArgs): TResult => {
+      const result = run(...args);
+      follower.sayContradictions();
+      return result;
+    });
 
   /** A press outside the open list, which closes it as focus leaving does. */
   const pressCommand = <TArgs extends readonly unknown[]>(
@@ -166,12 +182,12 @@ export default function createQueryBar<
     merge: pressCommand(chips.merge),
     clear: pressCommand(chips.clear),
     arrive: command((controlId) => {
-      hasLeft = false;
+      const control = view.locate(controlId);
+      focusAt = control.kind === "other" ? "aside" : "query";
       // Focus is on its way: a press that ended elsewhere says nothing.
       const wanted = view.resolveFocus(view.listClauses());
       if (wanted?.kind === "control" && wanted.id !== controlId) return;
       const { activeItem, draft } = editing.read();
-      const control = view.locate(controlId);
       const item = readItem(control);
       const isElsewhere = item !== null && item !== activeItem;
       if (
@@ -195,7 +211,7 @@ export default function createQueryBar<
       if (view.locate(controlId).kind !== "other") editing.wish(null);
     }),
     leave: command(() => {
-      hasLeft = true;
+      focusAt = "outside";
       const waiting = editing.readWish();
       clause.end({ takesHighlighted: true });
       editing.closeList();
@@ -220,7 +236,7 @@ export default function createQueryBar<
     }),
     focused: command(() => {
       // Sent past the bar, focus left it, even where nothing took it.
-      if (editing.readWish()?.kind === "beyond") hasLeft = true;
+      if (editing.readWish()?.kind === "beyond") focusAt = "outside";
       editing.settleFocus();
     }),
   };

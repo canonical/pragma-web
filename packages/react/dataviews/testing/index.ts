@@ -2,7 +2,12 @@
 
 export { default as answerFacetValues } from "./answerFacetValues.js";
 export { default as buildFleet } from "./buildFleet.js";
-export { CHART_FACETS, MOCK_API_ORIGIN } from "./constants.js";
+export {
+  CHART_FACETS,
+  CLEAR_DELAY_MS,
+  COALESCE_DELAY_MS,
+  MOCK_API_ORIGIN,
+} from "./constants.js";
 export { default as createFacetedFleet } from "./createFacetedFleet.js";
 export { default as createFacetedManual } from "./createFacetedManual.js";
 export { default as createFakeChannel } from "./createFakeChannel.js";
@@ -32,6 +37,7 @@ export { default as listIds } from "./listIds.js";
 export { default as MachineComposition } from "./MachineComposition.js";
 export { default as observeWorkloadRows } from "./observeWorkloadRows.js";
 export { default as openMenuFrom } from "./openMenuFrom.js";
+export { default as QuickFilterHost } from "./QuickFilterHost.js";
 export { default as readAnnouncements } from "./readAnnouncements.js";
 export { default as renderAtRest } from "./renderAtRest.js";
 export { default as renderDecorated } from "./renderDecorated.js";

@@ -484,6 +484,9 @@ describe("createQuickFilters", () => {
       expect(made.readPanel("zone").options.at(0)?.disabled).toBe(true);
       made.filters.choose("zone:option:string:zone-0");
       expect(made.listFilter()).not.toContain("zone isAny zone-0");
+      // Nor does focus rest on one, or a key reach it.
+      made.filters.arrive("zone:option:string:zone-0");
+      expect(made.press("zone:option:string:zone-0", "ArrowDown")).toBe(false);
     });
   });
 

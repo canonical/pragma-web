@@ -12,7 +12,7 @@ describe("PanelForm", () => {
     });
     const { container } = render(
       <DataViews provider={provider}>
-        <PanelForm claimed={[]} hasHref>
+        <PanelForm hidden={[]} hasHref>
           <input type="checkbox" aria-label="deployed" />
         </PanelForm>
       </DataViews>,
@@ -33,7 +33,7 @@ describe("PanelForm", () => {
     const props = { id: "panel-form", className: "mine", title: "Status" };
     const { container } = render(
       <DataViews provider={provider}>
-        <PanelForm claimed={[]} hasHref {...props}>
+        <PanelForm hidden={[]} hasHref {...props}>
           <input type="checkbox" aria-label="deployed" />
         </PanelForm>
       </DataViews>,
@@ -49,7 +49,7 @@ describe("PanelForm", () => {
     const provider = createQuickFilterProvider();
     const { container } = render(
       <DataViews provider={provider}>
-        <PanelForm claimed={[]} hasHref={false}>
+        <PanelForm hidden={null} hasHref={false}>
           <input type="checkbox" aria-label="deployed" />
         </PanelForm>
       </DataViews>,

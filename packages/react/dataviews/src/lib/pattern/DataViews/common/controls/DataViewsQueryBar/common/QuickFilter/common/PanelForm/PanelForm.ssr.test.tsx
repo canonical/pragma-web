@@ -1,36 +1,15 @@
-import type { PlacedConjunct } from "@canonical/dataviews-core/bindings";
 import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createQuickFilterProvider } from "../../../../../../../../../../../testing/index.js";
+import {
+  createQuickFilterProvider,
+  QuickFilterHost,
+} from "../../../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../../../Provider.js";
 import PanelForm from "./PanelForm.js";
 
-/** The status panel's first any-of set. */
-const STATUS_SET: readonly PlacedConjunct[] = [
-  {
-    predicate: { field: "status", operator: "isAny", operands: ["ready"] },
-    ref: { field: "status", operator: "isAny", nth: 0 },
-  },
-];
-
-/** The memory panel's lower bounds: one with its control, one beyond it. */
-const MEMORY_BOUNDS: readonly PlacedConjunct[] = [
-  {
-    predicate: { field: "memory", operator: "gte", operands: [1024] },
-    ref: { field: "memory", operator: "gte", nth: 0 },
-  },
-  {
-    predicate: { field: "memory", operator: "gte", operands: [2048] },
-    ref: { field: "memory", operator: "gte", nth: 1 },
-  },
-];
-
-/** The server's markup of a status panel's form over a provider. */
-const renderForm = (
-  href: string | null,
-  claimed: readonly PlacedConjunct[] = STATUS_SET,
-): string => {
+/** The server's markup of one field's panel form over a provider. */
+const renderForm = (href: string | null, field = "status"): string => {
   const provider = createQuickFilterProvider(
     href === null
       ? { query: "status=ready&q=web" }
@@ -38,9 +17,19 @@ const renderForm = (
   );
   return renderToString(
     <DataViews provider={provider}>
-      <PanelForm claimed={claimed} hasHref={href !== null}>
-        <input type="checkbox" name="status" value="deployed" />
-      </PanelForm>
+      <QuickFilterHost fields={[{ field, arrangement: "button" }]}>
+        {(filter) =>
+          filter.arrangement === "button" && (
+            <PanelForm
+              key={filter.field}
+              hidden={filter.hidden}
+              hasHref={href !== null}
+            >
+              <input type="checkbox" name="status" value="deployed" />
+            </PanelForm>
+          )
+        }
+      </QuickFilterHost>
     </DataViews>,
   );
 };
@@ -79,10 +68,7 @@ describe("PanelForm SSR", () => {
 
   it("keeps a further bound at its own place, apart from its control's name", () => {
     const hidden = readHidden(
-      renderForm(
-        "/hosts?memory__gte=1024&memory__gte__1=2048&q=web",
-        MEMORY_BOUNDS,
-      ),
+      renderForm("/hosts?memory__gte=1024&memory__gte__1=2048&q=web", "memory"),
     );
     expect(hidden).toContain("memory__gte__1=2048");
     expect(hidden.some((pair) => pair.startsWith("memory__gte="))).toBe(false);

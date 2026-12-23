@@ -66,6 +66,11 @@ type OwnProps = {
   onToggle?: ComponentProps<"div">["onToggle"] | undefined;
   /** The panel's handle, for a host that takes the filter over. */
   panelRef?: Ref<FilterButtonPanelHandle> | undefined;
+  /**
+   * The id a host that moves focus knows the panel by, which the panel
+   * carries as `data-control`.
+   */
+  panelControl?: string | undefined;
 } & AppliedProps;
 
 /** The trigger keys FilterButton sets to tie the trigger to its panel. */

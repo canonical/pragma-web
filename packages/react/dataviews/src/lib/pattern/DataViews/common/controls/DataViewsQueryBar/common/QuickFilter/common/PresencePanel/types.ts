@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react";
-import type { QuickFilterPanelProps } from "../../types.js";
+import type { PanelFilter, QuickFilterPanelProps } from "../../types.js";
 
-type OwnProps = QuickFilterPanelProps<"presence">;
+type OwnProps = QuickFilterPanelProps<
+  Extract<PanelFilter, { readonly kind: "presence" }>
+>;
 
 /**
  * The props of a presence's panel, any, set, or not set: its own, and the
