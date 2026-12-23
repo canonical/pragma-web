@@ -219,22 +219,29 @@ const columns = createColumns({
 
 ## A cell handed its record
 
-A column's `cell` is handed its field's value, the whole record and whether the field applies to it, typed by the columns `createColumns` declared: here `value` is a string and `record` a machine, with no cast. It draws again whenever a field of its record moves. It also runs inside its cell's scope, so `useDataViewsCell` reads the row's selection; the hook takes the collection as its witness and checks it at runtime. Because the collection lives at module scope, so does the cell; it is declared once, for every table over the collection.
+A column's `cell` is handed its field's value, the whole record and whether the field applies to it, typed by the columns `createColumns` declared: here `value` is a string and `record` a machine, with no cast. It draws again whenever a field of its record moves. It is handed its `rowId` too, so inside a `DataViews` root it reads whether its row is selected: `useDataViews` takes the collection as its witness and returns the store, and `select` answers for that row alone, so ticking one row draws one Host cell again. Because the collection lives at module scope, so does the cell; it is declared once, for every table over the collection.
 
 ```tsx
 import {
   createColumns,
   DataTable,
+  DataViews,
   type DisplayFieldCellProps,
-  useDataViewsCell,
+  useDataViews,
   useDataViewsValue,
 } from "@canonical/dataviews-react";
 import { type Machine, machineCollection } from "./machines.js";
 
-function HostCell({ value, record }: DisplayFieldCellProps<string, Machine>) {
-  // The collection is the witness for the row's selection.
-  const { selected } = useDataViewsCell(machineCollection);
-  const isSelected = useDataViewsValue(selected);
+function HostCell({
+  value,
+  record,
+  rowId,
+}: DisplayFieldCellProps<string, Machine>) {
+  const { store } = useDataViews(machineCollection);
+  // True or false for this row alone: another row's selection redraws nothing here.
+  const isSelected = useDataViewsValue(store.selection.state, {
+    select: ({ ids }) => ids.has(rowId),
+  });
   return (
     <span
       style={{
@@ -259,13 +266,15 @@ const columns = createColumns({
 
 const nameMachine = (machine: Machine) => machine.name;
 
-<DataTable
-  provider={provider}
-  columns={columns}
-  label="Machines"
-  selectable
-  getRowLabel={nameMachine}
-/>;
+<DataViews provider={provider}>
+  <DataTable
+    provider={provider}
+    columns={columns}
+    label="Machines"
+    selectable
+    getRowLabel={nameMachine}
+  />
+</DataViews>;
 ```
 
 <Canvas of={Stories.CellHandedItsRecord} sourceState="none" />

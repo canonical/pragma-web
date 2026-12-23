@@ -22,8 +22,6 @@ export type {
   DataViewsSearchProps,
   DataViewsSortPanelProps,
   DataViewsTableProps,
-  UseDataViewsFilterProps,
-  UseDataViewsFilterResult,
   UseDataViewsProps,
   UseDataViewsResult,
 } from "./DataViews/index.js";
@@ -38,5 +36,4 @@ export {
   DataViewsSortPanel,
   DataViewsTable,
   useDataViews,
-  useDataViewsFilter,
 } from "./DataViews/index.js";

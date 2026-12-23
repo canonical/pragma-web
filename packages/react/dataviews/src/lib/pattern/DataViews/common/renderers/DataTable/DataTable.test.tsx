@@ -75,14 +75,16 @@ import {
   waitForFocus,
 } from "../../../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
-import {
-  useDataViewsCell,
-  useDataViewsValue,
-} from "../../../../../hooks/index.js";
+import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
-import { DataViews, DataViewsFilters, DataViewsTable } from "../../../index.js";
+import {
+  DataViews,
+  DataViewsFilters,
+  DataViewsTable,
+  useDataViews,
+} from "../../../index.js";
 import createColumns from "./createColumns.js";
 import DataTable from "./DataTable.js";
 import type { DataTableColumn } from "./index.js";
@@ -564,12 +566,13 @@ describe("DataTable", () => {
     expect(elementAt(screen.getAllByRole("cell"), 0).textContent).toBe("alpha");
   });
 
-  it("renders a column's own content inside that cell's scope", () => {
-    // The cell takes no provider: the collection is its witness, and the
-    // record channel is typed as its records.
-    const Badge = ({ value, rowId, columnId }: DisplayFieldCellProps) => {
-      const cell = useDataViewsCell(machines);
-      const record = useDataViewsValue(cell.record);
+  it("hands a column's own content its value, record and ids", () => {
+    const Badge = ({
+      value,
+      record,
+      rowId,
+      columnId,
+    }: DisplayFieldCellProps<unknown, Machine>) => {
       return (
         <span data-testid={`${rowId}-${columnId}`}>
           {String(value)} of {record.name}
@@ -2093,27 +2096,46 @@ describe("DataTable", () => {
     expect(selectAll.indeterminate).toBe(false);
   });
 
-  it("notifies only the row whose selection membership moved", () => {
-    const renders: string[] = [];
-    const Probe = ({ rowId }: DisplayFieldCellProps) => {
-      // Reads the row's membership, so this probe is notified exactly when
-      // that row's selection channel publishes.
-      useDataViewsValue(useDataViewsCell(machines).selected);
-      renders.push(rowId);
+  it("draws again one cell of fifty rows when a cell reads the selection from the store", () => {
+    const draws: string[] = [];
+    /** A cell that reads whether its own row is selected, from the store. */
+    const Host = ({ rowId }: DisplayFieldCellProps) => {
+      const { store } = useDataViews(machines);
+      const selected = useDataViewsValue(store.selection.state, {
+        select: ({ ids }) => ids.has(rowId),
+      });
+      draws.push(`${rowId}/name`);
+      return selected ? "selected" : "not selected";
+    };
+    const Status = ({ rowId }: DisplayFieldCellProps) => {
+      draws.push(`${rowId}/status`);
       return null;
     };
-    const { provider } = renderLoadedTable(
-      [buildMachine("m-1", "alpha"), buildMachine("m-2", "beta")],
-      {
-        columns: [{ id: "name", header: "Name", cell: Probe }],
-        selectable: true,
-      },
+    const { provider } = createMachineProvider({
+      rows: Array.from({ length: 50 }, (_, index) =>
+        buildMachine(`m-${index + 1}`, `host-${index + 1}`),
+      ),
+    });
+    render(
+      <DataViews provider={provider}>
+        <DataViewsTable
+          id="t"
+          columns={[
+            { id: "name", header: "Name", cell: Host },
+            { id: "status", header: "Status", cell: Status },
+          ]}
+          label="Machines"
+          selectable
+        />
+      </DataViews>,
     );
-    renders.length = 0;
+    expect(new Set(draws).size).toBe(100);
+    draws.length = 0;
     act(() => {
       provider.store.selection.toggle("m-2");
     });
-    expect(renders).toEqual(["m-2"]);
+    expect(draws).toEqual(["m-2/name"]);
+    expect(screen.getAllByRole("cell", { name: "selected" })).toHaveLength(1);
   });
 
   it("draws again only the content of a record whose fields moved", () => {
@@ -2141,11 +2163,10 @@ describe("DataTable", () => {
     expect(renders).toEqual(["m-1/name", "m-1/status"]);
   });
 
-  it("mints one scope per row, shared by its cells and stable across renders", () => {
-    const seen: { rowId: string; record: unknown }[] = [];
-    const Probe = () => {
-      const cell = useDataViewsCell(machines);
-      seen.push({ rowId: cell.rowId, record: cell.record });
+  it("draws no cell again for columns rebuilt alike, and only the moved record after", () => {
+    const draws: string[] = [];
+    const Probe = ({ rowId, columnId }: DisplayFieldCellProps) => {
+      draws.push(`${rowId}/${columnId}`);
       return null;
     };
     const { provider, source } = createMachineProvider();
@@ -2160,7 +2181,7 @@ describe("DataTable", () => {
             id="t"
             provider={provider}
             // Rebuilt on every render: content, not array identity, keys the
-            // registry, so nothing may be re-minted.
+            // rows' channels, so none may be made again.
             columns={[
               { id: "name", header: "Name", cell: Probe },
               { id: "status", header: "Status", cell: Probe },
@@ -2175,31 +2196,22 @@ describe("DataTable", () => {
       buildMachine("m-1", "alpha"),
       buildMachine("m-2", "beta"),
     ]);
-    const firstRow = seen.filter((entry) => entry.rowId === "m-1");
-    expect(firstRow).toHaveLength(2);
-    const [firstSeen, secondSeen] = firstRow;
-    expect(firstSeen?.record).toBe(secondSeen?.record);
-    expect(firstSeen?.record).not.toBe(
-      seen.find((entry) => entry.rowId === "m-2")?.record,
-    );
+    expect(draws).toEqual(["m-1/name", "m-1/status", "m-2/name", "m-2/status"]);
 
-    seen.length = 0;
+    draws.length = 0;
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: "rerender" }));
     });
     // The rebuilt array says the same thing, so nothing below the header
     // re-rendered at all.
-    expect(seen).toEqual([]);
+    expect(draws).toEqual([]);
 
-    // And nothing was re-minted: the next record change reaches the same
-    // scope the first render handed out.
+    // The channels the first render made still carry the next change.
     deliver(source, [
       buildMachine("m-1", "alpha", "failed"),
       buildMachine("m-2", "beta"),
     ]);
-    expect(seen.find((entry) => entry.rowId === "m-1")?.record).toBe(
-      firstSeen?.record,
-    );
+    expect(draws).toEqual(["m-1/name", "m-1/status"]);
   });
 
   it("rebuilds its model when a column genuinely changes", () => {

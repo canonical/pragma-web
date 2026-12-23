@@ -1,7 +1,4 @@
-import type {
-  DataViewsProvider,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import type {
   ProviderHost,
   RowChannels,
@@ -10,11 +7,6 @@ import type { DisplayField } from "../../../../../../../common/index.js";
 
 /** Props of one field's value on a card. */
 export type FieldValueProps<TRow extends object> = {
-  /** The provider's collection, which witnesses the field's scope. */
-  readonly provider: Pick<
-    DataViewsProvider<readonly SchemaFieldDefinition[], TRow>,
-    "collection"
-  >;
   /** The card's row channels, from the cards' row scopes. */
   readonly channels: RowChannels<TRow>;
   /** The field shown. */

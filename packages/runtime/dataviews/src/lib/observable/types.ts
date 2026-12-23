@@ -44,8 +44,8 @@ export type Batch = {
 
 /**
  * The read side of one channel: what a projection hands out. Read-only row
- * and cell scopes are projections, not another place to write from, so they
- * publish this rather than the whole handle.
+ * scopes are projections, not another place to write from, so they publish
+ * this rather than the whole handle.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

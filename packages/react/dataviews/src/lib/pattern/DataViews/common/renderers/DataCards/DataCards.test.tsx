@@ -26,10 +26,6 @@ import type {
   DisplayField,
   DisplayFieldCellProps,
 } from "../../../../../common/index.js";
-import {
-  useDataViewsCell,
-  useDataViewsValue,
-} from "../../../../../hooks/index.js";
 import { createColumns, DataTable } from "../DataTable/index.js";
 import DataCards from "./DataCards.js";
 import type { DataCardsProps } from "./types.js";
@@ -167,10 +163,13 @@ describe("DataCards", () => {
     expect(card.querySelector(".content")).toBeNull();
   });
 
-  it("renders a field's own content inside that value's cell scope", () => {
-    const Badge = ({ value, rowId, columnId }: DisplayFieldCellProps) => {
-      const cell = useDataViewsCell(machines);
-      const record = useDataViewsValue(cell.record);
+  it("hands a field's own content its value, record and ids", () => {
+    const Badge = ({
+      value,
+      record,
+      rowId,
+      columnId,
+    }: DisplayFieldCellProps<unknown, Machine>) => {
       return (
         <span data-testid={`${rowId}-${columnId}`}>
           {String(value)} of {record.name}

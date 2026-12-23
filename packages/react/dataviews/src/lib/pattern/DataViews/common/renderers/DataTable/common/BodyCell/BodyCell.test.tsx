@@ -49,7 +49,6 @@ describe("BodyCell", () => {
     expect(() =>
       render(
         <BodyCell
-          provider={provider}
           readApplicability={readProviderHost(provider).readApplicability}
           channels={channels}
           column={{ id: "zone", header: "Zone" }}
@@ -67,7 +66,6 @@ describe("BodyCell", () => {
     const column = { id: "name", header: "Name", cell: drawn };
     const { rerender } = render(
       <BodyCell
-        provider={provider}
         readApplicability={readProviderHost(provider).readApplicability}
         channels={channels}
         column={column}
@@ -77,7 +75,6 @@ describe("BodyCell", () => {
     );
     rerender(
       <BodyCell
-        provider={provider}
         readApplicability={readProviderHost(provider).readApplicability}
         channels={channels}
         column={column}
@@ -92,7 +89,6 @@ describe("BodyCell", () => {
     const { provider, channels } = createChannelsOver(["name"]);
     render(
       <BodyCell
-        provider={provider}
         readApplicability={readProviderHost(provider).readApplicability}
         channels={channels}
         column={{ id: "name", header: "Name" }}
@@ -112,7 +108,6 @@ describe("BodyCell", () => {
       const { provider, scopes } = observeWorkloadRows();
       render(
         <BodyCell
-          provider={provider}
           readApplicability={readProviderHost(provider).readApplicability}
           channels={scopes.readRow("w-2")}
           column={{ id: "image", header: "Image" }}
@@ -127,7 +122,6 @@ describe("BodyCell", () => {
       const { provider, scopes } = observeWorkloadRows();
       render(
         <BodyCell
-          provider={provider}
           readApplicability={readProviderHost(provider).readApplicability}
           channels={scopes.readRow("w-2")}
           column={{

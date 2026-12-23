@@ -92,7 +92,6 @@ const CardItem = <TRow extends object>({
         ) : null}
         <span id={titleId} className="title">
           <FieldValue
-            provider={provider}
             channels={channels}
             field={title}
             readApplicability={readApplicability}
@@ -107,7 +106,6 @@ const CardItem = <TRow extends object>({
                 <dt>{field.header}</dt>
                 <dd>
                   <FieldValue
-                    provider={provider}
                     channels={channels}
                     field={field}
                     readApplicability={readApplicability}

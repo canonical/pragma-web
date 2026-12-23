@@ -24,15 +24,12 @@ export {
 export type { QueryChipsProps } from "./group/index.js";
 export { QueryChips } from "./group/index.js";
 export type {
-  UseDataViewsCellProps,
-  UseDataViewsCellResult,
   UseDataViewsValueProps,
   UseDataViewsValueResult,
   UseResetProps,
   UseResetResult,
 } from "./hooks/index.js";
 export {
-  useDataViewsCell,
   useDataViewsValue,
   useReset,
 } from "./hooks/index.js";
@@ -52,8 +49,6 @@ export type {
   DataViewsSortPanelProps,
   DataViewsTableProps,
   DeclaredColumns,
-  UseDataViewsFilterProps,
-  UseDataViewsFilterResult,
   UseDataViewsProps,
   UseDataViewsResult,
 } from "./pattern/index.js";
@@ -70,7 +65,6 @@ export {
   DataViewsSortPanel,
   DataViewsTable,
   useDataViews,
-  useDataViewsFilter,
 } from "./pattern/index.js";
 export type {
   DataTableSettingsMenuProps,

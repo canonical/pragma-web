@@ -67,37 +67,6 @@ export type UseDataViewsValueProps<T, TSelected = T> =
 export type UseDataViewsValueResult<T> = T;
 
 /**
- * What `useDataViewsCell` takes: the collection the enclosing table's
- * provider was built over, the witness of the record's type.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type UseDataViewsCellProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = readonly [collection: Collection<TFields, TRow>];
-
-/**
- * The cell scope returned by useDataViewsCell. Its channels are read-only.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type UseDataViewsCellResult<TRow extends object = RowRecord> = {
-  /** The identity of the row the cell displays. */
-  readonly rowId: string;
-  /** The id of the column the cell renders. */
-  readonly columnId: string;
-  /** The whole record; watching it is broader than watching one field. */
-  readonly record: ReadonlyChannel<TRow>;
-  /** One channel per field the table observes, keyed by field name. */
-  readonly fields: Readonly<Record<string, ReadonlyChannel<unknown>>>;
-  /** Whether the row is in the collection's selection. */
-  readonly selected: ReadonlyChannel<boolean>;
-};
-
-/**
  * What `useSelectAllOnPage` takes: the store's selection, which it
  * edits, and the page's identities it acts on.
  */

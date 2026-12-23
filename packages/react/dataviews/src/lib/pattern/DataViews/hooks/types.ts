@@ -151,31 +151,8 @@ export type UseDataViewsResult<
   readonly filters: FilterHandles<TFields>;
 };
 
-/**
- * What `useDataViewsFilter` takes: the collection witness, then the filtered
- * field and its operator, both checked against the collection's schema.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type UseDataViewsFilterProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TField extends keyof FilterHandles<TFields> & string,
-  TOperator extends keyof FilterHandles<TFields>[TField] & PredicateOperator,
-  TRow extends object = RowRecord,
-> = readonly [
-  collection: Collection<TFields, TRow>,
-  field: TField,
-  operator: TOperator,
-];
-
-/**
- * What `useDataViewsFilter` returns: one filter of the root, read and edited.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
- */
-export type UseDataViewsFilterResult<TApplied> = {
+/** What `useFilterHandle` returns: one filter handle, read and edited. */
+export type UseFilterHandleResult<TApplied> = {
   /** The text in the filter's input, as last edited. */
   readonly input: string;
   /** The filter's applied semantic value, or empty when no predicate stands. */
@@ -196,7 +173,3 @@ export type UseDataViewsFilterResult<TApplied> = {
 export type UseFilterHandleProps<TApplied> = readonly [
   handle: FilterHandle<TApplied>,
 ];
-
-/** What `useFilterHandle` returns: one filter handle, read and edited. */
-export type UseFilterHandleResult<TApplied> =
-  UseDataViewsFilterResult<TApplied>;

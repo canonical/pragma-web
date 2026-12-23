@@ -4,7 +4,7 @@
 #
 # Anatomy DSL 0.3.0, checked in review against the DSL's JSON schema.
 # A named subcomponent, not a role: it carries a contract of its own — the
-# renderer it runs and the cell scope it installs for that renderer. Named is
+# renderer it runs and the props it hands that renderer. Named is
 # not exported; a column's `cell` is the public override point.
 #
 # Names — one per part, the same in the design, the DOM and here:

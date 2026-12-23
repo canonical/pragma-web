@@ -33,12 +33,10 @@ import {
 } from "../../../../../../storybook/machines/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
-import {
-  useDataViewsCell,
-  useDataViewsValue,
-} from "../../../../../hooks/index.js";
+import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { PaginationBar } from "../../../../../subcomponent/PaginationBar/index.js";
 import { virtualizeRows } from "../../../../../virtualization/index.js";
+import { DataViews, useDataViews } from "../../../index.js";
 import Component from "./DataTable.js";
 import {
   createColumns,
@@ -1654,16 +1652,19 @@ const columns = createColumns({
 };
 
 /**
- * A Host cell handed its typed record, reading the row's selection from its
- * cell scope. The collection is the witness, so the cell is declared once,
- * at module scope, for every table over the collection.
+ * A Host cell handed its typed record, reading whether its row is selected
+ * from the store of the enclosing root. The collection is the witness, so the
+ * cell is declared once, at module scope, for every table over the collection.
  */
 function HostCell({
   value,
   record,
+  rowId,
 }: DisplayFieldCellProps<string, Machine>): ReactElement {
-  const cell = useDataViewsCell(machineCollection);
-  const selected = useDataViewsValue(cell.selected);
+  const { store } = useDataViews(machineCollection);
+  const selected = useDataViewsValue(store.selection.state, {
+    select: ({ ids }) => ids.has(rowId),
+  });
   return (
     <span
       style={{
@@ -1691,11 +1692,25 @@ const scopedColumns = createColumns({
   ],
 });
 
+/** The table inside a root, whose store its Host cells read. */
+function RootedMachines(args: StoryTableProps): ReactElement {
+  const provider = useMachineProvider();
+  return (
+    <DataViews provider={provider}>
+      <Component
+        {...args}
+        provider={provider}
+        columns={scopedColumns}
+        getRowLabel={readHostName}
+      />
+    </DataViews>
+  );
+}
+
 /**
  * Cell handed its record: the Host cell is handed its typed record, and
- * shows the owner, a field no column displays. It calls `useDataViewsCell`
- * for the row's selection, to set the host in bold once the row is
- * selected. Selecting a row re-renders its checkbox and its Host cell; the
+ * shows the owner, a field no column displays. It reads the root's selection
+ * through `useDataViews`, to set the host in bold once the row is selected. Selecting a row re-renders its checkbox and its Host cell; the
  * row's other cells, and every other row, stay as they are.
  */
 export const CellHandedItsRecord: Story = {
@@ -1705,17 +1720,21 @@ export const CellHandedItsRecord: Story = {
       "DataTable",
       "type DisplayFieldCellProps",
       "createColumns",
-      "useDataViewsCell",
+      "DataViews",
+      "useDataViews",
       "useDataViewsValue",
     ],
     imports: typedMachineImports,
     declarations: `function HostCell({
   value,
   record,
+  rowId,
 }: DisplayFieldCellProps<string, Machine>) {
-  // The collection is the witness for the row's selection.
-  const { selected } = useDataViewsCell(machineCollection);
-  const isSelected = useDataViewsValue(selected);
+  const { store } = useDataViews(machineCollection);
+  // True or false for this row alone: another row's selection redraws nothing here.
+  const isSelected = useDataViewsValue(store.selection.state, {
+    select: ({ ids }) => ids.has(rowId),
+  });
   return (
     <span
       style={{
@@ -1741,10 +1760,12 @@ const columns = createColumns({
 });
 
 ${nameMachineCode}`,
-    render: selectableTableCode,
+    render: `<DataViews provider={provider}>
+  ${selectableTableCode.replaceAll("\n", "\n  ")}
+</DataViews>`,
   }),
   args: { selectable: true },
-  render: renderMachines(scopedColumns),
+  render: (args) => <RootedMachines {...args} />,
 };
 
 /**

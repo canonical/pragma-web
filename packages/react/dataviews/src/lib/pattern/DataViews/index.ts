@@ -22,11 +22,9 @@ export {
 export type { DataViewsTableProps } from "./common/renderers/DataViewsTable/index.js";
 export { DataViewsTable } from "./common/renderers/DataViewsTable/index.js";
 export type {
-  UseDataViewsFilterProps,
-  UseDataViewsFilterResult,
   UseDataViewsProps,
   UseDataViewsResult,
 } from "./hooks/index.js";
-export { useDataViews, useDataViewsFilter } from "./hooks/index.js";
+export { useDataViews } from "./hooks/index.js";
 export { default as DataViews } from "./Provider.js";
 export type { DataViewsProps } from "./types.js";

@@ -71,7 +71,6 @@ const Row = <TRow extends object>({
         <BodyCell
           key={column.id}
           {...(column === header ? { id: headerId } : {})}
-          provider={provider}
           channels={channels}
           column={column}
           field={readFieldName(column)}

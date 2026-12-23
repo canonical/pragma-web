@@ -1,9 +1,5 @@
-import { memo, type ReactElement, useMemo } from "react";
+import { memo, type ReactElement } from "react";
 import { FieldContent } from "../../../../../../../common/FieldContent/index.js";
-import {
-  CellContext,
-  type CellContextValue,
-} from "../../../../../../../common/index.js";
 import type { BodyCellProps } from "./types.js";
 
 const componentCssClassName = "ds data-table-body-cell";
@@ -26,7 +22,6 @@ const componentCssClassName = "ds data-table-body-cell";
  * @implements ds:apps.subcomponent.data_table-body_cell
  */
 const BodyCell = <TRow extends object>({
-  provider,
   channels,
   column,
   field,
@@ -34,17 +29,6 @@ const BodyCell = <TRow extends object>({
   className,
   ...rest
 }: BodyCellProps<TRow>): ReactElement => {
-  const cell = useMemo<CellContextValue>(
-    () => ({
-      collection: provider.collection,
-      rowId: channels.id,
-      columnId: column.id,
-      record: channels.record,
-      fields: channels.fields,
-      selected: channels.selected,
-    }),
-    [provider, channels, column.id],
-  );
   const content = (
     <FieldContent
       channels={channels}
@@ -55,29 +39,23 @@ const BodyCell = <TRow extends object>({
     />
   );
   // The row header's cell is a th scoped to its row: the record's name.
-  return (
-    <CellContext value={cell}>
-      {column.rowHeader === true ? (
-        <th
-          {...rest}
-          scope="row"
-          className={[componentCssClassName, "row-header", className]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {content}
-        </th>
-      ) : (
-        <td
-          {...rest}
-          className={[componentCssClassName, className]
-            .filter(Boolean)
-            .join(" ")}
-        >
-          {content}
-        </td>
-      )}
-    </CellContext>
+  return column.rowHeader === true ? (
+    <th
+      {...rest}
+      scope="row"
+      className={[componentCssClassName, "row-header", className]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {content}
+    </th>
+  ) : (
+    <td
+      {...rest}
+      className={[componentCssClassName, className].filter(Boolean).join(" ")}
+    >
+      {content}
+    </td>
   );
 };
 
