@@ -13,11 +13,14 @@ export type Option = {
   lang?: string;
 };
 
-/** A labelled group of options rendered as an `<optgroup>` in a select. */
-export type OptionGroup = {
+/**
+ * A labelled group of options, rendered as an `<optgroup>` in a select. An input
+ * whose options carry more fields passes its own option type.
+ */
+export type OptionGroup<OptionType extends Option = Option> = {
   label: string;
   disabled?: boolean;
-  options: readonly Option[];
+  options: readonly OptionType[];
 };
 
 /** An entry in a select's `options` list: a single option or a labelled group. */
