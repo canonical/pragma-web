@@ -8,29 +8,29 @@ const readFocus = (state: {
   readonly focus: FocusTarget | null;
 }): FocusTarget | null => state.focus;
 
-/** Whether focus is in the part, or on nothing a reader could act on. */
-const isFocusHere = (part: HTMLElement): boolean => {
-  const { activeElement, body } = part.ownerDocument;
-  return (
-    activeElement === null ||
-    activeElement === body ||
-    part.contains(activeElement)
-  );
-};
+/** What can take focus, whether or not Tab reaches it. */
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]";
 
-/** The first of these controls that is in the part and enabled. */
+/** Whether focus is on nothing a reader could act on. */
+const isFocusLost = ({ activeElement, body }: Document): boolean =>
+  activeElement === null || activeElement === body;
+
+/** The first control that can take focus among those these ids name. */
 const findControl = (
   part: HTMLElement,
   ids: readonly string[],
 ): HTMLElement | undefined => {
   // Compared by value: an id made from a field's name can hold any character.
-  const controls = [
-    part,
-    ...part.querySelectorAll<HTMLElement>("[data-control]"),
-  ].filter((control) => !control.matches(":disabled"));
+  const named = [part, ...part.querySelectorAll<HTMLElement>("[data-control]")];
   return ids
-    .map((id) => controls.find(({ dataset }) => dataset["control"] === id))
-    .find((control) => control !== undefined);
+    .flatMap((id) => named.filter(({ dataset }) => dataset["control"] === id))
+    .flatMap((holder) => [
+      holder,
+      ...holder.querySelectorAll<HTMLElement>(FOCUSABLE),
+    ])
+    .find(
+      (control) => control.matches(FOCUSABLE) && !control.matches(":disabled"),
+    );
 };
 
 /** Focus a control; in a text field, typing goes on from the text's end. */
@@ -62,15 +62,20 @@ const moveFocus = (part: HTMLElement, target: FocusTarget): void => {
  * @note Impure: moves focus in a layout effect.
  */
 export default function useFocusRequest(
-  ...[part, machine]: UseFocusRequestProps
+  ...[part, machine, { onlyIfLost = false } = {}]: UseFocusRequestProps
 ): UseFocusRequestResult {
   const target = useDataViewsValue(machine.state, { select: readFocus });
   useLayoutEffect(() => {
     if (target === null) return;
-    if (part.current !== null && isFocusHere(part.current)) {
-      moveFocus(part.current, target);
+    const root = part.current;
+    if (root !== null) {
+      const { ownerDocument } = root;
+      const isFocusHere =
+        isFocusLost(ownerDocument) ||
+        (!onlyIfLost && root.contains(ownerDocument.activeElement));
+      if (isFocusHere) moveFocus(root, target);
     }
     machine.focused();
-  }, [target, part, machine]);
+  }, [target, part, machine, onlyIfLost]);
   return undefined;
 }

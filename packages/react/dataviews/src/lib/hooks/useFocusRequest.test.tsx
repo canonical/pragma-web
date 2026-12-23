@@ -36,11 +36,13 @@ const createAsker = () => {
 
 const Part = ({
   machine,
+  onlyIfLost,
 }: {
   readonly machine: ReturnType<typeof createAsker>["machine"];
+  readonly onlyIfLost: boolean | undefined;
 }): ReactElement => {
   const part = useRef<HTMLElement>(null);
-  useFocusRequest(part, machine);
+  useFocusRequest(part, machine, { onlyIfLost });
   return (
     <>
       <button type="button">Before</button>
@@ -58,15 +60,20 @@ const Part = ({
           type="text"
         />
         <input aria-label="Choice" data-control="choice" type="checkbox" />
+        <div data-control="heading">
+          <span>No control</span>
+          <a href="?sorted">Name</a>
+        </div>
+        <div data-control="bare">Nothing to focus</div>
       </section>
       <button type="button">After</button>
     </>
   );
 };
 
-const mount = () => {
+const mount = (onlyIfLost?: boolean) => {
   const { ask, machine } = createAsker();
-  render(<Part machine={machine} />);
+  render(<Part machine={machine} onlyIfLost={onlyIfLost} />);
   return {
     machine,
     ask: (focus: FocusTarget) => {
@@ -104,6 +111,23 @@ describe("useFocusRequest", () => {
     expect(entry.selectionStart).toBe(2);
     ask({ kind: "control", id: "choice" });
     expect(screen.getByRole("checkbox")).toHaveFocus();
+  });
+
+  it("takes the first control inside what carries the id, past what holds none", () => {
+    const { ask } = mount();
+    ask({ kind: "first", ids: ["bare", "heading"] });
+    expect(screen.getByRole("link")).toHaveFocus();
+  });
+
+  it("leaves focus that a control still has, where only lost focus is asked for", () => {
+    const { ask } = mount(true);
+    const remove = screen.getByRole("button", { name: "Remove" });
+    remove.focus();
+    ask({ kind: "control", id: "entry" });
+    expect(remove).toHaveFocus();
+    remove.blur();
+    ask({ kind: "control", id: "entry" });
+    expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
   it("leaves a reader who went elsewhere there", () => {

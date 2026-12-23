@@ -252,8 +252,8 @@ export type UseMachineResult<TMachine> = TMachine;
 
 /**
  * What `useFocusRequest` takes: the part's element, and the machine that asks
- * for focus. The part's controls carry the ids the machine gives them in
- * `data-control`, and so may the part itself.
+ * for focus. The ids the machine gives its controls stand in `data-control`,
+ * on the control, on the part, or on what holds the control.
  */
 export type UseFocusRequestProps = readonly [
   part: RefObject<HTMLElement | null>,
@@ -261,6 +261,10 @@ export type UseFocusRequestProps = readonly [
     readonly state: ReadonlyChannel<{ readonly focus: FocusTarget | null }>;
     /** Called once a request was handled, whether or not focus moved. */
     readonly focused: () => void;
+  },
+  options?: {
+    /** Leave focus on any control that still has it, in the part or not. */
+    readonly onlyIfLost?: boolean | undefined;
   },
 ];
 

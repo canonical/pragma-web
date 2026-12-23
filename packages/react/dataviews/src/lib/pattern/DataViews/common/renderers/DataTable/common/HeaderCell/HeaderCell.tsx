@@ -67,6 +67,7 @@ export default function HeaderCell({
   removable,
   onPlace,
   onRemoveFromSort,
+  hideable,
   offers,
   columnsReason,
   onChangeColumn,
@@ -143,6 +144,7 @@ export default function HeaderCell({
       {...rest}
       ref={cell}
       scope="col"
+      data-control={`heading:${column.id}`}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       // Named by its label alone: a reader hears a column's name on every
       // cell, and the menu's button, the resize handle and a refusal's
@@ -251,7 +253,7 @@ export default function HeaderCell({
           header={column.header}
           sortable={sortable}
           removable={removable}
-          hideable={column.hideable !== false}
+          hideable={hideable}
           offers={offers}
           columnsReason={columnsReason}
           onPlace={onPlace}

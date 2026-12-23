@@ -86,6 +86,8 @@ type OwnProps = {
   readonly onPlace: (columnId: string, direction: SortDirection) => void;
   /** Take a column out of the reader's ordering, from its menu. */
   readonly onRemoveFromSort: (columnId: string) => void;
+  /** Whether the reader may ever hide the column; its menu says when not. */
+  readonly hideable: boolean;
   /**
    * Which changes to its visibility and place the column takes now. The
    * table's, one object per column while the arrangement holds.

@@ -1,4 +1,5 @@
 import {
+  assertInvariant,
   buildColumnTemplate,
   type ColumnLayoutState,
   type ColumnSizing,
@@ -141,17 +142,18 @@ export default function useTableGeometry(
     (snapshot: ColumnLayoutState): readonly ColumnToSize[] =>
       columnIds.map((id) => ({
         id,
-        // The snapshot's own override, else the declaration — whose guard
-        // is the one answer to a column the layout never declared. An own
+        // The snapshot's own override, else the declaration. An own
         // property only, as the layout itself reads its overrides.
-        sizing:
+        sizing: assertInvariant(
           (Object.hasOwn(snapshot.overrides, id)
             ? snapshot.overrides[id]
-            : undefined) ?? layout.readDeclared(id),
+            : undefined) ?? snapshot.declared[id],
+          `the layout declares the column "${id}"`,
+        ),
       })),
-    [columnIds, layout],
+    [columnIds],
   );
-  const tracks = useDataViewsValue(layout.state, {
+  const tracks = useDataViewsValue(layout, {
     select: selectTracks,
     isEqual: areTracksEqual,
   });

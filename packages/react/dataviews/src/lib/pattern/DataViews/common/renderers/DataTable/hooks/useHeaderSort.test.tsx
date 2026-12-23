@@ -17,18 +17,21 @@ describe("useHeaderSort", () => {
       rows: [buildMachine("m-1", "alpha")],
       capabilities: declareMachineOrdering(1),
     });
-    const { slice, window } = provider.store.query.state.get();
-    const before = slice.sort;
+    const before = provider.store.query.state.get().slice.sort;
     const announce = vi.fn();
+    const arranged = {
+      shown: [{ id: "name", header: "Name", sortable: true }],
+    };
+    const columns = { get: () => arranged, subscribe: () => () => {} };
     const { result } = renderHook(() =>
       useHeaderSort(
-        provider,
-        [{ id: "name", header: "Name", sortable: true }],
-        slice,
-        window,
-        resolveMessages(),
-        resolveLabels(provider.collection),
-        announce,
+        {
+          provider,
+          messages: resolveMessages(),
+          names: resolveLabels(provider.collection),
+          announce,
+        },
+        columns,
       ),
     );
     result.current.sortColumn("gone", true);

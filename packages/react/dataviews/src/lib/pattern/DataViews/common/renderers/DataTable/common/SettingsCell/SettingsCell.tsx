@@ -25,6 +25,7 @@ export default function SettingsCell({
     <th
       {...rest}
       scope="col"
+      data-control="settings"
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
       ref={reserve}
     >

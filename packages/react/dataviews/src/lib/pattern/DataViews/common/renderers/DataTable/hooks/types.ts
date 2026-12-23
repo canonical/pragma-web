@@ -4,24 +4,21 @@
  */
 
 import type {
-  DataViewsMessages,
   DataViewsProvider,
-  PreferencesGroup,
-  ResultWindow,
+  ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
-  Slice,
   SortDirection,
 } from "@canonical/dataviews-core";
 import type {
-  ColumnLayout,
+  ColumnControls,
+  ColumnLayoutState,
   GridInteraction,
   ProviderHost,
-  ResolvedLabels,
   RowChannels,
 } from "@canonical/dataviews-core/bindings";
 import type { ReactNode, RefObject } from "react";
-import type { AnnouncerTopic } from "../../../../../../common/index.js";
+import type { MachineScope } from "../../../../../../hooks/index.js";
 import type {
   ColumnChange,
   ColumnSetting,
@@ -29,30 +26,36 @@ import type {
 } from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import type {
   AnyDataTableColumn,
-  DataTableColumn,
   HeadedDataTableColumn,
   SortPrecedence,
 } from "../common/index.js";
 
 /**
- * What the column management hook reads: the provider, where the table keeps
- * its arrangement, the declared columns, the header row, and the words and
- * announcer.
+ * What the column management hook reads: the provider with the table's words
+ * and announcer, the declared columns, the header row, and the table's id,
+ * under which its arrangement is kept. Without one it is kept for the mount.
  */
 export type UseColumnManagementProps<
   TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
+  TRow extends object,
+  TColumn extends HeadedDataTableColumn,
 > = readonly [
-  provider: DataViewsProvider<TFields, TRow>,
-  arrangement: UseTableArrangementResult,
-  columns: readonly HeadedDataTableColumn[],
+  scope: MachineScope<TFields, TRow>,
+  columns: readonly TColumn[],
   headerRow: RefObject<HTMLTableRowElement | null>,
-  messages: DataViewsMessages,
-  announce: (message: ReactNode, topic?: AnnouncerTopic) => void,
+  options?: { readonly id?: string | undefined },
 ];
 
 /** The table's column management, as its menus read it. */
-export type UseColumnManagementResult = {
+export type UseColumnManagementResult<TColumn extends HeadedDataTableColumn> = {
+  /** The columns as the core holds them, for what follows which are shown. */
+  readonly columns: ColumnControls<TColumn, ReactNode>["state"];
+  /** The columns shown, in order; one list while they are the same. */
+  readonly shown: readonly TColumn[];
+  /** Their widths, a resize's live preview, and what moves an edge. */
+  readonly geometry: ReturnType<
+    ColumnControls<TColumn, ReactNode>["state"]["get"]
+  >["geometry"];
   /** Every declared column in the arrangement's order, with the changes it takes. */
   readonly settings: readonly ColumnSetting[];
   /** Whether a reset would change the viewer's own layer. */
@@ -63,11 +66,12 @@ export type UseColumnManagementResult = {
    */
   readonly reason: string | null;
   /**
-   * The changes one declared column takes once `reason` is null, one object
-   * per column while those changes hold; throws for a column the table does
-   * not declare.
+   * The changes one shown column takes once `reason` is null, one object per
+   * column while those changes hold.
    */
   readonly readOffers: (columnId: string) => ColumnSetting["offers"];
+  /** Whether the reader may ever hide one column. */
+  readonly isHideable: (columnId: string) => boolean;
   /** Apply one change to one column; one identity for every column. */
   readonly changeColumn: (columnId: string, change: ColumnChange) => void;
   /** Return to the arrangement beneath the viewer's own changes. */
@@ -84,7 +88,7 @@ export type UseColumnManagementResult = {
  * interaction, and the shown columns' ids.
  */
 export type UseTableGeometryProps = readonly [
-  layout: ColumnLayout,
+  layout: ReadonlyChannel<ColumnLayoutState>,
   interaction: GridInteraction,
   columnIds: readonly string[],
 ];
@@ -114,42 +118,21 @@ export type UseTableGeometryResult = {
 };
 
 /**
- * What the arrangement hook takes: the table's name, the preferences, then
- * the declared columns.
- */
-export type UseColumnArrangementProps<TRow extends object = RowRecord> =
-  readonly [
-    table: string,
-    preferences: PreferencesGroup,
-    columns: readonly DataTableColumn<TRow>[],
-  ];
-
-/** The columns a table renders, in the arrangement's order, the hidden ones left out. */
-export type UseColumnArrangementResult<TRow extends object = RowRecord> =
-  readonly DataTableColumn<TRow>[];
-
-/**
  * What the header row's sort hook reads: the provider, the columns shown,
- * the applied query's slice and window, and the words and announcer an
- * activation's outcome is said through.
+ * and the words and announcer an activation's outcome is said through.
  */
 export type UseHeaderSortProps<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = readonly [
-  provider: DataViewsProvider<TFields, TRow>,
-  columns: readonly AnyDataTableColumn[],
-  slice: Slice,
-  window: ResultWindow,
-  messages: DataViewsMessages,
-  names: ResolvedLabels,
-  announce: (message: ReactNode, topic?: AnnouncerTopic) => void,
+  scope: MachineScope<TFields, TRow>,
+  columns: ReadonlyChannel<{ readonly shown: readonly AnyDataTableColumn[] }>,
 ];
 
 /** What the header row's sort hook gives each header. */
 export type UseHeaderSortResult = {
   /** Where each field stands in the ordering in force, by field. */
-  readonly precedences: ReadonlyMap<string, SortPrecedence>;
+  readonly places: ReadonlyMap<string, SortPrecedence>;
   /** The one column that carries `aria-sort`, or null when none shows the first term. */
   readonly primaryColumnId: string | null;
   /** The fields the reader's own ordering names, which a column's menu can remove. */
@@ -192,29 +175,6 @@ export type UseTabStopProps<
 
 /** The table's tab index: 0 where Tab reaches nothing inside, else -1. */
 export type UseTabStopResult = 0 | -1;
-
-/**
- * What the arrangement hook reads: the store's preferences, whether the
- * table has settings, and its id.
- */
-export type UseTableArrangementProps = readonly [
-  preferences: PreferencesGroup,
-  hasSettings: boolean,
-  options?: {
-    /** The table's id. */
-    readonly id?: string | undefined;
-  },
-];
-
-/** Where a table keeps its arrangement. */
-export type UseTableArrangementResult = {
-  /** The name the table's keys are spelled under. */
-  readonly table: string;
-  /** The preferences they are read from and written to. */
-  readonly preferences: PreferencesGroup;
-  /** Whether that is the provider's, which saved views and links carry. */
-  readonly shared: boolean;
-};
 
 /**
  * What `useRowName` takes: the row's channels, the field of the column
