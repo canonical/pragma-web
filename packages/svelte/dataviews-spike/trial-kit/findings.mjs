@@ -258,7 +258,8 @@ const checkBefore = async (name, path, edit, run) => {
   page.on("console", (message) => {
     // This application serves no icons.
     if (message.text().includes("404")) return;
-    if (["warning", "error"].includes(message.type())) said.push(message.text());
+    if (["warning", "error"].includes(message.type()))
+      said.push(message.text());
   });
   let start;
   const started = new Promise((resolve) => {
@@ -300,12 +301,12 @@ if (!isDev) {
     },
   );
   await checkBefore(
-    "hydration: a bare address is spelled in full, which loads the page again",
+    "hydration: a bare address is spelled in full, without loading the page again",
     "/load",
     async () => {},
     async (page, requests) => {
       equal(search(page), "?page=1&size=50", "address");
-      equal(requests, ["/load", "/load/__data.json"], "requests");
+      equal(requests, ["/load"], "requests");
     },
   );
   await checkBefore(
@@ -314,7 +315,11 @@ if (!isDev) {
     (page) => page.fill("[data-control=entry]", "node-1"),
     async (page) => {
       equal(await page.inputValue("[data-control=entry]"), "node-1", "text");
-      equal(await page.evaluate(() => document.activeElement?.dataset.control), "entry", "focus");
+      equal(
+        await page.evaluate(() => document.activeElement?.dataset.control),
+        "entry",
+        "focus",
+      );
     },
   );
   await checkBefore(
@@ -324,7 +329,11 @@ if (!isDev) {
     async (page) => {
       equal(await page.inputValue("#search"), "node-1", "text");
       equal(await first(page), "node-10", "first row");
-      equal(new URL(page.url()).searchParams.get("name__contains"), "node-1", "address");
+      equal(
+        new URL(page.url()).searchParams.get("name__contains"),
+        "node-1",
+        "address",
+      );
     },
   );
   await checkBefore(
@@ -352,6 +361,6 @@ if (!isDev) {
   );
 }
 await browser.close();
-server.kill();
+server.kill("SIGKILL");
 console.log(`${failed} failed`);
 process.exitCode = failed === 0 ? 0 : 1;

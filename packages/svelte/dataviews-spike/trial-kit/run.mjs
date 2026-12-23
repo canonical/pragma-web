@@ -133,5 +133,5 @@ try {
   );
 } finally {
   await browser.close();
-  server.kill();
+  server.kill("SIGKILL");
 }

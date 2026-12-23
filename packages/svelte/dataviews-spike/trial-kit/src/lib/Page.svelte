@@ -7,11 +7,15 @@
     DataViews,
     DataViewsPagination,
     DataViewsQueryBar,
+    DataViewsSavedViews,
     DataViewsTable,
   } from "../../../src/lib/index.js";
+  import type {
+    Machine,
+    machines,
+  } from "../../../src/types/api/examples/machines.js";
   import Controls from "./Controls.svelte";
   import { columns } from "./columns.js";
-  import type { Machine, machines } from "../../../src/types/api/examples/machines.js";
 
   type Fields = (typeof machines)["schema"]["fields"];
   let {
@@ -47,4 +51,5 @@
     </columns.Content>
   </DataViewsTable>
   <DataViewsPagination />
+  {#if provider.views}<DataViewsSavedViews />{/if}
 </DataViews>

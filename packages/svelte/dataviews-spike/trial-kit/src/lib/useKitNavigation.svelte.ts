@@ -10,6 +10,8 @@ import { navigating, page } from "$app/state";
 type Move = {
   readonly href: string;
   readonly isPush: boolean;
+  /** The page has the rows of its query already, so nothing need load. */
+  readonly isLoaded: boolean;
   /** Held until SvelteKit starts, under way, or answered by `goto`. */
   status: "held" | "sent" | "ended";
 };
@@ -35,10 +37,13 @@ export default function useKitNavigation(): NavigationAdapter {
   let isStarted = false;
 
   /**
-   * Where the page stands. What an application lays over it with a shallow
-   * move, such as a photo, is not the list's address.
+   * Where the page stands: its own shallow moves count, but what an
+   * application lays over it with one, such as a photo, is not the list's.
    */
-  const readStanding = (): string => page.url.href;
+  const readStanding = (): string => {
+    const { shallow, url } = page;
+    return shallow?.url.pathname === url.pathname ? shallow.url.href : url.href;
+  };
   const readUrl = (): string => untrack(() => asked?.href ?? readStanding());
 
   /** Tell the core where the page stands, once nothing is under way. */
@@ -55,7 +60,11 @@ export default function useKitNavigation(): NavigationAdapter {
       if (asked === move) settle();
     };
     // Refused by the page or overtaken by another, it ends all the same.
-    goto(move.href, { replace: !move.isPush, reset: false }).then(end, end);
+    goto(move.href, {
+      replace: !move.isPush,
+      reset: false,
+      shallow: move.isLoaded,
+    }).then(end, end);
   };
   /** Whether a move adds no history entry once another one overtakes it. */
   const isLost = (move: Move): boolean =>
@@ -84,7 +93,14 @@ export default function useKitNavigation(): NavigationAdapter {
     platform: {
       getLocation: readUrl,
       navigate(url, options) {
+        // Over a move still loading its rows, this one has to load them.
+        const isLoaded =
+          "keepsQuery" in (options ?? {}) &&
+          (options as { keepsQuery?: boolean }).keepsQuery === true &&
+          (asked === null || asked.isLoaded);
+        if (import.meta.env.VITE_KEPT === "skip" && isLoaded) return;
         const move: Move = {
+          isLoaded,
           href: new URL(url, readUrl()).href,
           // The move that overtakes a lost push is the push.
           isPush:

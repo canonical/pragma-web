@@ -1,8 +1,8 @@
 <script lang="ts">
   import { createDataViewsProvider } from "@canonical/dataviews-core";
-  import { capabilities } from "../../lib/readMachines.js";
   import { machines } from "../../../../src/types/api/examples/machines.js";
   import Page from "../../lib/Page.svelte";
+  import { capabilities } from "../../lib/readMachines.js";
   import useKitNavigation from "../../lib/useKitNavigation.svelte.js";
   import useLoadedSource from "../../lib/useLoadedSource.svelte.js";
 

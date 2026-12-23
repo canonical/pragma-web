@@ -4,8 +4,8 @@
     createDataViewsProvider,
     createLoadedSource,
   } from "@canonical/dataviews-core";
-  import { capabilities } from "../../lib/readMachines.js";
   import { machines } from "../../../../src/types/api/examples/machines.js";
+  import { capabilities } from "../../lib/readMachines.js";
   import useKitNavigation from "../../lib/useKitNavigation.svelte.js";
 
   let { data } = $props();
