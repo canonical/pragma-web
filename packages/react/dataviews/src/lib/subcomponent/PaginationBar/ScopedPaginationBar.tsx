@@ -7,6 +7,7 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   type DisplayPagination,
+  listHiddenFields,
   QUERY_KEYS,
   resolvePagination,
 } from "@canonical/dataviews-core/bindings";
@@ -19,7 +20,7 @@ import {
   useIsHydrated,
   useRedrawOnDestinationInputs,
 } from "../../hooks/index.js";
-import { interceptSubmit, listHiddenFields } from "../../utils/index.js";
+import { interceptSubmit } from "../../utils/index.js";
 import { PageControl } from "./common/index.js";
 import type { ScopedPaginationBarProps } from "./types.js";
 import "./styles.css";

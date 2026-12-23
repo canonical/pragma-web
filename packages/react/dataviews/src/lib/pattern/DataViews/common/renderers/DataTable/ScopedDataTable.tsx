@@ -9,6 +9,7 @@ import {
   type ColumnToSize,
   createColumnLayout,
   createGridInteraction,
+  describeStatus,
   isDataViewsProvider,
   listDisplayEntries,
   readProviderHost,
@@ -44,7 +45,6 @@ import {
 } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";
 import {
   assertColumnsOver,
-  describeStatus,
   headFields,
   readFieldName,
 } from "../../../../../utils/index.js";

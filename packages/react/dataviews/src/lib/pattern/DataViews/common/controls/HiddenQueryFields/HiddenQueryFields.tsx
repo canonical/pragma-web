@@ -1,9 +1,9 @@
+import { listHiddenFields } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useMemo } from "react";
 import {
   useDataViewsValue,
   useRedrawOnDestinationInputs,
 } from "../../../../../hooks/index.js";
-import { listHiddenFields } from "../../../../../utils/index.js";
 import type { HiddenQueryFieldsProps } from "./types.js";
 
 /**

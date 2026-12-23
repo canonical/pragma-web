@@ -11,10 +11,12 @@ import {
   createMemoryNavigation,
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
-import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import {
+  readProviderHost,
+  watchDestinations,
+} from "@canonical/dataviews-core/bindings";
 import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, vi } from "vitest";
-import { subscribeToDestinationInputs } from "../../lib/utils/index.js";
 
 describe("regression 0027 — a destination subscription leaked on a failing location", () => {
   it("releases the view when the location refuses the subscription", () => {
@@ -29,7 +31,7 @@ describe("regression 0027 — a destination subscription leaked on a failing loc
     const host = readProviderHost(provider);
     const { slice, window } = provider.store.query.state.get();
     const listener = vi.fn();
-    expect(() => subscribeToDestinationInputs(host, listener)).toThrow(
+    expect(() => watchDestinations(provider).subscribe(listener)).toThrow(
       "location unavailable",
     );
     host.adopt({ slice, window }, "view", "v1");

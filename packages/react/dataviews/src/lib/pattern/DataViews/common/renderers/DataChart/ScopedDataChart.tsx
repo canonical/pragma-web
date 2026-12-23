@@ -8,6 +8,7 @@ import type {
 } from "@canonical/dataviews-core";
 import {
   areDisplayStatusesEqual,
+  describeStatus,
   resolveDisplayStatus,
 } from "@canonical/dataviews-core/bindings";
 import {
@@ -27,7 +28,7 @@ import {
   useDataViewsValue,
   useStableValue,
 } from "../../../../../hooks/index.js";
-import { describeStatus, isSameFacet } from "../../../../../utils/index.js";
+import { isSameFacet } from "../../../../../utils/index.js";
 import { BarDrawing, RangeDrawing } from "./common/index.js";
 import type { ScopedDataChartProps } from "./types.js";
 import { resolveChartStatus } from "./utils/index.js";
