@@ -292,6 +292,31 @@ describe("installPopoverStandIn", () => {
       expect(getComputedStyle(panel).display).toBe("none");
     });
 
+    it("returns the focus to an opener inside a shadow root of its own", () => {
+      const { panel, inside } = createPair();
+      const host = document.createElement("div");
+      const opener = document.createElement("button");
+      host.attachShadow({ mode: "open" }).append(opener);
+      document.body.append(host);
+      opener.focus();
+      panel.showPopover();
+      inside?.focus();
+      panel.hidePopover();
+      expect(host.shadowRoot?.activeElement).toBe(opener);
+    });
+
+    it("stays open as one inside its content's shadow root opens", () => {
+      const { panel } = createPair();
+      const host = document.createElement("div");
+      const nested = document.createElement("div");
+      nested.setAttribute("popover", "auto");
+      host.attachShadow({ mode: "open" }).append(nested);
+      panel.append(host);
+      panel.showPopover();
+      nested.showPopover();
+      expect(panel.matches(":popover-open")).toBe(true);
+    });
+
     it("draws one without an id inline, and one in a shadow root there", () => {
       const bare = document.createElement("div");
       bare.setAttribute("popover", "manual");
@@ -323,7 +348,7 @@ describe("installPopoverStandIn", () => {
       expect(document.activeElement).toBe(invoker);
     });
 
-    it("reads and returns focus within a shadow root", () => {
+    it("returns no focus from inside a shadow root, as in Chromium", () => {
       const host = document.createElement("div");
       document.body.append(host);
       const shadow = host.attachShadow({ mode: "open" });
@@ -337,7 +362,7 @@ describe("installPopoverStandIn", () => {
       panel.showPopover();
       panel.querySelector("button")?.focus();
       panel.hidePopover();
-      expect(shadow.activeElement).toBe(before);
+      expect(shadow.activeElement).not.toBe(before);
     });
 
     it("leaves focus alone when it is outside, or after light dismiss", () => {
