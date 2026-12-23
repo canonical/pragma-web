@@ -35,7 +35,7 @@ export function matchComboboxOption<Value extends string = string>(
 /**
  * Filters standalone options and category groups by a search query. Groups with
  * no matching options are omitted; matching groups keep only their matching
- * options.
+ * options, and cannot be selected as a whole, since they no longer are one.
  */
 export function filterComboboxItems<Value extends string = string>(
   items: readonly ComboboxItem<Value>[],
@@ -57,7 +57,7 @@ export function filterComboboxItems<Value extends string = string>(
         predicate(option, trimmed),
       );
       if (matchingOptions.length > 0) {
-        filtered.push({ ...item, options: matchingOptions });
+        filtered.push({ ...item, selectable: false, options: matchingOptions });
       }
     } else if (predicate(item, trimmed)) {
       filtered.push(item);

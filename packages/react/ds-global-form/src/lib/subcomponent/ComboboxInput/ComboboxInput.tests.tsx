@@ -378,6 +378,17 @@ describe("ComboboxInput", () => {
       expect(list).toHaveAttribute("aria-multiselectable", "true");
     });
 
+    it("offers no whole group while text filters its options", () => {
+      render(
+        <Component aria-label="Produce" multiple options={groupedOptions} />,
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.change(input, { target: { value: "an" } });
+      expect(readOptionsInTurn(input)).toEqual(["Orange"]);
+      fireEvent.change(input, { target: { value: "" } });
+      expect(readOptionsInTurn(input)).toContain("Select all in Citrus");
+    });
+
     it("shows a match in a folded group first, and folds the group again after", () => {
       const onChange = vi.fn();
       render(
