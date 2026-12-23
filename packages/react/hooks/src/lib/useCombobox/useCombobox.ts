@@ -125,7 +125,10 @@ export default function useCombobox<TOption extends ListOption>(
     const root = scrollRoot.current;
     scrollRoot.current = null;
     if (activeElementId === undefined) return;
-    root?.getElementById(activeElementId)?.scrollIntoView({ block: "nearest" });
+    // jsdom has no scrollIntoView.
+    root
+      ?.getElementById(activeElementId)
+      ?.scrollIntoView?.({ block: "nearest" });
   });
 
   return {

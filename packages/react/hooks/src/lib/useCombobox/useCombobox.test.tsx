@@ -296,6 +296,13 @@ describe("useCombobox", () => {
       fireEvent.mouseMove(getOption("2"));
       expect(scrollIntoView).not.toHaveBeenCalled();
     });
+
+    it("moves the active option where nothing can scroll", () => {
+      Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+      render(<Probe />);
+      press("ArrowDown");
+      expect(readState()).toBe("open, 0");
+    });
   });
 
   describe("a field that cannot change", () => {
