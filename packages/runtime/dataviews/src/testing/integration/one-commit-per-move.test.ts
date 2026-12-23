@@ -57,7 +57,7 @@ const harness = (params: string) => {
   const { store } = provider;
   /** How many times each group's channel notified, since `count` began. */
   const count = () => {
-    const heard = { query: 0, preferences: 0, selection: 0, answer: 0 };
+    const heard = { query: 0, preferences: 0, selection: 0, result: 0 };
     store.query.state.subscribe(() => {
       heard.query += 1;
     });
@@ -67,8 +67,8 @@ const harness = (params: string) => {
     store.selection.state.subscribe(() => {
       heard.selection += 1;
     });
-    store.answer.state.subscribe(() => {
-      heard.answer += 1;
+    store.result.state.subscribe(() => {
+      heard.result += 1;
     });
     return heard;
   };
@@ -103,7 +103,7 @@ describe("one commit per move", () => {
       query: 1,
       preferences: 1,
       selection: 1,
-      answer: 1,
+      result: 1,
     });
     expect(store.query.state.get().view).toBeNull();
     expect(store.selection.state.get().ids.size).toBe(0);
@@ -115,7 +115,7 @@ describe("one commit per move", () => {
     observeUntilFinished(provider);
     store.selection.set(["m1"]);
     const searched: string[] = [];
-    const stopAnswer = store.answer.state.subscribe(() => {
+    const stopAnswer = store.result.state.subscribe(() => {
       searched.push(store.query.state.get().slice.search ?? "");
     });
     store.query.setSearch("alder");
@@ -124,10 +124,10 @@ describe("one commit per move", () => {
 
     // The selection empties in the move that ends the generation: its
     // listener reads the new generation, never the one it ended.
-    const before = store.answer.state.get().generation;
+    const before = store.result.state.get().generation;
     const generations: number[] = [];
     store.selection.state.subscribe(() => {
-      generations.push(store.answer.state.get().generation);
+      generations.push(store.result.state.get().generation);
     });
     provider.store.reset();
     expect(generations).toEqual([before + 1]);
@@ -145,7 +145,7 @@ describe("one commit per move", () => {
       query: 0,
       preferences: 0,
       selection: 0,
-      answer: 0,
+      result: 0,
     });
     expect(writes).toHaveLength(written);
   });
@@ -193,9 +193,9 @@ describe("one commit per move", () => {
       query: 1,
       preferences: 0,
       selection: 0,
-      answer: 1,
+      result: 1,
     });
-    expect(store.answer.state.get().result.status).toBe("ready");
+    expect(store.result.state.get().outcome.status).toBe("ready");
   });
 
   it("clearing a refused clause through the host notifies each channel once", () => {
@@ -204,7 +204,7 @@ describe("one commit per move", () => {
     const heard = count();
     readProviderHost(provider).clearRefused("status");
     expect(heard.query).toBe(1);
-    expect(heard.answer).toBe(1);
+    expect(heard.result).toBe(1);
     expect(store.query.state.get().refused).toEqual([]);
   });
 
@@ -233,7 +233,7 @@ describe("one commit per move", () => {
     const heard = count();
     expect(session.revert()).toBe(true);
     expect(heard.query).toBe(1);
-    expect(heard.answer).toBe(1);
+    expect(heard.result).toBe(1);
     expect(store.query.state.get().slice.search).toBeNull();
   });
 
@@ -247,7 +247,7 @@ describe("one commit per move", () => {
       query: 0,
       preferences: 0,
       selection: 0,
-      answer: 0,
+      result: 0,
     });
     expect(writes).toHaveLength(written);
   });

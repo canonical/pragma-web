@@ -41,7 +41,7 @@ describe("PaginationBar SSR", () => {
     const html = renderToString(<PaginationBar provider={provider} />);
     expect(renderToString(<PaginationBar provider={provider} />)).toBe(html);
     expect(source.calls).toHaveLength(0);
-    expect(provider.store.answer.state.get().pendingRequestId).toBe(null);
+    expect(provider.store.result.state.get().pendingRequestId).toBe(null);
   });
 
   it("renders the baseline's links and forms from the query the location carries", () => {

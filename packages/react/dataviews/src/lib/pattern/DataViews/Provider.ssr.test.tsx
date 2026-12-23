@@ -20,13 +20,13 @@ import DataViews from "./Provider.js";
 /** A consumer reading the scope, a value channel and a filter during SSR. */
 const ScopeProbe = ({ onRead }: { onRead: () => void }) => {
   const scope = useDataViews(machines);
-  const answer = useDataViewsValue(scope.store.answer.state);
+  const result = useDataViewsValue(scope.store.result.state);
   const cores = useDataViewsFilter(machines, "cores", "gte");
   onRead();
   return (
     <>
-      <span data-testid="status">{answer.result.status}</span>
-      <span data-testid="rows">{String(answer.result.rows)}</span>
+      <span data-testid="status">{result.outcome.status}</span>
+      <span data-testid="rows">{String(result.outcome.rows)}</span>
       <span data-testid="cores">{cores.feedback.status}</span>
     </>
   );
@@ -48,8 +48,8 @@ describe("DataViews SSR", () => {
     expect(read).toHaveBeenCalled();
     // Nothing observed the provider, so nothing ran.
     expect(source.calls).toHaveLength(0);
-    expect(provider.store.answer.state.get().result.status).toBe("idle");
-    expect(provider.store.answer.state.get().pendingRequestId).toBeNull();
+    expect(provider.store.result.state.get().outcome.status).toBe("idle");
+    expect(provider.store.result.state.get().pendingRequestId).toBeNull();
   });
 
   it("starts no port on the server: the location's query is read, never subscribed to or written", () => {

@@ -6,6 +6,6 @@ describe("createFacetedManual", () => {
     const { provider, source } = createFacetedManual();
     onTestFinished(provider.observe());
     expect(source.readLatest().request.facets).toEqual(["status", "cores"]);
-    expect(provider.store.answer.state.get().result.rows).toBeNull();
+    expect(provider.store.result.state.get().outcome.rows).toBeNull();
   });
 });

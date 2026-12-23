@@ -1,4 +1,8 @@
-import type { AnswerState, QueryState, Slice } from "@canonical/dataviews-core";
+import type {
+  QueryState,
+  ResultGroupState,
+  Slice,
+} from "@canonical/dataviews-core";
 import { useMemo } from "react";
 import { useDataViewsValue } from "../../../../../../hooks/index.js";
 import type {
@@ -7,7 +11,7 @@ import type {
 } from "./types.js";
 
 /** The facets of a result, by field. */
-type Facets = AnswerState<object>["result"]["facets"];
+type Facets = ResultGroupState<object>["outcome"]["facets"];
 
 /** No facets: what is read while no value is suggested. */
 const NO_FACETS: UseSuggestedFacetsResult = Object.freeze({
@@ -19,12 +23,12 @@ const NO_FACETS: UseSuggestedFacetsResult = Object.freeze({
 const readNothing = (): null => null;
 
 /** The latest result's facets. */
-const readFacets = (answer: AnswerState<object>): Facets =>
-  answer.result.facets;
+const readFacets = (result: ResultGroupState<object>): Facets =>
+  result.outcome.facets;
 
 /** The slice the latest result answered. */
-const readAnsweredSlice = (answer: AnswerState<object>): Slice | null =>
-  answer.result.provenance?.slice ?? null;
+const readAnsweredSlice = (result: ResultGroupState<object>): Slice | null =>
+  result.outcome.provenance?.slice ?? null;
 
 /**
  * The facets a field's values are suggested from — those answering the
@@ -37,12 +41,12 @@ const readAnsweredSlice = (answer: AnswerState<object>): Slice | null =>
 export default function useSuggestedFacets(
   ...[provider, field]: UseSuggestedFacetsProps
 ): UseSuggestedFacetsResult {
-  const { query, answer } = provider.store;
+  const { query, result } = provider.store;
   const reading = field !== null;
-  const latest = useDataViewsValue(answer.state, {
+  const latest = useDataViewsValue(result.state, {
     select: reading ? readFacets : readNothing,
   });
-  const answeredSlice = useDataViewsValue(answer.state, {
+  const answeredSlice = useDataViewsValue(result.state, {
     select: reading ? readAnsweredSlice : readNothing,
   });
   // The latest facets while they answer the applied slice, else null.

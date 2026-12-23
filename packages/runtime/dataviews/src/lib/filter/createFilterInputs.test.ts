@@ -83,7 +83,7 @@ describe("createFilterInputs", () => {
     expect(p.store.query.state.get().slice.filter).toEqual([
       { field: "cpu", operator: "gte", operands: [4] },
     ]);
-    expect(p.store.answer.state.get().result.status).toBe("pending");
+    expect(p.store.result.state.get().outcome.status).toBe("pending");
     expect(handles.cpu.gte.state.get().feedback).toEqual({
       status: "applied",
     });

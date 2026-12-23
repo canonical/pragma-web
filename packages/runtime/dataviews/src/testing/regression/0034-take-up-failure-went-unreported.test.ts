@@ -35,15 +35,15 @@ describe("regression 0034 — a take-up failure went unreported", () => {
     };
     const provider = createDataViewsProvider({ collection: machines, source });
     provider.refresh();
-    expect(provider.store.answer.state.get().result.status).toBe("ready");
+    expect(provider.store.result.state.get().outcome.status).toBe("ready");
     const release = provider.observe();
-    const { result } = provider.store.answer.state.get();
-    expect(result.status).toBe("refresh-failed");
-    expect(result.problem).toMatchObject({
+    const { outcome } = provider.store.result.state.get();
+    expect(outcome.status).toBe("refresh-failed");
+    expect(outcome.problem).toMatchObject({
       status: "failed",
       failure: { reason: "the connection is gone" },
     });
-    expect(result.rows).toEqual([{ id: "a" }]);
+    expect(outcome.rows).toEqual([{ id: "a" }]);
     // Once for the take-up, once for the request that reported it: settled.
     expect(executions).toBe(2);
     release();

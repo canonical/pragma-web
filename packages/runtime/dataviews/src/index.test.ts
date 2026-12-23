@@ -65,9 +65,9 @@ describe("public surface", () => {
     ).toEqual([]);
     // Nothing runs until something observes; the first observer asks for
     // the first page and the array source answers at once.
-    expect(provider.store.answer.state.get().result.status).toBe("idle");
+    expect(provider.store.result.state.get().outcome.status).toBe("idle");
     const release = provider.observe();
-    expect(provider.store.answer.state.get().rows.ids).toEqual(["a"]);
+    expect(provider.store.result.state.get().rows.ids).toEqual(["a"]);
     release();
   });
 

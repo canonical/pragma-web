@@ -1,6 +1,6 @@
 import type {
-  AnswerState,
   QueryState,
+  ResultGroupState,
   RowRecord,
   SchemaFieldDefinition,
   Slice,
@@ -18,10 +18,10 @@ const spellRestriction = ({ filter, search }: Slice): string =>
 /** The applied query's slice. One function at module scope, so the read keeps one subscription. */
 const readSlice = (query: QueryState): Slice => query.slice;
 
-/** The latest result. One function at module scope, as above. */
-const readResult = <TRow extends object>(
-  answer: AnswerState<TRow>,
-): AnswerState<TRow>["result"] => answer.result;
+/** How the latest result stands. One function at module scope, as above. */
+const readOutcome = <TRow extends object>(
+  result: ResultGroupState<TRow>,
+): ResultGroupState<TRow>["outcome"] => result.outcome;
 
 /**
  * The facets answering the applied filter and search, and nothing else of
@@ -37,15 +37,15 @@ export default function useAnsweredFacets<
   const slice = useDataViewsValue(provider.store.query.state, {
     select: readSlice,
   });
-  const result = useDataViewsValue(provider.store.answer.state, {
-    select: readResult<TRow>,
+  const outcome = useDataViewsValue(provider.store.result.state, {
+    select: readOutcome<TRow>,
   });
   // The facets of the result answering the applied filter and search, or
   // null while none does, so a pending sort or grouping keeps them.
-  const answered = result.provenance?.slice;
+  const answered = outcome.provenance?.slice;
   return answered !== undefined &&
     (answered === slice ||
       spellRestriction(answered) === spellRestriction(slice))
-    ? result.facets
+    ? outcome.facets
     : null;
 }

@@ -252,12 +252,12 @@ export default function ScopedDataTable<
   const geometry = useTableGeometry(layout, interaction, columnIds);
   const scopes = useRowScopes(provider, fields);
   const query = useDataViewsValue(provider.store.query.state);
-  const answer = useDataViewsValue(provider.store.answer.state);
+  const result = useDataViewsValue(provider.store.result.state);
   // The core's answer, held at one reference while it says the same thing,
   // so the entries are listed again only when a row identity or the status
   // changes.
   const status = useStableValue(
-    resolveDisplayStatus(query, answer),
+    resolveDisplayStatus(query, result),
     areDisplayStatusesEqual,
   );
   const ids = useDataViewsValue(scopes.ids);
@@ -269,7 +269,7 @@ export default function ScopedDataTable<
   );
   // Busy while a request is in flight, and only then: the root says so
   // over retained rows as over none.
-  const busy = answer.pendingRequestId !== null;
+  const busy = result.pendingRequestId !== null;
 
   // The header row's sort: the ordering in force and what each column shows
   // of it, the column that claims it, refusals, no-JS destinations, and the
@@ -531,7 +531,7 @@ export default function ScopedDataTable<
               renderVirtualizedBody(virtualization, {
                 entries,
                 renderEntry,
-                answer: provider.store.answer.state,
+                result: provider.store.result.state,
                 tracks: geometry.template,
               })
             )}

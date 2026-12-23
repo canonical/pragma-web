@@ -208,7 +208,7 @@ describe("DataTable SSR", () => {
       />,
     );
     expect(source.calls).toHaveLength(0);
-    expect(provider.store.answer.state.get().result.status).toBe("idle");
+    expect(provider.store.result.state.get().outcome.status).toBe("idle");
     expect(html).toContain("Loading…");
     expect(html).not.toContain("alpha");
     // Deterministic: the same idle provider renders the same markup.

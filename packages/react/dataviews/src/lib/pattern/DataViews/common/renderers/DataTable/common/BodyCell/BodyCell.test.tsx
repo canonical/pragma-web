@@ -25,7 +25,7 @@ const createChannelsOver = (fields: readonly string[]) => {
   const host = readProviderHost(provider);
   host.complete(host.refresh(), deliverRows([buildMachine("m-1", "alpha")]));
   const scopes = createRowScopes({
-    answer: provider.store.answer.state,
+    result: provider.store.result.state,
     selection: provider.store.selection.state,
     fields,
   });

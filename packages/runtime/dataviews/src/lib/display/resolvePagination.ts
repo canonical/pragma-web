@@ -1,7 +1,7 @@
 import { areSlicesEqual, type Query } from "../query/index.js";
 import { type Count, UNKNOWN_COUNT } from "../result/index.js";
 import type { PaginationCapabilities } from "../source/index.js";
-import type { AnswerState } from "../store/index.js";
+import type { ResultGroupState } from "../store/index.js";
 import type { DisplayPagination } from "./types.js";
 
 /** Count the pages a number of rows makes, at least one: an empty collection has a page. */
@@ -9,7 +9,7 @@ const countPages = (total: number, size: number): number =>
   Math.max(1, Math.ceil(total / size));
 
 /**
- * What a pagination bar shows and offers for the query and the answer of one
+ * What a pagination bar shows and offers for the query and the result of one
  * commit, given how the source addresses its pages and the page sizes the
  * bar offers.
  *
@@ -27,14 +27,14 @@ const countPages = (total: number, size: number): number =>
  */
 export default function resolvePagination(
   query: Query,
-  answer: Pick<AnswerState<object>, "result" | "resultMatchesQuery">,
+  result: Pick<ResultGroupState<object>, "outcome" | "resultMatchesQuery">,
   pagination: PaginationCapabilities,
   sizes: readonly number[],
 ): DisplayPagination {
   const { page, size } = query.window;
-  const { result } = answer;
-  const { provenance, rows } = result;
-  const current = answer.resultMatchesQuery;
+  const { outcome } = result;
+  const { provenance, rows } = outcome;
+  const current = result.resultMatchesQuery;
   // The pageable count outlives a page move: what it counts is the rows the
   // query and page size page over, which another page of them still are.
   const counted =
@@ -46,15 +46,17 @@ export default function resolvePagination(
   // pages only through the tokens an adjacent page hands back.
   const byNumber = pagination.kind === "offset";
   const total: Count =
-    counted && result.counts !== null ? result.counts.pageable : UNKNOWN_COUNT;
+    counted && outcome.counts !== null
+      ? outcome.counts.pageable
+      : UNKNOWN_COUNT;
   // A count is still worth showing where no page can be jumped to; a page
   // total is not, because it would name destinations nothing reaches.
   const pages =
     total.kind === "exact" && byNumber ? countPages(total.value, size) : null;
   // Only where pages are reached by token: an offset source may hand
   // cursors back, and sending one back to it is a page it refuses.
-  const cursors = current && !byNumber ? result.cursors : null;
-  const more = current ? result.more : null;
+  const cursors = current && !byNumber ? outcome.cursors : null;
+  const more = current ? outcome.more : null;
   const pageIsFull = current && rows !== null && rows.length === size;
   const offered = [...new Set(sizes)];
   // Whether a later page exists, by the strongest authority that answers:

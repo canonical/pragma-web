@@ -95,10 +95,10 @@ export default function ScopedDataChart<
   useEffect(() => provider.observe(), [provider]);
   const answered = useAnsweredFacets(provider);
   const query = useDataViewsValue(provider.store.query.state);
-  const answer = useDataViewsValue(provider.store.answer.state);
-  const pending = answer.pendingRequestId !== null;
+  const result = useDataViewsValue(provider.store.result.state);
+  const pending = result.pendingRequestId !== null;
   const shown = useStableValue(
-    resolveDisplayStatus(query, answer),
+    resolveDisplayStatus(query, result),
     areDisplayStatusesEqual,
   );
   const status = resolveChartStatus(shown, answered !== null, pending);

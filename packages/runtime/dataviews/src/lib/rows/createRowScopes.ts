@@ -88,8 +88,8 @@ export default function createRowScopes<TRow extends object>(
   /** The model the scopes were last reconciled with. */
   let reconciled: RowModel<TRow> | null = null;
   const reconcile = (): void => {
-    const model = config.answer.get().rows;
-    // An answer that moved without its rows, a request issued or a status
+    const model = config.result.get().rows;
+    // A result that moved without its rows, a request issued or a status
     // changed, leaves every scope as it is.
     if (model === reconciled) {
       return;
@@ -148,7 +148,7 @@ export default function createRowScopes<TRow extends object>(
       // construction and this call would otherwise be missed.
       reconcile();
       syncSelection();
-      const unsubscribeRows = config.answer.subscribe(reconcile);
+      const unsubscribeRows = config.result.subscribe(reconcile);
       const unsubscribeSelection = config.selection.subscribe(syncSelection);
       return () => {
         unsubscribeRows();

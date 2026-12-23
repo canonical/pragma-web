@@ -1013,9 +1013,9 @@ describe("virtualized DataTable", () => {
     // so the table never turns busy.
     expect(source.calls).toHaveLength(1);
     expect(source.readLatest().request.requestId).toBe(
-      provider.store.answer.state.get().result.provenance?.requestId,
+      provider.store.result.state.get().outcome.provenance?.requestId,
     );
-    expect(provider.store.answer.state.get().result.status).toBe("ready");
+    expect(provider.store.result.state.get().outcome.status).toBe("ready");
     expect(container.querySelectorAll("tr")).toHaveLength(16);
     // A row hydrated from the server's markup is measured like any other.
     const hydrated = container.querySelector('[aria-rowindex="4"]');

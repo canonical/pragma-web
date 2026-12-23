@@ -33,7 +33,7 @@ const createScopes = <TRow extends object>(
   fields: readonly string[],
 ) =>
   createRowScopes<TRow>({
-    answer: { get: () => ({ rows: rows.get() }), subscribe: rows.subscribe },
+    result: { get: () => ({ rows: rows.get() }), subscribe: rows.subscribe },
     selection: selection.state,
     fields,
   });
@@ -270,9 +270,9 @@ describe("createRowScopes", () => {
       identify: readRowId,
       rows: [buildMachine("m-1")],
     });
-    const answer = createChannel({ rows: model });
+    const result = createChannel({ rows: model });
     const scopes = createRowScopes({
-      answer,
+      result,
       selection: createSelection().state,
       fields: ["status"],
     });
@@ -280,7 +280,7 @@ describe("createRowScopes", () => {
     const ids = scopes.ids.get();
     const row = scopes.readRow("m-1");
     // A request issued, or a status changed: a new answer over the same rows.
-    answer.set({ rows: model });
+    result.set({ rows: model });
     expect(scopes.ids.get()).toBe(ids);
     expect(scopes.readRow("m-1")).toBe(row);
   });

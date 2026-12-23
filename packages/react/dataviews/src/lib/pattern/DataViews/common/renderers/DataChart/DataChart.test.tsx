@@ -173,10 +173,12 @@ describe("DataChart", () => {
       expect(provider.store.query.state.get().slice.filter).toEqual([
         { field: "status", operator: "isAny", operands: ["failed"] },
       ]);
-      expect(provider.store.answer.state.get().result.counts?.matched).toEqual({
-        kind: "exact",
-        value: 4,
-      });
+      expect(provider.store.result.state.get().outcome.counts?.matched).toEqual(
+        {
+          kind: "exact",
+          value: 4,
+        },
+      );
       // … and the bars still count every machine, failed or running, because a
       // facet lifts its own field's restriction.
       expect(readTable()).toEqual([
@@ -519,7 +521,7 @@ describe("DataChart", () => {
       });
       // The rows answer the earlier ordering, so the core settles as stale,
       // while the facets still answer the same filter and search.
-      expect(provider.store.answer.state.get().result.status).toBe("stale");
+      expect(provider.store.result.state.get().outcome.status).toBe("stale");
       expect(screen.getByRole("status")).toHaveTextContent(
         "This chart could not be refreshed: offline.",
       );
@@ -568,7 +570,7 @@ describe("DataChart", () => {
       expect(
         resolveDisplayStatus(
           provider.store.query.state.get(),
-          provider.store.answer.state.get(),
+          provider.store.result.state.get(),
         ),
       ).toEqual({
         status: "failed",

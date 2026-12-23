@@ -1,8 +1,8 @@
 import { createChannel, protectChannel } from "../observable/index.js";
 import type {
-  AnswerState,
   DataViewsStore,
   QueryState,
+  ResultGroupState,
 } from "../store/index.js";
 import type { ProviderStoreConfig } from "./types.js";
 
@@ -42,37 +42,41 @@ export default function createProviderStore<TRow extends object>(
     return query;
   };
 
-  let answer: AnswerState<TRow> | null = null;
-  const readAnswer = (): AnswerState<TRow> => {
-    const { generation, result, resultMatchesQuery, pendingRequestId } =
-      state.get();
+  let result: ResultGroupState<TRow> | null = null;
+  const readResult = (): ResultGroupState<TRow> => {
+    const {
+      generation,
+      result: outcome,
+      resultMatchesQuery,
+      pendingRequestId,
+    } = state.get();
     const model = rows.get();
     if (
-      answer?.generation !== generation ||
-      answer.result !== result ||
-      answer.rows !== model ||
-      answer.resultMatchesQuery !== resultMatchesQuery ||
-      answer.pendingRequestId !== pendingRequestId
+      result?.generation !== generation ||
+      result.outcome !== outcome ||
+      result.rows !== model ||
+      result.resultMatchesQuery !== resultMatchesQuery ||
+      result.pendingRequestId !== pendingRequestId
     ) {
-      answer = Object.freeze({
+      result = Object.freeze({
         generation,
-        result,
+        outcome,
         rows: model,
         resultMatchesQuery,
         pendingRequestId,
       });
     }
-    return answer;
+    return result;
   };
 
   const queryState = createChannel(readQuery(), { batch });
-  const answerState = createChannel(readAnswer(), { batch });
+  const resultState = createChannel(readResult(), { batch });
   const selectionState = createChannel(selection.state.get(), { batch });
   const preferencesState = createChannel(presentation.state.get(), { batch });
 
   const commit = (): void => {
     queryState.set(readQuery());
-    answerState.set(readAnswer());
+    resultState.set(readResult());
     selectionState.set(selection.state.get());
     preferencesState.set(presentation.state.get());
   };
@@ -119,7 +123,7 @@ export default function createProviderStore<TRow extends object>(
       remove: withCommit(selection.remove),
       clear: withCommit(selection.clear),
     }),
-    answer: Object.freeze({ state: protectChannel(answerState) }),
+    result: Object.freeze({ state: protectChannel(resultState) }),
     reset: withCommit(config.reset),
     listChanges: config.listChanges,
     readSnapshot: config.readSnapshot,

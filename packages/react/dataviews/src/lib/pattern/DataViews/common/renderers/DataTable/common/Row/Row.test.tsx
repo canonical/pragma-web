@@ -37,7 +37,7 @@ const mountRow = ({
     deliverRows([buildMachine("m-1", "alpha", "failed")]),
   );
   const scopes = createRowScopes({
-    answer: provider.store.answer.state,
+    result: provider.store.result.state,
     selection: provider.store.selection.state,
     fields: ["name", "status"],
   });

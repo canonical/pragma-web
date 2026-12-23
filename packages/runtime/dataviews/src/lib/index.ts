@@ -174,8 +174,6 @@ export {
   readSlice,
 } from "./source/index.js";
 export type {
-  AnswerGroup,
-  AnswerState,
   DataViewsStore,
   InitialState,
   PreferencePath,
@@ -186,6 +184,8 @@ export type {
   ResetConfig,
   ResetPath,
   ResetRefusal,
+  ResultGroup,
+  ResultGroupState,
   SelectionGroup,
 } from "./store/index.js";
 export type {

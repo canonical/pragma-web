@@ -96,16 +96,16 @@ describe("useAnnounceOutcome", () => {
 
   it("words an outcome with no count where a ready result carries none", () => {
     const { provider } = createMachineProvider();
-    const settled = provider.store.answer.state.get();
+    const settled = provider.store.result.state.get();
     const state = createFakeChannel({
       ...settled,
       pendingRequestId: null,
       resultMatchesQuery: true,
-      result: { ...settled.result, status: "ready", counts: null },
+      outcome: { ...settled.outcome, status: "ready", counts: null },
     });
     const announce = vi.fn();
     const hook = renderHook(() =>
-      useAnnounceOutcome({ store: { answer: { state } } } as never, announce),
+      useAnnounceOutcome({ store: { result: { state } } } as never, announce),
     );
     act(() => {
       hook.result.current((count) => count.kind);

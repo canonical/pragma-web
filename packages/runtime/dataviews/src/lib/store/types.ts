@@ -1,7 +1,7 @@
 /**
  * The store's contract: one immutable value in four groups, each read
  * through one channel and moved by its own commands. Three groups are
- * written, `query`, `preferences` and `selection`, and one is read, `answer`.
+ * written, `query`, `preferences` and `selection`, and one is read, `result`.
  * Every move commits once: every channel that changed is readable before
  * any listener of any group hears of it.
  */
@@ -175,18 +175,19 @@ export type SelectionGroup = {
 };
 
 /**
- * The answer group's value: what the source returned for the query.
+ * The result group's value: what the source returned for the query.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type AnswerState<TRow extends object = RowRecord> = {
+export type ResultGroupState<TRow extends object = RowRecord> = {
   /**
    * Which generation this answer belongs to: a completion of an earlier one
    * never publishes into it.
    */
   readonly generation: number;
-  readonly result: ResultState<TRow>;
+  /** How the answer stands: its status, and the page or the problem. */
+  readonly outcome: ResultState<TRow>;
   /**
    * The displayed rows as one shared model: stable identities in result
    * order, at one identity between commits that leave them alone.
@@ -199,13 +200,13 @@ export type AnswerState<TRow extends object = RowRecord> = {
 };
 
 /**
- * The answer group: read-only, since nothing an application calls writes it.
+ * The result group: read-only, since nothing an application calls writes it.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type AnswerGroup<TRow extends object = RowRecord> = {
-  readonly state: ReadonlyChannel<AnswerState<TRow>>;
+export type ResultGroup<TRow extends object = RowRecord> = {
+  readonly state: ReadonlyChannel<ResultGroupState<TRow>>;
 };
 
 /**
@@ -238,7 +239,7 @@ export type ResetRefusal = QueryIssue | SourceRefusal;
 
 /**
  * What a reset removes. With no `at`, everything: the query, your
- * preferences at the target left in force, the selection, and the answer's
+ * preferences at the target left in force, the selection, and the result's
  * generation. `to` is allowed only where the query is reset.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -266,7 +267,7 @@ export type DataViewsStore<TRow extends object = RowRecord> = {
   readonly query: QueryGroup;
   readonly preferences: PreferencesGroup;
   readonly selection: SelectionGroup;
-  readonly answer: AnswerGroup<TRow>;
+  readonly result: ResultGroup<TRow>;
   /**
    * Remove your changes under `at` in one commit that replaces the adapter's
    * entry; false when nothing changed or the source refuses `to`.

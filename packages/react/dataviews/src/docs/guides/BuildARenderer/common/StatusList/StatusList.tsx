@@ -42,17 +42,17 @@ export default function StatusList<
     [provider.collection, labels],
   );
   const query = useDataViewsValue(provider.store.query.state);
-  const answer = useDataViewsValue(provider.store.answer.state);
-  const { rows } = answer;
+  const result = useDataViewsValue(provider.store.result.state);
+  const { rows } = result;
   // Null while the rows speak for themselves.
-  const status = resolveDisplayStatus(query, answer);
+  const status = resolveDisplayStatus(query, result);
   // The status entry, if any, then one entry per row the status keeps.
   const entries = listDisplayEntries({ rowIds: rows.ids, status });
   const kept = new Set(
     entries.flatMap((entry) => (entry.kind === "record" ? [entry.rowId] : [])),
   );
   return (
-    <section aria-label={label} aria-busy={answer.pendingRequestId !== null}>
+    <section aria-label={label} aria-busy={result.pendingRequestId !== null}>
       {status === null ? null : (
         <ListStatus status={status} messages={words} noun={noun} />
       )}

@@ -25,7 +25,7 @@ const observeFleet = () => {
   });
   const releaseProvider = provider.observe();
   const scopes = createRowScopes({
-    answer: provider.store.answer.state,
+    result: provider.store.result.state,
     selection: provider.store.selection.state,
     fields: ["name", "status"],
   });

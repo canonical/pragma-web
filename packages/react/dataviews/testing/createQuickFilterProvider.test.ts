@@ -8,7 +8,7 @@ describe("createQuickFilterProvider", () => {
     const provider = createQuickFilterProvider();
     onTestFinished(provider.observe());
     expect(provider.collection).toBe(quickHostCollection);
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(12);
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(12);
     expect(quickHosts.filter((host) => host.owner !== undefined)).toHaveLength(
       4,
     );
@@ -22,13 +22,13 @@ describe("createQuickFilterProvider", () => {
       facets: ["status"],
     });
     onTestFinished(provider.observe());
-    expect(provider.store.answer.state.get().rows.ids).toEqual([
+    expect(provider.store.result.state.get().rows.ids).toEqual([
       "h2",
       "h6",
       "h10",
     ]);
     expect(
-      provider.store.answer.state.get().result.facets?.["status"],
+      provider.store.result.state.get().outcome.facets?.["status"],
     ).toBeDefined();
     const { slice, window } = provider.store.query.state.get();
     expect(provider.store.query.spellHref({ slice, window })).toContain(

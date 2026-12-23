@@ -61,7 +61,7 @@ describe("useAnsweredFacets", () => {
     act(() => {
       provider.store.query.setSort([{ field: "name", direction: "desc" }]);
     });
-    expect(provider.store.answer.state.get().pendingRequestId).not.toBeNull();
+    expect(provider.store.result.state.get().pendingRequestId).not.toBeNull();
     expect(hook.result.current).toEqual({ status: STATUS });
   });
 });

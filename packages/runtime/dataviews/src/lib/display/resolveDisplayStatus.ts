@@ -1,6 +1,6 @@
 import type { Query } from "../query/index.js";
 import type { ResultProblem } from "../result/index.js";
-import type { AnswerState } from "../store/index.js";
+import type { ResultGroupState } from "../store/index.js";
 import type { DisplayStatus } from "./types.js";
 
 /** A problem that carries a reason to show; a forbidden request carries none. */
@@ -20,7 +20,7 @@ const describeProblem = (problem: ReasonedProblem): string => {
 
 /**
  * What the table says instead of its rows or above them, or null when the
- * rows speak for themselves. Decided once, from the query and the answer
+ * rows speak for themselves. Decided once, from the query and the result
  * of one commit, so every binding says the same thing.
  *
  * The cases stay distinct so the table never says "no results" about a
@@ -42,33 +42,33 @@ const describeProblem = (problem: ReasonedProblem): string => {
  */
 export default function resolveDisplayStatus(
   query: Pick<Query, "slice">,
-  answer: Pick<AnswerState<object>, "result" | "resultMatchesQuery">,
+  result: Pick<ResultGroupState<object>, "outcome" | "resultMatchesQuery">,
 ): DisplayStatus | null {
-  const { result } = answer;
+  const { outcome } = result;
   // No access withdraws every row, even rows kept from before: saying "you
   // do not have permission" over rows would contradict itself.
-  if (result.problem?.status === "forbidden") {
+  if (outcome.problem?.status === "forbidden") {
     return { status: "no-access" };
   }
   const reason =
-    result.problem === null ? null : describeProblem(result.problem);
-  if (result.rows !== null && result.rows.length > 0) {
+    outcome.problem === null ? null : describeProblem(outcome.problem);
+  if (outcome.rows !== null && outcome.rows.length > 0) {
     if (reason === null) {
       return null;
     }
-    return result.status === "stale"
+    return outcome.status === "stale"
       ? { status: "stale", reason }
       : { status: "refresh-failed", reason };
   }
   if (reason !== null) {
-    return result.problem?.status === "refused"
+    return outcome.problem?.status === "refused"
       ? { status: "refused", reason }
       : { status: "failed", reason };
   }
   // No rows yet, or an earlier query's empty page: neither says anything
   // about the query now asked, so nothing is claimed until the source
   // answers it.
-  if (result.rows === null || !answer.resultMatchesQuery) {
+  if (outcome.rows === null || !result.resultMatchesQuery) {
     return { status: "pending" };
   }
   const filtered =

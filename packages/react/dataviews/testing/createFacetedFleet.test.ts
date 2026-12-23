@@ -5,9 +5,9 @@ describe("createFacetedFleet", () => {
   it("answers a fleet of twelve, with the status and cores facets", () => {
     const provider = createFacetedFleet();
     onTestFinished(provider.observe());
-    const { result } = provider.store.answer.state.get();
-    expect(result.rows).toHaveLength(12);
-    expect(Object.keys(result.facets ?? {}).sort()).toEqual([
+    const { outcome } = provider.store.result.state.get();
+    expect(outcome.rows).toHaveLength(12);
+    expect(Object.keys(outcome.facets ?? {}).sort()).toEqual([
       "cores",
       "status",
     ]);

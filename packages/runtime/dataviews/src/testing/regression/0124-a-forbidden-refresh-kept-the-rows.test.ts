@@ -93,18 +93,18 @@ describe("regression 0124 — a forbidden refresh kept the rows", () => {
       status: "succeeded",
       page: buildPage([{ id: "m-1", name: "alpha" }]),
     });
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(1);
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(1);
     provider.refresh();
     callAt(1).deliver({ status: "forbidden", cause: new Error("403") });
-    const { result } = provider.store.answer.state.get();
-    expect(result.rows).toBeNull();
-    expect(result.counts).toBeNull();
-    expect(result.facets).toBeNull();
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(0);
+    const { outcome } = provider.store.result.state.get();
+    expect(outcome.rows).toBeNull();
+    expect(outcome.counts).toBeNull();
+    expect(outcome.facets).toBeNull();
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(0);
     expect(
       resolveDisplayStatus(
         provider.store.query.state.get(),
-        provider.store.answer.state.get(),
+        provider.store.result.state.get(),
       ),
     ).toEqual({
       status: "no-access",
@@ -115,18 +115,18 @@ describe("regression 0124 — a forbidden refresh kept the rows", () => {
   it("keeps a Relay source's withdrawn rows withdrawn when its store changes", () => {
     const { provider, heard, rows, denied } = observeRelay();
     const release = provider.observe();
-    expect(provider.store.answer.state.get().rows.ids).toEqual(["m-1"]);
+    expect(provider.store.result.state.get().rows.ids).toEqual(["m-1"]);
     heard.error?.(denied);
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(0);
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(0);
     heard.notify?.({
       data: { machines: { ...rows, edges: [...rows.edges] } },
       isMissingData: false,
     });
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(0);
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(0);
     expect(
       resolveDisplayStatus(
         provider.store.query.state.get(),
-        provider.store.answer.state.get(),
+        provider.store.result.state.get(),
       ),
     ).toEqual({
       status: "no-access",
@@ -141,14 +141,14 @@ describe("regression 0124 — a forbidden refresh kept the rows", () => {
     // The store still holds the refused page: a refresh reads it at once,
     // and must not show it as ready while the fetch runs.
     provider.refresh();
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(0);
-    expect(provider.store.answer.state.get().result.status).not.toBe("ready");
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(0);
+    expect(provider.store.result.state.get().outcome.status).not.toBe("ready");
     heard.error?.(denied);
-    expect(provider.store.answer.state.get().rows.ids).toHaveLength(0);
+    expect(provider.store.result.state.get().rows.ids).toHaveLength(0);
     expect(
       resolveDisplayStatus(
         provider.store.query.state.get(),
-        provider.store.answer.state.get(),
+        provider.store.result.state.get(),
       ),
     ).toEqual({
       status: "no-access",
@@ -156,7 +156,7 @@ describe("regression 0124 — a forbidden refresh kept the rows", () => {
     // A fetch that completes is access granted: the page is shown again.
     provider.refresh();
     heard.complete?.();
-    expect(provider.store.answer.state.get().rows.ids).toEqual(["m-1"]);
+    expect(provider.store.result.state.get().rows.ids).toEqual(["m-1"]);
     release();
   });
 });

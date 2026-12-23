@@ -421,7 +421,7 @@ describe("runSource", () => {
       const release = provider.observe();
       expect(source.calls).toHaveLength(1);
       expect(source.callAt(0).request.requestId).toBe(
-        provider.store.answer.state.get().pendingRequestId,
+        provider.store.result.state.get().pendingRequestId,
       );
       release();
       expect(source.callAt(0).releases).toBe(1);
@@ -1327,7 +1327,7 @@ describe("runSource", () => {
         facets: ["status", "status"],
       });
       provider.refresh();
-      expect(provider.store.answer.state.get().result.facets).toEqual({
+      expect(provider.store.result.state.get().outcome.facets).toEqual({
         status: { kind: "values", values: [] },
       });
     });

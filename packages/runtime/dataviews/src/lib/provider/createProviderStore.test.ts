@@ -75,15 +75,15 @@ describe("createProviderStore", () => {
   it("projects each group from its parts, keeping its identity while they stand", () => {
     const { store, view, rows } = createHarness();
     const query = store.query.state.get();
-    const answer = store.answer.state.get();
+    const answer = store.result.state.get();
     expect(query).toMatchObject({ view: null, refused: [] });
     expect(answer).toMatchObject({ generation: 1, rows: EMPTY_ROW_MODEL });
     view.set("v2");
     expect(store.query.state.get().view).toBe("v2");
-    expect(store.answer.state.get()).toBe(answer);
+    expect(store.result.state.get()).toBe(answer);
     const model = buildRowModel({ identify: readId, rows: [{ id: "m-1" }] });
     rows.set(model);
-    expect(store.answer.state.get().rows).toBe(model);
+    expect(store.result.state.get().rows).toBe(model);
     expect(store.query.state.get()).not.toBe(query);
     expect(Object.isFrozen(store.query.state.get())).toBe(true);
   });

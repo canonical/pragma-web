@@ -25,7 +25,7 @@ const readChannels = () => {
   // Unobserved, an array source answers within the call.
   provider.refresh();
   const scopes = createRowScopes({
-    answer: provider.store.answer.state,
+    result: provider.store.result.state,
     selection: provider.store.selection.state,
     fields: [],
   });

@@ -83,7 +83,7 @@ describe("useDataViews", () => {
     const { store } = result.current;
     for (const channel of [
       store.query.state,
-      store.answer.state,
+      store.result.state,
       store.selection.state,
       store.preferences.state,
     ]) {
