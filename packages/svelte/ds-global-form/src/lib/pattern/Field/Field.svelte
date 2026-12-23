@@ -1,10 +1,10 @@
 <script lang="ts" generics="Extra extends Record<string, unknown> = Record<string, never>, Value = unknown">
   import { untrack } from "svelte";
   import { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
-  import { ComboboxField } from "../../_work_in_progress/component/ComboboxField/index.js";
   import { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
   import { CheckboxField } from "../../component/CheckboxField/index.js";
   import { ChoicesField } from "../../component/ChoicesField/index.js";
+  import { ComboboxField } from "../../component/ComboboxField/index.js";
   import { DateField } from "../../component/DateField/index.js";
   import { DateTimeField } from "../../component/DateTimeField/index.js";
   import { FileUploadField } from "../../component/FileUploadField/index.js";

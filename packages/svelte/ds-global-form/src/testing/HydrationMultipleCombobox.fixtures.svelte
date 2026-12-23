@@ -15,7 +15,7 @@
     inputType="combobox"
     name="fruits"
     label="Fruits"
-    isMultiple
+    multiple
     {options}
     bind:value
   />

@@ -1,22 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { Bound, readBound } from "../../testing/index.js";
 import { ColorField } from "./component/ColorField/index.js";
-import { ComboboxField } from "./component/ComboboxField/index.js";
 import { RatingField } from "./component/RatingField/index.js";
 import { ColorInput } from "./subcomponent/ColorInput/index.js";
-import {
-  List,
-  ResetButton,
-} from "./subcomponent/ComboboxInput/common/index.js";
 import { RatingInput } from "./subcomponent/RatingInput/index.js";
-
-const options = [
-  { value: "apple", label: "Apple" },
-  { value: "banana", label: "Banana" },
-  { value: "cherry", label: "Cherry" },
-];
 
 describe("ColorInput", () => {
   it("opens the swatches, picks one and closes", async () => {
@@ -147,115 +136,5 @@ describe("RatingInput", () => {
     expect(
       one.container.querySelector(".ds-visually-hidden")?.textContent,
     ).toBe("1 of 1 star");
-  });
-});
-
-describe("ComboboxField", () => {
-  it("renders a field around the input", async () => {
-    const page = await render(ComboboxField, {
-      name: "fruit",
-      label: "Fruit",
-      options,
-    });
-    expect(
-      page.container.querySelector(".ds.field .ds.form-combobox"),
-    ).not.toBeNull();
-  });
-});
-
-describe("List and ResetButton", () => {
-  const menu = { id: "l", role: "listbox" as const };
-  const getItem = (index: number) => ({
-    id: `l-${index}`,
-    role: "option" as const,
-    "aria-selected": index === 1,
-  });
-
-  it("spreads the builder attributes and marks highlighted and selected items", async () => {
-    const page = await render(List, {
-      items: options,
-      menu,
-      getItem,
-      highlightedIndex: 1,
-      convertItemToString: (item) => item?.label ?? "",
-      fieldValue: ["apple"],
-      valueKey: "value",
-      isOpen: false,
-    });
-    const list = page.container.querySelector("ul") as HTMLElement;
-    expect(list.id).toBe("l");
-    expect(list.getAttribute("role")).toBe("listbox");
-    const items = list.querySelectorAll("li");
-    expect(items[0].className).toBe("p selected");
-    expect(items[1].className).toBe("p highlighted");
-    expect(items[1].id).toBe("l-1");
-    // A multiple list says which options are chosen, not which is highlighted.
-    expect(list.getAttribute("aria-multiselectable")).toBe("true");
-    expect(items[0].getAttribute("aria-selected")).toBe("true");
-    expect(items[1].getAttribute("aria-selected")).toBe("false");
-  });
-
-  it("keeps the builder's aria-selected, the highlight, for a single list", async () => {
-    const page = await render(List, {
-      items: options,
-      menu,
-      getItem,
-      highlightedIndex: 1,
-      convertItemToString: (item) => item?.label ?? "",
-      fieldValue: "apple",
-      valueKey: "value",
-      isOpen: false,
-    });
-    const list = page.container.querySelector("ul") as HTMLElement;
-    expect(list.hasAttribute("aria-multiselectable")).toBe(false);
-    const items = list.querySelectorAll("li");
-    expect(items[0].getAttribute("aria-selected")).toBe("false");
-    expect(items[1].getAttribute("aria-selected")).toBe("true");
-  });
-
-  it("marks the single selected value and reads a custom value key", async () => {
-    const page = await render(List, {
-      items: options,
-      menu,
-      getItem,
-      highlightedIndex: -1,
-      convertItemToString: (item) => item?.label ?? "",
-      fieldValue: "Cherry",
-      valueKey: "label",
-      isOpen: true,
-    });
-    const items = page.container.querySelectorAll("li");
-    expect(items[2].className).toBe("p selected");
-    await expect
-      .poll(() =>
-        (page.container.querySelector("ul") as HTMLElement).matches(
-          ":popover-open",
-        ),
-      )
-      .toBe(true);
-  });
-
-  it("lists options that share a value, as React does", async () => {
-    const page = await render(List, {
-      items: [options[0], { ...options[0], label: "Apple again" }],
-      menu,
-      getItem,
-      highlightedIndex: -1,
-      convertItemToString: (item) => item?.label ?? "",
-      fieldValue: undefined,
-      valueKey: "value",
-      isOpen: false,
-    });
-    expect(page.container.querySelectorAll("li")).toHaveLength(2);
-  });
-
-  it("renders the design system's primary button, named from its messages", async () => {
-    const page = await render(ResetButton, {
-      onclick: vi.fn(),
-      messages: { reset: () => "Reset" },
-    });
-    const button = page.getByRole("button", { name: "Reset" }).element();
-    expect(button.className).toBe("ds button primary ds combobox-reset-button");
-    expect(button.querySelector("span.label")?.textContent).toBe("x");
   });
 });

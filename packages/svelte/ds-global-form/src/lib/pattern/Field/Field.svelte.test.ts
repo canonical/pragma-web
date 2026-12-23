@@ -45,7 +45,7 @@ const fieldCases: [string, Record<string, unknown>, string, unknown][] = [
   ["phone", { inputType: "phone" }, ".ds.input.phone", "+15551234567"],
   ["color", { inputType: "color" }, ".ds.input.color", "#ff0000"],
   ["rating", { inputType: "rating" }, ".ds.form-rating", 3],
-  ["combobox", { inputType: "combobox", options }, ".ds.form-combobox", "a"],
+  ["combobox", { inputType: "combobox", options }, ".ds.combobox-input", "a"],
 ];
 
 describe("Field", () => {
