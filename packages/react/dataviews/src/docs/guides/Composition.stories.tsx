@@ -26,6 +26,7 @@ import {
 } from "../../storybook/machines/index.js";
 import pickStoryWords from "../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../storybook/types.js";
+import { StartOver } from "./common/index.js";
 
 const meta = {
   title: "Documentation/Guides/Composition",
@@ -251,6 +252,41 @@ export const QueryInTheUrl: Story = {
         "Showing 1–9 out of 9 machines",
       ),
     );
+  },
+};
+
+/**
+ * Start over: the location arrived carrying `status=failed`, and the control
+ * puts back the state the provider was built with, in the location too.
+ */
+export const StartingOver: Story = {
+  name: "Start over",
+  render: function RenderStartingOver(args) {
+    const [navigation] = useState(() =>
+      createMemoryNavigation({ params: "status=failed&page=1&size=5" }),
+    );
+    const provider = useMachineProvider({ query: "page=1&size=5", navigation });
+    return (
+      <Collection provider={provider} {...pickStoryWords(args)}>
+        <StartOver store={provider.store} />
+      </Collection>
+    );
+  },
+  play: async ({ canvas }) => {
+    await waitFor(() =>
+      expect(getSummary(canvas)).toHaveTextContent(
+        "Showing 1–3 out of 3 machines",
+      ),
+    );
+    const startOver = canvas.getByRole("button", { name: "Start over" });
+    await userEvent.click(startOver);
+    await waitFor(() =>
+      expect(getSummary(canvas)).toHaveTextContent(
+        "Showing 1–5 out of 12 machines",
+      ),
+    );
+    await expect(startOver).toHaveAttribute("aria-disabled", "true");
+    await expect(startOver).toHaveFocus();
   },
 };
 

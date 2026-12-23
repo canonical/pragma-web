@@ -1,5 +1,8 @@
-import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import spellPublicImports from "../../storybook/spellPublicImports";
 import * as Stories from "./Composition.stories";
+import startOverSource from "./common/StartOver/StartOver.tsx?raw";
+import startOverTypes from "./common/StartOver/types.ts?raw";
 
 <Meta title="Documentation/Guides/Recipes" tags={["experimental"]} />
 
@@ -350,20 +353,10 @@ The story below arrives on a URL carrying `status=failed`. The URL wins when it 
 
 `useReset(store, options?)` gives `{ resettable, reset, href }`: whether a reset would change anything, the reset, and the adapter's href of the query it lands on. A bare reset is collection-wide: the query lands on the initial state, the viewer's preferences at the target in force clear, the selection empties and the generation ends. It ends the generation even while `resettable` is false. `href` is null in memory, and where `at` leaves the query out, so the link renders only where it leads somewhere:
 
-```tsx
-import { useReset } from "@canonical/dataviews-react";
+<Source code={spellPublicImports(startOverTypes)} language="ts" />
 
-function StartOver({ provider }: { readonly provider: MachineProvider }) {
-  const { resettable, reset, href } = useReset(provider.store);
-  const hydrated = useIsHydrated(); // false on the server and the first client frame
-  if (!resettable) return <span>Start over</span>;
-  if (!hydrated && href !== null) return <a href={href}>Start over</a>;
-  return (
-    <button type="button" onClick={reset}>
-      Start over
-    </button>
-  );
-}
-```
+<Source code={spellPublicImports(startOverSource)} language="tsx" />
+
+<Canvas of={Stories.StartingOver} sourceState="none" />
 
 Pass a config inline: it is keyed by its spelling, so `useReset(store, { at: ["query", "preferences.table.machines"] })` keeps `reset` stable across renders.
