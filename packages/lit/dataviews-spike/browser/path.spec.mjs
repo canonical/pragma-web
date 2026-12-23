@@ -52,11 +52,11 @@ for (const path of ["/", "/one"]) {
 
     it("keeps focus on a sort link taken before scripts run", async () => {
       const view = await open(path, { held: true });
-      await view.page.locator("#header-score").focus();
+      await view.page.locator("a#header-score").focus();
       await view.hydrated();
       assert.ok(
         await view.page
-          .locator("#header-score")
+          .locator("button#header-score")
           .evaluate((node) => node.matches(":focus")),
       );
       await view.close();
@@ -256,7 +256,7 @@ describe("accessibility", { skip: browserName !== "chromium" }, () => {
       [26, 6, 150],
     );
     const score = nodes.find(
-      ({ role, name }) => role === "link" && name.startsWith("Score"),
+      ({ role, name }) => role === "button" && name.startsWith("Score"),
     );
     assert.equal(score.description, "descending");
     const header = nodes.find(

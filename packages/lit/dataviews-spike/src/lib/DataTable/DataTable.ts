@@ -1,14 +1,20 @@
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import {
+  assertInvariant,
+  createSortControls,
+} from "@canonical/dataviews-core/bindings";
 import { ContextProvider } from "@lit/context";
 import type { CSSResultGroup, PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import rootContext from "../context/rootContext.js";
 import settingsContext from "../context/settingsContext.js";
+import MachineController from "../controllers/MachineController.js";
 import RowScopesController from "../controllers/RowScopesController.js";
 import ProviderElement from "../ProviderElement.js";
 import renderTable from "../templates/renderTable.js";
 import type { AnyColumn, DrawnColumn } from "../types.js";
 import styles from "./styles.css";
+
+const NO_CONFIG = {};
 
 /** The whole table in one shadow root. */
 @customElement("ds-data-table")
@@ -37,6 +43,16 @@ export default class DataTable extends ProviderElement {
     context: settingsContext,
   });
   private readonly rows = new RowScopesController(this);
+  private readonly sort = new MachineController(
+    this,
+    (scope) => createSortControls(scope),
+    {
+      scope: () => this.scope,
+      config: () => NO_CONFIG,
+      part: () => this.renderRoot.querySelector("thead"),
+      onlyIfLost: true,
+    },
+  );
 
   static override get observedAttributes(): string[] {
     return [...super.observedAttributes, "id"];
@@ -105,7 +121,12 @@ export default class DataTable extends ProviderElement {
 
   override render(): unknown {
     const { hydrated, label, scope, settings } = this;
-    if (scope === undefined || this.columns === undefined) {
+    const sort = this.sort.machine;
+    if (
+      scope === undefined ||
+      sort === undefined ||
+      this.columns === undefined
+    ) {
       return undefined;
     }
     const columns = this.readColumns();
@@ -113,6 +134,14 @@ export default class DataTable extends ProviderElement {
       scope.provider,
       columns.map(({ field, id }) => field ?? id),
     );
-    return renderTable({ scope, scopes, columns, settings, label, hydrated });
+    return renderTable({
+      scope,
+      scopes,
+      sort,
+      columns,
+      settings,
+      label,
+      hydrated,
+    });
   }
 }

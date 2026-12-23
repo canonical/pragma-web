@@ -1,6 +1,9 @@
 :host {
   display: block;
 }
+.refusal {
+  display: block;
+}
 .ds.data-table {
   border-collapse: collapse;
   inline-size: 100%;

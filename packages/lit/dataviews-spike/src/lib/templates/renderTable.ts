@@ -1,5 +1,4 @@
 import {
-  cycleSortTerm,
   DISPLAY_STATUS_PHASES,
   describeStatus,
   isPlainClick,
@@ -8,7 +7,7 @@ import {
   readPageSelection,
   readRowName,
   resolveDisplayStatus,
-  resolveEffectiveOrdering,
+  type SortControls,
   spellFieldValue,
 } from "@canonical/dataviews-core/bindings";
 import { html, nothing } from "lit";
@@ -22,6 +21,7 @@ import type { DrawnColumn } from "../types.js";
 export type TableView = {
   readonly scope: RootScope;
   readonly scopes: RowScopes;
+  readonly sort: SortControls;
   readonly columns: readonly DrawnColumn[];
   readonly label: string;
   readonly settings: boolean;
@@ -30,65 +30,70 @@ export type TableView = {
 
 const ariaSort = { asc: "ascending", desc: "descending" } as const;
 
+/** The one column whose heading says what orders the rows first. */
+const findPrimary = ({ columns, sort }: TableView): string | undefined => {
+  const { places } = sort.state.get();
+  return columns.find(({ field, id }) => places.get(field ?? id)?.position === 1)
+    ?.id;
+};
+
 const renderHeader = (view: TableView, column: DrawnColumn): unknown => {
-  const { provider, messages } = view.scope;
-  const { query } = provider.store;
-  const { slice, window } = query.state.get();
-  const { sort, group } = slice;
+  const { scope, sort, hydrated } = view;
+  const { messages, provider } = scope;
+  const { places, refusal } = sort.state.get();
+  const declared = provider.capabilities.sort;
   const field = column.field ?? column.id;
-  const { terms } = resolveEffectiveOrdering(
-    { sort, group },
-    provider.capabilities.sort,
-  );
-  const at = terms.findIndex((term) => term.field === field);
-  const term = terms[at];
+  const place = places.get(field);
   const labelId = `header-${column.id}`;
-  const describedBy = term === undefined ? undefined : `${labelId}-sort`;
-  const sortable =
-    column.sortable === true &&
-    provider.capabilities.sort.fields.includes(field);
-  const activate = (additive: boolean): void => {
-    query.setSort(cycleSortTerm(query.state.get().slice.sort, field, additive));
-  };
+  const describedBy = ifDefined(
+    place === undefined ? undefined : `${labelId}-sort`,
+  );
+  const mark =
+    place === undefined
+      ? nothing
+      : html`<span aria-hidden="true">${place.direction === "asc" ? "▲" : "▼"}</span>`;
   const renderControl = (): unknown => {
-    const mark =
-      term === undefined
-        ? nothing
-        : html`<span aria-hidden="true">${term.direction === "asc" ? "▲" : "▼"}</span>`;
-    if (!sortable) {
+    if (
+      column.sortable !== true ||
+      declared.terms === 0 ||
+      !declared.fields.includes(field)
+    ) {
       return html`<span id=${labelId}>${column.header}</span>`;
     }
-    const href = query.spellHref({
-      slice: { ...slice, sort: cycleSortTerm(sort, field, false) },
-      window: { ...window, page: 1, cursor: null },
-    });
-    return html`<a
-      id=${labelId}
-      class="sort"
-      href=${ifDefined(href ?? undefined)}
-      aria-describedby=${ifDefined(describedBy)}
-      @click=${(event: MouseEvent) => {
-        if (event.shiftKey || isPlainClick(event)) {
-          event.preventDefault();
-          activate(event.shiftKey);
-        }
-      }}
-    >${column.header}${mark}</a>`;
+    const href = hydrated ? null : sort.spellHref({ kind: "cycle", field });
+    // A link before scripts run, a button after; neither without an address.
+    return href === null
+      ? html`<button
+          type="button"
+          id=${labelId}
+          class="sort"
+          ?disabled=${!hydrated}
+          aria-describedby=${describedBy}
+          @click=${({ shiftKey }: MouseEvent) =>
+            sort.change({ kind: "cycle", field, additive: shiftKey })}
+        >${column.header}${mark}</button>`
+      : html`<a
+          id=${labelId}
+          class="sort"
+          href=${href}
+          aria-describedby=${describedBy}
+        >${column.header}${mark}</a>`;
   };
 
   return html`<th
     scope="col"
+    data-control=${`heading:${column.id}`}
     aria-labelledby=${labelId}
-    aria-sort=${ifDefined(at === 0 && term !== undefined ? ariaSort[term.direction] : undefined)}
+    aria-sort=${ifDefined(place !== undefined && findPrimary(view) === column.id ? ariaSort[place.direction] : undefined)}
   >${renderControl()}${
-    term === undefined
+    place === undefined
       ? nothing
       : html`<span id=${`${labelId}-sort`} hidden>${messages.sortPrecedence({
-          direction: term.direction,
-          position: at + 1,
-          total: terms.length,
+          direction: place.direction,
+          position: place.position,
+          total: place.count,
         })}</span>`
-  }</th>`;
+  }${refusal?.field === field ? html`<span class="refusal">${refusal.text}</span>` : nothing}</th>`;
 };
 
 const renderCell = (
