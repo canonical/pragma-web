@@ -2136,6 +2136,290 @@ export const BAR_NARROW_CASES: readonly ScenarioCase[] = [
     expect: { filter: ["pool isAny default"] },
   },
   {
+    id: "BAR.NARROW.18",
+    title: "Home and End reach either end of a step, and the ends hold",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      {
+        check: {
+          controls: [["option", "status", { focused: true, tabStop: true }]],
+        },
+      },
+      { key: "ArrowUp" },
+      { check: { focus: ["option", "status"] } },
+      { key: "End" },
+      { key: "ArrowDown" },
+      { check: { focus: ["option", "seen"] } },
+      { key: "Home" },
+    ],
+    expect: { focus: ["option", "status"], filter: [] },
+  },
+  {
+    id: "BAR.NARROW.19",
+    title:
+      "Each step taken is said, and Back says the step it returns to, on what was chosen",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "pool"] },
+      { press: ["option", "is none of"] },
+      { press: ["button", "Back", { in: "Filter records" }] },
+    ],
+    expect: {
+      controls: [["option", "is none of", { selected: true, focused: true }]],
+      said: [
+        "Choose a field",
+        "pool chosen. Choose an operator for pool.",
+        "is none of chosen. Choose a value for pool.",
+        "Choose an operator for pool",
+      ],
+    },
+  },
+  {
+    id: "BAR.NARROW.20",
+    title: "Space and a press toggle several values, each saying whether it is",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "status"] },
+      { press: ["option", "is any of"] },
+      { key: " " },
+      { press: ["option", "broken"] },
+      {
+        check: {
+          controls: [
+            ["option", "deployed", { selected: true }],
+            ["option", "ready", { selected: false }],
+            ["option", "broken", { selected: true }],
+          ],
+        },
+      },
+      { press: ["option", "deployed"] },
+      { press: ["button", "Add", { in: "Filter records" }] },
+    ],
+    expect: { filter: ["status isAny broken"] },
+  },
+  {
+    id: "BAR.NARROW.21",
+    title:
+      "A typed value that cannot apply says why and stays; a good one goes in by Enter",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "memory"] },
+      { press: ["option", "at least, ≥"] },
+      {
+        check: {
+          controls: [["textbox", "Value for memory", { focused: true }]],
+        },
+      },
+      { press: ["button", "Add", { in: "Filter records" }] },
+      {
+        check: {
+          controls: [["textbox", "Value for memory", { invalid: true }]],
+          saidOnce: ["Enter a value to apply this restriction."],
+        },
+      },
+      { type: "lots", on: ["textbox", "Value for memory"] },
+      {
+        check: {
+          hidden: ["Enter a value to apply this restriction."],
+        },
+      },
+      { key: "Enter", on: ["textbox", "Value for memory"] },
+      {
+        check: {
+          filter: [],
+          controls: [["textbox", "Value for memory", { invalid: true }]],
+        },
+      },
+      { type: "4 GiB", on: ["textbox", "Value for memory"] },
+      { key: "Enter", on: ["textbox", "Value for memory"], composing: true },
+      { check: { filter: [] } },
+      { key: "Enter", on: ["textbox", "Value for memory"] },
+    ],
+    expect: {
+      filter: ["memory gte 4096"],
+      absent: [["textbox", "Value for memory"]],
+    },
+  },
+  {
+    id: "BAR.NARROW.22",
+    title: "Add with no value chosen asks for one, and stays",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "status"] },
+      { press: ["option", "is any of"] },
+      { press: ["button", "Add", { in: "Filter records" }] },
+    ],
+    expect: {
+      filter: [],
+      controls: [["option", "deployed"]],
+      shown: ["Enter a value to apply this restriction."],
+      saidOnce: ["Enter a value to apply this restriction."],
+    },
+  },
+  {
+    id: "BAR.NARROW.23",
+    title: "Presence is added at its operator, which brings its value",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "owner"] },
+      { press: ["option", "has a value"] },
+    ],
+    expect: { filter: ["owner isSet true"], absent: [["listbox", null]] },
+  },
+  {
+    id: "BAR.NARROW.24",
+    title: "A bound that joins a range puts focus on the range's chip",
+    part: "QueryBar",
+    given: {
+      records: HOSTS,
+      query: "memory__gte=1024",
+      width: 320,
+      parts: QUERY_BAR,
+    },
+    steps: [
+      { press: ["button", "Filters, 1 applied"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "memory"] },
+      { press: ["option", "at most, ≤"] },
+      { type: "4 GiB", on: ["textbox", "Value for memory"] },
+      { key: "Enter", on: ["textbox", "Value for memory"] },
+    ],
+    expect: {
+      filter: ["memory gte 1024", "memory lte 4096"],
+      focus: ["button", "Remove memory at least 1 GiB and at most 4 GiB"],
+    },
+  },
+  {
+    id: "BAR.NARROW.25",
+    title:
+      "A filter the query holds is written no more, and its chip is focused",
+    part: "QueryBar",
+    given: {
+      records: HOSTS,
+      query: "status=ready",
+      width: 320,
+      parts: QUERY_BAR,
+    },
+    steps: [
+      { press: ["button", "Filters, 1 applied"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "status"] },
+      { press: ["option", "is any of"] },
+      { press: ["option", "ready"] },
+      { press: ["button", "Add", { in: "Filter records" }] },
+    ],
+    expect: {
+      filter: ["status isAny ready"],
+      requests: 0,
+      focus: ["button", "Remove status is ready"],
+    },
+  },
+  {
+    id: "BAR.NARROW.26",
+    title:
+      "A filter the source refuses is not added: the step says why and stays",
+    part: "QueryBar",
+    given: {
+      records: HOSTS,
+      refusing: {
+        conjunct: "status isAny ready",
+        reason: "Status cannot be filtered now.",
+      },
+      width: 320,
+      parts: QUERY_BAR,
+    },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "status"] },
+      { press: ["option", "is any of"] },
+      { press: ["option", "ready"] },
+      { press: ["button", "Add", { in: "Filter records" }] },
+    ],
+    expect: {
+      filter: [],
+      controls: [["option", "ready", { selected: true }]],
+      shown: ["Status cannot be filtered now."],
+    },
+  },
+  {
+    id: "BAR.NARROW.27",
+    title:
+      "Options the source lists are awaited on the list, then take the focus",
+    part: "QueryBar",
+    given: {
+      records: ZONES,
+      manual: true,
+      facets: ["zone"],
+      width: 320,
+      parts: QUERY_BAR,
+    },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["button", "Add filter", { in: "Filter records" }] },
+      { press: ["option", "zone"] },
+      { press: ["option", "is any of"] },
+      {
+        check: {
+          controls: [
+            [
+              "listbox",
+              "Choose a value for zone",
+              { busy: true, focused: true },
+            ],
+          ],
+          shown: ["Loading suggestions"],
+        },
+      },
+      {
+        answer: {
+          rows: [],
+          total: 5,
+          facets: { zone: { north: 3, south: 2 } },
+        },
+      },
+    ],
+    expect: {
+      controls: [
+        ["option", "north, 3 records", { focused: true }],
+        ["option", "south, 2 records"],
+      ],
+      hidden: ["Loading suggestions"],
+    },
+  },
+  {
+    id: "BAR.NARROW.28",
+    title: "A change in the sheet's filters form says the results it brings",
+    part: "QueryBar",
+    given: { records: HOSTS, width: 320, parts: QUERY_BAR },
+    steps: [
+      { press: ["button", "Filters"] },
+      { press: ["checkbox", "ready", { in: "Filter records" }] },
+    ],
+    expect: {
+      filter: ["status isAny ready"],
+      said: ["Updated the results. 1 record."],
+    },
+  },
+  {
     id: "BAR.NARROW.15",
     title: "Back goes from the operators to the fields",
     part: "QueryBar",
