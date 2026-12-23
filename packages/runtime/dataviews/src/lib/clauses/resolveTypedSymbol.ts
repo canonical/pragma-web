@@ -9,9 +9,6 @@ import type { TypedSymbolReading } from "./types.js";
  * `lte`, which the bar announces. A symbol is shared only across kinds, so
  * the field's offer settles which operator `:` or `!=` means. Null when
  * the field offers no operator the symbol is typed for. Pure.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function resolveTypedSymbol(
   symbol: string,

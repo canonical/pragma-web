@@ -1,4 +1,4 @@
-import { entryFormat } from "../clauses/index.js";
+import { readEntryFormat } from "../clauses/index.js";
 import type { ScopeWords } from "../machine/index.js";
 import type { OpenClause, QueryBarClause } from "./types.js";
 
@@ -26,7 +26,12 @@ export default function presentEntry(
   { clauseId, field, label, position }: PresentEntryConfig,
   { schema, messages }: ScopeWords,
 ): NonNullable<QueryBarClause["entry"]> {
-  const format = entryFormat(schema.findField(field), part, typed, messages);
+  const format = readEntryFormat(
+    schema.findField(field),
+    part,
+    typed,
+    messages,
+  );
   return {
     id: `${clauseId}:entry`,
     part,

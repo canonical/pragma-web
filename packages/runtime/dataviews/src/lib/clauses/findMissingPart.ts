@@ -7,9 +7,6 @@ import type { QueryBarDraft, QueryBarPart } from "./types.js";
  *
  * @param draft - The clause.
  * @returns The missing part, or null.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function findMissingPart(
   draft: QueryBarDraft,

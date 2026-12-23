@@ -9,7 +9,6 @@ const idle: QueryBarSession = {
   typed: "",
   invalid: null,
   activeItem: "entry",
-  focus: null,
 };
 
 const built: QueryBarDraft = {

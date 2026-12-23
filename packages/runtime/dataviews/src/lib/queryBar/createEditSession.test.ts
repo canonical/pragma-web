@@ -28,7 +28,15 @@ describe("createEditSession", () => {
     editing.dispatch({ type: "close", item, focus: "value" });
     expect(editing.readOpen()).toBeNull();
     expect(editing.readList().at).toBeNull();
-    expect(editing.readWish()).toMatchObject({ kind: "part", part: "value" });
+    expect(editing.readWish()).toEqual({
+      kind: "part",
+      item,
+      part: "value",
+      operator: null,
+    });
+    // A range's bound is told apart by its operator.
+    editing.dispatch({ type: "close", item, focus: "value", operator: "lte" });
+    expect(editing.readWish()).toMatchObject({ operator: "lte" });
   });
 
   it("asks for the control the stop moves to", () => {

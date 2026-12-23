@@ -12,7 +12,6 @@ export const IDLE_SESSION: QueryBarSession = Object.freeze({
   typed: "",
   invalid: null,
   activeItem: ENTRY_ID,
-  focus: null,
 });
 
 /** The list under neither entry. */

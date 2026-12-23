@@ -46,8 +46,5 @@ export const OPERATOR_SYMBOLS: Readonly<
 
 /**
  * The roving id of the chip a clause is built in, before it applies.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export const DRAFT_ID = "draft";

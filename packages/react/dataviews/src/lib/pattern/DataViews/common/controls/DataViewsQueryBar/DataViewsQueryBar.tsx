@@ -337,7 +337,7 @@ export default function DataViewsQueryBar({
           sheet, and its modal dialog is drawn in the top layer anyway. */}
       <Sheet
         id={sheetId}
-        group={group}
+        bar={bar}
         hasHref={hasHref}
         isOpen={isSheetOpen}
         onOpenChange={setSheetOpen}

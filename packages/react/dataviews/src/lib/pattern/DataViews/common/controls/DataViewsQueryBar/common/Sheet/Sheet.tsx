@@ -1,14 +1,5 @@
 import type { Predicate } from "@canonical/dataviews-core";
-import {
-  dropRefusedParams,
-  listChipClauses,
-  QUERY_KEYS,
-  type QueryClause,
-  type QueryIssue,
-  readProviderHost,
-  speakChip,
-  spellCommandHref,
-} from "@canonical/dataviews-core/bindings";
+import type { QueryBarState } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import {
   type ReactElement,
@@ -64,11 +55,13 @@ const writeFlagged = <TResult,>(
   }
 };
 
-/** Two readings of the chips that say the same. */
-const isSameChips = (
-  a: readonly QueryClause[],
-  b: readonly QueryClause[],
-): boolean => JSON.stringify(a) === JSON.stringify(b);
+/** The clauses that apply, as the bar words them. */
+const readClauses = ({ clauses }: QueryBarState): QueryBarState["clauses"] =>
+  clauses;
+
+/** Where clearing the filters leads before scripts run. */
+const readClearHref = ({ clearFiltersHref }: QueryBarState): string | null =>
+  clearFiltersHref;
 
 /**
  * The query bar's narrow form: the full-screen sheet its summary button
@@ -92,7 +85,7 @@ const isSameChips = (
  */
 export default function Sheet({
   id,
-  group,
+  bar,
   hasHref,
   isOpen,
   onOpenChange,
@@ -104,17 +97,15 @@ export default function Sheet({
 }: SheetProps): ReactElement {
   const root = useDataViewsRoot("DataViewsQueryBar");
   const { provider, messages } = root;
-  const { schema } = provider.collection;
+  const group = provider.store.query;
   const names = root.names;
   const hydrated = useIsHydrated();
   const titleId = useId();
   const formId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  const chips = useDataViewsValue(group.state, {
-    select: listChipClauses,
-    isEqual: isSameChips,
-  });
+  const chips = useDataViewsValue(bar.state, { select: readClauses });
+  const clearHref = useDataViewsValue(bar.state, { select: readClearHref });
   const count = useAnswerCount(provider);
   const announceOutcome = useAnnounceOutcome(provider, announce);
   // Whether the sheet is writing a commit of its own, which says its own
@@ -189,59 +180,22 @@ export default function Sheet({
     (chip ?? (filters && findFirstControl(filters)))?.focus();
   }, [focusTarget]);
 
-  /** Say why the source refused a command, and that what applied stands. */
-  const announceRefusals = (reasons: readonly string[]): void => {
-    announce(messages.filterRefused({ reasons, retained: true }));
-  };
-
   /** Remove a chip's clause, and move focus on from where it stood. */
-  const remove = (clause: QueryClause): void => {
-    const index = chips.findIndex(({ id: chip }) => chip === clause.id);
-    const spoken = speakChip(clause, schema, names, messages);
-    const refusals = writeOwn(() => removeClause(clause));
-    if (refusals.length > 0) {
-      announceRefusals(refusals);
-      return;
-    }
-    announceOutcome((counted) =>
-      messages.clauseRemoved({
-        clause: spoken,
-        count: counted,
-        noun: names.noun,
-      }),
-    );
+  const remove = (clauseId: string): void => {
+    const index = chips.findIndex(({ id: chip }) => chip === clauseId);
+    const before = group.state.get();
+    writeOwn(() => bar.remove(clauseId));
+    // Refused, the clause stands, and the bar says why.
+    if (group.state.get() === before) return;
     setFocusTarget({ kind: "removed", index });
   };
-
-  /** The write that removes a clause, answering the reasons it was refused. */
-  function removeClause(clause: QueryClause): readonly string[] {
-    const reasons = (refusals: readonly { readonly reason: string }[]) =>
-      refusals.map(({ reason }) => reason);
-    switch (clause.kind) {
-      case "predicate":
-        return reasons(group.removePredicate(clause.refs[0]));
-      case "range":
-        return reasons(
-          group.editPredicates({ remove: [...clause.refs], add: [] }),
-        );
-      case "search":
-        return reasons(group.setSearch(""));
-      case "refused":
-        clearRefused(clause.issue);
-        return [];
-    }
-  }
-
-  /** Clear a refused parameter the link carried. */
-  function clearRefused(issue: QueryIssue): void {
-    readProviderHost(provider).clearRefused(issue.parameter);
-  }
 
   /** Clear every filter, the search kept, and move focus to the filters. */
   const clearAll = (): void => {
     const refusals = writeOwn(() => group.clear(["filter"]));
     if (refusals.length > 0) {
-      announceRefusals(refusals.map(({ reason }) => reason));
+      const reasons = refusals.map(({ reason }) => reason);
+      announce(messages.filterRefused({ reasons, retained: true }));
       return;
     }
     announceOutcome((counted) =>
@@ -255,50 +209,9 @@ export default function Sheet({
     onOpenChange(false);
   };
 
-  /**
-   * Where removing a chip leads before scripts: the query without its
-   * clause, or the address without a refused parameter.
-   */
-  const spellRemoveHref = (clause: QueryClause): string | null => {
-    switch (clause.kind) {
-      case "predicate":
-        return spellCommandHref(group, {
-          kind: "removePredicate",
-          ...clause.refs[0],
-        });
-      case "range":
-        return spellCommandHref(group, {
-          kind: "editPredicates",
-          remove: [...clause.refs],
-          add: [],
-        });
-      case "search":
-        return spellCommandHref(group, { kind: "setSearch", search: "" });
-      case "refused": {
-        const { navigation } = readProviderHost(provider);
-        const params = navigation.read();
-        params.delete(clause.issue.parameter);
-        return navigation.spellHref?.(params) ?? null;
-      }
-    }
-  };
-
-  /**
-   * Where Clear all leads before scripts: the query without its filters,
-   * every refused filter the address carries dropped too, and the search
-   * kept.
-   */
-  const spellClearAllHref = (): string | null =>
-    dropRefusedParams(
-      spellCommandHref(group, { kind: "clear", paths: ["filter"] }),
-      group.state.get().refused,
-      [QUERY_KEYS.search],
-    );
-
   // Before scripts, with an address: links, and the filters' GET form,
   // which the footer's Apply submits.
   const isBaseline = hasHref && !hydrated;
-  const clearAllHref = isBaseline ? spellClearAllHref() : null;
   const isBodyShown = isOpen || !hydrated;
   return (
     <dialog
@@ -335,7 +248,6 @@ export default function Sheet({
                       key={clause.id}
                       clause={clause}
                       onRemove={remove}
-                      removeHref={isBaseline ? spellRemoveHref(clause) : null}
                     />
                   ))}
                 </QueryChips>
@@ -361,9 +273,9 @@ export default function Sheet({
                   {messages.clearAllFilters}
                 </Button>
               )}
-              {clearAllHref !== null && (
+              {!hydrated && clearHref !== null && (
                 // Button's tertiary face, as the scripted route renders it.
-                <a className="ds button tertiary" href={clearAllHref}>
+                <a className="ds button tertiary" href={clearHref}>
                   {messages.clearAllFilters}
                 </a>
               )}

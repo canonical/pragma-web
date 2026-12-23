@@ -7,9 +7,6 @@ import type { QueryBarDraft } from "./types.js";
  *
  * @param draft - The draft.
  * @returns Its operator, or null.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function readDraftOperator(
   draft: QueryBarDraft,

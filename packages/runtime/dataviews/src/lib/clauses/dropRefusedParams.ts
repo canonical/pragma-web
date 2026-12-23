@@ -10,9 +10,6 @@ import { isNarrowingIssue } from "../wire/index.js";
  * @param refused - The refused clauses the query state reports.
  * @param keep - The parameters kept even when refused.
  * @returns The href, or null.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function dropRefusedParams(
   href: string | null,

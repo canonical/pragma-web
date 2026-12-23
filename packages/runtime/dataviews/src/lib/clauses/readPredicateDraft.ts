@@ -6,9 +6,6 @@ import type { QueryBarDraft } from "./types.js";
  *
  * @param draft - The draft, if any.
  * @returns The draft when it edits a field's clause, otherwise null.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function readPredicateDraft(
   draft: QueryBarDraft | null | undefined,

@@ -9,9 +9,6 @@ import type { PlacedConjunct } from "./types.js";
  * @param state - The query state.
  * @param field - The field.
  * @returns The field's conjuncts.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function listFieldConjuncts(
   state: QueryState,

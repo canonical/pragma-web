@@ -21,9 +21,6 @@ const PRESENCE: readonly PredicateOperator[] = ["isSet"];
  * @param conjuncts - The field's conjuncts, each with its place.
  * @param offered - The operators the source offers on the field.
  * @returns The conjuncts at the panel's addresses, each with its place.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function listPanelConjuncts(
   definition: SchemaFieldDefinition,

@@ -8,9 +8,6 @@ import type { QueryBarDraft, QueryBarPart } from "./types.js";
  * @param draft - The clause in the chip.
  * @param part - The part the Entry would take.
  * @returns Whether the Entry can move there.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export default function canTakeEntry(
   draft: QueryBarDraft,

@@ -6,6 +6,7 @@ import {
   spellCommandHref,
 } from "../clauses/index.js";
 import type { QueryCommand } from "../query/index.js";
+import { QUERY_KEYS } from "../wire/index.js";
 import { ENTRY_ID } from "./constants.js";
 import listNotices from "./listNotices.js";
 import presentClause from "./presentClause.js";
@@ -151,6 +152,11 @@ export default function createQueryBarView(
           spellCommand({ kind: "clear", paths: ["filter", "search"] }),
           refused,
           [],
+        ),
+        clearFiltersHref: dropRefusedParams(
+          spellCommand({ kind: "clear", paths: ["filter"] }),
+          refused,
+          [QUERY_KEYS.search],
         ),
         applied: countAppliedFilters(listChipClauses(group.state.get())),
         searchOnly: editing.isSearchOnly(),

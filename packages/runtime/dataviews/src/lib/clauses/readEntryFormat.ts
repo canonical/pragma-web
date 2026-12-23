@@ -29,7 +29,7 @@ const DATE_TEMPLATE = "YYYY-MM-DD";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function entryFormat(
+export default function readEntryFormat(
   definition: SchemaFieldDefinition | undefined,
   part: QueryBarPart,
   typed: string,

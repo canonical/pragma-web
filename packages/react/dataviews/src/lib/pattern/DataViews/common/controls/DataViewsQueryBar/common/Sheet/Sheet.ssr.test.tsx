@@ -6,11 +6,13 @@ import {
   type Machine,
   machines,
 } from "@canonical/dataviews-core/testing";
+import { useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MACHINE_CAPABILITIES } from "../../../../../../../../../testing/index.js";
+import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import DataViews from "../../../../../Provider.js";
-import { useSheetAnnouncer } from "../../hooks/index.js";
+import { useQueryBar, useSheetAnnouncer } from "../../hooks/index.js";
 import Sheet from "./Sheet.js";
 
 type MachineProvider = ReturnType<typeof createMachineProvider>["provider"];
@@ -18,12 +20,13 @@ type MachineProvider = ReturnType<typeof createMachineProvider>["provider"];
 /** The sheet's server markup over a provider, linked when it has an href. */
 const renderOver = (provider: MachineProvider, hasHref: boolean): string => {
   function Connected(): React.ReactElement {
-    const group = provider.store.query;
+    const root = useDataViewsRoot("DataViewsQueryBar");
     const { regionRef, announce } = useSheetAnnouncer(() => {});
+    const { machine: bar } = useQueryBar(useRef(null), { ...root, announce });
     return (
       <Sheet
         id="sheet"
-        group={group}
+        bar={bar}
         hasHref={hasHref}
         isOpen={false}
         onOpenChange={() => {}}

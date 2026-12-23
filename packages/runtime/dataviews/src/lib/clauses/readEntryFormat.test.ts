@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveMessages } from "../messages/index.js";
-import entryFormat from "./entryFormat.js";
+import readEntryFormat from "./readEntryFormat.js";
 
 const messages = resolveMessages();
 
@@ -16,10 +16,10 @@ const memory = {
   },
 } as const;
 
-describe("entryFormat", () => {
+describe("readEntryFormat", () => {
   it("shapes a date's value with its template and its words", () => {
     expect(
-      entryFormat({ field: "seen", kind: "date" }, "value", "", messages),
+      readEntryFormat({ field: "seen", kind: "date" }, "value", "", messages),
     ).toEqual({
       template: "YYYY-MM-DD",
       formatDescription: "Date, format YYYY-MM-DD",
@@ -27,23 +27,28 @@ describe("entryFormat", () => {
   });
 
   it("names a number's units, with the base unit after digits typed alone", () => {
-    expect(entryFormat(memory, "value", "64", messages)).toEqual({
+    expect(readEntryFormat(memory, "value", "64", messages)).toEqual({
       formatDescription: "Number, in MiB or GiB",
       suffix: "MiB",
     });
-    expect(entryFormat(memory, "value", "64 G", messages)).toEqual({
+    expect(readEntryFormat(memory, "value", "64 G", messages)).toEqual({
       formatDescription: "Number, in MiB or GiB",
     });
     expect(
-      entryFormat({ field: "cores", kind: "number" }, "value", "4", messages),
+      readEntryFormat(
+        { field: "cores", kind: "number" },
+        "value",
+        "4",
+        messages,
+      ),
     ).toEqual({ formatDescription: "Number" });
   });
 
   it("shapes no other part, kind or missing field", () => {
-    expect(entryFormat(memory, "operator", "", messages)).toEqual({});
+    expect(readEntryFormat(memory, "operator", "", messages)).toEqual({});
     expect(
-      entryFormat({ field: "name", kind: "text" }, "value", "", messages),
+      readEntryFormat({ field: "name", kind: "text" }, "value", "", messages),
     ).toEqual({});
-    expect(entryFormat(undefined, "value", "", messages)).toEqual({});
+    expect(readEntryFormat(undefined, "value", "", messages)).toEqual({});
   });
 });
