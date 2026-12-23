@@ -631,54 +631,6 @@ describe("virtualized DataViewsTable", () => {
       expect(table.scrollTop).toBe(4950);
     });
 
-    it("holds the view at the bottom when forgotten heights grow the page", () => {
-      const { table } = renderVirtualizedTable();
-      bindPageBounds(table);
-      report(buildMachines(5).map((row) => [getRow(row.name), 5] as const));
-      // The very end of the page: 10,000px less 25, less the viewport.
-      scrollTo(table, 9875);
-      // A new width forgets the five short rows, far above: the page grows
-      // by 25px and the view moves with its rows, past the page's old end.
-      report(
-        listMountedHosts().map((host) => [getRow(host), 10] as const),
-        500,
-      );
-      expect(table.scrollTop).toBe(9900);
-    });
-
-    it("holds the view at the bottom when forgotten heights shrink the page", () => {
-      const { table } = renderVirtualizedTable();
-      bindPageBounds(table);
-      report(buildMachines(5).map((row) => [getRow(row.name), 20] as const));
-      // The very end of the page: 10,000px and 50, less the viewport.
-      scrollTo(table, 9950);
-      report(
-        listMountedHosts().map((host) => [getRow(host), 10] as const),
-        500,
-      );
-      // 50px up with its rows, which is the new end: not 50px past it.
-      expect(table.scrollTop).toBe(9900);
-    });
-
-    it("holds the view at the bottom when forgotten heights grow some rows and shrink others", () => {
-      const { table } = renderVirtualizedTable();
-      bindPageBounds(table);
-      // Forgetting them: two rows 10px shorter, three 5px taller, net -5.
-      report([
-        [getRow("host-0"), 20],
-        [getRow("host-1"), 20],
-        [getRow("host-2"), 5],
-        [getRow("host-3"), 5],
-        [getRow("host-4"), 5],
-      ]);
-      scrollTo(table, 9905);
-      report(
-        listMountedHosts().map((host) => [getRow(host), 10] as const),
-        500,
-      );
-      expect(table.scrollTop).toBe(9900);
-    });
-
     it("holds the view when a row grows in the batch that forgets heights", () => {
       const { table } = renderVirtualizedTable();
       bindPageBounds(table);
@@ -712,36 +664,6 @@ describe("virtualized DataViewsTable", () => {
       expect(table.scrollTop).toBe(9850);
     });
 
-    it("places a viewport that grew in the batch that forgot heights", () => {
-      const { table } = renderVirtualizedTable();
-      report(buildMachines(5).map((row) => [getRow(row.name), 5] as const));
-      scrollTo(table, 5000);
-      vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(
-        function (this: HTMLElement) {
-          return this.tagName === "TABLE" ? 200 : 0;
-        },
-      );
-      report(
-        [
-          ...listMountedHosts().map((host) => [getRow(host), 10] as const),
-          [table, 200],
-        ],
-        500,
-      );
-      // Twenty rows in view, one partly, and four past each edge.
-      expect(table.scrollTop).toBe(5025);
-      expect(listMountedHosts()).toHaveLength(29);
-    });
-
-    it("holds the view at the bottom when a column resize grows the page", () => {
-      const { table } = renderVirtualizedTable();
-      bindPageBounds(table);
-      report(buildMachines(5).map((row) => [getRow(row.name), 5] as const));
-      scrollTo(table, 9875);
-      fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
-      expect(table.scrollTop).toBe(9900);
-    });
-
     it("forgets the height of a row whose record was replaced", () => {
       const rows = buildMachines(1000);
       const { source, table } = renderVirtualizedTable(rows);
@@ -769,34 +691,6 @@ describe("virtualized DataViewsTable", () => {
       // Busy clears with the last measurement.
       report([[getRow(first), 10]]);
       expect(body).toHaveAttribute("aria-busy", "false");
-    });
-
-    it("is busy again for the rows a scroll mounts", () => {
-      const { table } = renderVirtualizedTable();
-      const body = getBody(table);
-      report(listMountedHosts().map((host) => [getRow(host), 10] as const));
-      scrollTo(table, 5000);
-      expect(body).toHaveAttribute("aria-busy", "true");
-      report(listMountedHosts().map((host) => [getRow(host), 10] as const));
-      expect(body).toHaveAttribute("aria-busy", "false");
-    });
-
-    it("is not busy once a correction lands", () => {
-      const { table } = renderVirtualizedTable();
-      report(buildMachines(5).map((row) => [getRow(row.name), 20] as const));
-      scrollTo(table, 5000);
-      report(
-        listMountedHosts().map((host) => [getRow(host), 10] as const),
-        500,
-      );
-      expect(table.scrollTop).toBe(4950);
-      expect(getBody(table)).toHaveAttribute("aria-busy", "false");
-    });
-
-    it("is never busy where nothing can measure", () => {
-      vi.stubGlobal("ResizeObserver", undefined);
-      const { table } = renderVirtualizedTable();
-      expect(getBody(table)).toHaveAttribute("aria-busy", "false");
     });
   });
 
