@@ -27,8 +27,19 @@ export {
   resolveDisplayStatus,
   resolvePagination,
 } from "../display/index.js";
-export type { FilterFeedback, FilterHandles } from "../filter/index.js";
+export type {
+  FilterFeedback,
+  FilterHandles,
+  FilterInputs,
+} from "../filter/index.js";
 export { createFilterInputs } from "../filter/index.js";
+export type {
+  Filters,
+  FiltersConfig,
+  FiltersControl,
+  FiltersState,
+} from "../filtersForm/index.js";
+export { createFilters } from "../filtersForm/index.js";
 export type {
   ColumnLayout,
   ColumnLayoutState,

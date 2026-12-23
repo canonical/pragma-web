@@ -15,7 +15,7 @@ export { createActionRunner } from "./action/index.js";
 export type { Collection, CollectionConfig } from "./collection/index.js";
 export { createCollection } from "./collection/index.js";
 export type { DisplayStatus } from "./display/index.js";
-export type { FilterHandle } from "./filter/index.js";
+export type { FilterHandle, TextFilterOperator } from "./filter/index.js";
 export type { DataViewsLabels } from "./labels/index.js";
 export type { DataViewsMessages, RecordNoun } from "./messages/index.js";
 export type {

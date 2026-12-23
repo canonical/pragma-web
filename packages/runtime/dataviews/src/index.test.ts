@@ -149,6 +149,7 @@ describe("public surface", () => {
       "createColumnLayout",
       "createColumnResize",
       "createFilterInputs",
+      "createFilters",
       "createGridInteraction",
       "createMemoryPresentation",
       "createOutcome",

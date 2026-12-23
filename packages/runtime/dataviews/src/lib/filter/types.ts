@@ -97,6 +97,14 @@ export type FilterHandle<TApplied> = {
 };
 
 /**
+ * How a text filter matches: the operators a text field takes.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type TextFilterOperator = FieldKindOperators["text"];
+
+/**
  * One conjunct at a filter address that its handle does not edit: its
  * place among the address's conjuncts in canonical order, what a command
  * names it by, and its canonical operands.
