@@ -174,8 +174,6 @@ describe("AddFilterWalk", () => {
       "Number Enter a value to apply this restriction.",
     );
     fireEvent.change(input, { target: { value: "4" } });
-    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
-    expect(readFilter(provider)).toEqual([]);
     press(input, "a");
     press(input, "Enter");
     expect(readFilter(provider)).toEqual([
@@ -183,6 +181,23 @@ describe("AddFilterWalk", () => {
     ]);
     expect(onAdded).toHaveBeenCalledWith("cores__gte__0");
   });
+
+  it.each([{ isComposing: true }, { keyCode: 229 }])(
+    "leaves Enter and Escape to an input method that marks them %o",
+    (mark) => {
+      const { provider } = mount();
+      openWalk();
+      press(findOption("cores"), "Enter");
+      press(findOption(/^at least/), "Enter");
+      const input = screen.getByRole("textbox", { name: "Value for cores" });
+      fireEvent.change(input, { target: { value: "4" } });
+      fireEvent.keyDown(input, { key: "Enter", ...mark });
+      expect(readFilter(provider)).toEqual([]);
+      fireEvent.keyDown(input, { key: "Escape", ...mark });
+      expect(input).toBeInTheDocument();
+      expect(input).toHaveValue("4");
+    },
+  );
 
   it("hands on the range a bound joins", () => {
     const { onAdded } = mount({ query: "cores__lte=8" });

@@ -8,6 +8,7 @@ const EVENT = {
   metaKey: false,
   altKey: false,
   isComposing: false,
+  keyCode: 65,
 };
 
 /** A field holding "web", with this much of it selected. */
@@ -45,6 +46,13 @@ describe("readKeyPress", () => {
     expect(
       readKeyPress({ ...EVENT, shiftKey: true, isComposing: true }, null),
     ).toMatchObject({ shift: true, composing: true, modified: false });
+  });
+
+  it("takes the key that ends a composition in Safari for the input method's", () => {
+    const ending = { ...EVENT, key: "Enter", keyCode: 229 };
+    expect(readKeyPress(ending, null)).toHaveProperty("composing", true);
+    const plain = { ...EVENT, key: "Enter", keyCode: 13 };
+    expect(readKeyPress(plain, null)).toHaveProperty("composing", false);
   });
 
   it.each([
