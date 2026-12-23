@@ -69,6 +69,23 @@ describe("moveFocus", () => {
     expect(readFocused()).toBe("entry");
   });
 
+  it("takes focus from a control of the part that was disabled under it", () => {
+    const part = mount();
+    /** Disable a control with the focus, which jsdom and Firefox leave there. */
+    const disable = (id: string): void => {
+      const control = find<HTMLButtonElement>(id);
+      control.focus();
+      control.disabled = true;
+      expect(readFocused()).toBe(id);
+      moveFocus(part, { kind: "control", id: "entry" }, { onlyIfLost: true });
+    };
+    // One elsewhere is not the part's to take focus from.
+    disable("after");
+    expect(readFocused()).toBe("after");
+    disable("remove");
+    expect(readFocused()).toBe("entry");
+  });
+
   it("goes past the part, or to the page with nothing there", () => {
     const part = mount();
     // jsdom lays nothing out: every element counts as laid out here.

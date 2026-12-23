@@ -23,7 +23,10 @@ export type FocusListener = {
  * name may change or move before the first release.
  */
 export type MoveFocusOptions = {
-  /** Leave focus on any control that still has it, in the part or not. */
+  /**
+   * Leave focus on any control that still has it, in the part or not. One of
+   * the part's that was disabled under it has lost it.
+   */
   readonly onlyIfLost?: boolean | undefined;
 };
 
