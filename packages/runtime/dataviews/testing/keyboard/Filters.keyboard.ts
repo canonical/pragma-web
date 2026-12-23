@@ -34,10 +34,7 @@ const STOPPED_PHASES: readonly string[] = [
 /** A filters story, from the built Storybook's index. */
 const findStory = (name: string): IndexedStory => {
   const index = JSON.parse(
-    readFileSync(
-      resolve(import.meta.dirname, "../../storybook-static/index.json"),
-      "utf8",
-    ),
+    readFileSync(resolve("storybook-static/index.json"), "utf8"),
   ) as { readonly entries: Readonly<Record<string, IndexedStory>> };
   const story = Object.values(index.entries).find(
     (entry) =>

@@ -1,13 +1,13 @@
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   DEFAULT_WINDOW,
   EMPTY_SLICE,
   type SourceDelivery,
   type SourceRequest,
-} from "@canonical/dataviews-core";
-import { describe, expect, it, onTestFinished } from "vitest";
+} from "../../src/lib/index.js";
+import type { Machine } from "../examples/index.js";
 import awaitDelivery from "./awaitDelivery.js";
 import createCuedSource from "./createCuedSource.js";
-import type { Machine } from "./types.js";
 
 const request: SourceRequest = {
   requestId: "read",

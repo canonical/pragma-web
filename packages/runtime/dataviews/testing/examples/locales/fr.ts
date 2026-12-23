@@ -6,7 +6,7 @@ import type {
   RecordNoun,
   SortDirection,
   ViewCommand,
-} from "@canonical/dataviews-core";
+} from "../../../src/lib/index.js";
 
 /** French plural categories: 0 and 1 take the singular. */
 const PLURALS = new Intl.PluralRules("fr");
@@ -142,6 +142,9 @@ const composeOutcome = (
  * Every DataViews message, in French, as an application would write one:
  * plurals and ordinals by the platform's French rules, agreeing with the
  * noun's gender. Story-only.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 const fr: DataViewsMessages = {
   statusPending: "Chargement…",

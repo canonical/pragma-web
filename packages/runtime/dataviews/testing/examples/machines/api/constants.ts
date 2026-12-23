@@ -5,9 +5,9 @@
  * endpoint answers.
  */
 
-import { createCollection } from "@canonical/dataviews-core";
+import { createCollection } from "../../../../src/lib/index.js";
+import { MACHINE_NOUN } from "../constants.js";
 import { machineCollection } from "../fixtures.js";
-import { MACHINE_NOUN } from "../shared/constants.js";
 import type { ApiRecord } from "./types.js";
 
 /** Every scenario, each served under a path of its own. */

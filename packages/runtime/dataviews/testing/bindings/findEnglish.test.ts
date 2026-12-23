@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * The sweep's controls, and where it looks. It reports the record's words
  * where a page speaks them and leaves alone what a story authored itself. A
@@ -5,8 +6,9 @@
  * while the selection checkbox and the status row are worded by the record
  * and swept.
  */
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+
 import { describe, expect, it } from "vitest";
+import { resolveMessages } from "../../src/lib/bindings/index.js";
 import findEnglish from "./findEnglish.js";
 
 const english = resolveMessages();

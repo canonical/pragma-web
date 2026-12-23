@@ -12,13 +12,16 @@
  */
 
 import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import { expect, type Locator, type Page, test } from "playwright/test";
 import { BAR_NARROW_REM, QUERY_BAR, QUERY_BAR_NARROW } from "./constants.js";
 import openStory from "./openQueryBarStory.js";
 import waitForResizeReport from "./waitForResizeReport.js";
 
-/** axe's browser build, injected into the page. */
-const AXE_PATH = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
+/** axe's browser build, injected into the page: the tested package's own. */
+const AXE_PATH = createRequire(resolve("package.json")).resolve(
+  "axe-core/axe.min.js",
+);
 
 /** A phone's viewport. */
 const PHONE = { width: 360, height: 740 } as const;

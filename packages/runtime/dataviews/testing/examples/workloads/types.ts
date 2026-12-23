@@ -16,5 +16,10 @@ export type VirtualMachine = {
   readonly host: { readonly region: string };
 };
 
-/** One LXD instance: a container or a virtual machine. */
+/**
+ * One LXD instance: a container or a virtual machine.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type Workload = Container | VirtualMachine;

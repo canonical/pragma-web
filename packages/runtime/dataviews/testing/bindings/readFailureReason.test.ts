@@ -1,10 +1,7 @@
-import type { Source } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
-import type { Machine } from "../src/storybook/machines/index.js";
-import {
-  createFailingSource,
-  createMachineSource,
-} from "../src/storybook/machines/index.js";
+import type { Source } from "../../src/lib/index.js";
+import type { Machine } from "../examples/index.js";
+import { createFailingSource, createMachineSource } from "../examples/index.js";
 import readFailureReason from "./readFailureReason.js";
 
 describe("readFailureReason", () => {

@@ -1,16 +1,14 @@
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   createMemoryNavigation,
   declareCapabilities,
-} from "@canonical/dataviews-core";
-import {
-  buildStoredView,
-  createStandInPersistor,
-  waitForState,
-} from "@canonical/dataviews-core/testing";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
+} from "../../src/lib/index.js";
+import buildStoredView from "../buildStoredView.js";
+import createStandInPersistor from "../createStandInPersistor.js";
+import createStandInViewStore from "../createStandInViewStore.js";
+import waitForState from "../waitForState.js";
 import buildMachine from "./buildMachine.js";
 import createMachineProvider from "./createMachineProvider.js";
-import createMemoryViewStore from "./createMemoryViewStore.js";
 import { MACHINE_CAPABILITIES, machines } from "./machines.js";
 
 describe("createMachineProvider", () => {
@@ -34,7 +32,7 @@ describe("createMachineProvider", () => {
   it("takes a navigation adapter, a view store and an initial state", () => {
     const { provider } = createMachineProvider({
       navigation: createMemoryNavigation({ params: "status=failed" }),
-      views: createMemoryViewStore().store,
+      views: createStandInViewStore(),
       initialState: { query: "status=running" },
     });
     expect(provider.store.query.state.get().slice.filter).toEqual([
@@ -71,7 +69,9 @@ describe("createMachineProvider", () => {
   it("lists the views of the view store", async () => {
     const view = buildStoredView({ query: "status=failed" });
     const { provider } = createMachineProvider({
-      views: createMemoryViewStore([view]).store,
+      views: createStandInViewStore({
+        list: async () => ({ views: [view], unreadable: [] }),
+      }),
     });
     onTestFinished(provider.observe());
     const views = provider.views?.state;

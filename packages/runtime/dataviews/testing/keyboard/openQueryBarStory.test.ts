@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { Page } from "playwright/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import openQueryBarStory from "./openQueryBarStory.js";

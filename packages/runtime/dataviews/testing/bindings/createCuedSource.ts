@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import { createMachineSource } from "../src/storybook/machines/index.js";
+import { createMachineSource } from "../examples/index.js";
 import type { CuedSource } from "./types.js";
 
 /** A machine source whose requests deliver only when the test sends. */

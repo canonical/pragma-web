@@ -1,5 +1,5 @@
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
+import { resolveMessages } from "../../../src/lib/bindings/index.js";
 import fr from "./fr.js";
 
 /** A feminine noun, and a masculine one. */

@@ -1,9 +1,9 @@
+import { onTestFinished } from "vitest";
 import type {
   Source,
   SourceDelivery,
   SourceRequest,
-} from "@canonical/dataviews-core";
-import { onTestFinished } from "vitest";
+} from "../../src/lib/index.js";
 
 /**
  * Execute a request and resolve with the first delivery `accept` takes,

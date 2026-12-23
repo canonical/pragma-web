@@ -1,10 +1,10 @@
+import { describe, expect, it } from "vitest";
 import {
   DEFAULT_WINDOW,
   type Source,
   type SourceDelivery,
   type SourceRequest,
-} from "@canonical/dataviews-core";
-import { describe, expect, it } from "vitest";
+} from "../../../src/lib/index.js";
 import createMachineSource from "./createMachineSource.js";
 import { storyMachines } from "./fixtures.js";
 import type { Machine } from "./types.js";

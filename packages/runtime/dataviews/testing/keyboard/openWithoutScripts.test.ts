@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { Browser, Page, TestInfo } from "playwright/test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import openWithoutScripts from "./openWithoutScripts.js";

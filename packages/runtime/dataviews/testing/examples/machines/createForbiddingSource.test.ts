@@ -1,10 +1,10 @@
+import { describe, expect, it } from "vitest";
 import {
   DEFAULT_WINDOW,
   type Source,
   type SourceDelivery,
   type SourceRequest,
-} from "@canonical/dataviews-core";
-import { describe, expect, it } from "vitest";
+} from "../../../src/lib/index.js";
 import createForbiddingSource from "./createForbiddingSource.js";
 import type { Machine } from "./types.js";
 
@@ -31,5 +31,10 @@ describe("createForbiddingSource", () => {
     expect(listDeliveries(createForbiddingSource())).toEqual([
       { status: "forbidden", cause: null },
     ]);
+  });
+
+  it("stops once it has answered", () => {
+    const stop = createForbiddingSource().execute(request, () => {});
+    expect(stop()).toBeUndefined();
   });
 });

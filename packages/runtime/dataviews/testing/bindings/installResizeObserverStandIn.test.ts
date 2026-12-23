@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import installResizeObserverStandIn from "./installResizeObserverStandIn.js";
 import type { ResizeObserverStandIn } from "./types.js";

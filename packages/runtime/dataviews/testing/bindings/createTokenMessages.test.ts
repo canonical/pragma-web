@@ -1,5 +1,5 @@
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
+import { resolveMessages } from "../../src/lib/bindings/index.js";
 import createTokenMessages from "./createTokenMessages.js";
 
 describe("createTokenMessages", () => {

@@ -3,10 +3,15 @@
  * orders by, and how a machine source is built.
  */
 
-import type { SortTerm } from "@canonical/dataviews-core";
-import type { MachineFields } from "../types.js";
+import type { SortTerm } from "../../../src/lib/index.js";
+import type { machineCollection } from "./fixtures.js";
 
-/** One machine record, as a source would deliver it. */
+/**
+ * One machine record, as a source would deliver it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type Machine = {
   readonly id: string;
   readonly name: string;
@@ -26,7 +31,12 @@ export type SpareMachine = {
   readonly tags: readonly string[];
 };
 
-/** One machine as the query bar's stories list it, shaped after MAAS. */
+/**
+ * One machine as the query bar's stories list it, shaped after MAAS.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type BarMachine = {
   readonly id: string;
   readonly hostname: string;
@@ -48,8 +58,12 @@ export type BarMachine = {
  * A field the source can order by — the only kind a story may sort. The
  * source orders by every field of its schema, so a column offering a sort
  * outside it would offer a dead control.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
-export type SortableField = MachineFields[number]["field"];
+export type SortableField =
+  (typeof machineCollection.schema.fields)[number]["field"];
 
 /** How a story's machine source is built. */
 export type MachineSourceConfig = {

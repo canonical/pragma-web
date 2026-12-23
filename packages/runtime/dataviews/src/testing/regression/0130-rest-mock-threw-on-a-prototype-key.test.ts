@@ -12,9 +12,9 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { readRestQuery } from "../../storybook/machines/api/index.js";
+import { readRestQuery } from "../../../testing/examples/machines/api/index.js";
 
-describe("regression 0045 — REST mock threw on a prototype key", () => {
+describe("regression 0130 — REST mock threw on a prototype key", () => {
   it.each([
     ["toString=failed", "toString"],
     ["hasOwnProperty=failed", "hasOwnProperty"],

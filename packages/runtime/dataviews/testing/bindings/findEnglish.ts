@@ -1,5 +1,5 @@
-import type { DataViewsMessages } from "@canonical/dataviews-core";
-import { MESSAGE_MARK, MESSAGE_SAMPLES } from "./shared/fixtures.js";
+import type { DataViewsMessages } from "../../src/lib/index.js";
+import { MESSAGE_MARK, MESSAGE_SAMPLES } from "./fixtures.js";
 
 /**
  * Where a page's text is the application's data, not the library's words: a
@@ -101,6 +101,9 @@ const saysWord = (text: string, word: string): boolean =>
  * library's however alike; text holding one of those phrases is left alone,
  * as is a query string, which a story may render to show where a link
  * leads.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function findEnglish(
   root: Element,

@@ -1,5 +1,6 @@
 /** The shapes the bindings' test builders take and answer with. */
 
+import type { Mock } from "vitest";
 import type {
   Collection,
   DataViewsProvider,
@@ -11,14 +12,10 @@ import type {
   SourceCapabilities,
   SourceDelivery,
   ViewStore,
-} from "@canonical/dataviews-core";
-import type {
-  ManualSource,
-  ManualSourceConfig,
-} from "@canonical/dataviews-core/testing";
-import type { Mock } from "vitest";
-import type { Machine } from "../../src/storybook/machines/index.js";
-import type { machines } from "../machines.js";
+} from "../../src/lib/index.js";
+import type { Machine } from "../examples/index.js";
+import type { ManualSource, ManualSourceConfig } from "../types.js";
+import type { machines } from "./machines.js";
 
 /** One record the operator cases look through. */
 export type OperatorRecord = {
@@ -75,10 +72,20 @@ export type MockApiAnswer = {
   readonly body: unknown;
 };
 
-/** The fields of the machine collection, for typed handles and providers. */
+/**
+ * The fields of the machine collection, for typed handles and providers.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type MachineFields = typeof machines.schema.fields;
 
-/** How one test's machine provider is set up. */
+/**
+ * How one test's machine provider is set up.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type MachineProviderConfig = Omit<
   ManualSourceConfig<Machine>,
   "capabilities"
@@ -95,25 +102,32 @@ export type MachineProviderConfig = Omit<
   >["initialState"];
 };
 
-/** The provider every test drives, over the machine collection. */
+/**
+ * The provider every test drives, over the machine collection.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type MachineProvider = DataViewsProvider<MachineFields, Machine>;
 
-/** A machine provider over a manual source, with the source to answer it. */
+/**
+ * A machine provider over a manual source, with the source to answer it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type MachineFixture = {
   readonly provider: MachineProvider;
   readonly collection: Collection<MachineFields, Machine>;
   readonly source: ManualSource<Machine>;
 };
 
-/** A source that hands each delivery on cue, counting its stops. */
-export type CuedSource = {
-  readonly source: Source<Machine>;
-  /** Hand `delivery` to every request executed so far. */
-  readonly send: (delivery: SourceDelivery<Machine>) => void;
-  readonly stop: Mock<() => void>;
-};
-
-/** What the stand-in hands a test: a way to resize, and to remove it. */
+/**
+ * What the stand-in hands a test: a way to resize, and to remove it.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export type ResizeObserverStandIn = {
   /** Report an element's new size to its observers; block size 0 by default. */
   readonly resize: (
@@ -125,4 +139,12 @@ export type ResizeObserverStandIn = {
   readonly observing: (element: Element) => number;
   /** Remove the stand-in and restore the observer it replaced. */
   readonly uninstall: () => void;
+};
+
+/** A source that hands each delivery on cue, counting its stops. */
+export type CuedSource = {
+  readonly source: Source<Machine>;
+  /** Hand `delivery` to every request executed so far. */
+  readonly send: (delivery: SourceDelivery<Machine>) => void;
+  readonly stop: Mock<() => void>;
 };

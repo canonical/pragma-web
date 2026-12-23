@@ -6,7 +6,7 @@ import type {
   RecordNoun,
   SortDirection,
   ViewCommand,
-} from "@canonical/dataviews-core";
+} from "../../../src/lib/index.js";
 
 /** Arabic plural categories: zero, one, two, few, many and other. */
 const PLURALS = new Intl.PluralRules("ar");
@@ -139,6 +139,9 @@ const OPERATORS_SHOWN: OperatorWords = {
 /**
  * Every DataViews message, in Arabic, each placed name isolated. Story-only,
  * and illustrative: no Arabic speaker has reviewed the wording yet.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 const ar: DataViewsMessages = {
   statusPending: "جارٍ التحميل…",

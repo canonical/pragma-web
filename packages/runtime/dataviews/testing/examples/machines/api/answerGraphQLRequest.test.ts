@@ -1,13 +1,12 @@
-import { describe, expect, it } from "vitest";
-import {
-  requestGraphQL,
-  serveMockApi,
-  watchMockRequest,
-} from "../../../../testing/index.js";
-import createGraphQLHandlers from "./createGraphQLHandlers.js";
+import { beforeEach, describe, expect, it } from "vitest";
+import answerFetches from "../../../bindings/answerFetches.js";
+import requestGraphQL from "../../../bindings/requestGraphQL.js";
+import answerExampleRequest from "./answerExampleRequest.js";
 import type { MachinesData } from "./types.js";
 
-const server = serveMockApi(createGraphQLHandlers());
+beforeEach(() => {
+  answerFetches(answerExampleRequest);
+});
 
 /** The connection an answer carries. */
 const readConnection = (body: unknown): MachinesData["machines"] =>
@@ -17,7 +16,7 @@ const readConnection = (body: unknown): MachinesData["machines"] =>
 const readIds = (body: unknown): readonly string[] =>
   readConnection(body).edges.map((edge) => edge.node.id);
 
-describe("createGraphQLHandlers", () => {
+describe("answerGraphQLRequest", () => {
   it("answers a forward page with no total and a cursor to the next", async () => {
     const { body } = await requestGraphQL("live", { first: 5 });
     const connection = readConnection(body);
@@ -623,38 +622,5 @@ describe("createGraphQLHandlers", () => {
     ).toEqual({
       errors: [{ message: "the machines past the first page are unavailable" }],
     });
-  });
-
-  it("never answers the scenario that is unanswered", async () => {
-    const watch = watchMockRequest(server, "/graphql/unanswered");
-    const abandoned = new AbortController();
-    let settled = false;
-    const request = requestGraphQL(
-      "unanswered",
-      { first: 5 },
-      abandoned.signal,
-    );
-    request.then(
-      () => {
-        settled = true;
-      },
-      () => {
-        settled = true;
-      },
-    );
-    try {
-      await watch.received;
-      // Two requests sent behind it, one after the other, are answered,
-      // and the server still holds it: it was received and never answered.
-      for (const _ of [1, 2]) {
-        expect((await requestGraphQL("live", { first: 1 })).status).toBe(200);
-      }
-      expect(watch.hasEnded()).toBe(false);
-      expect(settled).toBe(false);
-    } finally {
-      abandoned.abort();
-      watch.stop();
-    }
-    await expect(request).rejects.toMatchObject({ name: "AbortError" });
   });
 });

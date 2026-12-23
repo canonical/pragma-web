@@ -1,10 +1,10 @@
 /**
- * The mock machine API's own vocabulary: the records it serves, how a set
- * of handlers is configured, the scenarios a request can ask for by its
- * path, and the answers each endpoint sends.
+ * The mock machine API's own vocabulary: the records it serves, the
+ * scenarios a request can ask for by its path, the query it asks, and the
+ * answers each endpoint sends.
  */
 
-import type { Facet, FieldKindOperators } from "@canonical/dataviews-core";
+import type { Facet, FieldKindOperators } from "../../../../src/lib/index.js";
 import type { API_SCENARIOS } from "./constants.js";
 
 /** One value a values facet lists, with how many matching records hold it. */
@@ -23,16 +23,11 @@ export type ApiRecord = { readonly id: string } & Readonly<
  * every scenario is served at once and no request's answer depends on
  * another's: `live` answers, `unanswered` never does, `down` fails every
  * request, and `first-page-only` fails every request past the first page.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export type ApiScenario = (typeof API_SCENARIOS)[number];
-
-/** How one set of handlers is built. */
-export type MockApiConfig = {
-  /** The records served; the story machines by default. */
-  readonly records?: readonly ApiRecord[] | undefined;
-  /** Milliseconds every answer waits before it is sent; none by default. */
-  readonly latency?: number | undefined;
-};
 
 /** What one text field's value must match, by one of the text operators. */
 export type ApiTextMatch = {
@@ -93,6 +88,13 @@ export type ApiAnswer = {
   /** The facets the query asked for, keyed by field. */
   readonly facets: Readonly<Record<string, Facet>>;
 };
+
+/** Answers one query with the records from an offset, at most `limit` of them. */
+export type ApiExecutor = (
+  query: ApiQuery,
+  offset: number,
+  limit: number,
+) => ApiAnswer;
 
 /** Why a request cannot be run, as either endpoint's reader returns it. */
 export type ApiProblem = {

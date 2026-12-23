@@ -5,6 +5,22 @@
  * the status and the cores facets together.
  */
 
+import { beforeEach, describe, expect, it } from "vitest";
+import answerFetches from "../../../testing/bindings/answerFetches.js";
+import {
+  FACET_CASES,
+  FACET_RECORDS,
+} from "../../../testing/bindings/fixtures.js";
+import requestGraphQL from "../../../testing/bindings/requestGraphQL.js";
+import requestRest from "../../../testing/bindings/requestRest.js";
+import type {
+  FacetCase,
+  FacetRecord,
+} from "../../../testing/bindings/types.js";
+import {
+  createExampleApi,
+  type MachinesData,
+} from "../../../testing/examples/machines/api/index.js";
 import {
   createArraySource,
   createCollection,
@@ -13,27 +29,11 @@ import {
   type Facet,
   type Predicate,
   type SourceDelivery,
-} from "@canonical/dataviews-core";
-import { describe, expect, it } from "vitest";
-import {
-  FACET_CASES,
-  FACET_RECORDS,
-  type FacetCase,
-  type FacetRecord,
-  requestGraphQL,
-  requestRest,
-  serveMockApi,
-} from "../../../testing/index.js";
-import {
-  createGraphQLHandlers,
-  createRestHandlers,
-  type MachinesData,
-} from "../../storybook/machines/api/index.js";
+} from "../../lib/index.js";
 
-serveMockApi([
-  ...createRestHandlers({ records: FACET_RECORDS }),
-  ...createGraphQLHandlers({ records: FACET_RECORDS }),
-]);
+beforeEach(() => {
+  answerFetches(createExampleApi(FACET_RECORDS));
+});
 
 const records = createCollection({
   identify: (record: FacetRecord) => record.id,

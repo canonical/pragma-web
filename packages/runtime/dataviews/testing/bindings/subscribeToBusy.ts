@@ -3,6 +3,9 @@
  * or removed under it.
  *
  * @note Impure: observes `root`'s mutations until unsubscribed.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function subscribeToBusy(
   root: Node,

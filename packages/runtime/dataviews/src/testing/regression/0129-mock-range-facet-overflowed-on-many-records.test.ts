@@ -9,23 +9,22 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { requestRest, serveMockApi } from "../../../testing/index.js";
-import { createRestHandlers } from "../../storybook/machines/api/index.js";
-
-const server = serveMockApi([]);
+import answerFetches from "../../../testing/bindings/answerFetches.js";
+import requestRest from "../../../testing/bindings/requestRest.js";
+import { createExampleApi } from "../../../testing/examples/machines/api/index.js";
 
 const RECORD_COUNT = 200_000;
 
-describe("regression 0044 — mock range facet overflowed on many records", () => {
+describe("regression 0129 — mock range facet overflowed on many records", () => {
   it("bounds the cores of two hundred thousand records", async () => {
     // Built within the case, so a run that filters it out pays nothing.
-    server.use(
-      ...createRestHandlers({
-        records: Array.from({ length: RECORD_COUNT }, (_unused, at) => ({
+    answerFetches(
+      createExampleApi(
+        Array.from({ length: RECORD_COUNT }, (_unused, at) => ({
           id: `m${at}`,
           cores: at,
         })),
-      }),
+      ),
     );
     const { body } = await requestRest("live", "size=1&facet=cores");
     expect(body).toMatchObject({

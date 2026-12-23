@@ -3,8 +3,8 @@ import {
   EMPTY_SLICE,
   type Source,
   type SourceDelivery,
-} from "@canonical/dataviews-core";
-import type { Machine } from "../src/storybook/machines/index.js";
+} from "../../src/lib/index.js";
+import type { Machine } from "../examples/index.js";
 import awaitDelivery from "./awaitDelivery.js";
 
 /**

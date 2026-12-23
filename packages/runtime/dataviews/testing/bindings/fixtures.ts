@@ -1,14 +1,16 @@
 /**
- * Fixture data every binding's tests share: `COUNTED_EXACTLY`, the counts
- * block complete local input declares; the operator and facet case tables
- * every executor runs; and the mark and the samples every worded message is
- * called with, which the English sweep reads a message's own words from.
+ * Fixture data for tests: `COUNTED_EXACTLY`, the counts block complete
+ * local input declares; the operator and facet case tables every executor runs; and the mark and the samples every
+ * worded message is called with, which the English sweep reads a message's
+ * own words from. Each helper that builds a fixture — a count, a page, a
+ * delivery, a display status, a stored view — is a file of its own beside
+ * this one.
  */
 
 import type {
   CountCapabilities,
   DataViewsMessages,
-} from "@canonical/dataviews-core";
+} from "../../src/lib/index.js";
 import type {
   FacetCase,
   FacetRecord,

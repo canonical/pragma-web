@@ -1,16 +1,14 @@
 /**
- * Story fixtures for the machine collection: the twelve records and the
- * collection they belong to, and six spare machines whose memory, owner and
- * tags show the operators beyond the machines' own fields. Story-only: this
- * folder is excluded from the package build, and the unit tests take their
- * own collection and pages from `testing/`. Hosts are `example.com` and
- * people are `ex:*` personas, as in the package's tests; each story's source
- * is built by its own factory beside this file.
+ * The example machines: the twelve records and the collection they belong
+ * to, six spare machines whose memory, owner and tags show the operators
+ * beyond the machines' own fields, and the query bar's sixty. Hosts are
+ * `example.com` and people are `ex:*` personas; each example source is built
+ * by its own factory beside this file.
  */
 
-import { createCollection } from "@canonical/dataviews-core";
+import { createCollection } from "../../../src/lib/index.js";
 import buildBarMachines from "./buildBarMachines.js";
-import { MACHINE_NOUN } from "./shared/constants.js";
+import { MACHINE_NOUN } from "./constants.js";
 import type {
   BarMachine,
   Machine,
@@ -18,7 +16,12 @@ import type {
   SpareMachine,
 } from "./types.js";
 
-/** Twelve story machines, every status represented; one story pages them by five. */
+/**
+ * Twelve story machines, every status represented; one story pages them by five.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export const storyMachines = [
   {
     id: "m-01",
@@ -137,6 +140,9 @@ export const storyMachines = [
  * it compares — its default labels, and the identity every machine
  * carries. It is the witness every story's provider is built over and
  * every custom child names.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
@@ -155,13 +161,16 @@ export const machineCollection = createCollection({
   ],
 });
 
-/**
- * Six spare machines: memory in MiB, an owner some have and some do not,
- * and the tags each lists.
- */
 // Annotated, not `as const`: inferred as a tuple of literals, TypeScript 7.1
 // takes the rows' literal types over the collection's `SpareMachine` in
 // `createArraySource`, and the two no longer match.
+/**
+ * Six spare machines: memory in MiB, an owner some have and some do not,
+ * and the tags each lists.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export const spareMachines: readonly SpareMachine[] = [
   {
     id: "s-01",
@@ -193,6 +202,9 @@ export const spareMachines: readonly SpareMachine[] = [
  * The spare machines' collection: a text name, memory measured in MiB and
  * typed in MiB or GiB, whether an owner is set, and a list of tags, each
  * with its label.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export const spareMachineCollection = createCollection({
   identify: (machine: SpareMachine) => machine.id,
@@ -223,13 +235,21 @@ export const spareMachineCollection = createCollection({
   ],
 });
 
-/** The query bar's sixty machines, shaped after MAAS. */
+/**
+ * The query bar's sixty machines, shaped after MAAS.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export const barMachines: readonly BarMachine[] = buildBarMachines();
 
 /**
  * The query bar's machine collection: a status, memory in MiB typed in MiB
  * or GiB, a list of tags, whether an owner is set, the host name and the
  * date it was deployed — one field of each kind.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export const barMachineCollection = createCollection({
   identify: (machine: BarMachine) => machine.id,
@@ -270,7 +290,12 @@ const POOLS = Array.from(
   (_, index) => `ex-pool-${String(index + 1).padStart(2, "0")}`,
 );
 
-/** The query bar's sixty machines, each in the next of twelve pools. */
+/**
+ * The query bar's sixty machines, each in the next of twelve pools.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export const pooledMachines: readonly PooledMachine[] = barMachines.map(
   (machine, index) => ({
     ...machine,
@@ -281,6 +306,9 @@ export const pooledMachines: readonly PooledMachine[] = barMachines.map(
 /**
  * The quick filters' machine collection: the query bar's fields and a pool,
  * one of twelve, more than a filter's panel lists without a search.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export const pooledMachineCollection = createCollection({
   identify: (machine: PooledMachine) => machine.id,

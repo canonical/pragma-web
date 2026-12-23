@@ -5,9 +5,9 @@ import {
   declareCapabilities,
   encodeQuery,
   type Facet,
+  type QuerySourceConfig,
   type Source,
-} from "@canonical/dataviews-core";
-import { QueryClient, QueryObserver } from "@tanstack/query-core";
+} from "../../../../src/lib/index.js";
 import type { ApiScenario, FacetValue } from "../api/index.js";
 import { machineCollection } from "../fixtures.js";
 import type { Machine } from "../types.js";
@@ -121,23 +121,21 @@ const REST_CAPABILITIES = declareCapabilities(machineCollection, {
 });
 
 /**
- * A source over the REST machine endpoint of one scenario, through TanStack
- * Query's own client: the query is written to the endpoint's parameters by
- * the same encoder the location uses, and the answer is mapped onto a page.
- * The client, its cache and its retries are the source's own, as an
- * application's would be; failures are not retried, so a story shows them
- * at once. The client is never mounted: a story needs no refetch on window
- * focus or reconnect, and mounting would subscribe to the window for the
- * page's life.
+ * A source over the REST machine endpoint of one scenario, through the query
+ * client the caller mints observers on: the query is written to the
+ * endpoint's parameters by the same encoder the location uses, and the answer
+ * is mapped onto a page. The client, its cache and its retries stay the
+ * caller's.
  *
  * @note Impure: the source it returns sends requests.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function createRestMachineSource(
   scenario: ApiScenario,
+  createObserver: QuerySourceConfig<Machine>["createObserver"],
 ): Source<Machine> {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
   return createQuerySource<Machine>({
     capabilities: REST_CAPABILITIES,
     queryKey: ["machines", "rest", scenario],
@@ -186,6 +184,6 @@ export default function createRestMachineSource(
         facets: "facets" in body ? readAnsweredFacets(body.facets) : undefined,
       });
     },
-    createObserver: (query) => new QueryObserver(client, query),
+    createObserver,
   });
 }

@@ -1,6 +1,7 @@
+// @vitest-environment jsdom
 import type { Locator } from "playwright/test";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { installResizeObserverStandIn } from "../index.js";
+import installResizeObserverStandIn from "../bindings/installResizeObserverStandIn.js";
 import waitForResizeReport from "./waitForResizeReport.js";
 
 describe("waitForResizeReport", () => {

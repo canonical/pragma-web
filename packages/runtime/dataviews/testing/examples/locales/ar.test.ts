@@ -1,7 +1,7 @@
-import type { DataViewsMessages } from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
-import { MESSAGE_MARK, MESSAGE_SAMPLES } from "../../../testing/index.js";
+import { resolveMessages } from "../../../src/lib/bindings/index.js";
+import type { DataViewsMessages } from "../../../src/lib/index.js";
+import { MESSAGE_MARK, MESSAGE_SAMPLES } from "../../bindings/fixtures.js";
 import ar from "./ar.js";
 
 /** Arabic numbers, as the record writes them. */

@@ -259,3 +259,5 @@ Framework bindings test against the same doubles as the core. They are experimen
 ```ts
 import { createManualSource } from "@canonical/dataviews-core/testing";
 ```
+
+The same entry holds the example machines and workloads every binding's stories show, their sources, and `answerExampleRequest`, which answers a request to the example API with a platform `Response`, so any mock server can serve it.

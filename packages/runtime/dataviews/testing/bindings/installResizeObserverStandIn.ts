@@ -9,6 +9,9 @@ import type { ResizeObserverStandIn } from "./types.js";
  *
  * @returns The way to resize, and to uninstall.
  * @note Impure: replaces `globalThis.ResizeObserver` until uninstalled.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function installResizeObserverStandIn(): ResizeObserverStandIn {
   const original = globalThis.ResizeObserver;

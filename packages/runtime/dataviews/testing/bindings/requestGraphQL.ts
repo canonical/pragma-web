@@ -1,5 +1,5 @@
-import type { ApiScenario } from "../src/storybook/machines/api/index.js";
-import { MACHINES_QUERY_TEXT } from "../src/storybook/machines/api/index.js";
+import type { ApiScenario } from "../examples/machines/api/index.js";
+import { MACHINES_QUERY_TEXT } from "../examples/machines/api/index.js";
 import { MOCK_API_ORIGIN } from "./constants.js";
 import type { MockApiAnswer } from "./types.js";
 
@@ -11,12 +11,10 @@ import type { MockApiAnswer } from "./types.js";
 export default async function requestGraphQL(
   scenario: ApiScenario,
   variables: Readonly<Record<string, unknown>>,
-  signal?: AbortSignal,
 ): Promise<MockApiAnswer> {
   const response = await fetch(
     new URL(`/graphql/${scenario}`, MOCK_API_ORIGIN),
     {
-      signal: signal ?? null,
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

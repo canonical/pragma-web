@@ -1,6 +1,25 @@
-/** Test doubles and file-rule readers for the core and its bindings. */
+/** Test doubles, example records and file-rule readers for the core and its bindings. */
 
 export { default as answerWith } from "./answerWith.js";
+export type {
+  MachineFields,
+  MachineFixture,
+  MachineProvider,
+  MachineProviderConfig,
+  ResizeObserverStandIn,
+} from "./bindings/index.js";
+export {
+  buildMachine,
+  createMachineProvider,
+  createTokenMessages,
+  fakeAnnouncerClock,
+  findEnglish,
+  installPopoverStandIn,
+  installResizeObserverStandIn,
+  machines,
+  standInDialogs,
+  subscribeToBusy,
+} from "./bindings/index.js";
 export { default as buildFailedResult } from "./buildFailedResult.js";
 export { default as buildPage } from "./buildPage.js";
 export { default as buildRefusedResult } from "./buildRefusedResult.js";
@@ -18,6 +37,43 @@ export { default as createStandInPersistor } from "./createStandInPersistor.js";
 export { default as createStandInViewStore } from "./createStandInViewStore.js";
 export { default as declare } from "./declare.js";
 export { default as declareSort } from "./declareSort.js";
+export type {
+  ApiScenario,
+  BarMachine,
+  Machine,
+  RelayClient,
+  SortableField,
+  Workload,
+} from "./examples/index.js";
+export {
+  answerBehind,
+  answerExampleRequest,
+  ar,
+  barMachineCollection,
+  barMachines,
+  buildMachines,
+  createAddressedNavigation,
+  createEmptySource,
+  createFailingSource,
+  createForbiddingSource,
+  createGraphQLMachineSource,
+  createMachineSource,
+  createOneTermSource,
+  createPendingSource,
+  createRestMachineSource,
+  createSourceWithoutCores,
+  createUncountedSource,
+  fr,
+  machineCollection,
+  pooledMachineCollection,
+  pooledMachines,
+  readHostName,
+  spareMachineCollection,
+  spareMachines,
+  storyMachines,
+  storyWorkloads,
+  workloadCollection,
+} from "./examples/index.js";
 export { default as filterStatusBy } from "./filterStatusBy.js";
 export {
   BY_NUMBER,

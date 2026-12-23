@@ -70,6 +70,9 @@ class ToggleEventStandIn extends Event {
  * @note Impure: patches `HTMLElement.prototype` and `Element.prototype`,
  * defines `globalThis.ToggleEvent`, draws open popovers, and adds document
  * listeners.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function installPopoverStandIn(): () => void {
   const records = new WeakMap<Element, PopoverRecord>();

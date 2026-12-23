@@ -1,37 +1,47 @@
 import type { ConcreteRequest } from "relay-runtime";
 import { MACHINES_QUERY_TEXT, MACHINES_QUERY_VARIABLES } from "../api/index.js";
 
+/** One argument, handed the operation's variable of a name. */
+const passVariable = (name: string, variableName: string) =>
+  ({ kind: "Variable", name, variableName }) as const;
+
 /** A scalar selection, as the Relay compiler writes one. */
-const selectScalar = (name: string) => ({
-  alias: null,
-  args: null,
-  kind: "ScalarField",
-  name,
-  storageKey: null,
-});
+const selectScalar = (name: string) =>
+  ({
+    alias: null,
+    args: null,
+    kind: "ScalarField",
+    name,
+    storageKey: null,
+  }) as const;
+
+/** What a linked selection says beyond its name, its type and its selections. */
+type LinkedOptions = {
+  readonly plural?: boolean;
+  readonly args?: readonly ReturnType<typeof passVariable>[] | null;
+};
 
 /** A linked selection, as the Relay compiler writes one. */
-const selectLinked = (
+const selectLinked = <TSelection>(
   name: string,
   concreteType: string,
-  selections: readonly unknown[],
-  { plural = false, args = null }: { plural?: boolean; args?: unknown } = {},
-) => ({
-  alias: null,
-  args,
-  concreteType,
-  kind: "LinkedField",
-  name,
-  plural,
-  selections,
-  storageKey: null,
-});
+  selections: readonly TSelection[],
+  { plural = false, args = null }: LinkedOptions = {},
+) =>
+  ({
+    alias: null,
+    args,
+    concreteType,
+    kind: "LinkedField",
+    name,
+    plural,
+    selections,
+    storageKey: null,
+  }) as const;
 
-const argumentDefinitions = MACHINES_QUERY_VARIABLES.map((name) => ({
-  defaultValue: null,
-  kind: "LocalArgument",
-  name,
-}));
+const argumentDefinitions = MACHINES_QUERY_VARIABLES.map(
+  (name) => ({ defaultValue: null, kind: "LocalArgument", name }) as const,
+);
 
 const machines = selectLinked(
   "machines",
@@ -40,7 +50,7 @@ const machines = selectLinked(
     selectScalar("totalCount"),
     {
       ...selectScalar("facets"),
-      args: [{ kind: "Variable", name: "fields", variableName: "facets" }],
+      args: [passVariable("fields", "facets")],
     },
     selectLinked("pageInfo", "PageInfo", [
       selectScalar("endCursor"),
@@ -63,11 +73,7 @@ const machines = selectLinked(
     ),
   ],
   {
-    args: MACHINES_QUERY_VARIABLES.map((name) => ({
-      kind: "Variable",
-      name,
-      variableName: name,
-    })),
+    args: MACHINES_QUERY_VARIABLES.map((name) => passVariable(name, name)),
   },
 );
 
@@ -102,6 +108,6 @@ const MachinesQuery = {
     operationKind: "query",
     text: MACHINES_QUERY_TEXT,
   },
-} as unknown as ConcreteRequest;
+} as const satisfies ConcreteRequest;
 
 export default MachinesQuery;

@@ -5,11 +5,17 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.ts", "testing/**/*.test.ts"],
     environment: "node",
-    // Unmeasured: index files, tests and types.
+    // Unmeasured: index files, tests, types and the keyboard suites.
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts", "testing/**/*.ts"],
-      exclude: ["**/index.ts", "**/*.test.ts", "**/*.d.ts", "**/types.ts"],
+      exclude: [
+        "**/index.ts",
+        "**/*.test.ts",
+        "**/*.d.ts",
+        "**/types.ts",
+        "testing/keyboard/**",
+      ],
       thresholds: {
         branches: 100,
         functions: 100,

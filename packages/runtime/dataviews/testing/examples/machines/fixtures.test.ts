@@ -1,5 +1,9 @@
-import { resolveLabels } from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
+import {
+  assertInvariant,
+  resolveLabels,
+} from "../../../src/lib/bindings/index.js";
+import { MACHINE_NOUN } from "./constants.js";
 import {
   barMachineCollection,
   barMachines,
@@ -10,7 +14,6 @@ import {
   spareMachines,
   storyMachines,
 } from "./fixtures.js";
-import { MACHINE_NOUN } from "./shared/constants.js";
 
 describe("fixtures", () => {
   describe("storyMachines", () => {
@@ -72,6 +75,11 @@ describe("fixtures", () => {
         operands: [8192],
       });
       expect(schema.findField("tags")).toMatchObject({ multiple: true });
+      expect(
+        spareMachineCollection.identify(
+          assertInvariant(spareMachines.at(0), "six"),
+        ),
+      ).toBe("s-01");
     });
   });
 });

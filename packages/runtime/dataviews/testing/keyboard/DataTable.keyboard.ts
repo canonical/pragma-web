@@ -78,10 +78,7 @@ const TITLES: readonly string[] = [
  * presence is checked, since it is a file another command writes.
  */
 const index = JSON.parse(
-  readFileSync(
-    resolve(import.meta.dirname, "../../storybook-static/index.json"),
-    "utf8",
-  ),
+  readFileSync(resolve("storybook-static/index.json"), "utf8"),
 ) as { readonly entries?: Readonly<Record<string, IndexedStory>> };
 if (index.entries === undefined) {
   throw new Error(

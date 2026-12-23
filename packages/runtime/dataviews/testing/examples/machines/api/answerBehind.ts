@@ -24,6 +24,9 @@ const createLiveRequest = (endpoint: "rest" | "graphql"): Request =>
  * play waits on these answers, never on the clock.
  *
  * @note Impure: sends two requests.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default async function answerBehind(
   endpoint: "rest" | "graphql",

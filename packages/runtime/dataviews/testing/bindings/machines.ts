@@ -8,11 +8,17 @@ import {
   createCollection,
   declareCapabilities,
   type SourceCapabilities,
-} from "@canonical/dataviews-core";
-import { COUNTED_EXACTLY } from "./shared/fixtures.js";
-import type { Machine, MachineFields } from "./types.js";
+} from "../../src/lib/index.js";
+import type { Machine } from "../examples/index.js";
+import { COUNTED_EXACTLY } from "./fixtures.js";
+import type { MachineFields } from "./types.js";
 
-/** The machine collection every test mounts over. */
+/**
+ * The machine collection every test mounts over.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export const machines = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [

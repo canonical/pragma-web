@@ -1,88 +1,80 @@
-import { DEFAULT_WINDOW, EMPTY_SLICE } from "@canonical/dataviews-core";
-import { HttpResponse } from "msw";
+// @vitest-environment jsdom
+
+import { QueryClient, QueryObserver } from "@tanstack/query-core";
 import { describe, expect, it } from "vitest";
-import {
-  answerLiveRequests,
-  answerOverHttp2,
-  awaitDelivery,
-  readFailureReason,
-  serveMockApi,
-} from "../../../../testing/index.js";
+import { DEFAULT_WINDOW, EMPTY_SLICE } from "../../../../src/lib/index.js";
+import answerFetches from "../../../bindings/answerFetches.js";
+import awaitDelivery from "../../../bindings/awaitDelivery.js";
+import readFailureReason from "../../../bindings/readFailureReason.js";
 import createRestMachineSource from "./createRestMachineSource.js";
 
-// Each test answers the one request its source sends its own way.
-const server = serveMockApi([]);
+/** The live endpoint's source, over a client of its own that never retries. */
+const createSource = () => {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return createRestMachineSource(
+    "live",
+    (query) => new QueryObserver(client, query),
+  );
+};
 
 describe("createRestMachineSource", () => {
   it("names the status when a failed answer gives no reason", async () => {
     // Status 599 has no standard text, and over HTTP/2 none is given.
-    answerOverHttp2();
-    answerLiveRequests(server, "rest", () =>
-      HttpResponse.json({}, { status: 599 }),
-    );
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+    answerFetches(() => Response.json({}, { status: 599 }));
+    expect(await readFailureReason(createSource())).toBe(
       "the endpoint answered 599",
     );
   });
 
   it("names the status when a failed answer is not JSON", async () => {
-    answerOverHttp2();
-    answerLiveRequests(
-      server,
-      "rest",
-      () => new HttpResponse("<html>", { status: 599 }),
-    );
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+    answerFetches(() => new Response("<html>", { status: 599 }));
+    expect(await readFailureReason(createSource())).toBe(
       "the endpoint answered 599",
     );
   });
 
   it("gives a failed answer's status text when it gives no reason", async () => {
-    answerLiveRequests(server, "rest", () =>
-      HttpResponse.json({}, { status: 503 }),
+    answerFetches(() =>
+      Response.json({}, { status: 503, statusText: "Service Unavailable" }),
     );
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
-      "Service Unavailable",
-    );
+    expect(await readFailureReason(createSource())).toBe("Service Unavailable");
   });
 
   it("fails an answer that holds no machines rather than showing none", async () => {
-    answerLiveRequests(server, "rest", () => HttpResponse.json({ matched: 1 }));
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+    answerFetches(() => Response.json({ matched: 1 }));
+    expect(await readFailureReason(createSource())).toBe(
       "the endpoint answered without machines",
     );
   });
 
   it("fails an answer that is not JSON at all", async () => {
-    answerLiveRequests(
-      server,
-      "rest",
-      () => new HttpResponse("<html>", { status: 200 }),
-    );
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+    answerFetches(() => new Response("<html>", { status: 200 }));
+    expect(await readFailureReason(createSource())).toBe(
       "the endpoint answered without a JSON object",
     );
   });
 
   it("fails JSON that is not an object, a list included", async () => {
     for (const body of ["oops", []]) {
-      answerLiveRequests(server, "rest", () => HttpResponse.json(body));
-      expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+      answerFetches(() => Response.json(body));
+      expect(await readFailureReason(createSource())).toBe(
         "the endpoint answered without a JSON object",
       );
     }
   });
 
   it("fails machines that are not a list", async () => {
-    answerLiveRequests(server, "rest", () => HttpResponse.json({ items: {} }));
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+    answerFetches(() => Response.json({ items: {} }));
+    expect(await readFailureReason(createSource())).toBe(
       "the endpoint answered without machines",
     );
   });
 
   it("reads the answer's facets, leaving out any of another shape", async () => {
-    answerLiveRequests(server, "rest", () =>
-      HttpResponse.json({
+    answerFetches(() =>
+      Response.json({
         items: [],
         matched: 0,
         total: 12,
@@ -110,7 +102,7 @@ describe("createRestMachineSource", () => {
         },
       }),
     );
-    const delivery = await awaitDelivery(createRestMachineSource("live"), {
+    const delivery = await awaitDelivery(createSource(), {
       requestId: "facets",
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
@@ -135,10 +127,8 @@ describe("createRestMachineSource", () => {
   });
 
   it("reads no facets from an answer whose facets are not an object", async () => {
-    answerLiveRequests(server, "rest", () =>
-      HttpResponse.json({ items: [], facets: "none" }),
-    );
-    const delivery = await awaitDelivery(createRestMachineSource("live"), {
+    answerFetches(() => Response.json({ items: [], facets: "none" }));
+    const delivery = await awaitDelivery(createSource(), {
       requestId: "no-facets",
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
@@ -148,17 +138,17 @@ describe("createRestMachineSource", () => {
   });
 
   it("gives a failed answer's own reason", async () => {
-    answerLiveRequests(server, "rest", () =>
-      HttpResponse.json({ reason: "the fleet is resting" }, { status: 503 }),
+    answerFetches(() =>
+      Response.json({ reason: "the fleet is resting" }, { status: 503 }),
     );
-    expect(await readFailureReason(createRestMachineSource("live"))).toBe(
+    expect(await readFailureReason(createSource())).toBe(
       "the fleet is resting",
     );
   });
 
   it("reads no facets from an answer that carries none", async () => {
-    answerLiveRequests(server, "rest", () => HttpResponse.json({ items: [] }));
-    const delivery = await awaitDelivery(createRestMachineSource("live"), {
+    answerFetches(() => Response.json({ items: [] }));
+    const delivery = await awaitDelivery(createSource(), {
       requestId: "facetless",
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,
@@ -177,8 +167,8 @@ describe("createRestMachineSource", () => {
       owner: "ex:ana",
       note: "Nominal.",
     };
-    answerLiveRequests(server, "rest", () =>
-      HttpResponse.json({
+    answerFetches(() =>
+      Response.json({
         items: [
           machine,
           null,
@@ -188,7 +178,7 @@ describe("createRestMachineSource", () => {
         ],
       }),
     );
-    const delivery = await awaitDelivery(createRestMachineSource("live"), {
+    const delivery = await awaitDelivery(createSource(), {
       requestId: "mixed",
       slice: EMPTY_SLICE,
       window: DEFAULT_WINDOW,

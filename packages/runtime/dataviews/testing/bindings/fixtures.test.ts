@@ -1,5 +1,10 @@
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+/**
+ * The shared fixtures every suite builds from: each one means what its name
+ * says, and the tables are complete, so a suite that reads one is not misled.
+ */
+
 import { describe, expect, it } from "vitest";
+import { resolveMessages } from "../../src/lib/bindings/index.js";
 import {
   COUNTED_EXACTLY,
   FACET_CASES,

@@ -1,10 +1,10 @@
+import { describe, expect, it } from "vitest";
 import {
   DEFAULT_WINDOW,
   type Source,
   type SourceDelivery,
   type SourceRequest,
-} from "@canonical/dataviews-core";
-import { describe, expect, it } from "vitest";
+} from "../../../src/lib/index.js";
 import createPendingSource from "./createPendingSource.js";
 import type { Machine } from "./types.js";
 
@@ -29,5 +29,10 @@ const listDeliveries = (
 describe("createPendingSource", () => {
   it("never answers", () => {
     expect(listDeliveries(createPendingSource())).toEqual([]);
+  });
+
+  it("stops without an answer", () => {
+    const stop = createPendingSource().execute(request, () => {});
+    expect(stop()).toBeUndefined();
   });
 });

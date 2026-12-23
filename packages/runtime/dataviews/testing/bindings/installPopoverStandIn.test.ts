@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import installPopoverStandIn from "./installPopoverStandIn.js";
 
@@ -284,11 +285,11 @@ describe("installPopoverStandIn", () => {
     it("draws an open popover, so its controls take focus", () => {
       const { panel, inside } = createPair();
       panel.showPopover();
-      expect(panel).toBeVisible();
+      expect(getComputedStyle(panel).display).not.toBe("none");
       inside?.focus();
       expect(document.activeElement).toBe(inside);
       panel.hidePopover();
-      expect(panel).not.toBeVisible();
+      expect(getComputedStyle(panel).display).toBe("none");
     });
 
     it("draws one without an id inline, and one in a shadow root there", () => {
@@ -297,7 +298,7 @@ describe("installPopoverStandIn", () => {
       bare.style.setProperty("display", "flex");
       document.body.append(bare);
       bare.showPopover();
-      expect(bare).toBeVisible();
+      expect(getComputedStyle(bare).display).not.toBe("none");
       bare.hidePopover();
       expect(bare.style.getPropertyValue("display")).toBe("flex");
       const host = document.createElement("div");
@@ -375,7 +376,7 @@ describe("installPopoverStandIn", () => {
       );
       expect(listener).not.toHaveBeenCalled();
       // Nor does a popover open at uninstall stay drawn.
-      expect(panel).not.toBeVisible();
+      expect(getComputedStyle(panel).display).toBe("none");
       uninstall = installPopoverStandIn();
     });
 

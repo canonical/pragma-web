@@ -1,4 +1,4 @@
-import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import { assertInvariant } from "../../src/lib/bindings/index.js";
 
 /** Where the focus was as each modal opened, to return it on close. */
 const openers = new WeakMap<HTMLDialogElement, Element | null>();
@@ -58,6 +58,9 @@ const handleEscapeKeyDown = (event: KeyboardEvent): void => {
  *
  * @note Impure: patches `HTMLDialogElement.prototype` and listens on the
  * document.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function standInDialogs(): void {
   if (

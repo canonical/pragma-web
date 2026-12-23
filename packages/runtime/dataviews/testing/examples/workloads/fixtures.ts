@@ -4,10 +4,15 @@
  * it.
  */
 
-import { createCollection } from "@canonical/dataviews-core";
+import { createCollection } from "../../../src/lib/index.js";
 import type { Workload } from "./types.js";
 
-/** Six instances, both types represented. */
+/**
+ * Six instances, both types represented.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
 export const storyWorkloads: readonly Workload[] = [
   {
     id: "w-1",
@@ -44,6 +49,9 @@ export const storyWorkloads: readonly Workload[] = [
 /**
  * The instance collection: `image` is a container's, `cores` a VM's, and
  * `host.region` a nested field of both.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export const workloadCollection = createCollection({
   identify: (workload: Workload) => workload.id,

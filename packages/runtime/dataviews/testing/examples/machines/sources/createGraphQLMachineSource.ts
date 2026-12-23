@@ -5,19 +5,12 @@ import {
   type RelaySourceConfig,
   readSlice,
   type Source,
-} from "@canonical/dataviews-core";
-import {
-  createOperationDescriptor,
-  Environment,
-  type GraphQLSingularResponse,
-  Network,
-  RecordSource,
-  Store,
-} from "relay-runtime";
+} from "../../../../src/lib/index.js";
 import type { ApiScenario } from "../api/index.js";
 import { machineCollection } from "../fixtures.js";
 import type { Machine } from "../types.js";
 import MachinesQuery from "./MachinesQuery.js";
+import type { MachinesFetch, MachinesVariables, RelayClient } from "./types.js";
 
 /**
  * What the GraphQL endpoint executes, and so all the parts may offer: the
@@ -44,39 +37,6 @@ const GRAPHQL_CAPABILITIES = declareCapabilities(machineCollection, {
   pagination: { kind: "cursor", backward: false, durable: false },
   facets: ["status", "cores"],
 });
-
-/** The filter input of a GraphQL `machines` query. */
-type MachineWhere = {
-  readonly status?: readonly string[] | null | undefined;
-  readonly statusIsNone?: readonly string[] | null | undefined;
-  readonly coresGte?: number | null | undefined;
-  readonly coresLte?: number | null | undefined;
-  readonly nameIs?: string | null | undefined;
-  readonly nameIsNot?: string | null | undefined;
-  readonly nameContains?: string | null | undefined;
-  readonly nameNotContains?: string | null | undefined;
-  readonly nameStartsWith?: string | null | undefined;
-  readonly nameEndsWith?: string | null | undefined;
-  readonly regionContains?: string | null | undefined;
-  readonly ownerContains?: string | null | undefined;
-  readonly ownerStartsWith?: string | null | undefined;
-  readonly search?: string | null | undefined;
-};
-
-/** One ordered term of a GraphQL `orderBy`. */
-type MachineOrder = {
-  readonly field: string;
-  readonly direction: "ASC" | "DESC";
-};
-
-/** The variables of the GraphQL `MachinesQuery`. */
-type MachinesVariables = {
-  readonly first: number;
-  readonly after: string | null;
-  readonly where: MachineWhere | null;
-  readonly orderBy: readonly MachineOrder[] | null;
-  readonly facets: readonly string[];
-};
 
 /** The compiled query's type, as the Relay compiler generates it. */
 type MachinesOperation = {
@@ -139,17 +99,18 @@ const readVariables = ({
 };
 
 /**
- * The network one scenario's operations are sent through. The answer is
+ * How one scenario's operations are sent. The answer is
  * read, never trusted. One whose data holds something is passed on with any
  * errors beside it, as the partial answer it is, and Relay stores what it
  * holds. One that is not a JSON object, or whose data holds nothing, fails
  * the fetch in the endpoint's own words — its first error's message, its
  * status, or a sentence of its own — rather than in Relay's.
  *
- * @note Impure: the network it returns sends requests.
+ * @note Impure: the function it returns sends requests.
  */
-const createMachinesNetwork = (scenario: ApiScenario) =>
-  Network.create(async (request, variables) => {
+const createMachinesFetch =
+  (scenario: ApiScenario): MachinesFetch =>
+  async (request, variables) => {
     const response = await fetch(
       new URL(`/graphql/${scenario}`, globalThis.location.href),
       {
@@ -181,7 +142,7 @@ const createMachinesNetwork = (scenario: ApiScenario) =>
       data !== null &&
       Object.values(data).some((value) => value !== null && value !== undefined)
     ) {
-      return body as GraphQLSingularResponse;
+      return { ...body, data: { ...data } };
     }
     const errors = "errors" in body ? body.errors : undefined;
     const [error]: readonly unknown[] = Array.isArray(errors) ? errors : [];
@@ -199,26 +160,27 @@ const createMachinesNetwork = (scenario: ApiScenario) =>
     throw new Error(
       response.ok ? "the endpoint answered without data" : statusReason,
     );
-  });
+  };
 
 /**
  * A source over the GraphQL machine endpoint of one scenario, through a
- * Relay environment of its own: Relay's store is the only cache.
+ * Relay environment built once from the caller's own runtime: Relay's store
+ * is the only cache.
  *
  * @note Impure: the source it returns sends requests.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
  */
 export default function createGraphQLMachineSource(
   scenario: ApiScenario,
+  { createEnvironment, createOperation }: RelayClient,
 ): Source<Machine> {
-  const environment = new Environment({
-    network: createMachinesNetwork(scenario),
-    store: new Store(new RecordSource()),
-  });
   return createRelaySource<MachinesOperation, Machine>({
     capabilities: GRAPHQL_CAPABILITIES,
-    environment,
+    environment: createEnvironment(createMachinesFetch(scenario)),
     buildOperation: (page) =>
-      createOperationDescriptor(MachinesQuery, readVariables(page)),
+      createOperation(MachinesQuery, readVariables(page)),
     readConnection: (data) => data.machines,
   });
 }

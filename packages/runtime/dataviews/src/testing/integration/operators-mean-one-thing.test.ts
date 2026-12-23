@@ -6,33 +6,33 @@
  * without text matches it everywhere.
  */
 
+import { beforeEach, describe, expect, it } from "vitest";
+import answerFetches from "../../../testing/bindings/answerFetches.js";
+import {
+  OPERATOR_CASES,
+  OPERATOR_RECORDS,
+} from "../../../testing/bindings/fixtures.js";
+import requestGraphQL from "../../../testing/bindings/requestGraphQL.js";
+import requestRest from "../../../testing/bindings/requestRest.js";
+import type {
+  OperatorCase,
+  OperatorRecord,
+} from "../../../testing/bindings/types.js";
+import {
+  createExampleApi,
+  type MachinesData,
+} from "../../../testing/examples/machines/api/index.js";
 import {
   createArraySource,
   createCollection,
   DEFAULT_WINDOW,
   EMPTY_SLICE,
   type SourceDelivery,
-} from "@canonical/dataviews-core";
-import { describe, expect, it } from "vitest";
-import {
-  OPERATOR_CASES,
-  OPERATOR_RECORDS,
-  type OperatorCase,
-  type OperatorRecord,
-  requestGraphQL,
-  requestRest,
-  serveMockApi,
-} from "../../../testing/index.js";
-import {
-  createGraphQLHandlers,
-  createRestHandlers,
-  type MachinesData,
-} from "../../storybook/machines/api/index.js";
+} from "../../lib/index.js";
 
-serveMockApi([
-  ...createRestHandlers({ records: OPERATOR_RECORDS }),
-  ...createGraphQLHandlers({ records: OPERATOR_RECORDS }),
-]);
+beforeEach(() => {
+  answerFetches(createExampleApi(OPERATOR_RECORDS));
+});
 
 const records = createCollection({
   identify: (record: OperatorRecord) => record.id,

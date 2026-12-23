@@ -1,27 +1,44 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+// @vitest-environment jsdom
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { assertInvariant } from "../../src/lib/bindings/index.js";
 import standInDialogs from "./standInDialogs.js";
 
-/** A dialog named "Ask", opened by "Open" and closed by "Close". */
-const renderDialog = () => {
-  render(
-    <>
-      <button type="button" commandfor="ask" command="show-modal">
-        Open
-      </button>
-      <dialog id="ask" aria-label="Ask">
-        <button type="button" disabled>
-          Off
-        </button>
-        <button type="button" commandfor="ask" command="close">
-          Close
-        </button>
-        <input aria-label="Name" />
-      </dialog>
-    </>,
+/** The one element a selector finds. */
+const find = <TElement extends HTMLElement>(selector: string): TElement =>
+  assertInvariant(
+    document.querySelector<TElement>(selector),
+    `the page holds ${selector}`,
   );
-  return screen.getByRole<HTMLDialogElement>("dialog", { hidden: true });
+
+/** The button carrying a command. */
+const findButton = (command: "show-modal" | "close"): HTMLButtonElement =>
+  find(`button[command="${command}"]`);
+
+/** Press a key; false when a listener prevented it. */
+const pressKey = (on: EventTarget, key: string): boolean =>
+  on.dispatchEvent(
+    new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+  );
+
+/** A dialog named "Ask", opened by "Open" and closed by "Close". */
+const drawDialog = (): HTMLDialogElement => {
+  document.body.innerHTML = `
+    <button type="button" commandfor="ask" command="show-modal">Open</button>
+    <dialog id="ask" aria-label="Ask">
+      <button type="button" disabled>Off</button>
+      <button type="button" commandfor="ask" command="close">Close</button>
+      <input aria-label="Name" />
+    </dialog>`;
+  return find("dialog");
 };
+
+beforeAll(() => {
+  standInDialogs();
+});
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
 
 describe("standInDialogs", () => {
   it("installs once: a second call keeps the stand-ins", () => {
@@ -31,108 +48,103 @@ describe("standInDialogs", () => {
   });
 
   it("opens from its command, focusing the first enabled control", () => {
-    const dialog = renderDialog();
-    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    const dialog = drawDialog();
+    findButton("show-modal").click();
     expect(dialog.open).toBe(true);
-    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+    expect(document.activeElement).toBe(findButton("close"));
   });
 
   it("focuses the autofocus element first", () => {
-    const dialog = renderDialog();
-    // React focuses `autoFocus` itself and renders no attribute.
-    screen
-      .getByRole("textbox", { name: "Name", hidden: true })
-      .setAttribute("autofocus", "");
+    const dialog = drawDialog();
+    find("input").setAttribute("autofocus", "");
     dialog.showModal();
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
+    expect(document.activeElement).toBe(find("input"));
   });
 
   it("throws when shown while already open", () => {
-    const dialog = renderDialog();
+    const dialog = drawDialog();
     dialog.showModal();
     expect(() => dialog.showModal()).toThrow("The dialog is already open.");
   });
 
   it("closes from its command, returning the focus to the opener", () => {
-    const dialog = renderDialog();
-    const open = screen.getByRole("button", { name: "Open" });
+    const dialog = drawDialog();
+    const open = findButton("show-modal");
     let closes = 0;
     dialog.addEventListener("close", () => {
       closes += 1;
     });
-    fireEvent.click(open);
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    open.click();
+    findButton("close").click();
     expect(dialog.open).toBe(false);
-    expect(open).toHaveFocus();
+    expect(document.activeElement).toBe(open);
     dialog.close();
     expect(closes).toBe(1);
   });
 
   it("leaves the focus on the body when the opener is gone", () => {
-    const dialog = renderDialog();
+    const dialog = drawDialog();
     const opener = document.createElement("button");
     document.body.append(opener);
     opener.focus();
     dialog.showModal();
     opener.remove();
     dialog.close();
-    expect(document.body).toHaveFocus();
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("ignores disabled, prevented and dangling commands", () => {
-    const dialog = renderDialog();
-    const open = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Open",
-    });
+    const dialog = drawDialog();
+    const open = findButton("show-modal");
     open.disabled = true;
-    fireEvent.click(open);
+    open.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(dialog.open).toBe(false);
     open.disabled = false;
     open.addEventListener("click", (event) => event.preventDefault(), {
       once: true,
     });
-    fireEvent.click(open);
+    open.click();
     expect(dialog.open).toBe(false);
     open.setAttribute("commandfor", "nowhere");
-    fireEvent.click(open);
+    open.click();
     open.removeAttribute("commandfor");
-    fireEvent.click(open);
-    fireEvent.click(document);
+    open.click();
+    document.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(dialog.open).toBe(false);
   });
 
   it("does nothing for an open dialog's show-modal, or an unknown command", () => {
-    const dialog = renderDialog();
-    const open = screen.getByRole("button", { name: "Open" });
+    const dialog = drawDialog();
+    const open = findButton("show-modal");
     dialog.showModal();
-    fireEvent.click(open);
+    open.click();
     expect(dialog.open).toBe(true);
     open.setAttribute("command", "toggle");
-    fireEvent.click(open);
+    open.click();
     expect(dialog.open).toBe(true);
   });
 
   it("cancels the open dialog on Escape, unless the cancel is prevented", () => {
-    const dialog = renderDialog();
+    const dialog = drawDialog();
     dialog.showModal();
-    fireEvent.keyDown(document, { key: "a" });
+    pressKey(document, "a");
     expect(dialog.open).toBe(true);
     dialog.addEventListener("cancel", (event) => event.preventDefault(), {
       once: true,
     });
-    expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(false);
+    expect(pressKey(document, "Escape")).toBe(false);
     expect(dialog.open).toBe(true);
-    fireEvent.keyDown(document, { key: "Escape" });
+    pressKey(document, "Escape");
     expect(dialog.open).toBe(false);
   });
 
   it("leaves Escape alone with no dialog open, or once prevented", () => {
-    const dialog = renderDialog();
-    expect(fireEvent.keyDown(document, { key: "Escape" })).toBe(true);
+    const dialog = drawDialog();
+    expect(pressKey(document, "Escape")).toBe(true);
     dialog.showModal();
-    const name = screen.getByRole("textbox", { name: "Name" });
+    const name = find("input");
     name.addEventListener("keydown", (event) => event.preventDefault());
-    fireEvent.keyDown(name, { key: "Escape" });
+    pressKey(name, "Escape");
     expect(dialog.open).toBe(true);
   });
 });

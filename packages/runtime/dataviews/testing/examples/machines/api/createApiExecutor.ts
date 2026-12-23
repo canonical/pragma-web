@@ -3,9 +3,9 @@ import {
   EMPTY_SLICE,
   type Predicate,
   type Slice,
-} from "@canonical/dataviews-core";
+} from "../../../../src/lib/index.js";
 import { API_COLLECTION, SEARCHED_FIELDS } from "./constants.js";
-import type { ApiAnswer, ApiQuery, ApiRecord } from "./types.js";
+import type { ApiExecutor, ApiQuery, ApiRecord } from "./types.js";
 
 /** One query as the slice core executes. */
 const buildSlice = ({
@@ -44,7 +44,7 @@ const buildSlice = ({
  */
 export default function createApiExecutor(
   records: readonly ApiRecord[],
-): (query: ApiQuery, offset: number, limit: number) => ApiAnswer {
+): ApiExecutor {
   const source = createArraySource({
     rows: records,
     collection: API_COLLECTION,

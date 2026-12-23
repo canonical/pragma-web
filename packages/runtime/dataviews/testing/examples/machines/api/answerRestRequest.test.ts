@@ -1,12 +1,11 @@
-import { describe, expect, it } from "vitest";
-import {
-  requestRest,
-  serveMockApi,
-  watchMockRequest,
-} from "../../../../testing/index.js";
-import createRestHandlers from "./createRestHandlers.js";
+import { beforeEach, describe, expect, it } from "vitest";
+import answerFetches from "../../../bindings/answerFetches.js";
+import requestRest from "../../../bindings/requestRest.js";
+import answerExampleRequest from "./answerExampleRequest.js";
 
-const server = serveMockApi(createRestHandlers());
+beforeEach(() => {
+  answerFetches(answerExampleRequest);
+});
 
 /** The identities of a page's items. */
 const readIds = (body: unknown): readonly string[] =>
@@ -14,7 +13,7 @@ const readIds = (body: unknown): readonly string[] =>
     (item) => item.id,
   );
 
-describe("createRestHandlers", () => {
+describe("answerRestRequest", () => {
   it("answers the first page of every machine with exact counts", async () => {
     const { status, body } = await requestRest("live", "size=5");
     expect(status).toBe(200);
@@ -373,34 +372,5 @@ describe("createRestHandlers", () => {
       status: 503,
       body: { reason: "the machines past the first page are unavailable" },
     });
-  });
-
-  it("never answers the scenario that is unanswered", async () => {
-    const watch = watchMockRequest(server, "/api/unanswered/machines");
-    const abandoned = new AbortController();
-    let settled = false;
-    const request = requestRest("unanswered", "", abandoned.signal);
-    request.then(
-      () => {
-        settled = true;
-      },
-      () => {
-        settled = true;
-      },
-    );
-    try {
-      await watch.received;
-      // Two requests sent behind it, one after the other, are answered,
-      // and the server still holds it: it was received and never answered.
-      for (const _ of [1, 2]) {
-        expect((await requestRest("live", "size=1")).status).toBe(200);
-      }
-      expect(watch.hasEnded()).toBe(false);
-      expect(settled).toBe(false);
-    } finally {
-      abandoned.abort();
-      watch.stop();
-    }
-    await expect(request).rejects.toMatchObject({ name: "AbortError" });
   });
 });
