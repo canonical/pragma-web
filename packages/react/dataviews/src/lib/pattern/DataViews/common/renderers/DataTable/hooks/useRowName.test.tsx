@@ -2,7 +2,7 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildMachine,
@@ -70,6 +70,34 @@ describe("useRowName", () => {
       renderHook(() => useRowName(readChannels(), null, applies)).result
         .current,
     ).toEqual({ name: "m-1", fromHeader: false });
+  });
+
+  it("renders nothing again for a replaced record where no column heads the row", () => {
+    const { provider } = createMachineProvider();
+    const host = readProviderHost(provider);
+    const deliver = () =>
+      host.complete(
+        host.refresh(),
+        deliverRows([buildMachine("m-1", "alpha")]),
+      );
+    deliver();
+    const scopes = createRowScopes({
+      answer: provider.store.answer.state,
+      visit: provider.store.visit.state,
+      fields: ["name"],
+    });
+    onTestFinished(scopes.observe());
+    const channels = scopes.readRow("m-1");
+    const before = channels.record.get();
+    let renders = 0;
+    renderHook(() => {
+      renders += 1;
+      return useRowName(channels, null, applies);
+    });
+    renders = 0;
+    act(deliver);
+    expect(channels.record.get()).not.toBe(before);
+    expect(renders).toBe(0);
   });
 
   it("throws for a header whose field no scope observes", () => {

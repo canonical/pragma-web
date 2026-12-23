@@ -42,8 +42,11 @@ export default function useRowName<TRow extends object>(
       headerField !== null &&
       readApplicability(headerField, record) === "applies",
   });
-  // The header's own channel, so the name follows its text on screen.
-  const headerValue = useDataViewsValue(headerChannel ?? channels.record);
+  // The header's own channel, so the name follows its text on screen. With
+  // no header nothing is read, so a replaced record leaves the row as it is.
+  const headerValue = useDataViewsValue(headerChannel ?? channels.record, {
+    select: (value: unknown) => (headerChannel === null ? null : value),
+  });
   if (labelled !== null) {
     return { name: labelled, fromHeader: false };
   }
