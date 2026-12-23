@@ -69,7 +69,7 @@ const search = (page) => new URL(page.url()).search;
 const text = (page, selector) => page.locator(selector).first().textContent();
 const first = (page) => text(page, "tbody tr:first-child > *");
 
-for (const mode of ["load", "shallow"]) {
+for (const mode of ["load"]) {
   await check(
     `3 ${mode}: Back to the entry the page was loaded at`,
     `/${mode}?page=1&size=5`,

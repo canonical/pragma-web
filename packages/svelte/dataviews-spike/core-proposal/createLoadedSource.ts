@@ -1,5 +1,5 @@
-import { spellQueryKey } from "../query/index.js";
 import type { Query } from "../query/index.js";
+import { spellQueryKey } from "../query/index.js";
 import type { SourceDelivery, SourcePage } from "../result/index.js";
 import type { RowRecord } from "../rows/index.js";
 import copyCapabilities from "./copyCapabilities.js";
@@ -19,8 +19,7 @@ export type LoadedSource<TRow extends object = RowRecord> = Source<TRow> & {
 export default function createLoadedSource<
   TRow extends object = RowRecord,
 >(config: {
-  readonly capabilities?: SourceCapabilities | undefined;
-  readonly source?: Source<TRow> | undefined;
+  readonly capabilities: SourceCapabilities;
   readonly loaded: LoadedAnswer<TRow>;
   /** Settles once the framework has loaded again: what tells a refresh apart from one that never ends. */
   readonly reload?: (() => Promise<unknown>) | undefined;
@@ -37,12 +36,8 @@ export default function createLoadedSource<
             failure: { reason: answer.failure, cause: null, transient: null },
           },
   });
-  const own = config.source;
-  const capabilities = own?.capabilities ?? config.capabilities;
-  if (capabilities === undefined) throw new Error("capabilities, or a source");
   let last = config.loaded;
-  /** The answer held; null once an own source was asked, which knows better. */
-  let held: Held | null = read(last);
+  let held: Held = read(last);
   const waiting = new Map<(d: SourceDelivery<TRow>) => void, Waiting>();
 
   /** End a request the reload left unanswered. */
@@ -51,38 +46,27 @@ export default function createLoadedSource<
     { key, answered }: Waiting,
   ): void => {
     if (answered || !waiting.has(deliver)) return;
-    if (held?.key === key) {
+    if (held.key === key) {
       deliver(held.delivery);
       return;
     }
     deliver(
       resolveErrorDelivery(
         new Error("The page loaded is not the one asked for", {
-          cause: `asked for ${key}, loaded ${held?.key}`,
+          cause: `asked for ${key}, loaded ${held.key}`,
         }),
         undefined,
       ),
     );
   };
   return {
-    capabilities: copyCapabilities(capabilities),
-    ...(own?.listRefusals === undefined
-      ? {}
-      : { listRefusals: own.listRefusals }),
-    ...(own?.runAction === undefined ? {} : { runAction: own.runAction }),
+    capabilities: copyCapabilities(config.capabilities),
     readDelivery: (request) =>
-      spellQueryKey(request) === held?.key && request.refresh !== true
+      spellQueryKey(request) === held.key && request.refresh !== true
         ? held.delivery
         : null,
     execute(request: SourceRequest, deliver) {
       const key = spellQueryKey(request);
-      if (
-        own !== undefined &&
-        (key !== held?.key || request.refresh === true)
-      ) {
-        held = null;
-        return own.execute(request, deliver);
-      }
       const entry: Waiting = { key, answered: false };
       waiting.set(deliver, entry);
       if (request.refresh === true && config.reload !== undefined) {
@@ -96,7 +80,7 @@ export default function createLoadedSource<
               }
             },
           );
-      } else if (key === held?.key) {
+      } else if (key === held.key) {
         entry.answered = true;
         deliver(held.delivery);
       }

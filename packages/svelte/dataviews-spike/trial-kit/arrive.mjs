@@ -12,11 +12,7 @@ const server = spawn(process.execPath, ["build/index.js"], {
 await new Promise((resolve) => server.stdout.once("data", resolve));
 const browser = await chromium.launch();
 try {
-  for (const path of [
-    "load?size=5",
-    "shallow?size=5",
-    "shallow?page=1&size=5",
-  ]) {
+  for (const path of ["load?size=5", "load?page=1&size=5"]) {
     let lost = 0;
     const seen = new Set();
     for (let at = 0; at < 20; at += 1) {

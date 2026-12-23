@@ -9,22 +9,12 @@ import type {
   SourceCapabilities,
 } from "@canonical/dataviews-core";
 
-export type KitNavigationConfig = {
-  /**
-   * Move the address without running `load` again, for a page whose source
-   * fetches. Left out, `load` runs on every move and is the one that fetches.
-   */
-  readonly shallow?: boolean | undefined;
-};
-
 /**
  * The address as SvelteKit moves it, on the server and in the browser. Call it
  * while a component initialises. Providers that share an address may each have
  * an adapter of their own.
  */
-export type UseKitNavigation = (
-  config?: KitNavigationConfig,
-) => NavigationAdapter;
+export type UseKitNavigation = () => NavigationAdapter;
 
 export declare const useKitNavigation: UseKitNavigation;
 

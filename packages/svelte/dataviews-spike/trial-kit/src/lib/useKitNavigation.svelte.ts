@@ -29,28 +29,16 @@ const tell = (): void => {
  * The address as SvelteKit 3 moves it. Called while a component initialises;
  * the server reads the request's address.
  */
-export default function useKitNavigation({
-  shallow = false,
-}: {
-  /** Move the address without running `load` again: the source fetches. */
-  readonly shallow?: boolean | undefined;
-} = {}): NavigationAdapter {
+export default function useKitNavigation(): NavigationAdapter {
   /** The newest move this adapter made. */
   let own: Move | null = null;
   let isStarted = false;
-  let standing = page.url.href;
 
   /**
-   * Where the page stands. Its shallow address counts only for an adapter that
-   * writes one, and only on the page's own path: a photo opened over the list
-   * is not the list's address.
+   * Where the page stands. What an application lays over it with a shallow
+   * move, such as a photo, is not the list's address.
    */
-  const readStanding = (): string => {
-    const over = page.shallow?.url;
-    if (!shallow || over === undefined) standing = page.url.href;
-    else if (over.pathname === page.url.pathname) standing = over.href;
-    return standing;
-  };
+  const readStanding = (): string => page.url.href;
   const readUrl = (): string => untrack(() => asked?.href ?? readStanding());
 
   /** Tell the core where the page stands, once nothing is under way. */
@@ -67,14 +55,11 @@ export default function useKitNavigation({
       if (asked === move) settle();
     };
     // Refused by the page or overtaken by another, it ends all the same.
-    goto(move.href, { replace: !move.isPush, reset: false, shallow }).then(
-      end,
-      end,
-    );
+    goto(move.href, { replace: !move.isPush, reset: false }).then(end, end);
   };
   /** Whether a move adds no history entry once another one overtakes it. */
   const isLost = (move: Move): boolean =>
-    move.status === "held" || (!shallow && move.href !== untrack(readStanding));
+    move.status === "held" || move.href !== untrack(readStanding);
 
   // Every way the address moves shows here: a link, Back, `pushState`, and a
   // navigation that ends without moving it.

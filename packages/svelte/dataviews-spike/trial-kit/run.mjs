@@ -25,12 +25,12 @@ const browser = await chromium.launch();
 const context = await browser.newContext();
 context.setDefaultTimeout(4000);
 try {
-  for (const route of ["load", "shallow"]) {
+  for (const route of ["load"]) {
     const page = await context.newPage();
     const requests = [];
     page.on("request", (request) => {
       const url = new URL(request.url());
-      if (/__data|\/rows|\/load|\/shallow/.test(url.pathname))
+      if (/__data|\/rows|\/load/.test(url.pathname))
         requests.push(url.pathname + url.search);
     });
     page.on("pageerror", (error) => console.log("PAGE ERROR", error.message));
@@ -47,7 +47,6 @@ try {
         JSON.stringify({
           address: new URL(page.url()).search,
           "page.url": await text("#url"),
-          "page.shallow": await text("#shallow"),
           loads: await text("#runs"),
           core: await text("#page"),
           pending: await text("#pending"),

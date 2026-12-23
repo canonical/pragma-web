@@ -25,7 +25,6 @@
 
 <p id="runs">{runs}</p>
 <p id="url">{page.url.search}</p>
-<p id="shallow">{page.shallow?.url.search ?? "none"}</p>
 <a id="away" href="/">Away</a>
 <button
   id="modal"
