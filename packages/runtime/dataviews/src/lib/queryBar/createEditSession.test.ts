@@ -13,12 +13,12 @@ describe("createEditSession", () => {
     return editing;
   };
 
-  it("asks for focus on the entry it opens, and not for one open", () => {
+  it("asks for focus on the entry it opens, open already or not", () => {
     const editing = openValue();
     expect(editing.readWish()).toMatchObject({ kind: "item" });
     editing.settleFocus();
     editing.dispatch({ type: "edit", draft, part: "value", typed: "b" });
-    expect(editing.readWish()).toBeNull();
+    expect(editing.readWish()).toMatchObject({ kind: "item" });
     expect(editing.readOpen()).toMatchObject({ part: "value", typed: "b" });
   });
 

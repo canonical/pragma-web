@@ -33,6 +33,14 @@ describe("moveRovingStop", () => {
     expect(moveBy({ key: "ArrowLeft", direction: "rtl" })).toBe("c");
   });
 
+  it("swaps the end of the text an arrow leaves by, right to left", () => {
+    expect(moveBy({ caret: "start", direction: "rtl" })).toBe("a");
+    expect(moveBy({ caret: "end", direction: "rtl" })).toBeNull();
+    const left = { key: "ArrowLeft", direction: "rtl" } as const;
+    expect(moveBy({ ...left, caret: "end" })).toBe("c");
+    expect(moveBy({ ...left, caret: "start" })).toBeNull();
+  });
+
   it("leaves the arrow to a caret that can still move", () => {
     expect(moveBy({ caret: "start" })).toBeNull();
     expect(moveBy({ caret: "inside" })).toBeNull();

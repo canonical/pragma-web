@@ -25,6 +25,7 @@ import {
 } from "@canonical/dataviews-core/testing";
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -51,17 +52,24 @@ import type { DataViewsQueryBarProps } from "./types.js";
 
 /** Every render of a chip, by its id: the render-count test reads them. */
 const chipRenders = vi.hoisted(() => [] as string[]);
-vi.mock("./common/DraftChip/index.js", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("./common/DraftChip/index.js")>();
-  return {
-    ...actual,
-    DraftChip: (props: Parameters<typeof actual.DraftChip>[0]) => {
-      chipRenders.push(props.id);
-      return actual.DraftChip(props);
-    },
-  };
-});
+vi.mock(
+  "../../../../../component/QueryChip/index.js",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../../../../../component/QueryChip/index.js")
+      >();
+    const { Segment, Entry } = actual.QueryChip;
+    const QueryChip = (props: Parameters<typeof actual.QueryChip>[0]) => {
+      chipRenders.push(String(props.id));
+      return actual.QueryChip(props);
+    };
+    return {
+      ...actual,
+      QueryChip: Object.assign(QueryChip, { Segment, Entry }),
+    };
+  },
+);
 
 // Every render of the bar's field: the bar renders it whenever it renders.
 vi.mock(
@@ -1224,6 +1232,16 @@ describe("DataViewsQueryBar", () => {
       );
     });
 
+    it("gives the open lower bound focus as the range's name is pressed", () => {
+      mount({ query: "memory__gte=8192&memory__lte=65536" });
+      const name = screen.getByRole("button", { name: "memory" });
+      fireEvent.click(name);
+      expect(findPart("Lower bound for memory")).toHaveFocus();
+      act(() => name.focus());
+      fireEvent.click(name);
+      expect(findPart("Lower bound for memory")).toHaveFocus();
+    });
+
     it("removes both bounds at once, by the remove control or Delete", async () => {
       const { provider } = mount({
         query: "memory__gte=8192&memory__lte=65536&pool=gpu",
@@ -1303,7 +1321,7 @@ describe("DataViewsQueryBar", () => {
         { field: "memory", operator: "gte", operands: [1024] },
       ]);
       await waitFor(() => expect(readStatus()).toContain(`Removed ${RANGE}.`));
-      // Where neither pressed bound stands, nothing is removed.
+      // Where a bound changed since, what goes is the range now shown.
       act(() => {
         readProviderHost(provider).setPredicate({
           field: "memory",
@@ -1331,7 +1349,9 @@ describe("DataViewsQueryBar", () => {
         });
       });
       fireEvent.click(range);
-      expect(readFilter(provider)).toHaveLength(3);
+      expect(readFilter(provider)).toEqual([
+        { field: "memory", operator: "gte", operands: [2048] },
+      ]);
     });
   });
 
@@ -2363,6 +2383,21 @@ describe("DataViewsQueryBar", () => {
   });
 
   describe("keys and focus", () => {
+    it("moves focus to the other clause's field as one of two on a field is removed", async () => {
+      mount({ query: "memory__lte=8192&memory__lte__1=1024" });
+      const [, second] = screen.getAllByRole("button", {
+        name: /^Remove memory/,
+      });
+      if (second === undefined) throw new Error("two clauses apply");
+      act(() => second.focus());
+      fireEvent.click(second);
+      expect(screen.getByRole("button", { name: "memory" })).toHaveFocus();
+      fireEvent.keyDown(document.activeElement ?? document.body, {
+        key: "Delete",
+      });
+      expect(findEntry()).toHaveFocus();
+    });
+
     it("commits the highlighted option when focus leaves", async () => {
       const { provider } = mount({ query: "status=deployed" });
       fireEvent.click(await screen.findByRole("button", { name: "is" }));
@@ -2375,6 +2410,21 @@ describe("DataViewsQueryBar", () => {
       fireEvent.blur(operator, {
         relatedTarget: screen.getByRole("button", { name: "Elsewhere" }),
       });
+      expect(readFilter(provider)).toEqual([
+        { field: "status", operator: "isNone", operands: ["deployed"] },
+      ]);
+    });
+
+    it("commits the highlighted option when the bar's own entry is pressed", async () => {
+      const { provider } = mount({ query: "status=deployed" });
+      fireEvent.click(await screen.findByRole("button", { name: "is" }));
+      const operator = findPart("Operator for status");
+      press(operator, "ArrowDown");
+      fireEvent.pointerDown(findEntry());
+      act(() => findEntry().focus());
+      fireEvent.pointerUp(findEntry());
+      fireEvent.click(findEntry());
+      await waitFor(() => expect(queryPart("Operator for status")).toBeNull());
       expect(readFilter(provider)).toEqual([
         { field: "status", operator: "isNone", operands: ["deployed"] },
       ]);
@@ -2586,7 +2636,7 @@ describe("DataViewsQueryBar", () => {
       await waitFor(() => expect(findChip("pool")).toBeNull());
     });
 
-    it("gives focus taken back into the bar after a blur back to the page", async () => {
+    it("keeps focus taken back into the bar as the clause it left closes", async () => {
       mount({ query: "status=deployed" });
       fireEvent.click(await screen.findByRole("button", { name: "deployed" }));
       const value = findPart("Value for status");
@@ -2597,9 +2647,7 @@ describe("DataViewsQueryBar", () => {
         findEntry().focus();
       });
       await waitFor(() => expect(queryPart("Value for status")).toBeNull());
-      expect(screen.getByTestId("bar").contains(document.activeElement)).toBe(
-        false,
-      );
+      expect(findEntry()).toHaveFocus();
     });
 
     it("applies an open draft when another chip's part is pressed, then opens that part", async () => {
@@ -2619,15 +2667,18 @@ describe("DataViewsQueryBar", () => {
       });
     });
 
-    it("leaves Enter to an input method while it composes", async () => {
-      const { provider } = mount();
-      type(findEntry(), "web");
-      press(findEntry(), "Enter", { isComposing: true });
-      expect(provider.store.query.state.get().slice.search).toBeNull();
-      const operator = await startOn("status");
-      press(operator, "Enter", { isComposing: true });
-      expect(findPart("Operator for status")).toBeInTheDocument();
-    });
+    it.each([{ isComposing: true }, { keyCode: 229 }])(
+      "leaves Enter to an input method that marks it %o",
+      async (mark) => {
+        const { provider } = mount();
+        type(findEntry(), "web");
+        press(findEntry(), "Enter", mark);
+        expect(provider.store.query.state.get().slice.search).toBeNull();
+        const operator = await startOn("status");
+        press(operator, "Enter", mark);
+        expect(findPart("Operator for status")).toBeInTheDocument();
+      },
+    );
 
     it("reads a value typed exactly when focus leaves, and ends a draft when the search chip is pressed", async () => {
       const { provider } = mount({ query: "status=deployed&q=web" });
@@ -2684,6 +2735,20 @@ describe("DataViewsQueryBar", () => {
         ).toHaveTextContent("Loading suggestions"),
       );
       expect(screen.queryByText("No matches")).toBeNull();
+    });
+
+    it("says there are no matches again as Down opens the list Escape closed", async () => {
+      mount();
+      const operator = await startOn("status");
+      type(operator, "zzz");
+      const region = document.querySelector('.ds.query-input [role="status"]');
+      expect(region).toHaveTextContent("No matches");
+      press(operator, "Escape");
+      expect(operator).toHaveAttribute("aria-expanded", "false");
+      expect(region).toBeEmptyDOMElement();
+      press(operator, "ArrowDown");
+      expect(operator).toHaveAttribute("aria-expanded", "true");
+      expect(region).toHaveTextContent("No matches");
     });
 
     it("says nothing of no matches while a search is typed", async () => {
@@ -3031,6 +3096,27 @@ describe("DataViewsQueryBar", () => {
       expect(findEntry()).toHaveFocus();
     });
 
+    it("moves focus to the entry after Merge, and leaves it on the summary", () => {
+      const query = "status=deployed&status__isAny__1=ready";
+      mount({ query });
+      resizeBar(320);
+      const findMerge = () =>
+        screen.getByRole("button", { name: "Merge the status filters" });
+      act(() => findMerge().focus());
+      fireEvent.click(findMerge());
+      expect(findEntry()).toHaveFocus();
+      cleanup();
+      mount({ query });
+      resizeBar(320);
+      const summary = screen.getByRole("button", {
+        name: "Filters, 2 applied",
+      });
+      act(() => summary.focus());
+      // A press by mouse leaves focus where it was.
+      fireEvent.click(findMerge());
+      expect(summary).toHaveFocus();
+    });
+
     it("moves the stop and focus in a chip to the entry as it narrows", async () => {
       mount({ query: "status=deployed" });
       const field = await screen.findByRole("button", { name: "status" });
@@ -3220,6 +3306,40 @@ describe("DataViewsQueryBar", () => {
       await waitFor(() => expect(queryPart("Operator for status")).toBeNull());
       fireEvent.click(word);
       expect(findChip("status is ready")).not.toBeNull();
+    });
+
+    it("keeps focus as an emptied panel removes the chip focus goes to", async () => {
+      render(
+        <DataViews provider={provider("memory__gte=1024")}>
+          <DataViewsQueryBar
+            quickFilters={[{ field: "memory", arrangement: "button" }]}
+          />
+        </DataViews>,
+      );
+      const from = screen.getByRole("textbox", {
+        hidden: true,
+        name: "memory from",
+      });
+      fireEvent.click(screen.getByRole("button", { name: /^memory, 1/ }));
+      await waitFor(() => expect(from).toHaveFocus());
+      fireEvent.change(from, { target: { value: "" } });
+      act(() => screen.getByRole("button", { name: /^Remove memory/ }).focus());
+      expect(findChip(/^memory/)).toBeNull();
+      expect(findEntry()).toHaveFocus();
+    });
+
+    it("keeps focus on a quick filter's word pressed with a clause open", async () => {
+      render(
+        <DataViews provider={provider()}>
+          <DataViewsQueryBar quickFilters={["status"]} />
+        </DataViews>,
+      );
+      await startOn("pool");
+      const all = screen.getByRole("button", { name: "All" });
+      act(() => all.focus());
+      fireEvent.click(all);
+      await waitFor(() => expect(queryPart("Operator for pool")).toBeNull());
+      expect(all).toHaveFocus();
     });
 
     it("says why a quick filter's typed value cannot apply", async () => {

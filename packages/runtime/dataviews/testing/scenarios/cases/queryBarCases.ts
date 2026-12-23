@@ -1,6 +1,6 @@
 /** The query bar's cases: clauses, focus, quick filters and the narrow form. */
 
-import { HOSTS, POOLS, QUERY_BAR, ZONES } from "./fixtures.js";
+import { HOSTS, MACHINES, POOLS, QUERY_BAR, ZONES } from "./fixtures.js";
 import type { ScenarioCase } from "./types.js";
 
 /** Dates a field offers by name, each settled when it is chosen. */
@@ -1089,6 +1089,26 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
     },
   },
   {
+    id: "BAR.LIST.6",
+    title: "Page Down and Page Up stop at the ends of the list",
+    part: "QueryBar",
+    given: { records: MACHINES, parts: QUERY_BAR },
+    steps: [
+      { focus: ["combobox", "Filter records"] },
+      { key: "PageDown" },
+      { key: "PageDown" },
+      { key: "Enter" },
+      { check: { controls: [["combobox", "Operator for cores"]] } },
+      { key: "Escape" },
+      { key: "Escape" },
+      { key: "PageDown" },
+      { key: "PageUp" },
+      { key: "PageUp" },
+      { key: "Enter" },
+    ],
+    expect: { controls: [["combobox", "Operator for name"]] },
+  },
+  {
     id: "INPUT.LIST.1",
     title:
       "The entry's list opens on focus and closes on leaving, choosing nothing",
@@ -1185,7 +1205,7 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
   {
     id: "BAR.FOCUS.3",
     title:
-      "Pressing a range's field while its lower bound is open leaves the bound open and focus on the field",
+      "Pressing a range's field while its lower bound is open puts focus in that bound",
     part: "QueryBar",
     given: {
       records: HOSTS,
@@ -1197,10 +1217,7 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
       { check: { focus: ["combobox", "Lower bound for memory"] } },
       { press: ["button", "memory"] },
     ],
-    expect: {
-      focus: ["button", "memory"],
-      controls: [["combobox", "Lower bound for memory"]],
-    },
+    expect: { focus: ["combobox", "Lower bound for memory"] },
   },
   {
     id: "BAR.FOCUS.4",
@@ -1248,6 +1265,38 @@ export const BAR_FOCUS_CASES: readonly ScenarioCase[] = [
       { key: "ArrowRight" },
     ],
     expect: { focus: ["combobox", "Filter records"] },
+  },
+  {
+    id: "BAR.KEYS.9",
+    title: "Where text runs right to left, the arrows go the way they point",
+    part: "QueryBar",
+    given: { records: HOSTS, url: "pool=gpu&status=ready", parts: QUERY_BAR },
+    steps: [
+      { focus: ["combobox", "Filter records"] },
+      { key: "ArrowRight", direction: "rtl" },
+      { check: { focus: ["button", "status"] } },
+      { key: "ArrowRight", direction: "rtl" },
+      { check: { focus: ["button", "pool"] } },
+      { key: "ArrowLeft", direction: "rtl" },
+      { key: "ArrowLeft", direction: "rtl" },
+      { check: { focus: ["combobox", "Filter records"] } },
+      { type: "po", on: ["combobox", "Filter records"] },
+      { key: "ArrowRight", direction: "rtl" },
+    ],
+    expect: { focus: ["combobox", "Filter records"] },
+  },
+  {
+    id: "BAR.KEYS.8",
+    title: "An arrow with Ctrl, Meta or Alt on a chip does nothing",
+    part: "QueryBar",
+    given: { records: HOSTS, url: "pool=gpu&status=ready", parts: QUERY_BAR },
+    steps: [
+      { focus: ["button", "status"] },
+      { key: "ArrowLeft", modified: true },
+      { check: { focus: ["button", "status"] } },
+      { key: "ArrowRight", modified: true },
+    ],
+    expect: { focus: ["button", "status"] },
   },
   {
     id: "BAR.KEYS.6",

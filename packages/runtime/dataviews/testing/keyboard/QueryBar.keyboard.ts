@@ -341,14 +341,14 @@ test.describe("QueryBar, in Chromium", () => {
     const chips = await readChips(page);
     await page.keyboard.press("Backspace");
     const last = page.locator("#storybook-root .ds.query-chip").last();
-    await expect(last.locator("[data-part=field]")).toBeFocused();
+    await expect(last.locator("[data-control$=':field']")).toBeFocused();
     await page.keyboard.press("Backspace");
     expect(await readChips(page)).toEqual(chips.slice(0, -1));
     await expect(
       page
         .locator("#storybook-root .ds.query-chip")
         .last()
-        .locator("[data-part=field]"),
+        .locator("[data-control$=':field']"),
     ).toBeFocused();
     // With none left, focus is on the entry.
     for (const _ of chips.slice(0, -1)) await page.keyboard.press("Backspace");
@@ -369,7 +369,7 @@ test.describe("QueryBar, in Chromium", () => {
       page
         .locator("#storybook-root .ds.query-chip")
         .first()
-        .locator("[data-part=field]"),
+        .locator("[data-control$=':field']"),
     ).toBeFocused();
   });
 
@@ -638,6 +638,25 @@ test.describe("QueryBar, in Chromium", () => {
     await expect
       .poll(() => readChips(page))
       .toEqual(["memory at least 64\u00a0GiB and at most 128\u00a0GiB"]);
+  });
+
+  test("where text runs right to left, Right goes to the chip on the right and Left back", async ({
+    page,
+  }) => {
+    await openStory(page, `${QUERY_BAR}--several-values`);
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+    const entry = findEntry(page);
+    const chip = page.getByRole("button", { name: "status", exact: true });
+    await entry.focus();
+    const held = await chip.boundingBox();
+    const typed = await entry.boundingBox();
+    expect(held?.x).toBeGreaterThan(typed?.x ?? Number.POSITIVE_INFINITY);
+    await page.keyboard.press("ArrowRight");
+    await expect(chip).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(entry).toBeFocused();
   });
 
   test("F19: a range is one chip; each bound edits in place, and removal takes both", async ({

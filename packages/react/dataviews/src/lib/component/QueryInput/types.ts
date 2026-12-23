@@ -76,13 +76,16 @@ type OwnProps = {
   /** Shown while nothing is typed and no chip is held. */
   placeholder?: string | undefined;
   /** The suggestions, in order. */
-  options?: QueryInputOption[] | undefined;
-  /** Called with an option's id when it is chosen. */
+  options?: readonly QueryInputOption[] | undefined;
+  /** Whether the suggestions show, under the entry that holds the stop. */
+  open?: boolean | undefined;
+  /** The id of the option highlighted, which the host's keys move. */
+  highlighted?: string | undefined;
+  /** Called with an option's id when it is pressed. */
   onOptionSelect?: ((optionId: string) => void) | undefined;
   /**
-   * Called with the highlighted option's id as the highlight moves, and with
-   * undefined once nothing is highlighted, so a host can commit it on Tab or
-   * blur.
+   * Called with the id of the option the pointer moves over, and with
+   * undefined once it leaves the list.
    */
   onHighlightChange?: ((optionId: string | undefined) => void) | undefined;
   /** Shown in the suggestions when there are no options. */
@@ -91,10 +94,11 @@ type OwnProps = {
   footer?: string | undefined;
   /** Disables the field. */
   disabled?: boolean | undefined;
-  /** The roving item that holds the toolbar's tab stop. Left out, QueryInput keeps it. */
+  /**
+   * The control that holds the toolbar's tab stop, by its `data-control` id:
+   * the entry's own is `entry`, which holds it by default.
+   */
   activeItem?: string | undefined;
-  /** Called with the item id when the tab stop moves. */
-  onActiveItemChange?: ((itemId: string) => void) | undefined;
   /**
    * Called with the number of chips the unfocused field hides; returns their
    * words, such as "+3 more", from the host's messages. Required with chips.

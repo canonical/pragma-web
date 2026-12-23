@@ -41,9 +41,9 @@ describe("QueryChip (hydration)", () => {
     return { container, error, onRecoverableError, unmount };
   };
 
-  it("hydrates, then renders its Entry as its one item, taking no focus", () => {
+  it("hydrates, then renders its Entry at the stop, taking no focus", () => {
     const { container, error, onRecoverableError, unmount } = hydrate(
-      <RovingProvider activeItem="chip:entry" onActiveItemChange={vi.fn()}>
+      <RovingProvider activeItem="chip:entry">
         <Component
           id="chip"
           label="status is"
@@ -65,7 +65,7 @@ describe("QueryChip (hydration)", () => {
       "status is",
     );
     const input = container.querySelector("input");
-    expect(input).toHaveAttribute("data-roving-item", "chip:entry");
+    expect(input).toHaveAttribute("data-control", "chip:entry");
     expect(input).toHaveAttribute("tabindex", "0");
     expect(input).not.toHaveFocus();
     expect(container.querySelector("button.remove")).toBeEnabled();

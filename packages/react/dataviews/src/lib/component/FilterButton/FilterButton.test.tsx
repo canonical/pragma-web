@@ -332,6 +332,23 @@ describe("FilterButton", () => {
       expect(elsewhere).toHaveFocus();
     });
 
+    it("leaves focus where the press that closed it moved it", async () => {
+      render(
+        <>
+          <FilterButton label="Status">{options}</FilterButton>
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Status" }));
+      await flushToggle();
+      // The press takes no focus, so the panel holds it as it closes.
+      const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
+      fireEvent.pointerUp(elsewhere);
+      act(() => elsewhere.focus());
+      await flushToggle();
+      expect(elsewhere).toHaveFocus();
+    });
+
     it("runs the consumer's onClick first, whose preventDefault cancels the toggle", async () => {
       const onClick = vi.fn((event: { preventDefault: () => void }) =>
         event.preventDefault(),

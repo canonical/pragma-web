@@ -1,16 +1,13 @@
 import {
   Children,
-  type FocusEvent,
   Fragment,
   isValidElement,
   type ReactElement,
   type ReactNode,
-  type Ref,
-  useCallback,
   useId,
 } from "react";
 import { useRovingItem, useRovingStop } from "../../../common/index.js";
-import { useIsHydrated, useMergedRef } from "../../../hooks/index.js";
+import { useIsHydrated } from "../../../hooks/index.js";
 import { Entry, Segment, type SegmentProps } from "../common/index.js";
 import type { QueryChipFault } from "../common/types.js";
 import type { UseQueryChipProps, UseQueryChipResult } from "./types.js";
@@ -42,12 +39,11 @@ const isEntry = (node: ReactNode): node is ReactElement<QueryChipFault> =>
 
 /**
  * Works out what a query chip renders from its parts: checks the
- * composition, finds the chip's one toolbar item, gives each part its role
- * and description ids, and builds the group and the remove control.
+ * composition, gives each part its role and description ids, and builds the
+ * group and the remove control.
  *
  * @returns The parts with their context, the plain-text descriptions, and
  * the group's and the remove control's props.
- * @note Impure: claims the roving stop when a part takes focus.
  */
 export default function useQueryChip(
   ...[
@@ -60,26 +56,22 @@ export default function useQueryChip(
       onRemove,
       removeHref,
       removeLabel,
-      ref,
     } = {},
   ]: UseQueryChipProps
 ): UseQueryChipResult {
   const isMounted = useIsHydrated();
   const baseId = useId();
   const parts = listParts(children);
-  const rovingContext = useRovingStop();
-  const isRoving = rovingContext !== undefined;
+  const isRoving = useRovingStop() !== undefined;
   const entryCount = parts.filter((part) => isEntry(part.node)).length;
   const hasEntry = entryCount > 0;
   const firstPart = parts.find((part) => isSegment(part.node));
   const isInteractive =
     hasEntry ||
     parts.some((part) => isSegment(part.node) && part.node.props.onActivate);
-  // A read-only chip's one toolbar item is its remove control; a disabled
-  // chip has none.
-  const removeItem = useRovingItem({
-    id: isRoving && !isInteractive && !disabled ? `${id}:remove` : undefined,
-  });
+  // A read-only chip's one toolbar item. An interactive chip's stays out of
+  // the tab order: the host's Delete key is its keyboard path.
+  const removeItem = useRovingItem(`${id}:remove`);
 
   if (isInteractive && !isRoving) {
     throw new Error(
@@ -147,29 +139,6 @@ export default function useQueryChip(
       : isRemoveFocusable &&
         (isFault(part) || (isRefused && part === firstPart));
 
-  // Focus on any of the chip's parts, by pointer too, gives the chip's one
-  // item the stop.
-  const itemId = hasEntry
-    ? `${id}:entry`
-    : isInteractive
-      ? `${id}`
-      : `${id}:remove`;
-  const claimChipStop = () => {
-    if (rovingContext && !disabled && rovingContext.activeItem !== itemId) {
-      rovingContext.setActiveItem(itemId);
-    }
-  };
-  const removeRoving = isMounted ? removeItem : undefined;
-  // The chip's root is a member of the composite, so focus on any of its
-  // parts counts as inside it.
-  const registerMember = rovingContext?.registerMember;
-  const attachRoot = useCallback(
-    (node: HTMLSpanElement) =>
-      registerMember ? registerMember(node) : undefined,
-    [registerMember],
-  );
-  const rootRef = useMergedRef(attachRoot, { ref });
-
   return {
     parts: parts.map((part) => ({
       key: part.key,
@@ -178,12 +147,6 @@ export default function useQueryChip(
         id,
         isMounted,
         disabled,
-        // The toolbar item is the Entry while there is one, else the first
-        // Segment of an interactive chip.
-        isItem:
-          isRoving &&
-          !disabled &&
-          (hasEntry ? isEntry(part.node) : isInteractive && part === firstPart),
         isRefusedReason: isRefused && part === firstPart,
         descriptionId: findDescriptionId(part),
         // Only a first Segment that takes focus speaks the faults.
@@ -208,36 +171,14 @@ export default function useQueryChip(
       ? {
           role: "group",
           "aria-label": label,
-          // The item claims the stop itself; any other part claims it here.
-          onFocus: (event: FocusEvent<HTMLElement>) => {
-            if (
-              (event.target as HTMLElement).dataset["rovingItem"] !== itemId
-            ) {
-              claimChipStop();
-            }
-          },
         }
       : {},
-    rootRef,
     removeProps: {
-      ...removeRoving,
-      // An interactive chip's remove control stays out of the tab order: the
-      // host's Delete key is its keyboard path.
-      tabIndex:
-        removeRoving?.tabIndex ?? (isMounted && isRoving ? -1 : undefined),
+      ...(isMounted ? removeItem : undefined),
       className: "remove",
       "aria-label": removeLabel,
       "aria-describedby": removeDescribedBy,
-      // A read-only chip's remove control is its item, which claims the
-      // stop itself; an interactive chip's claims it for the item.
-      onFocus: (event) => {
-        if (removeRoving) removeRoving.onFocus(event);
-        else claimChipStop();
-      },
-      onClick: (event) => {
-        removeRoving?.onClick(event);
-        onRemove?.(event);
-      },
+      onClick: (event) => onRemove?.(event),
     },
     isRemoveLink: removeHref !== undefined && !disabled,
     isRemoveInert: disabled || !isMounted,

@@ -9,7 +9,6 @@ import {
   it,
   vi,
 } from "vitest";
-import useSuggestions from "../../hooks/useSuggestions.js";
 import type { QueryInputOption } from "../types.js";
 import Suggestions from "./Suggestions.js";
 
@@ -22,7 +21,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const OPTIONS: QueryInputOption[] = [{ id: "status", label: "status" }];
 
-/** The suggestions with their combobox, open or closed. */
+/** The suggestions beside the entry they hang under, open or closed. */
 const Harness = ({
   isOpen,
   loading = false,
@@ -31,35 +30,28 @@ const Harness = ({
   isOpen: boolean;
   loading?: boolean;
   options?: QueryInputOption[];
-}) => {
-  const suggestions = useSuggestions(
-    options,
-    "",
-    true,
-    "q",
-    { current: null },
-    { loading, hasEmptyText: true, hasFooter: true },
-  );
-  return (
-    <>
-      <input
-        {...suggestions.getEntryProps("own", { "aria-label": "Filter" })}
-      />
-      <Suggestions
-        anchorName={suggestions.anchorName}
-        footerId={suggestions.footerId}
-        getMenuProps={suggestions.getMenuProps}
-        getItemProps={suggestions.getItemProps}
-        isOpen={isOpen}
-        label="Filter"
-        options={options}
-        loading={loading}
-        emptyText="No matches"
-        footer="Separate values with commas"
-      />
-    </>
-  );
-};
+}) => (
+  <>
+    <input
+      role="combobox"
+      aria-label="Filter"
+      aria-controls="q-listbox"
+      aria-expanded={isOpen}
+    />
+    <Suggestions
+      anchorName="--query-input-q"
+      listboxId="q-listbox"
+      footerId="q-footer"
+      readOptionId={(id) => `q-option-${id}`}
+      isOpen={isOpen}
+      label="Filter"
+      options={options}
+      loading={loading}
+      emptyText="No matches"
+      footer="Separate values with commas"
+    />
+  </>
+);
 
 describe("Suggestions", () => {
   it("names the held option as current, and keeps it unavailable", () => {

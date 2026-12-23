@@ -9,7 +9,6 @@ describe("QueryChip Context", () => {
     expect(result.current).toEqual({
       isMounted: false,
       disabled: false,
-      isItem: false,
       isRefusedReason: false,
       faultIds: [],
     });

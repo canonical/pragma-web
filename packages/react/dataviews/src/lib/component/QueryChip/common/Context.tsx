@@ -9,7 +9,6 @@ import type { QueryChipPartContextValue } from "./types.js";
 const Context = createContext<QueryChipPartContextValue>({
   isMounted: false,
   disabled: false,
-  isItem: false,
   isRefusedReason: false,
   faultIds: [],
 });

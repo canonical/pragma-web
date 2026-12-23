@@ -1,138 +1,65 @@
 /**
- * One applied clause's chip: what it reads from the query state, and what
- * it hands the bar.
+ * One clause's chip: what it draws of the bar's clause, and the commands its
+ * controls run.
  */
-import type {
-  QueryPredicateClause,
-  QuerySearchClause,
-} from "@canonical/dataviews-core/bindings";
-import {
-  createMachineProvider,
-  installPopoverStandIn,
-} from "@canonical/dataviews-core/testing";
+import type { QueryBar } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { QueryInput } from "../../../../../../../component/QueryInput/index.js";
-import { QueryChips } from "../../../../../../../group/QueryChips/index.js";
+import { useRef } from "react";
+import { describe, expect, it } from "vitest";
+import { RovingProvider } from "../../../../../../../common/index.js";
+import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import DataViews from "../../../../../Provider.js";
+import { useQueryBar } from "../../hooks/index.js";
 import QueryBarChip from "./QueryBarChip.js";
-import type { QueryBarChipProps } from "./types.js";
 
-let uninstall: () => void;
-beforeAll(() => {
-  uninstall = installPopoverStandIn();
-});
-afterAll(() => uninstall());
-
-const running: QueryPredicateClause = {
-  kind: "predicate",
-  id: "status__isAny__0",
-  refs: [{ field: "status", operator: "isAny", nth: 0 }],
-  predicate: { field: "status", operator: "isAny", operands: ["running"] },
-  condition: "inclusion",
-};
-
-const search: QuerySearchClause = {
-  kind: "search",
-  id: "search",
-  refs: [],
-  search: "web",
-};
-
-/** The chip over a provider standing on a query, inside a field. */
-const mount = (
-  clause: QueryPredicateClause | QuerySearchClause,
-  query: string,
-  props: Partial<QueryBarChipProps> = {},
-  native: Readonly<Record<string, string>> = {},
-) => {
-  const handlers = {
-    onActivate: vi.fn(),
-    onRemove: vi.fn(),
-    onTypedChange: vi.fn(),
-    onEntryKeyDown: vi.fn(),
-  };
-  const fixture = createMachineProvider({
-    initialState: { query },
-  });
-  const Chip = () => {
-    const group = fixture.provider.store.query;
+/** The chip of one clause of a bar standing on a query. */
+const mount = (query: string, id: string) => {
+  const { provider } = createMachineProvider({ initialState: { query } });
+  const bars: QueryBar[] = [];
+  const Host = () => {
+    const rootRef = useRef<HTMLDivElement>(null);
+    const { machine } = useQueryBar(rootRef, useDataViewsRoot("Host"));
+    bars.push(machine);
     return (
-      <QueryInput
-        label="Filter"
-        value=""
-        onValueChange={() => undefined}
-        hiddenLabel={String}
-      >
-        <QueryChips label="Applied filters">
-          <QueryBarChip
-            clause={clause}
-            group={group}
-            edit={null}
-            {...handlers}
-            {...props}
-            {...native}
-          />
-        </QueryChips>
-      </QueryInput>
+      <div ref={rootRef} data-testid="bar">
+        <RovingProvider activeItem="entry">
+          <QueryBarChip id={id} bar={machine} title="Mine" className="mine" />
+        </RovingProvider>
+      </div>
     );
   };
   render(
-    <DataViews provider={fixture.provider}>
-      <Chip />
+    <DataViews provider={provider}>
+      <Host />
     </DataViews>,
   );
-  return { ...fixture, handlers };
+  return { bar: bars[0] as QueryBar, provider };
 };
 
 describe("QueryBarChip", () => {
   it("takes a caller's native props on its chip", () => {
-    mount(running, "status=running", {}, { title: "Mine", className: "mine" });
+    mount("status=running", "status__isAny__0");
     const chip = document.querySelector(".ds.query-chip");
     expect(chip).toHaveAttribute("title", "Mine");
     expect(chip).toHaveClass("mine");
   });
 
-  it("shows its conjunct as it applies, and hands it to the bar", () => {
-    const { handlers } = mount(running, "status=running");
+  it("shows its clause's parts, each editing its own", () => {
+    const { bar } = mount("status=running", "status__isAny__0");
     expect(
       screen.getByRole("group", { name: "status is running" }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "running" }));
-    const applied = {
-      kind: "predicate",
-      origin: {
-        id: "status__isAny__0",
-        ref: running.refs[0],
-        held: running.predicate,
-      },
-      field: "status",
-      operator: "isAny",
-      operands: ["running"],
-    };
-    expect(handlers.onActivate).toHaveBeenCalledWith(applied, "value");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Remove status is running" }),
-    );
-    expect(handlers.onRemove).toHaveBeenCalledWith(applied);
+    const entry = screen.getByRole("textbox", { name: "Value for status" });
+    expect(entry).toHaveAttribute("data-control", "status__isAny__0:entry");
+    fireEvent.change(entry, { target: { value: "fail" } });
+    expect(entry).toHaveValue("fail");
+    expect(bar.state.get().clauses[0]?.entry?.value).toBe("fail");
   });
 
-  it("follows its conjunct, and shows nothing once it is gone", () => {
-    const { provider } = mount(running, "status=running");
-    act(() => {
-      provider.store.query.setSearch("alpha");
-    });
-    expect(
-      screen.getByRole("group", { name: "status is running" }),
-    ).toBeInTheDocument();
-    act(() => {
-      provider.store.query.clear(["filter"]);
-    });
-    expect(screen.queryByRole("group")).toBeNull();
-  });
-
-  it("shows the search as it applies, and follows it", () => {
-    const { provider } = mount(search, "q=web");
+  it("follows its clause, and shows nothing once it is gone", () => {
+    const { provider } = mount("status=running&q=web", "search");
     expect(
       screen.getByRole("group", { name: "Search for web" }),
     ).toBeInTheDocument();
@@ -143,37 +70,42 @@ describe("QueryBarChip", () => {
       screen.getByRole("group", { name: "Search for db" }),
     ).toBeInTheDocument();
     act(() => {
-      provider.store.query.setSearch("");
+      provider.store.query.clear(["search"]);
     });
-    expect(
-      screen.getByRole("group", { name: "Search for" }),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("bar")).toBeEmptyDOMElement();
   });
 
-  it("shows the edit standing in it in place of what applies", () => {
-    mount(running, "status=running", {
-      edit: {
-        draft: {
-          kind: "predicate",
-          origin: {
-            id: running.id,
-            ref: running.refs[0],
-            held: running.predicate,
-          },
-          field: "status",
-          operator: "isAny",
-          operands: ["running", "failed"],
-        },
-        part: "value",
-        typed: "x",
-        invalid: null,
-      },
+  it("removes its clause", () => {
+    const { provider } = mount("status=running", "status__isAny__0");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Remove status is running" }),
+    );
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
+  });
+
+  it("shows why its Entry's value cannot be read", () => {
+    const { bar } = mount("cores__gte=2", "cores__gte__0");
+    fireEvent.click(screen.getByRole("button", { name: "2" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "x" } });
+    act(() => {
+      bar.press("cores__gte__0:entry", {
+        key: "Enter",
+        shift: false,
+        modified: false,
+        composing: false,
+        caret: "end",
+      });
     });
-    expect(
-      screen.getByRole("combobox", { name: "Value for status" }),
-    ).toHaveValue("x");
-    expect(
-      screen.getByRole("button", { name: "running, failed" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toBeInvalid();
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription(/Invalid:/);
+  });
+
+  it("shows a refused clause as text, its reason on the clear control", () => {
+    mount("status=melted", "refused__status");
+    expect(screen.queryByRole("group")).toBeNull();
+    const [clear, ...others] = screen.getAllByRole("button");
+    expect(others).toEqual([]);
+    expect(clear).toHaveAccessibleDescription(/melted/);
+    expect(document.querySelector(".ds.query-chip")).toHaveClass("error");
   });
 });

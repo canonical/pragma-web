@@ -6,7 +6,7 @@ type Format =
       /** A format template shown behind the typed text, such as `YYYY-MM-DD`. */
       template?: undefined;
       /** The format in words, such as "Date, format YYYY-MM-DD". */
-      formatDescription?: string;
+      formatDescription?: string | undefined;
     }
   | {
       /** A format template shown behind the typed text, such as `YYYY-MM-DD`. */
@@ -41,7 +41,7 @@ type OwnProps = {
   /** Shown while nothing is typed. */
   placeholder?: string;
   /** Text after the typed text, such as a unit. */
-  suffix?: string;
+  suffix?: string | undefined;
 } & Format &
   Fault;
 

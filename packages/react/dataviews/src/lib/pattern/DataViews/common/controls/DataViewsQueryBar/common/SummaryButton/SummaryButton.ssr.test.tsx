@@ -6,16 +6,10 @@ import SummaryButton from "./SummaryButton.js";
 
 describe("SummaryButton SSR", () => {
   it("sends a native invoker of the sheet, named with its count", () => {
-    const { provider } = createMachineProvider({
-      initialState: { query: "status=running" },
-    });
-    function Connected(): React.ReactElement {
-      const group = provider.store.query;
-      return <SummaryButton group={group} sheetId="sheet" onShow={() => {}} />;
-    }
+    const { provider } = createMachineProvider();
     const html = renderToString(
       <DataViews provider={provider}>
-        <Connected />
+        <SummaryButton applied={1} sheetId="sheet" onShow={() => {}} />
       </DataViews>,
     );
     expect(html).toContain('commandfor="sheet"');

@@ -29,21 +29,12 @@ export default function Entry({
   invalid,
   description,
   className,
-  ref,
-  onFocus,
-  onClick,
   "aria-describedby": hostDescribedBy,
   ...props
 }: EntryProps): ReactElement | null {
   const part = useContext(Context);
   const combobox = useQueryEntry();
-  // The host's ref and handlers are kept.
-  const rovingItem = useRovingItem<HTMLInputElement>({
-    id: part.isItem ? `${part.id}:entry` : undefined,
-    ref,
-    onFocus,
-    onClick,
-  });
+  const rovingItem = useRovingItem(`${part.id}:entry`);
 
   // An Entry renders only once scripts run: without them nothing can parse
   // what is typed.
@@ -53,9 +44,6 @@ export default function Entry({
   const descriptionId = invalid ? part.descriptionId : undefined;
   const inputProps: QueryEntryInputProps = {
     ...props,
-    ref,
-    onFocus,
-    onClick,
     type: "text",
     className: ["input", className].filter(Boolean).join(" "),
     value,

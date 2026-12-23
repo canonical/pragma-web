@@ -151,6 +151,18 @@ describe("pressKeyOn", () => {
     expect(click).toHaveBeenCalledTimes(2);
   });
 
+  it("presses the key where text runs the way it says", () => {
+    const [field] = buildControls("<input>");
+    const directions: string[] = [];
+    field?.addEventListener("keydown", () => {
+      directions.push(getComputedStyle(field).direction);
+    });
+    field?.focus();
+    pressKeyOn({ key: "ArrowLeft", direction: "rtl" });
+    pressKeyOn({ key: "ArrowLeft" });
+    expect(directions).toEqual(["rtl", "ltr"]);
+  });
+
   it("tells the handler what was held with the key", () => {
     const [field] = buildControls("<input>");
     const heard = vi.fn();
@@ -161,7 +173,8 @@ describe("pressKeyOn", () => {
       key: "c",
       ctrlKey: true,
       shiftKey: true,
-      isComposing: true,
+      isComposing: false,
+      keyCode: 229,
     });
   });
 });

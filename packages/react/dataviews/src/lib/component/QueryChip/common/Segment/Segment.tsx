@@ -53,15 +53,10 @@ export default function Segment({
     ref,
     onFocus,
     "aria-describedby": hostDescribedBy,
+    "data-control": control,
     ...rest
-  } = props as ComponentProps<"button">;
-  // Only the chip's first Segment is its toolbar item, and only while the
-  // chip holds no Entry. The host's ref and focus handler are kept.
-  const rovingItem = useRovingItem<HTMLButtonElement>({
-    id: part.isItem ? part.id : undefined,
-    ref,
-    onFocus,
-  });
+  } = props as ComponentProps<"button"> & { "data-control"?: string };
+  const rovingItem = useRovingItem(control);
   const classes = [componentCssClassName, className].filter(Boolean).join(" ");
   const isFlagged = invalid || part.isRefusedReason;
   // One glyph slot, shaped by the --modifier-icon channel: Severity
@@ -87,16 +82,10 @@ export default function Segment({
           className={classes}
           data-condition={condition}
           data-invalid={invalid || undefined}
-          ref={rovingItem ? rovingItem.ref : ref}
-          onFocus={rovingItem ? rovingItem.onFocus : onFocus}
-          // A button lives in a roving toolbar, where every Segment but the
-          // toolbar item stays out of the tab order.
-          tabIndex={rovingItem?.tabIndex ?? -1}
-          data-roving-item={rovingItem?.["data-roving-item"]}
-          onClick={(event) => {
-            rovingItem?.onClick(event);
-            onActivate();
-          }}
+          {...rovingItem}
+          ref={ref}
+          onFocus={onFocus}
+          onClick={() => onActivate()}
           aria-label={label}
           aria-describedby={
             [descriptionId, ...part.faultIds, hostDescribedBy]

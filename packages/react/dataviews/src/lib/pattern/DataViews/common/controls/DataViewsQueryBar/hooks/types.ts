@@ -3,19 +3,18 @@
 import type {
   Count,
   DataViewsProvider,
-  QueryGroup,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type {
-  QueryBarSession,
-  QueryBarSessionAction,
-  QueryClause,
+  QueryBar,
+  QueryBarConfig,
+  QueryBarState,
   QuickFilter,
   QuickFilters,
   QuickFiltersConfig,
 } from "@canonical/dataviews-core/bindings";
-import type { Dispatch, RefCallback, RefObject } from "react";
+import type { RefCallback, RefObject } from "react";
 import type { AnnouncerHandle } from "../../../../../../common/index.js";
 import type { FilterButtonPanelHandle } from "../../../../../../component/FilterButton/index.js";
 import type {
@@ -23,24 +22,6 @@ import type {
   UseFacetsResult,
 } from "../../../../../../hooks/index.js";
 import type { ContextOptions } from "../../../../types.js";
-
-/** What the edit session reads: the root's provider and the bar's root. */
-export type UseQueryBarSessionProps = readonly [
-  provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-  rootRef: RefObject<HTMLElement | null>,
-];
-
-/** The edit session and how it moves. */
-export type UseQueryBarSessionResult = {
-  readonly session: QueryBarSession;
-  readonly dispatch: Dispatch<QueryBarSessionAction>;
-};
-
-/** What the bar's read of its chips takes: the query group. */
-export type UseClauseIdsProps = readonly [group: QueryGroup];
-
-/** The chips' clauses, at one identity while their ids stay. */
-export type UseClauseIdsResult = readonly QueryClause[];
 
 /** What says an outcome once its result lands: the provider and the root's announcer. */
 export type UseAnnounceOutcomeProps = readonly [
@@ -126,6 +107,28 @@ export type UseQuickFiltersProps = readonly [
   scope: MachineScope<readonly SchemaFieldDefinition[], RowRecord>,
   fields: QuickFiltersConfig["fields"],
 ];
+
+/**
+ * What the query bar is drawn from: its root, the provider and words of the
+ * root around it, and the presets its fields offer.
+ */
+export type UseQueryBarProps = readonly [
+  rootRef: RefObject<HTMLElement | null>,
+  scope: MachineScope<readonly SchemaFieldDefinition[], RowRecord>,
+  presets?: QueryBarConfig["presets"],
+];
+
+/** What the bar draws itself: everything but its chips' contents. */
+export type QueryBarView = Omit<QueryBarState, "clauses" | "focus"> & {
+  /** The clauses, in order, by the id each chip reads its own by. */
+  readonly clauseIds: readonly string[];
+};
+
+/** The query bar's machine, and what the bar draws of it. */
+export type UseQueryBarResult = {
+  readonly machine: QueryBar;
+  readonly view: QueryBarView;
+};
 
 /** The quick filters' machine, and each filter as it shows. */
 export type UseQuickFiltersResult = {

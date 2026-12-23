@@ -85,7 +85,7 @@ export default function useLinkFocusHandoff(
     }
     // A control of the disclosure with no match hands focus to the entry.
     if (held.isInDisclosure) {
-      root.querySelector<HTMLElement>('[data-roving-item="entry"]')?.focus();
+      root.querySelector<HTMLElement>('[data-control="entry"]')?.focus();
       return;
     }
     // A quick filter panel's Apply, which goes once scripts run, hands

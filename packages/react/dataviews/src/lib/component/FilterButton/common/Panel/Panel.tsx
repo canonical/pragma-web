@@ -107,8 +107,11 @@ export default function Panel({
       focusFirstControl(panel);
       return;
     }
-    if (hadFocusRef.current) {
-      hadFocusRef.current = false;
+    if (!hadFocusRef.current) return;
+    hadFocusRef.current = false;
+    // The press that closed the panel can have moved focus on already.
+    const { activeElement, body } = panel.ownerDocument;
+    if (activeElement === body || panel.contains(activeElement)) {
       panel.ownerDocument.getElementById(triggerId)?.focus();
     }
   };

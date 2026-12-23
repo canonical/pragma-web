@@ -115,7 +115,10 @@ export type PageStep =
       readonly shift?: boolean;
       /** Ctrl, Meta or Alt is held. */
       readonly modified?: boolean;
+      /** An input method's key, as Safari sends the one that ends its text. */
       readonly composing?: boolean;
+      /** Which way the page's text runs; left to right when left out. */
+      readonly direction?: "rtl";
     }
   | { readonly leave: true }
   | { readonly resize: number }
