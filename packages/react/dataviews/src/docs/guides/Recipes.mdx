@@ -12,7 +12,7 @@ A `DataViews` root mounts one provider for the parts inside it. The parts read t
 
 ## A whole screen
 
-Three declarations at module scope, one provider in state, and the parts. The **collection** is the schema and the record identity, declared once and named by every hook as its witness. The **provider** is built once over the collection, a source, and the ports it drives — a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something reads it: the first part to mount observes it, and that adopts the URL, runs the source and asks for the first page. Your own children read the root through `useDataViews(collection)`, at module scope, and take no provider prop.
+Three declarations at module scope, one provider in state, and the parts. The **collection** is the schema and the record identity, declared once and named by every hook as its witness. The **provider** is built once over the collection, a source, and the ports it drives — a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something reads it. Built, it already shows the page its source holds; the first part to mount observes it, and that adopts the URL, runs the source and asks for a first page the source did not hold. Your own children read the root through `useDataViews(collection)`, at module scope, and take no provider prop.
 
 Every `DataViews*` part reads the enclosing root. `DataViewsTable` and `DataViewsPagination` also take a `provider`, for a table or a bar with no root to read: the one given wins over a root's.
 
@@ -327,6 +327,8 @@ if (embedded !== null && container !== null) {
 ```
 
 Rows never travel in the handoff. The client's first render matches the server's only when its source holds the page as well — the array source over rows the page already has, or a source whose `readDelivery` answers from a cache the server's rows were handed to. A source that has to fetch in the browser renders the loading status on that first render, and React reports the difference as a hydration mismatch: hand that source's cache the page's rows beside the handoff, or render the collection on the client alone.
+
+Two cases have a shorter way. Where your framework loads the page itself, in a route's loader, hand its answer to `createLoadedSource({ loaded, capabilities, reload })` on both sides: `loaded` is the query asked and its page, plain data the framework already carries to the browser, so both sides draw it with no request. And where the server knows the viewer's columns, as from a cookie, put them in `initialState.preferences`: both sides draw them, and the table does not move at hydration.
 
 The same initial state puts a collection back on the query an application left: pass one kept earlier as `initialState`, and the provider starts from that query.
 
