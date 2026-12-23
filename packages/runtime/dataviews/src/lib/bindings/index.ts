@@ -35,6 +35,7 @@ export {
   createGridInteraction,
   readSizingBounds,
   resolveColumns,
+  resolveTableGeometry,
 } from "../geometry/index.js";
 export type { KeyPress } from "../keyboard/index.js";
 export { readKeyPress } from "../keyboard/index.js";

@@ -4,4 +4,5 @@ export { default as createColumnLayout } from "./createColumnLayout.js";
 export { default as createGridInteraction } from "./createGridInteraction.js";
 export { default as readSizingBounds } from "./readSizingBounds.js";
 export { default as resolveColumns } from "./resolveColumns.js";
+export { default as resolveTableGeometry } from "./resolveTableGeometry.js";
 export type * from "./types.js";

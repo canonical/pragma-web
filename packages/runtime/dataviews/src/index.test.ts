@@ -171,6 +171,7 @@ describe("public surface", () => {
       "resolveLabels",
       "resolveMessages",
       "resolvePagination",
+      "resolveTableGeometry",
       "showColumn",
       "spellColumnArrangement",
       "spellCommandHref",
