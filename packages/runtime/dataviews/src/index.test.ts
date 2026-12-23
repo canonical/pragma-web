@@ -167,6 +167,7 @@ describe("public surface", () => {
       "resolvePagination",
       "showColumn",
       "spellColumnArrangement",
+      "spellCommandHref",
       "spellTableId",
       "spellWireKey",
       "spellWireValues",

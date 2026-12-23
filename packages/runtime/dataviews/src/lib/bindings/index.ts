@@ -2,6 +2,7 @@
 
 export type { Announcer } from "../announcer/index.js";
 export { assertInvariant } from "../assertion/index.js";
+export { spellCommandHref } from "../clauses/index.js";
 export type {
   DisplayEntry,
   DisplayPagination,
