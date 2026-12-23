@@ -32,6 +32,10 @@
     "test": {
       "dependsOn": ["^build"],
       "cache": true
+    },
+    "test:keyboard": {
+      "dependsOn": ["build:all"],
+      "cache": true
     }
   }
 }

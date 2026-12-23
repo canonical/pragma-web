@@ -1,5 +1,5 @@
 name: Detect the affected browser suites
-description: Reports whether any project tagged `playwright` is affected between a base and HEAD, failing open (required) whenever the answer is suspect, so the browser job can skip starting Playwright's image.
+description: Reports whether any project tagged `playwright`, and any project with a `test:keyboard` task, is affected between a base and HEAD, failing open (both reported affected) whenever the answer is suspect, so the browser job can skip starting Playwright's image.
 inputs:
   base:
     description: "The base the affected projects are computed against, such as `origin/main`."
@@ -8,10 +8,13 @@ outputs:
   required:
     description: "'true' when a browser suite is affected or the answer is suspect; 'false' otherwise."
     value: ${{ steps.detect.outputs.required }}
+  keyboard-walks:
+    description: "'true' when a project with keyboard walks is affected or the answer is suspect; 'false' otherwise."
+    value: ${{ steps.detect.outputs.keyboard-walks }}
 runs:
   using: composite
   steps:
-    - name: Ask Nx for the affected projects tagged playwright
+    - name: Ask Nx for the affected browser suites and keyboard walks
       id: detect
       shell: bash
       # The input goes through the environment, not the command line, so no

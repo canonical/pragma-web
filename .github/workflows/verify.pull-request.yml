@@ -72,6 +72,8 @@ jobs:
     # contributor runs locally, so this job installs no browsers. The image
     # ships the newest LTS Node; the build happens inside it, through the test
     # tasks' dependsOn, from the Nx cache the setup step restores where it can.
+    # The keyboard walks (the `test:keyboard` task of the projects that have
+    # one) run in the same image, against each project's built Storybook.
   browser-suites:
     name: Browser suites (Node 24)
     runs-on: ubuntu-latest
@@ -88,7 +90,8 @@ jobs:
           fetch-depth: 0
 
         # The pull overlaps setup; bun run test:browser waits for it. When no
-        # browser suite is affected, the pull is simply left unused.
+        # browser suite and no keyboard walk is affected, the pull is simply
+        # left unused.
       - name: Start pulling the Playwright image
         uses: ./.github/actions/start-image-pull
         with:
@@ -103,7 +106,8 @@ jobs:
           build-command: "echo 'build skipped: the browser suites build inside the container'"
 
         # Runs after setup, on a warmed project graph (#901), and fails open:
-        # when its answer is suspect, the browser suites run.
+        # when its answer is suspect, the browser suites and the keyboard
+        # walks run.
       - name: Detect the affected browser suites
         id: pw
         uses: ./.github/actions/detect-browser-suites
@@ -117,18 +121,23 @@ jobs:
         if: ${{ steps.pw.outputs.required == 'true' }}
         run: bun run test:browser affected --parallel=3 --base="origin/$BASE_REF" --head=HEAD
 
+        # The walks build what they drive first, through the task's dependsOn.
+      - name: Run the keyboard walks
+        if: ${{ steps.pw.outputs.keyboard-walks == 'true' }}
+        run: bun run test:browser affected --target=test:keyboard --base="origin/$BASE_REF" --head=HEAD
+
         # The OS release goes into the key below, as setup-env puts it into
         # its own keys.
       - name: Detect the operating system release
         id: os
-        if: ${{ steps.pw.outputs.required == 'true' }}
+        if: ${{ steps.pw.outputs.required == 'true' || steps.pw.outputs.keyboard-walks == 'true' }}
         uses: ./.github/actions/detect-os-release
 
         # Saved under its own family, "-browser-", so it never collides with
         # the Node 24 unit-test job's key for the same commit. setup-env's
         # restore prefix matches both families, and restores the newer one.
       - name: Save the task cache
-        if: ${{ steps.pw.outputs.required == 'true' }}
+        if: ${{ steps.pw.outputs.required == 'true' || steps.pw.outputs.keyboard-walks == 'true' }}
         uses: canonical/pragma-core/ci/actions/save-nx-cache@120057ec41131cd437cd5a99c0d774eb2068e341 # v0.51.0
         with:
           key: nx-remote-cache-${{ runner.os }}-${{ steps.os.outputs.version }}-24-browser-${{ github.sha }}

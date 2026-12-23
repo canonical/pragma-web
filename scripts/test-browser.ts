@@ -1,7 +1,9 @@
 /**
  * Runs the browser suites (the `test` task of the projects tagged `playwright`)
  * inside Playwright's official container image, so a contributor's machine and
- * CI launch the same browsers on the same system libraries.
+ * CI launch the same browsers on the same system libraries. Naming a target
+ * runs that task instead, on every project that has it: the keyboard walks
+ * are the `test:keyboard` task.
  *
  * The image is `mcr.microsoft.com/playwright:v<version>-noble`, where <version>
  * is the one Playwright version bun.lock resolves. Its digest is recorded in
@@ -13,6 +15,9 @@
  *   bun run test:browser --projects=<name>[,…]    only these projects
  *   bun run test:browser affected --base=<ref> --head=HEAD
  *                                                 the affected tagged projects
+ *   bun run test:browser --target=<task>          every project with that task
+ *   bun run test:browser affected --target=<task> --base=<ref> --head=HEAD
+ *                                                 the affected ones with it
  * Any other argument is passed to Nx unchanged.
  *
  * Environment:
@@ -103,26 +108,33 @@ function readImageFor(version: string): string {
 	return image;
 }
 
-/** Builds the Nx command the container runs from the script's own arguments. */
+/**
+ * Builds the Nx command the container runs from the script's own arguments.
+ *
+ * Without a target the command runs `test` on the projects tagged
+ * `playwright`. A target the arguments name (`-t`, `--target`, `--targets`)
+ * replaces both: Nx then runs it on every project that has it.
+ */
 function buildNxArguments(args: string[]): string[] {
-	if (args.at(0) === "affected") {
-		return [
-			"affected",
-			"-t",
-			"test",
-			"--exclude=*,!tag:playwright",
-			...args.slice(1),
-		];
+	const isAffected = args.at(0) === "affected";
+	const command = isAffected ? "affected" : "run-many";
+	const rest = isAffected ? args.slice(1) : args;
+	const hasTarget = rest.some(
+		(arg) => arg === "-t" || /^--targets?(=|$)/.test(arg),
+	);
+	if (hasTarget) return [command, ...rest];
+	if (isAffected) {
+		return [command, "-t", "test", "--exclude=*,!tag:playwright", ...rest];
 	}
-	const named = args.some(
+	const named = rest.some(
 		(arg) => arg === "-p" || arg.startsWith("--projects"),
 	);
 	return [
-		"run-many",
+		command,
 		"-t",
 		"test",
 		...(named ? [] : ["--projects=tag:playwright"]),
-		...args,
+		...rest,
 	];
 }
 

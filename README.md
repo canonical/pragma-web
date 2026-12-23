@@ -212,9 +212,10 @@ The browser suites are the `test` tasks of the projects tagged `playwright` (the
 bun run test:browser                                        # every project tagged playwright
 bun run test:browser --projects=@canonical/svelte-ds-global  # one project (any nx --projects value)
 bun run test:browser affected --base=origin/main --head=HEAD  # only the affected ones, as CI does
+bun run test:browser --target=test:keyboard                  # another task, on every project that has it
 ```
 
-Any other argument is passed to Nx unchanged.
+Any other argument is passed to Nx unchanged. Naming a target replaces `test` and the `playwright` tag: Nx runs that task on every project that has it. The keyboard walks are the `test:keyboard` task of a DataViews binding; they drive the binding's built Storybook in Chromium, and the task builds it first.
 
 - **Install Podman** (the default engine): `sudo apt install podman` on Ubuntu; on macOS `brew install podman`, then `podman machine init` and `podman machine start` once; otherwise see [podman.io](https://podman.io/docs/installation). Rootless Podman works as is. To use Docker instead, set `CONTAINER_ENGINE=docker`.
 - **The first run pulls the image**, about 1.5 GB, once per Playwright version, and installs the Bun version from `.bun-version` inside it, into `~/.cache/pragma-web/test-browser`. Later runs start in seconds.
@@ -226,7 +227,7 @@ Any other argument is passed to Nx unchanged.
 
 ## CI/CD
 
-Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. All jobs must pass before merge.
+Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. The same job runs the keyboard walks (the `test:keyboard` task) of the affected projects that have them. All jobs must pass before merge.
 
 The Storybook publishing workflows run visual regression tests in Chromatic for component packages. Only the Storybooks a change affects, as Nx's project graph decides, are published, so changes to `react-ds-global` only trigger visual tests for that package and its dependents. This conserves Chromatic snapshots while ensuring visual changes are reviewed.
 
