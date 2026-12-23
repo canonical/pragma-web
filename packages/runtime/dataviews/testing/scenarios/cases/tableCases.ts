@@ -424,6 +424,38 @@ export const TABLE_CASES: readonly ScenarioCase[] = [
     expect: { controls: [["separator", "Name", { valueText: "84 pixels" }]] },
   },
   {
+    id: "TABLE.SIZE.7",
+    title: "Where text runs right to left the arrows move the edge its way",
+    part: "Table",
+    given: {
+      records: MACHINES,
+      width: 400,
+      parts: [
+        {
+          part: "Table",
+          id: "t",
+          label: "Machines",
+          columns: [
+            {
+              id: "name",
+              field: "name",
+              header: "Name",
+              sizing: { kind: "flex", weight: 1, minPx: 50, maxPx: 100 },
+              resizable: true,
+            },
+            {
+              id: "status",
+              field: "status",
+              sizing: { kind: "flex", weight: 1, minPx: 100 },
+            },
+          ],
+        },
+      ],
+    },
+    steps: [{ key: "ArrowRight", on: ["separator", "Name"], direction: "rtl" }],
+    expect: { controls: [["separator", "Name", { valueText: "84 pixels" }]] },
+  },
+  {
     id: "TABLE.FOCUS.1",
     title:
       "The table is itself a tab stop only while nothing inside takes focus",
