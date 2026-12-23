@@ -1424,7 +1424,7 @@ describe("createRelaySource", () => {
     it("answers null for a page the store lacks, and fetches nothing", () => {
       const { environment, fetches } = createRelay();
       const adapter = createSource(environment);
-      expect(adapter.readDelivery?.(buildRequest())).toBeNull();
+      expect(adapter.readDelivery(buildRequest())).toBeNull();
       expect(fetches).toHaveLength(0);
     });
 
@@ -1439,7 +1439,7 @@ describe("createRelaySource", () => {
 
       // A source that fetched nothing itself, over the same store.
       const adapter = createSource(environment);
-      const held = adapter.readDelivery?.(buildRequest());
+      const held = adapter.readDelivery(buildRequest());
       expect(held).toMatchObject({
         status: "succeeded",
         page: { rows: [{ id: "m1" }, { id: "m2" }] },
@@ -1459,15 +1459,13 @@ describe("createRelaySource", () => {
       const second = adapter.execute(buildRequest(), createDeliverySpy());
       fetchAt(1).fail(new Error("403"));
       second();
-      expect(adapter.readDelivery?.(buildRequest())).toBeNull();
+      expect(adapter.readDelivery(buildRequest())).toBeNull();
     });
 
     it("throws for a page nothing reaches, as an execution does", () => {
       const adapter = createSource(createRelay().environment);
       expect(() =>
-        adapter.readDelivery?.(
-          buildRequest({ window: buildPaged({ page: 3 }) }),
-        ),
+        adapter.readDelivery(buildRequest({ window: buildPaged({ page: 3 }) })),
       ).toThrow("reaches page 3 only from page 2");
     });
   });

@@ -13,7 +13,6 @@ import DataChartWithTable from "./DataChartWithTable.js";
 describe("DataChartWithTable on the server", () => {
   it("draws the chart alone, named, and offers no choice", () => {
     const provider = createFacetedFleet();
-    provider.refresh();
     const markup = renderToString(
       <DataChartWithTable
         provider={provider}

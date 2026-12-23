@@ -8,6 +8,7 @@ import {
 } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
 import type { DataViewsState } from "../coordinator/index.js";
+import { createMemoryNavigation } from "../navigation/index.js";
 import { DEFAULT_WINDOW, type Query, type Slice } from "../query/index.js";
 import type {
   Count,
@@ -589,6 +590,7 @@ describe("runSource", () => {
       let starts = 0;
       const { host, release } = startRun({
         capabilities: permissive,
+        readDelivery: () => null,
         execute() {
           starts += 1;
           throw new Error("no client configured");
@@ -617,6 +619,7 @@ describe("runSource", () => {
       let live: ((delivery: SourceDelivery) => void) | null = null;
       const source: Source = {
         capabilities: permissive,
+        readDelivery: () => null,
         execute(_request, deliver) {
           calls += 1;
           if (calls === 1) {
@@ -887,6 +890,7 @@ describe("runSource", () => {
       const calls: { requestId: string; releases: number }[] = [];
       const eager: Source = {
         capabilities: permissive,
+        readDelivery: () => null,
         execute(request, deliver) {
           const call = { requestId: request.requestId, releases: 0 };
           calls.push(call);
@@ -986,10 +990,7 @@ describe("runSource", () => {
     });
 
     it("leaves the request pending when the source cannot answer yet", () => {
-      const { host, run } = build({
-        ...createManual().source,
-        readDelivery: () => null,
-      });
+      const { host, run } = build(createManual().source);
       const requestId = host.refresh();
       run.completePending();
       expect(host.state.get().pendingRequestId).toBe(requestId);
@@ -997,10 +998,7 @@ describe("runSource", () => {
 
     it("refuses a request the source cannot run, and fails one whose read throws", () => {
       const unfilterable = createManual(declare({}));
-      const refused = build({
-        ...unfilterable.source,
-        readDelivery: () => null,
-      });
+      const refused = build(unfilterable.source);
       // Adopted past the command boundary, as a stored query would be.
       refused.host.adopt(
         buildQuery({
@@ -1034,12 +1032,14 @@ describe("runSource", () => {
       build(idle.source).run.completePending();
       expect(idle.calls).toHaveLength(0);
       const source = createManual();
-      const readDelivery = vi.fn(() => buildSucceeded(rows));
+      const readDelivery = vi.fn(() => null);
       const { host, run, release } = startRun({
         ...source.source,
         readDelivery,
       });
       host.refresh();
+      // Building the provider read what the source held.
+      readDelivery.mockClear();
       expect(source.calls).toHaveLength(1);
       const pending = host.state.get().pendingRequestId;
       run.completePending();
@@ -1049,6 +1049,70 @@ describe("runSource", () => {
       expect(source.calls).toHaveLength(1);
       expect(source.callAt(0).releases).toBe(0);
       release();
+    });
+  });
+
+  describe("runSource publishHeld", () => {
+    /** A provider on a source, which publishes what it holds as it is built. */
+    const readBuilt = (source: Source, query = "") => {
+      const provider = createDataViewsProvider({
+        collection,
+        source,
+        initialState: { query },
+      });
+      return readProviderHost(provider).state.get();
+    };
+
+    it("publishes the page the source holds, for the query the provider starts on", () => {
+      const state = readBuilt(createLocal(), "cpu__gte=8");
+      expect(state.result.status).toBe("ready");
+      expect(listIds(state)).toEqual(["b", "c"]);
+      expect(state.resultMatchesQuery).toBe(true);
+      expect(state.pendingRequestId).toBeNull();
+    });
+
+    it("leaves the provider idle over a source that holds nothing, and starts nothing", () => {
+      const source = createManual();
+      const state = readBuilt(source.source);
+      expect(state.result.status).toBe("idle");
+      expect(state.pendingRequestId).toBeNull();
+      expect(source.calls).toHaveLength(0);
+    });
+
+    it("publishes the failure the source holds, and one it throws while reading", () => {
+      const { source } = createManual();
+      const failed = readBuilt({
+        ...source,
+        readDelivery: () => buildFailed("503"),
+      });
+      expect(readProblem(failed)).toMatchObject({ failure: { reason: "503" } });
+      const thrown = readBuilt({
+        ...source,
+        readDelivery() {
+          throw new Error("the rows are gone");
+        },
+      });
+      expect(readProblem(thrown)).toMatchObject({
+        failure: { reason: "the rows are gone" },
+      });
+    });
+
+    it("publishes nothing over a result already there, or a query withheld", () => {
+      const { host, run } = build(createLocal());
+      const built = host.state.get();
+      run.publishHeld();
+      expect(host.state.get()).toBe(built);
+
+      const readDelivery = vi.fn(() => buildSucceeded(rows));
+      const provider = createDataViewsProvider({
+        collection,
+        source: { ...createManual().source, readDelivery },
+        navigation: createMemoryNavigation({ params: "status=unknown" }),
+      });
+      expect(readDelivery).not.toHaveBeenCalled();
+      expect(readProblem(readProviderHost(provider).state.get())?.status).toBe(
+        "refused",
+      );
     });
   });
 

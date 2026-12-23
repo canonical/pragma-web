@@ -19,7 +19,6 @@ describe("DataChart on the server", () => {
     const provider = createFacetedFleet({
       href: "/machines?status=failed&page=1&size=5",
     });
-    provider.refresh();
     const markup = renderToString(
       <DataChart
         provider={provider}
@@ -37,7 +36,6 @@ describe("DataChart on the server", () => {
 
   it("draws the range and its table from the facets of the URL's query", () => {
     const provider = createFacetedFleet({ href: "/machines?status=failed" });
-    provider.refresh();
     const markup = renderToString(
       <DataChart
         provider={provider}
@@ -54,7 +52,6 @@ describe("DataChart on the server", () => {
 
   it("renders the loading status when the source cannot answer within the call", () => {
     const { provider } = createFacetedManual();
-    provider.refresh();
     const markup = renderToString(
       <DataChart
         provider={provider}

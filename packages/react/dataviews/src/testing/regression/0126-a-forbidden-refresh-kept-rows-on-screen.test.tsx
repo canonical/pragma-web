@@ -98,8 +98,6 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
         readDelivery: () => ({ status: "forbidden", cause: new Error("403") }),
       },
     });
-    // What a server render does before rendering.
-    provider.refresh();
     const html = renderToString(
       <DataViews provider={provider}>
         <DataViewsTable

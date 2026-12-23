@@ -75,7 +75,7 @@ The smallest renderer observes the provider and lists its rows.
 
 <Canvas of={Stories.APlainList} sourceState="none" />
 
-On a server, build the provider over the request's URL and call `provider.refresh()` before rendering. A source that answers within the call, such as `createArraySource`, has published its rows by then, so the server's markup lists them. The recipe is on the **Documentation / Guides / Recipes** page, under "Before any script runs".
+On a server, build the provider over the request's URL and render it. The provider shows the page its source already holds as soon as it is built, as `createArraySource` always does, so the server's markup lists the rows. The recipe is on the **Documentation / Guides / Recipes** page, under "Before any script runs".
 
 ## Step 2: the status
 

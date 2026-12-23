@@ -61,7 +61,6 @@ describe("RendererSwitch SSR", () => {
           href: "/machines?status=failed",
         }).navigation,
       });
-      provider.refresh();
       const markup = renderToString(
         <DataViews provider={provider}>
           <RendererSwitch

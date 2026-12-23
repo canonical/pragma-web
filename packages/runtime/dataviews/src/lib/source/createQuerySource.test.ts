@@ -445,7 +445,7 @@ describe("createQuerySource", () => {
         ["machines"],
         isForbidden,
       );
-      return { built, fetchPage, held: built.readDelivery?.(buildRequest()) };
+      return { built, fetchPage, held: built.readDelivery(buildRequest()) };
     };
 
     /** Run one request until it delivers, then release it. */
@@ -502,7 +502,7 @@ describe("createQuerySource", () => {
         .getAll()
         .at(0)
         ?.setState({ status: "error", error: denied });
-      expect(built.readDelivery?.(buildRequest())).toEqual({
+      expect(built.readDelivery(buildRequest())).toEqual({
         status: "forbidden",
         cause: denied,
       });
@@ -510,7 +510,7 @@ describe("createQuerySource", () => {
         readSoleQueryKey(queryClient),
         buildSourcePage([{ id: "z" }], 2),
       );
-      expect(built.readDelivery?.(buildRequest())).toBeNull();
+      expect(built.readDelivery(buildRequest())).toBeNull();
     });
   });
 

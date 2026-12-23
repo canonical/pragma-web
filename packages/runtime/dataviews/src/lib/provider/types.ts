@@ -88,7 +88,10 @@ export type DataViewsProvider<
   readonly views: SavedViews | null;
   /**
    * Request the current query again, keeping the rows shown; unobserved, it
-   * reads the source within the call. A withheld query is not asked for.
+   * reads the source within the call, and a source that must load to answer
+   * does so once the provider is observed. The first page needs no refresh: a
+   * provider shows what its source holds once built, and asks for the rest
+   * once observed. A withheld query is not asked for.
    */
   readonly refresh: () => void;
   /**
@@ -103,7 +106,8 @@ export type DataViewsProvider<
   readonly runAction: ((request: ActionRequest) => Promise<ActionRun>) | null;
   /**
    * Start the ports and return the release. Ref-counted: every mount calls it
-   * in an effect, and construction starts nothing.
+   * in an effect. Construction starts nothing: it only reads, once, what the
+   * source already holds.
    */
   readonly observe: () => () => void;
 };
@@ -482,7 +486,7 @@ export type PortRun = {
   readonly observe: () => () => void;
 };
 
-/** The source's run: a port, and the request it can answer unobserved. */
+/** The source's run: a port, and what it can answer unobserved. */
 export type SourceRun = PortRun & {
   /**
    * Complete the pending request while nothing observes the run, from what
@@ -493,6 +497,13 @@ export type SourceRun = PortRun & {
    * every request, or with nothing pending.
    */
   readonly completePending: () => void;
+  /**
+   * Publish the first page from what the source already holds for the query
+   * the provider was built on, or why there is none; a source that holds
+   * nothing leaves the provider idle, with no request issued, until it is
+   * observed.
+   */
+  readonly publishHeld: () => void;
 };
 
 /** One ref-counted observation over several ports. */

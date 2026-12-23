@@ -59,9 +59,9 @@ describe("public surface", () => {
         window: dataviews.DEFAULT_WINDOW,
       }),
     ).toEqual([]);
-    // Nothing runs until something observes; the first observer asks for
-    // the first page and the array source answers at once.
-    expect(provider.store.result.state.get().outcome.status).toBe("idle");
+    // The array source holds its rows, so the first page is there as soon as
+    // the provider is built, and stands once something observes.
+    expect(provider.store.result.state.get().rows.ids).toEqual(["a"]);
     const release = provider.observe();
     expect(provider.store.result.state.get().rows.ids).toEqual(["a"]);
     release();

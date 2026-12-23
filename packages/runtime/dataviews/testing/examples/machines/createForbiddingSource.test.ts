@@ -37,4 +37,8 @@ describe("createForbiddingSource", () => {
     const stop = createForbiddingSource().execute(request, () => {});
     expect(stop()).toBeUndefined();
   });
+
+  it("holds nothing", () => {
+    expect(createForbiddingSource().readDelivery(request)).toBeNull();
+  });
 });

@@ -245,7 +245,7 @@ createDataViewsProvider({
 
 The search, the filters and the pagination bar are real HTML first. The search and the filters are GET forms whose controls are named as the URL spells their clauses — `q`, `status`, `cores__gte` — with a number bound a native number input carrying the schema's `min` and `max`; every page the bar can reach is a link the same encoder spelled; and the page size and the page select each sit in a GET form. Each form also carries the rest of the applied query hidden, so a submission lands on the destination the provider would have written. Once scripting is enabled the parts intercept a click or a submission and apply the same command in place, the baseline's submit controls are hidden with `@media (scripting: enabled)`, and controls only the enhancement can drive — the clear buttons, page controls with no location to lead to — appear.
 
-A server renders the page from the request's URL. It gives the provider `createRequestNavigation({ url })` over that URL, which the provider reads when it is built, and calls `refresh()` before rendering: a source that answers within the call — the array source, or a server-side source already holding its rows — has published the page by then, so the markup carries the rows, the ordering and the page the URL asks for, and the forms and links are the ones the browser would have built. Nothing is subscribed. A source that cannot answer within the call renders pending, and the client asks for the page once it runs.
+A server renders the page from the request's URL. It gives the provider `createRequestNavigation({ url })` over that URL, which the provider reads when it is built, and renders. A source that already holds the page — the array source, or a query client or a Relay store its rows were loaded into — has it published by then, so the markup carries the rows, the ordering and the page the URL asks for, and the forms and links are the ones the browser would have built. Nothing is subscribed. A source that holds nothing is asked for nothing on the server: it renders the loading status, and the client asks for the page once it is on screen.
 
 The server hands the client its `initialState` and `provider.store.readSnapshot()` — the query as canonical text, never the selection or the arrangement, which comes from a saved view or the persistor. The screen takes the provider it is handed, so one component renders on both sides:
 
@@ -291,7 +291,7 @@ export function MachinesPage({
 }
 ```
 
-On the server, for each request, the provider reads the request's URL and `refresh()` asks for the page before rendering. The initial state and the query go into the page as JSON beside the markup, with `<` escaped, since the query comes from the URL. `renderToString` is enough, because the page is published before the render starts; a streaming render carries the same markup.
+On the server, for each request, the provider reads the request's URL and publishes the page its source holds. The initial state and the query go into the page as JSON beside the markup, with `<` escaped, since the query comes from the URL. `renderToString` is enough, because the page is published as the provider is built; a streaming render carries the same markup.
 
 ```tsx
 const provider = createDataViewsProvider({
@@ -300,7 +300,6 @@ const provider = createDataViewsProvider({
   navigation: createRequestNavigation({ url: request.url }),
   initialState,
 });
-provider.refresh();
 const markup = renderToString(<MachinesPage provider={provider} />);
 const handoff = JSON.stringify({
   initialState,
@@ -310,7 +309,7 @@ const html = `<div id="machines">${markup}</div>
 <script type="application/json" id="machines-state">${handoff}</script>`;
 ```
 
-In the browser, once, the client's provider takes the same initial state, reads the query from its own URL and asks for its page before hydrating, so that its first render draws what the server drew:
+In the browser, once, the client's provider takes the same initial state, reads the query from its own URL and publishes the page its source holds, so that its first render draws what the server drew:
 
 ```tsx
 const embedded =
@@ -323,12 +322,11 @@ if (embedded !== null && container !== null) {
     navigation: createWindowNavigation({ platform }),
     initialState: JSON.parse(embedded).initialState,
   });
-  provider.refresh();
   hydrateRoot(container, <MachinesPage provider={provider} />);
 }
 ```
 
-Rows never travel in the handoff. The client's first render matches the server's only when its source answers `refresh()` within the call as well — the array source over rows the page already holds, or a source whose `readDelivery` answers from a cache the server's rows were handed to. A source that has to fetch in the browser renders pending on that first render, and React reports the difference as a hydration mismatch: hand that source's cache the page's rows beside the handoff, or render the collection on the client alone.
+Rows never travel in the handoff. The client's first render matches the server's only when its source holds the page as well — the array source over rows the page already has, or a source whose `readDelivery` answers from a cache the server's rows were handed to. A source that has to fetch in the browser renders the loading status on that first render, and React reports the difference as a hydration mismatch: hand that source's cache the page's rows beside the handoff, or render the collection on the client alone.
 
 The same initial state puts a collection back on the query an application left: pass one kept earlier as `initialState`, and the provider starts from that query.
 

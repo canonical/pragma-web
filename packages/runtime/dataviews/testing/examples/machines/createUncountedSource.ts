@@ -1,6 +1,23 @@
-import type { Source } from "../../../src/lib/index.js";
+import type { Source, SourceDelivery } from "../../../src/lib/index.js";
 import createMachineSource from "./createMachineSource.js";
 import type { Machine } from "./types.js";
+
+/** A delivery with its counts unknown; one that is not a page as it is. */
+const omitCounts = (
+  delivery: SourceDelivery<Machine>,
+): SourceDelivery<Machine> => {
+  if (delivery.status !== "succeeded") {
+    return delivery;
+  }
+  const unknown = { kind: "unknown" } as const;
+  return {
+    status: "succeeded",
+    page: {
+      ...delivery.page,
+      counts: { pageable: unknown, matched: unknown },
+    },
+  };
+};
 
 /**
  * A source that pages without counting, as many backends do: it declares no
@@ -19,20 +36,11 @@ export default function createUncountedSource(
   } as const;
   return {
     capabilities: { ...source.capabilities, counts },
+    readDelivery: (request) => {
+      const held = source.readDelivery(request);
+      return held === null ? null : omitCounts(held);
+    },
     execute: (request, deliver) =>
-      source.execute(request, (delivery) => {
-        if (delivery.status !== "succeeded") {
-          deliver(delivery);
-          return;
-        }
-        const unknown = { kind: "unknown" } as const;
-        deliver({
-          status: "succeeded",
-          page: {
-            ...delivery.page,
-            counts: { pageable: unknown, matched: unknown },
-          },
-        });
-      }),
+      source.execute(request, (delivery) => deliver(omitCounts(delivery))),
   };
 }

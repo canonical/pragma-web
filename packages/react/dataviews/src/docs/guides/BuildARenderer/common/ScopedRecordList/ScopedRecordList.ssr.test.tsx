@@ -16,7 +16,6 @@ describe("ScopedRecordList on the server", () => {
         collection: machines,
       }),
     });
-    provider.refresh();
     const markup = renderToString(
       <ScopedRecordList
         scope={provider}

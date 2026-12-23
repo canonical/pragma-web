@@ -9,6 +9,7 @@ export default function createCuedSource(): CuedSource {
   return {
     source: {
       ...createMachineSource(),
+      readDelivery: () => null,
       execute: (_request, onDelivery) => {
         deliver.push(onDelivery);
         return stop;

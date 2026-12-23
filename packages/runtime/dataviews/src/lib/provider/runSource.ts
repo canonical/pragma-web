@@ -146,6 +146,9 @@ const isSameResult = <TRow extends object>(
   );
 };
 
+/** What a source is asked under before any request is issued. */
+const UNISSUED = "unissued";
+
 /** One live execution: the request it runs and how to release it. Its own
  * object identity distinguishes it from every superseding execution. */
 type Execution = {
@@ -170,7 +173,8 @@ type Execution = {
  * on `observe()` under the request they answer, so the source is live
  * again without asking for the page anew. Unobserved, `completePending()`
  * completes the pending request from what the source can read within the
- * call, starting and subscribing to nothing.
+ * call, starting and subscribing to nothing, and `publishHeld()` publishes
+ * what it already holds as the first page.
  *
  * @note Impure by design: observing subscribes to the host and starts the
  * source executing, and completing a pending request unobserved reads the
@@ -265,17 +269,29 @@ export default function runSource<
     handleHostChange();
   };
 
-  /**
-   * Complete a request its query is refused for, and say whether it was: the
-   * one check both an execution and a read within the call make first.
-   */
-  const refuseUnsupported = (query: Query, requestId: string): boolean => {
+  /** The refusal of a query the source cannot run, or null. */
+  const refuseUnsupported = (query: Query): Completion<TRow> | null => {
     const refusals = host.listRefusals(query);
-    if (refusals.length === 0) {
-      return false;
+    return refusals.length === 0 ? null : { status: "refused", refusals };
+  };
+
+  /**
+   * What the query in force is answered with within the call, or null when
+   * only an execution could answer. Nothing is executed or subscribed to.
+   */
+  const answerWithin = (requestId: string): Completion<TRow> | null => {
+    const { slice, window } = host.state.get();
+    const query = { slice, window };
+    const refusal = refuseUnsupported(query);
+    if (refusal !== null) {
+      return refusal;
     }
-    host.complete(requestId, { status: "refused", refusals });
-    return true;
+    try {
+      const held = source.readDelivery({ requestId, ...query, facets });
+      return held === null ? null : settle(held);
+    } catch (error) {
+      return failWith(error);
+    }
   };
 
   /**
@@ -284,7 +300,9 @@ export default function runSource<
    */
   const start = (state: DataViewsState<TRow>, requestId: string): void => {
     const query = { slice: state.slice, window: state.window };
-    if (refuseUnsupported(query, requestId)) {
+    const refusal = refuseUnsupported(query);
+    if (refusal !== null) {
+      host.complete(requestId, refusal);
       return;
     }
     const started: Execution = { release: null, requestId };
@@ -361,36 +379,23 @@ export default function runSource<
       return detach;
     },
     completePending(): void {
-      if (unsubscribe !== null) {
-        // Observed: the live run has already executed it.
+      const { pendingRequestId: pending } = host.state.get();
+      // Observed, the live run has already executed it.
+      if (unsubscribe === null && pending !== null) {
+        const answer = answerWithin(pending);
+        if (answer !== null) {
+          host.complete(pending, answer);
+        }
+      }
+    },
+    publishHeld(): void {
+      if (host.state.get().result.status !== "idle") {
+        // The query is withheld: its rows would be wider than the link asked.
         return;
       }
-      const state = host.state.get();
-      const pending = state.pendingRequestId;
-      if (pending === null) {
-        return;
-      }
-      const query = { slice: state.slice, window: state.window };
-      if (refuseUnsupported(query, pending)) {
-        return;
-      }
-      if (source.readDelivery === undefined) {
-        // Only an execution could answer, and nothing may start here.
-        return;
-      }
-      let delivery: SourceDelivery<TRow> | null;
-      try {
-        delivery = source.readDelivery({
-          requestId: pending,
-          ...query,
-          facets,
-        });
-      } catch (error) {
-        host.complete(pending, failWith(error));
-        return;
-      }
-      if (delivery !== null) {
-        host.complete(pending, settle(delivery));
+      const answer = answerWithin(UNISSUED);
+      if (answer !== null) {
+        host.complete(host.refresh(), answer);
       }
     },
   };

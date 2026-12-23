@@ -31,6 +31,7 @@ describe("regression 0071 — a page had to spell facets it never asked for", ()
   it("publishes a page without facets through a provider as having answered none", () => {
     const source: Source = {
       capabilities: declare({}),
+      readDelivery: () => null,
       execute: (_request, deliver) => {
         deliver({ status: "succeeded", page });
         return () => {};

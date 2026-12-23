@@ -51,7 +51,7 @@ export default function createApiExecutor(
     searchFields: SEARCHED_FIELDS,
   });
   return (query, offset, limit) => {
-    const delivery = source.readDelivery?.({
+    const delivery = source.readDelivery({
       requestId: "mock-api",
       slice: buildSlice(query),
       // One page from the first record, so any offset can start it.

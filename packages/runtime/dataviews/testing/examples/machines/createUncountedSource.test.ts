@@ -44,11 +44,15 @@ describe("createUncountedSource", () => {
         },
       },
     });
+    expect(source.readDelivery(request)).toEqual(delivery);
   });
 
   it("passes a delivery that is not a page through as it is", () => {
     expect(
       listDeliveries(createUncountedSource(createFailingSource())),
     ).toEqual(listDeliveries(createFailingSource()));
+    expect(
+      createUncountedSource(createFailingSource()).readDelivery(request),
+    ).toBeNull();
   });
 });

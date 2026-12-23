@@ -39,4 +39,8 @@ describe("createFailingSource", () => {
       },
     ]);
   });
+
+  it("holds nothing", () => {
+    expect(createFailingSource().readDelivery(request)).toBeNull();
+  });
 });

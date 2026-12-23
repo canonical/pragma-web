@@ -44,8 +44,6 @@ describe("regression 0124 — a refused link drew wider rows on the server", () 
       navigation: createRecordingNavigation({ href: "/machines?status=melted" })
         .navigation,
     });
-    // What a server render does before rendering.
-    provider.refresh();
     const html = renderToString(
       <DataViews provider={provider}>
         <DataViewsSearch label="Search machines" />

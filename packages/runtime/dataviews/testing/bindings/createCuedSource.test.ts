@@ -23,6 +23,7 @@ const failed: SourceDelivery<Machine> = {
 describe("createCuedSource", () => {
   it("delivers nothing until sent, then to every request", () => {
     const { source, send } = createCuedSource();
+    expect(source.readDelivery(request)).toBeNull();
     const first = vi.fn();
     const second = vi.fn();
     source.execute(request, first);

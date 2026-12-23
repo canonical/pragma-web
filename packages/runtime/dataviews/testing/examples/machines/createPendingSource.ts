@@ -11,6 +11,7 @@ import type { Machine } from "./types.js";
 export default function createPendingSource(): Source<Machine> {
   return {
     ...createMachineSource(),
+    readDelivery: () => null,
     execute: () => () => undefined,
   };
 }

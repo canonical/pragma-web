@@ -129,7 +129,8 @@ const omitScopedArrangement = (
 
 /**
  * Create the provider that owns a collection's state in one store;
- * construction starts nothing, and `observe()` starts its ports.
+ * construction starts nothing and shows the page the source already holds,
+ * if any, and `observe()` starts its ports.
  *
  * @note Impure by design: observing subscribes to the navigation adapter,
  * the persistor and the source's client.
@@ -347,8 +348,8 @@ export default function createDataViewsProvider<
   /**
    * The ports, the location first: adopting it issues the request the source
    * then executes, so the first page answers the location's query and never the
-   * snapshot's. Ready rows nothing ran — drawn by `refresh()` before hydrating,
-   * or left by a released observation — are taken up by the source run under
+   * snapshot's. Ready rows nothing ran — held by the source as the provider was
+   * built, or left by a released observation — are taken up by the source run under
    * the request they answer, so the source is live again with no request and no
    * `refreshing` flash. Any other provider with no request in flight after the
    * ports start is asked for its page: the first page when it is idle, or the
@@ -650,5 +651,8 @@ export default function createDataViewsProvider<
     },
   };
   registerProviderHost(provider, host);
+  // The first page, where the source already holds it: a server render and
+  // its hydration draw the same rows with nothing started.
+  batch.run(() => run.publishHeld());
   return provider;
 }

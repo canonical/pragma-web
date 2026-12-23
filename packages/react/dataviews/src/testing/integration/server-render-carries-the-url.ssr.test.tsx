@@ -56,8 +56,7 @@ describe("a server render of the connected composition", () => {
       }),
       navigation,
     });
-    provider.refresh();
-    // Asked for within the call, subscribing to nothing.
+    // The page is read as the provider is built, subscribing to nothing.
     expect(subscribe).not.toHaveBeenCalled();
     const markup = renderToString(<MachineComposition provider={provider} />);
 
@@ -100,17 +99,16 @@ describe("a server render of the connected composition", () => {
     expect(write).not.toHaveBeenCalled();
   });
 
-  it("renders pending when the source cannot answer within the call", () => {
+  it("renders the loading status when the source holds nothing", () => {
     const { provider, source } = createMachineProvider({
       navigation: createRecordingNavigation({ href: SERVER_RENDER_HREF })
         .navigation,
     });
-    provider.refresh();
     const markup = renderToString(<MachineComposition provider={provider} />);
     expect(markup).toContain("Loading…");
     expect(markup).not.toMatch(/host-\d{3}/);
     // Nothing started: only an execution could answer it.
     expect(source.calls).toHaveLength(0);
-    expect(provider.store.result.state.get().outcome.status).toBe("pending");
+    expect(provider.store.result.state.get().outcome.status).toBe("idle");
   });
 });

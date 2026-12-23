@@ -38,7 +38,7 @@ describe("regression 0068 — facets reselected the rows for every field", () =>
         { field: "status", operator: "isAny", operands: ["failed"] },
       ],
     };
-    createArraySource({ rows, collection: machines }).readDelivery?.({
+    createArraySource({ rows, collection: machines }).readDelivery({
       requestId: "typed",
       slice,
       window: DEFAULT_WINDOW,

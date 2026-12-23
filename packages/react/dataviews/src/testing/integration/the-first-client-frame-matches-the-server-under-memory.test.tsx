@@ -54,7 +54,6 @@ describe("the first client frame under memory", () => {
       new URL(SERVER_RENDER_HREF, "https://example.test").search,
       initialState,
     );
-    server.refresh();
     const markup = renderToString(<MachineComposition provider={server} />);
     const handoff: {
       readonly initialState: InitialState;
@@ -73,7 +72,6 @@ describe("the first client frame under memory", () => {
     expect(drawn).toHaveLength(37);
 
     const client = build(handoff.query.query ?? "", handoff.initialState);
-    client.refresh();
     const recoverable = vi.fn();
     const root = await act(async () =>
       hydrateRoot(container, <MachineComposition provider={client} />, {

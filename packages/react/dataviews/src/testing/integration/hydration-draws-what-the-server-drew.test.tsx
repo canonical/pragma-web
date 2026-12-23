@@ -59,7 +59,6 @@ describe("hydrating a server render", () => {
 
     // The server hands the query alone: never the arrangement.
     const server = build({ query: "" });
-    server.refresh();
     const markup = renderToString(<MachineComposition provider={server} />);
     const handed: InitialState = JSON.parse(
       JSON.stringify(server.store.readSnapshot()),
@@ -90,9 +89,8 @@ describe("hydrating a server render", () => {
       attributeFilter: ["aria-busy"],
     });
 
-    // The client: the server's initial state, the same URL, the page asked for.
+    // The client: the server's initial state, and the same URL.
     const client = build(handed);
-    client.refresh();
     // Nothing the client publishes while hydrating: the page drawn stands.
     const published = vi.fn();
     for (const group of [
