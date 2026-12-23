@@ -172,7 +172,7 @@ const nameMachine = (machine: Machine) => machine.name;
 
 ## Row headers
 
-Declare one column `rowHeader` and its cell is the row's header: a `th scope="row"` that names the row, so a reader hears the record before each of its other cells. The row and its checkbox are named by `getRowLabel`, else the header's text, else the record's identity where that text is blank or does not apply. Where the header's column draws a `cell` of its own, the row is named by that text rather than by the cell; `getRowLabel` can give a better name. The header is never hidden, whatever it declares; it can still move. A table has at most one: a second throws, naming both.
+Declare one column `rowHeader` and its cell is the row's header: a `th scope="row"` that names the row, so a reader hears the record before each of its other cells. The row and its checkbox are named by `getRowLabel`, else the header's text, else the record's identity. A blank name counts as none, and so does a header that does not apply. Where the header's column draws a `cell` of its own, the row is named by that text rather than by the cell; `getRowLabel` can give a better name. The header is never hidden, whatever it declares; it can still move. A table has at most one: a second throws, naming both.
 
 ```tsx
 const columns = createColumns({

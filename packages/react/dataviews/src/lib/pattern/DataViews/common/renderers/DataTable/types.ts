@@ -30,7 +30,7 @@ type OwnProps<
   readonly selectable?: boolean;
   /**
    * Names a record's checkbox, and its row where a column heads it, over
-   * the row header's text. Read by identity.
+   * the row header's text; a blank name counts as none. Read by identity.
    */
   readonly getRowLabel?: (row: TRow, rowId: string) => string;
   /** Replaces a status's message text. */

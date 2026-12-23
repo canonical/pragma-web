@@ -72,6 +72,19 @@ describe("useRowName", () => {
     ).toEqual({ name: "m-1", fromHeader: false });
   });
 
+  it("takes a blank getRowLabel as none given", () => {
+    const channels = readChannels();
+    const options = { getRowLabel: () => " " };
+    expect(
+      renderHook(() => useRowName(channels, "name", applies, options)).result
+        .current,
+    ).toEqual({ name: "alpha", fromHeader: true });
+    expect(
+      renderHook(() => useRowName(channels, null, applies, options)).result
+        .current,
+    ).toEqual({ name: "m-1", fromHeader: false });
+  });
+
   it("renders nothing again for a replaced record where no column heads the row", () => {
     const { provider } = createMachineProvider();
     const host = readProviderHost(provider);

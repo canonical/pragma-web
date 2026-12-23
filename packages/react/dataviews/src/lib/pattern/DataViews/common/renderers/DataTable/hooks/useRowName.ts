@@ -4,11 +4,15 @@ import { useDataViewsValue } from "../../../../../../hooks/index.js";
 import { spellFieldValue } from "../../../../../../utils/index.js";
 import type { UseRowNameProps, UseRowNameResult } from "./types.js";
 
+/** A text as a name, or null where there is none or it is blank. */
+const readName = (text: string | null): string | null =>
+  text === null || text.trim() === "" ? null : text;
+
 /**
- * A row's name, worked out once: `getRowLabel` where given, else the row
- * header's text where it applies and is not blank, else the record's
- * identity. Says whether the header's text is the name, so the row can
- * point at the header rather than repeat it: never where the header
+ * A row's name, worked out once: `getRowLabel`'s text where given and not
+ * blank, else the row header's text where it applies and is not blank, else
+ * the record's identity. Says whether the header's text is the name, so the
+ * row can point at the header rather than repeat it: never where the header
  * draws its own cell, whose content is not that text.
  *
  * @param channels - The row's channels.
@@ -33,9 +37,12 @@ export default function useRowName<TRow extends object>(
     // The scopes observe every field the columns show, the header's too.
     throw new Error(`no channel observes the field "${headerField}"`);
   }
+  // Blank is no name at all, given or read from the header.
   const labelled = useDataViewsValue(channels.record, {
     select: (record) =>
-      getRowLabel === undefined ? null : getRowLabel(record, channels.id),
+      getRowLabel === undefined
+        ? null
+        : readName(getRowLabel(record, channels.id)),
   });
   const applies = useDataViewsValue(channels.record, {
     select: (record) =>
@@ -53,9 +60,8 @@ export default function useRowName<TRow extends object>(
   const spelled =
     headerField === null || !applies
       ? null
-      : spellFieldValue(headerField, headerValue, names);
-  // A blank header names nothing, so the identity names the row instead.
-  return spelled !== null && spelled.trim() !== ""
+      : readName(spellFieldValue(headerField, headerValue, names));
+  return spelled !== null
     ? { name: spelled, fromHeader: !drawsCell }
     : { name: channels.id, fromHeader: false };
 }
