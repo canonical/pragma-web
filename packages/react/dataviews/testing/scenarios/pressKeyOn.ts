@@ -93,7 +93,13 @@ export default function pressKeyOn(
   editor: FieldEditor,
   flush: Flush,
 ): void {
-  const { key, shift = false, modified = false, composing = false } = pressed;
+  const {
+    key,
+    shift = false,
+    modified = false,
+    composing = false,
+    direction = "",
+  } = pressed;
   const init = {
     key,
     shiftKey: shift,
@@ -103,9 +109,13 @@ export default function pressKeyOn(
   };
   const first = findFocused();
   let isKept = false;
+  const { documentElement } = document;
+  const { dir } = documentElement;
+  documentElement.dir = direction;
   flush(() => {
     isKept = !fireEvent.keyDown(first, init);
   });
+  documentElement.dir = dir;
   const target = findFocused();
   if (!isKept && !composing) {
     keepPage(target, () => actOnKey(pressed, target, editor, flush));

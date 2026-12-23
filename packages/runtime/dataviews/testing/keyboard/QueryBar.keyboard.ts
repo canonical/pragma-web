@@ -640,6 +640,25 @@ test.describe("QueryBar, in Chromium", () => {
       .toEqual(["memory at least 64\u00a0GiB and at most 128\u00a0GiB"]);
   });
 
+  test("where text runs right to left, Right goes to the chip on the right and Left back", async ({
+    page,
+  }) => {
+    await openStory(page, `${QUERY_BAR}--several-values`);
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+    const entry = findEntry(page);
+    const chip = page.getByRole("button", { name: "status", exact: true });
+    await entry.focus();
+    const held = await chip.boundingBox();
+    const typed = await entry.boundingBox();
+    expect(held?.x).toBeGreaterThan(typed?.x ?? Number.POSITIVE_INFINITY);
+    await page.keyboard.press("ArrowRight");
+    await expect(chip).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await expect(entry).toBeFocused();
+  });
+
   test("F19: a range is one chip; each bound edits in place, and removal takes both", async ({
     page,
   }) => {

@@ -18,10 +18,10 @@ export default function moveRovingStop(
 ): string | null {
   if (shift || modified) return null;
   if (key !== "ArrowLeft" && key !== "ArrowRight") return null;
-  // In text, the arrow moves the caret until it is at that end.
-  const edge = key === "ArrowLeft" ? "start" : "end";
-  if (caret !== null && caret !== "both" && caret !== edge) return null;
   const isForward = (key === "ArrowRight") === (direction !== "rtl");
+  // In text, the arrow moves the caret until it is at that end.
+  const edge = isForward ? "end" : "start";
+  if (caret !== null && caret !== "both" && caret !== edge) return null;
   const at = items.indexOf(active) + (isForward ? 1 : -1);
   return at < 0 ? null : (items.at(at) ?? null);
 }

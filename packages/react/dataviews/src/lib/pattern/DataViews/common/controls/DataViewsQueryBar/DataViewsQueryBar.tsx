@@ -169,9 +169,14 @@ export default function DataViewsQueryBar({
       target.closest<HTMLElement>("[data-control]")?.dataset["control"];
     if (event.defaultPrevented || id === undefined) return;
     const input = target instanceof HTMLInputElement ? target : null;
-    if (bar.press(id, readKeyPress(event.nativeEvent, input))) {
-      event.preventDefault();
-    }
+    const isTaken = bar.press(id, {
+      ...readKeyPress(event.nativeEvent, input),
+      direction:
+        getComputedStyle(event.currentTarget).direction === "rtl"
+          ? "rtl"
+          : "ltr",
+    });
+    if (isTaken) event.preventDefault();
   };
 
   /** A notice as the message line shows it, with its merge where it has one. */

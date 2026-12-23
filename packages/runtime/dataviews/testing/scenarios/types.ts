@@ -64,7 +64,8 @@ export type ScenarioDriver = {
   /**
    * Press a key where the focus is, or on a control that takes it first. A
    * `composing` key goes out as Safari sends the one that ends a composition:
-   * `keyCode` 229, and `isComposing` false.
+   * `keyCode` 229, and `isComposing` false. One with a `direction` goes to a
+   * page whose text runs that way.
    */
   readonly pressKey: (
     on: ScenarioControl | null,
