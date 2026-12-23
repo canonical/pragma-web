@@ -28,7 +28,12 @@ export default function moveFocus(
   { onlyIfLost = false }: MoveFocusOptions = {},
 ): void {
   const active = readActiveElement(part.ownerDocument);
-  if (active !== null && (onlyIfLost || !isInside(active, part))) return;
+  if (active !== null) {
+    if (!isInside(active, part)) return;
+    // A control disabled under the focus lost it: Firefox leaves it there,
+    // and Chromium until it draws.
+    if (onlyIfLost && !active.matches(":disabled")) return;
+  }
   if (target.kind === "beyond") {
     const beyond = findTabStopBeyond(part, target.direction);
     // With nothing that way, focus leaves for the page.

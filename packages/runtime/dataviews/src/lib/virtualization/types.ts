@@ -1,16 +1,109 @@
 /**
- * The virtual range a virtualized table mounts its rows by: the sizes it
- * indexes, the runs it publishes and the configuration it starts from.
+ * The rows a virtualized table mounts, and what they are worked out by: the
+ * virtual range with the runs it publishes, over the sizes it indexes.
  */
 
 import type { DisplayEntry, DisplayEntryKind } from "../display/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
+import type { RowModel } from "../rows/index.js";
+
+/** What `createVirtualRows` starts from. */
+export type VirtualRowsConfig = {
+  /** The height a row is placed at until it is measured, in pixels. */
+  readonly estimatedRowHeight: number;
+  /** Whether the binding measures rows: without it, none is ever awaited. */
+  readonly canMeasure: boolean;
+};
+
+/** One row to mount. */
+export type MountedRow = {
+  readonly entry: DisplayEntry;
+  /**
+   * The space of the rows left out right before it, in pixels, as its margin;
+   * 0 for none. Before the first row it is the body's padding instead.
+   */
+  readonly gap: number;
+};
+
+/** The rows to mount, and the space of the others. */
+export type RowLayout = {
+  /** In display order. */
+  readonly rows: readonly MountedRow[];
+  /** The space before the first row, in pixels. */
+  readonly before: number;
+  /** The space after the last row, in pixels. */
+  readonly after: number;
+};
 
 /**
- * Configuration of one table's virtual range.
+ * What a virtualized body draws.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
+ */
+export type MountedRows = RowLayout & {
+  /**
+   * Whether a mounted row still has to be measured, or a scroll to be put
+   * right: the body is busy meanwhile.
+   */
+  readonly measuring: boolean;
+};
+
+/**
+ * One table's virtual rows: which to mount for a viewport, and where the
+ * viewport must scroll so that what a reader sees holds still.
+ *
+ * A binding draws `get()`, and tells in turn:
+ *
+ * 1. `setEntries` as it draws, so the rows always are the entries drawn.
+ * 2. `attach` as a row is on the page, `place` once the viewport is known and
+ *    each time it scrolls or is resized, and `measure` with the rows' sizes.
+ * 3. `settle` after each drawing. Where it is no longer what `get()` says,
+ *    draw again before the browser paints.
+ *
+ * Where `measure` or `settle` answers a number, scroll the viewport there and
+ * `place` it again.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type VirtualRows = ReadonlyChannel<MountedRows> & {
+  /** Every row, for a server and for the first drawing over its page. */
+  readonly readAll: () => MountedRows;
+  /** Replace the entries. Notifies nobody: whoever sets them is drawing. */
+  readonly setEntries: (entries: readonly DisplayEntry[]) => void;
+  /** A row is on the page, to be measured. Its answer says that it left. */
+  readonly attach: (id: string) => () => void;
+  /**
+   * Keep the row that holds focus mounted, with a neighbour on each side,
+   * wherever the viewport is; null lets it go.
+   */
+  readonly retain: (id: string | null) => void;
+  /** Place the viewport among the rows: its scroll, and how much it shows. */
+  readonly place: (start: number, size: number) => void;
+  /**
+   * Record the sizes of mounted rows, by entry id, and the one width all rows
+   * share, or null in a report of no row. A new width outdates the size of
+   * every row that is not mounted.
+   */
+  readonly measure: (
+    sizes: readonly (readonly [id: string, size: number])[],
+    rowWidth: number | null,
+  ) => number | null;
+  /**
+   * Take in a drawing: what was drawn, the records it showed, and the column
+   * tracks. New tracks outdate the size of every row that is not mounted, and
+   * a replaced record its own.
+   */
+  readonly settle: (drawing: {
+    readonly drawn: MountedRows;
+    readonly model: RowModel<object>;
+    readonly tracks: string | undefined;
+  }) => number | null;
+};
+
+/**
+ * Configuration of one table's virtual range.
  */
 export type VirtualRangeConfig = {
   /**
@@ -23,9 +116,6 @@ export type VirtualRangeConfig = {
 
 /**
  * One run of consecutive entries to mount.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export type MountedRun = {
   /** The position of the run's first entry. */
@@ -38,9 +128,6 @@ export type MountedRun = {
 
 /**
  * Which entries to mount, and the space the others take.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export type MountedRange = {
   /** Runs of consecutive entries, in display order. */
@@ -62,9 +149,6 @@ export type MountedRange = {
  * and its commands only ever change that one thing, so a `state` member
  * would name the record twice; it reads as a channel with commands, which
  * is what a renderer holds it as.
- *
- * @experimental Pre-release: the whole surface is still settling, and this
- * name may change or move before the first release.
  */
 export type VirtualRange = ReadonlyChannel<MountedRange> & {
   /**

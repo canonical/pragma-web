@@ -3,11 +3,11 @@ import { TextInput } from "@canonical/react-ds-global-form";
 import {
   type FormEvent,
   type ReactElement,
-  type SyntheticEvent,
   useId,
+  useLayoutEffect,
   useRef,
-  useState,
 } from "react";
+import { useDialogClosing } from "../../hooks/index.js";
 import type { NameFormProps } from "./types.js";
 import "./styles.css";
 
@@ -19,10 +19,9 @@ const componentCssClassName = "ds data-views-saved-views-name-form";
  * The name is required, natively, and a name of only spaces does not match
  * its pattern: neither reaches the store. A name the collection refuses —
  * another view's — is set as the input's own validity, so the browser
- * reports it as it reports any constraint, and cleared as the name is edited
- * or submitted again. The input takes the focus as the dialog opens, and
- * takes it back when a name is refused. Cancel and Escape close the dialog,
- * which returns the name to `initial` and drops an answer still pending.
+ * reports it as it reports any constraint. The input takes the focus as the
+ * dialog opens, and takes it back when a name is refused. Cancel and Escape
+ * close the dialog, and so does `open`.
  *
  * @note Impure: sets and reports the input's validity, and moves the focus
  * to it when a name is refused.
@@ -32,59 +31,47 @@ const componentCssClassName = "ds data-views-saved-views-name-form";
 export default function NameForm({
   label,
   submit,
+  submitId,
   nameLabel,
   cancel,
-  initial,
+  name,
+  refusal,
+  open,
   pending,
-  onSubmit,
+  onRename,
+  onAnswer,
   id,
   className,
-  onClose,
   ...props
 }: NameFormProps): ReactElement {
-  // Null until edited: the input shows `initial`, as it stands.
-  const [edited, setEdited] = useState<string | null>(null);
-  const name = edited ?? initial;
-  const [error, setError] = useState<string | null>(null);
+  const dialog = useDialogClosing(open);
   const input = useRef<HTMLInputElement>(null);
   const baseId = useId();
   const dialogId = id ?? baseId;
   const labelId = `${baseId}-label`;
   const errorId = `${baseId}-error`;
 
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(refusal ?? "");
+    if (refusal === null) return;
+    // Reporting takes the focus in every engine that shows a bubble; the
+    // focus call is for the ones that do not.
+    input.current?.reportValidity();
+    input.current?.focus();
+  }, [refusal]);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const dialog = event.currentTarget.closest("dialog");
-    void onSubmit(name).then((refused) => {
-      // An answer after Cancel or Escape is about a question no longer asked.
-      if (!dialog?.open) {
-        return;
-      }
-      setError(refused);
-      input.current?.setCustomValidity(refused ?? "");
-      if (refused !== null) {
-        // Reporting takes the focus in every engine that shows a bubble;
-        // the focus call is for the ones that do not.
-        input.current?.reportValidity();
-        input.current?.focus();
-      }
-    });
-  };
-
-  const handleClose = (event: SyntheticEvent<HTMLDialogElement>): void => {
-    setEdited(null);
-    setError(null);
-    input.current?.setCustomValidity("");
-    onClose?.(event);
+    onAnswer();
   };
 
   return (
     <dialog
       {...props}
+      ref={dialog}
       id={dialogId}
       aria-label={label}
       className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      onClose={handleClose}
     >
       <form aria-label={label} onSubmit={handleSubmit}>
         {/* The input's `id` lands on its wrapper, so no `for` can reach it. */}
@@ -97,21 +84,19 @@ export default function NameForm({
           required
           pattern=".*\S.*"
           onChange={(event) => {
-            setEdited(event.target.value);
-            // A refusal is about the name as it was: editing it clears it.
-            event.target.setCustomValidity("");
-            setError(null);
+            onRename(event.target.value);
           }}
           aria-labelledby={labelId}
-          aria-describedby={error === null ? undefined : errorId}
+          aria-describedby={refusal === null ? undefined : errorId}
         />
-        {error === null ? null : (
+        {refusal === null ? null : (
           <p id={errorId} className="error">
-            {error}
+            {refusal}
           </p>
         )}
         <Button
           type="submit"
+          data-control={submitId}
           importance="primary"
           disabled={pending}
           onClick={() => {

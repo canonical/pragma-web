@@ -153,9 +153,9 @@ describe("public surface", () => {
       "createRowScopes",
       "createSortControls",
       "createSortPanel",
+      "createViewControls",
       "declareColumns",
       "describeStatus",
-      "describeViewStatus",
       "hasDestinations",
       "isDataViewsProvider",
       "isPlainClick",
@@ -209,8 +209,8 @@ describe("public surface", () => {
     }
   });
 
-  it("keeps the virtual range out of the root, behind ./virtualization", () => {
-    expect(dataviews).not.toHaveProperty("createVirtualRange");
-    expect(Object.keys(virtualization)).toEqual(["createVirtualRange"]);
+  it("keeps the virtual rows out of the root, behind ./virtualization", () => {
+    expect(dataviews).not.toHaveProperty("createVirtualRows");
+    expect(Object.keys(virtualization)).toEqual(["createVirtualRows"]);
   });
 });

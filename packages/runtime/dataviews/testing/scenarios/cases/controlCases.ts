@@ -13,7 +13,7 @@ import {
   SORT_PANEL,
   ZONES,
 } from "./fixtures.js";
-import type { ScenarioCase } from "./types.js";
+import type { CaseStep, ScenarioCase } from "./types.js";
 
 /** The search input. */
 export const SEARCH_CASES: readonly ScenarioCase[] = [
@@ -1470,7 +1470,8 @@ export const SAVED_VIEW_CASES: readonly ScenarioCase[] = [
   },
   {
     id: "VIEWS.STORE.2",
-    title: "Try again lists the views once they can be read",
+    title:
+      "Try again lists the views once they can be read, and focus moves to the select",
     part: "SavedViews",
     given: {
       records: MACHINES,
@@ -1489,6 +1490,7 @@ export const SAVED_VIEW_CASES: readonly ScenarioCase[] = [
       ],
       hidden: ["Saved views are unavailable"],
       absent: [["button", "Try again"]],
+      focus: ["combobox", "View"],
     },
   },
   {
@@ -1571,5 +1573,128 @@ export const SAVED_VIEW_CASES: readonly ScenarioCase[] = [
       { press: ["button", "Revert"] },
     ],
     expect: { filter: ["status isAny failed"], hidden: ["Modified"] },
+  },
+  {
+    id: "VIEWS.PANEL.10",
+    title:
+      "Editing a refused name takes the refusal back, and submitting it again tells it again",
+    part: "SavedViews",
+    given: { records: MACHINES, views: MACHINE_VIEWS, parts: SAVED_VIEWS },
+    steps: [
+      { press: ["button", "Save as…"] },
+      { type: "Failed", on: ["textbox", "Name"] },
+      { press: ["button", "Save view"] },
+      {
+        check: {
+          controls: [
+            [
+              "textbox",
+              "Name",
+              { description: 'A view named "Failed" already exists.' },
+            ],
+          ],
+          focus: ["textbox", "Name"],
+        },
+      },
+      { press: ["button", "Save view"] },
+      {
+        check: {
+          controls: [
+            [
+              "textbox",
+              "Name",
+              { description: 'A view named "Failed" already exists.' },
+            ],
+          ],
+          focus: ["textbox", "Name"],
+        },
+      },
+      { type: "Failed too", on: ["textbox", "Name"] },
+    ],
+    expect: {
+      controls: [["textbox", "Name", { description: null, invalid: null }]],
+    },
+  },
+  {
+    id: "VIEWS.PANEL.11",
+    title: "A dialog about a view closes as another view is opened",
+    part: "SavedViews",
+    given: { records: MACHINES, views: MACHINE_VIEWS, parts: SAVED_VIEWS },
+    steps: [
+      { type: "Failed", on: ["combobox", "View"] },
+      { press: ["button", "Rename…"] },
+      { type: "Dropped", on: ["textbox", "Name"] },
+      { openView: "running" },
+      { check: { absent: [["dialog", null]] } },
+      { press: ["button", "Rename…"] },
+    ],
+    expect: { controls: [["textbox", "Name", { value: "Running" }]] },
+  },
+  {
+    id: "VIEWS.PANEL.12",
+    title:
+      "A deletion that fails closes its dialog, says why and returns focus to its command",
+    part: "SavedViews",
+    given: { records: MACHINES, views: MACHINE_VIEWS, parts: SAVED_VIEWS },
+    steps: [
+      { type: "Failed", on: ["combobox", "View"] },
+      { changeView: "failed", query: "status=running" },
+      { press: ["button", "Delete…"] },
+      { press: ["button", "Delete view"] },
+    ],
+    expect: {
+      absent: [["dialog", null]],
+      focus: ["button", "Delete…"],
+      controls: [
+        ["combobox", "View", { value: "Failed" }],
+        [
+          "status",
+          null,
+          {
+            text: 'Not deleted: "Failed" was changed elsewhere. Its latest version is open; try again.',
+          },
+        ],
+      ],
+    },
+  },
+  {
+    id: "VIEWS.PANEL.13",
+    title:
+      "Escape is told of every dialog: a name typed is gone, and focus lost later still returns",
+    part: "SavedViews",
+    given: { records: MACHINES, views: MACHINE_VIEWS, parts: SAVED_VIEWS },
+    steps: [
+      { type: "Failed", on: ["combobox", "View"] },
+      { press: ["button", "Rename…"] },
+      { type: "Dropped", on: ["textbox", "Name"] },
+      { key: "Escape" },
+      { press: ["button", "Rename…"] },
+      { check: { controls: [["textbox", "Name", { value: "Failed" }]] } },
+      { key: "Escape" },
+      ...["Rename…", "Save as…", "Delete…"].flatMap(
+        (command): readonly CaseStep[] => [
+          { press: ["button", command] },
+          { key: "Escape" },
+          {
+            setPredicate: {
+              field: "status",
+              operator: "isAny",
+              operands: ["running"],
+            },
+          },
+          { press: ["button", "Revert"] },
+          { check: { focus: ["combobox", "View"] } },
+        ],
+      ),
+    ],
+    expect: { filter: ["status isAny failed"], absent: [["dialog", null]] },
+  },
+  {
+    id: "VIEWS.OFFER.1",
+    title: "Over a provider given no views, the part refuses to mount",
+    part: "SavedViews",
+    given: { records: MACHINES, parts: SAVED_VIEWS },
+    steps: [],
+    expect: { mountFails: "requires the views port" },
   },
 ];

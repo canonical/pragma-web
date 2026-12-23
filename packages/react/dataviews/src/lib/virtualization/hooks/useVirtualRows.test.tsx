@@ -16,10 +16,10 @@ function Detached(): ReactElement {
 
 /** A host that mounts its one row, marking the body busy while measuring. */
 function Attached(): ReactElement {
-  const { body, readRowRef, measuring } = useVirtualRows(entries, 32, model);
+  const { body, readRowRef, mounted } = useVirtualRows(entries, 32, model);
   return (
     <table>
-      <tbody ref={body} aria-busy={measuring}>
+      <tbody ref={body} aria-busy={mounted.measuring}>
         {entries.map((entry) => (
           <tr key={entry.id} ref={readRowRef(entry.id)}>
             <td>{entry.id}</td>

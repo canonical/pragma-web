@@ -27,6 +27,9 @@ describe("createCaseViewStore", () => {
       status: "conflict",
       view: { query: "status=running" },
     });
+    await expect(
+      store.remove({ id: "failed", revision: 1 }),
+    ).resolves.toMatchObject({ status: "conflict" });
     stop();
     change("failed", "");
     expect(listener).toHaveBeenCalledOnce();

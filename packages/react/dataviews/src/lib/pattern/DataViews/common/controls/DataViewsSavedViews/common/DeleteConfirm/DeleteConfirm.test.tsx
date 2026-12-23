@@ -3,17 +3,18 @@ import { describe, expect, it, vi } from "vitest";
 import DeleteConfirm from "./DeleteConfirm.js";
 
 /** The question's dialog over the given answers, closed. */
-const mountConfirm = ({ pending = false, onSubmit = vi.fn() } = {}) => {
+const mountConfirm = ({ pending = false, onAnswer = vi.fn() } = {}) => {
   render(
     <DeleteConfirm
       question="Delete “Failed”? This cannot be undone."
       submit="Delete view"
       cancel="Cancel"
       pending={pending}
-      onSubmit={onSubmit}
+      open
+      onAnswer={onAnswer}
     />,
   );
-  return { onSubmit };
+  return { onAnswer };
 };
 
 /** Open the one dialog rendered, as its command does. */
@@ -30,15 +31,15 @@ const openDialog = (): HTMLDialogElement => {
 
 describe("DeleteConfirm", () => {
   it("deletes on the destructive answer, and only there", () => {
-    const { onSubmit } = mountConfirm();
+    const { onAnswer } = mountConfirm();
     const dialog = openDialog();
     fireEvent.keyDown(screen.getByRole("button", { name: "Cancel" }), {
       key: "Enter",
     });
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onAnswer).not.toHaveBeenCalled();
     expect(dialog.open).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Delete view" }));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onAnswer).toHaveBeenCalledTimes(1);
   });
 
   it("disables the destructive answer while pending", () => {
@@ -79,7 +80,8 @@ describe("DeleteConfirm", () => {
         submit="Delete view"
         cancel="Cancel"
         pending={false}
-        onSubmit={() => {}}
+        open
+        onAnswer={() => {}}
       />,
     );
     const dialog = document.querySelector("dialog");
