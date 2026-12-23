@@ -1,7 +1,7 @@
 /**
  * The collection: the schema, the record identity and the record types,
- * declared once at module scope. It is the witness every hook and every
- * provider is built over, and it holds no state, so one module-scope
+ * declared once at module scope. It is the witness every provider is built
+ * over and every binding compares, and it holds no state, so one module-scope
  * object serves every request and every root.
  */
 

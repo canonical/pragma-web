@@ -285,8 +285,8 @@ export type SavedViews = {
   readonly state: ReadonlyChannel<ViewsState>;
   /**
    * Read the store and hear its changes until the release is called. Nothing
-   * reads the store before, so a server render stays `idle`; a React host
-   * observes from an effect.
+   * reads the store before, so a server render stays `idle`; a binding
+   * observes on mount.
    */
   readonly observe: () => () => void;
   /**

@@ -199,13 +199,13 @@ export type QuickFilters = Machine<
     /**
      * Focus is on a control. If it goes, `focus` asks for the one that takes
      * its place, and for none once `leave` said that focus left it. What is
-     * typed in the control that had it before applies, as on leaving.
+     * typed in the control that had it before applies, as on leaving. On a
+     * panel itself, by its `panelId`, focus is on none of its controls.
      */
     readonly arrive: (controlId: string) => void;
     /**
-     * Focus left the control it was on: what is typed in it applies. Say it at
-     * once, even during a press, so that typed text applies before the press
-     * that left it lands.
+     * Focus left the control it was on: what is typed in it applies.
+     * `watchFocus` tells it `atOnce`, and after the query bar's `arrive`.
      */
     readonly leave: () => void;
   };

@@ -14,7 +14,8 @@ import type { PaginationView } from "./types.js";
  * select can show it.
  *
  * @note Impure: reads the provider's state and its navigation adapter. Read
- * it again when either moves.
+ * it again when the query's or the result's state moves, or `watchDestinations`
+ * ticks.
  *
  * @param context - The provider, and the root's words and names.
  * @param sizes - The page sizes to offer.

@@ -136,8 +136,8 @@ export type RowScopes<TRow extends object = RowRecord> = {
   /**
    * Begin observing the row model and the selection; the return value
    * detaches. Construction reads the current model but subscribes to
-   * nothing, so a registry whose caller never attaches it — a render React
-   * discarded, or a server render — holds no subscription to leak, and
+   * nothing, so a registry whose caller never attaches it — a render that
+   * was discarded, or a server render — holds no subscription to leak, and
    * re-attaching after a detach is an ordinary second call.
    */
   readonly observe: () => () => void;
