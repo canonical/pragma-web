@@ -1,25 +1,27 @@
-import { assertInvariant } from "../../src/lib/bindings/index.js";
+import findFocusHolder from "./findFocusHolder.js";
+import isHeldBy from "./isHeldBy.js";
 
-/** Where the focus was as each modal opened, to return it on close. */
-const openers = new WeakMap<HTMLDialogElement, Element | null>();
+/** The open modals, in the order they opened, each with what had the focus. */
+const openers = new Map<HTMLDialogElement, Element | null>();
 
 const FOCUSABLE =
-  "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])";
+  "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], summary, [tabindex]";
 
 /** Run the invoker command of a clicked button, as the platform does. */
 const handleCommandClick = (event: MouseEvent): void => {
-  const invoker =
-    event.target instanceof Element
-      ? event.target.closest<HTMLButtonElement>("button[commandfor]")
-      : null;
-  if (event.defaultPrevented || invoker === null || invoker.disabled) {
+  const invoker = event
+    .composedPath()
+    .find(
+      (node): node is HTMLButtonElement =>
+        node instanceof HTMLButtonElement && node.hasAttribute("commandfor"),
+    );
+  if (event.defaultPrevented || invoker === undefined || invoker.disabled) {
     return;
   }
-  const target = invoker.ownerDocument.getElementById(
-    assertInvariant(
-      invoker.getAttribute("commandfor"),
-      "the matched invoker has commandfor",
-    ),
+  // The target is in the invoker's own tree: a document or a shadow root.
+  const root = invoker.getRootNode();
+  const target = (root instanceof ShadowRoot ? root : document).getElementById(
+    String(invoker.getAttribute("commandfor")),
   );
   if (!(target instanceof HTMLDialogElement)) {
     return;
@@ -39,8 +41,10 @@ const handleEscapeKeyDown = (event: KeyboardEvent): void => {
   if (event.key !== "Escape" || event.defaultPrevented) {
     return;
   }
-  const top = [...document.querySelectorAll("dialog[open]")].at(-1);
-  if (!(top instanceof HTMLDialogElement)) {
+  const top = [...openers.keys()]
+    .filter((dialog) => dialog.isConnected && dialog.open)
+    .at(-1);
+  if (top === undefined) {
     return;
   }
   event.preventDefault();
@@ -53,8 +57,10 @@ const handleEscapeKeyDown = (event: KeyboardEvent): void => {
  * Stand in for what jsdom's `<dialog>` lacks, as the platform behaves:
  * `showModal` focuses the `autofocus` element or the first control, `close`
  * returns the focus to the opener, a button's `commandfor` and `command`
- * open or close the dialog it names, and Escape cancels the top modal. Does
- * nothing without a DOM, or where dialogs are native.
+ * open or close the dialog it names, and Escape cancels the modal opened last.
+ * A dialog in a shadow root behaves the same. The page behind a modal stays reachable: that
+ * it is inert is a browser test's. Does nothing without a DOM, or where
+ * dialogs are native.
  *
  * @note Impure: patches `HTMLDialogElement.prototype` and listens on the
  * document.
@@ -78,7 +84,9 @@ export default function standInDialogs(): void {
         "InvalidStateError",
       );
     }
-    openers.set(this, this.ownerDocument.activeElement);
+    // A dialog left open as its page went is no longer on top of anything.
+    openers.delete(this);
+    openers.set(this, findFocusHolder());
     this.open = true;
     (
       this.querySelector<HTMLElement>("[autofocus]") ??
@@ -93,14 +101,15 @@ export default function standInDialogs(): void {
     }
     this.open = false;
     const opener = openers.get(this);
+    openers.delete(this);
     if (opener instanceof HTMLElement && opener.isConnected) {
       opener.focus();
     }
     // A focus the opener could not take leaves the closed dialog for the
     // body, as it does in a browser.
-    const { activeElement } = this.ownerDocument;
-    if (activeElement instanceof HTMLElement && this.contains(activeElement)) {
-      activeElement.blur();
+    const holder = findFocusHolder();
+    if (holder instanceof HTMLElement && isHeldBy(holder, this)) {
+      holder.blur();
     }
     this.dispatchEvent(new Event("close"));
   };
