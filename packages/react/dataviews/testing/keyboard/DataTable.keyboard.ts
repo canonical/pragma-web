@@ -317,15 +317,23 @@ const walk = async (
       ) {
         return null;
       }
-      const style = getComputedStyle(active);
-      const outlined =
-        style.outlineStyle !== "none" &&
-        Number.parseFloat(style.outlineWidth) > 0;
+      // A form control leaves its focus ring to the box drawn around it.
+      const ringed = [active, active.closest(".ds.input.chrome")].some(
+        (element) => {
+          if (element === null) {
+            return false;
+          }
+          const style = getComputedStyle(element);
+          return (
+            (style.outlineStyle !== "none" &&
+              Number.parseFloat(style.outlineWidth) > 0) ||
+            style.boxShadow !== "none"
+          );
+        },
+      );
       return {
         mark: active.dataset["keyboardControl"] ?? null,
-        visible:
-          active.matches(":focus-visible") &&
-          (outlined || style.boxShadow !== "none"),
+        visible: active.matches(":focus-visible") && ringed,
         markup: active.outerHTML.slice(0, 120),
         row:
           active.closest("table[aria-rowcount]") === null
