@@ -7,6 +7,11 @@
  * reader had ever sorted from.
  */
 
+import {
+  buildMachine,
+  createMachineProvider,
+  installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   afterAll,
@@ -18,10 +23,7 @@ import {
   vi,
 } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   declareMachineOrdering,
-  installPopoverStandIn,
   openMenuFrom,
   waitForFocus,
 } from "../../../testing/index.js";

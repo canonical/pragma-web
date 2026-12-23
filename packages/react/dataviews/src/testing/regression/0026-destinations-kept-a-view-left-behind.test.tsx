@@ -11,12 +11,13 @@
  */
 
 import {
+  buildMachine,
+  createMachineProvider,
   createRecordingNavigation,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import {
   DataViews,
   DataViewsPagination,

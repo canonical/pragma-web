@@ -1,7 +1,9 @@
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import SearchForm from "./SearchForm.js";
 

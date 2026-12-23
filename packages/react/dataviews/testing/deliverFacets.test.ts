@@ -1,5 +1,5 @@
+import { buildMachine } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, onTestFinished } from "vitest";
-import buildMachine from "./buildMachine.js";
 import createFacetedManual from "./createFacetedManual.js";
 import deliverFacets from "./deliverFacets.js";
 

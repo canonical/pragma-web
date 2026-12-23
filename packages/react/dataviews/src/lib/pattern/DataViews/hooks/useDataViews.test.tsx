@@ -12,16 +12,16 @@ import {
   declareCapabilities,
   type SourceActionRunner,
 } from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  createManualSource,
+  type MachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  COUNTED_EXACTLY,
-  createMachineProvider,
-  type MachineProvider,
-  machines,
-} from "../../../../../testing/index.js";
+import { COUNTED_EXACTLY } from "../../../../../testing/index.js";
 import { useDataViewsValue } from "../../../hooks/index.js";
 import DataViews from "../Provider.js";
 import useDataViews from "./useDataViews.js";

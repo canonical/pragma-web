@@ -11,21 +11,21 @@ import {
   DEFAULT_WINDOW,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import type { ManualSource } from "@canonical/dataviews-core/testing";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
-import type { LinkComponentProps } from "@canonical/react-ds-global";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { type ReactElement, StrictMode } from "react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   machines as collection,
   createMachineProvider,
+  createRecordingNavigation,
   type Machine,
   type MachineFields,
   type MachineFixture,
+  type ManualSource,
   type MachineProvider as Provider,
-} from "../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import type { LinkComponentProps } from "@canonical/react-ds-global";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { type ReactElement, StrictMode } from "react";
+import { describe, expect, it } from "vitest";
 import { DataViews } from "../../pattern/DataViews/index.js";
 import PaginationBar from "./PaginationBar.js";
 import type { PaginationBarProps } from "./types.js";

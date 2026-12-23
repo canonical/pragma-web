@@ -3,6 +3,7 @@
  * the Segment after an edit and to the Entry as it moves, only from inside
  * the bar.
  */
+
 import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import { installFakeClock } from "@canonical/dataviews-core/testing";

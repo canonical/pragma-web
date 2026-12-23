@@ -2,19 +2,20 @@
  * One row's selection cell, mounted on its own in a row: a checkbox named
  * after the record, backed by the provider's selection.
  */
+
 import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  deliverRows,
   type Machine,
-} from "../../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it } from "vitest";
+import { deliverRows } from "../../../../../../../../../testing/index.js";
 import SelectionCell from "./SelectionCell.js";
 import type { SelectionCellProps } from "./types.js";
 

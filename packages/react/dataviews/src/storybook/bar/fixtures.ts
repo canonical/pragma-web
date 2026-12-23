@@ -1,10 +1,10 @@
 /** The query bar stories' columns. */
 
-import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   barMachineCollection,
   pooledMachineCollection,
-} from "../machines/index.js";
+} from "@canonical/dataviews-core/testing";
+import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { BAR_COLUMN_DECLARATIONS } from "./constants.js";
 
 /** The bar machines' columns. */

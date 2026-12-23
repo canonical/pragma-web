@@ -9,22 +9,21 @@
  */
 
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import type { ManualSource } from "@canonical/dataviews-core/testing";
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildPage,
+  createMachineProvider,
+  type Machine,
+  type MachineFields,
+  type ManualSource,
+  type MachineProvider as Provider,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { type ReactElement, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  deliverRows,
-  elementAt,
-  type Machine,
-  type MachineFields,
-  type MachineProvider as Provider,
-} from "../../../../../testing/index.js";
+import { deliverRows, elementAt } from "../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../common/index.js";
 import {
   DataTable,

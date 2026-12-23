@@ -3,6 +3,7 @@
  * what applies shown, committed on Enter or on leaving, removed when
  * emptied.
  */
+
 import type {
   DataViewsProvider,
   QueryState,

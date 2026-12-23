@@ -2,14 +2,14 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
+import {
+  storyWorkloads,
+  workloadCollection,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState } from "react";
 import { expect } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
-import {
-  storyWorkloads,
-  workloadCollection,
-} from "../../../../../../storybook/workloads/index.js";
 import Component from "./DataTable.js";
 import { createColumns } from "./index.js";
 

@@ -1,6 +1,6 @@
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { installPopoverStandIn } from "../../../testing/index.js";
 import QueryBuilder from "./QueryBuilder.js";
 
 let uninstall: () => void;

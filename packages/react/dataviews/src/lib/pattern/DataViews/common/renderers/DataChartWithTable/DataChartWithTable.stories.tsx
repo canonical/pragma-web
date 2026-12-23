@@ -1,4 +1,8 @@
 import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
+import {
+  createPendingSource,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -8,8 +12,6 @@ import {
 } from "../../../../../../storybook/decorators/index.js";
 import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
 import {
-  createPendingSource,
-  machineCollection,
   readPaginationSummary,
   showConsumerCode,
   useMachineProvider,

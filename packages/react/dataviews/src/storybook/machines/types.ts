@@ -1,8 +1,6 @@
 /**
- * The machine stories' shapes: one record, the collection's fields, the
- * fields a story may sort, how a story's machine source is built, the
- * provider every story drives and how it is set up, and a story's
- * saved-view store and how that is set up.
+ * The machine stories' shapes: the provider every story drives and how it
+ * is set up, and a story's saved-view store and how that is set up.
  */
 
 import type {
@@ -10,25 +8,15 @@ import type {
   DataViewsProviderConfig,
   NavigationAdapter,
   Persistor,
-  SortTerm,
   Source,
   ViewDraft,
   ViewStore,
 } from "@canonical/dataviews-core";
 import type { IndexedDBFactory } from "@canonical/dataviews-core/indexeddb";
-import type { machineCollection } from "./fixtures.js";
-
-import type { Machine } from "./shared/types.js";
-
-/** The example records' own shapes. */
-export type {
-  BarMachine,
+import type {
   Machine,
-  MachineSourceConfig,
-  PooledMachine,
-  SortableField,
-  SpareMachine,
-} from "./shared/types.js";
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 
 /** The collection's field definitions, for typing a provider over it. */
 export type MachineFields = typeof machineCollection.schema.fields;

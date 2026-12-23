@@ -1,6 +1,9 @@
 import type { DataViewsProvider } from "@canonical/dataviews-core";
+import type {
+  BarMachine,
+  barMachineCollection,
+} from "@canonical/dataviews-core/testing";
 import type { DataViewsQueryBarProps } from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/types.js";
-import type { BarMachine, barMachineCollection } from "../machines/index.js";
 import type { StoryWords } from "../types.js";
 
 /** A query bar story's args: the part's props, and the words its root speaks. */

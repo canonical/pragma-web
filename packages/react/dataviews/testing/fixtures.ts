@@ -1,13 +1,48 @@
 /**
- * Fixture data for the React tests: the collections, hosts and workloads the
- * suites mount over; the location a server render is drawn at; and the
- * Filters stories the story harnesses play and check. Each helper that
- * builds a fixture is a file of its own beside this one.
+ * Fixture data for the React tests: the counts block complete local input
+ * declares and what the machine sources declare; the collections, hosts and
+ * workloads the suites mount over; the location a server render is drawn
+ * at; and the Filters stories the story harnesses play and check. Each
+ * helper that builds a fixture is a file of its own beside this one.
  */
 
-import { createCollection } from "@canonical/dataviews-core";
+import {
+  type CapabilityDeclaration,
+  type CountCapabilities,
+  createCollection,
+  declareCapabilities,
+  type SourceCapabilities,
+} from "@canonical/dataviews-core";
+import {
+  type Machine,
+  type MachineFields,
+  machines,
+  type Workload,
+} from "@canonical/dataviews-core/testing";
 import elementAt from "./elementAt.js";
-import type { Machine, QuickHost, Workload } from "./types.js";
+import type { QuickHost } from "./types.js";
+
+/** Both counts answered exactly, as complete local input answers them. */
+export const COUNTED_EXACTLY: CountCapabilities = Object.freeze({
+  pageable: "exact",
+  matched: "exact",
+});
+
+/** What every machine declaration shares: its filters, its search and its counts. */
+export const MACHINE_DECLARATION = {
+  filter: { status: ["isAny"], cores: ["gte", "lte"] },
+  search: ["name"],
+  counts: COUNTED_EXACTLY,
+} as const satisfies CapabilityDeclaration<MachineFields>;
+
+/** What the fixture source declares: it filters, searches and orders by `name` alone. */
+export const MACHINE_CAPABILITIES: SourceCapabilities = declareCapabilities(
+  machines,
+  {
+    ...MACHINE_DECLARATION,
+    sort: { fields: ["name"], terms: 1, tiebreak: "opaque" },
+  },
+);
 
 /** Racks: a collection no machine provider is built over. */
 export const RACK_COLLECTION = createCollection({

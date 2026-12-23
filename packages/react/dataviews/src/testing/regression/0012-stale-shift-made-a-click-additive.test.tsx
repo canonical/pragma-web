@@ -7,13 +7,13 @@
  * a key produced, added a term instead of sorting by the column alone.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0012 — a stale Shift made a click additive", () => {

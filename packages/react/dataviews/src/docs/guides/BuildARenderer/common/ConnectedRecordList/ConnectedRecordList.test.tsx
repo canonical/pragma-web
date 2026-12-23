@@ -1,11 +1,11 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   machines,
-  silenceRenderErrors,
-} from "../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { silenceRenderErrors } from "../../../../../../testing/index.js";
 import { createColumns } from "../../../../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,

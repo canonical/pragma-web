@@ -3,7 +3,8 @@ import {
   type SortTerm,
   type SourceCapabilities,
 } from "@canonical/dataviews-core";
-import { MACHINE_DECLARATION, machines } from "./machines.js";
+import { machines } from "@canonical/dataviews-core/testing";
+import { MACHINE_DECLARATION } from "./fixtures.js";
 import type { MachineFieldName } from "./types.js";
 
 /**

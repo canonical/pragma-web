@@ -11,20 +11,22 @@ import {
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import {
+  buildMachine,
+  createMachineProvider,
+  installResizeObserverStandIn,
+  type Machine,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { act } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   deliverRows,
   expectNoAxeViolations,
   type HostedWorkload,
-  installResizeObserverStandIn,
-  type Machine,
-  machines,
   renderAtRest,
 } from "../../../testing/index.js";
 import {

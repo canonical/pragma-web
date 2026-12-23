@@ -5,10 +5,10 @@
  */
 
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { buildPage } from "@canonical/dataviews-core/testing";
+import { buildMachine, buildPage } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, renderInRoot } from "../../../../../testing/index.js";
+import { renderInRoot } from "../../../../../testing/index.js";
 import useRestrictedFields from "./useRestrictedFields.js";
 
 /** A root over the machine provider, and a hook reading its restrictions through it. */

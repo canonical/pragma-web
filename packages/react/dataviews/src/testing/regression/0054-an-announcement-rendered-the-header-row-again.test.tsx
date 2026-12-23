@@ -12,6 +12,12 @@
  * read otherwise, as regression 0014 found.
  */
 
+import {
+  buildMachine,
+  createMachineProvider,
+  fakeAnnouncerClock,
+  installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import {
   afterAll,
@@ -22,14 +28,7 @@ import {
   it,
   vi,
 } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  fakeAnnouncerClock,
-  installPopoverStandIn,
-  openMenuFrom,
-  readAnnouncements,
-} from "../../../testing/index.js";
+import { openMenuFrom, readAnnouncements } from "../../../testing/index.js";
 import HeaderCell from "../../lib/pattern/DataViews/common/renderers/DataTable/common/HeaderCell/HeaderCell.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";

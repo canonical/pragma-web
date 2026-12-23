@@ -2,6 +2,7 @@
  * A text's panel over the quick filters' hosts: one input per operator
  * offered, each committing its own clause.
  */
+
 import type {
   DataViewsProvider,
   QueryState,

@@ -1,7 +1,7 @@
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import { useContext } from "react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../testing/index.js";
 import Context from "./Context.js";
 import DataViews from "./Provider.js";
 

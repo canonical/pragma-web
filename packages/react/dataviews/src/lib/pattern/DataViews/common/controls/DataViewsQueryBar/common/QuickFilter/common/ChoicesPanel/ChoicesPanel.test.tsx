@@ -4,6 +4,7 @@
  * the other set operator, and what it says while options load or none are
  * left.
  */
+
 import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
@@ -19,9 +20,9 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useMemo } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { QuickHost } from "../../../../../../../../../../../testing/index.js";
 import {
   createQuickFilterProvider,
+  type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../../testing/index.js";

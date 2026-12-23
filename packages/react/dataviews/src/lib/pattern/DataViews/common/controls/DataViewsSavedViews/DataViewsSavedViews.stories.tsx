@@ -4,6 +4,7 @@ import {
   type ViewStore,
 } from "@canonical/dataviews-core";
 import type { IndexedDBFactory } from "@canonical/dataviews-core/indexeddb";
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import { Button } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, type ReactNode, useState } from "react";
@@ -11,7 +12,6 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
 import type { MachineProvider } from "../../../../../../storybook/machines/index.js";
 import {
-  machineCollection,
   QueryInTheLocation,
   showConsumerCode,
   useMachineProvider,

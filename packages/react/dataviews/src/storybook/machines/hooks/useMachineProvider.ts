@@ -3,9 +3,11 @@ import {
   createDataViewsProvider,
   createSavedViews,
 } from "@canonical/dataviews-core";
+import {
+  createMachineSource,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import { useState } from "react";
-import createMachineSource from "../createMachineSource.js";
-import { machineCollection } from "../fixtures.js";
 import type { MachineProvider } from "../types.js";
 import type { UseMachineProviderProps } from "./types.js";
 

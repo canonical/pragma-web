@@ -3,8 +3,8 @@
  * and page sizes of the parts, and the source text written from them.
  */
 
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import { createColumns } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import { machineCollection } from "./fixtures.js";
 
 /**
  * The machine columns as declared, each headed by its field's label and

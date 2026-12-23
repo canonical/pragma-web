@@ -5,6 +5,10 @@ import {
   createRequestNavigation,
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
+import {
+  machineCollection,
+  storyMachines,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useCallback, useState } from "react";
 import { renderToString } from "react-dom/server";
@@ -13,11 +17,7 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
-import {
-  machineCollection,
-  showConsumerCode,
-  storyMachines,
-} from "../../../../../../storybook/machines/index.js";
+import { showConsumerCode } from "../../../../../../storybook/machines/index.js";
 import "../../../../../../storybook/noScripts.css";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";

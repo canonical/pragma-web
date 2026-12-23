@@ -6,13 +6,13 @@
  * anything until scripts ran — and, without scripts, never would.
  */
 
-import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import {
   DataViews,
   DataViewsSortPanel,

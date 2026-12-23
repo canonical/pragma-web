@@ -22,14 +22,22 @@ import {
   assertInvariant,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import type { ManualSource } from "@canonical/dataviews-core/testing";
 import {
+  buildMachine,
   buildPage,
   buildStoredView,
+  createMachineProvider,
   createManualSource,
   createRecordingNavigation,
   createStandInPersistor,
   createStandInViewStore,
+  fakeAnnouncerClock,
+  installPopoverStandIn,
+  type Machine,
+  type MachineFields,
+  type ManualSource,
+  machines,
+  type MachineProvider as Provider,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -53,22 +61,14 @@ import {
   vi,
 } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   declareMachineOrdering,
   deliverRows,
   elementAt,
   expectNoAxeViolations,
-  fakeAnnouncerClock,
-  installPopoverStandIn,
   MACHINE_CAPABILITIES,
-  type Machine,
   type MachineFieldName,
-  type MachineFields,
-  machines,
   type OddRecord,
   openMenuFrom,
-  type MachineProvider as Provider,
   RACKED_MACHINE_COLLECTION,
   readAnnouncements,
   silenceRenderErrors,

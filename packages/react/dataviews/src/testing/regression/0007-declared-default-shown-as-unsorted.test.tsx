@@ -6,13 +6,13 @@
  * sorted", over rows that were in fact sorted.
  */
 
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0007 — a declared default shown as unsorted", () => {

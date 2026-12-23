@@ -1,12 +1,12 @@
 import type { SourceDelivery } from "@canonical/dataviews-core";
-import { buildPage } from "@canonical/dataviews-core/testing";
-import { act, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
+  buildPage,
   createMachineProvider,
   type Machine,
-} from "../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, render, screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import StatusList from "./StatusList.js";
 
 const failure: SourceDelivery<Machine> = {

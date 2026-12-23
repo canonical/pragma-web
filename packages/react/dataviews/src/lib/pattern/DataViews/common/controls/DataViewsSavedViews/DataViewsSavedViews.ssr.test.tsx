@@ -6,12 +6,12 @@
 
 import type { Persistor, ViewStore } from "@canonical/dataviews-core";
 import {
+  createMachineProvider,
   createStandInPersistor,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../testing/index.js";
 import DataViews from "../../../Provider.js";
 import DataViewsSavedViews from "./DataViewsSavedViews.js";
 

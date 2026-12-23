@@ -7,13 +7,13 @@
  * page stayed open.
  */
 
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0013 — closed header menus listened to the window", () => {

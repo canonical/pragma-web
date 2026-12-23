@@ -2,8 +2,8 @@ import {
   resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
+import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import { machines } from "../../../../../../../../testing/index.js";
 import nameRefused from "./nameRefused.js";
 
 const issue = (parameter: string, field: string | null) =>

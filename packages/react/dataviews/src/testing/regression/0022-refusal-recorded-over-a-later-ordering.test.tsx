@@ -7,13 +7,13 @@
  * ordering, so the reason stood over an ordering nobody had refused.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, onTestFinished } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0022 — a refusal was recorded over a later ordering", () => {

@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import standInDialogs from "./testing/standInDialogs.js";
+import { standInDialogs } from "@canonical/dataviews-core/testing";
 
 /** jsdom has no ResizeObserver; tests that measure stub their own. */
 if (typeof globalThis.ResizeObserver === "undefined") {

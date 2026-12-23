@@ -2,6 +2,7 @@
  * "Add filter": field, operator and value walked as lists, the filter
  * added once complete, Back and Escape leaving step by step.
  */
+
 import type { QueryGroup } from "@canonical/dataviews-core";
 import {
   createArraySource,
@@ -10,11 +11,13 @@ import {
   createPage,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  createManualSource,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../../../testing/index.js";
 import Context from "../../../../../../../Context.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import DataViews from "../../../../../../../Provider.js";

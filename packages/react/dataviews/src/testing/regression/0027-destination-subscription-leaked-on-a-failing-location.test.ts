@@ -12,8 +12,8 @@ import {
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, vi } from "vitest";
-import { createMachineProvider } from "../../../testing/index.js";
 import { subscribeToDestinationInputs } from "../../lib/utils/index.js";
 
 describe("regression 0027 — a destination subscription leaked on a failing location", () => {

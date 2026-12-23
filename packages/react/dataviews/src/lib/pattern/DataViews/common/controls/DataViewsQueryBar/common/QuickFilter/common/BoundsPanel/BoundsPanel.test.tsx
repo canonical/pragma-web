@@ -3,6 +3,7 @@
  * committed on Enter or on leaving its input, removed when emptied, and a
  * value that does not read keeping the bound that applied.
  */
+
 import type { QueryState } from "@canonical/dataviews-core";
 import {
   createDataViewsProvider,
@@ -18,9 +19,9 @@ import {
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useMemo } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { QuickHost } from "../../../../../../../../../../../testing/index.js";
 import {
   createQuickFilterProvider,
+  type QuickHost,
   quickHostCollection,
   quickHosts,
 } from "../../../../../../../../../../../testing/index.js";

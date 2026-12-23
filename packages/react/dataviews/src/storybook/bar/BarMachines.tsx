@@ -5,18 +5,18 @@ import {
   createMemoryNavigation,
   createWindowNavigation,
 } from "@canonical/dataviews-core";
+import {
+  type BarMachine,
+  barMachineCollection,
+  barMachines,
+  pooledMachineCollection,
+  pooledMachines,
+} from "@canonical/dataviews-core/testing";
 import { type ReactElement, useState } from "react";
 import { DataViewsActionBar } from "../../lib/pattern/DataViews/common/controls/DataViewsActionBar/index.js";
 import DataViewsQueryBar from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
-import type { BarMachine } from "../machines/index.js";
-import {
-  barMachineCollection,
-  barMachines,
-  pooledMachineCollection,
-  pooledMachines,
-} from "../machines/index.js";
 import pickStoryWords from "../pickStoryWords.js";
 import { BAR_COLUMNS, POOLED_COLUMNS } from "./fixtures.js";
 import startFrameAt from "./startFrameAt.js";

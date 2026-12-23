@@ -1,4 +1,5 @@
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
+import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
 import { Button } from "@canonical/react-ds-global";
 import {
   act,
@@ -10,10 +11,7 @@ import {
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import {
-  elementAt,
-  installPopoverStandIn,
-} from "../../../../../../testing/index.js";
+import { elementAt } from "../../../../../../testing/index.js";
 import withDropdownMenu from "../../withDropdownMenu.js";
 import type { DropdownMenuEntry } from "../Menu/types.js";
 import MenuList from "./MenuList.js";

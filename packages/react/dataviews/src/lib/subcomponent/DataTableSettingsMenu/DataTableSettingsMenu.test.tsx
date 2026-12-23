@@ -7,7 +7,14 @@
 
 import type { NavigationAdapter } from "@canonical/dataviews-core";
 import { assertInvariant } from "@canonical/dataviews-core/bindings";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  createMachineProvider,
+  createRecordingNavigation,
+  fakeAnnouncerClock,
+  installPopoverStandIn,
+  type MachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
@@ -22,14 +29,9 @@ import {
   vi,
 } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   createMemoryViewStore,
   declareMachineOrdering,
   expectNoAxeViolations,
-  fakeAnnouncerClock,
-  installPopoverStandIn,
-  type MachineProvider,
   openMenuFrom,
   readAnnouncements,
   silenceRenderErrors,

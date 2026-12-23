@@ -9,13 +9,14 @@
  */
 
 import {
+  buildMachine,
+  createMachineProvider,
   createStandInPersistor,
   createStandInViewStore,
 } from "@canonical/dataviews-core/testing";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { Profiler } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
   DataViews,

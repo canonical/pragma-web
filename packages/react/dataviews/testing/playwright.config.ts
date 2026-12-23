@@ -4,6 +4,9 @@
  * which a reviewer's static Storybook may already hold. The `js-off`
  * project runs the `*.nojs.keyboard.ts` journeys with scripting disabled.
  *
+ * The journeys are the core's, shared by every binding whose stories carry
+ * the same ids.
+ *
  * `bun run build:storybook && bun run test:keyboard`. A Chromium other than
  * Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names
  * one; `DATAVIEWS_KEYBOARD_PORT` moves the port.
@@ -17,7 +20,10 @@ const port = Number(process.env["DATAVIEWS_KEYBOARD_PORT"] ?? 6013);
 const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"];
 
 export default defineConfig({
-  testDir: resolve(import.meta.dirname, "keyboard"),
+  testDir: resolve(
+    import.meta.dirname,
+    "../../../runtime/dataviews/testing/keyboard",
+  ),
   outputDir: join(tmpdir(), "dataviews-react-keyboard"),
   fullyParallel: false,
   workers: 1,

@@ -7,9 +7,10 @@
  */
 
 import { createPage } from "@canonical/dataviews-core";
+import { buildMachine } from "@canonical/dataviews-core/testing";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { buildMachine, createFacetedManual } from "../../../testing/index.js";
+import { createFacetedManual } from "../../../testing/index.js";
 import { DataChart } from "../../lib/pattern/DataViews/common/renderers/DataChart/index.js";
 
 describe("regression 0072 — a values facet read as a range of nothing", () => {

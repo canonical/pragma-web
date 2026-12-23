@@ -11,7 +11,9 @@ import {
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
 import {
+  buildMachine,
   buildStoredView,
+  createMachineProvider,
   createStandInPersistor,
   createStandInViewStore,
   waitForState,
@@ -19,10 +21,6 @@ import {
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createRef, type ReactNode } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-} from "../../../../../../../../testing/index.js";
 import type { HeadedDataTableColumn } from "../common/index.js";
 import useColumnManagement from "./useColumnManagement.js";
 

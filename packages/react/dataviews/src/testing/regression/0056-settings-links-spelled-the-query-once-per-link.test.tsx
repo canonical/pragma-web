@@ -8,10 +8,13 @@
  * now spelled over one reading of the query.
  */
 
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  createMachineProvider,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 

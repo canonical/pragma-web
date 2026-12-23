@@ -2,14 +2,14 @@
  * An outcome said once its result lands, with the count the result has.
  */
 
-import { buildPage } from "@canonical/dataviews-core/testing";
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
 import {
   buildMachine,
-  createFakeChannel,
+  buildPage,
   createMachineProvider,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { createFakeChannel } from "../../../../../../../../testing/index.js";
 import useAnnounceOutcome from "./useAnnounceOutcome.js";
 
 /** The hook over an observed provider, with its announcer spied on. */

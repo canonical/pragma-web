@@ -7,14 +7,16 @@
  */
 
 import type { ViewPresentation } from "@canonical/dataviews-core";
+import {
+  buildMachine,
+  createMachineProvider,
+  installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { act } from "react";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   declareMachineOrdering,
-  installPopoverStandIn,
   openMenuFrom,
 } from "../../../testing/index.js";
 import type { DataTableColumn } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";

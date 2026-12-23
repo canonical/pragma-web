@@ -1,9 +1,11 @@
+import {
+  buildMachine,
+  createMachineProvider,
+  type MachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { DataTable } from "../src/lib/pattern/DataViews/common/renderers/DataTable/index.js";
-import buildMachine from "./buildMachine.js";
-import createMachineProvider from "./createMachineProvider.js";
 import declareMachineOrdering from "./declareMachineOrdering.js";
-import type { MachineProvider } from "./types.js";
 
 /**
  * Render a table over a source ordering by at most one term, with Name

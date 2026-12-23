@@ -1,12 +1,12 @@
 import type { PreferencePath } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
-import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  createMemoryViewStore,
-} from "../../../testing/index.js";
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { createMemoryViewStore } from "../../../testing/index.js";
 import useReset from "./useReset.js";
 
 describe("useReset", () => {

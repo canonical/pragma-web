@@ -1,16 +1,14 @@
 import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
+  createMachineProvider,
   createManualSource,
   createRecordingNavigation,
+  type Machine,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  createMachineProvider,
-  MACHINE_CAPABILITIES,
-  type Machine,
-  machines,
-} from "../../../../../../../../../testing/index.js";
+import { MACHINE_CAPABILITIES } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import { useSheetAnnouncer } from "../../hooks/index.js";
 import Sheet from "./Sheet.js";

@@ -3,13 +3,15 @@
  * provider. The table's own behaviour is pinned beside it; this pins the
  * binding, which is the whole of the part.
  */
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildPage,
+  createMachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { act, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
-  machines,
   RACKED_MACHINE_COLLECTION,
   silenceRenderErrors,
 } from "../../../../../../../testing/index.js";

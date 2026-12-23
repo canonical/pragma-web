@@ -1,7 +1,7 @@
 import { createMemoryNavigation } from "@canonical/dataviews-core";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import SearchForm from "./SearchForm.js";
 

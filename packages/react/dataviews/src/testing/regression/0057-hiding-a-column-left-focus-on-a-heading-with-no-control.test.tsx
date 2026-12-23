@@ -9,14 +9,14 @@
  * nearest heading with a control, and to the table's settings last.
  */
 
-import { fireEvent, render, screen } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   installPopoverStandIn,
-  openMenuFrom,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { openMenuFrom } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import { DataTableSettingsMenu } from "../../lib/subcomponent/DataTableSettingsMenu/index.js";
 

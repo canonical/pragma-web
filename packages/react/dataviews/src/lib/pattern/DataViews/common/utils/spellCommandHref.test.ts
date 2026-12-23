@@ -2,13 +2,11 @@ import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
   createManualSource,
   createRecordingNavigation,
-} from "@canonical/dataviews-core/testing";
-import { describe, expect, it } from "vitest";
-import {
-  MACHINE_CAPABILITIES,
   type Machine,
   machines,
-} from "../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { describe, expect, it } from "vitest";
+import { MACHINE_CAPABILITIES } from "../../../../../../testing/index.js";
 import spellCommandHref from "./spellCommandHref.js";
 
 /** The query group over a provider with or without a location. */

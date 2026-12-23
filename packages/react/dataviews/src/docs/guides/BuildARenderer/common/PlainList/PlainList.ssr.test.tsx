@@ -2,9 +2,9 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
+import { buildMachine, machines } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { buildMachine, machines } from "../../../../../../testing/index.js";
 import PlainList from "./PlainList.js";
 
 describe("PlainList on the server", () => {

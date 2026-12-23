@@ -1,4 +1,12 @@
 import type { Source, SourceRefusal } from "@canonical/dataviews-core";
+import {
+  createEmptySource,
+  createFailingSource,
+  createMachineSource,
+  createPendingSource,
+  type Machine,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, userEvent, within } from "storybook/test";
@@ -12,15 +20,7 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../storybook/decorators/index.js";
-import type { Machine } from "../../../storybook/machines/index.js";
-import {
-  createEmptySource,
-  createFailingSource,
-  createMachineSource,
-  createPendingSource,
-  machineCollection,
-  useMachineProvider,
-} from "../../../storybook/machines/index.js";
+import { useMachineProvider } from "../../../storybook/machines/index.js";
 import pickStoryWords from "../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../storybook/types.js";
 import { ConnectedRecordList, PlainList, StatusList } from "./common/index.js";

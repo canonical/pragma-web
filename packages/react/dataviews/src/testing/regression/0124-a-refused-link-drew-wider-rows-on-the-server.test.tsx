@@ -15,17 +15,15 @@
 
 import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
+  buildMachine,
   buildPage,
   createManualSource,
   createRecordingNavigation,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import {
-  buildMachine,
-  MACHINE_CAPABILITIES,
-  machines,
-} from "../../../testing/index.js";
+import { MACHINE_CAPABILITIES } from "../../../testing/index.js";
 import {
   DataViewsFilters,
   DataViewsSearch,

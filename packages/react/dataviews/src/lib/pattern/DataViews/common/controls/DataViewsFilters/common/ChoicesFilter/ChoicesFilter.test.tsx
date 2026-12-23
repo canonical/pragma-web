@@ -4,6 +4,7 @@
  * other set operator in one edit — by a button once scripts run, and by a
  * link to the same place before they do.
  */
+
 import {
   type Count,
   createCollection,
@@ -14,17 +15,17 @@ import {
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
+  createMachineProvider,
   createManualSource,
   createRecordingNavigation,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
-  createMachineProvider,
   type IdentifiedRecord,
   MACHINE_DECLARATION,
-  machines,
 } from "../../../../../../../../../testing/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import DataViews from "../../../../../Provider.js";

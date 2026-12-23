@@ -10,17 +10,17 @@
  */
 
 import { createDataViewsProvider, createPage } from "@canonical/dataviews-core";
-import { createManualSource } from "@canonical/dataviews-core/testing";
-import { act, cleanup, render, screen, within } from "@testing-library/react";
-import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  MACHINE_CAPABILITIES,
+  createManualSource,
   type Machine,
   machines,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it } from "vitest";
+import { MACHINE_CAPABILITIES } from "../../../testing/index.js";
 import {
   DataViewsPagination,
   DataViewsTable,

@@ -13,19 +13,17 @@ import {
 } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
+  buildMachine,
   buildPage,
+  createMachineProvider,
   createRecordingNavigation,
+  type MachineProvider,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Profiler, StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  buildMachine,
-  COUNTED_EXACTLY,
-  createMachineProvider,
-  type MachineProvider,
-  machines,
-} from "../../../../../../../testing/index.js";
+import { COUNTED_EXACTLY } from "../../../../../../../testing/index.js";
 import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import DataViewsSearch from "./DataViewsSearch.js";

@@ -1,8 +1,10 @@
 import type { QueryState } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../../../testing/index.js";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import DataViews from "../../../Provider.js";
 import HiddenQueryFields from "./HiddenQueryFields.js";

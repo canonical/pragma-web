@@ -2,13 +2,13 @@ import {
   createMemoryNavigation,
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
+import { machineCollection } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ReactElement, useState, useSyncExternalStore } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
 import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
 import {
-  machineCollection,
   showConsumerCode,
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";

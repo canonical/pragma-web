@@ -3,14 +3,15 @@
  * current window: the markup a reader without JavaScript gets is complete,
  * and the range narrows it once the client measures.
  */
+
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
-import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  deliverRows,
-} from "../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { deliverRows } from "../../../../../testing/index.js";
 import { DataTable } from "../../../pattern/DataViews/common/renderers/DataTable/index.js";
 import virtualizeRows from "../../virtualizeRows.js";
 

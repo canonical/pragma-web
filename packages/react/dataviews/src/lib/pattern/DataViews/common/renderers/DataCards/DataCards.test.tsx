@@ -3,20 +3,22 @@ import {
   createDataViewsProvider,
   type SourceDelivery,
 } from "@canonical/dataviews-core";
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildPage,
+  createMachineProvider,
+  type Machine,
+  type MachineFields,
+  machines,
+  type MachineProvider as Provider,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   expectNoAxeViolations,
-  type Machine,
-  type MachineFields,
-  machines,
-  type MachineProvider as Provider,
   RACKED_MACHINE_COLLECTION,
   silenceRenderErrors,
 } from "../../../../../../../testing/index.js";

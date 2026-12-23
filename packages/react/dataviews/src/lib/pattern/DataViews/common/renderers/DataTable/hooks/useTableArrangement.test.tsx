@@ -2,12 +2,10 @@
  * Where a table keeps its arrangement: under its id in the provider's
  * presentation, or in a presentation of its own for the mount.
  */
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import {
-  createMachineProvider,
-  silenceRenderErrors,
-} from "../../../../../../../../testing/index.js";
+import { silenceRenderErrors } from "../../../../../../../../testing/index.js";
 import useTableArrangement from "./useTableArrangement.js";
 
 describe("useTableArrangement", () => {

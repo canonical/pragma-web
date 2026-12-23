@@ -2,12 +2,11 @@
  * The facets values are suggested from, read only while a field's are.
  */
 
-import { buildPage } from "@canonical/dataviews-core/testing";
+import { buildMachine, buildPage } from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import {
-  buildMachine,
   createFacetedManual,
   renderInRoot,
 } from "../../../../../../../../testing/index.js";

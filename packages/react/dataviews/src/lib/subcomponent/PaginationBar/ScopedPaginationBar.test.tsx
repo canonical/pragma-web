@@ -2,9 +2,12 @@ import {
   resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
+import {
+  createMachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider, machines } from "../../../../testing/index.js";
 import ScopedPaginationBar from "./ScopedPaginationBar.js";
 
 describe("ScopedPaginationBar", () => {

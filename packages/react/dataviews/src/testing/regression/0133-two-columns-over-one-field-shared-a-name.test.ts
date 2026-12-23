@@ -4,8 +4,8 @@
  * is refused, and named, until it is given an id of its own.
  */
 
+import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import { machines } from "../../../testing/index.js";
 import { createColumns } from "../../lib/index.js";
 
 describe("regression 0133 — two columns over one field shared a name", () => {

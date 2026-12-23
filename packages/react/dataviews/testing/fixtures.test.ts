@@ -2,19 +2,36 @@
  * The shared fixtures every suite builds from: each one means what its name
  * says, and the tables are complete, so a suite that reads one is not misled.
  */
+
+import { buildMachine, machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import buildMachine from "./buildMachine.js";
 import {
+  COUNTED_EXACTLY,
   FACETED_FILTER_STORIES,
+  MACHINE_CAPABILITIES,
+  MACHINE_DECLARATION,
   RACK_COLLECTION,
   RACKED_MACHINE_COLLECTION,
   SERVER_RENDER_HREF,
   WORKLOAD_RECORDS,
   WORKLOAD_RETYPED,
 } from "./fixtures.js";
-import { machines } from "./machines.js";
 
 describe("fixtures", () => {
+  describe("COUNTED_EXACTLY", () => {
+    it("counts exactly", () => {
+      expect(COUNTED_EXACTLY.matched).toBe("exact");
+    });
+  });
+
+  describe("MACHINE_DECLARATION and MACHINE_CAPABILITIES", () => {
+    it("filter, search and order by name alone", () => {
+      expect(MACHINE_DECLARATION.search).toEqual(["name"]);
+      expect(MACHINE_CAPABILITIES.sort.fields).toEqual(["name"]);
+      expect(MACHINE_CAPABILITIES.sort.terms).toBe(1);
+    });
+  });
+
   describe("RACK_COLLECTION", () => {
     it("declares racks by zone", () => {
       expect(RACK_COLLECTION.schema.fieldNames).toEqual(["zone"]);

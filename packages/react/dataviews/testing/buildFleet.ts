@@ -1,5 +1,4 @@
-import buildMachine from "./buildMachine.js";
-import type { Machine } from "./types.js";
+import { buildMachine, type Machine } from "@canonical/dataviews-core/testing";
 
 /**
  * A fleet of `count` machines numbered from one, named `host-001` onward:

@@ -3,13 +3,14 @@
  * root's provider. The bar's own behaviour is pinned beside it; this pins the
  * binding.
  */
+
 import { createPage, DEFAULT_WINDOW } from "@canonical/dataviews-core";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-} from "../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import DataViewsPagination from "./DataViewsPagination.js";

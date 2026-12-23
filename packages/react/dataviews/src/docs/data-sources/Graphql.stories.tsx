@@ -1,13 +1,12 @@
 import { createMemoryNavigation } from "@canonical/dataviews-core";
+import { answerBehind } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import Component from "../../lib/pattern/DataViews/Provider.js";
 import { withAppScope } from "../../storybook/decorators/index.js";
-import {
-  answerBehind,
-  createGraphQLHandlers,
-} from "../../storybook/machines/api/index.js";
+import createExampleHandlers from "../../storybook/machines/createExampleHandlers.js";
+import createGraphQLStorySource from "../../storybook/machines/createGraphQLStorySource.js";
 import {
   readPaginationSummary,
   SERVER_BACKED_COLUMNS_CODE,
@@ -16,7 +15,6 @@ import {
   ServerBackedMachines,
   showConsumerCode,
 } from "../../storybook/machines/index.js";
-import { createGraphQLMachineSource } from "../../storybook/machines/sources/index.js";
 import pickStoryWords from "../../storybook/pickStoryWords.js";
 
 const meta = {
@@ -31,7 +29,7 @@ const meta = {
   // its source addresses, and the docs page renders them all together. Each
   // answer waits a moment, so the pending state is seen between them. The
   // Storybook MSW addon installs them before a story first renders.
-  parameters: { msw: { handlers: createGraphQLHandlers({ latency: 300 }) } },
+  parameters: { msw: { handlers: createExampleHandlers({ latency: 300 }) } },
 } satisfies Meta<typeof Component>;
 
 export default meta;
@@ -121,7 +119,7 @@ export const Answered: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("live")}
+      source={() => createGraphQLStorySource("live")}
     />
   ),
   play: async ({ canvas }) => {
@@ -147,7 +145,7 @@ export const Loading: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("unanswered")}
+      source={() => createGraphQLStorySource("unanswered")}
     />
   ),
   play: async ({ canvas }) => {
@@ -167,7 +165,7 @@ export const Failed: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("down")}
+      source={() => createGraphQLStorySource("down")}
     />
   ),
   play: async ({ canvas }) => {
@@ -190,7 +188,7 @@ export const FailedOverKeptRows: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("first-page-only")}
+      source={() => createGraphQLStorySource("first-page-only")}
     />
   ),
   play: async ({ canvas }) => {
@@ -232,7 +230,7 @@ export const UnreachablePage: Story = {
     return (
       <ServerBackedMachines
         {...pickStoryWords(args)}
-        source={() => createGraphQLMachineSource("live")}
+        source={() => createGraphQLStorySource("live")}
         navigation={navigation}
       />
     );
@@ -257,7 +255,7 @@ export const TextApplied: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("live")}
+      source={() => createGraphQLStorySource("live")}
     />
   ),
   play: async ({ canvas }) => {
@@ -298,7 +296,7 @@ export const CountsAndNoneOf: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("live")}
+      source={() => createGraphQLStorySource("live")}
     />
   ),
   play: async ({ canvas }) => {
@@ -347,7 +345,7 @@ export const StartsWithApplied: Story = {
   render: (args) => (
     <ServerBackedMachines
       {...pickStoryWords(args)}
-      source={() => createGraphQLMachineSource("live")}
+      source={() => createGraphQLStorySource("live")}
     />
   ),
   play: async ({ canvas }) => {

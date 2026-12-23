@@ -1,55 +1,18 @@
 import type {
-  Collection,
-  DataViewsProvider,
-  DataViewsProviderConfig,
-  FieldKindOperators,
   NavigationAdapter,
-  Persistor,
   ReadonlyChannel,
   SavedView,
-  Source,
-  SourceCapabilities,
-  SourceDelivery,
   ViewStore,
 } from "@canonical/dataviews-core";
 import type {
-  ManualSource,
-  ManualSourceConfig,
+  MachineFields,
+  MachineFixture,
 } from "@canonical/dataviews-core/testing";
 import type { RenderHookResult } from "@testing-library/react";
-import type { Mock } from "vitest";
 import type { BoundFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/types.js";
 import type { PresenceFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/types.js";
 import type { TextFilterProps } from "../src/lib/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/types.js";
 import type { HeaderCellProps } from "../src/lib/pattern/DataViews/common/renderers/DataTable/common/HeaderCell/types.js";
-import type { Machine } from "../src/storybook/machines/index.js";
-import type { machines } from "./machines.js";
-
-import type { MachineFields, MachineFixture } from "./shared/types.js";
-
-export type { FacetValue } from "../src/storybook/machines/api/index.js";
-/** One machine record, the shape the stories and the tests share. */
-export type { Machine } from "../src/storybook/machines/index.js";
-/** The workload records the stories and the tests share. */
-export type {
-  Container,
-  VirtualMachine,
-  Workload,
-} from "../src/storybook/workloads/index.js";
-/** The shapes every binding's tests share. */
-export type {
-  CuedSource,
-  FacetCase,
-  FacetRecord,
-  MachineFields,
-  MachineFixture,
-  MachineProvider,
-  MachineProviderConfig,
-  MockApiAnswer,
-  OperatorCase,
-  OperatorRecord,
-  ResizeObserverStandIn,
-} from "./shared/types.js";
 
 /** A channel a test publishes on: the read side plus `set`. */
 export type FakeChannel<T> = ReadonlyChannel<T> & {
@@ -65,16 +28,6 @@ export type MemoryViewStore = {
   readonly drop: (id: string) => void;
 };
 
-/** What a mock server has done with the one request a test follows. */
-export type MockRequestWatch = {
-  /** Settles once the server has received the request. */
-  readonly received: Promise<void>;
-  /** Whether the server has finished with it, answering it or not. */
-  readonly hasEnded: () => boolean;
-  /** Stop following the server's events. */
-  readonly stop: () => void;
-};
-
 /** The name of one machine field: what a machine sort term names. */
 export type MachineFieldName = MachineFields[number]["field"];
 
@@ -88,6 +41,41 @@ export type FacetedFleetConfig = {
   readonly query?: string | undefined;
   /** The fields it asks facets for; the status and the cores by default. */
   readonly facets?: readonly ("status" | "cores")[] | undefined;
+};
+
+/** One host of the quick filters' collection. */
+export type QuickHost = {
+  readonly id: string;
+  readonly name: string;
+  readonly status: string;
+  readonly pool: string;
+  readonly tags: readonly string[];
+  readonly zone: string;
+  readonly memory: number;
+  readonly seen: string;
+  readonly owner?: string;
+};
+
+/** How one quick filters' provider starts. */
+export type QuickFilterProviderConfig = {
+  /** The query the provider starts on, as canonical text. */
+  readonly query?: string | undefined;
+  /** A location, which spells addresses for links. */
+  readonly navigation?: NavigationAdapter | undefined;
+  /** The fields the source counts beside `zone`, which it always counts. */
+  readonly facets?:
+    | readonly Exclude<keyof QuickHost, "id" | "name">[]
+    | undefined;
+};
+
+/** What a mock server has done with the one request a test follows. */
+export type MockRequestWatch = {
+  /** Settles once the server has received the request. */
+  readonly received: Promise<void>;
+  /** Whether the server has finished with it, answering it or not. */
+  readonly hasEnded: () => boolean;
+  /** Stop following the server's events. */
+  readonly stop: () => void;
 };
 
 /** What the value hook's suites read from a channel: two lists and a page. */
@@ -199,31 +187,6 @@ export type PlacedRecord = { readonly id: string; readonly region?: string };
 
 /** A record placed in a region. */
 export type RegionRecord = { readonly id: string; readonly region: string };
-
-/** One host of the quick filters' collection. */
-export type QuickHost = {
-  readonly id: string;
-  readonly name: string;
-  readonly status: string;
-  readonly pool: string;
-  readonly tags: readonly string[];
-  readonly zone: string;
-  readonly memory: number;
-  readonly seen: string;
-  readonly owner?: string;
-};
-
-/** How one quick filters' provider starts. */
-export type QuickFilterProviderConfig = {
-  /** The query the provider starts on, as canonical text. */
-  readonly query?: string | undefined;
-  /** A location, which spells addresses for links. */
-  readonly navigation?: NavigationAdapter | undefined;
-  /** The fields the source counts beside `zone`, which it always counts. */
-  readonly facets?:
-    | readonly Exclude<keyof QuickHost, "id" | "name">[]
-    | undefined;
-};
 
 /** A workload whose memory applies to virtual machines alone. */
 export type TypedWorkload = {

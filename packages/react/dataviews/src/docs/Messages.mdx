@@ -1,5 +1,6 @@
 import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
-import frenchSource from "../storybook/locales/fr.ts?raw";
+import frenchSource from "../../../../runtime/dataviews/testing/examples/locales/fr.ts?raw";
+import spellPublicImports from "../storybook/spellPublicImports.js";
 import * as Stories from "./Messages.stories";
 
 <Meta title="Documentation/Messages and internationalization" tags={["experimental"]} />
@@ -187,7 +188,7 @@ The announcer's words come from the same record as everything else.
 
 A whole locale is a `DataViewsMessages` record written in the language. This French record agrees with the noun's `gender`, chooses its plurals with `Intl.PluralRules("fr")`, in which 0 and 1 take the singular, its ordinals with `Intl.PluralRules("fr", { type: "ordinal" })` (`1er`, `2e`), and groups its numbers with `Intl.NumberFormat("fr")`:
 
-<Source code={frenchSource} language="ts" />
+<Source code={spellPublicImports(frenchSource)} language="ts" />
 
 Mark the language of the region where the record speaks, with `lang`. The package sets no `lang` of its own:
 

@@ -5,9 +5,9 @@
  */
 
 import type { DataViewsLabels } from "@canonical/dataviews-core";
+import { machines } from "@canonical/dataviews-core/testing";
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { machines } from "../../../testing/index.js";
 import useLabels from "./useLabels.js";
 
 /** The hook mounted over the labels a render hands it. */

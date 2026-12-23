@@ -8,12 +8,14 @@
  * now stands — so it stands under a topic of its own.
  */
 
-import { installFakeClock } from "@canonical/dataviews-core/testing";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
+  installFakeClock,
+} from "@canonical/dataviews-core/testing";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
   declareMachineOrdering,
   readAnnouncements,
 } from "../../../testing/index.js";

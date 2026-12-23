@@ -1,9 +1,9 @@
-import { describe, expect, it } from "vitest";
 import {
   createMachineProvider,
   machines,
-  RACKED_MACHINE_COLLECTION,
-} from "../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { describe, expect, it } from "vitest";
+import { RACKED_MACHINE_COLLECTION } from "../../../../../../testing/index.js";
 import { createColumns } from "../renderers/DataTable/index.js";
 import narrowRootRecords from "./narrowRootRecords.js";
 import widenRootProvider from "./widenRootProvider.js";

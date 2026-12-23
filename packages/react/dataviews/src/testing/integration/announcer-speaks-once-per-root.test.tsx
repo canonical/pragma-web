@@ -8,17 +8,19 @@
  * reader states nothing.
  */
 
-import { installFakeClock } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  createMachineProvider,
+  installFakeClock,
+  installPopoverStandIn,
+} from "@canonical/dataviews-core/testing";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   declareMachineOrdering,
   elementAt,
-  installPopoverStandIn,
   openMenuFrom,
   readAnnouncements,
 } from "../../../testing/index.js";

@@ -1,7 +1,7 @@
 import type { PredicateOperand } from "@canonical/dataviews-core";
+import { createMachineProvider } from "@canonical/dataviews-core/testing";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { createMachineProvider } from "../../../../../testing/index.js";
 import { findFilterHandle } from "../common/utils/index.js";
 import DataViews from "../Provider.js";
 import useDataViewsRoot from "./useDataViewsRoot.js";

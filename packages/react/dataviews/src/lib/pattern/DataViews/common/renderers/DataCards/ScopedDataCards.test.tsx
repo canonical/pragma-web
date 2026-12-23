@@ -2,13 +2,13 @@ import {
   resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   machines,
-} from "../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 import ScopedDataCards from "./ScopedDataCards.js";
 
 describe("ScopedDataCards", () => {

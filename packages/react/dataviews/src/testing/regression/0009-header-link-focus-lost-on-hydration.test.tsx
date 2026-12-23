@@ -6,16 +6,16 @@
  * in the meantime was left with focus on nothing.
  */
 
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  createMachineProvider,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import { act, within } from "@testing-library/react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  declareMachineOrdering,
-} from "../../../testing/index.js";
+import { declareMachineOrdering } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0009 — a header link's focus lost on hydration", () => {

@@ -2,12 +2,14 @@ import {
   createRowScopes,
   readProviderHost,
 } from "@canonical/dataviews-core/bindings";
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, onTestFinished } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
   machines,
+} from "@canonical/dataviews-core/testing";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, onTestFinished } from "vitest";
+import {
   observeWorkloadRows,
   silenceRenderErrors,
 } from "../../../../../../../../../testing/index.js";

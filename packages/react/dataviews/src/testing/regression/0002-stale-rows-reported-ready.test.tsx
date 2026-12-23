@@ -14,7 +14,12 @@
  */
 
 import { declareCapabilities } from "@canonical/dataviews-core";
-import { buildPage } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildPage,
+  createMachineProvider,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import {
   act,
   cleanup,
@@ -24,11 +29,6 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  machines,
-} from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 const columns = [

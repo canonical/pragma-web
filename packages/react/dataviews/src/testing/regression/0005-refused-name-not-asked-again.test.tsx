@@ -8,7 +8,11 @@
  * again instead.
  */
 
-import { buildStoredView } from "@canonical/dataviews-core/testing";
+import {
+  buildMachine,
+  buildStoredView,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import {
   fireEvent,
   render,
@@ -17,11 +21,7 @@ import {
   within,
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import {
-  buildMachine,
-  createMachineProvider,
-  createMemoryViewStore,
-} from "../../../testing/index.js";
+import { createMemoryViewStore } from "../../../testing/index.js";
 import {
   DataViews,
   DataViewsSavedViews,

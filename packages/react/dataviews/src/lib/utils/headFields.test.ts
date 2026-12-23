@@ -1,6 +1,6 @@
 import { resolveLabels } from "@canonical/dataviews-core/bindings";
+import { machines } from "@canonical/dataviews-core/testing";
 import { describe, expect, it } from "vitest";
-import { machines } from "../../../testing/index.js";
 import type { DisplayField } from "../common/index.js";
 import headFields from "./headFields.js";
 

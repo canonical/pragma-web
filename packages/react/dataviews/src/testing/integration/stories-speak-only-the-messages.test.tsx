@@ -6,17 +6,17 @@
 
 import type { DataViewsMessages } from "@canonical/dataviews-core";
 import { resolveMessages } from "@canonical/dataviews-core/bindings";
-import { waitForState } from "@canonical/dataviews-core/testing";
+import {
+  createTokenMessages,
+  findEnglish,
+  subscribeToBusy,
+  waitForState,
+} from "@canonical/dataviews-core/testing";
 import { composeStories, setProjectAnnotations } from "@storybook/react-vite";
 import { act, cleanup, getConfig, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import preview from "../../../.storybook/preview.js";
-import {
-  createTokenMessages,
-  findEnglish,
-  serveMockApi,
-  subscribeToBusy,
-} from "../../../testing/index.js";
+import { serveMockApi } from "../../../testing/index.js";
 import * as graphqlStories from "../../docs/data-sources/Graphql.stories.js";
 import * as restStories from "../../docs/data-sources/Rest.stories.js";
 import * as buildARendererStories from "../../docs/guides/BuildARenderer/BuildARenderer.stories.js";
@@ -37,16 +37,13 @@ import * as tableStories from "../../lib/pattern/DataViews/common/renderers/Data
 import * as rootStories from "../../lib/pattern/DataViews/DataViews.stories.js";
 import * as settingsStories from "../../lib/subcomponent/DataTableSettingsMenu/DataTableSettingsMenu.stories.js";
 import * as barStories from "../../lib/subcomponent/PaginationBar/PaginationBar.stories.js";
-import {
-  createGraphQLHandlers,
-  createRestHandlers,
-} from "../../storybook/machines/api/index.js";
+import createExampleHandlers from "../../storybook/machines/createExampleHandlers.js";
 
 setProjectAnnotations([preview]);
 
 // Storybook's MSW addon serves the server-backed stories through a service
 // worker, which jsdom lacks: msw/node answers the same handlers here instead.
-serveMockApi([...createRestHandlers(), ...createGraphQLHandlers()]);
+serveMockApi(createExampleHandlers());
 
 /** Every story of the package, by the part it shows. */
 const parts = {

@@ -13,14 +13,16 @@ import {
   createRequestNavigation,
   type NavigationAdapter,
 } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createMachineProvider,
+  createRecordingNavigation,
+  machines,
+} from "@canonical/dataviews-core/testing";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildFleet,
-  createMachineProvider,
   MachineComposition,
-  machines,
   SERVER_RENDER_HREF,
 } from "../../../testing/index.js";
 

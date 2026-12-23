@@ -2,13 +2,13 @@ import {
   resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
-import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-} from "../../../../../../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { declareMachineOrdering } from "../../../../../../../../testing/index.js";
 import useHeaderSort from "./useHeaderSort.js";
 
 describe("useHeaderSort", () => {

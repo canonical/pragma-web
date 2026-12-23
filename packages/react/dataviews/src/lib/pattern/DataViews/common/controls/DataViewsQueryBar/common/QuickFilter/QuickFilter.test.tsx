@@ -3,6 +3,7 @@
  * mark what applies, a filter button whose count and condition follow its
  * field, the panel each kind edits through, and what it re-renders.
  */
+
 import {
   createDataViewsProvider,
   createMemoryNavigation,
@@ -15,6 +16,7 @@ import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
   buildPage,
   createManualSource,
+  installPopoverStandIn,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -28,7 +30,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   createQuickFilterProvider,
   expectNoAxeViolations,
-  installPopoverStandIn,
   type QuickHost,
   quickHostCollection,
   quickHosts,

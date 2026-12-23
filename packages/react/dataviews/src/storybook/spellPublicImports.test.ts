@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import frenchSource from "../../../../runtime/dataviews/testing/examples/locales/fr.ts?raw";
 import spellPublicImports from "./spellPublicImports.js";
 
 describe("spellPublicImports", () => {
@@ -15,6 +16,16 @@ describe("spellPublicImports", () => {
         'import { useView } from "@canonical/dataviews-react";',
         'import { DataViews } from "@canonical/dataviews-react";',
       ].join("\n"),
+    );
+  });
+
+  it("spells the core's own import as its public entry", () => {
+    expect(
+      spellPublicImports(
+        'import type { DataViewsMessages } from "../../../src/lib/index.js";',
+      ),
+    ).toBe(
+      'import type { DataViewsMessages } from "@canonical/dataviews-core";',
     );
   });
 
@@ -40,6 +51,12 @@ describe("spellPublicImports", () => {
         "/**\n * A toolbar.\n *\n * @experimental Pre-release: a tutorial example, not exported from the\n * package.\n */\n",
       ),
     ).toBe("/**\n * A toolbar.\n */\n");
+  });
+
+  it("shows the French locale as an application writes it", () => {
+    const shown = spellPublicImports(frenchSource);
+    expect(shown).toContain('from "@canonical/dataviews-core";');
+    expect(shown).not.toMatch(/\.\.\/|@experimental/);
   });
 
   it("leaves other source as it is", () => {

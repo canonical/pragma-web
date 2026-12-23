@@ -5,9 +5,10 @@
  */
 
 import { createPage } from "@canonical/dataviews-core";
+import { buildMachine } from "@canonical/dataviews-core/testing";
 import { act, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, createFacetedManual } from "../../../testing/index.js";
+import { createFacetedManual } from "../../../testing/index.js";
 import { DataChart } from "../../lib/pattern/DataViews/common/renderers/DataChart/index.js";
 
 /** The drawing's own width, as the chart's viewBox states it. */

@@ -3,6 +3,7 @@
  * editing and removing chips by keys and by pointer, the search, the clear
  * control, what it says, and what it re-renders.
  */
+
 import {
   createArraySource,
   createCollection,
@@ -18,6 +19,9 @@ import {
   createManualSource,
   createRecordingNavigation,
   installFakeClock,
+  installPopoverStandIn,
+  installResizeObserverStandIn,
+  type ResizeObserverStandIn,
 } from "@canonical/dataviews-core/testing";
 import {
   act,
@@ -40,11 +44,6 @@ import {
   onTestFinished,
   vi,
 } from "vitest";
-import {
-  installPopoverStandIn,
-  installResizeObserverStandIn,
-  type ResizeObserverStandIn,
-} from "../../../../../../../testing/index.js";
 import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
 import DataViewsQueryBar from "./DataViewsQueryBar.js";

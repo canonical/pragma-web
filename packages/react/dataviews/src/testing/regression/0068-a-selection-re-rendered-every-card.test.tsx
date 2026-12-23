@@ -5,9 +5,12 @@
  * cards are selectable, as the table's select-all cell is.
  */
 
+import {
+  buildMachine,
+  createMachineProvider,
+} from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildMachine, createMachineProvider } from "../../../testing/index.js";
 import type {
   DisplayField,
   DisplayFieldCellProps,

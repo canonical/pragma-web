@@ -1,3 +1,4 @@
+import type { MachineProvider } from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import type { DataTableColumn } from "../src/lib/pattern/DataViews/common/renderers/DataTable/index.js";
 import {
@@ -7,7 +8,6 @@ import {
   DataViewsSearch,
   DataViewsTable,
 } from "../src/lib/pattern/DataViews/index.js";
-import type { MachineProvider } from "./types.js";
 
 /** The table's columns: cores alone sort, so one header claims an ordering. */
 const columns: readonly DataTableColumn[] = [

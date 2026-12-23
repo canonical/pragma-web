@@ -8,18 +8,18 @@
 import { decodeQuery, type Persistor } from "@canonical/dataviews-core";
 import { readProviderHost } from "@canonical/dataviews-core/bindings";
 import {
+  buildMachine,
+  createMachineProvider,
   createRecordingNavigation,
   createStandInPersistor,
+  machines,
 } from "@canonical/dataviews-core/testing";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
-  buildMachine,
-  createMachineProvider,
   declareMachineOrdering,
   deliverRows,
-  machines,
 } from "../../../../../../../testing/index.js";
 import type { DisplayFieldCellProps } from "../../../../../common/index.js";
 import { DataTableSettingsMenu } from "../../../../../subcomponent/DataTableSettingsMenu/index.js";

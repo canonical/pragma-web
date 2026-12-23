@@ -7,15 +7,14 @@
  * claimed `none` besides.
  */
 
-import { render, screen, within } from "@testing-library/react";
-import { act } from "react";
-import { describe, expect, it } from "vitest";
 import {
   buildMachine,
   createMachineProvider,
-  declareMachineOrdering,
-  elementAt,
-} from "../../../testing/index.js";
+} from "@canonical/dataviews-core/testing";
+import { render, screen, within } from "@testing-library/react";
+import { act } from "react";
+import { describe, expect, it } from "vitest";
+import { declareMachineOrdering, elementAt } from "../../../testing/index.js";
 import { DataTable } from "../../lib/pattern/DataViews/common/renderers/DataTable/index.js";
 
 describe("regression 0006 — every sorted column claimed aria-sort", () => {

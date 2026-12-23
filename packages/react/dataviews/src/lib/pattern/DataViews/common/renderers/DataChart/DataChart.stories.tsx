@@ -1,4 +1,11 @@
 import type { Source } from "@canonical/dataviews-core";
+import {
+  answerBehind,
+  createMachineSource,
+  createPendingSource,
+  type Machine,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import type { ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -6,24 +13,15 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
+import createExampleHandlers from "../../../../../../storybook/machines/createExampleHandlers.js";
+import createRestStorySource from "../../../../../../storybook/machines/createRestStorySource.js";
+import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
 import {
-  answerBehind,
-  createRestHandlers,
-} from "../../../../../../storybook/machines/api/index.js";
-import type {
-  Machine,
-  MachineProviderConfig,
-} from "../../../../../../storybook/machines/index.js";
-import {
-  createMachineSource,
-  createPendingSource,
-  machineCollection,
   readPaginationSummary,
   SERVER_BACKED_FACETS,
   showConsumerCode,
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
-import { createRestMachineSource } from "../../../../../../storybook/machines/sources/index.js";
 import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
 import type { StoryWords } from "../../../../../../storybook/types.js";
 import {
@@ -54,7 +52,7 @@ const meta = {
   // The REST-backed stories' endpoint, served through the Storybook MSW
   // addon before a story first renders. Every story here carries it, so a
   // docs page that renders them all together never clears it.
-  parameters: { msw: { handlers: createRestHandlers({ latency: 300 }) } },
+  parameters: { msw: { handlers: createExampleHandlers({ latency: 300 }) } },
 } satisfies Meta<typeof Component>;
 
 export default meta;
@@ -366,7 +364,7 @@ export const Refreshing: Story = {
  */
 const wrapInRestBackedRoot = (query?: string): Decorator =>
   withMachineRoot({
-    source: () => createRestMachineSource("live"),
+    source: () => createRestStorySource("live"),
     ...(query === undefined ? {} : { query }),
     facets: SERVER_BACKED_FACETS,
   });

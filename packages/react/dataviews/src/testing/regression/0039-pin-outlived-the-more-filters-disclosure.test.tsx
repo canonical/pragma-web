@@ -13,6 +13,7 @@
  * the region's filter instead.
  */
 
+import type { FacetValue } from "@canonical/dataviews-core";
 import {
   createCollection,
   createDataViewsProvider,
@@ -23,7 +24,6 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   answerFacetValues,
-  type FacetValue,
   type IdentifiedRecord as Placed,
   toggleDisclosure,
 } from "../../../testing/index.js";
