@@ -4,5 +4,4 @@ export { default as describeStatus } from "./describeStatus.js";
 export { default as listDisplayEntries } from "./listDisplayEntries.js";
 export { default as readPagination } from "./readPagination.js";
 export { default as resolveDisplayStatus } from "./resolveDisplayStatus.js";
-export { default as resolvePagination } from "./resolvePagination.js";
 export type * from "./types.js";

@@ -18,7 +18,6 @@ import {
   createDataViewsProvider,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import { createManualSource } from "@canonical/dataviews-core/testing";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -41,7 +40,7 @@ const places = createCollection({
 });
 
 /** The region facet listing one region. */
-const ONE_REGION: readonly FacetValue[] = [
+const ONE_REGION: Parameters<typeof answerFacetValues>[2] = [
   { value: "eu", count: { kind: "exact", value: 1 } },
 ];
 

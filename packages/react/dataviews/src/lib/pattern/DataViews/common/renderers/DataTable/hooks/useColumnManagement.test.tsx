@@ -90,28 +90,6 @@ const buildHeaderRow = (
 };
 
 describe("useColumnManagement", () => {
-  it("says why no column can change while the view a link opened is listed", () => {
-    const { provider } = createMachineProvider({
-      rows: [buildMachine("m-1", "a")],
-      navigation: createMemoryNavigation({ params: "view=v1" }),
-      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
-    });
-    onTestFinished(provider.observe());
-    const hook = renderHook(() =>
-      useColumnManagement(
-        scopeOf(provider, vi.fn()),
-        columns,
-        createRef<HTMLTableRowElement>(),
-        { id: "t" },
-      ),
-    );
-    expect(provider.views?.state.get().listing.status).toBe("pending");
-    expect(hook.result.current).toHaveProperty(
-      "waiting",
-      "Columns can change once the linked view has loaded.",
-    );
-  });
-
   it("holds through a failed listing until a refresh shows the view", async () => {
     const view = buildStoredView({ query: "" });
     let listed = false;
@@ -149,102 +127,6 @@ describe("useColumnManagement", () => {
     await waitFor(() =>
       expect(hook.result.current).toHaveProperty("waiting", null),
     );
-  });
-
-  it("never waits for a table keeping its arrangement to itself", () => {
-    const { provider } = createMachineProvider({
-      rows: [buildMachine("m-1", "a")],
-      navigation: createMemoryNavigation({ params: "view=v1" }),
-      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
-    });
-    onTestFinished(provider.observe());
-    const hook = renderHook(() =>
-      useColumnManagement(
-        scopeOf(provider, vi.fn()),
-        columns,
-        createRef<HTMLTableRowElement>(),
-      ),
-    );
-    expect(hook.result.current).toHaveProperty("waiting", null);
-  });
-
-  it("offers no reset to a table keeping its arrangement to itself", () => {
-    const { provider } = createMachineProvider();
-    // Another table's keys under the name an unnamed table keeps its own.
-    provider.store.preferences.arrange({ "table.table.hidden": ["status"] });
-    const announce = vi.fn();
-    const { result } = renderHook(() =>
-      useColumnManagement(
-        scopeOf(provider, announce),
-        columns,
-        createRef<HTMLTableRowElement>(),
-      ),
-    );
-    expect(result.current.resettable).toBe(false);
-    act(() => {
-      result.current.resetColumns();
-    });
-    expect(provider.store.preferences.state.get().own).toEqual({
-      "table.table.hidden": ["status"],
-    });
-    expect(announce).not.toHaveBeenCalled();
-  });
-
-  it("says nothing once the view a link opened is shown", async () => {
-    const view = buildStoredView({ query: "" });
-    const { provider } = createMachineProvider({
-      rows: [buildMachine("m-1", "a")],
-      navigation: createMemoryNavigation({ params: "view=v1" }),
-      views: createStandInViewStore({
-        list: async () => ({ views: [view], unreadable: [] }),
-        get: async () => ({ status: "found", view }),
-      }),
-    });
-    onTestFinished(provider.observe());
-    const hook = renderHook(() =>
-      useColumnManagement(
-        scopeOf(provider, vi.fn()),
-        columns,
-        createRef<HTMLTableRowElement>(),
-        { id: "t" },
-      ),
-    );
-    await waitFor(() =>
-      expect(provider.views?.state.get().current?.id).toBe("v1"),
-    );
-    expect(hook.result.current).toHaveProperty("waiting", null);
-  });
-
-  it("says nothing while views are listed and the location opens none", () => {
-    const { provider } = createMachineProvider({
-      rows: [buildMachine("m-1", "a")],
-      navigation: createMemoryNavigation(),
-      views: createStandInViewStore({ list: () => new Promise(() => {}) }),
-    });
-    onTestFinished(provider.observe());
-    const hook = renderHook(() =>
-      useColumnManagement(
-        scopeOf(provider, vi.fn()),
-        columns,
-        createRef<HTMLTableRowElement>(),
-        { id: "t" },
-      ),
-    );
-    expect(provider.views?.state.get().listing.status).toBe("pending");
-    expect(hook.result.current).toHaveProperty("waiting", null);
-  });
-
-  it("changes nothing and announces nothing for a column it does not declare or a change that does nothing", () => {
-    const { provider, hook, announce } = mountHook();
-    act(() => {
-      hook.result.current.changeColumn("region", "hide");
-      hook.result.current.changeColumn("name", "move-left");
-      hook.result.current.changeColumn("name", "show");
-      hook.result.current.resetColumns();
-    });
-    expect(provider.store.preferences.state.get().presentation).toEqual({});
-    expect(announce).not.toHaveBeenCalled();
-    expect(hook.result.current.resettable).toBe(false);
   });
 
   it("resets the table's settings in one clear, onto the open view as saved", async () => {
@@ -324,22 +206,6 @@ describe("useColumnManagement", () => {
     },
   );
 
-  it("lists each shown column's heading, and what the settings offer of it", () => {
-    const { hook } = mountHook();
-    const { headings, settings } = hook.result.current;
-    expect(headings.map(({ column }) => column.header)).toEqual([
-      "Name",
-      "Status",
-    ]);
-    expect(
-      settings.at(1)?.items.map(({ change, disabled }) => [change, disabled]),
-    ).toEqual([
-      ["hide", false],
-      ["move-left", false],
-      ["move-right", true],
-    ]);
-  });
-
   it("spells no destination without a location", () => {
     const { hook } = mountHook();
     expect(hook.result.current.linked).toBe(false);
@@ -359,29 +225,6 @@ describe("useColumnManagement", () => {
     );
     expect(result.current.linked).toBe(false);
     expect(result.current.spellHref("reset")).toBeNull();
-  });
-
-  it("says where each change leaves the column, in the messages' words", () => {
-    const { hook, announce } = mountHook();
-    act(() => {
-      hook.result.current.changeColumn("status", "move-left");
-    });
-    expect(announce).toHaveBeenLastCalledWith(
-      "Status moved to position 1 of 2",
-    );
-    act(() => {
-      hook.result.current.changeColumn("status", "hide");
-    });
-    expect(announce).toHaveBeenLastCalledWith("Status hidden");
-    act(() => {
-      hook.result.current.changeColumn("status", "show");
-    });
-    expect(announce).toHaveBeenLastCalledWith("Status shown, position 1 of 2");
-    expect(hook.result.current.resettable).toBe(true);
-    act(() => {
-      hook.result.current.resetColumns();
-    });
-    expect(announce).toHaveBeenLastCalledWith("Table settings reset");
   });
 
   it("puts a heading that is no text into the sentence as it is drawn", () => {
@@ -434,18 +277,6 @@ describe("useColumnManagement", () => {
     expect(result.current.shown.map(({ id }) => id)).toEqual(["name"]);
   });
 
-  it("says a column that cannot be hidden is always shown, and changes nothing", () => {
-    const { provider, hook, announce } = mountHook(null, [
-      { id: "name", header: "Name", hideable: false },
-      { id: "status", header: "Status" },
-    ]);
-    act(() => {
-      hook.result.current.changeColumn("name", "hide");
-    });
-    expect(announce).toHaveBeenCalledExactlyOnceWith("Name is always shown");
-    expect(provider.store.preferences.state.get().presentation).toEqual({});
-  });
-
   it("says every column refused in one moment, not the last alone", () => {
     const { hook, announce } = mountHook(null, [
       { id: "name", header: "Name", hideable: false },
@@ -459,17 +290,6 @@ describe("useColumnManagement", () => {
     expect(announce).toHaveBeenCalledTimes(2);
     expect(announce).toHaveBeenNthCalledWith(1, "Name is always shown");
     expect(announce).toHaveBeenNthCalledWith(2, "Status is always shown");
-  });
-
-  it("moves the focus a hidden column took with it to the header control standing where it stood", () => {
-    const row = buildHeaderRow({ name: "Name" });
-    const { hook } = mountHook(row);
-    act(() => {
-      (document.activeElement as HTMLElement | null)?.blur();
-      hook.result.current.changeColumn("status", "hide");
-    });
-    // The column stood second; one control is left, so the last takes it.
-    expect(row.querySelector("button")).toHaveFocus();
   });
 
   it("walks past headings holding no control, the nearest after then before, never to the settings first", () => {

@@ -5,7 +5,6 @@
  * a provider standing on it.
  */
 
-import { resolveColumnArrangement } from "@canonical/dataviews-core/bindings";
 import {
   buildMachine,
   createMachineProvider,
@@ -60,16 +59,13 @@ const listLinks = (markup: string): ReadonlyMap<string, URLSearchParams> =>
     ),
   );
 
-/** The headings a provider standing on a destination shows, in order. */
+/** The headings the table a destination leads to is served with, in order. */
 const listShownAt = (params: URLSearchParams): readonly string[] =>
-  resolveColumnArrangement(
-    "t",
-    columns,
-    createProvider(`/machines?${params}`).store.preferences.state.get()
-      .presentation,
-  )
-    .filter((placed) => !placed.hidden)
-    .map((placed) => String(placed.column.header));
+  [
+    ...renderSettings(`/machines?${params}`).matchAll(
+      /<th [^>]*class="ds data-table-header-cell"[^>]*>.*?class="label"[^>]*>(.*?)<\/span>/g,
+    ),
+  ].map((match) => match.at(1) ?? "");
 
 describe("DataTableSettingsMenu SSR", () => {
   it("renders a closed popover of links keeping the query, before the menu's roles", () => {

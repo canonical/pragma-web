@@ -205,12 +205,14 @@ describe("createColumnControls", () => {
     });
 
     it("never offer to hide the last column shown", () => {
-      const { controls, listShown, read } = createHarness({
+      const { announce, controls, listShown, read } = createHarness({
         columns: [STATUS, CORES],
       });
       controls.change("status", "hide");
       expect(findItem(read().settings.at(1), "hide")?.disabled).toBe(true);
+      announce.mockClear();
       controls.change("cores", "hide");
+      expect(announce).not.toHaveBeenCalled();
       expect(listShown()).toEqual(["cores"]);
     });
   });
@@ -363,6 +365,15 @@ describe("createColumnControls", () => {
       expect(announce).toHaveBeenCalledWith(messages.columnHidden("Status"));
       controls.focused();
       expect(read().focus).toBeNull();
+    });
+
+    it("asks for focus on the nearest heading before the last one", () => {
+      const { controls, read } = createHarness();
+      controls.change("cores", "hide");
+      expect(read().focus).toEqual({
+        kind: "first",
+        ids: ["heading:status", "heading:name", "settings"],
+      });
     });
 
     it("shows and moves a column, saying where it stands", () => {
@@ -586,6 +597,26 @@ describe("createColumnControls", () => {
         () => read().waiting === null,
         "the views were listed",
       );
+      release();
+    });
+
+    it("goes on waiting where the views could not be listed", async () => {
+      const viewStore = createStandInViewStore({
+        list: () => Promise.reject(new Error("down")),
+      });
+      const { controls, provider, read } = createHarness({
+        href: "/machines?view=v1",
+        viewStore,
+      });
+      controls.observe();
+      const release = provider.observe();
+      const views = provider.views;
+      await waitForState(
+        (listener) => views?.state.subscribe(listener) ?? (() => {}),
+        () => views?.state.get().listing.status === "failed",
+        "the listing failed",
+      );
+      expect(read().waiting).toBe(messages.columnsPending);
       release();
     });
 

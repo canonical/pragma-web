@@ -56,7 +56,7 @@ import {
   StatusRow,
   TableBody,
 } from "./common/index.js";
-import { areColumnModelsEqual, readSizing } from "./common/utils/index.js";
+import { areColumnModelsEqual } from "./common/utils/index.js";
 import {
   useColumnManagement,
   useHeaderSort,
@@ -193,6 +193,7 @@ export default function ScopedDataTable<
   const columnIds = useMemo(() => model.map(({ id }) => id), [model]);
 
   const geometry = useTableGeometry(layout, interaction, columnIds);
+  const { declared } = layout.get();
   const scopes = useRowScopes(provider, fields);
   const query = useDataViewsValue(provider.store.query.state);
   const result = useDataViewsValue(provider.store.result.state);
@@ -406,7 +407,12 @@ export default function ScopedDataTable<
                       columnsReason={waiting}
                       onChangeColumn={changeColumn}
                       interaction={interaction}
-                      bounds={readSizingBounds(readSizing(column))}
+                      bounds={readSizingBounds(
+                        assertInvariant(
+                          declared[column.id],
+                          "the layout declares every rendered column",
+                        ),
+                      )}
                       // Solved for every rendered column, in the same order.
                       width={assertInvariant(
                         geometry.widths.at(position),

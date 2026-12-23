@@ -1058,7 +1058,9 @@ describe("createQueryBar", () => {
         expect(made.said).toHaveLength(at + 1);
         expect(made.said.at(-1)).toMatch(/too busy/i);
       }
-      expect(made.readOpen()?.entry?.fault).toContain("too busy");
+      const refused = made.readOpen()?.entry;
+      expect(refused).toMatchObject({ position: 1, value: "2" });
+      expect(refused?.fault).toContain("too busy");
       expect(made.listFilter()).toEqual(before);
     });
 

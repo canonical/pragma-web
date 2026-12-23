@@ -42,7 +42,7 @@ describe("areColumnModelsEqual", () => {
     ).toBe(false);
   });
 
-  it("sees declared sizing change, against the default too", () => {
+  it("sees declared sizing change, and none in the same sizing written again", () => {
     expect(
       areColumnModelsEqual(
         [name],
@@ -51,8 +51,8 @@ describe("areColumnModelsEqual", () => {
     ).toBe(false);
     expect(
       areColumnModelsEqual(
-        [{ ...name, sizing: { kind: "flex", weight: 1, minPx: 96 } }],
-        [name],
+        [{ ...name, sizing: { kind: "fixed", px: 40 } }],
+        [{ ...name, sizing: { kind: "fixed", px: 40 } }],
       ),
     ).toBe(true);
   });

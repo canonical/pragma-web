@@ -1,22 +1,8 @@
-import type { QueryState } from "@canonical/dataviews-core";
-import {
-  QUERY_KEYS,
-  type QueryDestination,
-} from "@canonical/dataviews-core/bindings";
 import type { ReactElement } from "react";
 import { interceptSubmit } from "../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { HiddenQueryFields } from "../../../HiddenQueryFields/index.js";
 import type { SearchFormProps } from "./types.js";
-
-/** The form submits its own text as `q`; every other parameter rides hidden. */
-const OWN_KEYS: readonly string[] = Object.freeze([QUERY_KEYS.search]);
-
-/** Where a submission leads: page one, the search in `q`. */
-const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
-  slice: { ...slice, search: null },
-  window: { ...window, page: 1, cursor: null },
-});
 
 /**
  * The bar's field in a GET search form, where the navigation adapter
@@ -35,11 +21,7 @@ export default function SearchForm({
     <search className="search">
       <form method="get" onSubmit={interceptSubmit}>
         {children}
-        <HiddenQueryFields
-          provider={provider}
-          readDestination={readDestination}
-          omit={OWN_KEYS}
-        />
+        <HiddenQueryFields provider={provider} />
       </form>
     </search>
   );

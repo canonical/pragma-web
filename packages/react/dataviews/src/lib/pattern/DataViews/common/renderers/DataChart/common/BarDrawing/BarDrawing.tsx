@@ -1,4 +1,3 @@
-import type { FacetValue } from "@canonical/dataviews-core/bindings";
 import { memo, type ReactElement, useContext } from "react";
 import {
   DataLabelsContext,
@@ -53,8 +52,9 @@ const spellBarPath = (x0: number, x1: number, y: number): string => {
 };
 
 /** A value's count as a number to draw, where the source counted it. */
-const readDrawnCount = (entry: FacetValue): number | null =>
-  entry.count.kind === "unknown" ? null : entry.count.value;
+const readDrawnCount = (
+  entry: BarDrawingProps["values"][number],
+): number | null => (entry.count.kind === "unknown" ? null : entry.count.value);
 
 /**
  * One field's values as bars, each as long as the number of records holding

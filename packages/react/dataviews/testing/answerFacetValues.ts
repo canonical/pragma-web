@@ -1,5 +1,4 @@
-import { createPage } from "@canonical/dataviews-core";
-import type { FacetValue } from "@canonical/dataviews-core/bindings";
+import { createPage, type Facet } from "@canonical/dataviews-core";
 import type { ManualSource } from "@canonical/dataviews-core/testing";
 import { act } from "@testing-library/react";
 
@@ -12,7 +11,7 @@ import { act } from "@testing-library/react";
 export default function answerFacetValues<TRow extends object>(
   source: ManualSource<TRow>,
   field: string,
-  values: readonly FacetValue[],
+  values: Extract<Facet, { kind: "values" }>["values"],
 ): void {
   act(() => {
     source.readLatest().deliver({

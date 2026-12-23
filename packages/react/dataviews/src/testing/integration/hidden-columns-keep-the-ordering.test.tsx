@@ -6,7 +6,7 @@
  * that column is hidden.
  */
 
-import type { ViewPresentation } from "@canonical/dataviews-core/bindings";
+import type { InitialState } from "@canonical/dataviews-core";
 import {
   buildMachine,
   createMachineProvider,
@@ -75,7 +75,7 @@ const listTerms = (): readonly (string | null)[] =>
  * with the columns arranged as given once the ordering stands: the
  * arrangement a reader's earlier choices in the settings menu left.
  */
-const renderOrdered = (arrangement?: ViewPresentation) => {
+const renderOrdered = (arrangement?: InitialState["preferences"]) => {
   const { provider, source } = createMachineProvider({
     rows: [buildMachine("m-1", "alpha")],
     capabilities: declareMachineOrdering(null),

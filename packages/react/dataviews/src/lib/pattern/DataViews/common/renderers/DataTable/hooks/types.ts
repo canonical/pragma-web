@@ -11,7 +11,6 @@ import type {
 } from "@canonical/dataviews-core";
 import type {
   ColumnControls,
-  ColumnLayoutState,
   GridInteraction,
   RowChannels,
   SortControls,
@@ -57,7 +56,7 @@ export type UseColumnManagementResult<TColumn extends HeadedDataTableColumn> =
  * interaction, and the shown columns' ids.
  */
 export type UseTableGeometryProps = readonly [
-  layout: ReadonlyChannel<ColumnLayoutState>,
+  layout: ReturnType<ColumnControls["state"]["get"]>["geometry"]["layout"],
   interaction: GridInteraction,
   columnIds: readonly string[],
 ];

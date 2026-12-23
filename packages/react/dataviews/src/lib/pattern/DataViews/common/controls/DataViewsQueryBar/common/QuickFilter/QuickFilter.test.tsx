@@ -36,7 +36,7 @@ import {
 } from "../../../../../../../../../testing/index.js";
 import DataViews from "../../../../../Provider.js";
 import QuickFilter from "./QuickFilter.js";
-import type { QuickFilterArrangement, QuickFilterProps } from "./types.js";
+import type { QuickFilterProps } from "./types.js";
 
 let uninstall: () => void;
 beforeAll(() => {
@@ -66,7 +66,10 @@ const watchRenders = (filter: Filter): Filter => {
 };
 
 const mount = (
-  filters: readonly (readonly [string, QuickFilterArrangement])[],
+  filters: readonly (readonly [
+    string,
+    QuickFilterProps["filter"]["arrangement"],
+  ])[],
   {
     query,
     navigation,

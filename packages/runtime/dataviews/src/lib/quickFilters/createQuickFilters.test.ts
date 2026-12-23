@@ -645,6 +645,7 @@ describe("createQuickFilters", () => {
       const [invalid] = made.readInputs("cores");
       expect(invalid).toMatchObject({ value: "many" });
       expect(made.said).toEqual([invalid?.fault]);
+      expect(invalid?.fault).toContain("Invalid:");
       expect(invalid?.fault).not.toContain("still applies");
       made.filters.type("cores:gte", "3");
       expect(made.readInputs("cores").at(0)?.fault).toBeNull();

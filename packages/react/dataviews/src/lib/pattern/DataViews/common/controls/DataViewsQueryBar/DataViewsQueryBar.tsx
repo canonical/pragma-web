@@ -1,10 +1,11 @@
 import {
   assertInvariant,
+  hasDestinations,
   QUERY_KEYS,
   readKeyPress,
 } from "@canonical/dataviews-core/bindings";
 import type { FocusEvent, KeyboardEvent, ReactElement } from "react";
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { QueryInput } from "../../../../../component/QueryInput/index.js";
 import { QueryChips } from "../../../../../group/QueryChips/index.js";
 import {
@@ -87,10 +88,7 @@ export default function DataViewsQueryBar({
   const group = provider.store.query;
   const hydrated = useIsHydrated();
   // Whether the navigation adapter spells hrefs, as baseline links need.
-  const hasHref = useMemo(
-    () => group.spellHref(group.state.get()) !== null,
-    [group],
-  );
+  const hasHref = hasDestinations(provider);
   const rootRef = useRef<HTMLDivElement>(null);
   const entryRef = useRef<HTMLInputElement>(null);
   // The narrow form's sheet, which the summary button shows.

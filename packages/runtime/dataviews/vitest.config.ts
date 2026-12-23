@@ -5,6 +5,9 @@ export default defineConfig({
     globals: true,
     include: ["src/**/*.test.ts", "testing/**/*.test.ts"],
     environment: "node",
+    // Files share a worker's modules, since loading them took longer than the
+    // tests did. A test must therefore put back any global it changes.
+    isolate: false,
     // Unmeasured: index files, tests, types and the keyboard suites.
     coverage: {
       provider: "v8",
