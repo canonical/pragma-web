@@ -6,12 +6,14 @@ import { Label } from "../../../../subcomponent/Field/index.js";
 import { RadioInput } from "../../../../subcomponent/RadioInput/index.js";
 import useOptionAriaProperties from "../../../../utils/hooks/useOptionAriaProperties.js";
 import type { OptionProps } from "./types.js";
+import "@canonical/styles-ds-global-form/component/ChoicesField/common/Option/styles.css";
 
 const componentCssClassName = "ds option";
 
 /**
  * A single plain-label option within a `Choices` group: a styled native
- * radio/checkbox paired with its label. Controlled by the parent group via
+ * radio/checkbox paired with its label and, when the option carries one,
+ * its muted description. Controlled by the parent group via
  * `checked`/`onChange`.
  * @returns {React.ReactElement} - Rendered Option
  */
@@ -28,6 +30,9 @@ const Option = <Value extends string = string>({
   "aria-describedby": ariaDescribedBy,
 }: OptionProps<Value>): React.ReactElement => {
   const ariaProps = useOptionAriaProperties(name, option.value);
+  const descriptionId = option.description
+    ? ariaProps.description.id
+    : undefined;
   return (
     <div
       className={[componentCssClassName, disabled && "disabled"]
@@ -42,6 +47,7 @@ const Option = <Value extends string = string>({
           required={required}
           checked={checked}
           onChange={onChange}
+          aria-describedby={descriptionId}
           {...ariaProps.input}
         />
       ) : (
@@ -53,7 +59,10 @@ const Option = <Value extends string = string>({
           onChange={onChange}
           aria-invalid={ariaInvalid}
           aria-errormessage={ariaErrorMessage}
-          aria-describedby={ariaDescribedBy}
+          aria-describedby={
+            [descriptionId, ariaDescribedBy].filter(Boolean).join(" ") ||
+            undefined
+          }
           {...ariaProps.input}
         />
       )}
@@ -63,6 +72,11 @@ const Option = <Value extends string = string>({
       <Label name={name} isOptional className="p" {...ariaProps.label}>
         {option.label}
       </Label>
+      {option.description ? (
+        <p className="ds option-description" {...ariaProps.description}>
+          {option.description}
+        </p>
+      ) : null}
     </div>
   );
 };

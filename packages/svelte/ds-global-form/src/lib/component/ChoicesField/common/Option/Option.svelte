@@ -3,6 +3,7 @@
   import { Label } from "../../../../subcomponent/Field/index.js";
   import { RadioInput } from "../../../../subcomponent/RadioInput/index.js";
   import type { OptionProps } from "./types.js";
+  import "@canonical/styles-ds-global-form/component/ChoicesField/common/Option/styles.css";
 
   const componentCssClassName = "ds option";
 
