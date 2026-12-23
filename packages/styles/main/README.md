@@ -461,22 +461,3 @@ Only `main` is required. A direct `nav` or `desk-menu` owns the left column. A d
 The grid grows in groups of four. Put metadata in the page header's `dl`, and sibling
 articles in a section for a directory. Figures, tables and desk charts can use all tracks.
 Use `class="wide"` for other full-width exhibits. Wrap wide tables in a figure for local scrolling.
-
-Full width works in two places: directly in `main`, and directly in a section of `main`. In a section
-the prose keeps its measure and only the exhibit reaches over the whole page. A table grows with its
-text, up to that width. A section to which the page
-gives a width of its own keeps its exhibits inside that width. So does a section with more than 12px
-of inline padding on each side: its exhibits stay inside the padding, at the width of its text.
-
-```html
-<section>
-  <h2>What waits for what</h2>
-  <p>This paragraph keeps the width of a text column.</p>
-  <desk-plan-chart for="plan"></desk-plan-chart>
-  <div class="wide">Anything else that needs the room.</div>
-</section>
-```
-
-A browser without division of lengths in `calc()` keeps these exhibits at the text measure. An exhibit in a
-section that the page makes scroll sideways scrolls inside it, so make a wrapper around the exhibit scroll
-instead.
