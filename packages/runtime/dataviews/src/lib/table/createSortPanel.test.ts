@@ -18,6 +18,7 @@ const machines = createCollection({
   fields: [
     { field: "name", kind: "text", label: "Name" },
     { field: "cores", kind: "number", label: "Cores" },
+    { field: "memory", kind: "number", label: "Memory" },
   ],
 });
 const messages = resolveMessages();
@@ -27,7 +28,9 @@ const createHarness = ({ href = "/machines", needsOrder = false } = {}) => {
   const provider = createDataViewsProvider({
     collection: machines,
     source: createManualSource({
-      capabilities: declare({ sort: declareSort(["name", "cores"], 2) }),
+      capabilities: declare({
+        sort: declareSort(["name", "cores", "memory"], 3),
+      }),
       listRefusals: ({ slice }) =>
         needsOrder && slice.sort.length === 0
           ? [
@@ -150,6 +153,17 @@ describe("createSortPanel", () => {
       });
       controls.change({ kind: "remove", field: "cores" });
       expect(read().focus).toMatchObject({ ids: ["panel"] });
+    });
+
+    it.each([
+      ["name", "cores:remove"],
+      ["cores", "memory:remove"],
+    ])("asks for focus on the term that takes the place of %s", (field, id) => {
+      const { controls, read } = createHarness({
+        href: "/machines?sort=name__asc&sort=cores__asc&sort=memory__asc",
+      });
+      controls.change({ kind: "remove", field });
+      expect(read().focus).toMatchObject({ ids: [id, "panel"] });
     });
 
     it("asks for focus on the last term when the one after it is gone", () => {

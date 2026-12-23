@@ -60,7 +60,9 @@ const drive = ({
     collection: machines,
     source: manual.source,
     navigation: recorded.navigation,
-    ...(capabilities === everything ? { facets: ["status", "zone"] } : {}),
+    facets: (["status", "zone"] as const).filter((field) =>
+      capabilities.facets.includes(field),
+    ),
   });
   const inputs = createFilterInputs({ provider });
   const filters = createFilters(
@@ -440,6 +442,15 @@ describe("createFilters", () => {
       expect(find("zone:isAny")).toMatchObject({
         options: [{ value: "a" }, { value: "b" }, { value: "c" }],
       });
+    });
+
+    it("has nothing under More filters for a field no answer lists options of", () => {
+      const capabilities = declareCapabilities(machines, {
+        filter: { status: true, zone: true },
+        facets: ["zone"],
+      });
+      const { filters } = drive({ capabilities, primary: MARKED });
+      expect(filters.state.get().more).toBeNull();
     });
 
     it("counts only while the answer is to the filters and search that apply", () => {
