@@ -64,7 +64,8 @@ export default function createFilters<
   const scope = createScope(context);
   const { group, schema, capabilities } = scope;
   const result = provider.store.result.state;
-  const { navigation, clearRefused } = readProviderHost(provider);
+  const { navigation, clearRefused, spellRefusedHref } =
+    readProviderHost(provider);
   const hasHref = hasDestinations(provider);
   const readPrimary = (
     fields: readonly string[] = [],
@@ -211,8 +212,7 @@ export default function createFilters<
       ...scope.readWords(),
       issues: refused,
       params: navigation.read(),
-      spellHref: navigation.spellHref,
-      isScripted: machine.wasObserved(),
+      spellClearHref: machine.wasObserved() ? () => null : spellRefusedHref,
     });
     return {
       state: {

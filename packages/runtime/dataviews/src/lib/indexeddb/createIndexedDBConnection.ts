@@ -39,7 +39,8 @@ const createDisposedError = (): Error =>
  * each call as one transaction over the stores its scope names — both by
  * default — and announces every committed write to this tab's listeners
  * and, through a BroadcastChannel where the platform has one, to every
- * other tab's.
+ * other tab's. Building it opens nothing, and the channel stays open only
+ * while somebody listens, so an unused store keeps no process alive.
  *
  * Storage the browser blocks, has no room in, or cannot open rejects with
  * the platform's error as the cause; nothing falls back to memory. A
@@ -48,17 +49,15 @@ const createDisposedError = (): Error =>
  * commits after dispose.
  *
  * @note Impure by design: the connection holds the open database, the
- * listeners and the channel to other tabs.
+ * listeners and, while there are any, the channel to other tabs.
  */
 export default function createIndexedDBConnection(
   config: IndexedDBConnectionConfig,
 ): IndexedDBConnection {
   const { indexedDB, database: name, channelName } = config;
   const listeners = new Set<() => void>();
-  const channel =
-    typeof BroadcastChannel === "undefined"
-      ? null
-      : new BroadcastChannel(channelName);
+  /** The channel to other tabs, open while there are listeners. */
+  let channel: BroadcastChannel | null = null;
   let connection: Promise<IndexedDBDatabase> | null = null;
   let disposed = false;
 
@@ -76,25 +75,41 @@ export default function createIndexedDBConnection(
       });
     }
   };
-  if (channel !== null) {
-    channel.onmessage = notify;
-  }
+
+  /** Open a channel to other tabs, or null where the platform has none. */
+  const openChannel = (): BroadcastChannel | null =>
+    typeof BroadcastChannel === "undefined"
+      ? null
+      : new BroadcastChannel(channelName);
+
+  /** Open the channel this tab's listeners hear the others through. */
+  const listenElsewhere = (): BroadcastChannel | null => {
+    const opened = openChannel();
+    if (opened !== null) {
+      opened.onmessage = notify;
+    }
+    return opened;
+  };
+
+  /** Drop the channel: nobody here listens any longer. */
+  const closeChannel = (): void => {
+    channel?.close();
+    channel = null;
+  };
 
   /**
-   * Tell this tab's listeners and every other store of this scope. A write
-   * committing after dispose has no listener here left to tell, but other
-   * tabs still hear of it.
+   * Tell this tab's listeners and every other store of this scope. A store
+   * nobody listens to, a disposed one included, opens a channel for the one
+   * message.
    */
   const announce = (): void => {
-    if (disposed) {
-      if (channel !== null) {
-        const parting = new BroadcastChannel(channelName);
-        parting.postMessage(null);
-        parting.close();
-      }
-      return;
+    if (channel === null) {
+      const passing = openChannel();
+      passing?.postMessage(null);
+      passing?.close();
+    } else {
+      channel.postMessage(null);
     }
-    channel?.postMessage(null);
     notify();
   };
 
@@ -258,10 +273,16 @@ export default function createIndexedDBConnection(
       return outcome;
     },
     subscribe(listener) {
-      // A disposed store announces nothing, so a late listener never hears.
-      listeners.add(listener);
+      // A disposed store tells nobody here, so a late listener is not kept.
+      if (!disposed) {
+        listeners.add(listener);
+        channel ??= listenElsewhere();
+      }
       return () => {
         listeners.delete(listener);
+        if (listeners.size === 0) {
+          closeChannel();
+        }
       };
     },
     dispose() {
@@ -270,7 +291,7 @@ export default function createIndexedDBConnection(
       }
       disposed = true;
       listeners.clear();
-      channel?.close();
+      closeChannel();
       const closing = connection;
       connection = null;
       void closing?.then(

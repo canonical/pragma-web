@@ -361,6 +361,28 @@ export const FILTER_CASES: readonly ScenarioCase[] = [
     },
   },
   {
+    id: "FILTERS.REFUSED.4",
+    title:
+      "The Clear of the last refused filter leads to the same query, by link before scripts and by button after",
+    part: "Filters",
+    given: {
+      records: LABELLED_JOBS,
+      url: "status=melted",
+      scripts: false,
+      parts: FILTERS,
+    },
+    steps: [
+      {
+        check: {
+          controls: [["link", "Clear Status", { href: "?page=1&size=50" }]],
+        },
+      },
+      { hydrate: true },
+      { press: ["button", "Clear Status"] },
+    ],
+    expect: { refused: 0, filter: [], url: "page=1&size=50" },
+  },
+  {
     id: "FILTERS.PRESENCE.1",
     title: "A presence field is three radios: any, has a value, has no value",
     part: "Filters",

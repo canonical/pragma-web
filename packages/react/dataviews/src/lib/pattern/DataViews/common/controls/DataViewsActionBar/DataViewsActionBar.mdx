@@ -17,6 +17,7 @@ A destructive action is the design system's `Button` with `anticipation="destruc
 
 ```tsx
 import {
+  createActionRunner,
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
@@ -61,8 +62,9 @@ function SelectionAction({
       type="button"
       importance="tertiary"
       onClick={() => {
-        // Targets left out: the action addresses the selection.
-        void runAction({ action });
+        // Targets left out: the action addresses the selection. A provider
+        // given no actions runs none.
+        void runAction?.({ action });
       }}
     />
   );
@@ -85,6 +87,7 @@ export function Machines() {
         // Resolves with one outcome per target: { target, status }.
         runAction: ({ action, targets }) => archiveMachines(action, targets),
       }),
+      actions: createActionRunner,
       initialState: { query: "page=1&size=5" },
     }),
   );
@@ -130,6 +133,7 @@ When an action succeeds for every target, the targets leave the selection, and w
 `indicator` replaces the count; `null` shows none. A replacement reads the selection itself, through `useDataViews(collection)`, and owns its own announcement: the default count is a polite status, so give yours `role="status"` if it stands in for it, and the class `indicator` to take the default's inset. When the persistent selection panel ships, its trigger takes this place.
 
 ```tsx
+import type { SelectionState } from "@canonical/dataviews-core/bindings";
 import {
   DataViewsActionBar,
   useDataViews,
@@ -137,7 +141,7 @@ import {
 } from "@canonical/dataviews-react";
 import { machineCollection } from "./machines.js";
 
-const countSelected = ({ ids }) => ids.size;
+const countSelected = ({ ids }: SelectionState): number => ids.size;
 
 function MachinesSelected() {
   const { store } = useDataViews(machineCollection);

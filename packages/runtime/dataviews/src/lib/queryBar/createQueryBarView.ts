@@ -64,10 +64,7 @@ export default function createQueryBarView(
       const remove = [...clause.refs];
       return spellCommand({ kind: "editPredicates", remove, add: [] });
     }
-    if (isScripted()) return null;
-    const params = host.navigation.read();
-    params.delete(clause.issue.parameter);
-    return host.navigation.spellHref?.(params) ?? null;
+    return isScripted() ? null : host.spellRefusedHref(clause.issue.parameter);
   };
 
   const listClauses = (): readonly QueryBarClause[] => {

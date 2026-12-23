@@ -285,6 +285,8 @@ export default function createDataViewsProvider<
         );
       });
     },
+    spellRefusedHref: (parameter) =>
+      navigation.spellHref?.(sync.spellWithoutRefused(parameter)) ?? null,
     complete: (requestId, completion) =>
       batch.run(() => complete(requestId, completion)),
     readApplicability(field: string, row: TRow): Applicability {

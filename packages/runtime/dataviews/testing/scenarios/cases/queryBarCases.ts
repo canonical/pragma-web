@@ -880,6 +880,28 @@ export const BAR_STATE_CASES: readonly ScenarioCase[] = [
     expect: { refused: 0, filter: [], sort: [], url: "page=1&size=50" },
   },
   {
+    id: "BAR.REFUSED.7",
+    title:
+      "The Clear of the last refused filter leads to the same query, by link before scripts and by button after",
+    part: "QueryBar",
+    given: {
+      records: HOSTS,
+      url: "status=melted",
+      scripts: false,
+      parts: QUERY_BAR,
+    },
+    steps: [
+      {
+        check: {
+          controls: [["link", "Clear status", { href: "?page=1&size=50" }]],
+        },
+      },
+      { hydrate: true },
+      { press: ["button", "Clear status"] },
+    ],
+    expect: { refused: 0, filter: [], url: "page=1&size=50" },
+  },
+  {
     id: "BAR.NOJS.2",
     title:
       "Without scripts each remove and the clear are links to the query without it",

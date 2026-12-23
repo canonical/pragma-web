@@ -8,10 +8,11 @@ import type { FocusListener, WatchFocusOptions } from "./types.js";
  * Tell a machine which control of its part has focus, by the nearest
  * `data-control` around it, and when focus left, until stopped.
  *
- * Focus that goes nowhere is looked for a task later: the window lost it, or
- * a focused control was removed, or moved and takes it back. Firefox says
- * nothing of a removed control, so there nothing is told until focus moves.
- * Focus that is in the part already is not told either, only its next move.
+ * Focus that goes nowhere has not left while the document still holds it in the
+ * part: the window lost it. Unless told at once, it is looked for a task later,
+ * since a control that was moved may take it back. Firefox says nothing of a
+ * removed control, so there nothing is told until focus moves. Focus that is in
+ * the part already is not told either, only its next move.
  *
  * @note Impure: listens to the part's focus and presses, and reads the
  * document's focus.
@@ -70,9 +71,9 @@ export default function watchFocus(
   };
   const follow = (to: Element | null): void => {
     if (to === null && !atOnce) setTimeout(report);
-    else if (pressing === null && (to === null || !isInside(to, part))) {
-      machine.leave();
-    }
+    // A window that loses focus keeps it on the control, and gives it back.
+    else if (to === null ? readActive() !== null : isInside(to, part)) return;
+    else if (pressing === null) machine.leave();
   };
   /** Listen to one root's focus, once. */
   const hear = (root: Element | ShadowRoot): void => {
