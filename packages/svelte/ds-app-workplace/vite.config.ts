@@ -17,6 +17,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "client",
+          fileParallelism: false,
           browser: {
             enabled: true,
             headless: true,
