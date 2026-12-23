@@ -37,7 +37,7 @@ type Story = StoryObj<BarStoryArgs>;
 
 /** The bar's own entry. */
 const findEntry = (canvasElement: HTMLElement): HTMLElement =>
-  within(canvasElement).getByRole("combobox", { name: "Filter records" });
+  within(canvasElement).getByRole("combobox", { name: "Filter machines" });
 
 /**
  * Default: the bar at rest over sixty machines. Focus the field to see the
@@ -214,7 +214,7 @@ const instanceCollection = createCollection({
   identify: (instance: Instance) => instance.id,
   fields: [
     { field: "status", kind: "choices", options: ["Running", "Stopped"] },
-    { field: "name", kind: "text" },
+    { field: "name", kind: "text", label: "Instance" },
   ],
 });
 
@@ -235,7 +235,7 @@ function PhaseCell({
 const instanceColumns = createColumns({
   collection: instanceCollection,
   columns: [
-    { field: "name", header: "Name" },
+    { field: "name" },
     { id: "phase", header: "Phase", cell: PhaseCell },
   ],
 });

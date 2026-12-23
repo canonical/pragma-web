@@ -8,6 +8,7 @@ import {
   createRowScopes,
   listDisplayEntries,
   resolveDisplayStatus,
+  resolveLabels,
   resolveMessages,
 } from "@canonical/dataviews-core/bindings";
 import { type ReactElement, useEffect, useMemo, useState } from "react";
@@ -42,10 +43,20 @@ export default function ScopedRecordList<
   selectable = false,
   sortBy,
   messages,
+  labels,
   className,
   ...rest
 }: ScopedRecordListProps<TFields, TRow>): ReactElement {
   const words = useMemo(() => resolveMessages(messages), [messages]);
+  // The collection's names, with the application's labels over them.
+  const { noun } = useMemo(
+    () =>
+      resolveLabels<readonly SchemaFieldDefinition[], TRow>(
+        scope.collection,
+        labels,
+      ),
+    [scope.collection, labels],
+  );
   const scripted = useIsScripted();
   // One scope per row, built during render and observed from an effect, so
   // a render React throws away leaves nothing subscribed.
@@ -111,7 +122,9 @@ export default function ScopedRecordList<
           </p>
         </fieldset>
       ) : null}
-      {status === null ? null : <ListStatus status={status} messages={words} />}
+      {status === null ? null : (
+        <ListStatus status={status} messages={words} noun={noun} />
+      )}
       <ul>
         {entries.map((entry) =>
           entry.kind === "record" ? (

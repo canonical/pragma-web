@@ -57,13 +57,31 @@ describe("StatusList", () => {
     );
   });
 
+  it("names the records by the labels' noun", () => {
+    const fixture = createMachineProvider();
+    render(
+      <StatusList
+        provider={fixture.provider}
+        label="Machines"
+        nameRecord={(record) => record.name}
+        labels={{ noun: { singular: "machine", plural: "machines" } }}
+      />,
+    );
+    act(() => {
+      fixture.source.readLatest().deliver(failure);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "These machines could not be loaded: offline.",
+    );
+  });
+
   it("says a failure in place of the rows", () => {
     const { source } = renderList();
     act(() => {
       source.readLatest().deliver(failure);
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows could not be loaded: offline.",
+      "These items could not be loaded: offline.",
     );
     expect(readNames()).toEqual([]);
   });
@@ -83,7 +101,7 @@ describe("StatusList", () => {
       source.readLatest().deliver(failure);
     });
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These rows could not be refreshed: offline.",
+      "These items could not be refreshed: offline.",
     );
     expect(readNames()).toEqual(["alpha"]);
   });

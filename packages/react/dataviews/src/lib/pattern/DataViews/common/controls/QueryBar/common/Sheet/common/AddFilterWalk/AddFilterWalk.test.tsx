@@ -126,7 +126,7 @@ describe("AddFilterWalk", () => {
     expect(onAdded).toHaveBeenCalledWith("status__isAny__0");
     const words = announceOutcome.mock.calls.at(0)?.[0];
     expect(words({ kind: "exact", value: 2 })).toBe(
-      "Added status is any of failed, running. 2 records.",
+      "Added status is any of failed, running. 2 items.",
     );
     // The walk is closed, and leaves focus to the sheet.
     expect(

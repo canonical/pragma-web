@@ -1,11 +1,14 @@
 import { Card } from "@canonical/react-ds-global";
 import { CheckboxInput } from "@canonical/react-ds-global-form";
 import { memo, type ReactElement, useContext, useId } from "react";
-import { MessagesContext } from "../../../../../../../common/index.js";
+import {
+  DataLabelsContext,
+  MessagesContext,
+} from "../../../../../../../common/index.js";
 import { useDataViewsValue } from "../../../../../../../hooks/index.js";
 import {
   readFieldName,
-  spellPrimitiveValue,
+  spellFieldValue,
 } from "../../../../../../../utils/index.js";
 import { FieldValue } from "../FieldValue/index.js";
 import type { CardItemProps } from "./types.js";
@@ -35,6 +38,7 @@ const CardItem = <TRow extends object>({
   ...rest
 }: CardItemProps<TRow>): ReactElement => {
   const messages = useContext(MessagesContext);
+  const names = useContext(DataLabelsContext);
   const selected = useDataViewsValue(channels.selected);
   // The name the caller gives the record, read from the record channel as
   // the name itself: a record replaced without changing what it is called
@@ -55,7 +59,8 @@ const CardItem = <TRow extends object>({
     select: (record) => readApplicability(titleField, record) === "applies",
   });
   const titleValue = useDataViewsValue(titleChannel);
-  const spelled = spellPrimitiveValue(titleValue);
+  // Spelled as the title shows it, an option by its label.
+  const spelled = spellFieldValue(titleField, titleValue, names);
   const titleId = useId();
   // Blank is no name at all: a label or a title holding empty text, or
   // none, leaves the card named by its identity rather than by nothing.

@@ -98,11 +98,22 @@ export const OPERATORS_SHOWN: OperatorWords = {
   isSet: OPERATORS_SPOKEN.isSet,
 };
 
+/** What English calls records nothing names. */
+const ITEMS: RecordNoun = Object.freeze({ singular: "item", plural: "items" });
+
 /** English's own grouping of numbers, so a large count reads as one. */
 const NUMBERS = new Intl.NumberFormat("en");
 
 /** A count as English writes it: grouped, never bare digits past a thousand. */
 const formatCount = (value: number): string => NUMBERS.format(value);
+
+/** The noun after a count: its own form for the count, else one of two. */
+const nameCounted = (count: number, noun: RecordNoun = ITEMS): string =>
+  noun.counted?.(count) ?? choosePlural(count, noun.singular, noun.plural);
+
+/** A noun at the start of a sentence, as English writes it. */
+const capitalize = (words: string): string =>
+  `${words.slice(0, 1).toLocaleUpperCase("en")}${words.slice(1)}`;
 
 /**
  * A count of records as English words it: "12 machines", "at least 1,000
@@ -110,10 +121,10 @@ const formatCount = (value: number): string => NUMBERS.format(value);
  */
 const formatRecords = (
   count: FacetCountWords,
-  noun: RecordNoun,
+  noun: RecordNoun = ITEMS,
   bound = "at least",
 ): string => {
-  const records = `${formatCount(count.value)} ${noun.counted?.(count.value) ?? choosePlural(count.value, noun.singular, noun.plural)}`;
+  const records = `${formatCount(count.value)} ${nameCounted(count.value, noun)}`;
   return count.kind === "exact" ? records : `${bound} ${records}`;
 };
 
@@ -121,7 +132,7 @@ const formatRecords = (
 const composeOutcome = (
   sentence: string,
   count: Count,
-  noun: RecordNoun,
+  noun: RecordNoun | undefined,
 ): string =>
   count.kind === "unknown"
     ? sentence
@@ -136,19 +147,23 @@ const formatSortTerm = (name: string, direction: SortDirection): string =>
  */
 export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   statusPending: "Loading…",
-  statusFailed: (reason) =>
-    composeStatus("These rows could not be loaded", reason),
+  statusFailed: ({ reason, noun = ITEMS }) =>
+    composeStatus(`These ${noun.plural} could not be loaded`, reason),
   statusRefused: (reason) =>
     composeStatus("This link could not be followed", reason),
-  statusRefreshFailed: (reason) =>
-    composeStatus("These rows could not be refreshed", reason),
-  statusStale: (reason) =>
-    composeStatus("These rows do not match the current query", reason),
-  statusNoAccess: "You do not have permission to see these rows.",
-  statusNoResults: "No rows match this query.",
+  statusRefreshFailed: ({ reason, noun = ITEMS }) =>
+    composeStatus(`These ${noun.plural} could not be refreshed`, reason),
+  statusStale: ({ reason, noun = ITEMS }) =>
+    composeStatus(
+      `These ${noun.plural} do not match the current query`,
+      reason,
+    ),
+  statusNoAccess: ({ noun = ITEMS }) =>
+    `You do not have permission to see these ${noun.plural}.`,
+  statusNoResults: ({ noun = ITEMS }) => `No ${noun.plural} match this query.`,
   statusNoData: "There is nothing here yet.",
 
-  selectAllRows: "Select all displayed rows",
+  selectAllRows: ({ noun = ITEMS }) => `Select all displayed ${noun.plural}`,
   selectRow: (name) => `Select ${name}`,
   columnWidth: (pixels) =>
     `${formatCount(pixels)} ${choosePlural(pixels, "pixel", "pixels")}`,
@@ -255,7 +270,7 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
     return label === undefined ? words : `${label} ${words}`;
   },
 
-  queryBar: (noun) => `Filter ${noun.plural}`,
+  queryBar: ({ noun = ITEMS }) => `Filter ${noun.plural}`,
   queryBarDescription:
     "Left and Right to move between filters, Enter to edit, Backspace or Delete to remove",
   queryBarPlaceholder: "Search or filter",
@@ -301,9 +316,9 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   decimalSeparator: ".",
 
   filtersApplied: ({ applied }) => `${formatCount(applied)} applied`,
-  searchEntry: ({ noun }) => `Search ${noun.plural}`,
+  searchEntry: ({ noun = ITEMS }) => `Search ${noun.plural}`,
   searchEntryPlaceholder: "Search",
-  filterSheet: ({ noun }) => `Filter ${noun.plural}`,
+  filterSheet: ({ noun = ITEMS }) => `Filter ${noun.plural}`,
   closeFilters: "Close filters",
   addFilter: "Add filter",
   chooseField: "Choose a field",
@@ -338,22 +353,22 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
   submitQuickFilter: "Apply",
 
   pagination: "Pagination",
-  rowsPerPage: "Rows per page",
+  rowsPerPage: ({ noun = ITEMS }) => `${capitalize(noun.plural)} per page`,
   submitPageSize: "Apply page size",
-  rowsShown: ({ first, shown, total }) => {
+  rowsShown: ({ first, shown, total, noun = ITEMS }) => {
     const range =
       shown === 0
         ? "0"
         : `${formatCount(first)}–${formatCount(first + shown - 1)}`;
     if (total.kind === "unknown") {
       return shown === 1
-        ? `Showing row ${formatCount(first)}`
-        : `Showing ${range} rows`;
+        ? `Showing ${noun.singular} ${formatCount(first)}`
+        : `Showing ${range} ${noun.plural}`;
     }
     const counted = `${total.kind === "at-least" ? "at least " : ""}${formatCount(total.value)}`;
     return shown === 1
-      ? `Showing row ${formatCount(first)} out of ${counted}`
-      : `Showing ${range} out of ${counted} ${choosePlural(total.value, "row", "rows")}`;
+      ? `Showing ${noun.singular} ${formatCount(first)} out of ${counted}`
+      : `Showing ${range} out of ${counted} ${nameCounted(total.value, noun)}`;
   },
   page: "Page",
   pageCount: (pages) =>
@@ -420,9 +435,10 @@ export const DEFAULT_MESSAGES: DataViewsMessages = Object.freeze({
     `${NOT_DONE[command]}: ${composeClause(reason)}.`,
 
   actionBar: "Selection actions",
-  rowsSelected: (count) => `${formatCount(count)} selected`,
-  clearSelection: (count) =>
-    `Deselect ${formatCount(count)} ${choosePlural(count, "row", "rows")}`,
+  rowsSelected: ({ count, noun }) =>
+    `${formatCount(count)} ${nameCounted(count, noun)} selected`,
+  clearSelection: ({ count, noun }) =>
+    `Deselect ${formatCount(count)} ${nameCounted(count, noun)}`,
 
   chartPending: "Loading…",
   chartFailed: ({ reason }) =>

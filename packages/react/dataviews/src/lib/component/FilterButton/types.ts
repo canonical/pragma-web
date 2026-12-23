@@ -35,7 +35,7 @@ type AppliedProps =
   | {
       /** How many values the filter applies; 0 means none. */
       applied?: 0 | undefined;
-      /** The words for the count in the trigger's name. */
+      /** The count's words: the trigger's name and the badge's title. */
       appliedLabel?: string | undefined;
     }
   | {

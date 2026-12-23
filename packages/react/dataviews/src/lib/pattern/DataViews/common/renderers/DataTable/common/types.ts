@@ -6,6 +6,7 @@
 
 import type { RowRecord } from "@canonical/dataviews-core";
 import type { ColumnSizing } from "@canonical/dataviews-core/bindings";
+import type { ReactNode } from "react";
 import type { DisplayField } from "../../../../../../common/index.js";
 import type { ColumnChange } from "../../../../../../subcomponent/DataTableSettingsMenu/index.js";
 
@@ -32,6 +33,11 @@ export type DataTableColumn<TRow extends object = RowRecord> =
      * the last column.
      */
     readonly resizable?: boolean;
+    /**
+     * Heads each row: the column's cell renders as the row's header and
+     * names the row. At most one column; never hidden.
+     */
+    readonly rowHeader?: boolean;
   };
 
 /**
@@ -39,6 +45,11 @@ export type DataTableColumn<TRow extends object = RowRecord> =
  * take, since a column's cell accepts its own record type and no wider.
  */
 export type AnyDataTableColumn = DataTableColumn<never>;
+
+/** A column with its heading: its own `header`, or its field's label. */
+export type HeadedDataTableColumn = AnyDataTableColumn & {
+  readonly header: ReactNode;
+};
 
 /** A change a column's own header menu offers: it is shown, so not Show. */
 export type HeaderColumnChange = Exclude<ColumnChange, "show">;

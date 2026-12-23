@@ -1,4 +1,8 @@
-import type { DataViewsMessages, QueryIssue } from "@canonical/dataviews-core";
+import type {
+  DataViewsMessages,
+  QueryIssue,
+  RecordNoun,
+} from "@canonical/dataviews-core";
 import {
   isNarrowingIssue,
   QUERY_KEYS,
@@ -20,6 +24,7 @@ const nameParameter = (
   parameter: string,
   messages: DataViewsMessages,
   nameGrouping: () => string,
+  noun: RecordNoun | undefined,
 ): string => {
   switch (parameter) {
     case QUERY_KEYS.search:
@@ -30,7 +35,7 @@ const nameParameter = (
     case QUERY_KEYS.cursor:
       return messages.page;
     case QUERY_KEYS.size:
-      return messages.rowsPerPage;
+      return messages.rowsPerPage({ noun });
     default:
       return nameGrouping();
   }
@@ -87,7 +92,7 @@ export default function LinkRefusals({
   className,
   ...rest
 }: LinkRefusalsProps): ReactElement | null {
-  const { messages } = useDataViewsRoot("Filters");
+  const { messages, names } = useDataViewsRoot("Filters");
   const hydrated = useIsHydrated();
   const labelId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -177,7 +182,12 @@ export default function LinkRefusals({
         {issues.map((issue) => {
           const name =
             issue.field === null
-              ? nameParameter(issue.parameter, messages, nameGrouping)
+              ? nameParameter(
+                  issue.parameter,
+                  messages,
+                  nameGrouping,
+                  names.noun,
+                )
               : nameField(issue.field);
           const key = spellClauseKey(issue);
           const destination = destinations.get(issue);

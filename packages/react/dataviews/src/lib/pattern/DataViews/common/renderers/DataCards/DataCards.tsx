@@ -1,39 +1,12 @@
 import type {
-  DisplayStatus,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import {
-  areDisplayStatusesEqual,
-  areListsEqual,
-  isDataViewsProvider,
-  listDisplayEntries,
-  readProviderHost,
-  resolveDisplayStatus,
-} from "@canonical/dataviews-core/bindings";
-import { type ReactElement, useCallback, useEffect, useMemo } from "react";
-import { MessagesContext, StatusItem } from "../../../../../common/index.js";
-import {
-  useDataViewsValue,
-  useMessages,
-  useRowScopes,
-  useStableValue,
-} from "../../../../../hooks/index.js";
-import {
-  areDisplayFieldsEqual,
-  assertColumnsOver,
-  describeStatus,
-  readFieldName,
-} from "../../../../../utils/index.js";
-import { CardList, SelectAllOnPage } from "./common/index.js";
+import { isDataViewsProvider } from "@canonical/dataviews-core/bindings";
+import type { ReactElement } from "react";
+import { useLabels, useMessages } from "../../../../../hooks/index.js";
+import ScopedDataCards from "./ScopedDataCards.js";
 import type { DataCardsProps } from "./types.js";
-import "./styles.css";
-
-const componentCssClassName = "ds data-cards";
-
-/** Two lists naming the same fields in the same order. */
-const areNamesEqual = (a: readonly string[], b: readonly string[]): boolean =>
-  areListsEqual(a, b, (name, other) => name === other);
 
 /**
  * DataCards render the records of one collection as the design system's cards:
@@ -76,96 +49,13 @@ const areNamesEqual = (a: readonly string[], b: readonly string[]): boolean =>
 export default function DataCards<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->({
-  provider,
-  fields,
-  title,
-  label,
-  selectable = false,
-  getRowLabel,
-  renderStatus,
-  messages,
-  className,
-  ...rest
-}: DataCardsProps<TFields, TRow>): ReactElement {
-  if (!isDataViewsProvider(provider)) {
+>({ messages, labels, ...props }: DataCardsProps<TFields, TRow>): ReactElement {
+  if (!isDataViewsProvider(props.provider)) {
     throw new Error(
       "DataCards requires a provider created by createDataViewsProvider",
     );
   }
-  assertColumnsOver(fields, provider.collection, "DataCards");
   const words = useMessages({ messages });
-  const declared = useStableValue(fields, areDisplayFieldsEqual);
-  // Looked up in the held list, which holds the ids the caller's list holds:
-  // one lookup names the card's heading and checks that the title names a
-  // field at all.
-  const heading = declared.find((field) => field.id === title);
-  if (heading === undefined) {
-    throw new Error(`DataCards names no field "${title}" as its title`);
-  }
-  // Observed for as long as the cards are mounted, as a table observes it.
-  useEffect(() => provider.observe(), [provider]);
-  const details = useMemo(
-    () => declared.filter((field) => field.id !== title),
-    [declared, title],
-  );
-  const names = useStableValue(declared.map(readFieldName), areNamesEqual);
-  const scopes = useRowScopes(provider, names);
-  const { readApplicability } = readProviderHost(provider);
-  const query = useDataViewsValue(provider.store.query.state);
-  const answer = useDataViewsValue(provider.store.answer.state);
-  const status = useStableValue(
-    resolveDisplayStatus(query, answer),
-    areDisplayStatusesEqual,
-  );
-  const ids = useDataViewsValue(scopes.ids);
-  const entries = useMemo(
-    () => listDisplayEntries({ rowIds: ids, status }),
-    [ids, status],
-  );
-  // The core's entries: the status first, then the records it keeps.
-  const records = useMemo(
-    () => entries.flatMap((entry) => (entry.kind === "record" ? [entry] : [])),
-    [entries],
-  );
-  // Null until the caller names records, so a card names itself by its
-  // title. A new getRowLabel names every card anew.
-  const nameRecord = useCallback(
-    (row: TRow, rowId: string): string | null =>
-      getRowLabel === undefined ? null : getRowLabel(row, rowId),
-    [getRowLabel],
-  );
-  // The words' own text for a status, unless the caller renders its own.
-  const describe = useCallback(
-    (shown: DisplayStatus) => describeStatus(shown, words),
-    [words],
-  );
-  const showStatus = renderStatus ?? describe;
-  return (
-    <MessagesContext value={words}>
-      <section
-        {...rest}
-        className={[componentCssClassName, className].filter(Boolean).join(" ")}
-        aria-label={label}
-        aria-busy={answer.pendingRequestId !== null}
-      >
-        {selectable ? (
-          <SelectAllOnPage visit={provider.store.visit} ids={scopes.ids} />
-        ) : null}
-        {status === null ? null : (
-          <StatusItem status={status} renderStatus={showStatus} />
-        )}
-        <CardList
-          provider={provider}
-          readApplicability={readApplicability}
-          records={records}
-          readRow={scopes.readRow}
-          title={heading}
-          details={details}
-          selectable={selectable}
-          nameRecord={nameRecord}
-        />
-      </section>
-    </MessagesContext>
-  );
+  const names = useLabels(props.provider.collection, { labels });
+  return <ScopedDataCards {...props} messages={words} names={names} />;
 }

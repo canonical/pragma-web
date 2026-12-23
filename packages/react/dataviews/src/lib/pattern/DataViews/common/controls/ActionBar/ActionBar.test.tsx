@@ -60,16 +60,16 @@ describe("DataViews.ActionBar", () => {
     mount(provider);
     // Selected rows need not be on screen: the count is the selection's.
     select(provider, ["m1", "m9"]);
-    expect(getBar()).toHaveTextContent("2 selected");
+    expect(getBar()).toHaveTextContent("2 items selected");
     expect(
-      screen.getByRole("button", { name: "Deselect 2 rows" }),
+      screen.getByRole("button", { name: "Deselect 2 items" }),
     ).toBeInTheDocument();
     act(() => {
       provider.store.visit.selection.remove(["m9"]);
     });
-    expect(getBar()).toHaveTextContent("1 selected");
+    expect(getBar()).toHaveTextContent("1 item selected");
     expect(
-      screen.getByRole("button", { name: "Deselect 1 row" }),
+      screen.getByRole("button", { name: "Deselect 1 item" }),
     ).toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe("DataViews.ActionBar", () => {
     const provider = makeProvider();
     mount(provider);
     select(provider, ["m1"]);
-    expect(screen.getByRole("button", { name: "Deselect 1 row" })).toHaveClass(
+    expect(screen.getByRole("button", { name: "Deselect 1 item" })).toHaveClass(
       "ds",
       "button",
       "tertiary",
@@ -90,7 +90,7 @@ describe("DataViews.ActionBar", () => {
     const provider = makeProvider();
     mount(provider);
     select(provider, ["m1", "m2"]);
-    fireEvent.click(screen.getByRole("button", { name: "Deselect 2 rows" }));
+    fireEvent.click(screen.getByRole("button", { name: "Deselect 2 items" }));
     expect(provider.store.visit.state.get().selection.ids.size).toBe(0);
     expect(screen.queryByRole("group")).toBeNull();
   });
@@ -110,7 +110,7 @@ describe("DataViews.ActionBar", () => {
     expect(action).toBe(screen.getByRole("button", { name: "Export" }));
     // The deselect sits in the area its Tooltip wraps around it.
     expect(deselect).toContainElement(
-      screen.getByRole("button", { name: "Deselect 1 row" }),
+      screen.getByRole("button", { name: "Deselect 1 item" }),
     );
   });
 
@@ -123,7 +123,7 @@ describe("DataViews.ActionBar", () => {
     expect(
       screen.getByRole("button", { name: "Review selection" }),
     ).toBeInTheDocument();
-    expect(getBar()).not.toHaveTextContent("1 selected");
+    expect(getBar()).not.toHaveTextContent("1 item selected");
     rerender(
       <DataViews provider={provider}>
         <ActionBar indicator={null} />
@@ -155,7 +155,7 @@ describe("DataViews.ActionBar", () => {
     mount(provider);
     select(provider, ["m1", "m2"]);
     expect(within(getBar()).getByRole("status")).toHaveTextContent(
-      "2 selected",
+      "2 items selected",
     );
   });
 
@@ -174,7 +174,7 @@ describe("DataViews.ActionBar", () => {
     before.focus();
     screen.getByRole("button", { name: "Archive" }).focus();
     // Moving within the bar keeps where the focus came from.
-    const deselect = screen.getByRole("button", { name: "Deselect 1 row" });
+    const deselect = screen.getByRole("button", { name: "Deselect 1 item" });
     deselect.focus();
     fireEvent.click(deselect);
     expect(before).toHaveFocus();
@@ -184,7 +184,7 @@ describe("DataViews.ActionBar", () => {
     const provider = makeProvider();
     mount(provider);
     select(provider, ["m1"]);
-    const deselect = screen.getByRole("button", { name: "Deselect 1 row" });
+    const deselect = screen.getByRole("button", { name: "Deselect 1 item" });
     deselect.focus();
     deselect.blur();
     deselect.focus();
@@ -203,7 +203,7 @@ describe("DataViews.ActionBar", () => {
     );
     select(provider, ["m1"]);
     screen.getByRole("button", { name: "Before" }).focus();
-    screen.getByRole("button", { name: "Deselect 1 row" }).focus();
+    screen.getByRole("button", { name: "Deselect 1 item" }).focus();
     const elsewhere = screen.getByRole("button", { name: "Elsewhere" });
     elsewhere.focus();
     act(() => {
@@ -228,7 +228,7 @@ describe("DataViews.ActionBar", () => {
     const before = screen.getByRole("button", { name: "Before" });
     before.focus();
     screen.getByRole("button", { name: "Export" }).focus();
-    const deselect = screen.getByRole("button", { name: "Deselect 1 row" });
+    const deselect = screen.getByRole("button", { name: "Deselect 1 item" });
     deselect.focus();
     expect(onFocus).toHaveBeenCalledWith(
       expect.objectContaining({ type: "focus" }),
@@ -250,7 +250,7 @@ describe("DataViews.ActionBar", () => {
     select(provider, ["m1"]);
     const before = screen.getByRole("button", { name: "Before" });
     before.focus();
-    const deselect = screen.getByRole("button", { name: "Deselect 1 row" });
+    const deselect = screen.getByRole("button", { name: "Deselect 1 item" });
     deselect.focus();
     deselect.blur();
     act(() => {
@@ -270,13 +270,13 @@ describe("DataViews.ActionBar", () => {
     select(provider, ["m1"]);
     const before = screen.getByRole("button", { name: "Before" });
     before.focus();
-    screen.getByRole("button", { name: "Deselect 1 row" }).focus();
-    fireEvent.click(screen.getByRole("button", { name: "Deselect 1 row" }));
+    screen.getByRole("button", { name: "Deselect 1 item" }).focus();
+    fireEvent.click(screen.getByRole("button", { name: "Deselect 1 item" }));
     expect(before).toHaveFocus();
     select(provider, ["m2"]);
     // Focus enters again from the document: the earlier origin is not reused.
     before.blur();
-    screen.getByRole("button", { name: "Deselect 1 row" }).focus();
+    screen.getByRole("button", { name: "Deselect 1 item" }).focus();
     act(() => {
       provider.store.visit.selection.clear();
     });
@@ -326,6 +326,6 @@ describe("DataViews.ActionBar", () => {
       </StrictMode>,
     );
     select(provider, ["m1", "m2", "m3"]);
-    expect(getBar()).toHaveTextContent("3 selected");
+    expect(getBar()).toHaveTextContent("3 items selected");
   });
 });

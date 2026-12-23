@@ -3,9 +3,9 @@
  * pagination bar with them.
  *
  * Before the fix, a 403 was a failure: the rows kept from before stayed on
- * screen under "These rows could not be refreshed: forbidden", and the bar
+ * screen under "These items could not be refreshed: forbidden", and the bar
  * went on counting them. Now the table draws no row, says "You do not have
- * permission to see these rows." once, politely, and the bar shows no
+ * permission to see these items." once, politely, and the bar shows no
  * summary and offers no further page.
  */
 
@@ -66,7 +66,7 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
     const said = within(table).getAllByRole("status");
     expect(said).toHaveLength(1);
     expect(said.at(0)).toHaveTextContent(
-      "You do not have permission to see these rows.",
+      "You do not have permission to see these items.",
     );
     expect(said.at(0)?.closest("[data-status]")).toHaveAttribute(
       "data-status",
@@ -102,7 +102,7 @@ describe("regression 0126 — a forbidden refresh kept rows on screen", () => {
       </DataViews>,
     );
     expect(html).toContain('data-status="no-access"');
-    expect(html).toContain("You do not have permission to see these rows.");
+    expect(html).toContain("You do not have permission to see these items.");
     // The header row and the status row, and no row of a record.
     const drawn = document.createElement("div");
     drawn.innerHTML = html;

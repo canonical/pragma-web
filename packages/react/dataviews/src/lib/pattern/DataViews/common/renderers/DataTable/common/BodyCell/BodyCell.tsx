@@ -45,20 +45,38 @@ const BodyCell = <TRow extends object>({
     }),
     [provider, channels, column.id],
   );
+  const content = (
+    <FieldContent
+      channels={channels}
+      field={field}
+      columnId={column.id}
+      cell={column.cell}
+      readApplicability={readApplicability}
+    />
+  );
+  // The row header's cell is a th scoped to its row: the record's name.
   return (
     <CellContext value={cell}>
-      <td
-        {...rest}
-        className={[componentCssClassName, className].filter(Boolean).join(" ")}
-      >
-        <FieldContent
-          channels={channels}
-          field={field}
-          columnId={column.id}
-          cell={column.cell}
-          readApplicability={readApplicability}
-        />
-      </td>
+      {column.rowHeader === true ? (
+        <th
+          {...rest}
+          scope="row"
+          className={[componentCssClassName, "row-header", className]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {content}
+        </th>
+      ) : (
+        <td
+          {...rest}
+          className={[componentCssClassName, className]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {content}
+        </td>
+      )}
     </CellContext>
   );
 };

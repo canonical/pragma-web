@@ -9,17 +9,17 @@ describe("describeStatus", () => {
     expect(describeStatus({ status: "pending" }, english)).toBe("Loading…");
     expect(
       describeStatus({ status: "failed", reason: "offline" }, english),
-    ).toBe("These rows could not be loaded: offline.");
+    ).toBe("These items could not be loaded: offline.");
     // A failed refresh keeps its rows, so the words say what could not be
     // done rather than what is missing.
     expect(
       describeStatus({ status: "refresh-failed", reason: "offline" }, english),
-    ).toBe("These rows could not be refreshed: offline.");
+    ).toBe("These items could not be refreshed: offline.");
     expect(
       describeStatus({ status: "stale", reason: "offline" }, english),
-    ).toBe("These rows do not match the current query: offline.");
+    ).toBe("These items do not match the current query: offline.");
     expect(describeStatus({ status: "no-results" }, english)).toBe(
-      "No rows match this query.",
+      "No items match this query.",
     );
     expect(describeStatus({ status: "no-data" }, english)).toBe(
       "There is nothing here yet.",
@@ -31,14 +31,14 @@ describe("describeStatus", () => {
       ),
     ).toBe('This link could not be followed: "x" is not an option.');
     expect(describeStatus({ status: "no-access" }, english)).toBe(
-      "You do not have permission to see these rows.",
+      "You do not have permission to see these items.",
     );
   });
 
   it("words each status in the messages it is given", () => {
     const messages = resolveMessages({
       statusPending: "Chargement…",
-      statusFailed: (reason) => `Échec : ${reason}`,
+      statusFailed: ({ reason }) => `Échec : ${reason}`,
     });
     expect(describeStatus({ status: "pending" }, messages)).toBe("Chargement…");
     expect(

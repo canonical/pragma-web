@@ -13,6 +13,9 @@ const buildExact = (value: number) => ({ kind: "exact", value }) as const;
 const buildAtLeast = (value: number) => ({ kind: "at-least", value }) as const;
 const unknown = { kind: "unknown" } as const;
 
+/** A noun the record messages name machines by. */
+const MACHINE = { singular: "machine", plural: "machines" } as const;
+
 describe("constants", () => {
   describe("DEFAULT_MESSAGES", () => {
     it("words an ordering from terms already worded", () => {
@@ -22,29 +25,38 @@ describe("constants", () => {
     });
 
     it("ends each status with a full stop, and a blank reason plainly", () => {
-      expect(m.statusRefreshFailed(" . ")).toBe(
-        "These rows could not be refreshed.",
+      expect(m.statusRefreshFailed({ reason: " . " })).toBe(
+        "These items could not be refreshed.",
       );
-      expect(m.statusStale("")).toBe(
-        "These rows do not match the current query.",
+      expect(m.statusStale({ reason: "" })).toBe(
+        "These items do not match the current query.",
       );
     });
 
     it("words the table's status row", () => {
       expect(m.statusPending).toBe("Loading…");
-      expect(m.statusFailed("timeout")).toBe(
-        "These rows could not be loaded: timeout.",
+      expect(m.statusFailed({ reason: "timeout" })).toBe(
+        "These items could not be loaded: timeout.",
       );
-      expect(m.statusRefreshFailed("timeout")).toBe(
-        "These rows could not be refreshed: timeout.",
+      expect(m.statusRefreshFailed({ reason: "timeout" })).toBe(
+        "These items could not be refreshed: timeout.",
       );
-      expect(m.statusStale("offline")).toBe(
-        "These rows do not match the current query: offline.",
+      expect(m.statusStale({ reason: "offline" })).toBe(
+        "These items do not match the current query: offline.",
       );
-      expect(m.statusNoResults).toBe("No rows match this query.");
+      expect(m.statusNoResults({})).toBe("No items match this query.");
+      expect(m.statusNoResults({ noun: MACHINE })).toBe(
+        "No machines match this query.",
+      );
+      expect(m.statusFailed({ reason: "timeout", noun: MACHINE })).toBe(
+        "These machines could not be loaded: timeout.",
+      );
       expect(m.statusNoData).toBe("There is nothing here yet.");
-      expect(m.statusNoAccess).toBe(
-        "You do not have permission to see these rows.",
+      expect(m.statusNoAccess({})).toBe(
+        "You do not have permission to see these items.",
+      );
+      expect(m.statusNoAccess({ noun: MACHINE })).toBe(
+        "You do not have permission to see these machines.",
       );
       expect(m.statusRefused('"melted" is not an option')).toBe(
         'This link could not be followed: "melted" is not an option.',
@@ -72,7 +84,10 @@ describe("constants", () => {
     });
 
     it("words the table's selection and resize controls, with the width's plural", () => {
-      expect(m.selectAllRows).toBe("Select all displayed rows");
+      expect(m.selectAllRows({})).toBe("Select all displayed items");
+      expect(m.selectAllRows({ noun: MACHINE })).toBe(
+        "Select all displayed machines",
+      );
       expect(m.selectRow("alder")).toBe("Select alder");
       expect(m.columnWidth(1)).toBe("1 pixel");
       expect(m.columnWidth(120)).toBe("120 pixels");
@@ -124,14 +139,14 @@ describe("constants", () => {
     });
 
     it("runs a status on from its reason, stripped of the stop it came with", () => {
-      expect(m.statusFailed("timeout.")).toBe(
-        "These rows could not be loaded: timeout.",
+      expect(m.statusFailed({ reason: "timeout." })).toBe(
+        "These items could not be loaded: timeout.",
       );
-      expect(m.statusRefreshFailed("timeout.")).toBe(
-        "These rows could not be refreshed: timeout.",
+      expect(m.statusRefreshFailed({ reason: "timeout." })).toBe(
+        "These items could not be refreshed: timeout.",
       );
-      expect(m.statusStale("offline.")).toBe(
-        "These rows do not match the current query: offline.",
+      expect(m.statusStale({ reason: "offline." })).toBe(
+        "These items do not match the current query: offline.",
       );
     });
 
@@ -275,10 +290,11 @@ describe("constants", () => {
       expect([m.search, m.submitSearch]).toEqual(["Search", "Search"]);
     });
 
-    it("words the pagination bar, counting rows rather than items, with no colon in a name", () => {
+    it("words the pagination bar, by the records' noun, with no colon in a name", () => {
+      expect(m.rowsPerPage({ noun: MACHINE })).toBe("Machines per page");
       expect([
         m.pagination,
-        m.rowsPerPage,
+        m.rowsPerPage({}),
         m.submitPageSize,
         m.page,
         m.submitPage,
@@ -288,7 +304,7 @@ describe("constants", () => {
         m.goToLastPage,
       ]).toEqual([
         "Pagination",
-        "Rows per page",
+        "Items per page",
         "Apply page size",
         "Page",
         "Go to page",
@@ -301,39 +317,55 @@ describe("constants", () => {
       expect(m.pageCount(4)).toBe("of 4 pages");
     });
 
-    it("words which rows are on screen, as exactly as the source counts them", () => {
+    it("words which records are on screen, as exactly as the source counts them", () => {
+      expect(
+        m.rowsShown({
+          first: 6,
+          shown: 5,
+          total: buildExact(12),
+          noun: MACHINE,
+        }),
+      ).toBe("Showing 6–10 out of 12 machines");
+      expect(
+        m.rowsShown({
+          first: 6,
+          shown: 1,
+          total: buildExact(6),
+          noun: MACHINE,
+        }),
+      ).toBe("Showing machine 6 out of 6");
       expect(m.rowsShown({ first: 6, shown: 5, total: buildExact(12) })).toBe(
-        "Showing 6–10 out of 12 rows",
+        "Showing 6–10 out of 12 items",
       );
       expect(m.rowsShown({ first: 1, shown: 0, total: buildExact(0) })).toBe(
-        "Showing 0 out of 0 rows",
+        "Showing 0 out of 0 items",
       );
       expect(m.rowsShown({ first: 6, shown: 1, total: buildExact(6) })).toBe(
-        "Showing row 6 out of 6",
+        "Showing item 6 out of 6",
       );
       expect(
         m.rowsShown({ first: 1, shown: 5, total: buildAtLeast(100) }),
-      ).toBe("Showing 1–5 out of at least 100 rows");
+      ).toBe("Showing 1–5 out of at least 100 items");
       expect(m.rowsShown({ first: 3, shown: 1, total: buildAtLeast(3) })).toBe(
-        "Showing row 3 out of at least 3",
+        "Showing item 3 out of at least 3",
       );
       expect(m.rowsShown({ first: 1, shown: 5, total: unknown })).toBe(
-        "Showing 1–5 rows",
+        "Showing 1–5 items",
       );
       expect(m.rowsShown({ first: 2, shown: 1, total: unknown })).toBe(
-        "Showing row 2",
+        "Showing item 2",
       );
       expect(m.rowsShown({ first: 1, shown: 1, total: buildExact(1) })).toBe(
-        "Showing row 1 out of 1",
+        "Showing item 1 out of 1",
       );
     });
 
     it("groups a large count as English writes it", () => {
       expect(
         m.rowsShown({ first: 1, shown: 50, total: buildExact(12345) }),
-      ).toBe("Showing 1–50 out of 12,345 rows");
+      ).toBe("Showing 1–50 out of 12,345 items");
       expect(m.pageCount(1200)).toBe("of 1,200 pages");
-      expect(m.rowsSelected(2500)).toBe("2,500 selected");
+      expect(m.rowsSelected({ count: 2500 })).toBe("2,500 items selected");
       expect(m.columnWidth(1024)).toBe("1,024 pixels");
     });
 
@@ -501,11 +533,26 @@ describe("constants", () => {
       expect([m.chartRenderer, m.tableRenderer]).toEqual(["Chart", "Table"]);
     });
 
-    it("words the action bar, counting rows", () => {
+    it("words the action bar, counting the records by their noun", () => {
       expect(m.actionBar).toBe("Selection actions");
-      expect(m.rowsSelected(3)).toBe("3 selected");
-      expect(m.clearSelection(1)).toBe("Deselect 1 row");
-      expect(m.clearSelection(3)).toBe("Deselect 3 rows");
+      expect(m.rowsSelected({ count: 3 })).toBe("3 items selected");
+      expect(m.rowsSelected({ count: 1, noun: MACHINE })).toBe(
+        "1 machine selected",
+      );
+      expect(m.clearSelection({ count: 1 })).toBe("Deselect 1 item");
+      expect(m.clearSelection({ count: 3 })).toBe("Deselect 3 items");
+      expect(m.clearSelection({ count: 3, noun: MACHINE })).toBe(
+        "Deselect 3 machines",
+      );
+      expect(
+        m.clearSelection({
+          count: 3,
+          noun: {
+            ...MACHINE,
+            counted: (n) => (n === 3 ? "machine-trio" : "machines"),
+          },
+        }),
+      ).toBe("Deselect 3 machine-trio");
     });
   });
 
@@ -622,7 +669,11 @@ describe("constants", () => {
 
   it("words the query bar, its clauses and what its commits did", () => {
     const noun = { singular: "machine", plural: "machines" };
-    expect(m.queryBar(noun)).toBe("Filter machines");
+    expect(m.queryBar({ noun })).toBe("Filter machines");
+    expect(m.queryBar({})).toBe("Filter items");
+    expect(m.queryCleared({ count: buildExact(1) })).toBe(
+      "Cleared the filters and the search. 1 item.",
+    );
     expect(m.queryBarDescription).toBe(
       "Left and Right to move between filters, Enter to edit, Backspace or Delete to remove",
     );

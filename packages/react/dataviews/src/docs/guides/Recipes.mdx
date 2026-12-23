@@ -43,10 +43,10 @@ const store = createIndexedDBViewStore({
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
   ],
 });
 
@@ -72,7 +72,7 @@ export function Machines() {
     <DataViews provider={provider}>
       <DataViews.SavedViews />
       <DataViews.Search label="Search machines" />
-      <DataViews.Filters labels={{ status: "Status", cores: "Cores" }} />
+      <DataViews.Filters />
       <DataViews.DataTable
         columns={columns}
         label="Machines"
@@ -106,10 +106,10 @@ export type Machine = {
 export const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "status", kind: "choices", options: ["running", "failed", "pending"] },
-    { field: "cores", kind: "number", min: 1 },
-    { field: "name", kind: "text" },
-    { field: "owner", kind: "text" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "owner", kind: "text", label: "Owner" },
   ],
 });
 ```
@@ -247,9 +247,9 @@ type MachineProvider = DataViewsProvider<
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "cores", header: "Cores", sortable: true },
+    { field: "name" },
+    { field: "status" },
+    { field: "cores", sortable: true },
   ],
 });
 
@@ -261,7 +261,7 @@ export function MachinesPage({
   return (
     <DataViews provider={provider}>
       <DataViews.Search label="Search machines" />
-      <DataViews.Filters labels={{ status: "Status", cores: "Cores" }} />
+      <DataViews.Filters />
       <DataViews.DataTable
         columns={columns}
         label="Machines"

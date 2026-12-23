@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useContext } from "react";
 import { useDataViewsValue } from "../../hooks/index.js";
-import { spellPrimitiveValue } from "../../utils/index.js";
+import { areRecordsEqual, spellFieldValue } from "../../utils/index.js";
+import { DataLabelsContext } from "../contexts/index.js";
 import { NotApplicable } from "../NotApplicable/index.js";
-import areRecordsEqual from "./areRecordsEqual.js";
 import type { FieldContentProps } from "./types.js";
 
 /** The default text reads no record: one identity, so it never redraws. */
@@ -35,6 +35,7 @@ export default function FieldContent<TRow extends object>({
     throw new Error(`no channel observes the field "${field}"`);
   }
   const value = useDataViewsValue(channel);
+  const names = useContext(DataLabelsContext);
   const applicability = useDataViewsValue(channels.record, {
     select: (record) => readApplicability(field, record),
   });
@@ -44,7 +45,10 @@ export default function FieldContent<TRow extends object>({
   });
   const applies = applicability === "applies";
   if (Content === undefined || record === null) {
-    return applies ? spellPrimitiveValue(value) : <NotApplicable />;
+    if (!applies) {
+      return <NotApplicable />;
+    }
+    return spellFieldValue(field, value, names);
   }
   return (
     <Content

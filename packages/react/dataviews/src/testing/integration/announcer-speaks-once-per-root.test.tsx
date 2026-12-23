@@ -122,7 +122,7 @@ describe("the announcer speaks once per root", () => {
     const second = screen.getByRole("region", { name: "Second root" });
     fireEvent.click(within(first).getByRole("button", { name: "Name" }));
     await readAnnouncements();
-    expect(listSaidIn(first)).toEqual(["Sorted by Name, ascending."]);
+    expect(listSaidIn(first)).toEqual(["Sorted by name, ascending."]);
     expect(listSaidIn(second)).toEqual([]);
     // Both tables show the shared ordering; only one said it.
     expect(
@@ -206,7 +206,7 @@ describe("the announcer speaks once per root", () => {
     );
     expect(listRegions()).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
-    expect(await readAnnouncements()).toEqual(["Sorted by Name, ascending."]);
+    expect(await readAnnouncements()).toEqual(["Sorted by name, ascending."]);
   });
 
   it("renders the root's region on a server, empty, once", () => {
@@ -239,7 +239,7 @@ describe("the announcer speaks once per root", () => {
     // Said in one moment, spoken as one announcement: the ordering as it
     // stands, not as it passed through.
     expect(await readAnnouncements()).toEqual([
-      "Sorted by Name, ascending; then Status, ascending.",
+      "Sorted by name, ascending; then status, ascending.",
     ]);
   });
 
@@ -321,6 +321,6 @@ describe("the announcer speaks once per root", () => {
       </DataViews>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
-    expect(await readAnnouncements()).toEqual(["Trié par Name"]);
+    expect(await readAnnouncements()).toEqual(["Trié par name"]);
   });
 });

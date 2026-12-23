@@ -54,7 +54,8 @@ const compareScalars = (
 const CHOICES: FieldKindRules<ChoicesField> = {
   operators: ["isAny", "isNone"],
   rejectDefinition: (definition) => {
-    // Left out, the options are the server's, and there is no list to check.
+    // Left out, the options are the server's: there is no list to check, and
+    // any text may be labelled.
     if (definition.options === undefined) {
       return null;
     }
@@ -68,13 +69,16 @@ const CHOICES: FieldKindRules<ChoicesField> = {
     ) {
       return `choices field "${definition.field}" requires finite number options`;
     }
-    if (
-      new Set(definition.options.map((option) => String(option))).size !==
-      definition.options.length
-    ) {
+    const spelled = new Set(definition.options.map((option) => String(option)));
+    if (spelled.size !== definition.options.length) {
       return `choices field "${definition.field}" has options with colliding string forms`;
     }
-    return null;
+    const unknown = Object.keys(definition.optionLabels ?? {}).find(
+      (value) => !spelled.has(value),
+    );
+    return unknown === undefined
+      ? null
+      : `choices field "${definition.field}" labels "${unknown}", which is not one of its options`;
   },
   input: {
     kind: "text",

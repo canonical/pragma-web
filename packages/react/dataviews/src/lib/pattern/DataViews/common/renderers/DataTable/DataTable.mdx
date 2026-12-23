@@ -28,20 +28,20 @@ import { type Machine, machines } from "./machines.js";
 export const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "status", kind: "choices", options: ["running", "failed", "pending"] },
-    { field: "cores", kind: "number", min: 1 },
-    { field: "name", kind: "text" },
-    { field: "owner", kind: "text" },
-    { field: "region", kind: "text" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "owner", kind: "text", label: "Owner" },
+    { field: "region", kind: "text", label: "Region" },
   ],
 });
 
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
   ],
 });
 
@@ -78,11 +78,11 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sizing: { kind: "flex", weight: 2, minPx: 160 } },
-    { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
-    { field: "region", header: "Region", sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 } },
-    { field: "cores", header: "Cores", sizing: { kind: "fixed", px: 80 } },
-    { field: "owner", header: "Owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
+    { field: "name", sizing: { kind: "flex", weight: 2, minPx: 160 } },
+    { field: "status", sizing: { kind: "fixed", px: 112 } },
+    { field: "region", sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 } },
+    { field: "cores", sizing: { kind: "fixed", px: 80 } },
+    { field: "owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
   ],
 });
 
@@ -104,11 +104,11 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status", sortable: true },
-    { field: "region", header: "Region" },
-    { field: "cores", header: "Cores", sortable: true },
-    { field: "owner", header: "Owner" },
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "region" },
+    { field: "cores", sortable: true },
+    { field: "owner" },
   ],
 });
 
@@ -151,9 +151,9 @@ import { type Machine, machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
-    { field: "owner", header: "Owner" },
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
   ],
 });
 
@@ -170,6 +170,24 @@ const nameMachine = (machine: Machine) => machine.name;
 
 <Canvas of={Stories.SelectAllActsOnDisplayedRows} sourceState="none" />
 
+## Row headers
+
+Declare one column `rowHeader` and its cell is the row's header: a `th scope="row"` that names the row, so a reader hears the record before each of its other cells. The row and its checkbox are named by `getRowLabel`, else the header's text, else the record's identity. A blank name counts as none, and so does a header that does not apply. Where the header's column draws a `cell` of its own, the row is named by that text rather than by the cell; `getRowLabel` can give a better name. The header is never hidden, whatever it declares; it can still move. A table has at most one: a second throws, naming both.
+
+```tsx
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", rowHeader: true },
+    { field: "status" },
+  ],
+});
+
+<DataTable provider={provider} columns={columns} label="Machines" selectable />;
+```
+
+<Canvas of={Stories.RowHeader} sourceState="none" />
+
 ## Resizing and its limits
 
 `resizable` puts a control on a column's trailing edge, driven by the pointer or the keyboard — a drag, or a press on the edge and then a press in the header row where the column should end, so resizing never needs a drag; arrow keys step the edge, and Escape abandons a drag or a placement. Right to left, the edge is on the left, and a drag, the arrow keys and the placing press all follow it. A press on the edge that does not travel changes nothing until the second press. Every resize is held to the column's declared `minPx` and `maxPx`, however often it has been resized, and a column widened past the container scrolls the table so the edge being moved stays in view.
@@ -183,10 +201,10 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 120, maxPx: 320 } },
-    { field: "region", header: "Region", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 160 } },
-    { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
-    { field: "owner", header: "Owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
+    { field: "name", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 120, maxPx: 320 } },
+    { field: "region", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 160 } },
+    { field: "status", sizing: { kind: "fixed", px: 112 } },
+    { field: "owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
   ],
 });
 
@@ -232,8 +250,8 @@ function HostCell({ value, record }: DisplayFieldCellProps<string, Machine>) {
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", cell: HostCell },
-    { field: "status", header: "Status" },
+    { field: "name", cell: HostCell },
+    { field: "status" },
   ],
 });
 
@@ -261,11 +279,11 @@ import { workloadCollection } from "./workloads.js";
 const columns = createColumns({
   collection: workloadCollection,
   columns: [
-    { field: "name", header: "Name" },
-    { field: "type", header: "Type" },
-    { field: "image", header: "Image" },
-    { field: "cores", header: "Cores" },
-    { field: "host.region", header: "Region" },
+    { field: "name" },
+    { field: "type" },
+    { field: "image" },
+    { field: "cores" },
+    { field: "host.region" },
     {
       id: "runs",
       header: "Runs",
@@ -294,8 +312,8 @@ import { machineCollection } from "./machines.js";
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host" },
-    { field: "status", header: "Status" },
+    { field: "name" },
+    { field: "status" },
   ],
 });
 
@@ -353,9 +371,9 @@ const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "name", header: "Host", sortable: true },
-    { field: "status", header: "Status", sortable: true },
-    { field: "owner", header: "Owner" },
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "owner" },
   ],
 });
 

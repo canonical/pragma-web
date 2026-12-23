@@ -2,10 +2,12 @@ import {
   createCollection,
   declareCapabilities,
 } from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import {
+  resolveLabels,
+  resolveMessages,
+} from "@canonical/dataviews-core/bindings";
 import { describe, expect, it } from "vitest";
 import type { QueryBarDraft } from "../types.js";
-import readLabelsStandIn from "./readLabelsStandIn.js";
 import suggestOptions from "./suggestOptions.js";
 
 const collection = createCollection({
@@ -47,7 +49,7 @@ const base = {
   schema: collection.schema,
   capabilities,
   messages: resolveMessages(),
-  labels: readLabelsStandIn(),
+  names: resolveLabels(collection),
   facets: { answered: null, latest: null },
   presets: [],
   presetFilter: "",
@@ -174,6 +176,23 @@ describe("suggestOptions", () => {
     ).toEqual(["isNone"]);
   });
 
+  it("offers each value by its label, found by its label or its value", () => {
+    const names = resolveLabels(collection, {
+      options: { status: { ready: "Available" } },
+    });
+    const draft = draftOn("status", { operator: "isAny" });
+    const listOffered = (typed: string) =>
+      suggestOptions({ ...base, names, part: "value", draft, typed }).map(
+        ({ id, label }) => [id, label],
+      );
+    expect(listOffered("")).toEqual([
+      ["ready", "Available"],
+      ["deployed", "deployed"],
+    ]);
+    expect(listOffered("avail")).toEqual([["ready", "Available"]]);
+    expect(listOffered("read")).toEqual([["ready", "Available"]]);
+  });
+
   it("offers a choice's options with counts where answered, the held ones current", () => {
     const options = suggestOptions({
       ...base,
@@ -202,7 +221,7 @@ describe("suggestOptions", () => {
       {
         id: "deployed",
         label: "deployed",
-        hint: "12 records",
+        hint: "12 items",
         current: false,
         choice: { kind: "value", operand: "deployed" },
       },

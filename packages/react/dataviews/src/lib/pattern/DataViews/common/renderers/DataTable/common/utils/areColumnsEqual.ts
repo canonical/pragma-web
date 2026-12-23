@@ -23,7 +23,9 @@ export default function areColumnsEqual(
       b,
       (column, other) =>
         column.sortable === other.sortable &&
-        column.resizable === other.resizable,
+        column.resizable === other.resizable &&
+        column.rowHeader === other.rowHeader &&
+        column.hideable === other.hideable,
     )
   );
 }

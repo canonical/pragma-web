@@ -1,10 +1,3 @@
-/**
- * A whole French record of the DataViews messages, as an application would
- * write one: every message, with plurals and ordinals chosen by the
- * platform's French rules and numbers grouped as French groups them.
- * Story-only.
- */
-
 import type {
   Count,
   DataViewsMessages,
@@ -107,40 +100,78 @@ const spellTotal = (
 ): string =>
   `${counted.kind === "at-least" ? "au moins " : ""}${count(counted.value)}`;
 
+/** What French calls records nothing names: masculine. */
+const ELEMENTS: RecordNoun = {
+  singular: "élément",
+  plural: "éléments",
+  gender: "masculine",
+};
+
+/** A word as it agrees with the noun's gender: masculine unless feminine. */
+const agree = (
+  noun: RecordNoun,
+  masculine: string,
+  feminine: string,
+): string => (noun.gender === "feminine" ? feminine : masculine);
+
 /** The noun after a count, in the form the noun gives for it, if any. */
-const countedNoun = (value: number, noun: RecordNoun): string =>
+const nameCounted = (value: number, noun: RecordNoun = ELEMENTS): string =>
   noun.counted?.(value) ?? choosePlural(value, noun.singular, noun.plural);
 
+/** A noun at the start of a sentence, as French writes it. */
+const capitalize = (words: string): string =>
+  `${words.slice(0, 1).toLocaleUpperCase("fr")}${words.slice(1)}`;
+
+/** A status sentence, then its reason where it gives one. */
+const withReason = (sentence: string, reason: string): string =>
+  trimClause(reason) === ""
+    ? `${sentence}.`
+    : `${sentence} : ${trimClause(reason)}.`;
+
 /** An outcome's sentence, then the result count where one is known. */
-const outcome = (sentence: string, counted: Count, noun: RecordNoun): string =>
+const composeOutcome = (
+  sentence: string,
+  counted: Count,
+  noun: RecordNoun | undefined,
+): string =>
   counted.kind === "unknown"
     ? sentence
-    : `${sentence} ${counted.kind === "at-least" ? "Au moins " : ""}${count(counted.value)} ${countedNoun(counted.value, noun)}.`;
+    : `${sentence} ${counted.kind === "at-least" ? "Au moins " : ""}${count(counted.value)} ${nameCounted(counted.value, noun)}.`;
 
-/** Every DataViews message, in French. */
+/**
+ * Every DataViews message, in French, as an application would write one:
+ * plurals and ordinals by the platform's French rules, agreeing with the
+ * noun's gender. Story-only.
+ */
 const fr: DataViewsMessages = {
   statusPending: "Chargement…",
-  statusFailed: (reason) =>
-    trimClause(reason) === ""
-      ? "Ces lignes n’ont pas pu être chargées."
-      : `Ces lignes n’ont pas pu être chargées : ${trimClause(reason)}.`,
+  statusFailed: ({ reason, noun = ELEMENTS }) =>
+    withReason(
+      `Ces ${noun.plural} n’ont pas pu être ${agree(noun, "chargés", "chargées")}`,
+      reason,
+    ),
   statusRefused: (reason) =>
     trimClause(reason) === ""
       ? "Ce lien n’a pas pu être suivi."
       : `Ce lien n’a pas pu être suivi : ${trimClause(reason)}.`,
-  statusRefreshFailed: (reason) =>
-    trimClause(reason) === ""
-      ? "Ces lignes n’ont pas pu être actualisées."
-      : `Ces lignes n’ont pas pu être actualisées : ${trimClause(reason)}.`,
-  statusStale: (reason) =>
-    trimClause(reason) === ""
-      ? "Ces lignes ne correspondent pas à la requête actuelle."
-      : `Ces lignes ne correspondent pas à la requête actuelle : ${trimClause(reason)}.`,
-  statusNoAccess: "Vous n’avez pas l’autorisation de voir ces lignes.",
-  statusNoResults: "Aucune ligne ne correspond à cette requête.",
+  statusRefreshFailed: ({ reason, noun = ELEMENTS }) =>
+    withReason(
+      `Ces ${noun.plural} n’ont pas pu être ${agree(noun, "actualisés", "actualisées")}`,
+      reason,
+    ),
+  statusStale: ({ reason, noun = ELEMENTS }) =>
+    withReason(
+      `Ces ${noun.plural} ne correspondent pas à la requête actuelle`,
+      reason,
+    ),
+  statusNoAccess: ({ noun = ELEMENTS }) =>
+    `Vous n’avez pas l’autorisation de voir ces ${noun.plural}.`,
+  statusNoResults: ({ noun = ELEMENTS }) =>
+    `${agree(noun, "Aucun", "Aucune")} ${noun.singular} ne correspond à cette requête.`,
   statusNoData: "Il n’y a encore rien ici.",
 
-  selectAllRows: "Sélectionner toutes les lignes affichées",
+  selectAllRows: ({ noun = ELEMENTS }) =>
+    `Sélectionner ${agree(noun, "tous les", "toutes les")} ${noun.plural} ${agree(noun, "affichés", "affichées")}`,
   selectRow: (name) => `Sélectionner ${name}`,
   columnWidth: (pixels) =>
     `${count(pixels)} ${choosePlural(pixels, "pixel", "pixels")}`,
@@ -234,14 +265,14 @@ const fr: DataViewsMessages = {
     return label === undefined ? words : `${label} ${words}`;
   },
 
-  queryBar: (noun) => `Filtrer les ${noun.plural}`,
+  queryBar: ({ noun = ELEMENTS }) => `Filtrer les ${noun.plural}`,
   queryBarDescription:
     "Gauche et Droite pour passer d’un filtre à l’autre, Entrée pour modifier, Retour arrière ou Suppr pour retirer",
   queryBarPlaceholder: "Rechercher ou filtrer",
   appliedFilters: "Filtres appliqués",
   clearFiltersAndSearch: "Effacer les filtres et la recherche",
   queryCleared: ({ count: counted, noun }) =>
-    outcome("Filtres et recherche effacés.", counted, noun),
+    composeOutcome("Filtres et recherche effacés.", counted, noun),
   queryClause: ({ phrase, values }) =>
     values.length === 0 ? phrase : `${phrase} ${values.join(", ")}`,
   clauseBound: ({ label, bound }) =>
@@ -256,20 +287,20 @@ const fr: DataViewsMessages = {
   clauseOperator: (label) => `Opérateur de ${label}`,
   clauseValue: (label) => `Valeur de ${label}`,
   recordCount: ({ count: counted, noun }) =>
-    `${spellTotal(counted)} ${countedNoun(counted.value, noun)}`,
+    `${spellTotal(counted)} ${nameCounted(counted.value, noun)}`,
   clauseAdded: ({ clause, count: counted, noun }) =>
-    outcome(`${clause} ajouté.`, counted, noun),
+    composeOutcome(`${clause} ajouté.`, counted, noun),
   clauseChanged: ({ clause, count: counted, noun }) =>
-    outcome(`Remplacé par ${clause}.`, counted, noun),
+    composeOutcome(`Remplacé par ${clause}.`, counted, noun),
   filtersDisclosure: ({ applied }) =>
     applied === 0 ? "Filtres" : `Filtres (${count(applied)})`,
   queryContradiction: ({ label }) =>
     `Les filtres ${label} ne peuvent pas tous être vrais : rien ne correspond.`,
   mergeClauses: ({ label }) => `Fusionner les filtres ${label}`,
   clausesMerged: ({ label, count: counted, noun }) =>
-    outcome(`Filtres ${label} fusionnés.`, counted, noun),
+    composeOutcome(`Filtres ${label} fusionnés.`, counted, noun),
   clauseRemoved: ({ clause, count: counted, noun }) =>
-    outcome(`${clause} retiré.`, counted, noun),
+    composeOutcome(`${clause} retiré.`, counted, noun),
   readAsAtLeast: "Lu comme au moins",
   readAsAtMost: "Lu comme au plus",
   valuePicked: (spoken) => `${spoken}. Entrée à nouveau pour l’appliquer.`,
@@ -283,9 +314,9 @@ const fr: DataViewsMessages = {
 
   filtersApplied: ({ applied }) =>
     `${count(applied)} ${choosePlural(applied, "appliqué", "appliqués")}`,
-  searchEntry: ({ noun }) => `Rechercher des ${noun.plural}`,
+  searchEntry: ({ noun = ELEMENTS }) => `Rechercher des ${noun.plural}`,
   searchEntryPlaceholder: "Rechercher",
-  filterSheet: ({ noun }) => `Filtrer les ${noun.plural}`,
+  filterSheet: ({ noun = ELEMENTS }) => `Filtrer les ${noun.plural}`,
   closeFilters: "Fermer les filtres",
   addFilter: "Ajouter un filtre",
   chooseField: "Choisir un champ",
@@ -295,9 +326,9 @@ const fr: DataViewsMessages = {
   goBack: "Retour",
   clearAllFilters: "Tout effacer",
   filtersCleared: ({ count: counted, noun }) =>
-    outcome("Filtres effacés.", counted, noun),
+    composeOutcome("Filtres effacés.", counted, noun),
   resultsUpdated: ({ count: counted, noun }) =>
-    outcome("Résultats mis à jour.", counted, noun),
+    composeOutcome("Résultats mis à jour.", counted, noun),
   showResults: ({ count: counted }) => {
     if (counted.kind === "unknown") return "Afficher les résultats";
     if (counted.kind === "at-least") {
@@ -321,19 +352,21 @@ const fr: DataViewsMessages = {
   submitQuickFilter: "Appliquer",
 
   pagination: "Pagination",
-  rowsPerPage: "Lignes par page",
+  rowsPerPage: ({ noun = ELEMENTS }) => `${capitalize(noun.plural)} par page`,
   submitPageSize: "Appliquer la taille de page",
-  rowsShown: ({ first, shown, total: counted }) => {
+  rowsShown: ({ first, shown, total: counted, noun = ELEMENTS }) => {
     const range =
       shown === 0 ? "0" : `${count(first)}–${count(first + shown - 1)}`;
+    const one = capitalize(noun.singular);
+    const many = capitalize(noun.plural);
     if (counted.kind === "unknown") {
       return shown === 1
-        ? `Ligne ${count(first)} affichée`
-        : `Lignes ${range} affichées`;
+        ? `${one} ${count(first)} ${agree(noun, "affiché", "affichée")}`
+        : `${many} ${range} ${agree(noun, "affichés", "affichées")}`;
     }
     return shown === 1
-      ? `Ligne ${count(first)} sur ${spellTotal(counted)}`
-      : `Lignes ${range} sur ${spellTotal(counted)}`;
+      ? `${one} ${count(first)} sur ${spellTotal(counted)}`
+      : `${many} ${range} sur ${spellTotal(counted)}`;
   },
   page: "Page",
   pageCount: (pages) =>
@@ -394,10 +427,14 @@ const fr: DataViewsMessages = {
     `${NOT_DONE[command]} : ${trimClause(reason)}.`,
 
   actionBar: "Actions sur la sélection",
-  rowsSelected: (rows) =>
-    `${count(rows)} ${choosePlural(rows, "sélectionnée", "sélectionnées")}`,
-  clearSelection: (rows) =>
-    `Désélectionner ${count(rows)} ${choosePlural(rows, "ligne", "lignes")}`,
+  rowsSelected: ({ count: rows, noun = ELEMENTS }) =>
+    `${count(rows)} ${nameCounted(rows, noun)} ${choosePlural(
+      rows,
+      agree(noun, "sélectionné", "sélectionnée"),
+      agree(noun, "sélectionnés", "sélectionnées"),
+    )}`,
+  clearSelection: ({ count: rows, noun }) =>
+    `Désélectionner ${count(rows)} ${nameCounted(rows, noun)}`,
 
   chartPending: "Chargement…",
   chartFailed: ({ reason }) =>

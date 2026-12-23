@@ -3,7 +3,8 @@ import type {
   Schema,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type { QueryBarLabelsStandIn, QueryClause } from "../types.js";
+import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
+import type { QueryClause } from "../types.js";
 import nameRefused from "./nameRefused.js";
 import speakClause from "./speakClause.js";
 import speakRange from "./speakRange.js";
@@ -16,14 +17,14 @@ import speakRange from "./speakRange.js";
  *
  * @param clause - The chip's clause.
  * @param schema - The collection's schema, which spells its values.
- * @param labels - The words the data is named by.
+ * @param names - The words the data is named by.
  * @param messages - The root's messages.
  * @returns The clause in words.
  */
 export default function speakChip(
   clause: QueryClause,
   schema: Schema<readonly SchemaFieldDefinition[]>,
-  labels: QueryBarLabelsStandIn,
+  names: ResolvedLabels,
   messages: DataViewsMessages,
 ): string {
   switch (clause.kind) {
@@ -31,14 +32,14 @@ export default function speakChip(
       return speakClause(
         { kind: "predicate", origin: null, ...clause.predicate },
         schema,
-        labels,
+        names,
         messages,
       );
     case "range":
-      return speakRange(clause.lower, clause.upper, schema, labels, messages);
+      return speakRange(clause.lower, clause.upper, schema, names, messages);
     case "search":
       return messages.searchClause(clause.search);
     case "refused":
-      return nameRefused(clause.issue, labels, messages);
+      return nameRefused(clause.issue, names, messages);
   }
 }

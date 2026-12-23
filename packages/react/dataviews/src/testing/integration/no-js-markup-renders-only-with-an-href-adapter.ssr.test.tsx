@@ -57,7 +57,7 @@ const expectTheState = (markup: string): void => {
   );
   expect(markup).toMatch(/<option(?=[^>]*value="2")(?=[^>]*selected)[^>]*>/);
   expect(markup).toContain('aria-sort="descending"');
-  expect(markup).toContain("Showing 51–87 out of 87 rows");
+  expect(markup).toContain("Showing 51–87 out of 87 items");
 };
 
 describe("no-JS markup renders only over an href adapter", () => {

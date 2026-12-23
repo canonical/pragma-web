@@ -39,15 +39,6 @@ const meta = {
   tags: ["experimental"],
   component: Component,
   decorators: [withAppScope],
-  args: {
-    labels: {
-      status: "Status",
-      cores: "Cores",
-      name: "Host",
-      region: "Region",
-      owner: "Owner",
-    },
-  },
 } satisfies Meta<StoryArgs>;
 
 export default meta;
@@ -74,7 +65,7 @@ const columnsCode = `const columns = createColumns({
 });`;
 
 const composition = `<DataViews provider={provider}>
-  <DataViews.Filters labels={{ status: "Status", cores: "Cores", name: "Host", region: "Region", owner: "Owner" }} />
+  <DataViews.Filters />
   <DataTable provider={provider} columns={columns} label="Machines" />
 </DataViews>`;
 
@@ -391,7 +382,7 @@ export const NoneOfApplied: Story = {
 
 /** What the primary-filters story renders, as source text. */
 const primaryComposition = `<DataViews provider={provider}>
-  <DataViews.Filters primary={["status"]} labels={{ status: "Status", cores: "Cores", name: "Host", region: "Region", owner: "Owner" }} />
+  <DataViews.Filters primary={["status"]} />
   <DataTable provider={provider} columns={columns} label="Machines" />
 </DataViews>`;
 
@@ -480,9 +471,6 @@ const newOperators =
  */
 export const NewOperators: Story = {
   name: "New operators",
-  args: {
-    labels: { name: "Host", memory: "Memory", owner: "Owner", tags: "Tags" },
-  },
   render: (args) => <FilteredSpareMachines {...args} query={newOperators} />,
   play: async ({ canvas }) => {
     await expect(
@@ -537,7 +525,6 @@ export const PresenceOutsideThePrimaryFilters: Story = {
   name: "Presence outside the primary filters",
   args: {
     primary: ["name"],
-    labels: { name: "Host", memory: "Memory", owner: "Owner", tags: "Tags" },
   },
   render: (args) => (
     <FilteredSpareMachines {...args} query="owner__isSet=true" />
@@ -598,14 +585,6 @@ function ServerRenderedSpareFilters({
   return <div ref={place} className="no-scripts" />;
 }
 
-/** The spare machines' fields, as the no-JavaScript stories name them. */
-const spareLabels = {
-  name: "Host",
-  memory: "Memory",
-  owner: "Owner",
-  tags: "Tags",
-};
-
 /** The query the no-JavaScript story starts on: a clause on each new operator. */
 const newOperatorsWithoutScripts =
   "name__notContains=db&owner__isSet=false&memory__gte=8+GiB&tags=ex-gpu&tags__isAny__1=ex-nvme";
@@ -622,7 +601,6 @@ const newOperatorsWithoutScripts =
  */
 export const NoJavaScriptMemoryFilters: Story = {
   name: "No JavaScript, memory",
-  args: { labels: spareLabels },
   render: (args) => (
     <ServerRenderedSpareFilters {...args} query={newOperatorsWithoutScripts} />
   ),
@@ -662,7 +640,6 @@ export const NoJavaScriptMemoryFilters: Story = {
  */
 export const NoJavaScriptHrefFilters: Story = {
   name: "No JavaScript, with an address",
-  args: { labels: spareLabels },
   render: (args) => (
     <ServerRenderedSpareFilters
       {...args}
@@ -691,19 +668,17 @@ const regionCollection = createCollection({
     {
       field: "status",
       kind: "choices",
+      label: "Status",
       options: ["running", "failed", "pending"],
     },
-    { field: "region", kind: "choices" },
+    { field: "region", kind: "choices", label: "Region" },
   ],
 });
 
 /** The regions story's columns, over its own collection. */
 const regionColumns = createColumns({
   collection: regionCollection,
-  columns: [
-    { field: "status", header: "Status" },
-    { field: "region", header: "Region" },
-  ],
+  columns: [{ field: "status" }, { field: "region" }],
 });
 
 /** The regions story's filters and table, over a provider built once. */
@@ -747,16 +722,16 @@ export const ServerOptionsKept: Story = {
 const machineCollection = createCollection({
   identify: (machine: Machine) => machine.id,
   fields: [
-    { field: "status", kind: "choices", options: ["running", "failed", "pending"] },
-    { field: "region", kind: "choices" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "region", kind: "choices", label: "Region" },
   ],
 });
 
 const columns = createColumns({
   collection: machineCollection,
   columns: [
-    { field: "status", header: "Status" },
-    { field: "region", header: "Region" },
+    { field: "status" },
+    { field: "region" },
   ],
 });`,
     facets: ["status", "region"],
