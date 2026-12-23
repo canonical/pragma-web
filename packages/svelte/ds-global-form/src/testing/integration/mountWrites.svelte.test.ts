@@ -77,7 +77,7 @@ const allFields: FieldProps[] = [
     inputType: "combobox",
     name: "comboboxMany",
     label: "Combobox many",
-    isMultiple: true,
+    multiple: true,
     options,
   },
   { inputType: "rating", name: "rating", label: "Rating" },

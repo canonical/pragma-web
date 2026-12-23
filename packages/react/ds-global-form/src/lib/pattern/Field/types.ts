@@ -1,9 +1,9 @@
 import type { ComponentProps, ComponentType } from "react";
 import type { ColorField } from "../../_work_in_progress/component/ColorField/index.js";
-import type { ComboboxField } from "../../_work_in_progress/component/ComboboxField/index.js";
 import type { RatingField } from "../../_work_in_progress/component/RatingField/index.js";
 import type { CheckboxField } from "../../component/CheckboxField/index.js";
 import type { ChoicesField } from "../../component/ChoicesField/index.js";
+import type { ComboboxField } from "../../component/ComboboxField/index.js";
 import type { DateField } from "../../component/DateField/index.js";
 import type { DateTimeField } from "../../component/DateTimeField/index.js";
 import type { FileUploadField } from "../../component/FileUploadField/index.js";

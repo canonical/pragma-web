@@ -8,11 +8,20 @@ const ID_ATTRIBUTES = new Set([
   "aria-activedescendant",
 ]);
 
-/** Rewrites a style declaration list into one canonical spelling. */
-function normalizeStyle(style: string): string {
+/** Rewrites a style declaration list into one canonical spelling, normalizing generated anchor names. */
+function normalizeStyle(
+  style: string,
+  mapId: (token: string) => string,
+): string {
   return style
     .split(";")
-    .map((declaration) => declaration.trim().replace(/\s*:\s*/, ":"))
+    .map((declaration) => {
+      const normalized = declaration.trim().replace(/\s*:\s*/, ":");
+      const match = /^(anchor-name|position-anchor):(--[a-zA-Z0-9-]+)$/.exec(
+        normalized,
+      );
+      return match ? `${match[1]}:${mapId(match[2])}` : normalized;
+    })
     .filter(Boolean)
     .join(";");
 }
@@ -28,9 +37,9 @@ function normalizeStyle(style: string): string {
  */
 export default function normalizeMarkup(root: Node): string {
   const ids = new Map<string, string>();
-  const mapId = (token: string) => {
+  const mapId = (token: string): string => {
     if (!ids.has(token)) ids.set(token, `id${ids.size + 1}`);
-    return ids.get(token);
+    return ids.get(token) as string;
   };
 
   const serialize = (node: Node): string => {
@@ -46,7 +55,8 @@ export default function normalizeMarkup(root: Node): string {
       .map(({ name, value }) => {
         if (ID_ATTRIBUTES.has(name))
           return `${name}="${value.split(/\s+/).filter(Boolean).map(mapId).join(" ")}"`;
-        if (name === "style") return `${name}="${normalizeStyle(value)}"`;
+        if (name === "style")
+          return `${name}="${normalizeStyle(value, mapId)}"`;
         return `${name}="${value}"`;
       })
       .sort();

@@ -1,10 +1,10 @@
 import type { Component } from "svelte";
 import type { ColorFieldProps } from "../../_work_in_progress/component/ColorField/types.js";
-import type { ComboboxFieldProps } from "../../_work_in_progress/component/ComboboxField/types.js";
 import type { RatingFieldProps } from "../../_work_in_progress/component/RatingField/types.js";
 import type { FieldChromeProps } from "../../common/types.js";
 import type { CheckboxFieldProps } from "../../component/CheckboxField/types.js";
 import type { ChoicesFieldProps } from "../../component/ChoicesField/types.js";
+import type { ComboboxFieldProps } from "../../component/ComboboxField/types.js";
 import type { DateFieldProps } from "../../component/DateField/types.js";
 import type { DateTimeFieldProps } from "../../component/DateTimeField/types.js";
 import type { FileUploadFieldProps } from "../../component/FileUploadField/types.js";
