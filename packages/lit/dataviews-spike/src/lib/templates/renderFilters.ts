@@ -1,32 +1,19 @@
-import type {
-  DataViewsMessages,
-  DataViewsState,
-  FilterHandle,
-} from "@canonical/dataviews-core";
+import type { FilterHandle } from "@canonical/dataviews-core";
 import {
-  type FilterInputs,
+  listHiddenFields,
   QUERY_KEYS,
-  readProviderHost,
   spellWireKey,
 } from "@canonical/dataviews-core/bindings";
 import { html } from "lit";
-import type { AnyProvider } from "../context/rootContext.js";
+import type { RootScope } from "../context/rootContext.js";
 import flag from "../directives/flag.js";
 import type { ChoiceFilter } from "../types.js";
-import renderHiddenFields from "./renderHiddenFields.js";
-
-export type FiltersView = {
-  readonly provider: AnyProvider;
-  readonly state: DataViewsState;
-  // biome-ignore lint/suspicious/noExplicitAny: the element is not generic at run time
-  readonly inputs: FilterInputs<any>;
-  readonly filter: ChoiceFilter;
-  readonly messages: DataViewsMessages;
-};
 
 /** One closed-set filter as a GET form that applies in place under scripts. */
-export default function renderFilters(view: FiltersView): unknown {
-  const { filter, inputs, messages, provider, state } = view;
+export default function renderFilters(
+  { inputs, messages, names, provider }: RootScope,
+  filter: ChoiceFilter,
+): unknown {
   const handle: FilterHandle<ReadonlySet<string>> = inputs.handles[filter.field]
     .isAny as FilterHandle<ReadonlySet<string>>;
   const read = (): ReadonlySet<string> => {
@@ -35,7 +22,12 @@ export default function renderFilters(view: FiltersView): unknown {
   };
   const selected = read();
   const name = spellWireKey(filter.field, "isAny");
-  const carried = readProviderHost(provider).spellQuery(state);
+  const { query } = provider.store;
+  const carried = listHiddenFields(query.spellHref(query.state.get()), [
+    name,
+    QUERY_KEYS.page,
+    QUERY_KEYS.cursor,
+  ]);
 
   const toggle = (option: string): void => {
     // Read now: two changes can come before the next render.
@@ -56,7 +48,7 @@ export default function renderFilters(view: FiltersView): unknown {
     @submit=${(event: Event) => event.preventDefault()}
   >
     <fieldset>
-      <legend>${filter.label}</legend>
+      <legend>${names.readFieldLabel(filter.field)}</legend>
       ${filter.options.map(
         (option) => html`<label for=${`${filter.field}-${option}`}><input
           type="checkbox"
@@ -65,10 +57,10 @@ export default function renderFilters(view: FiltersView): unknown {
           value=${option}
           .checked=${flag(selected.has(option))}
           @change=${() => toggle(option)}
-        />${option}</label>`,
+        />${names.readOptionLabel(filter.field, option)}</label>`,
       )}
     </fieldset>
-    ${renderHiddenFields(carried, [name, QUERY_KEYS.page, QUERY_KEYS.cursor])}
+    ${carried.map(({ name, value }) => html`<input type="hidden" name=${name} value=${value} />`)}
     <button type="submit" class="submit">${messages.submitFilters}</button>
   </form>`;
 }

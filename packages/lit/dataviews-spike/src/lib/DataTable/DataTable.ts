@@ -1,13 +1,13 @@
+import { assertInvariant } from "@canonical/dataviews-core/bindings";
 import { ContextProvider } from "@lit/context";
 import type { CSSResultGroup, PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import rootContext, { type RootScope } from "../context/rootContext.js";
+import rootContext from "../context/rootContext.js";
 import settingsContext from "../context/settingsContext.js";
-import FilterInputsController from "../controllers/FilterInputsController.js";
 import RowScopesController from "../controllers/RowScopesController.js";
 import ProviderElement from "../ProviderElement.js";
 import renderTable from "../templates/renderTable.js";
-import type { AnyColumn } from "../types.js";
+import type { AnyColumn, DrawnColumn } from "../types.js";
 import styles from "./styles.css";
 
 /** The whole table in one shadow root. */
@@ -26,15 +26,6 @@ export default class DataTable extends ProviderElement {
   @property({ type: String })
   label = "";
 
-  @property({ type: String, attribute: "sort-control" })
-  sortControl: "link" | "button" = "link";
-
-  @property({ type: String, attribute: "selection-binding" })
-  selectionBinding: "part" | "host" = "part";
-
-  /** The sort link holding focus as the button replaces it, by its id. */
-  private strandedId: string | undefined;
-
   /**
    * The table is the root of what its cells and its settings draw: with a
    * provider of its own they follow it, and never a root further out.
@@ -45,13 +36,7 @@ export default class DataTable extends ProviderElement {
   private readonly offered = new ContextProvider(this, {
     context: settingsContext,
   });
-  private readonly inputs = new FilterInputsController(this);
-  private own: RootScope | undefined;
-
-  private readonly rows = new RowScopesController(
-    this,
-    () => this.selectionBinding === "host",
-  );
+  private readonly rows = new RowScopesController(this);
 
   static override get observedAttributes(): string[] {
     return [...super.observedAttributes, "id"];
@@ -94,8 +79,10 @@ export default class DataTable extends ProviderElement {
         "<ds-data-table> needs an id with settings: they are kept under it",
       );
     }
-    this.shared.setValue(this.readScope());
-    const names = (columns ?? []).map((column) => column.header);
+    this.shared.setValue(this.scope);
+    const names = (columns ?? []).map(({ header, id, field }) =>
+      String(header ?? id ?? field),
+    );
     if (
       this.offered.value?.table !== id ||
       this.offered.value.columns.join() !== names.join()
@@ -104,67 +91,28 @@ export default class DataTable extends ProviderElement {
     }
   }
 
-  private readScope(): RootScope | undefined {
-    const { inputs, messages, provider } = this;
-    if (provider === undefined) {
-      return this.root;
-    }
-    if (this.own?.provider !== provider) {
-      this.own = {
-        provider,
-        messages,
-        get inputs() {
-          return inputs.read(provider);
-        },
-      };
-    }
-    return this.own;
-  }
-
-  protected override firstUpdated(): void {
-    super.firstUpdated();
-    // The shadow root's own active element: the document's names the host.
-    const active = this.shadowRoot?.activeElement;
-    if (this.sortControl === "button" && active?.matches("a.sort")) {
-      this.strandedId = active.id;
-    }
-  }
-
-  protected override updated(): void {
-    super.updated();
-    const button =
-      this.strandedId === undefined
-        ? null
-        : this.renderRoot.querySelector<HTMLElement>(
-            `button#${this.strandedId}`,
-          );
-    if (button !== null) {
-      this.strandedId = undefined;
-      button.focus();
-    }
+  /** Each column under its id, and under its field's label where it has none. */
+  private readColumns(): readonly DrawnColumn[] {
+    return (this.columns ?? []).map((column) => {
+      const id = assertInvariant(
+        column.id ?? column.field,
+        "a column has a field or an id",
+      );
+      const label = this.scope?.names.readFieldLabel(column.field ?? id);
+      return { ...column, id, header: column.header ?? label ?? id };
+    });
   }
 
   override render(): unknown {
-    const { columns, source: provider } = this;
-    if (provider === undefined || columns === undefined) {
+    const { hydrated, label, scope, settings } = this;
+    if (scope === undefined || this.columns === undefined) {
       return undefined;
     }
+    const columns = this.readColumns();
     const scopes = this.rows.read(
-      provider,
-      columns.map((column) => column.field),
+      scope.provider,
+      columns.map(({ field, id }) => field ?? id),
     );
-    return renderTable({
-      provider,
-      state: provider.state.get(),
-      scopes,
-      rowIds: scopes.ids.get(),
-      columns,
-      settings: this.settings,
-      label: this.label,
-      messages: this.messages,
-      hydrated: this.hydrated,
-      sortControl: this.sortControl,
-      selectionBinding: this.selectionBinding,
-    });
+    return renderTable({ scope, scopes, columns, settings, label, hydrated });
   }
 }

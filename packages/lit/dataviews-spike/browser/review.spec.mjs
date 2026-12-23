@@ -21,12 +21,12 @@ describe("a table with a provider of its own", () => {
           [...table.shadowRoot.querySelectorAll(tag[mark])]
             .map((one) => (one.shadowRoot ?? one).textContent)
             .join();
-        inner.selection.clear();
-        outer.selection.clear();
-        outer.selection.toggle("a1");
+        inner.store.selection.clear();
+        outer.store.selection.clear();
+        outer.store.selection.toggle("a1");
         await settle();
         const outerOnly = read();
-        inner.selection.toggle("a2");
+        inner.store.selection.toggle("a2");
         await settle();
         return [outerOnly, read()];
       };
@@ -71,11 +71,11 @@ describe("the value controller", () => {
       element.row = 2;
       await settle();
       read();
-      element.provider.setSort([{ field: "id", direction: "desc" }]);
+      element.provider.store.query.setSort([{ field: "id", direction: "desc" }]);
       await settle();
       read();
       element.remove();
-      element.provider.setSort([{ field: "id", direction: "asc" }]);
+      element.provider.store.query.setSort([{ field: "id", direction: "asc" }]);
       await settle();
       document.body.append(element);
       await settle();
@@ -250,16 +250,16 @@ describe("a cell that follows its row's selection", () => {
               }
               await frame();
             };
-            const { ids } = provider.rows.get();
+            const { ids } = provider.store.result.state.get().rows;
             if (ids.length !== count) throw new Error(`${ids.length} rows`);
             await timed("draw", () => root.append(table));
             const rendered = LabMark.renders;
-            await timed("one", () => provider.selection.toggle(ids[1]));
+            await timed("one", () => provider.store.selection.toggle(ids[1]));
             if (mark === "element" && LabMark.renders - rendered !== 1)
               throw new Error("one selection drew more than one mark");
-            await timed("all", () => provider.selection.add(ids));
+            await timed("all", () => provider.store.selection.add(ids));
             await timed("sort", () =>
-              provider.setSort([{ field: "id", direction: "desc" }]),
+              provider.store.query.setSort([{ field: "id", direction: "desc" }]),
             );
             root.remove();
           }

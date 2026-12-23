@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import {
   createArraySource,
   createDataViewsProvider,
-  createMemoryLocation,
+  createRequestNavigation,
   decodeQuery,
 } from "@canonical/dataviews-core";
 import { render } from "@lit-labs/ssr";
@@ -13,7 +13,6 @@ import "../lib/index.js";
 import "../lib/OneRoot/OneRoot.js";
 import "../lib/DataTableSettingsMenu/DataTableSettingsMenu.js";
 import records from "../../data/cves.json" with { type: "json" };
-import { spellQuery } from "../app/createHeldSource.js";
 import { type Cve, cves, DEFAULT_SORT } from "../app/cves.js";
 import { ROUTES, renderRoute } from "../app/page.js";
 import labPages from "../lab/pages.js";
@@ -38,22 +37,17 @@ export async function renderPage(url: URL): Promise<string | null> {
   const provider = createDataViewsProvider({
     collection: cves,
     source,
-    location: createMemoryLocation({ href: url.pathname + url.search }),
+    navigation: createRequestNavigation({ url }),
   });
   provider.refresh();
-  const { slice, window, result } = provider.state.get();
+  const { slice, window } = provider.store.query.state.get();
+  const { outcome } = provider.store.result.state.get();
+  const { rows, counts, facets, more, cursors } = outcome;
   const handoff = {
-    snapshot: provider.readSnapshot(),
-    held: {
-      query: spellQuery({ slice, window }),
-      page: {
-        rows: result.rows,
-        groups: null,
-        counts: result.counts,
-        facets: result.facets,
-        more: result.more,
-        cursors: result.cursors,
-      },
+    initialState: provider.store.readSnapshot(),
+    loaded: {
+      query: { slice, window },
+      page: { rows, groups: null, counts, facets, more, cursors },
     },
   };
   const body = await collectResult(render(renderRoute(route, provider)));
@@ -92,6 +86,7 @@ export const server = createServer((request, response) => {
       slice,
       window,
       facets: [],
+      refresh: false,
     });
     answer(
       200,

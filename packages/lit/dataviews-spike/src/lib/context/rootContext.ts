@@ -1,8 +1,9 @@
+import type { DataViewsProvider } from "@canonical/dataviews-core";
 import type {
-  DataViewsMessages,
-  DataViewsProvider,
-} from "@canonical/dataviews-core";
-import type { FilterInputs } from "@canonical/dataviews-core/bindings";
+  Announcer,
+  BindingContext,
+  createFilterInputs,
+} from "@canonical/dataviews-core/bindings";
 import { createContext } from "@lit/context";
 
 /** The widest provider: a custom element cannot carry type parameters. */
@@ -10,15 +11,15 @@ import { createContext } from "@lit/context";
 export type AnyProvider = DataViewsProvider<any, any>;
 
 /**
- * What one `ds-data-views` root shares with the parts inside it: one object
- * for the life of its provider. Everything that moves is a channel on it.
+ * What one `ds-data-views` root shares with the parts inside it: what the
+ * core's machines take, and the root's filter records. Another object only
+ * when the provider or the words change.
  */
-export type RootScope = {
-  readonly provider: AnyProvider;
-  /** The root's filter records: per root, not per provider (DT.116). */
+// biome-ignore lint/suspicious/noExplicitAny: a provider is invariant in its fields and rows
+export type RootScope = BindingContext<any, any> & {
+  readonly announcer: Announcer;
   // biome-ignore lint/suspicious/noExplicitAny: a custom element cannot carry type parameters
-  readonly inputs: FilterInputs<any>;
-  readonly messages: DataViewsMessages;
+  readonly inputs: ReturnType<typeof createFilterInputs<any, any>>;
 };
 
 /**

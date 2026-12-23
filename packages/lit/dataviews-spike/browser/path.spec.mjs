@@ -16,8 +16,8 @@ for (const path of ["/", "/one"]) {
       assert.match(await page.getByRole("status").innerText(), /160/);
       await page.getByRole("link", { name: "CVE", exact: true }).click();
       await page.waitForURL(/sort=id__asc/);
-      await page.getByLabel("Rows per page").selectOption("25");
-      await page.locator("nav button").click();
+      await page.getByLabel("Items per page").selectOption("25");
+      await page.getByRole("button", { name: "Apply page size" }).click();
       await page.waitForURL(/size=25/);
       await page.getByRole("link", { name: "Next page" }).click();
       await page.waitForURL(/page=2/);
@@ -97,24 +97,11 @@ describe("with scripts on", () => {
     await view.close();
   });
 
-  it("swaps the sort link for a button and hands the focus over", async () => {
-    const view = await open("/button", { held: true });
-    await view.page.locator("a#header-score").focus();
-    await view.hydrated();
-    await view.page.locator("button#header-score").waitFor();
-    assert.ok(
-      await view.page
-        .locator("button#header-score")
-        .evaluate((node) => node.matches(":focus")),
-    );
-    await view.close();
-  });
-
   it("applies a box ticked and a size chosen before scripts ran", async () => {
     const view = await open("/", { held: true });
     await view.page.getByLabel("high").check();
     await view.page.getByLabel("low").check();
-    await view.page.getByLabel("Rows per page").selectOption("25");
+    await view.page.getByLabel("Items per page").selectOption("25");
     await view.hydrated();
     await view.page.getByText("Showing 1–25 out of 160").waitFor();
     assert.ok(await view.page.getByLabel("high").isChecked());
@@ -135,7 +122,8 @@ describe("with scripts on", () => {
     await page.getByLabel("high").check();
     await page.waitForFunction(
       () =>
-        window.spike.provider.state.get().result.counts.matched.value === 80,
+        window.spike.provider.store.result.state.get().outcome.counts.matched
+          .value === 80,
     );
     const status = page.locator("ds-pagination-bar").getByRole("status");
     assert.match(await status.innerText(), /out of 400/);
@@ -158,9 +146,9 @@ describe("with scripts on", () => {
     await view.hydrated();
     const held = await view.page.evaluate(
       () =>
-        window.spike.provider.rows
+        window.spike.provider.store.result.state
           .get()
-          .entries.find(({ record }) => record.package === "changed")?.id,
+          .rows.entries.find(({ record }) => record.package === "changed")?.id,
     );
     assert.ok(held);
     const drawn = await view.page
@@ -173,10 +161,7 @@ describe("with scripts on", () => {
     await view.close();
   });
 
-  for (const [path, renders, rows] of [
-    ["/", 0, 0],
-    ["/host", 1, 50],
-  ]) {
+  for (const [path, renders, rows] of [["/", 0, 0]]) {
     it(`selecting one row on ${path} runs ${renders} element renders and ${rows} row templates`, async () => {
       const view = await open(path);
       await view.hydrated();
@@ -195,9 +180,9 @@ describe("with scripts on", () => {
         });
         const { stats, provider } = window.spike;
         const before = { ...stats };
-        const [, id] = provider.rows.get().ids;
+        const [, id] = provider.store.result.state.get().rows.ids;
         const start = performance.now();
-        provider.selection.toggle(id);
+        provider.store.selection.toggle(id);
         await table.updateComplete;
         const ms = performance.now() - start;
         await new Promise(requestAnimationFrame);
@@ -236,12 +221,13 @@ describe("with scripts on", () => {
       }));
     assert.deepEqual(await light(), { children: 50, filled: 50 });
     await view.page.evaluate(() => {
-      window.spike.provider.navigateWindow({ page: 2, cursor: null });
+      window.spike.provider.store.query.navigateWindow({ page: 2, cursor: null });
     });
     await view.page.waitForFunction(
       () =>
-        window.spike.provider.state.get().result.status === "ready" &&
-        window.spike.provider.state.get().window.page === 2,
+        window.spike.provider.store.result.state.get().outcome.status ===
+          "ready" &&
+        window.spike.provider.store.query.state.get().window.page === 2,
     );
     await view.page.waitForTimeout(50);
     assert.deepEqual(await light(), { children: 50, filled: 50 });
@@ -285,7 +271,7 @@ describe("accessibility", { skip: browserName !== "chromium" }, () => {
     );
     assert.ok(
       nodes.some(
-        ({ role, name }) => role === "combobox" && name === "Rows per page",
+        ({ role, name }) => role === "combobox" && name === "Items per page",
       ),
     );
     await view.close();

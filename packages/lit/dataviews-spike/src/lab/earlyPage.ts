@@ -14,7 +14,7 @@ customElements.define(
   class extends LitElement {
     private readonly dataViews = new DataViewsController(this, collection);
     override render() {
-      return html`${this.dataViews.scope?.provider.rows.get().ids.join()}`;
+      return html`${this.dataViews.scope?.provider.store.result.state.get().rows.ids.join()}`;
     }
   },
 );

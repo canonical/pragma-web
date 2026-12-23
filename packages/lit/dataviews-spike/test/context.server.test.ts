@@ -27,7 +27,7 @@ define(
   class extends LitElement {
     private readonly dataViews = new DataViewsController(this, items);
     override render() {
-      return html`${this.dataViews.scope?.provider.rows.get().ids.length} rows`;
+      return html`${this.dataViews.scope?.provider.store.result.state.get().rows.ids.length} rows`;
     }
   },
 );

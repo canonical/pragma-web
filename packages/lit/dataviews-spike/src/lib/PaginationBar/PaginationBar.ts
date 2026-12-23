@@ -8,18 +8,29 @@ import styles from "./styles.css";
 export default class PaginationBar extends ProviderElement {
   static override styles = styles;
 
+  /** The page sizes to offer; the core's when left out. */
   @property({ attribute: false })
-  sizes: readonly number[] = [25, 50, 100];
+  sizes?: readonly number[];
+
+  private hadFocus = false;
 
   override render(): unknown {
-    const provider = this.source;
-    return provider === undefined
-      ? undefined
-      : renderPagination({
-          provider,
-          state: provider.state.get(),
-          sizes: this.sizes,
-          messages: this.messages,
-        });
+    const { scope } = this;
+    return scope === undefined ? undefined : renderPagination(scope, this.sizes);
+  }
+
+  protected override update(changed: Map<PropertyKey, unknown>): void {
+    this.hadFocus =
+      this.shadowRoot?.activeElement?.closest(".navigation") != null;
+    super.update(changed);
+  }
+
+  /** The move a reader pressed can be the last one that way. */
+  protected override updated(): void {
+    super.updated();
+    const active = this.shadowRoot?.activeElement;
+    if (this.hadFocus && (active == null || active.matches(":disabled"))) {
+      this.renderRoot.querySelector<HTMLElement>("#page")?.focus();
+    }
   }
 }

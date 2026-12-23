@@ -1,85 +1,89 @@
-import type {
-  DataViewsMessages,
-  DataViewsState,
-  ResultWindow,
-} from "@canonical/dataviews-core";
 import {
+  isPlainClick,
+  type PaginationView,
   QUERY_KEYS,
-  readProviderHost,
-  resolvePagination,
+  readPagination,
 } from "@canonical/dataviews-core/bindings";
-import { html } from "lit";
-import type { AnyProvider } from "../context/rootContext.js";
+import { html, nothing } from "lit";
+import { ifDefined } from "lit/directives/if-defined.js";
+import type { RootScope } from "../context/rootContext.js";
 import flag from "../directives/flag.js";
-import { isPlainClick } from "../utils/index.js";
-import renderHiddenFields from "./renderHiddenFields.js";
 
-export type PaginationView = {
-  readonly provider: AnyProvider;
-  readonly state: DataViewsState;
-  readonly sizes: readonly number[];
-  readonly messages: DataViewsMessages;
-};
+type Move = PaginationView["moves"]["first"];
 
-/** The pagination bar: links to pages, and a GET form for the page size. */
-export default function renderPagination(view: PaginationView): unknown {
-  const { messages, provider, state } = view;
-  const facts = resolvePagination(
-    state,
-    provider.capabilities.pagination,
-    view.sizes,
-  );
-  const { page, pages, shown, size, total } = facts;
-  const { spellQuery } = readProviderHost(provider);
-  const spell = (moved: Partial<ResultWindow>): URLSearchParams | null =>
-    spellQuery({ slice: state.slice, window: { ...state.window, ...moved } });
+const MOVES = ["first", "previous", "next", "last"] as const;
 
-  const renderLink = (
-    label: string,
-    destination: number,
-    reachable: boolean,
-  ): unknown => {
-    const params = spell({ page: destination, cursor: null });
-    // An unreachable page keeps its place without a destination.
-    return reachable && params !== null
+/** The pagination bar: ways to other pages, and two GET forms. */
+export default function renderPagination(
+  scope: RootScope,
+  sizes?: readonly number[],
+): unknown {
+  const { messages, names, provider } = scope;
+  const { navigateWindow } = provider.store.query;
+  const view = readPagination(scope, sizes);
+  const { forms, page, pageCountLabel, size } = view;
+
+  const renderMove = ({ label, reachable, window, href }: Move): unknown =>
+    reachable && href !== null
       ? html`<a
-          href=${`?${params}`}
+          href=${href}
           @click=${(event: MouseEvent) => {
             if (isPlainClick(event)) {
               event.preventDefault();
-              provider.navigateWindow({ page: destination, cursor: null });
+              navigateWindow(window);
             }
           }}
         >${label}</a>`
-      : html`<a role="link" aria-disabled="true">${label}</a>`;
-  };
+      : html`<button
+          type="button"
+          ?disabled=${!reachable}
+          @click=${() => navigateWindow(window)}
+        >${label}</button>`;
+  const renderForm = (
+    controls: unknown,
+    carried: NonNullable<PaginationView["forms"]>["page"] | undefined,
+    submit: string,
+  ): unknown =>
+    html`<form
+      method=${ifDefined(carried === undefined ? undefined : "get")}
+      @submit=${(event: Event) => event.preventDefault()}
+    >
+      ${controls}
+      ${carried?.map(({ name, value }) => html`<input type="hidden" name=${name} value=${value} />`)}
+      ${carried === undefined ? nothing : html`<button type="submit" class="submit">${submit}</button>`}
+    </form>`;
+  const renderOptions = (options: readonly number[], chosen: number) =>
+    options.map(
+      (option) =>
+        html`<option value=${option} .selected=${flag(option === chosen)}>${option}</option>`,
+    );
+  const readChosen = (event: Event): number =>
+    Number((event.target as HTMLSelectElement).value);
 
   return html`<nav class="ds data-table-pagination-bar" aria-label=${messages.pagination}>
-    <form method="get" @submit=${(event: Event) => event.preventDefault()}>
-      <label for="page-size">${messages.rowsPerPage}</label>
+    ${renderForm(
+      html`<label for="page-size">${messages.rowsPerPage({ noun: names.noun })}</label>
       <select
         id="page-size"
         name=${QUERY_KEYS.size}
-        @change=${(event: Event) =>
-          provider.navigateWindow({
-            page: 1,
-            size: Number((event.target as HTMLSelectElement).value),
-            cursor: null,
-          })}
-      >
-        ${facts.sizes.map((option) => html`<option value=${option} .selected=${flag(option === size)}>${option}</option>`)}
-      </select>
-      ${renderHiddenFields(spell({}), [QUERY_KEYS.page, QUERY_KEYS.size, QUERY_KEYS.cursor])}
-      <button type="submit" class="submit">${messages.submitPageSize}</button>
-    </form>
-    <span role="status">${
-      shown === null
-        ? ""
-        : messages.rowsShown({ first: (page - 1) * size + 1, shown, total })
-    }</span>
-    ${renderLink(messages.goToFirstPage, 1, page > 1)}
-    ${renderLink(messages.goToPreviousPage, facts.back, page > 1)}
-    ${renderLink(messages.goToNextPage, page + 1, facts.hasNext)}
-    ${renderLink(messages.goToLastPage, pages ?? page, pages !== null && page !== pages)}
+        @change=${(event: Event) => navigateWindow({ page: 1, size: readChosen(event), cursor: null })}
+      >${renderOptions(view.sizeOptions, size)}</select>`,
+      forms?.size,
+      messages.submitPageSize,
+    )}
+    <span role="status">${view.summary}</span>
+    ${renderForm(
+      html`<select
+        id="page"
+        name=${QUERY_KEYS.page}
+        aria-label=${messages.page}
+        aria-describedby=${ifDefined(pageCountLabel === null ? undefined : "page-count")}
+        @change=${(event: Event) => navigateWindow({ page: readChosen(event), cursor: null })}
+      >${renderOptions(view.pageOptions, page)}</select>
+      ${pageCountLabel === null ? nothing : html`<span id="page-count">${pageCountLabel}</span>`}`,
+      forms?.page,
+      messages.submitPage,
+    )}
+    <span class="navigation">${MOVES.map((name) => renderMove(view.moves[name]))}</span>
   </nav>`;
 }

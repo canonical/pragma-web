@@ -328,7 +328,7 @@ describe("provider context in the browser", () => {
       await settle();
       document.body.append(plain);
       await settle();
-      return plain.root.value?.provider.rows.get().ids.join(",");
+      return plain.root.value?.provider.store.result.state.get().rows.ids.join(",");
     });
     assert.equal(kept, "a1,a2,a3");
     await view.close();
@@ -422,11 +422,11 @@ describe("provider context in the browser", () => {
       document.body.append(...roots);
       const [one, two] = roots.map((root) => root.scope);
       roots[0].remove();
-      provider.setSort([{ field: "id", direction: "desc" }]);
+      provider.store.query.setSort([{ field: "id", direction: "desc" }]);
       return {
         provider: one.provider === two.provider,
         inputs: one.inputs === two.inputs,
-        live: provider.rows.get().ids.join(","),
+        live: provider.store.result.state.get().rows.ids.join(","),
       };
     });
     assert.deepEqual(seen, { provider: true, inputs: false, live: "a3,a2,a1" });
@@ -448,10 +448,10 @@ describe("provider context in the browser", () => {
       await settle();
       const before = { context: part.contextCalls, renders: part.renders };
       for (const direction of ["desc", "asc", "desc"]) {
-        provider.setSort([{ field: "id", direction }]);
+        provider.store.query.setSort([{ field: "id", direction }]);
         await settle();
       }
-      provider.selection.toggle("a1");
+      provider.store.selection.toggle("a1");
       await settle();
       return {
         before,
@@ -482,7 +482,7 @@ describe("provider context in the browser", () => {
         customElements.define(tag, class extends LabRoot {});
         root.provider = createItems("a");
         await settle();
-        return plain.root.value?.provider.rows.get().ids.join(",") ?? null;
+        return plain.root.value?.provider.store.result.state.get().rows.ids.join(",") ?? null;
       };
       return {
         alone: await run("lab-late-alone", false),

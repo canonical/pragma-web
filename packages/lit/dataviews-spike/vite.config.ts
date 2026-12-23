@@ -5,6 +5,11 @@ import { litCss } from "../ds-prototype/vite-plugin-lit-css.js";
 
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
+/** The core's own branch, read from its source: this trial never builds it. */
+const core = at(
+  "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/",
+);
+
 /**
  * `vite build` builds the client, `--mode early` the page that defines its
  * elements one by one, `--mode server` the server. The early page is built
@@ -16,7 +21,19 @@ export default defineConfig(({ mode }) => ({
   // under reactive-element. ssr 4.1.0 calls what only 1.6.0's elements have,
   // so with both, rendering any element inside another's root throws, and so
   // does context. One copy, and Lit bundled so that it uses it.
-  resolve: { dedupe: ["@lit-labs/ssr-dom-shim"] },
+  resolve: {
+    dedupe: ["@lit-labs/ssr-dom-shim"],
+    alias: [
+      {
+        find: /^@canonical\/dataviews-core$/,
+        replacement: `${core}index.ts`,
+      },
+      {
+        find: /^@canonical\/dataviews-core\/(\w+)$/,
+        replacement: `${core}lib/$1/index.ts`,
+      },
+    ],
+  },
   ssr: { noExternal: true },
   build:
     mode === "server"

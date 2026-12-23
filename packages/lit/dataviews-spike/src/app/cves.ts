@@ -25,7 +25,12 @@ export const cves = createCollection({
   fields: [
     { field: "id", kind: "text" },
     { field: "package", kind: "text" },
-    { field: "priority", kind: "choices", options: PRIORITIES },
+    {
+      field: "priority",
+      kind: "choices",
+      label: "Priority",
+      options: PRIORITIES,
+    },
     { field: "score", kind: "number", min: 0, max: 10 },
     { field: "published", kind: "date" },
   ],

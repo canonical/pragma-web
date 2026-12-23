@@ -1,66 +1,54 @@
-import type {
-  DataViewsMessages,
-  DataViewsState,
-  SortTerm,
-} from "@canonical/dataviews-core";
 import {
   cycleSortTerm,
+  DISPLAY_STATUS_PHASES,
+  describeStatus,
+  isPlainClick,
+  listDisplayEntries,
   type RowScopes,
-  readProviderHost,
+  readPageSelection,
+  readRowName,
   resolveDisplayStatus,
   resolveEffectiveOrdering,
+  spellFieldValue,
 } from "@canonical/dataviews-core/bindings";
 import { html, nothing } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { repeat } from "lit/directives/repeat.js";
-import type { AnyProvider } from "../context/rootContext.js";
-import flag from "../directives/flag.js";
+import type { RootScope } from "../context/rootContext.js";
 import observe from "../directives/observe.js";
 import stats from "../stats.js";
-import type { AnyColumn } from "../types.js";
-import {
-  describeStatus,
-  isPlainClick,
-  spellPrimitiveValue,
-} from "../utils/index.js";
+import type { DrawnColumn } from "../types.js";
 
 export type TableView = {
-  readonly provider: AnyProvider;
-  readonly state: DataViewsState;
+  readonly scope: RootScope;
   readonly scopes: RowScopes;
-  readonly rowIds: readonly string[];
-  readonly columns: readonly AnyColumn[];
+  readonly columns: readonly DrawnColumn[];
   readonly label: string;
   readonly settings: boolean;
-  readonly messages: DataViewsMessages;
   readonly hydrated: boolean;
-  /** Keep the sort link and take its click over, or swap in a button. */
-  readonly sortControl: "link" | "button";
-  /** Bind selection part by part, or read it in the element's own render. */
-  readonly selectionBinding: "part" | "host";
 };
 
 const ariaSort = { asc: "ascending", desc: "descending" } as const;
 
-const renderHeader = (view: TableView, column: AnyColumn): unknown => {
-  const { provider, state, messages } = view;
-  const { slice, window } = state;
+const renderHeader = (view: TableView, column: DrawnColumn): unknown => {
+  const { provider, messages } = view.scope;
+  const { query } = provider.store;
+  const { slice, window } = query.state.get();
   const { sort, group } = slice;
-  const terms = resolveEffectiveOrdering(
+  const field = column.field ?? column.id;
+  const { terms } = resolveEffectiveOrdering(
     { sort, group },
     provider.capabilities.sort,
-  ).terms;
-  const at = terms.findIndex((term) => term.field === column.field);
+  );
+  const at = terms.findIndex((term) => term.field === field);
   const term = terms[at];
-  const labelId = `header-${column.field}`;
+  const labelId = `header-${column.id}`;
   const describedBy = term === undefined ? undefined : `${labelId}-sort`;
   const sortable =
     column.sortable === true &&
-    provider.capabilities.sort.fields.includes(column.field);
-
+    provider.capabilities.sort.fields.includes(field);
   const activate = (additive: boolean): void => {
-    const current: readonly SortTerm[] = provider.state.get().slice.sort;
-    provider.setSort(cycleSortTerm(current, column.field, additive));
+    query.setSort(cycleSortTerm(query.state.get().slice.sort, field, additive));
   };
   const renderControl = (): unknown => {
     const mark =
@@ -70,23 +58,14 @@ const renderHeader = (view: TableView, column: AnyColumn): unknown => {
     if (!sortable) {
       return html`<span id=${labelId}>${column.header}</span>`;
     }
-    if (view.sortControl === "button" && view.hydrated) {
-      return html`<button
-        type="button"
-        id=${labelId}
-        class="sort"
-        aria-describedby=${ifDefined(describedBy)}
-        @click=${(event: MouseEvent) => activate(event.shiftKey)}
-      >${column.header}${mark}</button>`;
-    }
-    const params = readProviderHost(provider).spellQuery({
-      slice: { ...slice, sort: cycleSortTerm(sort, column.field, false) },
+    const href = query.spellHref({
+      slice: { ...slice, sort: cycleSortTerm(sort, field, false) },
       window: { ...window, page: 1, cursor: null },
     });
     return html`<a
       id=${labelId}
       class="sort"
-      href=${ifDefined(params === null ? undefined : `?${params}`)}
+      href=${ifDefined(href ?? undefined)}
       aria-describedby=${ifDefined(describedBy)}
       @click=${(event: MouseEvent) => {
         if (event.shiftKey || isPlainClick(event)) {
@@ -114,19 +93,22 @@ const renderHeader = (view: TableView, column: AnyColumn): unknown => {
 
 const renderCell = (
   view: TableView,
-  column: AnyColumn,
+  column: DrawnColumn,
   rowId: string,
 ): unknown => {
   stats.cellTemplates += 1;
   const channels = view.scopes.readRow(rowId);
-  const field = channels.fields[column.field];
+  const name = column.field ?? column.id;
+  const field = channels.fields[name];
   if (field === undefined) {
-    throw new Error(`no channel observes the field "${column.field}"`);
+    throw new Error(`no channel observes the field "${name}"`);
   }
   const { cell } = column;
   const content =
     cell === undefined
-      ? observe(field, spellPrimitiveValue)
+      ? observe(field, (value) =>
+          spellFieldValue(name, value, view.scope.names),
+        )
       : observe(channels.record, (record) =>
           cell({
             value: field.get(),
@@ -137,64 +119,61 @@ const renderCell = (
         );
   return html`<td>${
     column.slotted === true
-      ? html`<slot name=${`${column.field}:${rowId}`}></slot>`
+      ? html`<slot name=${`${name}:${rowId}`}></slot>`
       : content
   }</td>`;
 };
 
 const renderRow = (view: TableView, rowId: string): unknown => {
   stats.rowTemplates += 1;
-  const { provider, hydrated, messages, selectionBinding } = view;
+  const { hydrated } = view;
+  const { provider, messages } = view.scope;
   const { selected } = view.scopes.readRow(rowId);
-  const byPart = selectionBinding === "part";
-  return html`<tr aria-selected=${
-    !hydrated
-      ? nothing
-      : byPart
-        ? observe(selected, String)
-        : String(selected.get())
-  }>
+  const { name } = readRowName({
+    id: rowId,
+    label: null,
+    header: null,
+    drawsHeader: false,
+  });
+  return html`<tr aria-selected=${hydrated ? observe(selected, String) : nothing}>
     <td class="selection"><input
       type="checkbox"
-      aria-label=${messages.selectRow(rowId)}
+      aria-label=${messages.selectRow(name)}
       ?disabled=${!hydrated}
-      .checked=${byPart ? observe(selected) : flag(selected.get())}
-      @change=${() => provider.selection.toggle(rowId)}
+      .checked=${observe(selected)}
+      @change=${() => provider.store.selection.toggle(rowId)}
     /></td>
     ${view.columns.map((column) => renderCell(view, column, rowId))}
     ${view.settings ? html`<td class="settings"></td>` : nothing}
   </tr>`;
 };
 
-const renderSelectAll = (view: TableView): unknown => {
-  const { rowIds } = view;
-  const { selection } = view.provider;
-  const count = (ids: ReadonlySet<string>): number =>
-    rowIds.filter((id) => ids.has(id)).length;
+const renderSelectAll = ({ hydrated, scope, scopes }: TableView): unknown => {
+  const { selection } = scope.provider.store;
+  const read = () => readPageSelection(selection, scopes.ids.get());
   return html`<input
     type="checkbox"
-    aria-label=${view.messages.selectAllRows}
-    ?disabled=${!view.hydrated}
-    .checked=${observe(selection.state, ({ ids }) => rowIds.length > 0 && count(ids) === rowIds.length)}
-    .indeterminate=${observe(selection.state, ({ ids }) => {
-      const selected = count(ids);
-      return selected > 0 && selected < rowIds.length;
-    })}
-    @change=${(event: Event) =>
-      (event.target as HTMLInputElement).checked
-        ? selection.add(rowIds)
-        : selection.remove(rowIds)}
+    aria-label=${scope.messages.selectAllRows({ noun: scope.names.noun })}
+    ?disabled=${!hydrated}
+    .checked=${observe(selection.state, () => read().checked)}
+    .indeterminate=${observe(selection.state, () => read().mixed)}
+    @change=${() => read().toggle()}
   />`;
 };
 
 /** The whole native table, so every row is parsed inside a table. */
 export default function renderTable(view: TableView): unknown {
   stats.tableRenders += 1;
-  const status = resolveDisplayStatus(view.state);
+  const { messages, names, provider } = view.scope;
+  const result = provider.store.result.state.get();
+  const entries = listDisplayEntries({
+    rowIds: view.scopes.ids.get(),
+    status: resolveDisplayStatus(provider.store.query.state.get(), result),
+  });
   return html`<table
     class="ds data-table"
     aria-label=${view.label}
-    aria-busy=${String(view.state.pendingRequestId !== null)}
+    aria-busy=${String(result.pendingRequestId !== null)}
   >
     <thead>
       <tr>
@@ -204,15 +183,16 @@ export default function renderTable(view: TableView): unknown {
       </tr>
     </thead>
     <tbody>
-      ${
-        status === null
-          ? nothing
-          : html`<tr class="status"><td colspan=${view.columns.length + (view.settings ? 2 : 1)}>${describeStatus(status, view.messages)}</td></tr>`
-      }
       ${repeat(
-        view.rowIds,
-        (id) => id,
-        (id) => renderRow(view, id),
+        entries,
+        ({ id }) => id,
+        (entry) =>
+          entry.kind === "record"
+            ? renderRow(view, entry.rowId)
+            : html`<tr class="status"><td
+                role=${ifDefined(DISPLAY_STATUS_PHASES[entry.status.status] === "terminal" ? "status" : undefined)}
+                colspan=${view.columns.length + (view.settings ? 2 : 1)}
+              >${describeStatus(entry.status, messages, names)}</td></tr>`,
       )}
     </tbody>
   </table>`;

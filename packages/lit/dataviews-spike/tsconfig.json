@@ -5,7 +5,16 @@
     "types": ["node"],
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "noEmit": true
+    "noEmit": true,
+    "exactOptionalPropertyTypes": true,
+    "paths": {
+      "@canonical/dataviews-core": [
+        "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/index.ts"
+      ],
+      "@canonical/dataviews-core/*": [
+        "../../../../feat-dataviews-held-answers/packages/runtime/dataviews/src/lib/*/index.ts"
+      ]
+    }
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "css.d.ts"],
   "exclude": ["src/types/api"]

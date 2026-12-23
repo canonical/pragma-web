@@ -1,9 +1,9 @@
 import type {
   Collection,
   DataViewsProvider,
-  FilterHandles,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import type { FilterHandles } from "@canonical/dataviews-core/bindings";
 import { ContextEvent } from "@lit/context";
 import { isServer, type ReactiveController, type ReactiveElement } from "lit";
 import rootContext, {

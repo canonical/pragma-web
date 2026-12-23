@@ -1,7 +1,7 @@
-import type { DataViewsState } from "@canonical/dataviews-core";
-import { resolveMessages } from "@canonical/dataviews-core/bindings";
+import { watchDestinations } from "@canonical/dataviews-core/bindings";
 import { adoptStyles, LitElement, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
+import createRootScope from "./context/createRootScope.js";
 import RootConsumer from "./context/RootConsumer.js";
 import type { AnyProvider, RootScope } from "./context/rootContext.js";
 // The root is defined before any part: a part upgraded first asks a parent
@@ -55,12 +55,26 @@ export default class ProviderElement extends LitElement {
     () => this.provider !== undefined,
   );
 
-  protected readonly query = new DataViewsValueController<DataViewsState>(
+  protected readonly query = new DataViewsValueController(
     this,
-    () => this.source?.state,
+    () => this.source?.store.query.state,
+  );
+  protected readonly result = new DataViewsValueController(
+    this,
+    () => this.source?.store.result.state,
+  );
+  /** Where the links go can move while the query stands. */
+  protected readonly destinations = new DataViewsValueController(this, () =>
+    this.readDestinations(),
   );
 
-  private readonly words = resolveMessages();
+  private own: RootScope | undefined;
+  private watched:
+    | {
+        readonly provider: AnyProvider;
+        readonly ticks: ReturnType<typeof watchDestinations>;
+      }
+    | undefined;
   private replays: readonly (() => void)[] = [];
   private observed: AnyProvider | undefined;
   private release: (() => void) | undefined;
@@ -70,13 +84,16 @@ export default class ProviderElement extends LitElement {
     return this.provider ?? this.inherited.value?.provider;
   }
 
-  /** The enclosing root's scope, unless an explicit provider overrides it. */
-  protected get root(): RootScope | undefined {
-    return this.provider === undefined ? this.inherited.value : undefined;
-  }
-
-  protected get messages() {
-    return this.root?.messages ?? this.words;
+  /** The enclosing root's scope; one of its own under an explicit provider. */
+  protected get scope(): RootScope | undefined {
+    const { provider } = this;
+    if (provider === undefined) {
+      return this.inherited.value;
+    }
+    if (this.own?.provider !== provider) {
+      this.own = createRootScope(provider);
+    }
+    return this.own;
   }
 
   /**
@@ -151,6 +168,14 @@ export default class ProviderElement extends LitElement {
     this.observed = undefined;
   }
 
+  private readDestinations() {
+    const provider = this.source;
+    if (provider !== undefined && provider !== this.watched?.provider) {
+      this.watched = { provider, ticks: watchDestinations(provider) };
+    }
+    return provider === undefined ? undefined : this.watched?.ticks;
+  }
+
   private observeSource(): void {
     const { source } = this;
     if (source === this.observed || !this.isConnected) {
@@ -158,6 +183,14 @@ export default class ProviderElement extends LitElement {
     }
     this.release?.();
     this.observed = source;
-    this.release = source?.observe();
+    const releases = [
+      source?.observe(),
+      this.provider === undefined ? undefined : this.scope?.inputs.observe(),
+    ];
+    this.release = () => {
+      for (const release of releases) {
+        release?.();
+      }
+    };
   }
 }

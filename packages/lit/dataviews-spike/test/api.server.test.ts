@@ -48,7 +48,7 @@ const columns: readonly AnyColumn[] = [
 class AppRows extends LitElement {
   private readonly dataViews = new DataViewsController(this, items);
   override render() {
-    return html`<b>${this.dataViews.scope?.provider.rows.get().ids.join()}</b>`;
+    return html`<b>${this.dataViews.scope?.provider.store.result.state.get().rows.ids.join()}</b>`;
   }
 }
 customElements.define("app-rows", AppRows);

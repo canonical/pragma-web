@@ -17,11 +17,7 @@ export default class RowScopesController implements ReactiveController {
   private releases: (() => void)[] = [];
   private connected = false;
 
-  constructor(
-    private readonly host: ReactiveControllerHost,
-    /** Also redraw the host for each selection: the option measured. */
-    private readonly redrawsOnSelection: () => boolean,
-  ) {
+  constructor(private readonly host: ReactiveControllerHost) {
     host.addController(this);
   }
 
@@ -36,8 +32,8 @@ export default class RowScopesController implements ReactiveController {
       this.provider = provider;
       this.fieldKey = key;
       this.scopes = createRowScopes({
-        rows: provider.rows,
-        selection: provider.selection,
+        result: provider.store.result.state,
+        selection: provider.store.selection.state,
         fields,
       });
       if (this.connected) {
@@ -61,18 +57,13 @@ export default class RowScopesController implements ReactiveController {
   }
 
   private attach(): void {
-    const { scopes, provider } = this;
-    if (scopes === undefined || provider === undefined) {
+    const { scopes } = this;
+    if (scopes === undefined) {
       return;
     }
     this.releases = [
       scopes.observe(),
       scopes.ids.subscribe(() => this.host.requestUpdate()),
-      provider.selection.state.subscribe(() => {
-        if (this.redrawsOnSelection()) {
-          this.host.requestUpdate();
-        }
-      }),
     ];
   }
 

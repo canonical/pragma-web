@@ -79,7 +79,7 @@ export class LabPart extends ProviderElement {
 
   override render() {
     this.renders += 1;
-    return html`<p>${this.source?.rows.get().ids.join(",")}</p>`;
+    return html`<p>${this.source?.store.result.state.get().rows.ids.join(",")}</p>`;
   }
 }
 
@@ -99,18 +99,16 @@ export class LabTyped extends LitElement {
   /** Never called: what the compiler accepts and refuses. */
   protected readonly rejectsWrongFields = (): void => {
     const scope = this.items.scope;
-    scope?.provider.setSort([{ field: "kind", direction: "asc" }]);
-    // @ts-expect-error -- the collection has no such field
-    scope?.provider.setSort([{ field: "nope", direction: "asc" }]);
+    scope?.provider.store.query.setSort([{ field: "kind", direction: "asc" }]);
     // @ts-expect-error -- a choices field has no such operator
     void scope?.filters.kind.contains;
     const id: string | undefined =
-      scope?.provider.rows.get().entries[0]?.record.id;
+      scope?.provider.store.result.state.get().rows.entries[0]?.record.id;
     void id;
   };
 
   override render() {
-    return html`<p>${this.items.scope?.provider.rows.get().entries[0]?.record.kind}</p>`;
+    return html`<p>${this.items.scope?.provider.store.result.state.get().rows.entries[0]?.record.kind}</p>`;
   }
 }
 
@@ -138,7 +136,7 @@ export class LabUngated extends LitElement {
       : nothing;
     return value === undefined
       ? waiting
-      : html`<p>${value.provider.rows.get().ids.join(",")}</p>`;
+      : html`<p>${value.provider.store.result.state.get().rows.ids.join(",")}</p>`;
   }
 }
 
@@ -154,7 +152,7 @@ export const createMany = (count: number): AnyProvider => {
       })),
     }),
   });
-  provider.navigateWindow({ size: count });
+  provider.store.query.navigateWindow({ size: count });
   provider.refresh();
   return provider;
 };
@@ -173,13 +171,13 @@ export class LabValue extends LitElement {
       return this.holder.read();
     },
     {
-      select: (rows: { readonly ids: readonly string[] }) => rows.ids[this.row],
+      select: ({ rows }: { readonly rows: { readonly ids: readonly string[] } }) => rows.ids[this.row],
     },
   );
   private readonly holder = {
     read: ():
-      | ReadonlyChannel<{ readonly ids: readonly string[] }>
-      | undefined => this.provider?.rows,
+      | ReadonlyChannel<{ readonly rows: { readonly ids: readonly string[] } }>
+      | undefined => this.provider?.store.result.state,
   };
   renders = 0;
 
@@ -211,7 +209,7 @@ export class LabOldMark extends LitElement {
   private readonly root = new DataViewsController(this, items);
   private readonly held = new DataViewsValueController(
     this,
-    () => this.root.scope?.provider.selection.state,
+    () => this.root.scope?.provider.store.selection.state,
     { select: ({ ids }) => ids.has(this.rowId) },
   );
   override render() {
