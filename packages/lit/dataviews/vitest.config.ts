@@ -37,6 +37,8 @@ export default defineConfig({
           // again for every file took longer than the tests. A test must
           // therefore take back what it puts in the document.
           isolate: false,
+          // The server's half of the test page is built once, for Node.
+          globalSetup: ["./testing/buildServerPage.ts"],
           setupFiles: ["./testing/setupPage.ts"],
         },
       },

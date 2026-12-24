@@ -1,0 +1,57 @@
+/** The attributes that only say an element waits for scripts. */
+const SCRIPT_MARKS = ["defer-hydration"];
+
+/** What a native control shows, which a property holds after a drawing. */
+const readShownState = (element: Element): string => {
+  if (element instanceof HTMLInputElement && element.type === "checkbox") {
+    return `${element.checked ? " :checked" : ""}${element.indeterminate ? " :indeterminate" : ""}`;
+  }
+  if (element instanceof HTMLOptionElement) {
+    return element.selected ? " :selected" : "";
+  }
+  return "";
+};
+
+/** The attributes of one element, sorted, less what a property holds. */
+const readAttributes = (element: Element): string =>
+  [...element.attributes]
+    .filter(
+      ({ name }) =>
+        !SCRIPT_MARKS.includes(name) &&
+        !(
+          (element instanceof HTMLInputElement && name === "checked") ||
+          (element instanceof HTMLOptionElement && name === "selected")
+        ),
+    )
+    .map(({ name, value }) => ` ${name}="${value}"`)
+    .sort()
+    .join("");
+
+/**
+ * Spell what a tree draws: each element with its attributes and what its
+ * native control shows, and each text, in order, through every shadow root.
+ * Comments and stylesheets are left out, so a server's markup and a browser's
+ * drawing of the same page spell the same.
+ *
+ * @param root - The tree: a container, or a shadow root.
+ * @returns The spelling, one node a line.
+ */
+export default function readMarkup(root: ParentNode): string {
+  return [...root.childNodes]
+    .flatMap((node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        return node.textContent === ""
+          ? []
+          : [JSON.stringify(node.textContent)];
+      }
+      if (!(node instanceof Element) || node.localName === "style") {
+        return [];
+      }
+      const inner = readMarkup(node.shadowRoot ?? node);
+      return [
+        `<${node.localName}${readAttributes(node)}${readShownState(node)}>`,
+        ...(inner === "" ? [] : inner.split("\n").map((line) => `  ${line}`)),
+      ];
+    })
+    .join("\n");
+}

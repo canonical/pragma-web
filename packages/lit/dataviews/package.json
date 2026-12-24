@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-lit",
-  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root as a custom element, and the types of the parts still to be drawn",
+  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root and its pagination as custom elements, and the types of the parts still to be drawn",
   "version": "0.54.0",
   "private": true,
   "type": "module",
@@ -31,7 +31,8 @@
       "types": "./dist/types/lib/elements/DataViewsFilters/index.d.ts"
     },
     "./DataViewsPagination": {
-      "types": "./dist/types/lib/elements/DataViewsPagination/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsPagination/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsPagination/index.js"
     },
     "./DataViewsQueryBar": {
       "types": "./dist/types/lib/elements/DataViewsQueryBar/index.d.ts"
