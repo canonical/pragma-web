@@ -18,6 +18,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Locator, type Page, test } from "playwright/test";
+import readPage from "./readPage.js";
 
 type IndexedStory = {
   readonly id: string;
@@ -163,21 +164,28 @@ type Controls = {
  * @note Impure: marks each control in the page with its number.
  */
 const markControls = (page: Page): Promise<Controls> =>
-  page.evaluate(() => {
+  readPage(page, (tree) => {
     const root = document.querySelector("#storybook-root");
-    const candidates = root?.querySelectorAll<HTMLElement>(
-      "a[href], button, input, select, textarea, [tabindex]",
-    );
+    const candidates =
+      root === null
+        ? []
+        : tree.queryAll(
+            "a[href], button, input, select, textarea, [tabindex]",
+            root,
+          );
     /** Whether a radio is its group's one Tab stop. */
     const isRadioStop = (radio: HTMLInputElement): boolean => {
       const group = [
-        ...(radio.form ?? document).querySelectorAll<HTMLInputElement>(
+        // Its form, or else its own tree: a document, or a shadow root.
+        ...(
+          radio.form ?? (radio.getRootNode() as ParentNode)
+        ).querySelectorAll<HTMLInputElement>(
           `input[type="radio"][name="${CSS.escape(radio.name)}"]`,
         ),
       ].filter((member) => !member.disabled);
       return (group.find((member) => member.checked) ?? group.at(0)) === radio;
     };
-    const controls = [...(candidates ?? [])].filter(
+    const controls = candidates.filter(
       (element) =>
         element.tabIndex >= 0 &&
         !element.matches(":disabled") &&
@@ -189,7 +197,7 @@ const markControls = (page: Page): Promise<Controls> =>
           !isRadioStop(element)
         ) &&
         element.checkVisibility({ visibilityProperty: true }) &&
-        element.closest("[inert], [aria-hidden='true']") === null,
+        tree.closest(element, "[inert], [aria-hidden='true']") === null,
     );
     const virtualized: number[] = [];
     const rows: Record<number, string> = {};
@@ -198,13 +206,14 @@ const markControls = (page: Page): Promise<Controls> =>
       // A virtualized table reports every logical row, and its body rows
       // mount and unmount as it scrolls; its header row group never does.
       const inVirtualizedTable =
-        control.closest("table[aria-rowcount]") !== null;
-      const inHeader = control.closest("thead.header") !== null;
+        tree.closest(control, "table[aria-rowcount]") !== null;
+      const inHeader = tree.closest(control, "thead.header") !== null;
       if (inVirtualizedTable && !inHeader) {
         virtualized.push(position);
         rows[position] =
-          control.closest("[aria-rowindex]")?.getAttribute("aria-rowindex") ??
-          "";
+          tree
+            .closest(control, "[aria-rowindex]")
+            ?.getAttribute("aria-rowindex") ?? "";
       }
     }
     return { count: controls.length, virtualized, rows };
@@ -294,10 +303,11 @@ const walk = async (
     // left the page after the walk had already checked it.
     if (
       lastMark !== null &&
-      (await page.evaluate(
-        (mark) =>
+      (await readPage(
+        page,
+        (tree, mark) =>
           document.activeElement === document.body &&
-          document.querySelector(`[data-keyboard-control="${mark}"]`) === null,
+          tree.query(`[data-keyboard-control="${mark}"]`) === null,
         lastMark,
       ))
     ) {
@@ -305,8 +315,8 @@ const walk = async (
       break;
     }
     await page.keyboard.press(key);
-    const landed = await page.evaluate(() => {
-      const active = document.activeElement;
+    const landed = await readPage(page, (tree) => {
+      const active = tree.readActive();
       if (
         !(active instanceof HTMLElement) ||
         active === document.body ||
@@ -315,7 +325,7 @@ const walk = async (
         return null;
       }
       // A form control leaves its focus ring to the box drawn around it.
-      const ringed = [active, active.closest(".ds.input.chrome")].some(
+      const ringed = [active, tree.closest(active, ".ds.input.chrome")].some(
         (element) => {
           if (element === null) {
             return false;
@@ -333,10 +343,10 @@ const walk = async (
         visible: active.matches(":focus-visible") && ringed,
         markup: active.outerHTML.slice(0, 120),
         row:
-          active.closest("table[aria-rowcount]") === null
+          tree.closest(active, "table[aria-rowcount]") === null
             ? null
-            : (active
-                .closest("[aria-rowindex]")
+            : (tree
+                .closest(active, "[aria-rowindex]")
                 ?.getAttribute("aria-rowindex") ?? null),
       };
     });
@@ -346,10 +356,10 @@ const walk = async (
       if (reached.size > 0) {
         if (
           lastMark !== null &&
-          (await page.evaluate(
-            (mark) =>
-              document.querySelector(`[data-keyboard-control="${mark}"]`) ===
-              null,
+          (await readPage(
+            page,
+            (tree, mark) =>
+              tree.query(`[data-keyboard-control="${mark}"]`) === null,
             lastMark,
           ))
         ) {
@@ -382,12 +392,12 @@ const walk = async (
       invisible.push(landed.markup);
     }
   }
-  const endedInVirtualizedBody = await page.evaluate(() => {
-    const active = document.activeElement;
+  const endedInVirtualizedBody = await readPage(page, (tree) => {
+    const active = tree.readActive();
     return (
       active !== null &&
-      active.closest("table[aria-rowcount]") !== null &&
-      active.closest("thead.header") === null
+      tree.closest(active, "table[aria-rowcount]") !== null &&
+      tree.closest(active, "thead.header") === null
     );
   });
   return {
@@ -416,14 +426,13 @@ const listMissed = (
   walked: Walk,
   controls: Controls,
 ): Promise<readonly { mark: number; connected: boolean; markup: string }[]> =>
-  page.evaluate(
-    ({ reached, total, virtualized, rows, reachedRows }) =>
+  readPage(
+    page,
+    (tree, { reached, total, virtualized, rows, reachedRows }) =>
       Array.from({ length: total }, (_unused, at) => at)
         .filter((at) => !reached.includes(at))
         .map((at) => {
-          const element = document.querySelector(
-            `[data-keyboard-control="${at}"]`,
-          );
+          const element = tree.query(`[data-keyboard-control="${at}"]`);
           return {
             mark: at,
             connected: element !== null,
@@ -434,7 +443,7 @@ const listMissed = (
           (miss) =>
             miss.connected ||
             !virtualized.includes(miss.mark) ||
-            (document.querySelector(
+            (tree.query(
               `table[aria-rowcount] [aria-rowindex="${rows[miss.mark]}"]`,
             ) !== null &&
               !reachedRows.includes(rows[miss.mark] ?? "")),
@@ -464,8 +473,9 @@ const tabTo = async (page: Page, control: Locator): Promise<void> => {
     for (let press = 0; press < 200; press += 1) {
       await page.keyboard.press("Tab");
       if (
-        await page.evaluate(
-          () => document.activeElement?.matches("[data-tab-target]") === true,
+        await readPage(
+          page,
+          (tree) => tree.readActive()?.matches("[data-tab-target]") === true,
         )
       ) {
         return;
@@ -473,8 +483,8 @@ const tabTo = async (page: Page, control: Locator): Promise<void> => {
     }
     throw new Error("Tab never reached the control");
   } finally {
-    await page.evaluate(() => {
-      for (const marked of document.querySelectorAll("[data-tab-target]")) {
+    await readPage(page, (tree) => {
+      for (const marked of tree.queryAll("[data-tab-target]")) {
         marked.removeAttribute("data-tab-target");
       }
     });
@@ -758,9 +768,14 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     });
     /** The text of the element holding focus. */
     const readFocused = () =>
-      page.evaluate(() => document.activeElement?.textContent ?? null);
+      readPage(page, (tree) => tree.readActive()?.textContent ?? null);
     for (let press = 0; press < 4; press += 1) {
-      if (await hide.evaluate((item) => item === document.activeElement)) {
+      if (
+        await readPage(
+          hide,
+          (tree, _nothing, item) => item === tree.readActive(),
+        )
+      ) {
         break;
       }
       const before = await readFocused();

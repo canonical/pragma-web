@@ -12,6 +12,7 @@
 import { expect, type Locator, type Page, test } from "playwright/test";
 import { QUERY_BAR } from "./constants.js";
 import openStory from "./openQueryBarStory.js";
+import readPage from "./readPage.js";
 import waitForResizeReport from "./waitForResizeReport.js";
 
 /** The bar's own entry. */
@@ -41,19 +42,18 @@ const countRows = async (page: Page): Promise<number> =>
  * @note Impure: observes the page's announcer.
  */
 const recordAnnouncements = (page: Page): Promise<void> =>
-  page.evaluate(() => {
+  readPage(page, (tree) => {
     const said: string[] = [];
     (window as { __said?: string[] }).__said = said;
-    new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.addedNodes) {
-          const parent = node.parentElement;
-          if (parent?.closest(".ds.data-views-announcer")) {
-            said.push(node.textContent ?? "");
-          }
-        }
+    tree.watchAdditions((node) => {
+      const parent = node.parentElement;
+      if (
+        parent !== null &&
+        tree.closest(parent, ".ds.data-views-announcer") !== null
+      ) {
+        said.push(node.textContent ?? "");
       }
-    }).observe(document.body, { childList: true, subtree: true });
+    });
   });
 
 /** Everything the root's announcer has said since the recording began. */
@@ -297,12 +297,10 @@ test.describe("QueryBar, in Chromium", () => {
     await expectNoEditOpen(page);
     await expect
       .poll(() =>
-        page.evaluate(
-          () =>
-            document
-              .querySelector(".ds.query-input")
-              ?.contains(document.activeElement) ?? false,
-        ),
+        readPage(page, (tree) => {
+          const input = tree.query(".ds.query-input");
+          return input !== null && tree.contains(input, tree.readActive());
+        }),
       )
       .toBe(false);
     // The clause and the rows are as they were.
@@ -516,13 +514,13 @@ test.describe("QueryBar, in Chromium", () => {
       name: "Clear filters and search",
     });
     expect(
-      await clear.evaluate((element) => {
+      await readPage(clear, (tree, _nothing, element) => {
         const box = element.getBoundingClientRect();
-        const top = document.elementFromPoint(
+        const top = tree.readElementAt(
           box.x + box.width / 2,
           box.y + box.height / 2,
         );
-        return top !== null && element.contains(top);
+        return top !== null && tree.contains(element, top);
       }),
     ).toBe(true);
     // Seven chips: memory's two bounds read as one range.
@@ -597,9 +595,15 @@ test.describe("QueryBar, in Chromium", () => {
     // wide, so the two wrap once the field takes focus.
     await page.setViewportSize({ width: 640, height: 720 });
     await openStory(page, `${QUERY_BAR}--contradiction`);
-    await page.addStyleTag({
-      content: "#storybook-root .ds.query-chip { min-inline-size: 16rem; }",
-    });
+    // On each chip itself: a rule of the page's does not reach a chip that
+    // is drawn inside a shadow root.
+    await page
+      .locator("#storybook-root .ds.query-chip")
+      .evaluateAll((chips) => {
+        for (const chip of chips) {
+          (chip as HTMLElement).style.minInlineSize = "16rem";
+        }
+      });
     const field = page.locator("#storybook-root .ds.query-input .field");
     const resting = (await field.boundingBox())?.height ?? 0;
     await findEntry(page).focus();
