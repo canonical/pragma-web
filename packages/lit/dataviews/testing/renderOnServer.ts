@@ -6,7 +6,7 @@ import * as bindings from "@canonical/dataviews-core/bindings";
 import * as focus from "@canonical/dataviews-core/focus";
 import * as virtualization from "@canonical/dataviews-core/virtualization";
 import { SERVER_PAGE } from "./buildServerPage.js";
-import type { PageSetup } from "./renderPage.js";
+import type { ServerPageSetups } from "./serverPage.js";
 
 /** The one core, the page's: the server's half reads the same providers. */
 const SHARED: Readonly<Record<string, object>> = {
@@ -18,7 +18,10 @@ const SHARED: Readonly<Record<string, object>> = {
 
 const requireBuiltIn = createRequire(import.meta.url);
 
-type ServerPage = (setup: PageSetup) => string;
+type ServerPage = <TName extends keyof ServerPageSetups>(
+  name: TName,
+  setup: ServerPageSetups[TName],
+) => string;
 
 let loaded: ServerPage | undefined;
 
@@ -44,14 +47,18 @@ const load = (): ServerPage => {
 };
 
 /**
- * Draw a scenario's page on a server: Lit's own server rendering, with no
- * DOM and no element connected, over the very provider the page then reads.
+ * Draw a page on a server: Lit's own server rendering, with no DOM and no
+ * element connected, over the very provider the page then reads.
  *
- * @param setup - The page a scenario asks for.
+ * @param name - The page, as the server's half names it.
+ * @param setup - What the page is drawn from.
  * @returns The page's markup, with each element's declarative shadow root.
  * @note Impure: reads the built server half from the file system, once.
  */
-export default function renderOnServer(setup: PageSetup): string {
+export default function renderOnServer<TName extends keyof ServerPageSetups>(
+  name: TName,
+  setup: ServerPageSetups[TName],
+): string {
   loaded ??= load();
-  return loaded(setup);
+  return loaded(name, setup);
 }

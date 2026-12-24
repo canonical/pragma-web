@@ -4,7 +4,9 @@
  * @packageDocumentation
  */
 
+export { default as createRefreshingSource } from "../src/storybook/createRefreshingSource.js";
 export { default as createStoryProvider } from "../src/storybook/createStoryProvider.js";
+export type { StoryProviderConfig } from "../src/storybook/types.js";
 export { default as createTestChannel } from "./createTestChannel.js";
 export { default as drawPage } from "./drawPage.js";
 export { default as drawTable } from "./drawTable.js";
@@ -12,9 +14,15 @@ export { default as drawTemplate } from "./drawTemplate.js";
 export { default as expectNoAxeViolations } from "./expectNoAxeViolations.js";
 export { default as flushUpdates } from "./flushUpdates.js";
 export { default as listEntryExports } from "./listEntryExports.js";
+export { default as listReachableFiles } from "./listReachableFiles.js";
 export { default as listStoryIds } from "./listStoryIds.js";
-export { default as mountScenario } from "./mountScenario.js";
+export {
+  attachServerPage,
+  default as mountScenario,
+  startScripts,
+} from "./mountScenario.js";
 export { default as readMarkup } from "./readMarkup.js";
 export { default as renderOnServer } from "./renderOnServer.js";
 export type { PageSetup } from "./renderPage.js";
 export { default as renderPage } from "./renderPage.js";
+export { default as renderPrototypesPage } from "./renderPrototypesPage.js";

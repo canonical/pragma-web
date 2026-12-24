@@ -34,6 +34,18 @@ const listHeld = (root: ParentNode): Drawing[] =>
   ]);
 
 /**
+ * Put a server's markup in the document for one test, each element of the
+ * binding held until the scripts start over it.
+ *
+ * @param markup - What the server sent for the page.
+ * @returns What holds the page.
+ * @note Impure: adds to the document, and removes it as the test ends.
+ */
+export const attachServerPage = (markup: string): HTMLElement =>
+  // The elements are defined already: held, none starts by itself.
+  attachMarkup(markup.replaceAll(/<ds-[\w-]+/g, `$& ${HELD}`));
+
+/**
  * Start the scripts over a server's page, and compare. Lit does not report
  * every difference: an attribute the browser would draw otherwise is left as
  * the server wrote it, in silence. So what each element draws first is drawn
@@ -42,9 +54,15 @@ const listHeld = (root: ParentNode): Drawing[] =>
  * A cell that returns a node cannot be compared this way: a node is in one
  * place only.
  *
+ * @param container - What holds the server's page.
+ * @param template - The page's own template, the one the server rendered:
+ * it hands each element its properties.
  * @throws Where a first drawing differs from the server's, in an attribute too.
  */
-const startScripts = (container: HTMLElement, setup: PageSetup): void => {
+export const startScripts = (
+  container: HTMLElement,
+  template: unknown,
+): void => {
   const held = listHeld(container);
   // Each element is compared by itself: one drawn inside another's shadow
   // root is no part of what that other draws.
@@ -72,8 +90,7 @@ const startScripts = (container: HTMLElement, setup: PageSetup): void => {
       return value;
     };
   }
-  // The page's own half: it hands each element its properties.
-  hydrate(renderPage(setup), container);
+  hydrate(template, container);
   for (const element of held) {
     element.removeAttribute(HELD);
   }
@@ -126,10 +143,7 @@ export default function mountScenario(setup: PageSetup): ScenarioDriver {
   };
   const mount = (): HTMLElement => {
     if (!setup.scripts) {
-      // The elements are defined already: held, none starts by itself.
-      return attachMarkup(
-        renderOnServer(setup).replaceAll(/<ds-[\w-]+/g, `$& ${HELD}`),
-      );
+      return attachServerPage(renderOnServer("scenario", setup));
     }
     const page = document.createElement("div");
     container = page;
@@ -156,7 +170,7 @@ export default function mountScenario(setup: PageSetup): ScenarioDriver {
       await vi.advanceTimersByTimeAsync(MOMENT_MS);
       flushUpdates(page);
     },
-    hydrate: () => startScripts(page, setup),
+    hydrate: () => startScripts(page, renderPage(setup)),
     resize: (width) => {
       flush(() => {
         const resizeAll = (root: ParentNode): void => {

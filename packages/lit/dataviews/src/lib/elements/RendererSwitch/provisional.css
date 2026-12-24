@@ -1,0 +1,30 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /**
+   * The renderer switch's provisional rules
+   *
+   * Provisional, as the prototype is: no design exists for the switch and no
+   * shared stylesheet holds it yet, so these rules stand here until one does.
+   * The renderer is drawn first; the choice follows it at the inline end.
+   */
+  .ds.renderer-switch {
+    --renderer-switch-gap: var(--space-200);
+    --renderer-switch-choice-gap: var(--space-050);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--renderer-switch-gap);
+    color: var(--color-text);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--typography-text-primary-font-size);
+    font-weight: var(--typography-text-primary-font-weight);
+
+    & > .choice {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--renderer-switch-choice-gap);
+    }
+  }
+}

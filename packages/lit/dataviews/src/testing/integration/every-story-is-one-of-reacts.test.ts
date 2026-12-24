@@ -24,6 +24,20 @@ const WHOLE = [
   "patterns-dataviews-renderers-datatable",
 ];
 
+/** The ids of the prototype renderers' stories and pages: cards and charts. */
+const PROTOTYPE_RENDERER =
+  /^patterns-dataviews-renderers-(datacards|datachart|datachartwithtable)--/;
+
+/**
+ * React's written pages of the same parts. A page is no story, and the
+ * prototypes twin none.
+ */
+const WRITTEN_PAGES = [
+  "patterns-dataviews-renderers-datacards--recipes",
+  "patterns-dataviews-renderers-datachart--recipes",
+  "patterns-dataviews-renderers-datachartwithtable--recipes",
+];
+
 describe("every story is one of React's", () => {
   let reacts: readonly string[];
   let own: readonly string[];
@@ -49,5 +63,18 @@ describe("every story is one of React's", () => {
         (id) => WHOLE.some((title) => id.startsWith(title)) && !drawn.has(id),
       ),
     ).toEqual([]);
+  });
+
+  it("twins every story of React's prototype renderers", () => {
+    const drawn = new Set(own);
+    const missing = reacts.filter(
+      (id) => PROTOTYPE_RENDERER.test(id) && !drawn.has(id),
+    );
+
+    // React's 21 stories, the three pages Storybook writes from them, and
+    // its three written pages.
+    expect(reacts.filter((id) => PROTOTYPE_RENDERER.test(id))).toHaveLength(27);
+    // A twin that is missing fails here: the written pages alone have none.
+    expect(missing).toEqual(WRITTEN_PAGES);
   });
 });

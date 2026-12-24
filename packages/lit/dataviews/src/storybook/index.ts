@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 
+export { default as createRefreshingSource } from "./createRefreshingSource.js";
 export { default as createStoryProvider } from "./createStoryProvider.js";
 export { default as findFramedPage } from "./findFramedPage.js";
 export { default as queryDeep } from "./queryDeep.js";
@@ -13,6 +14,7 @@ export { default as renderLocation } from "./renderLocation.js";
 export { default as renderWithoutScripts } from "./renderWithoutScripts.js";
 export { default as replaceText } from "./replaceText.js";
 export { default as showCode } from "./showCode.js";
+export { default as showPrototypeCode } from "./showPrototypeCode.js";
 export type {
   MachineFields,
   MachineProvider,
