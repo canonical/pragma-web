@@ -62,6 +62,27 @@ interface NavigationWindowLike {
  */
 function ignoreNavigationTransitionError(_error: unknown): void {}
 
+/**
+ * An address without its fragment directive, the part of the hash from
+ * `:~:` on that a text-fragment link carries (`#:~:text=detail`).
+ *
+ * The directive tells the browser what to highlight and is no part of the
+ * address a page reads: `location` never shows it. The Navigation API's
+ * entries and destinations may keep it, as they do in Chromium, so every
+ * address taken from them is read through here. A hash left empty goes too,
+ * as `location` has none.
+ */
+function withoutFragmentDirective(href: string): string {
+  const hashAt = href.indexOf("#");
+  const directiveAt = hashAt === -1 ? -1 : href.indexOf(":~:", hashAt);
+
+  if (directiveAt === -1) {
+    return href;
+  }
+
+  return href.slice(0, directiveAt === hashAt + 1 ? hashAt : directiveAt);
+}
+
 function getDefaultNavigationWindow(): NavigationWindowLike {
   const win = globalThis as { window?: NavigationWindowLike };
 
@@ -86,6 +107,8 @@ function getDefaultNavigationWindow(): NavigationWindowLike {
  * The address is the one the browser's current entry names. `location` may
  * trail it for a moment of a navigation, as it does in Firefox on Back, and
  * a page shown by then would otherwise be read under the address just left.
+ * An entry opened by a text-fragment link is read without its directive, as
+ * `location` reads.
  */
 export default function createNavigationAdapter(
   navigationWindow: NavigationWindowLike = getDefaultNavigationWindow(),
@@ -106,7 +129,9 @@ export default function createNavigationAdapter(
 
   /** The address the current entry names, or `location`'s without one. */
   function readHref(): string {
-    return navigation.currentEntry?.url ?? navigationWindow.location.href;
+    return withoutFragmentDirective(
+      navigation.currentEntry?.url ?? navigationWindow.location.href,
+    );
   }
 
   function getLocation(): URL {
@@ -199,7 +224,9 @@ export default function createNavigationAdapter(
       return;
     }
 
-    const destination = new URL(event.destination.url);
+    const destination = new URL(
+      withoutFragmentDirective(event.destination.url),
+    );
 
     if (destination.href === readHref()) {
       notify(destination);

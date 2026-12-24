@@ -199,6 +199,64 @@ describe("createNavigationAdapter (Navigation API)", () => {
     );
   });
 
+  describe("a page opened by a text-fragment link", () => {
+    const opened = "https://example.com/machines?q=one";
+
+    /** A window whose entry keeps the directive `location` never shows. */
+    const open = () => {
+      const navigationWindow = createFakeNavigationWindow(opened);
+
+      navigationWindow.landAhead(`${opened}#:~:text=detail`);
+
+      return navigationWindow;
+    };
+
+    it("reads the address without the directive, as location does", () => {
+      const adapter = createNavigationAdapter(open());
+
+      expect(String(adapter.getLocation())).toBe(opened);
+    });
+
+    it("keeps a hash that comes before the directive", () => {
+      const navigationWindow = createFakeNavigationWindow(opened);
+
+      navigationWindow.landAhead(`${opened}#rack:~:text=detail`);
+
+      expect(
+        String(createNavigationAdapter(navigationWindow).getLocation()),
+      ).toBe(`${opened}#rack`);
+    });
+
+    it("tells a navigation to such a link without the directive", async () => {
+      const navigationWindow = createFakeNavigationWindow();
+      const adapter = createNavigationAdapter(navigationWindow);
+      const listener =
+        vi.fn<(location: string | URL, moved?: Promise<boolean>) => void>();
+
+      adapter.subscribe(listener);
+      navigationWindow.dispatchNavigateRaw(
+        buildEvent(`${opened}#:~:text=detail`),
+      );
+      navigationWindow.landAhead(`${opened}#:~:text=detail`);
+
+      expect(String(listener.mock.calls[0]?.[0])).toBe(opened);
+      await expect(listener.mock.calls[0]?.[1]).resolves.toBe(true);
+    });
+
+    it("promises nothing for a reload of the page", () => {
+      const navigationWindow = open();
+      const listener =
+        vi.fn<(location: string | URL, moved?: Promise<boolean>) => void>();
+
+      createNavigationAdapter(navigationWindow).subscribe(listener);
+      navigationWindow.dispatchNavigateRaw(
+        buildEvent(`${opened}#:~:text=detail`),
+      );
+
+      expect(listener.mock.calls[0]?.[1]).toBeUndefined();
+    });
+  });
+
   describe("a navigation the browser starts", () => {
     /** An adapter with one subscriber, and what a navigation hands it. */
     const begin = (destination: string) => {
