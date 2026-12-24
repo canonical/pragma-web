@@ -9,6 +9,7 @@
   },
   "include": ["src/**/*.ts", "css.d.ts"],
   "exclude": [
+    "src/docs",
     "src/examples",
     "src/storybook",
     "src/testing",

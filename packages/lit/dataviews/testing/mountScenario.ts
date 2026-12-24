@@ -46,8 +46,15 @@ const listHeld = (root: ParentNode): Drawing[] =>
  */
 const startScripts = (container: HTMLElement, setup: PageSetup): void => {
   const held = listHeld(container);
+  // Each element is compared by itself: one drawn inside another's shadow
+  // root is no part of what that other draws.
+  const isHeld = (element: Element): boolean =>
+    held.includes(element as Drawing);
   const sent = new Map(
-    held.map((element) => [element, readMarkup(element.shadowRoot ?? element)]),
+    held.map((element) => [
+      element,
+      readMarkup(element.shadowRoot ?? element, isHeld),
+    ]),
   );
   const drawn = new Map<Drawing, string>();
   for (const element of held) {
@@ -98,9 +105,8 @@ const startScripts = (container: HTMLElement, setup: PageSetup): void => {
  *
  * @param setup - The page a scenario asks for.
  * @returns The driver the scenario reaches the page through.
- * @throws Where the binding refuses the page: a provider it does not take, a
- * table it cannot draw, or an element that is not drawn yet, by an error
- * named `NOT_DRAWN`.
+ * @throws Where the binding refuses the page: a provider it does not take, or
+ * a table it cannot draw.
  * @note Impure: mounts into the document, and stands in for the platform's
  * `ResizeObserver` and its layout until the driver is disposed.
  */

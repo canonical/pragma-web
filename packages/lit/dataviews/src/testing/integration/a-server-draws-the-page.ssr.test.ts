@@ -1,5 +1,6 @@
 import {
   createAddressedNavigation,
+  createStandInViewStore,
   machineCollection,
 } from "@canonical/dataviews-core/testing";
 import { render } from "@lit-labs/ssr";
@@ -9,11 +10,16 @@ import { describe, expect, it, vi } from "vitest";
 import { createStoryProvider } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
+import { virtualizeRows } from "../../lib/virtualization/index.js";
+import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsActionBar/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
+import "../../lib/elements/DataViewsSavedViews/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
+import "../../lib/elements/DataViewsSortPanel/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
 connectDataViews();
@@ -265,6 +271,128 @@ describe("a server draws the page", () => {
     expect(waiting).toMatch(/<input[^>]*type="search"[^>]*disabled/);
   });
 
+  it("makes each change of the sort panel a link to its ordering, and none where it leads nowhere", () => {
+    const panel = (navigation?: ReturnType<typeof createAddressedNavigation>) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "sort=name__asc&page=2&size=5",
+                navigation,
+              })}
+              ><ds-data-views-sort-panel></ds-data-views-sort-panel
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-sort-panel",
+      );
+
+    const linked = panel(createAddressedNavigation());
+    expect(linked).toContain("Host, ascending");
+    // One term: it moves nowhere, and leaves by a link from the first page.
+    expect(linked.match(/<a\s/g)).toHaveLength(1);
+    expect(linked).toMatch(
+      /<a\s+href="\/machines\?page=1&amp;size=5"\s+class="remove"\s+data-control="name:remove"/,
+    );
+    expect(linked).not.toContain("<button");
+
+    const waiting = panel();
+    expect(waiting).toContain("Host, ascending");
+    expect(waiting).not.toContain("<a ");
+    expect(waiting).not.toContain("<button");
+  });
+
+  it("draws the action bar over a selection the provider already holds, with its slots and no tooltip", () => {
+    const bar = (prepare?: Parameters<typeof createStoryProvider>[0]) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views .provider=${createStoryProvider(prepare)}
+              ><ds-data-views-action-bar
+                ><button slot="actions">Archive</button></ds-data-views-action-bar
+              ></ds-data-views
+            >`,
+          ),
+        ),
+        "ds-data-views-action-bar",
+      );
+
+    expect(bar()).not.toContain("<fieldset");
+
+    const selected = bar({
+      prepare: ({ store }) => store.selection.add(["m-01", "m-02"]),
+    });
+    expect(selected).toMatch(
+      /<fieldset\s+class="ds data-table-action-bar contrasted"\s+aria-label="Selection actions"/,
+    );
+    expect(selected).toContain("2 machines selected");
+    expect(selected).toContain('<slot name="actions">');
+    expect(selected).toMatch(/aria-label="Deselect 2 machines"/);
+    expect(selected).not.toContain('role="tooltip"');
+  });
+
+  it("says of the saved views only that they need scripts, to a page that runs none", () => {
+    const views = readRoot(
+      collectResultSync(
+        render(
+          html`<ds-data-views
+            .provider=${createStoryProvider({ views: createStandInViewStore() })}
+            ><ds-data-views-saved-views></ds-data-views-saved-views
+          ></ds-data-views>`,
+        ),
+      ),
+      "ds-data-views-saved-views",
+    );
+
+    expect(views).toMatch(
+      /<fieldset\s+class="ds data-views-saved-views"\s+aria-label="Saved views"/,
+    );
+    expect(views).toContain(
+      '<noscript><p class="unavailable">Saved views need JavaScript. A link to a query still works.</p></noscript>',
+    );
+    expect(views).not.toContain("<select");
+    expect(views).not.toContain("<button");
+    expect(views).not.toContain("<dialog");
+  });
+
+  it("throws for saved views over a provider that was given none", () => {
+    expect(() =>
+      collectResultSync(
+        render(
+          html`<ds-data-views .provider=${createStoryProvider()}
+            ><ds-data-views-saved-views></ds-data-views-saved-views
+          ></ds-data-views>`,
+        ),
+      ),
+    ).toThrow(/views/);
+  });
+
+  it("draws every row of a virtualized table, each with its place, for a reader without scripts", () => {
+    const table = readRoot(
+      collectResultSync(
+        render(
+          html`<ds-data-views-table
+            label="Machines"
+            .provider=${createStoryProvider({ query: "page=1&size=5" })}
+            .columns=${columns}
+            .virtualization=${virtualizeRows({ estimatedRowHeight: 24 })}
+          ></ds-data-views-table>`,
+        ),
+      ),
+      "ds-data-views-table",
+    );
+
+    expect(table).toMatch(/<table[^>]*class="table dense bounded"/);
+    expect(table).toMatch(/<table[^>]*aria-rowcount="6"/);
+    expect(table.match(/class="ds data-table-row"/g)).toHaveLength(5);
+    expect(table.match(/aria-rowindex="\d"/g)).toEqual(
+      [1, 2, 3, 4, 5, 6].map((place) => `aria-rowindex="${place}"`),
+    );
+    expect(table).toMatch(/<tbody[^>]*aria-busy="false"/);
+    expect(table).not.toContain("padding-block");
+  });
+
   it("leaves out links, names and methods where nothing leads anywhere", () => {
     const markup = collectResultSync(
       render(
@@ -335,6 +463,57 @@ describe("a server draws the page", () => {
     );
     expect(drawTable("Machines", "machines")).toContain(
       "<ds-data-table-settings-menu",
+    );
+  });
+
+  it("draws the settings menu inside the table: links to each arrangement, or a button that waits", () => {
+    const menu = (navigation?: ReturnType<typeof createAddressedNavigation>) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views-table
+              id="machines"
+              label="Machines"
+              settings
+              .provider=${createStoryProvider({
+                query: "page=2&size=5",
+                navigation,
+              })}
+              .columns=${columns}
+            ></ds-data-views-table>`,
+          ),
+        ),
+        "ds-data-table-settings-menu",
+      );
+
+    const linked = menu(createAddressedNavigation());
+    expect(linked).toMatch(/<button[^>]*aria-label="Table settings"/);
+    expect(linked).not.toMatch(/<button[^>]*disabled/);
+    expect(linked).not.toContain("aria-haspopup");
+    expect(linked).toMatch(
+      /<a class="ds dropdown-button-menu-item" href="\/machines\?[^"]*table\.machines\.hidden=status[^"]*"/,
+    );
+    // What would change nothing leads nowhere, and waits for scripts.
+    expect(linked).toMatch(
+      /<div\s+class="ds dropdown-button-menu-item disabled"[^>]*data-requires-script/,
+    );
+
+    const waiting = menu();
+    expect(waiting).toMatch(/<button[^>]*disabled/);
+    expect(waiting).not.toContain("<a ");
+  });
+
+  it("throws for a settings menu no table draws: none comes later", () => {
+    expect(() =>
+      collectResultSync(
+        render(
+          html`<ds-data-views .provider=${createStoryProvider()}
+            ><ds-data-table-settings-menu></ds-data-table-settings-menu
+          ></ds-data-views>`,
+        ),
+      ),
+    ).toThrow(
+      "<ds-data-table-settings-menu> is drawn by a <ds-data-views-table> with settings: it is in none.",
     );
   });
 });

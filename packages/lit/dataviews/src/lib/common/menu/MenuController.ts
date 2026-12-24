@@ -44,6 +44,31 @@ export default class MenuController implements ReactiveController {
     this.host.requestUpdate();
   }
 
+  /**
+   * A menu the reader opened before scripts ran is open here too, and the
+   * item that held the focus as a link takes it back as the menu's tab stop.
+   *
+   * @param id - The menu's id.
+   * @param keys - The keys of its items, in the order drawn.
+   */
+  takeOver(id: string, keys: readonly string[]): void {
+    const root = this.host.renderRoot;
+    const panel = [...root.querySelectorAll<HTMLElement>("[popover]")].find(
+      (one) => one.id === `${id}-panel`,
+    );
+    if (panel?.matches(":popover-open") !== true) {
+      return;
+    }
+    const active = (panel.getRootNode() as ShadowRoot | Document).activeElement;
+    const at = [
+      ...panel.querySelectorAll(".ds.dropdown-button-menu-item"),
+    ].indexOf(active as Element);
+    this.open = id;
+    this.active = keys[at] ?? keys[0] ?? null;
+    this.waiting = at >= 0;
+    this.host.requestUpdate();
+  }
+
   hostConnected(): void {}
 
   hostUpdated(): void {

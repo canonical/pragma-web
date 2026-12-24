@@ -17,6 +17,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { useMemo } from "storybook/preview-api";
 import { createColumns } from "../../index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsActionBar/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 import { BAR_COLUMN_DECLARATIONS } from "./constants.js";
@@ -91,7 +92,8 @@ const createProvider = (config: BarConfig): AnyDataViewsProvider => {
  *
  * @param args - The bar's properties, and the words its root speaks.
  * @param config - How the story's machines start.
- * @returns The root, its bar and its table.
+ * @returns The root, its bar and its table, under an action bar where the
+ * story selects rows.
  */
 export default function renderBarMachines(
   args: BarStoryArgs,
@@ -102,6 +104,13 @@ export default function renderBarMachines(
   const { inlineSize, withOutsideChange = false, withPools = false } = config;
   return html`<ds-data-views .provider=${provider} .messages=${args.messages}
     >${
+      config.selected === undefined
+        ? nothing
+        : html`<ds-data-views-action-bar
+            ><button type="button" slot="actions">Tag</button
+            ></ds-data-views-action-bar
+          >`
+    }${
       withOutsideChange
         ? html`<button
             type="button"

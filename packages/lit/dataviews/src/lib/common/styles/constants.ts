@@ -5,6 +5,7 @@
  * written here.
  */
 
+import anticipationSheet from "@canonical/design-tokens/dist/modifiers.anticipation.css?inline";
 import importanceSheet from "@canonical/design-tokens/dist/modifiers.importance.css?inline";
 import severitySheet from "@canonical/design-tokens/dist/modifiers.severity.css?inline";
 import surfaceSheet from "@canonical/design-tokens/dist/modifiers.surface.css?inline";
@@ -32,6 +33,7 @@ import queryInputEntrySheet from "@canonical/styles-dataviews/component/QueryInp
 import queryInputSuggestionsSheet from "@canonical/styles-dataviews/component/QueryInput/common/Suggestions/styles.css?inline";
 import queryInputSheet from "@canonical/styles-dataviews/component/QueryInput/styles.css?inline";
 import queryChipsSheet from "@canonical/styles-dataviews/group/QueryChips/styles.css?inline";
+import dataViewsActionBarSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsActionBar/styles.css?inline";
 import boundFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/styles.css?inline";
 import furtherConjunctSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/FurtherConjuncts/common/FurtherConjunct/styles.css?inline";
 import linkRefusalsSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/LinkRefusals/styles.css?inline";
@@ -51,13 +53,17 @@ import stepListboxSheet from "@canonical/styles-dataviews/pattern/DataViews/comm
 import querySheetSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/styles.css?inline";
 import summaryButtonSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/SummaryButton/styles.css?inline";
 import dataViewsQueryBarSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/styles.css?inline";
+import savedViewsNameFormSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/common/NameForm/styles.css?inline";
+import dataViewsSavedViewsSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/styles.css?inline";
 import dataViewsSearchSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSearch/styles.css?inline";
 import dataTableSheet from "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css?inline";
+import dataTableSettingsMenuSheet from "@canonical/styles-dataviews/subcomponent/DataTableSettingsMenu/styles.css?inline";
 import pageControlSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/common/PageControl/styles.css?inline";
 import paginationBarSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/styles.css?inline";
 import badgeSheet from "@canonical/styles-ds-global/component/Badge/styles.css?inline";
 import buttonSheet from "@canonical/styles-ds-global/component/Button/styles.css?inline";
 import iconSheet from "@canonical/styles-ds-global/component/Icon/styles.css?inline";
+import tooltipSheet from "@canonical/styles-ds-global/component/Tooltip/styles.css?inline";
 import spinnerSheet from "@canonical/styles-ds-global/subcomponent/Spinner/styles.css?inline";
 import inputFrameSheet from "@canonical/styles-ds-global-form/frame.css?inline";
 import checkboxInputSheet from "@canonical/styles-ds-global-form/subcomponent/CheckboxInput/styles.css?inline";
@@ -80,6 +86,9 @@ export const LAYERS = unsafeCSS(layersSheet);
 export const BASE = [
   elementsSheet,
   surfaceSheet,
+  // Before the shims below, as the design system orders them: on a
+  // destructive control the shims then read the anticipation's colours.
+  anticipationSheet,
   severitySheet,
   importanceSheet,
   severityIconSheet,
@@ -100,9 +109,12 @@ export const RADIO_INPUT = unsafeCSS(radioInputSheet);
 export const SELECT_INPUT = unsafeCSS(selectInputSheet);
 export const SPINNER = unsafeCSS(spinnerSheet);
 export const TEXT_INPUT = unsafeCSS(textInputSheet);
+export const TOOLTIP = unsafeCSS(tooltipSheet);
 
 /** The components' own sheets, and their private parts'. */
 export const DATA_TABLE = unsafeCSS(dataTableSheet);
+export const DATA_VIEWS_ACTION_BAR = unsafeCSS(dataViewsActionBarSheet);
+export const DATA_TABLE_SETTINGS_MENU = unsafeCSS(dataTableSettingsMenuSheet);
 /** The filters form and its kinds, for each root that draws the form. */
 export const FILTERS_FORM = [
   boundFilterSheet,
@@ -145,6 +157,11 @@ export const QUERY_INPUT = [
   queryInputSheet,
 ].map(unsafeCSS);
 export const CONDITION_MARK = unsafeCSS(conditionMarkSheet);
+/** The saved views' own sheet, and its name dialog's. */
+export const DATA_VIEWS_SAVED_VIEWS = [
+  savedViewsNameFormSheet,
+  dataViewsSavedViewsSheet,
+].map(unsafeCSS);
 export const DATA_VIEWS_SEARCH = unsafeCSS(dataViewsSearchSheet);
 export const PAGE_CONTROL = unsafeCSS(pageControlSheet);
 export const PAGINATION_BAR = unsafeCSS(paginationBarSheet);

@@ -2,26 +2,23 @@ import { moveFocus } from "@canonical/dataviews-core/focus";
 import { isServer, type PropertyValues } from "lit";
 import RootController from "../context/RootController.js";
 import type { RootValue } from "../context/types.js";
-import DataViewsElement from "./DataViewsElement.js";
+import ServerDrawnElement from "./ServerDrawnElement.js";
 
 /**
  * A part of a root: its records are the nearest root's. Outside every root it
  * waits, drawing nothing and leaving a server's markup as it is.
  *
- * It also holds what every part does when scripts take over a server's page:
- * the first drawing is the server's, and only then is anything observed.
+ * Where scripts take over a server's page, the first drawing is the
+ * server's, and only then is anything observed: once every element of the
+ * page that is taking over has drawn, since a provider observed spells
+ * other links than the server's.
  */
-export default class RootedElement extends DataViewsElement {
-  /**
-   * Whether scripts run this part: false on a server, and for the one drawing
-   * that takes over a server's markup, which must match it.
-   */
-  protected scripted = false;
-
+export default class RootedElement extends ServerDrawnElement {
   private readonly inherited = new RootController(this, () => this.isOwnRoot);
-  private placed = false;
   private observed: RootValue | undefined;
   private releases: readonly (() => void)[] = [];
+  /** Gives up the wait for the page's take-over, while the part waits. */
+  private stopWaiting: (() => void) | undefined;
   /** What has the focus as a drawing starts, which may move or replace it. */
   private focused:
     | { readonly element: HTMLElement; readonly control: string | undefined }
@@ -43,12 +40,6 @@ export default class RootedElement extends DataViewsElement {
   }
 
   override connectedCallback(): void {
-    if (!this.placed) {
-      this.placed = true;
-      // A shadow root found before Lit makes one is a server's: the first
-      // drawing takes it over. Without one there is nothing to match.
-      this.scripted = this.shadowRoot === null;
-    }
     super.connectedCallback();
     if (this.hasUpdated) {
       this.requestUpdate();
@@ -88,14 +79,14 @@ export default class RootedElement extends DataViewsElement {
     super.update(changed);
   }
 
-  protected override updated(_changed: PropertyValues): void {
-    this.observe();
+  protected override updated(changed: PropertyValues): void {
+    this.stopWaiting?.();
+    this.stopWaiting = RootedElement.takeOver.wait(() => {
+      this.stopWaiting = undefined;
+      this.observe();
+    });
     this.keepFocus();
-    if (!this.scripted) {
-      // The server's page is drawn and taken over: scripts run from here on.
-      this.scripted = true;
-      this.requestUpdate();
-    }
+    super.updated(changed);
   }
 
   /**
@@ -145,6 +136,8 @@ export default class RootedElement extends DataViewsElement {
   }
 
   private release(): void {
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
     for (const stop of this.releases) {
       stop();
     }
@@ -152,7 +145,3 @@ export default class RootedElement extends DataViewsElement {
     this.observed = undefined;
   }
 }
-
-// Taking over a server's page is two drawings by design: the server's, then
-// the scripted one, asked for as the first ends.
-RootedElement.disableWarning?.("change-in-update");

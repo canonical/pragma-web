@@ -15,6 +15,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Locator, type Page, test } from "playwright/test";
+import readPage from "./readPage.js";
 
 type IndexedStory = {
   readonly id: string;
@@ -76,13 +77,16 @@ const CACHE = { name: "cache-01.example.com" } as const;
  * by Tab alone, as a keyboard reaches it.
  */
 const tabTo = async (page: Page, target: Locator): Promise<void> => {
-  await page.evaluate(() => {
-    (document.activeElement as HTMLElement | null)?.blur();
+  await readPage(page, (tree) => {
+    (tree.readActive() as HTMLElement | null)?.blur();
   });
   for (let press = 0; press < 80; press += 1) {
     await page.keyboard.press("Tab");
     if (
-      await target.evaluate((element) => element === document.activeElement)
+      await readPage(
+        target,
+        (tree, _nothing, element) => element === tree.readActive(),
+      )
     ) {
       return;
     }

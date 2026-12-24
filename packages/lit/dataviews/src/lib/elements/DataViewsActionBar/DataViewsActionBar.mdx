@@ -1,0 +1,124 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsActionBar.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-action-bar recipes
+
+`ds-data-views-action-bar` is the action bar: how much is selected, the actions that apply to it, and a button that clears it. It reads the enclosing root's selection and takes no copy of it, and it is absent while nothing is selected. It takes no provider of its own: outside a `ds-data-views` it draws nothing and says so once in the console, and on a server it throws.
+
+It is drawn on the design system's contrasted surface (its inner root carries `.contrasted`, from `@canonical/styles`) so it paints no colour of its own. Place it after the table. The deselect button's tooltip reads tokens the design system's Tooltip sheet declares on `:root`, so the page loads that sheet beside the Button's.
+
+## Actions over the selection
+
+The actions are your own buttons, placed in the slot `actions`. Each runs through the provider when it is pressed, once the provider is given `actions: createActionRunner`: `provider.runAction({ action })` captures the selection as its targets (or the `targets` you name), calls the source's own `runAction`, and removes the targets that succeed from the selection. A failed target stays selected, for review and retry. An action the source did not declare, one addressing nothing, or one addressing more rows than it declared it can take at once, is rejected before anything runs.
+
+What stands in a slot is the page's own markup, styled by the page's sheets: here the design system's Button classes, a destructive action with `destructive`.
+
+```ts
+import {
+  createActionRunner,
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// An element is registered, and its tag typed, by importing its entry.
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsActionBar";
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import {
+  archiveMachines,
+  type Machine,
+  machineCollection,
+  machines,
+} from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [{ field: "name" }, { field: "status" }, { field: "owner" }],
+});
+
+const nameMachine = (machine: Machine) => machine.name;
+
+// Built once: the parts observe it, which starts its source and ports.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    // Declared, then served: the provider refuses a source that declares an
+    // action and has no runner for it.
+    actions: {
+      archive: { targets: "explicit", limit: null },
+      delete: { targets: "explicit", limit: null },
+    },
+    // Resolves with one outcome per target: { target, status }.
+    runAction: ({ action, targets }) => archiveMachines(action, targets),
+  }),
+  actions: createActionRunner,
+  initialState: { query: "page=1&size=5" },
+});
+
+// Targets left out: the action addresses the selection. A provider given
+// no actions runs none.
+const run = (action: string) => () => void provider.runAction?.({ action });
+
+export const page = html`<ds-data-views .provider=${provider}>
+  <ds-data-views-table
+    label="Machines"
+    selectable
+    .columns=${columns}
+    .getRowLabel=${nameMachine}
+  ></ds-data-views-table>
+  <ds-data-views-pagination .sizes=${[5, 10]}></ds-data-views-pagination>
+  <ds-data-views-action-bar>
+    <button slot="actions" class="ds button tertiary" @click=${run("archive")}>
+      Archive
+    </button>
+    <button
+      slot="actions"
+      class="ds button tertiary destructive"
+      @click=${run("delete")}
+    >
+      Delete
+    </button>
+  </ds-data-views-action-bar>
+</ds-data-views>`;
+```
+
+<Canvas of={Stories.TwoSelected} sourceState="none" />
+
+Nothing selected, no bar:
+
+<Canvas of={Stories.NothingSelected} sourceState="none" />
+
+## The whole selection
+
+The count is the selection's, across pages, not the rows on screen, and an action acts on every selected target. The deselect button is named with what it clears ("Deselect 2 machines").
+
+<Canvas of={Stories.SelectedAcrossPages} sourceState="none" />
+
+When an action succeeds for every target, the targets leave the selection, and with nothing left selected the bar goes too. If the focus was inside it, on its own button or on one of yours in a slot, the focus returns to the control it entered the bar from (the last row checkbox, typically) rather than to the document.
+
+<Canvas of={Stories.Archived} sourceState="none" />
+
+## Your own indicator
+
+What stands in the slot `indicator` stands in for the count, and the attribute `hide-count` shows none at all. A server does not see what a slot holds: on a page a server draws over a selection, set `hide-count` beside your indicator. A replacement reads the selection itself, from the provider, and owns its own announcement and its own inset: the default count is a polite status, so give yours `role="status"` if it stands in for it. When the persistent selection panel ships, its trigger takes this place.
+
+```ts
+import { observe } from "@canonical/dataviews-lit";
+import { html } from "lit";
+
+export const bar = html`<ds-data-views-action-bar>
+  <span slot="indicator" role="status">
+    ${observe(provider.store.selection.state, ({ ids }) =>
+      `${ids.size} ${ids.size === 1 ? "machine" : "machines"} selected`)}
+  </span>
+  <!-- the actions -->
+</ds-data-views-action-bar>`;
+```
+
+<Canvas of={Stories.CustomIndicator} sourceState="none" />

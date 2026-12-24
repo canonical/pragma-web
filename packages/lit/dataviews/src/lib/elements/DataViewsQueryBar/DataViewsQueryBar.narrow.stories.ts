@@ -78,9 +78,8 @@ export const SheetOpen: Story = {
 };
 
 /**
- * Rows selected: two rows of the table are selected under the narrow bar,
- * and nothing pushes the page wider than the frame. The action bar that
- * stands over a selection is not drawn in this binding yet.
+ * Rows selected: the action bar over the selection stands above
+ * the narrow bar, and neither pushes the page wider than the frame.
  */
 export const RowsSelected: Story = {
   name: "Rows selected",
@@ -91,10 +90,10 @@ export const RowsSelected: Story = {
       selected: ["bm-01", "bm-02"],
     }),
   play: async ({ canvasElement }) => {
+    const canvas = queryDeep(canvasElement);
+    await expect(canvas.getByText("2 machines selected")).toBeVisible();
     await expect(
-      await queryDeep(canvasElement).findByRole("button", {
-        name: "Filters, 2 applied",
-      }),
+      await canvas.findByRole("button", { name: "Filters, 2 applied" }),
     ).toBeVisible();
   },
 };

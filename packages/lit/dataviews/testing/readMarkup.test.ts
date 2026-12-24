@@ -55,4 +55,15 @@ describe("readMarkup", () => {
       readMarkup(parse('<a href="/two">One</a>')),
     );
   });
+
+  it("spells only the light tree of an element whose shadow root is spelled apart", () => {
+    const host = parse("<section><b>light</b></section>");
+    const section = host.querySelector("section");
+    section?.attachShadow({ mode: "open" }).append("shadow");
+
+    expect(readMarkup(host)).toContain('"shadow"');
+    expect(readMarkup(host, (element) => element === section)).toBe(
+      '<section>\n  <b>\n    "light"',
+    );
+  });
 });
