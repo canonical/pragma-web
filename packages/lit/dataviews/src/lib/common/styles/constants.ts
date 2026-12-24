@@ -9,13 +9,12 @@ import importanceSheet from "@canonical/design-tokens/dist/modifiers.importance.
 import severitySheet from "@canonical/design-tokens/dist/modifiers.severity.css?inline";
 import surfaceSheet from "@canonical/design-tokens/dist/modifiers.surface.css?inline";
 import stateSheet from "@canonical/design-tokens/dist/states.css?inline";
+import elementsSheet from "@canonical/styles/elements.css?inline";
 import layersSheet from "@canonical/styles/layers.css?inline";
 import densitySheet from "@canonical/styles/modifiers.density.css?inline";
 import importanceShimSheet from "@canonical/styles/modifiers.importance.shim.css?inline";
 import severityIconSheet from "@canonical/styles/modifiers.severity.icon.css?inline";
 import stateShimSheet from "@canonical/styles/modifiers.states.shim.css?inline";
-import normalizeSheet from "@canonical/styles/normalize.css?inline";
-import resetSheet from "@canonical/styles/reset.css?inline";
 import announcerSheet from "@canonical/styles-dataviews/common/Announcer/styles.css?inline";
 import assistiveTextSheet from "@canonical/styles-dataviews/common/AssistiveText/styles.css?inline";
 import conditionMarkSheet from "@canonical/styles-dataviews/common/ConditionMark/styles.css?inline";
@@ -74,11 +73,12 @@ export const LAYERS = unsafeCSS(layersSheet);
 /**
  * What every root that draws controls starts with, after the layers: the
  * page's element rules stop at a root, and the modifier classes are on inner
- * elements, where the page's own modifier rules do not reach.
+ * elements, where the page's own modifier rules do not reach. The element
+ * rules are the design system's own entry for them: its reset, and the type
+ * of its paragraphs and headings.
  */
 export const BASE = [
-  normalizeSheet,
-  resetSheet,
+  elementsSheet,
   surfaceSheet,
   severitySheet,
   importanceSheet,

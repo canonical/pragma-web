@@ -20,4 +20,13 @@ describe("the shared stylesheets", () => {
     expect(base).toContain(".surface");
     expect(base).toContain(".tertiary");
   });
+
+  it("gives a root's paragraphs and headings the design system's type, as the page's have", () => {
+    const base = sheets.BASE.map(({ cssText }) => cssText).join("\n");
+
+    expect(base).toContain("--typography-text-primary-font-size");
+    expect(base).toContain("--typography-heading-2-font-size");
+    // The engine that lays the type on the baseline grid, without margins.
+    expect(base).toContain("margin-block: 0");
+  });
 });
