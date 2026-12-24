@@ -4,7 +4,7 @@ import { useIsHydrated } from "../../../../../../../../../hooks/index.js";
 import { interceptSubmit } from "../../../../../../../../../utils/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import type { PanelFormProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/PanelForm/styles.css";
 
 const componentCssClassName = "ds data-views-quick-filter-form";
 

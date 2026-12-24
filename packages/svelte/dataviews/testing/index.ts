@@ -10,6 +10,7 @@ export {
   columns,
   createFixtureProvider,
   MachinesPage,
+  QueryPage,
   rows,
   ScopeProbe,
   SpeakingChild,

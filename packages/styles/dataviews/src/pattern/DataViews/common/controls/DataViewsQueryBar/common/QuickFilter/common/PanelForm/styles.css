@@ -1,0 +1,22 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-quick-filter-form, a `form`.
+ * Parts  .apply, a direct child.
+ * State  none.
+ */
+
+@layer ds.components.global {
+  /** The quick filter's panel form: the controls, then Apply below them. */
+  .ds.data-views-quick-filter-form {
+    display: grid;
+    gap: var(--dimension-200);
+    margin: 0;
+
+    & > .apply {
+      justify-self: start;
+    }
+  }
+}

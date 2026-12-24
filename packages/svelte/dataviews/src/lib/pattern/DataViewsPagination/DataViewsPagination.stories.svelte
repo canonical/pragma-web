@@ -104,10 +104,10 @@
 
 <!-- What a server sends over an address: each way to a page is a link, and each select sits in a GET form with a submit button, so paging works before any script runs. -->
 <Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref}>
-  {#snippet template(args)}<ServerDrawing {...args} options={{ navigation: () => createRequestNavigation({ url: `https://example.test/machines?${pageTwo}` }) }} />{/snippet}
+  {#snippet template(args)}<ServerDrawing page={PagedMachines} props={{ ...args, options: { navigation: () => createRequestNavigation({ url: `https://example.test/machines?${pageTwo}` }) } }} />{/snippet}
 </Story>
 
 <!-- What a server sends where no address can say a page: plain controls, no link and no form to submit, which wait for scripts. -->
 <Story name="No JavaScript, memory" exportName="NoJavaScriptMemory" play={playNoJavaScriptMemory}>
-  {#snippet template(args)}<ServerDrawing {...args} options={{ navigation: () => createMemoryNavigation({ params: pageTwo }) }} />{/snippet}
+  {#snippet template(args)}<ServerDrawing page={PagedMachines} props={{ ...args, options: { navigation: () => createMemoryNavigation({ params: pageTwo }) } }} />{/snippet}
 </Story>

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { FilterAction } from "../../../FilterAction/index.js";
 import type { FurtherConjunctProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/FurtherConjuncts/common/FurtherConjunct/styles.css";
 
 const componentCssClassName = "ds data-views-filters-further-conjunct";
 

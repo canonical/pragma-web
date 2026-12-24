@@ -4,10 +4,20 @@
   import "@canonical/styles-dataviews/common/Announcer/styles.css";
 
   /** The core's announcer, which whoever draws this region observes. */
-  const { announcer }: { announcer: Announcer } = $props();
+  const {
+    announcer,
+    atomic = false,
+  }: {
+    announcer: Announcer;
+    /**
+     * Draws a status region read whole, for an announcer that keeps only the
+     * latest words, as a modal dialog's own does.
+     */
+    atomic?: boolean | undefined;
+  } = $props();
 </script>
 
-<div class="ds data-views-announcer" aria-live="polite" aria-relevant="additions">
+<div class="ds data-views-announcer" role={atomic ? "status" : undefined} aria-atomic={atomic ? "true" : undefined} aria-live={atomic ? undefined : "polite"} aria-relevant={atomic ? undefined : "additions"}>
   {#each readChannel(announcer.state) as { id, words } (id)}<p>{words.join(" ")}</p>{/each}
 </div>
 

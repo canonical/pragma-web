@@ -3,7 +3,7 @@ import type { MouseEvent, ReactElement } from "react";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { runInvokerFallback, spellInvoker } from "../../utils/index.js";
 import type { SummaryButtonProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/SummaryButton/styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-summary-button";
 

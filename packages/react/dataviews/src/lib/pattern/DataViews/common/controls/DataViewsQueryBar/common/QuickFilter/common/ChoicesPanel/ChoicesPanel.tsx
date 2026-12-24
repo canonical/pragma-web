@@ -5,7 +5,7 @@ import type { KeyboardEvent, ReactElement } from "react";
 import { useId } from "react";
 import { AssistiveText } from "../../../../../../../../../common/index.js";
 import type { ChoicesPanelProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/ChoicesPanel/styles.css";
 
 const componentCssClassName = "ds data-views-quick-filter-choices";
 

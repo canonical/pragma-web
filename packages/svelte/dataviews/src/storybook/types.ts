@@ -3,6 +3,7 @@
 import type {
   DataViewsMessages,
   DataViewsProvider,
+  DataViewsProviderConfig,
   NavigationAdapter,
   Source,
 } from "@canonical/dataviews-core";
@@ -27,6 +28,8 @@ export type MachineProviderConfig = {
   readonly prepare?: ((provider: MachineProvider) => void) | undefined;
   /** Builds the navigation adapter; left out, the query lives in memory. */
   readonly navigation?: (() => NavigationAdapter) | undefined;
+  /** The fields whose facets every request asks for; none by default. */
+  readonly facets?: DataViewsProviderConfig<MachineFields, Machine>["facets"];
 };
 
 /** The words a story's args may replace. */

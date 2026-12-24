@@ -4,6 +4,21 @@ type ConsumerCode = {
   readonly parts: readonly string[];
   /** The columns' module, as the application declares them. */
   readonly columns: string;
+  /**
+   * The collection's own declaration, where the story is not over the
+   * machines' module's: it then stands in the columns' module.
+   */
+  readonly collection?: string | undefined;
+  /** The source, as source text; the machines over a local array by default. */
+  readonly source?: string | undefined;
+  /** The fields whose facets the provider asks for. */
+  readonly facets?: readonly string[] | undefined;
+  /** Functions from `@canonical/dataviews-core` the script uses besides. */
+  readonly core?: readonly string[] | undefined;
+  /** Further import lines of the script. */
+  readonly imports?: string | undefined;
+  /** The provider's navigation adapter, as source text. */
+  readonly navigation?: string | undefined;
   /** The script's own declarations, after the provider. */
   readonly declarations?: string | undefined;
   /** The query the provider starts from, as the URL spells it. */
@@ -34,6 +49,16 @@ const indent = (text: string): string =>
 export default function showConsumerCode({
   parts,
   columns,
+  collection,
+  source = `createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    searchFields: ["name", "owner"],
+  })`,
+  facets,
+  core = [],
+  imports,
+  navigation,
   declarations,
   query,
   prepare,
@@ -45,11 +70,7 @@ export default function showConsumerCode({
     .sort();
   const provider = `const provider = createDataViewsProvider({
   collection: machineCollection,
-  source: createArraySource({
-    rows: machines,
-    collection: machineCollection,
-    searchFields: ["name", "owner"],
-  }),${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}
+  source: ${source},${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}
 });`;
   return {
     docs: {
@@ -57,19 +78,18 @@ export default function showConsumerCode({
         language: "svelte",
         code: `// columns.ts
 import { createColumns } from "@canonical/dataviews-svelte";
-import { machineCollection } from "./machines.js";
+${collection === undefined ? 'import { machineCollection } from "./machines.js";' : `import { createCollection } from "@canonical/dataviews-core";\nimport type { Machine } from "./machines.js";\n\n${collection}`}
 
 ${columns}
 
 <!-- Machines.svelte -->
 <script lang="ts">
   import {
-    createArraySource,
-    createDataViewsProvider,
+${["createArraySource", "createDataViewsProvider", ...core].map((name) => `    ${name},`).join("\n")}
   } from "@canonical/dataviews-core";
   import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
-  import { columns } from "./columns.js";
-  import { machineCollection, machines } from "./machines.js";
+  import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";
+  import { ${collection === undefined ? "machineCollection, " : ""}machines } from "./machines.js";${imports === undefined ? "" : `\n${indent(imports)}`}
 
   // Built once, and kept out of $state: the parts observe it, which starts
   // its source and ports.

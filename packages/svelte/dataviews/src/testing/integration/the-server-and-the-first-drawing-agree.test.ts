@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { createRequestNavigation } from "@canonical/dataviews-core";
+import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,6 +8,7 @@ import {
   createFixtureProvider,
   loadServerPage,
   MachinesPage,
+  QueryPage,
   readDrawing,
 } from "../../../testing/index.js";
 
@@ -89,6 +91,90 @@ describe("the server and the first drawing agree", () => {
     expect(container.querySelector("select[name]")).toBeNull();
   });
 
+  it("draws the query parts as GET forms and links only where an address can say them", async () => {
+    const render = await loadServerPage("renderQueryPage");
+
+    container.innerHTML = render({
+      provider: createFixtureProvider(
+        createRequestNavigation({
+          url: "https://example.test/machines?status=failed&q=web",
+        }),
+      ),
+    });
+    const forms = [...container.querySelectorAll("form")];
+    expect(forms).toHaveLength(6);
+    for (const form of forms) {
+      expect(form.getAttribute("method")).toBe("get");
+      // What the form does not edit rides along, hidden.
+      expect(form.querySelector('input[type="hidden"]')).not.toBeNull();
+    }
+    // Each form has its submit button, the sheet's standing in its footer.
+    expect(container.querySelectorAll('button[type="submit"]')).toHaveLength(6);
+    expect(
+      container.querySelector('search > form input[type="search"]'),
+    ).toHaveProperty("name", "q");
+    expect(
+      container.querySelector(".ds.data-views-query-bar .ds.query-input-entry"),
+    ).toHaveProperty("name", "q");
+    expect(
+      container.querySelector<HTMLInputElement>(
+        '.ds.data-views-filters input[type="checkbox"]',
+      )?.name,
+    ).toBe("status");
+    expect(container.querySelector("a.remove")).not.toBeNull();
+    expect(container.querySelector("a.clear")).not.toBeNull();
+    expect(container.querySelector(".ds.filter-options a.word")).not.toBeNull();
+    expect(container.querySelector("[data-hydrated]")).toBeNull();
+
+    container.innerHTML = render({ provider: createFixtureProvider() });
+    expect(container.querySelector("a")).toBeNull();
+    expect(container.querySelector("form[method]")).toBeNull();
+    expect(container.querySelector("input[name]")).toBeNull();
+    expect(container.querySelector('button[type="submit"]')).toBeNull();
+    expect(container.querySelector("[data-hydrated]")).toBeNull();
+  });
+
+  it("keeps what a reader typed, opened and focused before scripts took over", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({
+        href: "/machines",
+        params: "status=failed&cores__gte=4&cores__gte__1=2",
+      }).navigation,
+    );
+    const render = await loadServerPage("renderQueryPage");
+    container.innerHTML = render({ provider });
+    const entry = container.querySelector<HTMLInputElement>(
+      ".ds.data-views-query-bar .ds.query-input-entry",
+    );
+    const more = container.querySelector<HTMLDetailsElement>(
+      ":scope > .ds.data-views-filters details.more",
+    );
+    const clear = container.querySelector<HTMLAnchorElement>(
+      ":scope > .ds.data-views-filters .ds.data-views-filters-further-conjunct a.clear",
+    );
+    if (entry === null || more === null || clear === null) {
+      throw new Error("the server drew no entry, disclosure or Clear link");
+    }
+    entry.value = "web";
+    more.open = true;
+    clear.focus();
+
+    page = hydrate(QueryPage, { target: container, props: { provider } });
+    flushSync();
+
+    expect(entry.isConnected).toBe(true);
+    expect(entry.value).toBe("web");
+    expect(entry.getAttribute("role")).toBe("combobox");
+    expect(more.isConnected).toBe(true);
+    expect(more.open).toBe(true);
+    expect(document.activeElement?.localName).toBe("button");
+    expect(document.activeElement?.textContent).toBe(clear.textContent);
+    expect(container.querySelector(".ds.data-views-query-bar")).toHaveProperty(
+      "dataset.hydrated",
+      "",
+    );
+  });
+
   it("breaks no accessibility rule, before scripts run and after", async () => {
     const render = await loadServerPage("renderMachinesPage");
     container.innerHTML = render({ provider: createAddressed() });
@@ -96,6 +182,26 @@ describe("the server and the first drawing agree", () => {
     container.replaceChildren();
 
     page = mount(MachinesPage, {
+      target: container,
+      props: { provider: createFixtureProvider() },
+    });
+    flushSync();
+    expect(await listViolations(container)).toEqual([]);
+  });
+
+  it("breaks no accessibility rule in the query parts, before scripts run and after", async () => {
+    const render = await loadServerPage("renderQueryPage");
+    container.innerHTML = render({
+      provider: createFixtureProvider(
+        createRequestNavigation({
+          url: "https://example.test/machines?status=failed&q=web",
+        }),
+      ),
+    });
+    expect(await listViolations(container)).toEqual([]);
+    container.replaceChildren();
+
+    page = mount(QueryPage, {
       target: container,
       props: { provider: createFixtureProvider() },
     });

@@ -1,7 +1,7 @@
 import { type ReactElement, useId } from "react";
 import { useIsHydrated } from "../../../../../../../hooks/index.js";
 import type { PresenceFilterProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/styles.css";
 
 const componentCssClassName = "ds data-views-filters-presence";
 

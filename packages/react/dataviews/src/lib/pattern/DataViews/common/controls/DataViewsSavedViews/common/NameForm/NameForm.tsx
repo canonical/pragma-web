@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useDialogClosing } from "../../hooks/index.js";
 import type { NameFormProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/common/NameForm/styles.css";
 
 const componentCssClassName = "ds data-views-saved-views-name-form";
 
