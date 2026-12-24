@@ -15,6 +15,7 @@ import {
 import { createColumns } from "../../index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
+import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
 const columns = createColumns({
@@ -67,6 +68,24 @@ describe("the parts have no axe violations", () => {
       ?.click();
     await Promise.resolve();
     flushUpdates(page);
+
+    await expectNoAxeViolations(page);
+  });
+
+  it("draws an accessible search, with a hint, over an address and without one", async () => {
+    const page = drawPage(
+      html`<ds-data-views .provider=${createStoryProvider({ query: "q=birch" })}
+          ><ds-data-views-search
+            description="Searches hosts and owners."
+          ></ds-data-views-search
+        ></ds-data-views
+        ><ds-data-views
+          .provider=${createStoryProvider({
+            navigation: createAddressedNavigation(),
+          })}
+          ><ds-data-views-search label="Search machines"></ds-data-views-search
+        ></ds-data-views>`,
+    );
 
     await expectNoAxeViolations(page);
   });

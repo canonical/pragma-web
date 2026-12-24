@@ -20,7 +20,7 @@ const PARTS: PageSetup["parts"] = [
 ];
 
 /** A server's page over a source that already holds its first page. */
-const mount = () => {
+const mount = (parts: PageSetup["parts"] = PARTS) => {
   const source = createMachineSource();
   const execute = vi.fn(source.execute);
   const provider = createDataViewsProvider({
@@ -33,7 +33,7 @@ const mount = () => {
     // A scenario's page takes a provider over any records: this one's are
     // machines, which the page reads through the provider alone.
     provider: provider as unknown as PageSetup["provider"],
-    parts: PARTS,
+    parts,
     messages: {},
     scripts: false,
   });
@@ -93,6 +93,20 @@ describe("scripts take over the server's page", () => {
     await driver.settle();
 
     expect(driver.readFocus()).toMatchObject({ role: "button", name: "Host" });
+    driver.dispose();
+  });
+
+  it("takes over the search's GET form, which then applies each edit as it is typed", async () => {
+    installFakeClock("every");
+    const { driver } = mount([{ part: "Search" }, ...PARTS]);
+    const search = { role: "searchbox", name: "Search" };
+
+    driver.hydrate();
+    await driver.settle();
+    driver.type(search, "birch");
+    await driver.settle();
+
+    expect(driver.list("row")).toHaveLength(2);
     driver.dispose();
   });
 

@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-lit",
-  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root, its table and its pagination as custom elements, and the types of the parts still to be drawn",
+  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root, its table, its pagination and its search as custom elements, and the types of the parts still to be drawn",
   "version": "0.54.0",
   "private": true,
   "type": "module",
@@ -41,7 +41,8 @@
       "types": "./dist/types/lib/elements/DataViewsSavedViews/index.d.ts"
     },
     "./DataViewsSearch": {
-      "types": "./dist/types/lib/elements/DataViewsSearch/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsSearch/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsSearch/index.js"
     },
     "./DataViewsSortPanel": {
       "types": "./dist/types/lib/elements/DataViewsSortPanel/index.d.ts"

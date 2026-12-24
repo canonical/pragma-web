@@ -6,6 +6,7 @@ import type { Scenario } from "@canonical/dataviews-core/testing";
 import { html, nothing, type TemplateResult } from "lit";
 import "../src/lib/elements/DataViews/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
+import "../src/lib/elements/DataViewsSearch/index.js";
 import "../src/lib/elements/DataViewsTable/index.js";
 import { createColumns } from "../src/index.js";
 
@@ -100,8 +101,17 @@ const renderPart = (
         }
       ></ds-data-views-table>`;
     }
-    default:
+    case "Pagination":
       return html`<ds-data-views-pagination></ds-data-views-pagination>`;
+    case "Search": {
+      const { label } = part as { readonly label?: string };
+      return html`<ds-data-views-search
+        label=${label ?? nothing}
+      ></ds-data-views-search>`;
+    }
+    default:
+      // Its tag is known and nothing registers it: `assertDrawn` threw.
+      throw new Error(`no part ${String(part.part)} is drawn in Lit`);
   }
 };
 

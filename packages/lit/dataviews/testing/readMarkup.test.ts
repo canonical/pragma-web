@@ -28,6 +28,15 @@ describe("readMarkup", () => {
     );
   });
 
+  it("leaves out the text of a field, which a property holds, and keeps what a hidden one submits", () => {
+    expect(readMarkup(parse('<input type="search" value="typed">'))).toBe(
+      readMarkup(parse('<input type="search">')),
+    );
+    expect(readMarkup(parse('<input type="hidden" value="1">'))).toContain(
+      'value="1"',
+    );
+  });
+
   it("reads through a shadow root, and tells two pages apart by one attribute", () => {
     const host = parse("<section></section>");
     host

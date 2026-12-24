@@ -1,6 +1,6 @@
 # @canonical/dataviews-lit
 
-The Lit bindings for `@canonical/dataviews-core`: custom elements that draw DataViews, and the controllers an application's own elements read a root with. The package is private while the binding is being drawn. Three elements are drawn so far: the root, the table and the pagination. The other entries hold their types, and gain their element as it is drawn.
+The Lit bindings for `@canonical/dataviews-core`: custom elements that draw DataViews, and the controllers an application's own elements read a root with. The package is private while the binding is being drawn. Four elements are drawn so far: the root, the table, the pagination and the search. The other entries hold their types, and gain their element as it is drawn.
 
 ```ts
 import {
@@ -41,8 +41,9 @@ export const page = html`<ds-data-views .provider=${provider}>
 | `./DataViews` | `ds-data-views`, the root: one provider and its words in reach of the parts inside it, and one live region | yes |
 | `./DataViewsTable` | `ds-data-views-table`, with its headings, their menus, the handles on their edges, and its rows | yes |
 | `./DataViewsPagination` | `ds-data-views-pagination` | yes |
+| `./DataViewsSearch` | `ds-data-views-search`, one input over the fields the source searches | yes |
 | `./server` | `connectDataViews`, which needs the optional peer `@lit-labs/ssr` | yes |
-| `./<Name>` of the seven other elements, `./virtualization` | Their types | not yet |
+| `./<Name>` of the six other elements, `./virtualization` | Their types | not yet |
 
 Importing an element's entry registers its tag and types it, and the entry's default export is the class. An entry that is not drawn yet has no module to load: its `exports` condition is `types` alone, and it gains `import` with its element.
 
@@ -61,7 +62,7 @@ The icons are `@canonical/ds-assets`', which the page serves at `/icons`. A comp
 
 ## Before scripts run
 
-A server draws the elements with `@lit-labs/ssr`, each with its declarative shadow root. Call `connectDataViews()` from `./server` once, at start-up, so that each element finds its root there: it gives each Lit element the shadow root it has in a browser, and connects none. Over an address, sorting and paging are then links and GET forms, which work with no script.
+A server draws the elements with `@lit-labs/ssr`, each with its declarative shadow root. Call `connectDataViews()` from `./server` once, at start-up, so that each element finds its root there: it gives each Lit element the shadow root it has in a browser, and connects none. Over an address, sorting, paging and searching are then links and GET forms, which work with no script.
 
 In the browser, load `@lit-labs/ssr-client/lit-element-hydrate-support.js` before anything that loads Lit, then the elements' entries. Each element draws once as the server did, then scripts take over: links give way to buttons, and what waited for scripts is enabled. An element whose provider, or whose table's `columns`, has not arrived waits, and leaves the server's markup as it is.
 

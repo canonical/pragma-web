@@ -11,6 +11,7 @@ import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
+import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
 connectDataViews();
@@ -117,6 +118,45 @@ describe("a server draws the page", () => {
     expect(bar).toMatch(/<input type="hidden" name="size" value="5"/);
     expect(bar.match(/type="submit"/g)).toHaveLength(2);
     expect(bar).not.toContain("data-hydrated");
+  });
+
+  it("makes the search a GET form named as the address spells it, with the rest of the query", () => {
+    const search = (
+      navigation?: ReturnType<typeof createAddressedNavigation>,
+    ) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "q=birch&page=2&size=5",
+                navigation,
+              })}
+              ><ds-data-views-search
+                description="Hosts and owners"
+              ></ds-data-views-search
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-search",
+      );
+
+    const linked = search(createAddressedNavigation());
+    expect(linked).toMatch(
+      /<form\s+method="get"\s+class="ds data-views-search"/,
+    );
+    expect(linked).toMatch(/<input[^>]*type="search"[^>]*name="q"/);
+    expect(linked).toMatch(/<input[^>]*type="search"[^>]*value="birch"/);
+    expect(linked).toContain('<input type="hidden" name="page" value="1"');
+    expect(linked).toContain('<input type="hidden" name="size" value="5"');
+    expect(linked).toContain('type="submit"');
+    expect(linked).toMatch(/aria-describedby="description"/);
+
+    const waiting = search();
+    expect(waiting).toContain('class="ds data-views-search scripted"');
+    expect(waiting).not.toContain("method=");
+    expect(waiting).not.toContain("name=");
+    expect(waiting).not.toContain("submit");
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {
