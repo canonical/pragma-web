@@ -1,0 +1,130 @@
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import { expect, userEvent, waitFor } from "storybook/test";
+import {
+  type BarStoryArgs,
+  renderBarMachines,
+} from "../../../storybook/bar/index.js";
+import { withAppScope } from "../../../storybook/decorators/index.js";
+import {
+  findFramedPage,
+  queryDeep,
+  renderWithoutScripts,
+} from "../../../storybook/index.js";
+import serverPages from "./DataViewsQueryBar.server.ts?server";
+import "./index.js";
+
+const meta = {
+  title: "patterns/DataViews/Controls/QueryBar/Quick filters",
+  tags: ["experimental"],
+  component: "ds-data-views-query-bar",
+  decorators: [withAppScope],
+  // The panels are popovers in the top layer, which escape every container,
+  // so each docs preview gets its own frame.
+  parameters: {
+    docs: { story: { inline: false, iframeHeight: "560px" } },
+  },
+} satisfies Meta<BarStoryArgs>;
+
+export default meta;
+type Story = StoryObj<BarStoryArgs>;
+
+/**
+ * Quick filters beside the field: the status as words, one at a time after
+ * "All"; the tags as words too, several at once; the pool, the memory and
+ * the owner each as a filter button opening its panel. Each word and each
+ * tick applies at once, a step of the frame's history; the chips and the
+ * quick filters show one query. The pool's panel narrows its twelve pools
+ * with a search.
+ */
+export const QuickFilters: Story = {
+  name: "Quick filters",
+  args: {
+    quickFilters: [
+      "status",
+      { field: "tags", arrangement: "words" },
+      "pool",
+      "memory",
+      "owner",
+    ],
+  },
+  render: (args) =>
+    renderBarMachines(args, { withPools: true, withHistory: true }),
+  play: async ({ canvasElement }) => {
+    const canvas = queryDeep(canvasElement);
+    await waitFor(() => expect(canvas.getAllByRole("row").length - 1).toBe(50));
+    await expect(canvas.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: "pool" })).toHaveAttribute(
+      "aria-haspopup",
+      "dialog",
+    );
+  },
+};
+
+/**
+ * A quick filter whose clause excludes: the button shows the exclusion
+ * mark before its count, and its name says "none of 2".
+ */
+export const Exclusion: Story = {
+  args: { quickFilters: [{ field: "status", arrangement: "button" }] },
+  render: (args) =>
+    renderBarMachines(args, {
+      query: "status__isNone=broken&status__isNone=ready",
+    }),
+  play: async ({ canvasElement }) => {
+    const trigger = await queryDeep(canvasElement).findByRole("button", {
+      name: "status, none of 2",
+    });
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+/**
+ * No JavaScript, with an address: the quick filters in the server's markup,
+ * in a frame that runs no script. Each status word is a link to the query
+ * with its condition set or removed; the tags' and the owner's panels are
+ * GET forms whose Apply keeps the search and every other clause.
+ */
+export const NoJavaScriptHref: Story = {
+  name: "No JavaScript, with an address",
+  render: () =>
+    renderWithoutScripts(
+      serverPages.quickHref ?? "",
+      "The quick filters, with an address",
+    ),
+  play: async ({ canvasElement }) => {
+    const canvas = await findFramedPage(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "ready" }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("link", { name: "deployed" }),
+    ).toHaveAttribute("aria-current", "true");
+  },
+};
+
+/**
+ * No JavaScript, memory: quick filters. Nothing to lead to: the words are
+ * text, the current one still marked; the tags' popover still opens, and
+ * its controls, with no name, work once scripts run.
+ */
+export const NoJavaScriptMemory: Story = {
+  name: "No JavaScript, memory",
+  render: () =>
+    renderWithoutScripts(
+      serverPages.quickMemory ?? "",
+      "The quick filters, in memory",
+    ),
+  play: async ({ canvasElement }) => {
+    const canvas = await findFramedPage(canvasElement);
+    await expect(canvas.queryAllByRole("link")).toHaveLength(0);
+    await expect(
+      canvas.getByText("deployed", {
+        selector: '.ds.filter-options [aria-current="true"]',
+      }),
+    ).toBeInTheDocument();
+  },
+};
