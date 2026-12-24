@@ -153,4 +153,22 @@ describe("docs-record-list", () => {
       "<docs-record-list> requires a provider created by createDataViewsProvider",
     );
   });
+
+  it("leaves a provider taken away, with its rows, and follows it once it is back", async () => {
+    const { provider, source } = createMachineProvider({ rows });
+    const { root } = await drawList({ provider });
+    const list = root.host as HTMLElement & {
+      provider: MachineProvider | undefined;
+    };
+
+    list.provider = undefined;
+    await settlePage(document.body);
+    expect(source.readLatest().releases).toBe(1);
+    expect(root.querySelector("section")).toBeNull();
+
+    list.provider = provider;
+    await settlePage(document.body);
+    expect(source.calls).toHaveLength(2);
+    expect(root.querySelectorAll("li")).toHaveLength(2);
+  });
 });

@@ -87,4 +87,24 @@ describe("docs-plain-list", () => {
       "gamma",
     );
   });
+
+  it("leaves a provider taken away, with its rows, and follows it once it is back", async () => {
+    const { provider, source } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha")],
+    });
+    const page = drawPage(renderList(provider));
+    await settlePage(page);
+
+    render(renderList(undefined), page);
+    await settlePage(page);
+    expect(source.readLatest().releases).toBe(1);
+    expect(getList(page).shadowRoot?.querySelector("li")).toBeNull();
+
+    render(renderList(provider), page);
+    await settlePage(page);
+    expect(source.calls).toHaveLength(2);
+    expect(getList(page).shadowRoot?.querySelector("li")?.textContent).toBe(
+      "alpha",
+    );
+  });
 });

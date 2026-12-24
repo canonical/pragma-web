@@ -125,7 +125,10 @@ export default abstract class ScopedRecordList
   }
 
   protected override shouldUpdate(): boolean {
-    return this.scope !== undefined && this.nameRecord !== undefined;
+    return (
+      this.hasUpdated ||
+      (this.scope !== undefined && this.nameRecord !== undefined)
+    );
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {

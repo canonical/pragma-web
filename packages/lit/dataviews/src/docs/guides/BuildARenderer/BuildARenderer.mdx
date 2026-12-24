@@ -87,7 +87,7 @@ export const page = html`<docs-plain-list
 
 An element does not know the type of its records, because no template checks the type of a property. So `provider` is an `AnyDataViewsProvider`, which every provider is, and the page annotates the parameter of `nameRecord`. The one cast, `record as never`, is where the list calls it.
 
-`shouldUpdate` makes the list wait until the page has set both. An element whose properties arrive late then draws nothing, and leaves the markup a server sent as it is.
+`shouldUpdate` makes the list wait until the page has set both. An element whose properties arrive late then draws nothing, and leaves the markup a server sent as it is. A list that has drawn is always drawn again: one whose provider is taken away draws once more, empty, and `ObserveController` then lets the provider go.
 
 The `result` controller draws the list each time the result changes. `repeat` keys each item by the row's identity, never by its position: sorting and paging move records between positions.
 
@@ -222,7 +222,7 @@ Here the twin sits in a root beside `ds-data-views-table`. The search and the pa
 ## Checklist
 
 - The standalone form takes `provider` and observes it once it has drawn, until it leaves the page. The connected twin reads the root and does not observe.
-- `shouldUpdate` waits for the provider or the scope, so a server's markup is not taken over too early.
+- `shouldUpdate` waits for the provider or the scope, so a server's markup is not taken over too early. Once the list has drawn it waits for neither, so a provider taken away takes its rows with it.
 - The status comes from `resolveDisplayStatus`, and what to draw from `listDisplayEntries`. A terminal status has `role="status"`; a transient one is not announced.
 - Items are keyed by identity with `repeat`, never by position.
 - Row channels come from `createRowScopes`, observed once the list has drawn, and each item follows its own with `observe`.
