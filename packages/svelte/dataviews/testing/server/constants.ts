@@ -1,0 +1,14 @@
+/**
+ * Where the pages compiled for a server are written, from the package root:
+ * a folder no commit holds.
+ */
+export const SERVER_PAGES_FOLDER = ".build-cache/server-pages";
+
+/**
+ * The modules compiled for a server, each by the name of the function it
+ * exports by default, and where its source is from the package root.
+ */
+export const SERVER_PAGES = {
+  renderPage: "testing/scenarios/renderPage.ts",
+  renderMachinesPage: "testing/fixtures/renderMachinesPage.ts",
+} as const;

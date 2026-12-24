@@ -10,6 +10,6 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // Each test that needs a document says so in its first line.
     environment: "node",
-    globalSetup: ["testing/scenarios/buildServerPage.ts"],
+    globalSetup: ["testing/server/buildServerPages.ts"],
   },
 });

@@ -1,5 +1,3 @@
-import path from "node:path";
-import { pathToFileURL } from "node:url";
 import {
   createPageDriver,
   installLayoutStandIn,
@@ -8,20 +6,11 @@ import {
 } from "@canonical/dataviews-core/testing";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { vi } from "vitest";
-import { FRAME_MS, SERVER_PAGE_FILE, SERVER_PAGE_FOLDER } from "./constants.js";
+import { loadServerPage } from "../server/index.js";
+import { FRAME_MS } from "./constants.js";
 import Page from "./Page.svelte";
 import readDrawing from "./readDrawing.js";
 import type { ScenarioSetup } from "./types.js";
-
-/** The page compiled for a server, which `buildServerPage` wrote. */
-const loadRenderPage = async (): Promise<(setup: ScenarioSetup) => string> => {
-  const built = pathToFileURL(
-    path.resolve(SERVER_PAGE_FOLDER, SERVER_PAGE_FILE),
-  ).href;
-  const module: { readonly default: (setup: ScenarioSetup) => string } =
-    await import(/* @vite-ignore */ built);
-  return module.default;
-};
 
 /** A first drawing in a browser, before any effect ran, then thrown away. */
 const drawAfresh = (setup: ScenarioSetup): string => {
@@ -63,7 +52,7 @@ export default async function mountScenario(
       page = mount(Page, { target: container, props: setup });
       flushSync();
     } else {
-      container.innerHTML = (await loadRenderPage())(setup);
+      container.innerHTML = (await loadServerPage("renderPage"))(setup);
     }
   } catch (error) {
     dispose();
