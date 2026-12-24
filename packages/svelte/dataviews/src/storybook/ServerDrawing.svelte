@@ -4,11 +4,20 @@
   const {
     page,
     props,
+    style,
+    onfollow,
   }: {
     /** The page a server would draw. */
     page: Component<TProps>;
     /** What the page is drawn with. */
     props: TProps;
+    /** The style of what the page stands in, such as its width. */
+    style?: string | undefined;
+    /**
+     * Called with the search of each address the page leads to, by a link or
+     * a submitted form, in place of leaving the story.
+     */
+    onfollow?: ((search: string) => void) | undefined;
   } = $props();
 
   /**
@@ -34,12 +43,47 @@
     unmount(drawn);
     return () => element.replaceChildren();
   };
+
+  /**
+   * Hear every link and form of the page inside an element, which keeps no
+   * role of its own, so the links and forms keep theirs.
+   */
+  const followAddresses = (element: HTMLElement) => {
+    if (onfollow === undefined) return;
+    const follow = onfollow;
+    const handleClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        "a[href]",
+      );
+      if (link === null) return;
+      event.preventDefault();
+      follow(new URL(link.href).search);
+    };
+    const handleSubmit = (event: SubmitEvent) => {
+      event.preventDefault();
+      const params = new URLSearchParams();
+      for (const [key, value] of new FormData(
+        event.target as HTMLFormElement,
+        event.submitter,
+      )) {
+        params.append(key, String(value));
+      }
+      follow(`?${params.toString()}`);
+    };
+    element.addEventListener("click", handleClick);
+    element.addEventListener("submit", handleSubmit);
+    return () => {
+      element.removeEventListener("click", handleClick);
+      element.removeEventListener("submit", handleSubmit);
+    };
+  };
 </script>
 
-<div class="no-scripts" {@attach placeFirstDrawing}></div>
+<div class="no-scripts" {style} {@attach placeFirstDrawing} {@attach followAddresses}></div>
 
 <!-- @component
 What a server sends for a page, drawn where no script ever takes over: links
 and GET forms where the address can say them, and plain controls otherwise.
-It is shown as a page with scripting disabled shows it.
+It is shown as a page with scripting disabled shows it. With `onfollow`, a
+followed link or a submitted form is told in place of leaving the story.
 -->

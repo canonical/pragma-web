@@ -8,7 +8,7 @@ import {
 import { afterAll, beforeAll, describe, it } from "vitest";
 import { mountScenario } from "../../../testing/index.js";
 
-const scenarios = listScenarios(["Search"]);
+const scenarios = listScenarios(["Search", "Filters"]);
 
 describe("the query parts pass the shared scenarios", () => {
   let uninstall: () => void;

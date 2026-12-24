@@ -5,6 +5,7 @@
   } from "@canonical/dataviews-core";
   import { createColumns } from "../../src/lib/columns/index.js";
   import { DataViews } from "../../src/lib/pattern/DataViews/index.js";
+  import { DataViewsFilters } from "../../src/lib/pattern/DataViewsFilters/index.js";
   import { DataViewsPagination } from "../../src/lib/pattern/DataViewsPagination/index.js";
   import { DataViewsSearch } from "../../src/lib/pattern/DataViewsSearch/index.js";
   import { DataViewsTable } from "../../src/lib/pattern/DataViewsTable/index.js";
@@ -22,7 +23,7 @@
   };
 
   /** The parts drawn so far, by the name a scenario gives each. */
-  const DRAWN = ["Pagination", "Search", "Table"];
+  const DRAWN = ["Filters", "Pagination", "Search", "Table"];
 
   // A scenario's parts are data: the one place where data becomes the props
   // of whichever part it names. A table takes no list but one from
@@ -53,7 +54,7 @@
   const read = (props: object): any => props;
 </script>
 
-<DataViews {provider} {messages}>{#each drawn as { part, props }, at (at)}{#if part === "Table"}<DataViewsTable {...read(props)} />{:else if part === "Search"}<DataViewsSearch {...read(props)} />{:else}<DataViewsPagination {...read(props)} />{/if}{/each}</DataViews>
+<DataViews {provider} {messages}>{#each drawn as { part, props }, at (at)}{#if part === "Table"}<DataViewsTable {...read(props)} />{:else if part === "Filters"}<DataViewsFilters {...read(props)} />{:else if part === "Search"}<DataViewsSearch {...read(props)} />{:else}<DataViewsPagination {...read(props)} />{/if}{/each}</DataViews>
 
 <!-- @component
 The page a shared scenario asks for: a root around the parts it names, in
