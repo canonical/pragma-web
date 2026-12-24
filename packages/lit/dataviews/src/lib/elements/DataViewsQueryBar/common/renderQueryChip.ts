@@ -236,10 +236,12 @@ export default function renderQueryChip({
     isPartFocusable
       ? !disabled && isFault(part)
       : isRemoveFocusable && (isFault(part) || (isRefused && part === first));
-  const rove: PartContext["rove"] = (one) =>
-    isRoving && one !== undefined
-      ? { tabindex: one === tabStop ? "0" : "-1", control: one }
-      : { tabindex: nothing, control: one ?? nothing };
+  // In a toolbar one control is the tab stop, and a control with no id of
+  // its own is never it; in none, each control is a tab stop of its own.
+  const rove: PartContext["rove"] = (one) => ({
+    tabindex: isRoving ? (one === tabStop ? "0" : "-1") : nothing,
+    control: one ?? nothing,
+  });
   const readContext = (part: ChipSegment | ChipEntry): PartContext => ({
     descriptionId: spellDescriptionId(part),
     // Only a first segment that takes focus speaks the faults.

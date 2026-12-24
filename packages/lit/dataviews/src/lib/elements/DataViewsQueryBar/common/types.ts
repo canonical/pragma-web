@@ -69,7 +69,8 @@ export type QueryChipProps = {
   readonly id?: string | undefined;
   /** The whole clause in words, which names an interactive chip's group. */
   readonly label?: string | undefined;
-  readonly severity?: "error" | undefined;
+  /** Its tone; "error" is a refused clause's. */
+  readonly severity?: "information" | "warning" | "error" | undefined;
   /** Whether its parts read as one piece or as several. */
   readonly unity?: "separated" | "joined" | undefined;
   readonly disabled?: boolean | undefined;

@@ -68,6 +68,15 @@ describe("renderQueryChip", () => {
       "0",
     ]);
     expect(buttons[1]?.dataset.control).toBe("c:operator");
+    // A part with no id of its own is never the stop of a toolbar.
+    expect(
+      draw({
+        parts: [{ kind: "segment", key: "one", text: "one", onActivate }],
+        tabStop: "elsewhere",
+      })
+        .body?.querySelector("button")
+        ?.getAttribute("tabindex"),
+    ).toBe("-1");
     expect(buttons[1]?.getAttribute("aria-label")).toBe("is not");
     expect(onActivate).toHaveBeenCalledTimes(1);
   });
