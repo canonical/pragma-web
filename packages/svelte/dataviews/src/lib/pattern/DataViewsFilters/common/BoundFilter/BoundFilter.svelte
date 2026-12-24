@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Button } from "../../../../common/Button/index.js";
+  import adoptEdit from "../adoptEdit.js";
   import type { ControlOf, FilterCommands } from "../types.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/styles.css";
 
@@ -20,9 +21,21 @@
       .filter((describer) => describer !== null)
       .join(" "),
   );
+
+  /** Tell the machine what the field holds, and whether it reads at all. */
+  const report = (input: HTMLInputElement): void => {
+    filters.type(id, input.value, !input.validity.badInput);
+  };
+  // A number field hands a binding a number, and the others their text.
+  const number = adoptEdit<string | number | null, HTMLInputElement>(
+    () => control.value,
+    report,
+  );
+  const text = adoptEdit<string, HTMLInputElement>(() => control.value, report);
 </script>
 
-<div class="ds data-views-filters-bound"><label for={inputId} class="label">{control.label}</label><input id={inputId} data-control={id} class="input" type={control.type} min={control.min ?? undefined} max={control.max ?? undefined} step={control.type === "number" ? "any" : undefined} name={control.name ?? undefined} value={control.value} readonly={control.readOnly} aria-invalid={control.invalid} aria-describedby={describedBy || undefined} oninput={({ currentTarget }) => filters.type(id, currentTarget.value, !currentTarget.validity.badInput)} />{#if clear !== null}<Button type="button" importance="tertiary" class="clear" data-control={clear.id} onclick={() => filters.choose(clear.id)}>{clear.label}</Button>{/if}{#if hint !== null}<p id={hintId} class="hint">{hint}</p>{/if}<!-- Drawn even when empty, so a message appearing is announced. --><p id={feedbackId} class="feedback" role="status">{message}</p></div>
+<!-- Each field is bound, so what was typed before scripts started is kept; a binding needs the type written out, so each type has its own field, of which one is drawn. -->
+<div class="ds data-views-filters-bound"><label for={inputId} class="label">{control.label}</label>{#if control.type === "number"}<input type="number" step="any" id={inputId} data-control={id} class="input" min={control.min ?? undefined} max={control.max ?? undefined} name={control.name ?? undefined} readonly={control.readOnly} aria-invalid={control.invalid} aria-describedby={describedBy || undefined} bind:value={number.get, number.set} {@attach number.attach} />{:else if control.type === "date"}<input type="date" id={inputId} data-control={id} class="input" min={control.min ?? undefined} max={control.max ?? undefined} name={control.name ?? undefined} readonly={control.readOnly} aria-invalid={control.invalid} aria-describedby={describedBy || undefined} bind:value={text.get, text.set} {@attach text.attach} />{:else}<input type="text" id={inputId} data-control={id} class="input" min={control.min ?? undefined} max={control.max ?? undefined} name={control.name ?? undefined} readonly={control.readOnly} aria-invalid={control.invalid} aria-describedby={describedBy || undefined} bind:value={text.get, text.set} {@attach text.attach} />{/if}{#if clear !== null}<Button type="button" importance="tertiary" class="clear" data-control={clear.id} onclick={() => filters.choose(clear.id)}>{clear.label}</Button>{/if}{#if hint !== null}<p id={hintId} class="hint">{hint}</p>{/if}<!-- Drawn even when empty, so a message appearing is announced. --><p id={feedbackId} class="feedback" role="status">{message}</p></div>
 
 <!-- @component
 One bound of a number or date field: a native input carrying the schema's

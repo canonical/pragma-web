@@ -1,0 +1,52 @@
+import type { Attachment } from "svelte/attachments";
+
+/** What binds a control so that an edit made before scripts started is kept. */
+type Adoption<TValue, TControl extends HTMLElement> = {
+  /** The binding's getter: what the control shows. */
+  readonly get: () => TValue;
+  /** The binding's setter: the control holds another thing than it did. */
+  readonly set: (value: TValue) => void;
+  /** Makes the control known, and tells the machine of an edit it held. */
+  readonly attach: Attachment<TControl>;
+};
+
+/**
+ * Bind a control of the filters to the machine. Each edit is told to the
+ * machine from the control itself, since only the control says whether what
+ * it holds reads at all.
+ *
+ * A binding, where a plain attribute would not, keeps what a reader did to a
+ * control of a server's page before scripts started: it adopts what the
+ * control holds then, and the machine is told once the page stands as the
+ * server drew it.
+ *
+ * @param read - Reads what the state says the control shows.
+ * @param tell - Tells the machine what the control holds.
+ * @returns The getter and setter of the control's binding, and its attachment.
+ */
+export default function adoptEdit<TValue, TControl extends HTMLElement>(
+  read: () => TValue,
+  tell: (control: TControl) => void,
+): Adoption<TValue, TControl> {
+  /** What the control held as scripts started, until the machine is told. */
+  let adopted: { readonly value: TValue } | null = null;
+  /** The control, once it is on the page. */
+  let known: TControl | null = null;
+  return {
+    get: () => (adopted === null ? read() : adopted.value),
+    set: (value) => {
+      if (known === null) adopted = { value };
+      else tell(known);
+    },
+    attach: (control) => {
+      known = control;
+      if (adopted !== null) {
+        adopted = null;
+        tell(control);
+      }
+      return () => {
+        known = null;
+      };
+    },
+  };
+}
