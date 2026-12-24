@@ -2,7 +2,6 @@ import {
   type PaginationView,
   QUERY_KEYS,
   readPagination,
-  watchDestinations,
 } from "@canonical/dataviews-core/bindings";
 import {
   html,
@@ -12,7 +11,11 @@ import {
   unsafeCSS,
 } from "lit";
 import { property } from "lit/decorators.js";
+import followDestinations from "../../common/controllers/followDestinations.js";
 import PartElement from "../../common/elements/PartElement.js";
+import interceptSubmit from "../../common/forms/interceptSubmit.js";
+import renderHiddenFields from "../../common/forms/renderHiddenFields.js";
+import renderSubmit from "../../common/forms/renderSubmit.js";
 import {
   BASE,
   BUTTON,
@@ -42,11 +45,6 @@ const MOVES = [
 ] as const;
 
 type HiddenFields = NonNullable<PaginationView["forms"]>["page"];
-
-/** A form's own submission is the page's before scripts run, never after. */
-const interceptSubmit = (event: Event): void => {
-  event.preventDefault();
-};
 
 const readChosen = (event: Event): number =>
   Number((event.target as HTMLSelectElement).value);
@@ -99,15 +97,12 @@ export default class DataViewsPagination
     this,
     () => this.scope?.provider.store.result.state,
   );
-  private readonly destinations = new DataViewsValueController(this, () =>
-    this.readDestinations(),
-  );
-  private watched:
-    | {
-        readonly provider: unknown;
-        readonly channel: ReturnType<typeof watchDestinations>;
-      }
-    | undefined;
+
+  constructor() {
+    super();
+    followDestinations(this, () => this.scope?.provider);
+  }
+
   /** The way to another page that has the focus, which a drawing may disable. */
   private followed: HTMLElement | null = null;
 
@@ -218,17 +213,6 @@ export default class DataViewsPagination
     this.followed = null;
   };
 
-  private readDestinations() {
-    const provider = this.scope?.provider;
-    if (provider === undefined) {
-      return undefined;
-    }
-    if (this.watched?.provider !== provider) {
-      this.watched = { provider, channel: watchDestinations(provider) };
-    }
-    return this.watched.channel;
-  }
-
   /** One of the bar's forms: a GET form where it leads anywhere. */
   private renderForm({
     name,
@@ -248,15 +232,8 @@ export default class DataViewsPagination
       class=${linked ? name : `${name} scripted`}
       @submit=${interceptSubmit}
     >
-      ${content}${hidden.map(
-        (field) =>
-          html`<input type="hidden" name=${field.name} value=${field.value} />`,
-      )}${
-        linked
-          ? html`<button type="submit" class="ds button secondary submit"
-              ><span class="label">${submit}</span></button
-            >`
-          : nothing
+      ${content}${renderHiddenFields(hidden)}${
+        linked ? renderSubmit(submit) : nothing
       }
     </form>`;
   }
