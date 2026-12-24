@@ -9,7 +9,9 @@ export type { FixtureProvider } from "./fixtures/index.js";
 export {
   columns,
   createFixtureProvider,
+  createPrototypesProvider,
   MachinesPage,
+  PrototypesPage,
   QueryPage,
   rows,
   ScopeProbe,

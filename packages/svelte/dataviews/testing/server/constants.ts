@@ -12,4 +12,5 @@ export const SERVER_PAGES = {
   renderPage: "testing/scenarios/renderPage.ts",
   renderMachinesPage: "testing/fixtures/renderMachinesPage.ts",
   renderQueryPage: "testing/fixtures/renderQueryPage.ts",
+  renderPrototypesPage: "testing/fixtures/renderPrototypesPage.ts",
 } as const;
