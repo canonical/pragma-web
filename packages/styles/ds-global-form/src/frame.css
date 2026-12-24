@@ -393,6 +393,15 @@
     box-shadow: 0 0 0 1px var(--form-focus-ring-color-error);
   }
 
+  /* Forced colours drop the focus ring's shadow and replace its border colour:
+     an outline takes their place, for a field in error too. */
+  @media (forced-colors: active) {
+    .ds.input.chrome:focus-visible,
+    .ds.input.chrome:focus-within {
+      outline: var(--dimension-stroke-thickness-large) solid Highlight;
+    }
+  }
+
   /* ── .ds.form — form as subgrid ───────────────────────────────────── */
   .ds.form {
     display: grid;

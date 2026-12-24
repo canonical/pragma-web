@@ -133,4 +133,26 @@
       }
     }
   }
+
+  /* Forced colours replace the glyph's paint with the box's own and drop the
+     ring's shadow: the glyph takes the text colour, muted while disabled, and
+     the ring becomes an outline. */
+  @media (forced-colors: active) {
+    .ds.form-checkbox {
+      &:checked::before,
+      &:indeterminate::before {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      &:checked:disabled::before,
+      &:indeterminate:disabled::before {
+        background-color: GrayText;
+      }
+
+      &:focus-visible {
+        outline: var(--dimension-stroke-thickness-large) solid Highlight;
+      }
+    }
+  }
 }
