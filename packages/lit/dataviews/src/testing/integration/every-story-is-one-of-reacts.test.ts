@@ -14,6 +14,7 @@ const WHOLE = [
   "patterns-dataviews-controls-querybar",
   "patterns-dataviews-controls-filters--",
   "patterns-dataviews-controls-search--",
+  "patterns-dataviews-controls-sortpanel--",
   "patterns-dataviews-controls-pagination--",
 ];
 
