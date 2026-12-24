@@ -35,5 +35,12 @@
     &::-webkit-search-decoration {
       appearance: none;
     }
+
+    /* WebKit draws its control whatever its appearance, so it is made clear
+       and takes no press. Its room stays, as every engine keeps it. */
+    &::-webkit-search-cancel-button {
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 }
