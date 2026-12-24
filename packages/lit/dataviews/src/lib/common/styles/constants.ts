@@ -5,6 +5,7 @@
  * written here.
  */
 
+import anticipationSheet from "@canonical/design-tokens/dist/modifiers.anticipation.css?inline";
 import importanceSheet from "@canonical/design-tokens/dist/modifiers.importance.css?inline";
 import severitySheet from "@canonical/design-tokens/dist/modifiers.severity.css?inline";
 import surfaceSheet from "@canonical/design-tokens/dist/modifiers.surface.css?inline";
@@ -85,6 +86,9 @@ export const LAYERS = unsafeCSS(layersSheet);
 export const BASE = [
   elementsSheet,
   surfaceSheet,
+  // Before the shims below, as the design system orders them: on a
+  // destructive control the shims then read the anticipation's colours.
+  anticipationSheet,
   severitySheet,
   importanceSheet,
   severityIconSheet,
