@@ -1,0 +1,19 @@
+{
+  "extends": "@canonical/typescript-config-lit",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "noUncheckedSideEffectImports": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "testing/**/*.ts",
+    ".storybook/*.ts",
+    "vitest.config.ts"
+  ],
+  "exclude": ["src/examples/unregistered"]
+}
