@@ -1,4 +1,5 @@
 import {
+  createActionRunner,
   createDataViewsProvider,
   createSavedViews,
 } from "@canonical/dataviews-core";
@@ -24,9 +25,12 @@ export default function createStoryProvider({
   facets,
   store,
 }: MachineProviderConfig = {}): MachineProvider {
+  const made = source();
   const provider = createDataViewsProvider({
     collection: machineCollection,
-    source: source(),
+    source: made,
+    // A source that runs actions is given the runner that calls it.
+    ...(made.runAction === undefined ? {} : { actions: createActionRunner }),
     ...(navigation === undefined ? {} : { navigation: navigation() }),
     ...(query === undefined ? {} : { initialState: { query } }),
     ...(facets === undefined ? {} : { facets }),
