@@ -94,7 +94,8 @@
     "check:ts:unregistered": "tsc --noEmit -p src/examples/unregistered",
     "check:webarchitect": "webarchitect library",
     "storybook": "storybook dev -p 6012 --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:keyboard": "playwright test --config testing/playwright.config.ts"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",
@@ -120,6 +121,7 @@
     "@types/node": "^26.0.0",
     "axe-core": "^4.11.1",
     "jsdom": "^31.0.0",
+    "playwright": "^1.61.1",
     "storybook": "^11.0.7",
     "typescript": "~6.0.3",
     "vite": "^8.0.1",
