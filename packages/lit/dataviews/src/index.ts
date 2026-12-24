@@ -1,6 +1,8 @@
 /**
  * Lit bindings for `@canonical/dataviews-core`: the columns a table shows, the
- * controllers and the directive that read the root, and every type.
+ * controllers and the directive that read the root, and the types of each
+ * element and of its properties. The types of virtualization come from its own
+ * entry, `@canonical/dataviews-lit/virtualization`.
  *
  * This entry registers no element, so its element names are types. An element
  * is registered by importing its own entry, `@canonical/dataviews-lit/<Name>`,

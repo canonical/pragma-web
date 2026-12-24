@@ -37,7 +37,7 @@ export const page = html`<ds-data-views .provider=${provider}>
 
 | Entry | Holds |
 | --- | --- |
-| `.` | `createColumns`, `DataViewsController`, `DataViewsValueController`, `DataViewsResetController`, `observe` and every type; it registers no element and types no tag |
+| `.` | `createColumns`, `DataViewsController`, `DataViewsValueController`, `DataViewsResetController`, `observe`, and the types of the columns, of each element and of its properties; it registers no element and types no tag. The types of virtualization come from `./virtualization` |
 | `./DataViews` | `ds-data-views`, the root: one provider and its words in reach of the parts inside it, and one live region |
 | `./DataViewsTable` | `ds-data-views-table`, with its headings, their menus, the handles on their edges, and its rows |
 | `./DataViewsPagination` | `ds-data-views-pagination` |
@@ -85,8 +85,13 @@ A server's element has its markup and none of its properties: a provider, a tabl
   import "@lit-labs/ssr-client/lit-element-hydrate-support.js";
   import { hydrate } from "@lit-labs/ssr-client";
 
-  const { renderPage } = await import("./page.js");
+  // The page's own module, loaded after the support because it loads Lit: the
+  // template the server rendered, and a provider in the state it had there.
+  const { provider, renderPage } = await import("./page.js");
   const container = document.querySelector("main");
+  if (container === null) {
+    throw new Error("the server's page has no main element");
+  }
   hydrate(renderPage(provider), container);
   for (const element of container.querySelectorAll("[defer-hydration]")) {
     element.removeAttribute("defer-hydration");
@@ -138,7 +143,7 @@ Their stories are the twins of React's, under React's titles: `patterns/DataView
 ## Checks
 
 - `bun run build` writes `dist/esm`, one module for each source file, with Lit and the core left to the application, and `dist/types`.
-- `bun run check` formats, compiles the sources and every example, where each refused example fails without its `@ts-expect-error`, and runs `webarchitect library`.
+- `bun run check` checks the formatting and writes nothing (`bun run check:fix` writes it), compiles the sources and every example, where each refused example fails without its `@ts-expect-error`, and runs `webarchitect library`.
 - `bun run test` runs two projects. `server` runs the `*.ssr.test.ts` files in Node, with Lit's build for a server. `page` runs the others in a DOM, with Lit's build for a browser, and every shared scenario, none skipped.
 - `bun run storybook` and `bun run build:storybook` run the package's Storybook. Its stories and pages carry the ids of React's, and a test compares the two lists: it fails for any story or page that one of them lacks.
 - `bun run test:keyboard` runs the core's keyboard walks in Chromium against the built Storybook: `bun run build:storybook` first. A Chromium other than Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names one. Every walk of the `chromium` project passes, 180 of them: those of every part drawn here, a server's page in a story's frame included, and those over the prototypes: the four walks of the cards' checkboxes, of the choice between table and cards, of the chart's counts beside the filters and of the choice between a chart and its table, and the walk that reaches every control of each of their stories. None of the `js-off` project's fourteen walks passes yet, all of them over the query bar: each asks a story for a server's page at an address of its choosing and follows its links and forms, and a story's frame holds the markup of the addresses drawn as Storybook was built.
