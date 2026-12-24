@@ -48,7 +48,11 @@ import composeMessage from "../../common/templates/composeMessage.js";
 import renderAnnouncer from "../../common/templates/renderAnnouncer.js";
 import DataViewsValueController from "../../controllers/DataViewsValueController.js";
 import type { Renderable } from "../../types.js";
-import type { DataTableVirtualization } from "../../virtualization/index.js";
+import { VIRTUALIZED } from "../../virtualization/constants.js";
+import type {
+  DataTableVirtualization,
+  VirtualBody,
+} from "../../virtualization/types.js";
 import ColumnResizeController from "./common/ColumnResizeController.js";
 import renderHeaderCell from "./common/renderHeaderCell.js";
 import renderRow from "./common/renderRow.js";
@@ -205,6 +209,10 @@ export default class DataViewsTable
   private hasTabStop: boolean | undefined;
   private watched: HTMLElement | null = null;
   private stopWatching: (() => void) | undefined;
+  /** The body of the descriptor in force: made once for each descriptor. */
+  private virtual:
+    | { readonly of: DataTableVirtualization; readonly body: VirtualBody }
+    | undefined;
   /** The reason shown as a popover, by the heading it stands under. */
   private readonly shownReasons = new WeakSet<HTMLElement>();
 
@@ -310,17 +318,34 @@ export default class DataViewsTable
       sort.state.get().linked &&
       (this.settings || headings.some(({ sortable }) => sortable));
     const { template } = this.geometry;
+    const virtual = this.readVirtualBody();
+    // A table that leaves rows out says how many there are, and where each
+    // one it draws stands among them.
+    const mounted = virtual?.read(entries, {
+      model: result.rows,
+      tracks: template,
+    });
+    const padding = [
+      mounted?.before ? `padding-block-start: ${mounted.before}px` : undefined,
+      mounted?.after ? `padding-block-end: ${mounted.after}px` : undefined,
+    ].filter(Boolean);
     return html`<div class=${componentCssClassName}>
       <table
         part="table"
-        class=${tableCssClassName}
+        class=${
+          // A virtualized table is its own bounded scroll viewport.
+          mounted === undefined
+            ? tableCssClassName
+            : `${tableCssClassName} bounded`
+        }
         tabindex=${(this.hasTabStop ?? hasLinks) ? "-1" : "0"}
         style=${template === undefined ? nothing : `--data-table-columns: ${template}`}
         aria-label=${this.label}
         aria-busy=${String(result.pendingRequestId !== null)}
+        aria-rowcount=${mounted === undefined ? nothing : entries.length + 1}
       >
         <thead class="header">
-          <tr class="row">
+          <tr class="row" aria-rowindex=${mounted === undefined ? nothing : "1"}>
             ${this.selectable ? renderSelectAllCell(view) : nothing}${repeat(
               headings,
               ({ column }) => column.id,
@@ -328,15 +353,30 @@ export default class DataViewsTable
             )}${this.settings ? this.renderSettingsCell() : nothing}
           </tr>
         </thead>
-        <tbody class="ds data-table-body">
-          ${repeat(
-            entries,
-            ({ id }) => id,
-            (entry) =>
-              entry.kind === "status"
-                ? renderStatusRow(view, entry.status)
-                : renderRow(view, entry.rowId, entry.index),
-          )}
+        <tbody
+          class="ds data-table-body"
+          aria-busy=${mounted === undefined ? nothing : String(mounted.measuring)}
+          style=${padding.length === 0 ? nothing : padding.join("; ")}
+        >
+          ${
+            mounted === undefined
+              ? repeat(
+                  entries,
+                  ({ id }) => id,
+                  (entry) =>
+                    entry.kind === "status"
+                      ? renderStatusRow(view, entry.status)
+                      : renderRow(view, entry.rowId, entry.index),
+                )
+              : repeat(
+                  mounted.rows,
+                  ({ entry }) => entry.id,
+                  ({ entry, gap }) =>
+                    entry.kind === "status"
+                      ? renderStatusRow(view, entry.status, entry.index)
+                      : renderRow(view, entry.rowId, entry.index, { gap }),
+                )
+          }
         </tbody>
       </table>
       ${this.isOwnRoot ? renderAnnouncer(this.said.value ?? []) : nothing}
@@ -398,6 +438,29 @@ export default class DataViewsTable
     };
     this.config = config;
     return config;
+  }
+
+  /**
+   * The virtual body of the descriptor the table holds: the descriptor
+   * brings its implementation, of which the table itself loads nothing.
+   */
+  private readVirtualBody(): VirtualBody | undefined {
+    const { virtualization } = this;
+    if (this.virtual?.of !== virtualization) {
+      this.virtual?.body.release();
+      this.virtual =
+        virtualization === undefined
+          ? undefined
+          : {
+              of: virtualization,
+              body: virtualization[VIRTUALIZED].createBody({
+                host: this,
+                readBody: () => this.renderRoot.querySelector("tbody"),
+                isScripted: () => this.scripted,
+              }),
+            };
+    }
+    return this.virtual?.body;
   }
 
   /** What the settings menu reads: the same object until it changes. */

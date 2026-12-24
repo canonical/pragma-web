@@ -16,6 +16,7 @@ import {
   flushUpdates,
 } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
+import { virtualizeRows } from "../../lib/virtualization/index.js";
 import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsActionBar/index.js";
@@ -242,6 +243,20 @@ describe("the parts have no axe violations", () => {
 
     await expectNoAxeViolations(page);
     root?.querySelector("dialog")?.close();
+  });
+
+  it("stays accessible as a virtualized table, which says how many rows there are", async () => {
+    const page = drawPage(
+      html`<ds-data-views-table
+        label="Machines"
+        selectable
+        .provider=${createStoryProvider()}
+        .columns=${columns}
+        .virtualization=${virtualizeRows({ estimatedRowHeight: 24 })}
+      ></ds-data-views-table>`,
+    );
+
+    await expectNoAxeViolations(page);
   });
 
   it("draws an accessible sort panel, with terms and with none", async () => {

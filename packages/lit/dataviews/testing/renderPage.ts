@@ -18,6 +18,10 @@ import {
   createColumns,
   type DataViewsQueryBarProps as QueryBarProps,
 } from "../src/index.js";
+import {
+  type DataTableVirtualization,
+  virtualizeRows,
+} from "../src/lib/virtualization/index.js";
 
 /** The page a scenario asks for. */
 export type PageSetup = Parameters<Parameters<Scenario["run"]>[0]>[0];
@@ -72,6 +76,24 @@ const declareColumns = (
   return made;
 };
 
+/**
+ * One descriptor for each table that asks for one, made where the page is
+ * drawn: a server's half of the page holds a copy of the package of its own.
+ */
+const virtualized = new WeakMap<object, DataTableVirtualization>();
+
+const readVirtualization = (
+  part: Part,
+  estimatedRowHeight: number | undefined,
+): DataTableVirtualization | undefined => {
+  if (estimatedRowHeight === undefined) {
+    return undefined;
+  }
+  const held = virtualized.get(part) ?? virtualizeRows({ estimatedRowHeight });
+  virtualized.set(part, held);
+  return held;
+};
+
 const renderPart = (
   part: Part,
   root: PageSetup["provider"],
@@ -84,8 +106,19 @@ const renderPart = (
   switch (part.part) {
     case "Table": {
       // The one place where a scenario's data becomes a table's properties.
-      const { columns, id, label, provider, selectable, settings } = part as {
+      // No scenario asks for `estimatedRowHeight`: the package's own tests do,
+      // of a table that mounts only the rows near its viewport.
+      const {
+        columns,
+        estimatedRowHeight,
+        id,
+        label,
+        provider,
+        selectable,
+        settings,
+      } = part as {
         readonly columns?: Columns["columns"];
+        readonly estimatedRowHeight?: number;
         readonly id?: string;
         readonly label?: string;
         readonly provider?: PageSetup["provider"];
@@ -98,6 +131,7 @@ const renderPart = (
         ?selectable=${selectable === true}
         ?settings=${settings === true}
         .provider=${provider}
+        .virtualization=${readVirtualization(part, estimatedRowHeight)}
         .columns=${
           columns === undefined
             ? undefined

@@ -31,6 +31,7 @@ export default async function buildServerPage(): Promise<void> {
         "@canonical/dataviews-core",
         "@canonical/dataviews-core/bindings",
         "@canonical/dataviews-core/focus",
+        "@canonical/dataviews-core/virtualization",
       ],
     },
   });

@@ -50,6 +50,7 @@ describe("entries register their own tag", () => {
   it("registers nothing from the root, and one tag from each element's entry", async () => {
     await import("../../index.js");
     await import("../../lib/server/index.js");
+    await import("../../lib/virtualization/index.js");
     expect(listDefined()).toEqual([]);
 
     for (const [at, [load]] of ENTRIES.entries()) {

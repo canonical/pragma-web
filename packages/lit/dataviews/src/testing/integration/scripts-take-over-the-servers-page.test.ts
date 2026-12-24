@@ -281,6 +281,33 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it("takes over a virtualized table: the server's rows, then only those near the viewport", async () => {
+    installFakeClock("every");
+    const { driver, table } = mount(
+      [
+        {
+          part: "Table",
+          label: "Machines",
+          estimatedRowHeight: 24,
+          columns: [{ field: "name", rowHeader: true }],
+        },
+      ],
+      "page=1&size=12",
+    );
+    const row = table.querySelector("tbody tr");
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(12);
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(table.querySelector("tbody tr")).toBe(row);
+    expect(table.querySelector("table")?.getAttribute("aria-rowcount")).toBe(
+      "13",
+    );
+    expect(row?.getAttribute("aria-rowindex")).toBe("2");
+    driver.dispose();
+  });
+
   it("refuses a server's page that differs from its first drawing, in an attribute too", () => {
     installFakeClock("every");
     const { driver, table } = mount();

@@ -62,7 +62,8 @@
       "import": "./dist/esm/lib/server/index.js"
     },
     "./virtualization": {
-      "types": "./dist/types/lib/virtualization/index.d.ts"
+      "types": "./dist/types/lib/virtualization/index.d.ts",
+      "import": "./dist/esm/lib/virtualization/index.js"
     }
   },
   "files": [

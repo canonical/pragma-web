@@ -4,6 +4,7 @@ import vm from "node:vm";
 import * as core from "@canonical/dataviews-core";
 import * as bindings from "@canonical/dataviews-core/bindings";
 import * as focus from "@canonical/dataviews-core/focus";
+import * as virtualization from "@canonical/dataviews-core/virtualization";
 import { SERVER_PAGE } from "./buildServerPage.js";
 import type { PageSetup } from "./renderPage.js";
 
@@ -12,6 +13,7 @@ const SHARED: Readonly<Record<string, object>> = {
   "@canonical/dataviews-core": core,
   "@canonical/dataviews-core/bindings": bindings,
   "@canonical/dataviews-core/focus": focus,
+  "@canonical/dataviews-core/virtualization": virtualization,
 };
 
 const requireBuiltIn = createRequire(import.meta.url);

@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createStoryProvider } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
+import { virtualizeRows } from "../../lib/virtualization/index.js";
 import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsActionBar/index.js";
@@ -365,6 +366,31 @@ describe("a server draws the page", () => {
         ),
       ),
     ).toThrow(/views/);
+  });
+
+  it("draws every row of a virtualized table, each with its place, for a reader without scripts", () => {
+    const table = readRoot(
+      collectResultSync(
+        render(
+          html`<ds-data-views-table
+            label="Machines"
+            .provider=${createStoryProvider({ query: "page=1&size=5" })}
+            .columns=${columns}
+            .virtualization=${virtualizeRows({ estimatedRowHeight: 24 })}
+          ></ds-data-views-table>`,
+        ),
+      ),
+      "ds-data-views-table",
+    );
+
+    expect(table).toMatch(/<table[^>]*class="table dense bounded"/);
+    expect(table).toMatch(/<table[^>]*aria-rowcount="6"/);
+    expect(table.match(/class="ds data-table-row"/g)).toHaveLength(5);
+    expect(table.match(/aria-rowindex="\d"/g)).toEqual(
+      [1, 2, 3, 4, 5, 6].map((place) => `aria-rowindex="${place}"`),
+    );
+    expect(table).toMatch(/<tbody[^>]*aria-busy="false"/);
+    expect(table).not.toContain("padding-block");
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {
