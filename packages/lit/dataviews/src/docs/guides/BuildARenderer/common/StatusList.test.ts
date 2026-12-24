@@ -9,7 +9,7 @@ import {
   createMachineProvider,
   type Machine,
 } from "@canonical/dataviews-core/testing";
-import { html } from "lit";
+import { html, render } from "lit";
 import { describe, expect, it } from "vitest";
 import {
   drawPage,
@@ -37,15 +37,15 @@ const drawList = async ({
   readonly labels?: DataViewsLabels;
 } = {}) => {
   const { provider, source } = createMachineProvider();
-  const page = drawPage(
+  const renderList = (given: typeof provider | undefined) =>
     html`<docs-status-list
       label="Machines"
-      .provider=${provider}
+      .provider=${given}
       .nameRecord=${({ name }: Machine) => name}
       .messages=${messages}
       .labels=${labels}
-    ></docs-status-list>`,
-  );
+    ></docs-status-list>`;
+  const page = drawPage(renderList(provider));
   await settlePage(page);
   const region = page
     .querySelector("docs-status-list")
@@ -53,6 +53,12 @@ const drawList = async ({
   if (region == null) throw new Error("expected the list's region");
   return {
     provider,
+    source,
+    root: region.getRootNode() as ShadowRoot,
+    give: async (given: typeof provider | undefined) => {
+      render(renderList(given), page);
+      await settlePage(page);
+    },
     deliver: (delivery: SourceDelivery<Machine>) => {
       source.readLatest().deliver(delivery);
       flushUpdates(page);
@@ -107,5 +113,19 @@ describe("docs-status-list", () => {
       "These items could not be refreshed: offline.",
     );
     expect(list.readNames()).toEqual(["alpha"]);
+  });
+
+  it("leaves a provider taken away, with its rows, and follows it once it is back", async () => {
+    const list = await drawList();
+    list.deliver(arrival);
+
+    await list.give(undefined);
+    expect(list.source.readLatest().releases).toBe(1);
+    expect(list.root.querySelector("section")).toBeNull();
+
+    await list.give(list.provider);
+    expect(list.source.calls).toHaveLength(2);
+    list.deliver(arrival);
+    expect(list.root.querySelector("li")?.textContent).toBe("alpha");
   });
 });

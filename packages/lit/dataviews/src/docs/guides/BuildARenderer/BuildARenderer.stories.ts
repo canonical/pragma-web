@@ -9,6 +9,7 @@ import {
 } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
+import { useMemo } from "storybook/preview-api";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { createColumns } from "../../../index.js";
 import "../../../lib/elements/DataViewsPagination/index.js";
@@ -23,10 +24,10 @@ import {
   type StoryWords,
   useStoryProvider,
 } from "../../../storybook/index.js";
-import "./common/ConnectedRecordList.js";
-import "./common/PlainList.js";
-import "./common/RecordList.js";
-import "./common/StatusList.js";
+import ConnectedRecordList from "./common/ConnectedRecordList.js";
+import PlainList from "./common/PlainList.js";
+import RecordList from "./common/RecordList.js";
+import StatusList from "./common/StatusList.js";
 
 const meta = {
   title: "Documentation/Guides/Build your own renderer",
@@ -44,6 +45,19 @@ type Story = StoryObj<StoryWords>;
 
 /** A machine, as the tutorial's lists name it. */
 const nameMachine = (machine: Machine): string => machine.name;
+
+/**
+ * One of the guide's own elements, made once for the story and handed its
+ * properties each time the story is drawn.
+ */
+const useList = <TList extends HTMLElement>(
+  List: new () => TList,
+  properties: Partial<TList>,
+): TList =>
+  Object.assign(
+    useMemo(() => new List(), []),
+    properties,
+  );
 
 /** A source that refuses every ordering while its index rebuilds. */
 const createRebuildingSource = (): Source<Machine> => {
@@ -64,11 +78,11 @@ const createRebuildingSource = (): Source<Machine> => {
 export const APlainList: Story = {
   name: "A plain list",
   render: () =>
-    html`<docs-plain-list
-      label="Machines"
-      .provider=${useStoryProvider({ query: "page=1&size=5" })}
-      .nameRecord=${nameMachine}
-    ></docs-plain-list>`,
+    html`${useList(PlainList, {
+      label: "Machines",
+      provider: useStoryProvider({ query: "page=1&size=5" }),
+      nameRecord: nameMachine,
+    })}`,
 };
 
 /** The second step's list, over a source that puts it in one status. */
@@ -78,12 +92,12 @@ const renderStatus =
     query = "page=1&size=5",
   ): NonNullable<Story["render"]> =>
   ({ messages }) =>
-    html`<docs-status-list
-      label="Machines"
-      .provider=${useStoryProvider({ source, query })}
-      .nameRecord=${nameMachine}
-      .messages=${messages}
-    ></docs-status-list>`;
+    html`${useList(StatusList, {
+      label: "Machines",
+      provider: useStoryProvider({ source, query }),
+      nameRecord: nameMachine,
+      messages,
+    })}`;
 
 /** Step 2: the source has not answered yet, so the list says it is loading. */
 export const StatusLoading: Story = {
@@ -115,14 +129,14 @@ const renderSelectable =
     source: () => Source<Machine> = createMachineSource,
   ): NonNullable<Story["render"]> =>
   ({ messages }) =>
-    html`<docs-record-list
-      label="Machines"
-      selectable
-      .provider=${useStoryProvider({ source, query: "page=1&size=5" })}
-      .nameRecord=${nameMachine}
-      .sortBy=${{ field: "name", label: "Sort by host" }}
-      .messages=${messages}
-    ></docs-record-list>`;
+    html`${useList(RecordList, {
+      label: "Machines",
+      selectable: true,
+      provider: useStoryProvider({ source, query: "page=1&size=5" }),
+      nameRecord: nameMachine,
+      sortBy: { field: "name", label: "Sort by host" },
+      messages,
+    })}`;
 
 /** Step 3: a checkbox per record, and a sort the source can run. */
 export const SelectionAndSort: Story = {
@@ -179,13 +193,12 @@ export const ConnectedTwin: Story = {
   // The twin takes its words itself, as the standalone list does.
   render: ({ messages }) =>
     html`<ds-data-views-search label="Search machines"></ds-data-views-search
-      ><docs-connected-record-list
-        label="Machines"
-        selectable
-        .nameRecord=${nameMachine}
-        .messages=${messages}
-      ></docs-connected-record-list
-      ><ds-data-views-table
+      >${useList(ConnectedRecordList, {
+        label: "Machines",
+        selectable: true,
+        nameRecord: nameMachine,
+        messages,
+      })}<ds-data-views-table
         label="Machine table"
         selectable
         .columns=${columns}

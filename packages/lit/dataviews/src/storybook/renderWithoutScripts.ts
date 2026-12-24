@@ -14,6 +14,10 @@ const spellPageStyles = (): string =>
     )
     .join("\n");
 
+/** Spell a text as markup. */
+const spellText = (text: string): string =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+
 /**
  * What the frame's browser says of scripting. "disabled" is a browser with
  * scripting off: the stylesheets show a form's submit and hide what waits
@@ -34,8 +38,12 @@ const SANDBOX: Readonly<Record<Scripting, string>> = {
  * shadow root stays as the server sent it. The frame takes this page's
  * stylesheets and its colour scheme. Story-only.
  *
+ * Storybook's accessibility addon looks inside no frame, whatever its sandbox
+ * allows, and passes the story. The `frames` project of
+ * `testing/playwright.config.ts` checks the page the frame holds.
+ *
  * @param markup - What the server sent for the page.
- * @param title - The frame's name.
+ * @param title - The frame's name, and its document's.
  * @param scripting - What the frame's browser says of scripting: off, by
  * default, or on with nothing started yet.
  * @returns The frame.
@@ -47,7 +55,7 @@ export default function renderWithoutScripts(
 ): TemplateResult {
   const page = `<!doctype html>
 <html class="${document.documentElement.className}" lang="en">
-  <head>${spellPageStyles()}</head>
+  <head><title>${spellText(title)}</title>${spellPageStyles()}</head>
   <body style="margin: 0; padding: 0"><div class="app">${markup}</div></body>
 </html>`;
   return html`<iframe

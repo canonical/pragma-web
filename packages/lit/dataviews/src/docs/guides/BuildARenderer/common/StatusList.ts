@@ -66,7 +66,10 @@ export default class StatusList extends LitElement implements StatusListProps {
   }
 
   protected override shouldUpdate(): boolean {
-    return this.provider !== undefined && this.nameRecord !== undefined;
+    return (
+      this.hasUpdated ||
+      (this.provider !== undefined && this.nameRecord !== undefined)
+    );
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {

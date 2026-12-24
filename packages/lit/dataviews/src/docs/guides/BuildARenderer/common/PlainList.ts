@@ -38,9 +38,16 @@ export default class PlainList extends LitElement implements PlainListProps {
     new ObserveController(this, () => this.provider);
   }
 
-  /** Until the page has set both, the list waits, and leaves a server's markup. */
+  /**
+   * Until the page has set both, the list waits, and leaves a server's markup.
+   * One that has drawn and loses its provider is drawn once more, empty, and
+   * the provider is let go.
+   */
   protected override shouldUpdate(): boolean {
-    return this.provider !== undefined && this.nameRecord !== undefined;
+    return (
+      this.hasUpdated ||
+      (this.provider !== undefined && this.nameRecord !== undefined)
+    );
   }
 
   protected override render(): TemplateResult | typeof nothing {

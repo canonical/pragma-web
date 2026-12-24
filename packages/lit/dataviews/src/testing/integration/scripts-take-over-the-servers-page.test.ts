@@ -222,6 +222,87 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  /** The bar's Filters disclosure as a server draws it, opened by a reader. */
+  const openDisclosure = () => {
+    const bar = document.querySelector("ds-data-views-query-bar")?.shadowRoot;
+    const disclosure = bar?.querySelector<HTMLDetailsElement>(
+      ".ds.data-views-query-bar-filters-disclosure",
+    );
+    if (bar == null || disclosure == null) {
+      throw new Error("expected the bar's Filters disclosure");
+    }
+    disclosure.open = true;
+    return { bar, disclosure };
+  };
+
+  it.each([
+    { field: "checkbox", selector: "input[type=checkbox]" },
+    { field: "text field", selector: "input[type=text]" },
+  ])(
+    "hands the focus in a $field of the bar's Filters disclosure, which goes, to the bar's entry",
+    async ({ selector }) => {
+      installFakeClock("every");
+      // The entry offers its suggestions as it takes the focus.
+      const uninstall = installPopoverStandIn();
+      const { driver } = mount([{ part: "QueryBar" }, ...PARTS]);
+      const { bar, disclosure } = openDisclosure();
+      const control = disclosure.querySelector<HTMLInputElement>(selector);
+      if (control === null) throw new Error(`expected ${selector}`);
+      control.focus();
+      expect(bar.activeElement).toBe(control);
+
+      driver.hydrate();
+      await driver.settle();
+
+      expect(disclosure.isConnected).toBe(false);
+      expect(bar.activeElement?.getAttribute("data-control")).toBe("entry");
+      driver.dispose();
+      uninstall();
+    },
+  );
+
+  it("drops what was typed in the bar's Filters disclosure and not sent, where the filters part applies the same text", async () => {
+    installFakeClock("every");
+    const type = (form: ParentNode | null | undefined): void => {
+      const field = form?.querySelector<HTMLInputElement>(
+        "input[name=region__contains]",
+      );
+      if (field == null) throw new Error("expected the field of a region");
+      field.value = "east";
+    };
+    const query = "page=1&size=5";
+    const first = createAddress(query);
+    const { driver: bar } = mount(
+      [{ part: "QueryBar" }, ...PARTS],
+      query,
+      first,
+    );
+    const { disclosure } = openDisclosure();
+    type(disclosure);
+
+    bar.hydrate();
+    await bar.settle();
+
+    expect(disclosure.isConnected).toBe(false);
+    expect(first.read().get("region__contains")).toBeNull();
+    expect(bar.list("row")).toHaveLength(6);
+    bar.dispose();
+
+    const second = createAddress(query);
+    const { driver: filters } = mount(
+      [{ part: "Filters", primary: ["region"] }, ...PARTS],
+      query,
+      second,
+    );
+    type(document.querySelector("ds-data-views-filters")?.shadowRoot);
+
+    filters.hydrate();
+    await filters.settle();
+
+    expect(second.read().get("region__contains")).toBe("east");
+    filters.dispose();
+  });
+
   it("takes over the sort panel: its links become buttons under the focus", async () => {
     installFakeClock("every");
     const { driver } = mount(
