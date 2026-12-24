@@ -1,3 +1,4 @@
+export { default as adoptEdit } from "./adoptEdit.js";
 export { default as readChannel } from "./readChannel.js";
 export { default as scriptedContext } from "./scriptedContext.js";
 export type { HeldMachine, MachineScope } from "./types.js";

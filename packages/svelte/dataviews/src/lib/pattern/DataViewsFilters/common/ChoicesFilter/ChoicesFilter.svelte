@@ -1,5 +1,5 @@
 <script lang="ts">
-  import adoptEdit from "../adoptEdit.js";
+  import { adoptEdit } from "../../../../reactivity/index.js";
   import { FilterAction } from "../FilterAction/index.js";
   import type { ControlOf, FilterCommands } from "../types.js";
 

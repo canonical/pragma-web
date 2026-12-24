@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button } from "../../../../common/Button/index.js";
-  import adoptEdit from "../adoptEdit.js";
+  import { adoptEdit } from "../../../../reactivity/index.js";
   import type { ControlOf, FilterCommands } from "../types.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/styles.css";
 

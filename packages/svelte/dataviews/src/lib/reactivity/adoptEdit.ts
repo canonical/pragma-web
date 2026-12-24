@@ -11,7 +11,7 @@ type Adoption<TValue, TControl extends HTMLElement> = {
 };
 
 /**
- * Bind a control of the filters to the machine. Each edit is told to the
+ * Bind a control to the machine it edits. Each edit is told to the
  * machine from the control itself, since only the control says whether what
  * it holds reads at all.
  *
