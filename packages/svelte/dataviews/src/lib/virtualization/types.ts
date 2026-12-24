@@ -27,7 +27,10 @@ export type VirtualBodyProps = {
   /** The column tracks drawn: other tracks outdate every height. */
   readonly tracks: string | undefined;
   readonly estimatedRowHeight: number;
-  /** Whether scripts have taken over: false draws every row, as a server does. */
+  /**
+   * Whether scripts have taken over: until then, a body that may stand over a
+   * server's page draws every row, as the server does.
+   */
   readonly scripted: boolean;
 };
 

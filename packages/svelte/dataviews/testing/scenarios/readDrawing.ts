@@ -58,7 +58,7 @@ const readNode = (node: Node): string => {
  * @param root - The element that holds the page.
  * @returns The page, as text to compare.
  */
-export default function readDrawing(root: Element): string {
+export default function readDrawing(root: ParentNode): string {
   const seen = new Map<string, string>();
   return Array.from(root.childNodes, readNode)
     .join("")

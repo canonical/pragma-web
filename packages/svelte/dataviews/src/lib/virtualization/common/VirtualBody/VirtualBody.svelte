@@ -1,7 +1,7 @@
 <script lang="ts">
   import { assertInvariant } from "@canonical/dataviews-core/bindings";
   import { createVirtualRows } from "@canonical/dataviews-core/virtualization";
-  import { untrack } from "svelte";
+  import { createRawSnippet, untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { readChannel } from "../../../reactivity/index.js";
   import type { VirtualBodyProps } from "../../types.js";
@@ -35,10 +35,26 @@
 
   /** Counts the drawings asked for by the rows themselves. */
   let asked = $state(0);
+  /**
+   * Whether a server's rows may stand where the body is drawn. Taken for
+   * granted, as a server must, until the place is seen without one.
+   */
+  let mayBeServed = true;
+  // An element that draws nothing, just before the body: Svelte hands it over
+  // as it is reached, the server's own while hydrating, so before any row is
+  // drawn the body after it is seen with its rows, or empty.
+  const lookAhead = createRawSnippet(() => ({
+    render: () => "<template></template>",
+    setup: (element) => {
+      mayBeServed = element.nextElementSibling?.childElementCount !== 0;
+    },
+  }));
+  /** Whether this drawing need not match a server's page of every row. */
+  const isFree = (): boolean => scripted || !mayBeServed;
   // A server, and the first drawing over its page, draw every row.
   const mounted = $derived.by(() => {
     void asked;
-    return scripted ? readChannel(rows) : rows.readAll();
+    return isFree() ? readChannel(rows) : rows.readAll();
   });
 
   let bodyRef = $state<HTMLTableSectionElement>();
@@ -116,7 +132,7 @@
         readViewport(body).scrollTop = start;
         place(body);
       }
-      if (scripted && held.get() !== drawing.drawn) asked += 1;
+      if (isFree() && held.get() !== drawing.drawn) asked += 1;
     });
   });
 
@@ -175,7 +191,7 @@
   };
 </script>
 
-<tbody bind:this={bodyRef} class="ds data-table-body" aria-busy={mounted.measuring} style:padding-block-start={mounted.before === 0 ? undefined : `${mounted.before}px`} style:padding-block-end={mounted.after === 0 ? undefined : `${mounted.after}px`} onfocusin={retain} onfocusout={release}>{#each mounted.rows as { entry, gap } (entry.id)}{@render row(entry, { attach: readAttachment(entry.id), position: entry.index, gap })}{/each}</tbody>
+{@render lookAhead()}<tbody bind:this={bodyRef} class="ds data-table-body" aria-busy={mounted.measuring} style:padding-block-start={mounted.before === 0 ? undefined : `${mounted.before}px`} style:padding-block-end={mounted.after === 0 ? undefined : `${mounted.after}px`} onfocusin={retain} onfocusout={release}>{#each mounted.rows as { entry, gap } (entry.id)}{@render row(entry, { attach: readAttachment(entry.id), position: entry.index, gap })}{/each}</tbody>
 
 <!-- @component
 A table body that mounts only the rows near the table's viewport, each where
