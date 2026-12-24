@@ -13,7 +13,6 @@ import { keyed } from "lit/directives/keyed.js";
 import type { RootValue } from "../../common/context/types.js";
 import RootedElement from "../../common/elements/RootedElement.js";
 import { BASE, BUTTON, LAYERS } from "../../common/styles/constants.js";
-import renderButton from "../../common/templates/renderButton.js";
 import provisionalSheet from "./provisional.css?inline";
 import hostSheet from "./styles.css?inline";
 import type { RendererChoice, RendererSwitchProps } from "./types.js";
@@ -156,15 +155,18 @@ export default class RendererSwitch
         this.scripted
           ? html`<div class="choice" role="group" aria-label=${name}>${renderers.map(
               ({ id, label }) =>
-                renderButton({
-                  importance: id === active.id ? "primary" : "secondary",
-                  label,
-                  pressed: id === active.id,
-                  onClick: () => {
+                // The switch's own toggle, in the shared button's classes:
+                // the button every element draws has no pressed state.
+                html`<button
+                  type="button"
+                  class="ds button ${id === active.id ? "primary" : "secondary"}"
+                  aria-pressed=${String(id === active.id)}
+                  @click=${() => {
                     this.chosen = id;
                     this.requestUpdate();
-                  },
-                }),
+                  }}
+                  ><span class="label">${label}</span></button
+                >`,
             )}</div>`
           : nothing
       }

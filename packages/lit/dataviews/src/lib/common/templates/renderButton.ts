@@ -9,8 +9,7 @@ const componentCssClassName = "ds button";
  *
  * @param props - The face, the words and what the button does. `control` is
  * the id the focus functions find it by; `attributes` are any others it
- * carries, such as those of an invoker, by name. `pressed` makes it a toggle,
- * and says which way it stands.
+ * carries, such as those of an invoker, by name.
  * @returns The button.
  */
 export default function renderButton({
@@ -18,7 +17,6 @@ export default function renderButton({
   label,
   icon,
   ariaLabel,
-  pressed,
   className,
   type = "button",
   control,
@@ -33,7 +31,6 @@ export default function renderButton({
   readonly label?: unknown;
   readonly icon?: string | undefined;
   readonly ariaLabel?: string | undefined;
-  readonly pressed?: boolean | undefined;
   readonly className?: string | undefined;
   readonly type?: "button" | "submit";
   readonly control?: string | undefined;
@@ -54,7 +51,6 @@ export default function renderButton({
     commandfor=${commandFor ?? nothing}
     command=${command ?? nothing}
     aria-label=${ariaLabel ?? nothing}
-    aria-pressed=${pressed === undefined ? nothing : String(pressed)}
     ?disabled=${disabled}
     @click=${onClick}
     @mousedown=${onMouseDown}

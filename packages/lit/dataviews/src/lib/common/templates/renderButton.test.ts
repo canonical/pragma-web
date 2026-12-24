@@ -45,15 +45,4 @@ describe("renderButton", () => {
     expect(button.getAttribute("commandfor")).toBe("sheet");
     expect(button.getAttribute("command")).toBe("close");
   });
-
-  it("is a toggle only where it is told which way it stands", () => {
-    const read = (pressed?: boolean) =>
-      draw({ importance: "secondary", label: "Table", pressed }).getAttribute(
-        "aria-pressed",
-      );
-
-    expect(read()).toBeNull();
-    expect(read(true)).toBe("true");
-    expect(read(false)).toBe("false");
-  });
 });
