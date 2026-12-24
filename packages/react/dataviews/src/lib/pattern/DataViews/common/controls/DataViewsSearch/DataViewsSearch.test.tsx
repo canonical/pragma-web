@@ -1,8 +1,9 @@
 /**
  * The connected search part: a labelled native search input over the
  * applied search, edits that replace history rather than push it, the
- * applied value read without re-rendering on every result, and the GET
- * form the baseline submits. Each case is mutation-tested against that
+ * applied value read without re-rendering on every result, text typed
+ * before scripts ran applied as they take over, and the GET form the
+ * baseline submits. Each case is mutation-tested against that
  * contract.
  */
 
@@ -21,8 +22,10 @@ import {
   readProviderHost,
 } from "@canonical/dataviews-core/testing";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { Profiler, StrictMode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { createRef, Profiler, type ReactElement, StrictMode } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { COUNTED_EXACTLY } from "../../../../../../../testing/index.js";
 import * as entry from "../../../../../../index.js";
 import DataViews from "../../../Provider.js";
@@ -281,5 +284,116 @@ describe("DataViewsSearch", () => {
       move("page=1&size=50");
     });
     expect(getSearchbox()).toHaveValue("");
+  });
+
+  it("hands the input to a caller's own ref, and releases it", () => {
+    const { provider } = createMachineProvider({ rows: [] });
+    const held = createRef<HTMLInputElement>();
+    const called = vi.fn();
+    const first = mount(provider, { ref: held });
+    expect(held.current).toBe(getSearchbox());
+    first.unmount();
+    expect(held.current).toBeNull();
+    const second = mount(provider, { ref: called });
+    expect(called.mock.lastCall?.[0]).toBe(getSearchbox());
+    second.unmount();
+    expect(called.mock.lastCall?.[0]).toBeNull();
+  });
+
+  describe("over a server's markup", () => {
+    /**
+     * Draw the part as a server does, let the reader type into it, then
+     * hydrate it.
+     */
+    const hydrate = async (
+      params: string,
+      typed: string | null,
+      wrap: (provider: MachineProvider) => ReactElement = (provider) => (
+        <DataViews provider={provider}>
+          <DataViewsSearch />
+        </DataViews>
+      ),
+    ) => {
+      const build = () => {
+        const recording = createRecordingNavigation({
+          params,
+          href: "/machines",
+        });
+        const { navigation, writes } = recording;
+        return { ...createMachineProvider({ navigation }), writes };
+      };
+      const container = document.createElement("div");
+      container.innerHTML = renderToString(wrap(build().provider));
+      document.body.append(container);
+      onTestFinished(() => container.remove());
+      const [input] = screen.getAllByRole<HTMLInputElement>("searchbox");
+      if (input === undefined) {
+        throw new Error("expected the server's search input");
+      }
+      if (typed !== null) input.value = typed;
+      const error = vi.spyOn(console, "error");
+      const { provider, source, writes } = build();
+      const root = await act(async () =>
+        hydrateRoot(container, wrap(provider)),
+      );
+      onTestFinished(() => {
+        act(() => root.unmount());
+        error.mockRestore();
+      });
+      expect(error).not.toHaveBeenCalled();
+      const readSearch = () => provider.store.query.state.get().slice.search;
+      return { input, readSearch, source, writes };
+    };
+
+    it("applies what was typed before scripts ran, once, replacing the history entry", async () => {
+      const { input, readSearch, writes, source } = await hydrate("", "web");
+      expect(readSearch()).toBe("web");
+      expect(input).toHaveValue("web");
+      expect(writes).toEqual([["q=web&page=1&size=50", "replace"]]);
+      // One request, which carries it: the rows without it are never asked for.
+      expect(source.calls.map(({ request }) => request.slice.search)).toEqual([
+        "web",
+      ]);
+    });
+
+    it("applies it once under StrictMode too", async () => {
+      const { readSearch, writes } = await hydrate("", "web", (provider) => (
+        <StrictMode>
+          <DataViews provider={provider}>
+            <DataViewsSearch />
+          </DataViews>
+        </StrictMode>
+      ));
+      expect(readSearch()).toBe("web");
+      expect(writes).toEqual([["q=web&page=1&size=50", "replace"]]);
+    });
+
+    it("writes nothing where the applied search was left as it was", async () => {
+      const { readSearch, writes } = await hydrate(
+        "q=alder&page=1&size=50",
+        null,
+      );
+      expect(readSearch()).toBe("alder");
+      expect(writes).toEqual([]);
+    });
+
+    it("applies no search where the box was emptied", async () => {
+      const { input, readSearch } = await hydrate("q=alder", "");
+      expect(readSearch()).toBeNull();
+      expect(input).toHaveValue("");
+    });
+
+    it("keeps what one box applied where a second was left untouched", async () => {
+      const { readSearch } = await hydrate("", "web", (provider) => (
+        <DataViews provider={provider}>
+          <DataViewsSearch label="Above" />
+          <DataViewsSearch label="Below" />
+        </DataViews>
+      ));
+      expect(readSearch()).toBe("web");
+      for (const box of screen.getAllByRole("searchbox")) {
+        expect(box).toHaveValue("web");
+      }
+    });
   });
 });
