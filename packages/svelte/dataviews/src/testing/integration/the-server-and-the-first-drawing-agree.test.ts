@@ -8,10 +8,12 @@ import {
   barMachineCollection,
   barMachines,
   createRecordingNavigation,
+  installPopoverStandIn,
+  type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
 import { flushSync, hydrate, mount, unmount } from "svelte";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ControlsPage,
   createFixtureProvider,
@@ -286,71 +288,158 @@ describe("the server and the first drawing agree", () => {
     },
   );
 
-  it.each([
-    { at: "an address", from: "Any", to: "Has a value" },
-    { at: "an address", from: "Has a value", to: "Any" },
-    { at: "an address", from: "Has a value", to: "Has no value" },
-    { at: "no address", from: "Any", to: "Has a value" },
-    { at: "no address", from: "Has a value", to: "Any" },
-    { at: "no address", from: "Has a value", to: "Has no value" },
-  ])(
-    "applies a presence chosen before scripts took over once, at $at, from $from to $to",
-    async ({ at, from, to }) => {
-      /** What each of the three radios asks of the owner. */
-      const asked: Record<string, readonly string[]> = {
-        Any: [],
-        "Has a value": ["owner isSet true"],
-        "Has no value": ["owner isSet false"],
-      };
-      const { navigation, writes } = createRecordingNavigation({
+  describe.each(["an address", "no address"])("at %s", (at) => {
+    /** The navigation of a page whose address can, or cannot, be said. */
+    const createNavigation = (params: string) =>
+      createRecordingNavigation({
         ...(at === "an address" ? { href: "/machines" } : {}),
-        params: `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
+        params,
       });
-      const provider = createDataViewsProvider({
-        collection: barMachineCollection,
-        source: createArraySource({
-          collection: barMachineCollection,
-          rows: barMachines,
-        }),
-        navigation,
-      });
-      const driver = await mountScenario({
-        provider: provider as unknown as ScenarioSetup["provider"],
-        parts: [{ part: "Filters", primary: ["owner"] }],
+
+    /** A server's page of one part, a reader about to use it. */
+    const mountServed = (
+      provider: object,
+      part: ScenarioSetup["parts"][number],
+    ) =>
+      mountScenario({
+        provider: provider as ScenarioSetup["provider"],
+        parts: [part],
         messages: {},
         scripts: false,
       });
-      const listChecked = () =>
-        driver
-          .list("radio")
-          .filter(({ checked }) => checked === true)
-          .map(({ name }) => name);
-      const readApplied = () =>
-        provider.store.query.state
-          .get()
-          .slice.filter.map(
-            ({ field, operator, operands }) =>
-              `${field} ${operator} ${operands}`,
-          );
-      try {
-        expect(listChecked()).toEqual([from]);
-        driver.press({ role: "radio", name: to });
 
-        driver.hydrate();
+    /** Name the controls of a role that are checked. */
+    const listChecked = (driver: ScenarioDriver, role: string) =>
+      driver
+        .list(role)
+        .filter(({ checked }) => checked === true)
+        .map(({ name }) => name);
 
-        expect(listChecked()).toEqual([to]);
-        expect(readApplied()).toEqual(asked[to]);
-        expect(writes).toHaveLength(1);
+    /** Open the quick filter's panel, as its button does without scripts. */
+    const openPanel = (driver: ScenarioDriver, field: string): void => {
+      const [button] = driver
+        .list("button")
+        .filter(({ name }) => name?.toLowerCase().startsWith(field));
+      if (button === undefined) throw new Error("no quick filter to open");
+      driver.press(button);
+    };
 
-        driver.press({ role: "radio", name: from });
-        expect(listChecked()).toEqual([from]);
-        expect(readApplied()).toEqual(asked[from]);
-        expect(writes).toHaveLength(2);
-      } finally {
-        driver.dispose();
-      }
-    },
-  );
+    let uninstallPopovers: () => void;
+    beforeEach(() => {
+      uninstallPopovers = installPopoverStandIn();
+    });
+    afterEach(() => uninstallPopovers());
+
+    it.each(
+      ["the filters", "a quick filter"].flatMap((where) => [
+        { where, from: "Any", to: "Has a value" },
+        { where, from: "Has a value", to: "Any" },
+        { where, from: "Has a value", to: "Has no value" },
+      ]),
+    )(
+      "applies a presence chosen in $where before scripts took over once, from $from to $to",
+      async ({ where, from, to }) => {
+        /** What each of the three radios asks of the owner. */
+        const asked: Record<string, readonly string[]> = {
+          Any: [],
+          "Has a value": ["owner isSet true"],
+          "Has no value": ["owner isSet false"],
+        };
+        const { navigation, writes } = createNavigation(
+          `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
+        );
+        const provider = createDataViewsProvider({
+          collection: barMachineCollection,
+          source: createArraySource({
+            collection: barMachineCollection,
+            rows: barMachines,
+          }),
+          navigation,
+        });
+        const isQuick = where === "a quick filter";
+        const driver = await mountServed(
+          provider,
+          isQuick
+            ? {
+                part: "QueryBar",
+                quickFilters: [{ field: "owner", arrangement: "button" }],
+              }
+            : { part: "Filters", primary: ["owner"] },
+        );
+        const readApplied = () =>
+          provider.store.query.state
+            .get()
+            .slice.filter.map(
+              ({ field, operator, operands }) =>
+                `${field} ${operator} ${operands}`,
+            );
+        try {
+          if (isQuick) openPanel(driver, "owner");
+          expect(listChecked(driver, "radio")).toEqual([from]);
+          driver.press({ role: "radio", name: to });
+
+          driver.hydrate();
+
+          expect(listChecked(driver, "radio")).toEqual([to]);
+          expect(readApplied()).toEqual(asked[to]);
+          expect(writes).toHaveLength(1);
+
+          driver.press({ role: "radio", name: from });
+          expect(listChecked(driver, "radio")).toEqual([from]);
+          expect(readApplied()).toEqual(asked[from]);
+          expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
+      { did: "ticked", from: [], early: "failed", to: ["failed"] },
+      { did: "unticked", from: ["failed"], early: "failed", to: [] },
+      {
+        did: "ticked beside another",
+        from: ["failed"],
+        early: "running",
+        to: ["running", "failed"],
+      },
+    ])(
+      "applies an option $did in a quick filter before scripts took over once",
+      async ({ from, early, to }) => {
+        const { navigation, writes } = createNavigation(
+          `${from.map((value) => `status=${value}&`).join("")}page=1&size=5`,
+        );
+        const provider = createFixtureProvider(navigation);
+        const driver = await mountServed(provider, {
+          part: "QueryBar",
+          quickFilters: [{ field: "status", arrangement: "button" }],
+        });
+        const readApplied = () =>
+          provider.store.query.state
+            .get()
+            .slice.filter.flatMap(({ operands }) => operands)
+            .sort();
+        try {
+          openPanel(driver, "status");
+          expect(listChecked(driver, "checkbox")).toEqual(from);
+          driver.press({ role: "checkbox", name: early });
+
+          driver.hydrate();
+
+          expect(listChecked(driver, "checkbox")).toEqual(to);
+          expect(readApplied()).toEqual([...to].sort());
+          expect(writes).toHaveLength(1);
+
+          driver.press({ role: "checkbox", name: early });
+          expect(listChecked(driver, "checkbox")).toEqual(from);
+          expect(readApplied()).toEqual(from);
+          expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+  });
 
   it("breaks no accessibility rule, before scripts run and after", async () => {
     const render = await loadServerPage("renderMachinesPage");
