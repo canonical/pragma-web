@@ -6,8 +6,8 @@
   import { withAppScope } from "../../../storybook/decorators.js";
   import createRefreshingSource from "../../../storybook/renderers/createRefreshingSource.js";
   import MachineChart from "../../../storybook/renderers/MachineChart.svelte";
-  import readPaginationSummary from "../../../storybook/renderers/readPaginationSummary.js";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
+  import readPaginationSummary from "../../../storybook/sources/readPaginationSummary.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import DataViewsChart from "./DataViewsChart.svelte";
   import type { DataViewsChartType } from "./types.js";

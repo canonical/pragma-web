@@ -5,8 +5,8 @@
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
   import MachineChartWithTable from "../../../storybook/renderers/MachineChartWithTable.svelte";
-  import readPaginationSummary from "../../../storybook/renderers/readPaginationSummary.js";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
+  import readPaginationSummary from "../../../storybook/sources/readPaginationSummary.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import DataViewsChartWithTable from "./DataViewsChartWithTable.svelte";
 
