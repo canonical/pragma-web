@@ -4,5 +4,6 @@
  * @packageDocumentation
  */
 
+export { default as findEntrySource } from "./findEntrySource.js";
 export { default as listEntryExports } from "./listEntryExports.js";
 export { default as listStoryIds } from "./listStoryIds.js";
