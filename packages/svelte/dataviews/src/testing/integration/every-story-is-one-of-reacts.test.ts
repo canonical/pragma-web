@@ -12,10 +12,6 @@ const PROTOTYPE_RENDERER =
  */
 const WAITING = [
   // A REST endpoint served to the stories, and a source that reads it.
-  "patterns-dataviews-renderers-datacards--rest-backed",
-  // The sort panel, which is declared and not drawn.
-  "patterns-dataviews-renderers-datacards--sorted-and-paged",
-  // A REST endpoint served to the stories, and a source that reads it.
   "patterns-dataviews-renderers-datachart--counts-rest-backed",
   "patterns-dataviews-renderers-datachart--range-rest-backed",
 ];

@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import {
+    answerBehind,
     createEmptySource,
     createFailingSource,
     createPendingSource,
@@ -11,6 +12,9 @@
   import MachineCards from "../../../storybook/renderers/MachineCards.svelte";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
   import TableOrCards from "../../../storybook/renderers/TableOrCards.svelte";
+  import createExampleHandlers from "../../../storybook/sources/createExampleHandlers.js";
+  import createRestStorySource from "../../../storybook/sources/createRestStorySource.js";
+  import readPaginationSummary from "../../../storybook/sources/readPaginationSummary.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import DataViewsCards from "./DataViewsCards.svelte";
 
@@ -34,6 +38,11 @@
     component: DataViewsCards as unknown as Component<StoryArgs>,
     decorators: [withAppScope],
     args: { label: "Machines", title: "name" },
+    // The endpoint the REST backed story reaches, held by every story, since
+    // the docs page draws them all together. Each answer waits a moment, so
+    // the pending state is seen before it. The Storybook MSW addon installs
+    // the handlers before a story is first drawn.
+    parameters: { msw: { handlers: createExampleHandlers({ latency: 300 }) } },
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
@@ -99,6 +108,20 @@
     );
   };
 
+  const playFirstPage: Play = async ({ canvas }) => {
+    await waitFor(() =>
+      expect(readPaginationSummary(canvas)).toHaveTextContent(
+        "Showing 1–5 out of 12 machines",
+      ),
+    );
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
+  };
+
+  const playRestBacked: Play = async (context) => {
+    await answerBehind("rest");
+    await playFirstPage(context);
+  };
+
   const playTableOrCards: Play = async ({ canvas }) => {
     await userEvent.click(
       await canvas.findByRole("checkbox", { name: "Select alder.example.com" }),
@@ -160,6 +183,15 @@
   {#snippet template(args)}<MachineCards {...args} options={{ source: createEmptySource }} />{/snippet}
 </Story>
 
+<!-- The cards show nothing of the ordering or the paging themselves. The sort panel orders them and the pagination bar pages them, both placed beside the cards in one root. -->
+<Story name="Sorted and paged" exportName="SortedAndPaged" play={playFirstPage} parameters={showPrototypeCode(["DataViewsCards"], { parts: ["DataViews"], columns, query: "page=1&size=5", markup: `<DataViews {provider}>
+  <DataViewsSortPanel />
+  <DataViewsCards {columns} title="name" label="Machines" selectable />
+  <DataViewsPagination sizes={[5, 10]} />
+</DataViews>` })}>
+  {#snippet template(args)}<MachineCards {...args} selectable beside="sort panel and pagination" options={{ query: "page=1&size=5" }} />{/snippet}
+</Story>
+
 <!-- One query, one page and one selection, shown as a table or as cards. A machine selected in the table is selected on its card, and the page stays where it was. Before scripts run the table, the first, is drawn alone. -->
 <Story name="Table or cards" exportName="TableOrCards" play={playTableOrCards} parameters={showPrototypeCode(["DataViewsCards", "RendererSwitch"], { parts: ["DataViews"], columns, query: "page=1&size=5", markup: `{#snippet table()}<DataViewsTable {columns} label="Machines" selectable />{/snippet}
 
@@ -176,4 +208,9 @@
   <DataViewsPagination sizes={[5, 10]} />
 </DataViews>` })}>
   {#snippet template(args)}<TableOrCards {...args} options={{ query: "page=1&size=5" }} />{/snippet}
+</Story>
+
+<!-- The same cards over a REST endpoint reached through TanStack Query. The endpoint pages and counts; the cards draw the page it answers, and say that they are loading until it does. -->
+<Story name="REST backed" exportName="RestBacked" play={playRestBacked}>
+  {#snippet template(args)}<MachineCards {...args} beside="pagination" options={{ source: () => createRestStorySource("live"), query: "page=1&size=5" }} />{/snippet}
 </Story>
