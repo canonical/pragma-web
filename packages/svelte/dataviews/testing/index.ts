@@ -15,6 +15,7 @@ export {
   createFixtureProvider,
   createLongProvider,
   createPrototypesProvider,
+  GuidePage,
   LongTablePage,
   MachinesPage,
   PrototypesPage,
