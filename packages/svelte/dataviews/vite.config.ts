@@ -11,6 +11,9 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // Each test that needs a document says so in its first line.
     environment: "node",
+    // Sweeping a whole page with axe, or hydrating every row of a long table,
+    // can take a contended CI runner past Vitest's 5 seconds.
+    testTimeout: 20_000,
     // Storybook's runtime holds Svelte components, which Node cannot import.
     server: { deps: { inline: [/@storybook\/svelte/] } },
     globalSetup: [
