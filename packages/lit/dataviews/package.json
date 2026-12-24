@@ -59,12 +59,15 @@
   },
   "homepage": "https://github.com/canonical/pragma-web#readme",
   "scripts": {
+    "build:storybook": "storybook build",
     "check": "bun run check:biome && bun run check:ts && bun run check:ts:unregistered",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
     "check:fix": "bun run check:biome:fix && bun run check:ts && bun run check:ts:unregistered",
     "check:ts": "tsc --noEmit",
-    "check:ts:unregistered": "tsc --noEmit -p src/examples/unregistered"
+    "check:ts:unregistered": "tsc --noEmit -p src/examples/unregistered",
+    "storybook": "storybook dev -p 6012 --host 0.0.0.0",
+    "test": "vitest run"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",
@@ -73,8 +76,14 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
+    "@canonical/storybook-config": "^0.54.0",
     "@canonical/typescript-config-lit": "^0.54.0",
-    "typescript": "~6.0.3"
+    "@storybook/web-components-vite": "^11.0.7",
+    "@types/node": "^26.0.0",
+    "storybook": "^11.0.7",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.1",
+    "vitest": "^5.0.0"
   },
   "peerDependencies": {
     "@lit-labs/ssr": "^4.0.0"

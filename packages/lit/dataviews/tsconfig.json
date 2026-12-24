@@ -7,8 +7,13 @@
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
-    "types": []
+    "types": ["node"]
   },
-  "include": ["src/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "testing/**/*.ts",
+    ".storybook/*.ts",
+    "vitest.config.ts"
+  ],
   "exclude": ["src/examples/unregistered"]
 }

@@ -29,11 +29,14 @@
   },
   "homepage": "https://github.com/canonical/pragma-web#readme",
   "scripts": {
+    "build:storybook": "storybook build",
     "check": "bun run check:biome && bun run check:ts",
-    "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
-    "check:ts": "svelte-check --tsconfig ./tsconfig.json"
+    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check:ts": "svelte-check --tsconfig ./tsconfig.json",
+    "storybook": "storybook dev -p 6013 --host 0.0.0.0",
+    "test": "vitest run"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0"
@@ -41,9 +44,16 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
+    "@canonical/storybook-config": "^0.54.0",
     "@canonical/typescript-config-svelte": "^0.54.0",
+    "@storybook/svelte-vite": "^11.0.7",
+    "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@types/node": "^26.0.0",
+    "storybook": "^11.0.7",
     "svelte-check": "^4.4.5",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vite": "^8.0.1",
+    "vitest": "^5.0.0"
   },
   "peerDependencies": {
     "@sveltejs/kit": "^3.0.0",
