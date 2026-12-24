@@ -103,10 +103,16 @@
 #     renders none of its own: the root's is the one it speaks through,
 #     which the DSL cannot state either.
 #   - The table and what takes focus in it keep a bottom scroll margin of
-#     `--data-table-focus-clearance`, so a pagination bar stuck beneath the
-#     table never hides a focused control: `dimension/1000` (5rem) plus the
-#     root's border width, 81px at the default text size, more than the bar
-#     on two lines. The DSL has no scroll-margin key.
+#     `--data-table-focus-clearance`, and what takes focus in the body a top
+#     one, so neither a pagination bar stuck beneath the table nor the sticky
+#     header hides a focused control: `dimension/1000` (5rem) plus the root's
+#     border width, 81px at the default text size, more than the bar on two
+#     lines and than a header three 24px lines tall. A taller header or bar
+#     covers focus until a caller sets the property to its height. The DSL
+#     has no scroll-margin key.
+#   - Under forced colours, which replace a fill, the resize handle's mark
+#     takes `CanvasText`, and `Highlight` on hover, focus and while its edge
+#     is placed. The DSL has no key for forced colours.
 #   - A selected row under the pointer takes
 #     `color/foreground/secondary/information/hover`; compound states
 #     (`@selected@hover`) are reserved, not permitted, in 0.3.0.
@@ -136,8 +142,10 @@
 #   - A gap's height is the range's per-render publication, the height of
 #     the entries it stands for, written inline as padding or margin:
 #     geometry no stylesheet can know, as `--data-table-columns` is.
-#   - The virtualized table is positioned (`layout.position: relative`), so the
-#     body's offset is measured from it, and it opts out of the browser's
+#   - Every table is positioned (`layout.position: relative`): text hidden by
+#     clipping is absolutely positioned, and scrolls with its cell instead of
+#     widening the page. A virtualized body's offset is measured from it too.
+#   - The virtualized table opts out of the browser's
 #     scroll anchoring (`overflow-anchor: none`): the range anchors the
 #     scroll itself, and two corrections would move it twice. By default it
 #     is no taller than the viewport (`100svh`) less the root's borders, so
