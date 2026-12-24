@@ -21,7 +21,7 @@ export default function renderSelectAllCell({
   const { selection } = provider.store;
   // Read as it is asked: what was read before may be of an earlier page.
   const read = () => readPageSelection(selection, scopes.ids.get());
-  return html`<th scope="col" class=${componentCssClassName} data-reserved>
+  return html`<th scope="col" class=${componentCssClassName}>
     <input
       type="checkbox"
       class="ds form-checkbox"

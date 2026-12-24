@@ -401,7 +401,6 @@ export default class DataViewsTable
     return html`<th
       scope="col"
       data-control="settings"
-      data-reserved
       class="ds data-table-settings-cell"
     ><ds-data-table-settings-menu></ds-data-table-settings-menu></th>`;
   }

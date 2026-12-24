@@ -27,10 +27,11 @@ describe("GeometryController", () => {
   });
   afterEach(() => observer.uninstall());
 
-  const draw = (): HTMLTableElement => {
+  const draw = (selectable = false): HTMLTableElement => {
     const page = drawPage(
       html`<ds-data-views-table
         label="Machines"
+        ?selectable=${selectable}
         .provider=${createStoryProvider()}
         .columns=${columns}
       ></ds-data-views-table>`,
@@ -56,6 +57,21 @@ describe("GeometryController", () => {
 
     expect(table.style.getPropertyValue("--data-table-columns")).toBe(
       "200px 500px",
+    );
+  });
+
+  it("keeps the room of a header cell that is no column, found by its class", () => {
+    const table = draw(true);
+    const cell = table.querySelector("thead .ds.data-table-select-all-cell");
+    if (cell === null) throw new Error("expected the select-all cell");
+    Object.defineProperty(cell, "offsetWidth", { value: 40 });
+
+    observer.resize(table, 700);
+    flushUpdates(document.body);
+
+    expect(cell.getAttributeNames().sort()).toEqual(["class", "scope"]);
+    expect(table.style.getPropertyValue("--data-table-columns")).toBe(
+      "200px 460px",
     );
   });
 });

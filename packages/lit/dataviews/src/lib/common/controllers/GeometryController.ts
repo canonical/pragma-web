@@ -18,6 +18,13 @@ type Reading = {
 const TRACKS = "--data-table-columns";
 
 /**
+ * The header's cells beside the columns: the one that selects every row and
+ * the one that holds the settings, by the classes the shared sheet styles.
+ */
+const RESERVED =
+  "thead .ds.data-table-select-all-cell, thead .ds.data-table-settings-cell";
+
+/**
  * A table's widths: its own measured, less what the cells beside its columns
  * take, shared out by the core. Until it is measured the tracks are the
  * declared ones, which a server draws too. The tracks are also written on the
@@ -106,7 +113,7 @@ export default class GeometryController implements ReactiveController {
       this.write();
     });
     sizes.observe(table);
-    for (const cell of table.querySelectorAll("thead [data-reserved]")) {
+    for (const cell of table.querySelectorAll(RESERVED)) {
       sizes.observe(cell);
     }
     return sizes;
@@ -132,9 +139,7 @@ export default class GeometryController implements ReactiveController {
       return;
     }
     let reserved = 0;
-    for (const cell of table.querySelectorAll<HTMLElement>(
-      "thead [data-reserved]",
-    )) {
+    for (const cell of table.querySelectorAll<HTMLElement>(RESERVED)) {
       reserved += cell.offsetWidth;
     }
     this.reserved = reserved;
