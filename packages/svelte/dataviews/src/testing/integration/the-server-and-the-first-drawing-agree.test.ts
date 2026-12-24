@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  ControlsPage,
   createFixtureProvider,
   loadServerPage,
   MachinesPage,
@@ -205,6 +206,54 @@ describe("the server and the first drawing agree", () => {
       target: container,
       props: { provider: createFixtureProvider() },
     });
+    flushSync();
+    expect(await listViolations(container)).toEqual([]);
+  });
+
+  it("hydrates the other controls, whose links give way to buttons", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({
+        href: "/machines",
+        params: "sort=name__asc&sort=cores__desc",
+      }).navigation,
+    );
+    provider.store.selection.set(["m-1"]);
+    const render = await loadServerPage("renderControlsPage");
+    container.innerHTML = render({ provider });
+    const served = readDrawing(container);
+    expect(container.querySelectorAll("section a")).toHaveLength(4);
+    expect(container.querySelector("select")).toBeNull();
+
+    const apart = document.createElement("div");
+    const afresh = mount(ControlsPage, { target: apart, props: { provider } });
+    expect(readDrawing(apart)).toBe(served);
+    unmount(afresh);
+
+    page = hydrate(ControlsPage, { target: container, props: { provider } });
+    expect(readDrawing(container)).toBe(served);
+    flushSync();
+
+    expect(container.querySelectorAll("section a")).toHaveLength(0);
+    expect(container.querySelectorAll("section button")).toHaveLength(6);
+    // Scripts run: the saved views draw their select and their commands.
+    expect(container.querySelector("fieldset select")).not.toBeNull();
+    expect(container.querySelector("fieldset.contrasted")).not.toBeNull();
+  });
+
+  it("breaks no accessibility rule in the other controls, before scripts run and after", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({
+        href: "/machines",
+        params: "sort=name__asc",
+      }).navigation,
+    );
+    provider.store.selection.set(["m-1"]);
+    const render = await loadServerPage("renderControlsPage");
+    container.innerHTML = render({ provider });
+    expect(await listViolations(container)).toEqual([]);
+    container.replaceChildren();
+
+    page = mount(ControlsPage, { target: container, props: { provider } });
     flushSync();
     expect(await listViolations(container)).toEqual([]);
   });

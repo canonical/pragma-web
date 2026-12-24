@@ -9,6 +9,7 @@
   import { DataViewsFilters } from "../../src/lib/pattern/DataViewsFilters/index.js";
   import { DataViewsPagination } from "../../src/lib/pattern/DataViewsPagination/index.js";
   import { DataViewsQueryBar } from "../../src/lib/pattern/DataViewsQueryBar/index.js";
+  import { DataViewsSavedViews } from "../../src/lib/pattern/DataViewsSavedViews/index.js";
   import { DataViewsSearch } from "../../src/lib/pattern/DataViewsSearch/index.js";
   import { DataViewsSortPanel } from "../../src/lib/pattern/DataViewsSortPanel/index.js";
   import { DataViewsTable } from "../../src/lib/pattern/DataViewsTable/index.js";
@@ -40,6 +41,7 @@
     "Filters",
     "Pagination",
     "QueryBar",
+    "SavedViews",
     "Search",
     "SortPanel",
     "Table",
@@ -82,7 +84,7 @@
 
 {#snippet menu()}<DataTableSettingsMenu />{/snippet}
 
-<DataViews {provider} {messages}>{#each drawn as { part, props, actions, indicator }, at (at)}{#if part === "ActionBar"}{#snippet count()}{indicator}{/snippet}<DataViewsActionBar {...read(props)} indicator={indicator === undefined ? undefined : count}>{@render buttons(actions ?? [])}</DataViewsActionBar>{:else if part === "Table"}<DataViewsTable {...read(props)} />{:else if part === "Filters"}<DataViewsFilters {...read(props)} />{:else if part === "QueryBar"}<DataViewsQueryBar {...read(props)} />{:else if part === "Search"}<DataViewsSearch {...read(props)} />{:else if part === "SortPanel"}<DataViewsSortPanel {...read(props)} />{:else}<DataViewsPagination {...read(props)} />{/if}{/each}</DataViews>
+<DataViews {provider} {messages}>{#each drawn as { part, props, actions, indicator }, at (at)}{#if part === "ActionBar"}{#snippet count()}{indicator}{/snippet}<DataViewsActionBar {...read(props)} indicator={indicator === undefined ? undefined : count}>{@render buttons(actions ?? [])}</DataViewsActionBar>{:else if part === "Table"}<DataViewsTable {...read(props)} />{:else if part === "Filters"}<DataViewsFilters {...read(props)} />{:else if part === "QueryBar"}<DataViewsQueryBar {...read(props)} />{:else if part === "SavedViews"}<DataViewsSavedViews {...read(props)} />{:else if part === "Search"}<DataViewsSearch {...read(props)} />{:else if part === "SortPanel"}<DataViewsSortPanel {...read(props)} />{:else}<DataViewsPagination {...read(props)} />{/if}{/each}</DataViews>
 
 <!-- @component
 The page a shared scenario asks for: a root around the parts it names, in

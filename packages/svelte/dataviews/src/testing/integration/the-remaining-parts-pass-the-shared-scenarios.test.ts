@@ -8,7 +8,12 @@ import {
 import { afterAll, beforeAll, describe, it } from "vitest";
 import { mountScenario } from "../../../testing/index.js";
 
-const scenarios = listScenarios(["SortPanel", "SettingsMenu", "ActionBar"]);
+const scenarios = listScenarios([
+  "SortPanel",
+  "SettingsMenu",
+  "ActionBar",
+  "SavedViews",
+]);
 
 describe("the remaining parts pass the shared scenarios", () => {
   let uninstall: () => void;

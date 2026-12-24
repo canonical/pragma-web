@@ -108,15 +108,28 @@ describe("the server draws with no window", () => {
     expect(markup).not.toContain("table.machines.hidden");
   });
 
+  it("draws only that saved views need scripts", async () => {
+    const render = await loadServerPage("renderControlsPage");
+
+    const [views = ""] = render({ provider: createFixtureProvider() }).split(
+      "</fieldset>",
+    );
+
+    expect(views).toContain("<noscript><p");
+    expect(count(views, "select")).toBe(0);
+    expect(count(views, "dialog")).toBe(0);
+  });
+
   it("draws the action bar only over a selection", async () => {
     const render = await loadServerPage("renderControlsPage");
     const provider = createFixtureProvider();
 
-    expect(count(render({ provider }), "fieldset")).toBe(0);
+    // The saved views are a group too.
+    expect(count(render({ provider }), "fieldset")).toBe(1);
     provider.store.selection.set(["m-1", "m-2"]);
     const markup = render({ provider });
 
-    expect(count(markup, "fieldset")).toBe(1);
+    expect(count(markup, "fieldset")).toBe(2);
     expect(markup).toContain("2 machines selected");
     expect(markup).toContain(">Archive</button>");
   });
