@@ -64,8 +64,15 @@ export const startScripts = (
   template: unknown,
 ): void => {
   const held = listHeld(container);
+  // Each element is compared by itself: one drawn inside another's shadow
+  // root is no part of what that other draws.
+  const isHeld = (element: Element): boolean =>
+    held.includes(element as Drawing);
   const sent = new Map(
-    held.map((element) => [element, readMarkup(element.shadowRoot ?? element)]),
+    held.map((element) => [
+      element,
+      readMarkup(element.shadowRoot ?? element, isHeld),
+    ]),
   );
   const drawn = new Map<Drawing, string>();
   for (const element of held) {

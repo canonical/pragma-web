@@ -43,15 +43,27 @@ describe("readMarkup", () => {
     ).toBe(readMarkup(parse("<details><summary>More</summary></details>")));
   });
 
-  it("reads a shadow root when asked for it, stops at an element's own, and tells two pages apart by one attribute", () => {
+  it("reads through a shadow root, and tells two pages apart by one attribute", () => {
     const host = parse("<section></section>");
-    const root = host.querySelector("section")?.attachShadow({ mode: "open" });
-    root?.append(parse('<a href="/one">One</a>').firstChild as Node);
+    host
+      .querySelector("section")
+      ?.attachShadow({ mode: "open" })
+      .append(parse('<a href="/one">One</a>').firstChild as Node);
 
-    expect(readMarkup(root as ShadowRoot)).toContain('<a href="/one">');
-    expect(readMarkup(host)).toBe("<section>");
+    expect(readMarkup(host)).toContain('<a href="/one">');
     expect(readMarkup(parse('<a href="/one">One</a>'))).not.toBe(
       readMarkup(parse('<a href="/two">One</a>')),
+    );
+  });
+
+  it("spells only the light tree of an element whose shadow root is spelled apart", () => {
+    const host = parse("<section><b>light</b></section>");
+    const section = host.querySelector("section");
+    section?.attachShadow({ mode: "open" }).append("shadow");
+
+    expect(readMarkup(host)).toContain('"shadow"');
+    expect(readMarkup(host, (element) => element === section)).toBe(
+      '<section>\n  <b>\n    "light"',
     );
   });
 });

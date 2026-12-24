@@ -42,16 +42,20 @@ const readAttributes = (element: Element): string =>
     .join("");
 
 /**
- * Spell what one tree draws: each element with its attributes and what its
- * native control shows, and each text, in order. An element's own shadow
- * root is another tree, spelled when it is asked for: a drawing that was
- * never connected has made none. Comments and stylesheets are left out, so a
- * server's markup and a browser's drawing of the same page spell the same.
+ * Spell what a tree draws: each element with its attributes and what its
+ * native control shows, and each text, in order, through every shadow root.
+ * Comments and stylesheets are left out, so a server's markup and a browser's
+ * drawing of the same page spell the same.
  *
  * @param root - The tree: a container, or a shadow root.
+ * @param isSpelledApart - Says of which elements only the light tree is
+ * spelled: one whose shadow root is spelled by itself. None by default.
  * @returns The spelling, one node a line.
  */
-export default function readMarkup(root: ParentNode): string {
+export default function readMarkup(
+  root: ParentNode,
+  isSpelledApart: (element: Element) => boolean = () => false,
+): string {
   return [...root.childNodes]
     .flatMap((node) => {
       if (node.nodeType === Node.TEXT_NODE) {
@@ -62,7 +66,10 @@ export default function readMarkup(root: ParentNode): string {
       if (!(node instanceof Element) || node.localName === "style") {
         return [];
       }
-      const inner = readMarkup(node);
+      const inner = readMarkup(
+        isSpelledApart(node) ? node : (node.shadowRoot ?? node),
+        isSpelledApart,
+      );
       return [
         `<${node.localName}${readAttributes(node)}${readShownState(node)}>`,
         ...(inner === "" ? [] : inner.split("\n").map((line) => `  ${line}`)),
