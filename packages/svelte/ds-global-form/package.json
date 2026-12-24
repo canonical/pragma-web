@@ -94,7 +94,7 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@sveltejs/kit": "^2.70.0",
+    "@sveltejs/kit": "^2.70.0 || ^3.0.0",
     "@tanstack/svelte-form": "^1.33.5",
     "svelte": "^5.47.1"
   },
