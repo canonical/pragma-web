@@ -13,7 +13,11 @@ export { default as expectNoAxeViolations } from "./expectNoAxeViolations.js";
 export { default as flushUpdates } from "./flushUpdates.js";
 export { default as listEntryExports } from "./listEntryExports.js";
 export { default as listStoryIds } from "./listStoryIds.js";
-export { default as mountScenario } from "./mountScenario.js";
+export {
+  attachServerPage,
+  default as mountScenario,
+  startScripts,
+} from "./mountScenario.js";
 export { default as readMarkup } from "./readMarkup.js";
 export { default as renderOnServer } from "./renderOnServer.js";
 export type { PageSetup } from "./renderPage.js";
