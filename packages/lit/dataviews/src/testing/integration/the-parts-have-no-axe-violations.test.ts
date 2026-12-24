@@ -14,6 +14,7 @@ import {
 } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
@@ -86,6 +87,28 @@ describe("the parts have no axe violations", () => {
           ><ds-data-views-search label="Search machines"></ds-data-views-search
         ></ds-data-views>`,
     );
+
+    await expectNoAxeViolations(page);
+  });
+
+  it("draws accessible filters, with every kind of control, a refusal and More filters open", async () => {
+    const provider = createStoryProvider({
+      query: "status=failed&status__isNone=melted&cores__gte=0",
+      navigation: createAddressedNavigation(),
+      facets: ["status", "cores"],
+    });
+    const page = drawPage(
+      html`<ds-data-views .provider=${provider}
+        ><ds-data-views-filters
+          .primary=${["status", "cores"]}
+        ></ds-data-views-filters
+      ></ds-data-views>`,
+    );
+    page
+      .querySelector("ds-data-views-filters")
+      ?.shadowRoot?.querySelector<HTMLElement>("summary")
+      ?.click();
+    flushUpdates(page);
 
     await expectNoAxeViolations(page);
   });

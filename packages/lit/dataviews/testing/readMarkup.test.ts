@@ -37,6 +37,12 @@ describe("readMarkup", () => {
     );
   });
 
+  it("leaves out whether a disclosure is open, which its reader decides", () => {
+    expect(
+      readMarkup(parse("<details open><summary>More</summary></details>")),
+    ).toBe(readMarkup(parse("<details><summary>More</summary></details>")));
+  });
+
   it("reads through a shadow root, and tells two pages apart by one attribute", () => {
     const host = parse("<section></section>");
     host

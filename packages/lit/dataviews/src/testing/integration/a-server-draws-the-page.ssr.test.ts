@@ -10,6 +10,7 @@ import { createStoryProvider } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
@@ -157,6 +158,52 @@ describe("a server draws the page", () => {
     expect(waiting).not.toContain("method=");
     expect(waiting).not.toContain("name=");
     expect(waiting).not.toContain("submit");
+  });
+
+  it("makes the filters a GET form of named controls, with links to clear and nothing that needs scripts", () => {
+    const filters = (
+      navigation?: ReturnType<typeof createAddressedNavigation>,
+    ) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "status=failed&cores__gte=4&cores__gte__1=2&q=birch",
+                navigation,
+              })}
+              ><ds-data-views-filters></ds-data-views-filters
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-filters",
+      );
+
+    const linked = filters(createAddressedNavigation());
+    expect(linked).toMatch(
+      /<form[^>]*method="get"[^>]*class="ds data-views-filters"/,
+    );
+    expect(linked).toMatch(
+      /<input[^>]*type="checkbox"[^>]*name="status"[^>]*value="failed"[^>]*checked/,
+    );
+    expect(linked).toMatch(
+      /<input[^>]*type="number"[^>]*name="cores__gte"[^>]*value="2"/,
+    );
+    expect(linked).toContain(
+      '<input type="hidden" name="cores__gte__1" value="4"',
+    );
+    expect(linked).toContain('<input type="hidden" name="q" value="birch"');
+    expect(linked).toMatch(/<a class="clear" href="[^"]+"/);
+    expect(linked).toContain('type="submit"');
+    // How a text matches and each input's own Clear wait for scripts.
+    expect(linked).not.toContain("<select");
+
+    const waiting = filters();
+    expect(waiting).toContain('class="ds data-views-filters scripted"');
+    expect(waiting).not.toContain("method=");
+    expect(waiting).not.toMatch(/ name="/);
+    expect(waiting).not.toContain("<a ");
+    expect(waiting).not.toContain('type="submit"');
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {

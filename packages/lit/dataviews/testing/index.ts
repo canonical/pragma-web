@@ -8,6 +8,7 @@ export { default as createStoryProvider } from "../src/storybook/createStoryProv
 export { default as createTestChannel } from "./createTestChannel.js";
 export { default as drawPage } from "./drawPage.js";
 export { default as drawTable } from "./drawTable.js";
+export { default as drawTemplate } from "./drawTemplate.js";
 export { default as expectNoAxeViolations } from "./expectNoAxeViolations.js";
 export { default as flushUpdates } from "./flushUpdates.js";
 export { default as listEntryExports } from "./listEntryExports.js";

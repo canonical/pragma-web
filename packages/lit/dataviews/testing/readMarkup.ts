@@ -5,10 +5,12 @@ const SCRIPT_MARKS = ["defer-hydration"];
 const FIXED_VALUES = ["hidden", "checkbox", "radio", "submit", "button"];
 
 /**
- * Whether an attribute only starts what a property then holds: a box's check,
- * an option's choice, and the text of a field.
+ * Whether an attribute only starts what the element then holds itself: a
+ * box's check, an option's choice, the text of a field, and a disclosure a
+ * reader may have opened before scripts ran.
  */
 const isHeldByProperty = (element: Element, name: string): boolean =>
+  (element instanceof HTMLDetailsElement && name === "open") ||
   (element instanceof HTMLInputElement &&
     (name === "checked" ||
       (name === "value" && !FIXED_VALUES.includes(element.type)))) ||

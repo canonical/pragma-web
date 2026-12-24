@@ -5,6 +5,7 @@ import type {
 import type { Scenario } from "@canonical/dataviews-core/testing";
 import { html, nothing, type TemplateResult } from "lit";
 import "../src/lib/elements/DataViews/index.js";
+import "../src/lib/elements/DataViewsFilters/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
 import "../src/lib/elements/DataViewsSearch/index.js";
 import "../src/lib/elements/DataViewsTable/index.js";
@@ -100,6 +101,16 @@ const renderPart = (
             : declareColumns(columns, (provider ?? root).collection)
         }
       ></ds-data-views-table>`;
+    }
+    case "Filters": {
+      const { label, primary } = part as {
+        readonly label?: string;
+        readonly primary?: readonly string[];
+      };
+      return html`<ds-data-views-filters
+        label=${label ?? nothing}
+        .primary=${primary}
+      ></ds-data-views-filters>`;
     }
     case "Pagination":
       return html`<ds-data-views-pagination></ds-data-views-pagination>`;

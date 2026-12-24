@@ -22,6 +22,12 @@ import menuSheet from "@canonical/styles-dataviews/common/DropdownButtonStandIn/
 import menuItemSheet from "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/MenuItem/styles.css?inline";
 import panelSheet from "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Panel/styles.css?inline";
 import iconButtonSheet from "@canonical/styles-dataviews/common/IconButtonStandIn/styles.css?inline";
+import boundFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/styles.css?inline";
+import furtherConjunctSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/FurtherConjuncts/common/FurtherConjunct/styles.css?inline";
+import linkRefusalsSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/LinkRefusals/styles.css?inline";
+import presenceFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/styles.css?inline";
+import textFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/styles.css?inline";
+import dataViewsFiltersSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/styles.css?inline";
 import dataViewsSearchSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSearch/styles.css?inline";
 import dataTableSheet from "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css?inline";
 import pageControlSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/common/PageControl/styles.css?inline";
@@ -63,6 +69,15 @@ export const SELECT_INPUT = unsafeCSS(selectInputSheet);
 
 /** The components' own sheets, and their private parts'. */
 export const DATA_TABLE = unsafeCSS(dataTableSheet);
+/** The filters form and its kinds, for each root that draws the form. */
+export const FILTERS_FORM = [
+  boundFilterSheet,
+  furtherConjunctSheet,
+  linkRefusalsSheet,
+  presenceFilterSheet,
+  textFilterSheet,
+  dataViewsFiltersSheet,
+].map(unsafeCSS);
 export const DATA_VIEWS_SEARCH = unsafeCSS(dataViewsSearchSheet);
 export const PAGE_CONTROL = unsafeCSS(pageControlSheet);
 export const PAGINATION_BAR = unsafeCSS(paginationBarSheet);

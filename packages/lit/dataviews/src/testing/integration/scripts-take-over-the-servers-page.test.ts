@@ -20,14 +20,14 @@ const PARTS: PageSetup["parts"] = [
 ];
 
 /** A server's page over a source that already holds its first page. */
-const mount = (parts: PageSetup["parts"] = PARTS) => {
+const mount = (parts: PageSetup["parts"] = PARTS, query = "page=1&size=5") => {
   const source = createMachineSource();
   const execute = vi.fn(source.execute);
   const provider = createDataViewsProvider({
     collection: machineCollection,
     source: { ...source, execute },
     navigation: createAddressedNavigation(),
-    initialState: { query: "page=1&size=5" },
+    initialState: { query },
   });
   const driver = mountScenario({
     // A scenario's page takes a provider over any records: this one's are
@@ -37,9 +37,15 @@ const mount = (parts: PageSetup["parts"] = PARTS) => {
     messages: {},
     scripts: false,
   });
-  const table = document.querySelector("ds-data-views-table")?.shadowRoot;
-  if (table == null) throw new Error("expected the server's table");
-  return { driver, execute, table };
+  return {
+    driver,
+    execute,
+    get table(): ShadowRoot {
+      const table = document.querySelector("ds-data-views-table")?.shadowRoot;
+      if (table == null) throw new Error("expected the server's table");
+      return table;
+    },
+  };
 };
 
 describe("scripts take over the server's page", () => {
@@ -107,6 +113,35 @@ describe("scripts take over the server's page", () => {
     await driver.settle();
 
     expect(driver.list("row")).toHaveLength(2);
+    driver.dispose();
+  });
+
+  it("takes over the filters: Clear links become buttons under the focus, and More filters stays open", async () => {
+    installFakeClock("every");
+    const { driver } = mount(
+      [{ part: "Filters", primary: ["status"] }],
+      "cores__gte=4&cores__gte__1=2&page=1&size=5",
+    );
+    const filters = document.querySelector("ds-data-views-filters")?.shadowRoot;
+    const more = filters?.querySelector("details");
+    if (more == null) throw new Error("expected the server's filters");
+    expect(filters?.querySelector("form")?.getAttribute("method")).toBe("get");
+    more.open = true;
+    const [clear] = driver
+      .list("link")
+      .filter(({ name }) => name?.startsWith("Clear"));
+    if (clear === undefined) throw new Error("expected a Clear link");
+    driver.focus({ role: "link", name: clear.name });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({
+      role: "button",
+      name: clear.name,
+    });
+    expect(filters?.querySelector("details")?.open).toBe(true);
+    expect(driver.list("link")).toEqual([]);
     driver.dispose();
   });
 

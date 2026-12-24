@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 const TAGS = [
   "ds-data-views",
+  "ds-data-views-filters",
   "ds-data-views-pagination",
   "ds-data-views-search",
   "ds-data-views-table",
@@ -19,18 +20,14 @@ describe("entries register their own tag", () => {
     await import("../../lib/elements/DataViews/index.js");
     expect(listDefined()).toEqual(["ds-data-views"]);
 
+    await import("../../lib/elements/DataViewsFilters/index.js");
+    expect(listDefined()).toEqual(["ds-data-views", "ds-data-views-filters"]);
+
     await import("../../lib/elements/DataViewsPagination/index.js");
-    expect(listDefined()).toEqual([
-      "ds-data-views",
-      "ds-data-views-pagination",
-    ]);
+    expect(listDefined()).toEqual(TAGS.slice(0, 3));
 
     await import("../../lib/elements/DataViewsSearch/index.js");
-    expect(listDefined()).toEqual([
-      "ds-data-views",
-      "ds-data-views-pagination",
-      "ds-data-views-search",
-    ]);
+    expect(listDefined()).toEqual(TAGS.slice(0, 4));
 
     await import("../../lib/elements/DataViewsTable/index.js");
     expect(listDefined()).toEqual(TAGS);

@@ -1,4 +1,5 @@
-import { html, type TemplateResult } from "lit";
+import type { TemplateResult } from "lit";
+import renderButton from "../templates/renderButton.js";
 
 /**
  * The submit button of a GET form, as the design system's secondary Button:
@@ -9,7 +10,10 @@ import { html, type TemplateResult } from "lit";
  * @returns The button.
  */
 export default function renderSubmit(label: string): TemplateResult {
-  return html`<button type="submit" class="ds button secondary submit"
-    ><span class="label">${label}</span></button
-  >`;
+  return renderButton({
+    type: "submit",
+    importance: "secondary",
+    className: "submit",
+    label,
+  });
 }
