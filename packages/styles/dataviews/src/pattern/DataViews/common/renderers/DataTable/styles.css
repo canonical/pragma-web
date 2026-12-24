@@ -67,6 +67,9 @@
     --data-table-stacking-overlay: var(--stacking-overlay, 1);
     /* Local stacking: the parts' steps order only among themselves. */
     isolation: isolate;
+    /* Text hidden by clipping is absolutely positioned: held here, it
+       scrolls with its cell instead of widening the page. */
+    position: relative;
     display: block;
     /* The columns are authoritative: when their total no longer fits, the
        table scrolls rather than compressing a column past its minimum.
@@ -91,7 +94,6 @@
      borders, whose width it inherits, no browser anchoring. A caller's own
      maximum wins. */
   .ds.data-table > .table.bounded {
-    position: relative;
     overflow-anchor: none;
     max-block-size: calc(100svh - 2 * var(--data-table-border-width, 0px));
   }
