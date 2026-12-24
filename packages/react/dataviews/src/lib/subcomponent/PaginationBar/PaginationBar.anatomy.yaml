@@ -81,6 +81,9 @@
 #     scrolling container: the key is valid under the DSL's open key pattern
 #     but outside its documented vocabulary. The bar stacks above the rows
 #     scrolling beneath it at z-index 1; the package has no stacking token.
+#     In a window 28rem high or less, as zoom makes one, it does not stick:
+#     it would hide the control that has focus. The DSL has no key for a
+#     window's height.
 #   - The background and text are the surface channel
 #     (`--surface-color-background`, `--surface-color-text`, falling back to
 #     `color/background` and `color/text`), so a sticky bar hides the rows
@@ -104,8 +107,9 @@
 #     DSL.
 #   - `spacing.internal.inline.start` and `.end` bind one side's inset: a
 #     level below the documented keys, valid under the open key pattern.
-#   - The groups wrap onto two lines when the bar is too narrow for both;
-#     the DSL has no wrapping key.
+#   - The groups wrap onto two lines when the bar is too narrow for both,
+#     and each group's own parts and the summary's words wrap when it is too
+#     narrow for one group; the DSL has no wrapping key.
 #   - Conditional display is deferred in the DSL. The submit controls show
 #     until the page hydrates, and the `.scripted` page controls only once
 #     scripting is enabled.
