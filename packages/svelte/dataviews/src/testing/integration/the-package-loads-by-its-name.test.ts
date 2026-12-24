@@ -73,4 +73,22 @@ describe("the package loads by its name", () => {
     // hands it.
     expect(listUnder(modules, "pattern")).toEqual([]);
   }, 30_000);
+
+  it("leaves SvelteKit's own modules to the kit entry, and to the application", async () => {
+    const { modules, outside } = await bundleConsumer(
+      `export * from "@canonical/dataviews-svelte/kit";`,
+    );
+
+    expect(listUnder(modules, "kit")).toEqual([
+      "dist/kit/useKitNavigation.svelte.js",
+      "dist/kit/useLoadedSource.svelte.js",
+    ]);
+    expect(outside.filter(isSvelteKit).sort()).toEqual([
+      "$app/env",
+      "$app/navigation",
+      "$app/state",
+    ]);
+    // The adapters draw nothing: no part comes with them.
+    expect(listUnder(modules, "pattern")).toEqual([]);
+  }, 30_000);
 });

@@ -74,6 +74,8 @@
     "@canonical/typescript-config-svelte": "^0.54.0",
     "@canonical/webarchitect": "^0.51.0",
     "@storybook/svelte-vite": "^11.0.7",
+    "@sveltejs/adapter-node": "^6.0.8",
+    "@sveltejs/kit": "^3.7.0",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
     "@testing-library/dom": "^10.4.1",
