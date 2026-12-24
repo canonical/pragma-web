@@ -308,9 +308,9 @@ export const WithoutScripts: Story = {
 };
 
 /**
- * The block's host hears the panel open and close, however it happens: a
- * block is a template, so what React's `onToggle` hands a component is here
- * the template's own option.
+ * The block's host hears the panel open and close, however it happens:
+ * `onToggle`, an option of the template, is called with whether the panel
+ * shows.
  */
 export const OnToggle: Story = {
   name: "On toggle",
@@ -346,8 +346,7 @@ export const OnToggle: Story = {
 
 /**
  * A host drives the panel, which is a native popover of the host's own
- * tree: where React hands a component a handle, a host of the template
- * shows the popover it drew.
+ * tree: it finds the panel by the id it gave the block, and shows it.
  */
 export const PanelRef: Story = {
   name: "Panel ref",
