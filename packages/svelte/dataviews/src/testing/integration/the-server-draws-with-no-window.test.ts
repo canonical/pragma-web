@@ -67,6 +67,23 @@ describe("the server draws with no window", () => {
     expect(count(markup, "a")).toBe(0);
   });
 
+  it("draws the sort panel's changes as links over an address", async () => {
+    const render = await loadServerPage("renderControlsPage");
+
+    const markup = render({
+      provider: createFixtureProvider(
+        createRequestNavigation({
+          url: "https://example.test/machines?sort=name__asc&sort=cores__desc",
+        }),
+      ),
+    });
+
+    // Down and remove for the first term, up and remove for the second.
+    expect(count(markup, "li")).toBe(2);
+    expect(count(markup, "a")).toBe(4);
+    expect(count(markup, "button")).toBe(0);
+  });
+
   it("draws every way an application fills the table, in memory", async () => {
     const render = await loadServerPage("renderMachinesPage");
     const provider = createFixtureProvider();
