@@ -9,6 +9,7 @@ import "../src/lib/elements/DataViewsFilters/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
 import "../src/lib/elements/DataViewsQueryBar/index.js";
 import "../src/lib/elements/DataViewsSearch/index.js";
+import "../src/lib/elements/DataViewsSortPanel/index.js";
 import "../src/lib/elements/DataViewsTable/index.js";
 import {
   createColumns,
@@ -135,6 +136,12 @@ const renderPart = (
       return html`<ds-data-views-search
         label=${label ?? nothing}
       ></ds-data-views-search>`;
+    }
+    case "SortPanel": {
+      const { label } = part as { readonly label?: string };
+      return html`<ds-data-views-sort-panel
+        label=${label ?? nothing}
+      ></ds-data-views-sort-panel>`;
     }
     default:
       // Its tag is known and nothing registers it: `assertDrawn` threw.

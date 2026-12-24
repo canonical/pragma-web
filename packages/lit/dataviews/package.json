@@ -47,7 +47,8 @@
       "import": "./dist/esm/lib/elements/DataViewsSearch/index.js"
     },
     "./DataViewsSortPanel": {
-      "types": "./dist/types/lib/elements/DataViewsSortPanel/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsSortPanel/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsSortPanel/index.js"
     },
     "./DataViewsTable": {
       "types": "./dist/types/lib/elements/DataViewsTable/index.d.ts",

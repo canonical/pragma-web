@@ -14,6 +14,7 @@ import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
+import "../../lib/elements/DataViewsSortPanel/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
 connectDataViews();
@@ -263,6 +264,38 @@ describe("a server draws the page", () => {
     expect(waiting).not.toMatch(/ name="/);
     expect(waiting).not.toContain("<details");
     expect(waiting).toMatch(/<input[^>]*type="search"[^>]*disabled/);
+  });
+
+  it("makes each change of the sort panel a link to its ordering, and none where it leads nowhere", () => {
+    const panel = (navigation?: ReturnType<typeof createAddressedNavigation>) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "sort=name__asc&page=2&size=5",
+                navigation,
+              })}
+              ><ds-data-views-sort-panel></ds-data-views-sort-panel
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-sort-panel",
+      );
+
+    const linked = panel(createAddressedNavigation());
+    expect(linked).toContain("Host, ascending");
+    // One term: it moves nowhere, and leaves by a link from the first page.
+    expect(linked.match(/<a\s/g)).toHaveLength(1);
+    expect(linked).toMatch(
+      /<a\s+href="\/machines\?page=1&amp;size=5"\s+class="remove"\s+data-control="name:remove"/,
+    );
+    expect(linked).not.toContain("<button");
+
+    const waiting = panel();
+    expect(waiting).toContain("Host, ascending");
+    expect(waiting).not.toContain("<a ");
+    expect(waiting).not.toContain("<button");
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {

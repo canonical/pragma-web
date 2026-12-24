@@ -20,6 +20,7 @@ import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
+import "../../lib/elements/DataViewsSortPanel/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
 const columns = createColumns({
@@ -175,6 +176,28 @@ describe("the parts have no axe violations", () => {
     await expectNoAxeViolations(page);
     root.querySelector("dialog")?.close();
     observer.uninstall();
+  });
+
+  it("draws an accessible sort panel, with terms and with none", async () => {
+    const page = drawPage(
+      html`<ds-data-views
+          .provider=${createStoryProvider({
+            prepare: ({ store }) =>
+              store.query.setSort([
+                { field: "status", direction: "asc" },
+                { field: "cores", direction: "desc" },
+              ]),
+          })}
+          ><ds-data-views-sort-panel></ds-data-views-sort-panel
+        ></ds-data-views
+        ><ds-data-views .provider=${createStoryProvider()}
+          ><ds-data-views-sort-panel
+            label="Order of the machines"
+          ></ds-data-views-sort-panel
+        ></ds-data-views>`,
+    );
+
+    await expectNoAxeViolations(page);
   });
 
   it("stays accessible with no rows, and over an address", async () => {

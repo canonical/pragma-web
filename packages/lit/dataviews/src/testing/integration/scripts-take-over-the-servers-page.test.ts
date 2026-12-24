@@ -180,6 +180,27 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it("takes over the sort panel: its links become buttons under the focus", async () => {
+    installFakeClock("every");
+    const { driver } = mount(
+      [{ part: "SortPanel" }, ...PARTS],
+      "sort=name__asc&page=1&size=5",
+    );
+    driver.focus({ role: "link", name: "Remove" });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({
+      role: "button",
+      name: "Remove",
+    });
+    expect(driver.list("button").map(({ name }) => name)).toEqual(
+      expect.arrayContaining(["Move up", "Move down", "Remove"]),
+    );
+    driver.dispose();
+  });
+
   it("refuses a server's page that differs from its first drawing, in an attribute too", () => {
     installFakeClock("every");
     const { driver, table } = mount();

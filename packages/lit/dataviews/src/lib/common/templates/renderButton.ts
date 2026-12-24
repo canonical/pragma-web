@@ -17,6 +17,7 @@ export default function renderButton({
   label,
   icon,
   ariaLabel,
+  describedBy,
   className,
   type = "button",
   control,
@@ -31,6 +32,7 @@ export default function renderButton({
   readonly label?: unknown;
   readonly icon?: string | undefined;
   readonly ariaLabel?: string | undefined;
+  readonly describedBy?: string | undefined;
   readonly className?: string | undefined;
   readonly type?: "button" | "submit";
   readonly control?: string | undefined;
@@ -51,6 +53,7 @@ export default function renderButton({
     commandfor=${commandFor ?? nothing}
     command=${command ?? nothing}
     aria-label=${ariaLabel ?? nothing}
+    aria-describedby=${describedBy ?? nothing}
     ?disabled=${disabled}
     @click=${onClick}
     @mousedown=${onMouseDown}
