@@ -75,7 +75,7 @@ const capabilities = declareCapabilities(machineCollection, {
 export const source = createRelaySource({
   capabilities,
   environment,
-  operation: ({ slice, first, after, facets }) => {
+  buildOperation: ({ slice, first, after, facets }) => {
     const { filters, search, sort } = readSlice(machineCollection, slice);
     return createOperationDescriptor(MachinesQuery, {
       first,
@@ -107,7 +107,7 @@ export const source = createRelaySource({
       facets: [...facets],
     });
   },
-  connection: (data) => data.machines,
+  readConnection: (data) => data.machines,
 });`,
     source: "source",
     query: SERVER_BACKED_QUERY,
