@@ -4,6 +4,8 @@
  * @packageDocumentation
  */
 
+export type { Bundled } from "./bundle/index.js";
+export { bundleConsumer } from "./bundle/index.js";
 export { default as findEntrySource } from "./findEntrySource.js";
 export type { FixtureProvider } from "./fixtures/index.js";
 export {
