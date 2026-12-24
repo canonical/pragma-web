@@ -56,6 +56,56 @@ export default {
       ],
     }),
   ),
+  /** A chip with a remove link, and a draft one whose entry waits for scripts. */
+  queryChip: draw(
+    () =>
+      html`<div
+        style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--dimension-200)"
+      >
+        ${renderQueryChip({
+          prefix: "clause",
+          scripted: false,
+          remove: {
+            label: "Remove status is any of deployed, ready",
+            href: "?",
+          },
+          parts: [
+            { kind: "segment", key: "field", text: "status" },
+            {
+              kind: "segment",
+              key: "operator",
+              text: "is any of",
+              condition: "inclusion",
+            },
+            { kind: "segment", key: "value", text: "deployed, ready" },
+          ],
+        })}${renderQueryChip({
+          id: "draft",
+          prefix: "draft",
+          unity: "joined",
+          label: "status",
+          tabStop: "draft:entry",
+          scripted: false,
+          remove: { label: "Remove status", control: "draft:remove" },
+          parts: [
+            {
+              kind: "segment",
+              key: "field",
+              text: "status",
+              onActivate: () => undefined,
+            },
+            {
+              kind: "entry",
+              key: "entry",
+              control: "draft:entry",
+              label: "Value for status",
+              value: "",
+              onInput: () => undefined,
+            },
+          ],
+        })}
+      </div>`,
+  ),
   /** A filter button whose panel is a GET form, for a host with an address. */
   filterButton: draw(({ scripted }) =>
     renderFilterButton({
