@@ -1,0 +1,75 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsSearch.stories.svelte";
+
+<Meta of={Stories} name="Recipes" />
+
+# DataViewsSearch recipes
+
+`DataViewsSearch` is the collection's text search: one labelled native search input over the applied search. It takes no value and no callback. Every edit applies as it is typed, through the store's `query.setSearch`, and the input shows the applied search and nothing else, so Back or a saved view opened is what the input shows next.
+
+The part reads the root around it, and throws outside one. It also throws where the provider's source declares no search, as `DataViewsSavedViews` does without a store: a control nothing can execute is not offered disabled.
+
+## Search over a composed collection
+
+The source declares which fields its search reads, here host names and owners, and the part edits the query the table answers. `label` names the input; the other props are the input's, so `placeholder`, `autofocus` and the rest reach it.
+
+```svelte
+<script lang="ts" module>
+  import { createColumns } from "@canonical/dataviews-svelte";
+  import { machineCollection } from "./machines.js";
+
+  const columns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name" },
+      { field: "status" },
+      { field: "owner" },
+    ],
+  });
+</script>
+
+<script lang="ts">
+  import {
+    createArraySource,
+    createDataViewsProvider,
+  } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsSearch,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { machines } from "./machines.js";
+
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({
+      rows: machines,
+      collection: machineCollection,
+      searchFields: ["name", "owner"],
+    }),
+  });
+</script>
+
+<DataViews {provider}>
+  <DataViewsSearch label="Search machines" />
+  <DataViewsTable {columns} label="Machines" />
+</DataViews>
+```
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+## A search applied
+
+The provider started on a query searching for `ex:a`, and the input shows it. The input is the applied search, not a draft of it: there is no second query to apply or keep in step.
+
+<Canvas of={Stories.SearchApplied} sourceState="none" />
+
+## Typing never floods history
+
+Over a navigation adapter, every keystroke is written to the URL and each write replaces the history entry rather than pushing one, so Back returns to the page the reader arrived from, not through every letter typed. A filter, a sort or a page move pushes, so Back returns from those one step at a time. `history` on the provider config changes that for each kind of transition. Back itself restores the applied search into the input.
+
+<Canvas of={Stories.SearchInTheUrl} sourceState="none" />
+
+## Before any script runs
+
+The input sits in a GET form, the search landmark, named `q`, as the URL spells the search, beside hidden controls carrying the rest of the applied query, so a submission lands on the destination the provider would have written. Once scripts run the submit control is hidden and a submission is intercepted: every edit has applied already.

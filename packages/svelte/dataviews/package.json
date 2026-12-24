@@ -30,7 +30,8 @@
     "dist",
     "!dist/**/*.test.*",
     "!dist/**/*.fixtures.*",
-    "!dist/**/*.stories.*"
+    "!dist/**/*.stories.*",
+    "!dist/**/*.mdx"
   ],
   "author": {
     "email": "webteam@canonical.com",

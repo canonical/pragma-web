@@ -1,0 +1,100 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsPagination.bar.stories.svelte";
+
+<Meta of={Stories} name="Recipes" />
+
+# PaginationBar recipes
+
+The pagination bar is the bar beneath a collection's rows: how many rows a page holds, which are on screen out of how many, and the way to every other page. It pages a provider's window and nothing else: the provider owns the query, the source answers it, and the bar only asks for another window.
+
+`DataViewsPagination` draws it, over the enclosing root's provider or the one it is given, as `DataViewsTable` does. The two are the same bar.
+
+The bar is dense wherever it sits: its root carries the design system's `.dense` class. The page size and page selects are the design system's `SelectInput`, from `@canonical/svelte-ds-global-form`. Each page control is a real link where an address leads to its page, and a button otherwise, disabled where the page cannot be reached. The select's chrome comes from the form package's stylesheet, so load it on the page beside `@canonical/styles`:
+
+```css
+@import url("@canonical/styles");
+@import url("@canonical/svelte-ds-global-form/index.css");
+```
+
+## A table and its pagination bar
+
+Build the provider once, in the component's script, over the collection and its source, and hand it to both parts. Nothing runs until one of them observes it: the table and the bar each observe the provider while they are on the page, the first observer runs the source and asks for a first page the source did not already hold, and the last to leave stops it. The two read the same provider: the bar asks for a window, and the table shows the rows that answer it. The window the provider starts on is in its `initialState`.
+
+```svelte
+<script lang="ts" module>
+  import { createColumns } from "@canonical/dataviews-svelte";
+  import { machineCollection } from "./machines.js";
+
+  const columns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name" },
+      { field: "status" },
+      { field: "region" },
+      { field: "owner" },
+    ],
+  });
+</script>
+
+<script lang="ts">
+  import {
+    createArraySource,
+    createDataViewsProvider,
+  } from "@canonical/dataviews-core";
+  import {
+    DataViewsPagination,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { machines } from "./machines.js";
+
+  // Built once: the parts observe it, which starts its source.
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({
+      rows: machines,
+      collection: machineCollection,
+      searchFields: ["name", "owner"],
+    }),
+    initialState: { query: "page=1&size=5" },
+  });
+</script>
+
+<DataViewsTable {provider} {columns} label="Machines" />
+<DataViewsPagination {provider} sizes={[5, 10, 25]} />
+```
+
+<Canvas of={Stories.FirstPage} sourceState="none" />
+
+`sizes` are the page sizes on offer: 50, 75 and 100 unless you say otherwise. The applied size is always among them, so a provider started on a size you did not list still shows it. Choosing a size returns to the first page, because the old page number counted rows of a different size.
+
+<Canvas of={Stories.LastPage} sourceState="none" />
+
+## Counts it can stand behind
+
+Every count describes the rows on screen, and every page control goes somewhere the collection can reach. A source that counts the rows the window pages over exactly, with `counts.pageable` declared `"exact"`, gets a page total and a last page. One that counts them loosely, as a lower bound, has the bound said as one ("out of at least 40 machines"), no last page invented from it, and, on a source paged by number, Next offered while the bound proves a page past this one; on a source paged by token, the token alone says where the next page starts. One that counts nothing gets neither: the summary counts the rows on screen, Last is unavailable, and Next is taken from the page's own word that more exists, or, failing that, offered while the page is full, the only evidence left that there may be another.
+
+A source that reaches its pages only through tokens, with `pagination.kind` declared `"cursor"`, is paged by those tokens: Next carries the one the current page handed back, Previous the one before it. Such a source may still count its rows exactly, and the summary says so, but no page total is shown and Last stays unavailable, because a page number addresses nothing there.
+
+<Canvas of={Stories.WithoutACount} sourceState="none" />
+
+The summary says nothing while the rows on screen do not answer the current query: nothing has arrived yet, a replacement query is loading, or the request failed and left an earlier query's rows in view. A count belongs to the query and page size that produced it, not to the page: through a page move of the same query the page total and its destinations stand, and the summary alone waits; a new query or page size drops the count until the source answers for it. A total from an earlier query is not this one's.
+
+<Canvas of={Stories.Loading} sourceState="none" />
+
+The summary is a polite status. It names the rows on screen, "Showing 6–10 out of 12 machines", or "Showing machine 11 out of 12" for one, and speaks when settled results change what it says, so moving to another page or narrowing the collection is announced, and a background refresh with the same answer is not. When a page control that has the focus becomes unavailable, as Next does while its page loads and Last on arriving at the last page, the focus moves to the page select rather than to the document.
+
+## Before any script runs
+
+Where the navigation adapter spells hrefs, every page the bar can reach is a link the provider's encoder spelled, carrying the whole query and the URL's other parameters, so paging works before any script runs and a page opens in a new tab like any other link. The page size and the page select each sit in a GET form beside hidden controls carrying the rest of the query, with a submit control that is hidden once the page hydrates. Once scripts run, a plain click or a submission moves the window in place through the provider instead of navigating, and a modified click is left to the browser. The links stay plain links, and no router component stands in for them: a router moves the address through the provider's navigation adapter, as SvelteKit does with `useKitNavigation`. Without `spellHref` there is no destination a link could lead to, and the page controls are buttons only scripts drive, hidden until they run.
+
+<Canvas of={Stories.RealDestinations} sourceState="none" />
+
+## Regions
+
+The bar holds two regions, named by what they do: `.sizing` holds the page size and the summary, and `.paging` holds the page select and the page controls.
+
+## Sticky at the bottom
+
+The bar holds to the bottom edge of whatever scrolls it and paints the surface it sits on, so the rows scrolling beneath it never show through. Make it a direct child of the scrolling container, not the only child of a wrapper its own height.
+
+<Canvas of={Stories.StickyInAScrollingFrame} sourceState="none" />

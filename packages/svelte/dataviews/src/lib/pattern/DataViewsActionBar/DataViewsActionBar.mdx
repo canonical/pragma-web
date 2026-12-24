@@ -1,0 +1,152 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsActionBar.stories.svelte";
+
+<Meta of={Stories} name="Recipes" />
+
+# DataViewsActionBar recipes
+
+`DataViewsActionBar` is the action bar: how much is selected, the actions that apply to it, and a button that clears it. It reads the enclosing root's selection and takes no copy of it, and it is absent while nothing is selected.
+
+It is drawn on the design system's contrasted surface: its root carries `.contrasted`, from `@canonical/styles`, so it paints no colour of its own. Place it after the table.
+
+## Actions over the selection
+
+The actions are your own components, placed as children. Each runs through the provider when it is pressed, once the provider is given `actions: createActionRunner`: `runAction({ action })` from `getDataViews(collection)` captures the selection as its targets, or the `targets` you name, calls the source's own `runAction`, and removes the targets that succeed from the selection. A failed target stays selected, for review and retry. An action the source did not declare, one addressing nothing, or one addressing more rows than it declared it can take at once, is rejected before anything runs.
+
+```svelte
+<!-- SelectionAction.svelte -->
+<script lang="ts">
+  import { getDataViews } from "@canonical/dataviews-svelte";
+  import type { Snippet } from "svelte";
+  import { machineCollection } from "./machines.js";
+
+  const {
+    action,
+    destructive = false,
+    children,
+  }: { action: string; destructive?: boolean; children: Snippet } = $props();
+
+  const dv = getDataViews(machineCollection);
+</script>
+
+<!-- Targets left out: the action addresses the selection. A provider given no
+     actions runs none. -->
+<button
+  type="button"
+  class={["ds button tertiary", { destructive }]}
+  onclick={() => void dv.runAction?.({ action })}
+>
+  {@render children()}
+</button>
+```
+
+The classes are the design system's button, a destructive action with `destructive`. The bar draws its own controls with them, so their stylesheet is loaded already.
+
+```svelte
+<!-- Machines.svelte -->
+<script lang="ts" module>
+  import { createColumns } from "@canonical/dataviews-svelte";
+  import { machineCollection } from "./machines.js";
+
+  const columns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name" },
+      { field: "status" },
+      { field: "owner" },
+    ],
+  });
+</script>
+
+<script lang="ts">
+  import {
+    createActionRunner,
+    createArraySource,
+    createDataViewsProvider,
+  } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsActionBar,
+    DataViewsPagination,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { archiveMachines, machines } from "./machines.js";
+  import SelectionAction from "./SelectionAction.svelte";
+
+  // Built once: the root observes it, which starts its source and ports.
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({
+      rows: machines,
+      collection: machineCollection,
+      // Declared, then served: the provider refuses a source that declares an
+      // action and has no runner for it.
+      actions: {
+        archive: { targets: "explicit", limit: null },
+        delete: { targets: "explicit", limit: null },
+      },
+      // Resolves with one outcome per target: { target, status }.
+      runAction: ({ action, targets }) => archiveMachines(action, targets),
+    }),
+    actions: createActionRunner,
+    initialState: { query: "page=1&size=5" },
+  });
+</script>
+
+<DataViews {provider}>
+  <DataViewsTable {columns} label="Machines" selectable getRowLabel={(machine) => machine.name} />
+  <DataViewsPagination sizes={[5, 10]} />
+  <DataViewsActionBar>
+    <SelectionAction action="archive">Archive</SelectionAction>
+    <SelectionAction action="delete" destructive>Delete</SelectionAction>
+  </DataViewsActionBar>
+</DataViews>
+```
+
+<Canvas of={Stories.TwoSelected} sourceState="none" />
+
+Nothing selected, no bar:
+
+<Canvas of={Stories.NothingSelected} sourceState="none" />
+
+## The whole selection
+
+The count is the selection's, across pages, not the rows on screen, and an action acts on every selected target. The deselect button is named with what it clears ("Deselect 2 machines").
+
+<Canvas of={Stories.SelectedAcrossPages} sourceState="none" />
+
+When an action succeeds for every target, the targets leave the selection, and with nothing left selected the bar goes too. If the focus was inside it, the focus returns to the control it entered the bar from, typically the last row checkbox, rather than to the document.
+
+<Canvas of={Stories.Archived} sourceState="none" />
+
+## Your own indicator
+
+The `indicator` snippet replaces the count, and `indicator={null}` shows none. A replacement reads the selection itself, through `getDataViews(collection)`, and owns its own announcement: the default count is a polite status, so give yours `role="status"` if it stands in for it, and the class `indicator` to take the default's inset. When the persistent selection panel ships, its trigger takes this place.
+
+```svelte
+<!-- MachinesSelected.svelte -->
+<script lang="ts">
+  import { getDataViews, useDataViewsValue } from "@canonical/dataviews-svelte";
+  import { machineCollection } from "./machines.js";
+
+  const dv = getDataViews(machineCollection);
+  // Told only when the number moves, not at each new selection.
+  const count = useDataViewsValue(() => dv.store.selection.state, {
+    select: ({ ids }) => ids.size,
+  });
+</script>
+
+<span role="status" class="indicator">
+  {count.current}
+  {count.current === 1 ? "machine" : "machines"} selected
+</span>
+```
+
+```svelte
+<DataViewsActionBar>
+  {#snippet indicator()}<MachinesSelected />{/snippet}
+  <SelectionAction action="archive">Archive</SelectionAction>
+</DataViewsActionBar>
+```
+
+<Canvas of={Stories.CustomIndicator} sourceState="none" />
