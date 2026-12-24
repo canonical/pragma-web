@@ -28,7 +28,8 @@ import { runInvokerFallback, spellInvoker } from "../../utils/index.js";
 import { AddFilterWalk } from "./common/AddFilterWalk/index.js";
 import { SheetChip } from "./common/SheetChip/index.js";
 import type { SheetProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/pageScrollLock.css";
 
 const componentCssClassName = "ds data-views-query-bar-sheet";
 

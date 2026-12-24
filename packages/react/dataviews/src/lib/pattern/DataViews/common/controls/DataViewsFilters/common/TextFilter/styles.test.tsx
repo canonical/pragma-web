@@ -6,8 +6,7 @@
  */
 
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { declareCapabilities } from "@canonical/dataviews-core";
 import {
   createMachineProvider,
@@ -18,12 +17,15 @@ import { describe, expect, it } from "vitest";
 import DataViews from "../../../../../Provider.js";
 import { DataViewsFilters } from "../../index.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-
 // Comments and the layer name dropped, so neither prose nor `ds.components`
 // is ever taken for a class selector; whitespace collapsed, so a rule is
 // named by its selector list on one line.
-const sheet = readFileSync(path.join(here, "styles.css"), "utf8")
+const sheet = readFileSync(
+  createRequire(import.meta.url).resolve(
+    "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/styles.css",
+  ),
+  "utf8",
+)
   .replace(/\/\*[\s\S]*?\*\//g, "")
   .replace(/@layer[^{;]*/g, "")
   .replace(/\s+/g, " ");

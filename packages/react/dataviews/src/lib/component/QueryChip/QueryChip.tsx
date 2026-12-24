@@ -5,7 +5,7 @@ import { Entry, Segment } from "./common/index.js";
 import { DEFAULT_UNITY } from "./constants.js";
 import { useQueryChip } from "./hooks/index.js";
 import type { QueryChipProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/QueryChip/styles.css";
 
 const componentCssClassName = "ds query-chip";
 

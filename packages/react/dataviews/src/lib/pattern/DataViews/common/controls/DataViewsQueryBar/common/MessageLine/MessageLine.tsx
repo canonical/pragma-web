@@ -1,7 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import type { MessageLineProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/MessageLine/styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-message-line";
 

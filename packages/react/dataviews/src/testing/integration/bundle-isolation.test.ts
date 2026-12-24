@@ -6,10 +6,11 @@
  * virtualization ships the implementation over a single copy of the core
  * both share, and the virtualized body loads no part of the table it is
  * rendered into. A bare provider ships neither the saved views nor the
- * action runner, and one given them ships both. React and the design
+ * action runner, and one given them ships both. A part's stylesheet ships
+ * with the part and with no other. React and the design
  * system's own packages stay external;
- * the DataViews core is bundled, so its modules are in the graph to be
- * counted.
+ * the DataViews core and the shared stylesheets are bundled, so their
+ * modules are in the graph to be counted.
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,6 +80,28 @@ const bundle = async (
 const quotePath = (module: string): string =>
   JSON.stringify(path.join(lib, module));
 
+/** The parts a consumer imports, each by the root its stylesheet styles. */
+const PART_ROOTS = {
+  table: ".ds.data-table",
+  pagination: ".ds.data-table-pagination-bar",
+  search: ".ds.data-views-search",
+  filters: ".ds.data-views-filters",
+  queryBar: ".ds.data-views-query-bar",
+  queryInput: ".ds.query-input",
+  queryChip: ".ds.query-chip",
+  savedViews: ".ds.data-views-saved-views",
+  actionBar: ".ds.data-table-action-bar",
+} as const;
+
+/** The parts whose stylesheet a bundle's CSS holds. */
+const listStyledParts = (css: string): string[] =>
+  Object.entries(PART_ROOTS)
+    .filter(([, root]) =>
+      // The whole class: `.ds.query-chip` is not `.ds.query-chips`.
+      new RegExp(`${root.replaceAll(".", "\\.")}(?![\\w-])`).test(css),
+    )
+    .map(([part]) => part);
+
 /** A message only the saved views' commands carry. */
 const SAVED_VIEWS =
   "the saved views are not listed, so the name cannot be checked";
@@ -127,7 +150,7 @@ describe("bundle isolation", () => {
         .sort(),
     ).toEqual(["Context.tsx", "narrowRootRecords.ts", "usePartScope.ts"]);
     expect(modules.filter((id) => id.includes("/PaginationBar/"))).toEqual([]);
-    expect(css).toContain("data-table");
+    expect(listStyledParts(css)).toEqual(["table"]);
     expect(css).not.toContain("virtual");
   });
 
@@ -145,7 +168,7 @@ describe("bundle isolation", () => {
   });
 
   it("ships only the parts a composition imports", async () => {
-    const { modules } = await bundle(
+    const { modules, css } = await bundle(
       `import * as entry from ${quotePath("index.ts")};
 export const parts = [entry.DataViews, entry.DataViewsSearch, entry.DataViewsFilters, entry.DataViewsTable, entry.DataViewsPagination];`,
     );
@@ -157,6 +180,19 @@ export const parts = [entry.DataViews, entry.DataViewsSearch, entry.DataViewsFil
         ),
       ),
     ).toEqual([]);
+    expect(listStyledParts(css)).toEqual([
+      "table",
+      "pagination",
+      "search",
+      "filters",
+    ]);
+  });
+
+  it("ships one part's stylesheet with that part alone", async () => {
+    const { css } = await bundle(
+      `export { DataViewsSearch } from ${quotePath("index.ts")};`,
+    );
+    expect(listStyledParts(css)).toEqual(["search"]);
   });
 
   it("ships a bare provider without saved views or actions", async () => {

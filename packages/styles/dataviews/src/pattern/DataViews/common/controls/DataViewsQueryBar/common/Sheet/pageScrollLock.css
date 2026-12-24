@@ -1,0 +1,20 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   the page's root element.
+ * Parts  .ds.data-views-query-bar-sheet, anywhere in the page.
+ * State  [open] on the sheet.
+ */
+
+@layer ds.components.global {
+  /* The page behind the open sheet does not scroll. Its scrollbar's room
+     is kept, so the bar's width, and its narrow form, hold. The rule starts
+     from the page's root, so it reaches a sheet in the page's own tree and
+     none inside a shadow root. */
+  :root:has(.ds.data-views-query-bar-sheet[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+}

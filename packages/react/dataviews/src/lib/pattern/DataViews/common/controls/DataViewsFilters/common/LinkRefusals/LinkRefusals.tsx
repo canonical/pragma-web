@@ -2,7 +2,7 @@ import { type ReactElement, useId } from "react";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { FilterAction } from "../FilterAction/index.js";
 import type { LinkRefusalsProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/LinkRefusals/styles.css";
 
 const componentCssClassName = "ds data-views-filters-link-refusals";
 

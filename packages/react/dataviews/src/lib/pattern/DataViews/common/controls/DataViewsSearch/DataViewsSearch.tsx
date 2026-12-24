@@ -8,7 +8,7 @@ import { interceptSubmit } from "../../../../../utils/index.js";
 import { useAppliedSearch, useDataViewsRoot } from "../../../hooks/index.js";
 import { HiddenQueryFields } from "../HiddenQueryFields/index.js";
 import type { DataViewsSearchProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSearch/styles.css";
 
 const componentCssClassName = "ds data-views-search";
 

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { TypedInput } from "../TypedInput/index.js";
 import type { TextPanelProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/TextPanel/styles.css";
 
 const componentCssClassName = "ds data-views-quick-filter-text";
 

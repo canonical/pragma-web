@@ -5,7 +5,7 @@ import { AssistiveText, ConditionMark } from "../../common/index.js";
 import { useIsHydrated } from "../../hooks/index.js";
 import { Panel } from "./common/Panel/index.js";
 import type { FilterButtonProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/FilterButton/styles.css";
 
 const componentCssClassName = "ds filter-button";
 

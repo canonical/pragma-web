@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { useId } from "react";
 import { useIsHydrated } from "../../../../../../../../../hooks/index.js";
 import type { PresencePanelProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/PresencePanel/styles.css";
 
 const componentCssClassName = "ds data-views-quick-filter-presence";
 

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { useDataViewsRoot } from "../../../../../hooks/index.js";
 import { DataViewsFilters } from "../../../DataViewsFilters/index.js";
 import type { FiltersDisclosureProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/FiltersDisclosure/styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-filters-disclosure";
 
