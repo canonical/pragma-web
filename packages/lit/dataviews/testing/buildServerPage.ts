@@ -22,6 +22,10 @@ export default async function buildServerPage(): Promise<void> {
       outDir: path.dirname(SERVER_PAGE),
       emptyOutDir: true,
       rollupOptions: {
+        // The pages register the renderer guide's elements by importing their
+        // files, which the package's manifest says do nothing by themselves:
+        // it names what the package ships. Every module is kept here.
+        treeshake: false,
         output: { format: "cjs", entryFileNames: path.basename(SERVER_PAGE) },
       },
     },

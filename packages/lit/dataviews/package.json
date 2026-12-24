@@ -10,8 +10,7 @@
     "./dist/esm/lib/elements/*/index.js",
     "./dist/esm/lib/elements/*/*.js",
     "./src/lib/elements/*/index.ts",
-    "./src/lib/elements/*/*.ts",
-    "./src/docs/guides/BuildARenderer/common/*.ts"
+    "./src/lib/elements/*/*.ts"
   ],
   "exports": {
     ".": {
