@@ -12,7 +12,8 @@ import renderButton from "../../../common/templates/renderButton.js";
 import renderFilterButton from "./renderFilterButton.js";
 import renderQueryChip from "./renderQueryChip.js";
 import renderQueryChips from "./renderQueryChips.js";
-import type { ChipSegment } from "./types.js";
+import renderQueryInput from "./renderQueryInput.js";
+import type { ChipSegment, QueryInputProps } from "./types.js";
 
 /** A read-only chip of three plain parts, removed by its one control. */
 const drawChip = (
@@ -32,6 +33,21 @@ const drawChip = (
     })),
   }),
 });
+
+/** The field at rest, with nothing typed and nothing to suggest. */
+const drawField = (
+  scripted: boolean,
+  props: Pick<QueryInputProps, "name" | "clear">,
+) =>
+  renderQueryInput({
+    label: "Filter machines",
+    placeholder: "Search or filter",
+    value: "",
+    options: [],
+    scripted,
+    onInput: () => undefined,
+    ...props,
+  });
 
 const draw = (block: Parameters<typeof renderBlock>[0]): string =>
   collectResultSync(render(renderBlock(block)));
@@ -136,6 +152,20 @@ export default {
         })}
       </form>`,
     }),
+  ),
+  /** The field in a GET form, for a host with an address. */
+  queryInput: draw(
+    ({ scripted }) =>
+      html`<form method="get">
+        ${drawField(scripted, {
+          name: "q",
+          clear: { label: "Clear filters and search", href: "?" },
+        })}
+      </form>`,
+  ),
+  /** The field with no name and no address to clear to. */
+  inertQueryInput: draw(({ scripted }) =>
+    drawField(scripted, { clear: { label: "Clear filters and search" } }),
   ),
   /** One filter's words, with no address to lead to. */
   inertWords: draw((context) => renderStatusWords(context, "ready")),
