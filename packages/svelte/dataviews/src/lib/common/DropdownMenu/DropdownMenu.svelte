@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { ClassValue } from "svelte/elements";
+  import type { Snippet } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
   import { IconButton } from "../IconButton/index.js";
   import type { DropdownMenuEntry, DropdownMenuItem } from "./types.js";
   import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Menu/styles.css";
@@ -11,21 +12,30 @@
     onselect,
     label,
     icon,
-    class: className,
-    "aria-labelledby": labelledby,
-  }: {
+    content,
+    ...rest
+  }: Omit<
+    HTMLButtonAttributes,
+    | "children"
+    | "id"
+    | "type"
+    | "popovertarget"
+    | "popovertargetaction"
+    | "aria-haspopup"
+    | "aria-expanded"
+    | "aria-controls"
+    | "onselect"
+  > & {
     /** The items and separators, in order. */
     items: readonly DropdownMenuEntry[];
     /** Called with the chosen item, before the menu closes. */
     onselect: (item: DropdownMenuItem) => void;
-    /** The open menu's accessible name. */
-    label: string;
+    /** The open menu's accessible name; its button names it by default. */
+    label?: string | undefined;
     /** The name of the button's icon. */
     icon: string;
-    /** Classes of the button. */
-    class?: ClassValue | undefined;
-    /** The ids of what names the button. */
-    "aria-labelledby": string;
+    /** What an item says in place of its label, which still names it. */
+    content?: Snippet<[DropdownMenuItem]> | undefined;
   } = $props();
 
   const uid = $props.id();
@@ -39,13 +49,36 @@
   let isMounted = $state(false);
   /** The place, among the entries, of the item Tab would reach. */
   let current = $state(-1);
-  /** Where focus starts as the menu opens: on its first item, or its last. */
-  let startsAt: "first" | "last" = "first";
+  /**
+   * Where focus starts as the menu opens: on its first item, its last, the
+   * one at a place among the entries, or nowhere new.
+   */
+  let startsAt: "first" | "last" | "kept" | number = "first";
   /** Whether focus was in the menu as it began to close. */
   let hadFocus = false;
 
   const isItem = (entry: DropdownMenuEntry): entry is DropdownMenuItem =>
     !("type" in entry);
+  /** Whether an entry is a link before scripts run. */
+  const isLink = (entry: DropdownMenuEntry): boolean =>
+    isItem(entry) && entry.href !== undefined && entry.disabled !== true;
+  // Before scripts run only a link does anything: a menu with none waits for
+  // them, and so does a line that does not stand between two groups of links.
+  const hasLink = $derived(items.some(isLink));
+  const waitingSeparators = $derived.by(() => {
+    const groups = [{ key: "", linked: false }];
+    for (const entry of items) {
+      if (!isItem(entry)) groups.push({ key: entry.key, linked: false });
+      else if (isLink(entry))
+        (groups.at(-1) ?? { linked: false }).linked = true;
+    }
+    return new Set(
+      groups
+        .slice(1)
+        .filter((after, at) => !(groups.at(at)?.linked && after.linked))
+        .map(({ key }) => key),
+    );
+  });
   /** The places of the items that can be chosen, in order. */
   const enabled = $derived(
     items.flatMap((entry, at) =>
@@ -87,11 +120,27 @@
   // after the first drawing.
   $effect(() => {
     isMounted = true;
+    // A reader may have opened the popover before scripts ran: it becomes
+    // the menu in place, and a link that had the focus hands it to its item.
+    const panel = panelRef;
+    if (panel === undefined || !panel.matches(":popover-open")) return;
+    const focused = readTree(panel)?.activeElement ?? null;
+    const at = [...panel.querySelectorAll(":scope > .ds > *")].findIndex(
+      (entry) => entry === focused,
+    );
+    startsAt = at === -1 ? "kept" : at;
+    isOpen = true;
   });
 
   /** Focus the item the menu opens on, once the open menu is drawn. */
   const focusStartingItem = (menu: HTMLElement): void => {
-    const at = startsAt === "last" ? enabled.at(-1) : enabled.at(0);
+    if (startsAt === "kept") return;
+    const at =
+      typeof startsAt === "number"
+        ? startsAt
+        : startsAt === "last"
+          ? enabled.at(-1)
+          : enabled.at(0);
     if (at === undefined) menu.focus();
     else moveTo(at);
   };
@@ -171,12 +220,16 @@
   };
 </script>
 
-<IconButton id={triggerId} type="button" importance="tertiary" {icon} class={className} aria-labelledby={labelledby} popovertarget={panelId} style="anchor-name: {anchorName}" aria-haspopup={isMounted ? "menu" : undefined} aria-expanded={isMounted ? isOpen : undefined} aria-controls={isMounted ? panelId : undefined} onkeydown={handleTriggerKeydown} /><div bind:this={panelRef} id={panelId} popover="auto" tabindex="-1" class="ds dropdown-button-panel surface" style="position-anchor: {anchorName}" onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{#if isOpen}<div class="ds dropdown-button-menu" role="menu" aria-orientation="vertical" aria-label={label} tabindex="-1" onkeydown={handleMenuKeydown} {@attach focusStartingItem}>{#each items as entry, at (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} role="menuitem" tabindex={at === current ? 0 : -1} aria-disabled={entry.disabled ? true : undefined} data-requires-script="" onclick={(event) => choose(event, entry)} onkeydown={handleItemKeydown} onfocus={() => { current = at; }} onmousemove={() => { if (entry.disabled !== true && current !== at) moveTo(at); }}><span class="label">{entry.label}</span></div>{:else}<hr class="separator" />{/if}{/each}</div>{:else}<div class="ds dropdown-button-menu" data-requires-script="">{#each items as entry (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} data-requires-script=""><span class="label">{entry.label}</span></div>{:else}<hr class="separator" data-requires-script="" />{/if}{/each}</div>{/if}</div>
+{#snippet words(entry: DropdownMenuItem)}<span class="label">{#if content}{@render content(entry)}{:else}{entry.label}{/if}</span>{/snippet}
+
+<IconButton {...rest} id={triggerId} type="button" importance="tertiary" {icon} popovertarget={panelId} style="anchor-name: {anchorName}" aria-haspopup={isMounted ? "menu" : undefined} aria-expanded={isMounted ? isOpen : undefined} aria-controls={isMounted ? panelId : undefined} onkeydown={handleTriggerKeydown} /><div bind:this={panelRef} id={panelId} popover="auto" tabindex="-1" class="ds dropdown-button-panel surface" style="position-anchor: {anchorName}" onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{#if isOpen}<div class="ds dropdown-button-menu" role="menu" aria-orientation="vertical" aria-label={label} aria-labelledby={label === undefined ? triggerId : undefined} tabindex="-1" onkeydown={handleMenuKeydown} {@attach focusStartingItem}>{#each items as entry, at (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} role="menuitem" tabindex={at === current ? 0 : -1} aria-disabled={entry.disabled ? true : undefined} data-requires-script="" onclick={(event) => choose(event, entry)} onkeydown={handleItemKeydown} onfocus={() => { current = at; }} onmousemove={() => { if (entry.disabled !== true && current !== at) moveTo(at); }}>{@render words(entry)}</div>{:else}<hr class="separator" />{/if}{/each}</div>{:else}<div class="ds dropdown-button-menu" data-requires-script={hasLink ? undefined : ""}>{#each items as entry (entry.key)}{#if !isItem(entry)}<hr class="separator" data-requires-script={waitingSeparators.has(entry.key) ? "" : undefined} />{:else if isLink(entry)}<a class="ds dropdown-button-menu-item" href={entry.href}>{@render words(entry)}</a>{:else}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} data-requires-script="">{@render words(entry)}</div>{/if}{/each}</div>{/if}</div>
 
 <!-- @component
 An icon button and the menu of actions it opens, following the menu button
 pattern: the arrow keys, Home and End move between the items, Enter and Space
 choose one, and Escape, Tab, a choice or a press outside close the menu. The
 menu is a native popover, the very next element after its button, as the
-shared sheets expect.
+shared sheets expect. The rest of the props reach the button, which needs a
+name. Before scripts run, an item that leads somewhere is a link, and the
+others wait.
 -->

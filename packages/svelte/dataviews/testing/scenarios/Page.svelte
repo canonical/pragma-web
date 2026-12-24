@@ -11,6 +11,7 @@
   import { DataViewsSearch } from "../../src/lib/pattern/DataViewsSearch/index.js";
   import { DataViewsSortPanel } from "../../src/lib/pattern/DataViewsSortPanel/index.js";
   import { DataViewsTable } from "../../src/lib/pattern/DataViewsTable/index.js";
+  import { DataTableSettingsMenu } from "../../src/lib/subcomponent/DataTableSettingsMenu/index.js";
   import type { ScenarioSetup } from "./types.js";
 
   const { provider, parts, messages }: ScenarioSetup = $props();
@@ -45,11 +46,11 @@
     }
     if (part !== "Table") return { part, props };
     const { columns, settings, ...rest } = props as TableData;
-    if (settings === true) throw new Error("no part SettingsMenu in Svelte");
     return {
       part,
       props: {
         ...rest,
+        ...(settings === true ? { settings: menu } : {}),
         columns: createColumns({
           // svelte-ignore state_referenced_locally
           collection: (rest.provider ?? provider).collection,
@@ -62,6 +63,8 @@
   // biome-ignore lint/suspicious/noExplicitAny: a scenario's part is data
   const read = (props: object): any => props;
 </script>
+
+{#snippet menu()}<DataTableSettingsMenu />{/snippet}
 
 <DataViews {provider} {messages}>{#each drawn as { part, props }, at (at)}{#if part === "Table"}<DataViewsTable {...read(props)} />{:else if part === "Filters"}<DataViewsFilters {...read(props)} />{:else if part === "QueryBar"}<DataViewsQueryBar {...read(props)} />{:else if part === "Search"}<DataViewsSearch {...read(props)} />{:else if part === "SortPanel"}<DataViewsSortPanel {...read(props)} />{:else}<DataViewsPagination {...read(props)} />{/if}{/each}</DataViews>
 

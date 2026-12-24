@@ -70,18 +70,42 @@ describe("the server draws with no window", () => {
   it("draws the sort panel's changes as links over an address", async () => {
     const render = await loadServerPage("renderControlsPage");
 
-    const markup = render({
+    const [panel = ""] = render({
       provider: createFixtureProvider(
         createRequestNavigation({
           url: "https://example.test/machines?sort=name__asc&sort=cores__desc",
         }),
       ),
-    });
+    }).split("</section>");
 
     // Down and remove for the first term, up and remove for the second.
-    expect(count(markup, "li")).toBe(2);
-    expect(count(markup, "a")).toBe(4);
-    expect(count(markup, "button")).toBe(0);
+    expect(count(panel, "li")).toBe(2);
+    expect(count(panel, "a")).toBe(4);
+    expect(count(panel, "button")).toBe(0);
+  });
+
+  it("draws the settings menu's items as links over an address", async () => {
+    const render = await loadServerPage("renderControlsPage");
+
+    const markup = render({
+      provider: createFixtureProvider(
+        createRequestNavigation({ url: "https://example.test/machines" }),
+      ),
+    });
+
+    expect(markup).toContain('aria-label="Table settings"');
+    expect(markup).toContain("table.machines.hidden=status");
+    // The heading the application draws stands in the item that hides it.
+    expect(markup.replace(/<!--.*?-->/g, "")).toContain("Hide <i>Status</i>");
+  });
+
+  it("draws the settings menu's button disabled in memory", async () => {
+    const render = await loadServerPage("renderControlsPage");
+
+    const markup = render({ provider: createFixtureProvider() });
+
+    expect(markup).toMatch(/<button[^>]*data-table-settings-menu[^>]*disabled/);
+    expect(markup).not.toContain("table.machines.hidden");
   });
 
   it("draws every way an application fills the table, in memory", async () => {

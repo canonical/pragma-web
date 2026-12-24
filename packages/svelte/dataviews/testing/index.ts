@@ -7,6 +7,7 @@
 export { default as findEntrySource } from "./findEntrySource.js";
 export type { FixtureProvider } from "./fixtures/index.js";
 export {
+  ControlsPage,
   columns,
   createFixtureProvider,
   MachinesPage,
