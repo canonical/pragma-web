@@ -48,6 +48,7 @@
   "scripts": {
     "build": "svelte-package -o dist -i src/lib --tsconfig ./tsconfig.build.json",
     "build:all": "bun run build",
+    "build:kit": "vite build --config testing/kit/vite.config.ts",
     "build:storybook": "storybook build",
     "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
     "check:biome": "biome check",
@@ -57,7 +58,8 @@
     "check:webarchitect": "webarchitect package-svelte -v",
     "storybook": "storybook dev -p 6013 --host 0.0.0.0",
     "test": "vitest run",
-    "test:keyboard": "playwright test --config testing/playwright.config.ts"
+    "test:keyboard": "playwright test --config testing/playwright.config.ts",
+    "test:kit": "playwright test --config testing/kit/playwright.config.ts"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",

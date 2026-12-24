@@ -4,6 +4,7 @@
     "includes": [
       "src",
       "testing",
+      "!**/.svelte-kit",
       ".storybook",
       "*.json",
       "vite.config.ts",
