@@ -8,6 +8,10 @@ const ENTRIES = [
     "ds-data-table-settings-menu",
   ],
   [
+    () => import("../../lib/elements/DataViewsActionBar/index.js"),
+    "ds-data-views-action-bar",
+  ],
+  [
     () => import("../../lib/elements/DataViewsFilters/index.js"),
     "ds-data-views-filters",
   ],

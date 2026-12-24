@@ -17,6 +17,7 @@ import {
 import { createColumns } from "../../index.js";
 import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsActionBar/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
@@ -198,6 +199,25 @@ describe("the parts have no axe violations", () => {
       ?.click();
     await Promise.resolve();
     flushUpdates(page);
+
+    await expectNoAxeViolations(page);
+  });
+
+  it("draws an accessible action bar over a selection, with the page's own action and indicator", async () => {
+    const page = drawPage(
+      html`<ds-data-views
+          .provider=${createStoryProvider({
+            prepare: ({ store }) => store.selection.add(["m-01", "m-02"]),
+          })}
+          ><ds-data-views-action-bar
+            ><button slot="actions" type="button">Archive</button
+            ></ds-data-views-action-bar
+          ><ds-data-views-action-bar label="The same selection"
+            ><span slot="indicator" role="status">Two machines</span
+            ></ds-data-views-action-bar
+          ></ds-data-views
+        >`,
+    );
 
     await expectNoAxeViolations(page);
   });

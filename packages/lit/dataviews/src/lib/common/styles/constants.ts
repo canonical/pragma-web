@@ -32,6 +32,7 @@ import queryInputEntrySheet from "@canonical/styles-dataviews/component/QueryInp
 import queryInputSuggestionsSheet from "@canonical/styles-dataviews/component/QueryInput/common/Suggestions/styles.css?inline";
 import queryInputSheet from "@canonical/styles-dataviews/component/QueryInput/styles.css?inline";
 import queryChipsSheet from "@canonical/styles-dataviews/group/QueryChips/styles.css?inline";
+import dataViewsActionBarSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsActionBar/styles.css?inline";
 import boundFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/styles.css?inline";
 import furtherConjunctSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/FurtherConjuncts/common/FurtherConjunct/styles.css?inline";
 import linkRefusalsSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/LinkRefusals/styles.css?inline";
@@ -59,6 +60,7 @@ import paginationBarSheet from "@canonical/styles-dataviews/subcomponent/Paginat
 import badgeSheet from "@canonical/styles-ds-global/component/Badge/styles.css?inline";
 import buttonSheet from "@canonical/styles-ds-global/component/Button/styles.css?inline";
 import iconSheet from "@canonical/styles-ds-global/component/Icon/styles.css?inline";
+import tooltipSheet from "@canonical/styles-ds-global/component/Tooltip/styles.css?inline";
 import spinnerSheet from "@canonical/styles-ds-global/subcomponent/Spinner/styles.css?inline";
 import inputFrameSheet from "@canonical/styles-ds-global-form/frame.css?inline";
 import checkboxInputSheet from "@canonical/styles-ds-global-form/subcomponent/CheckboxInput/styles.css?inline";
@@ -101,9 +103,11 @@ export const RADIO_INPUT = unsafeCSS(radioInputSheet);
 export const SELECT_INPUT = unsafeCSS(selectInputSheet);
 export const SPINNER = unsafeCSS(spinnerSheet);
 export const TEXT_INPUT = unsafeCSS(textInputSheet);
+export const TOOLTIP = unsafeCSS(tooltipSheet);
 
 /** The components' own sheets, and their private parts'. */
 export const DATA_TABLE = unsafeCSS(dataTableSheet);
+export const DATA_VIEWS_ACTION_BAR = unsafeCSS(dataViewsActionBarSheet);
 export const DATA_TABLE_SETTINGS_MENU = unsafeCSS(dataTableSettingsMenuSheet);
 /** The filters form and its kinds, for each root that draws the form. */
 export const FILTERS_FORM = [

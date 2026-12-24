@@ -233,6 +233,32 @@ describe("scripts take over the server's page", () => {
     uninstall();
   });
 
+  it("takes over the action bar, which shows once rows are selected and hands the focus back", async () => {
+    installFakeClock("every");
+    const { driver } = mount([...PARTS, { part: "ActionBar", actions: [] }]);
+
+    driver.hydrate();
+    await driver.settle();
+    const [, first] = driver.list("checkbox");
+    if (first === undefined) throw new Error("expected a row's checkbox");
+    driver.press({ role: "checkbox", name: first.name });
+    driver.focus({ role: "checkbox", name: first.name });
+    await driver.settle();
+    const [deselect] = driver
+      .list("button")
+      .filter(({ name }) => name?.startsWith("Deselect"));
+    if (deselect === undefined) throw new Error("expected the bar");
+    driver.focus({ role: "button", name: deselect.name });
+    driver.press({ role: "button", name: deselect.name });
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({
+      role: "checkbox",
+      name: first.name,
+    });
+    driver.dispose();
+  });
+
   it("refuses a server's page that differs from its first drawing, in an attribute too", () => {
     installFakeClock("every");
     const { driver, table } = mount();

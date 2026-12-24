@@ -11,6 +11,7 @@ import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
 import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsActionBar/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
@@ -297,6 +298,35 @@ describe("a server draws the page", () => {
     expect(waiting).toContain("Host, ascending");
     expect(waiting).not.toContain("<a ");
     expect(waiting).not.toContain("<button");
+  });
+
+  it("draws the action bar over a selection the provider already holds, with its slots and no tooltip", () => {
+    const bar = (prepare?: Parameters<typeof createStoryProvider>[0]) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views .provider=${createStoryProvider(prepare)}
+              ><ds-data-views-action-bar
+                ><button slot="actions">Archive</button></ds-data-views-action-bar
+              ></ds-data-views
+            >`,
+          ),
+        ),
+        "ds-data-views-action-bar",
+      );
+
+    expect(bar()).not.toContain("<fieldset");
+
+    const selected = bar({
+      prepare: ({ store }) => store.selection.add(["m-01", "m-02"]),
+    });
+    expect(selected).toMatch(
+      /<fieldset\s+class="ds data-table-action-bar contrasted"\s+aria-label="Selection actions"/,
+    );
+    expect(selected).toContain("2 machines selected");
+    expect(selected).toContain('<slot name="actions">');
+    expect(selected).toMatch(/aria-label="Deselect 2 machines"/);
+    expect(selected).not.toContain('role="tooltip"');
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {

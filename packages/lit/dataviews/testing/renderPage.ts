@@ -6,6 +6,7 @@ import type { Scenario } from "@canonical/dataviews-core/testing";
 import { html, nothing, type TemplateResult } from "lit";
 import "../src/lib/elements/DataTableSettingsMenu/index.js";
 import "../src/lib/elements/DataViews/index.js";
+import "../src/lib/elements/DataViewsActionBar/index.js";
 import "../src/lib/elements/DataViewsFilters/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
 import "../src/lib/elements/DataViewsQueryBar/index.js";
@@ -102,6 +103,22 @@ const renderPart = (
             : declareColumns(columns, (provider ?? root).collection)
         }
       ></ds-data-views-table>`;
+    }
+    case "ActionBar": {
+      // What the page gives the bar stands in its slots.
+      const { actions = [], indicator } = part as {
+        readonly actions?: readonly string[];
+        readonly indicator?: string;
+      };
+      return html`<ds-data-views-action-bar
+        >${
+          indicator === undefined
+            ? nothing
+            : html`<span slot="indicator" role="status">${indicator}</span>`
+        }${actions.map(
+          (name) => html`<button type="button" slot="actions">${name}</button>`,
+        )}</ds-data-views-action-bar
+      >`;
     }
     case "Filters": {
       const { label, primary } = part as {

@@ -16,6 +16,7 @@ const scenarios = listScenarios([
   "QueryBar",
   "SortPanel",
   "SettingsMenu",
+  "ActionBar",
   "Root",
   "MixedRecords",
   "Announcer",

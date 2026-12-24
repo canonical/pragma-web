@@ -26,7 +26,8 @@
       "import": "./dist/esm/lib/elements/DataViews/index.js"
     },
     "./DataViewsActionBar": {
-      "types": "./dist/types/lib/elements/DataViewsActionBar/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsActionBar/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsActionBar/index.js"
     },
     "./DataViewsFilters": {
       "types": "./dist/types/lib/elements/DataViewsFilters/index.d.ts",
