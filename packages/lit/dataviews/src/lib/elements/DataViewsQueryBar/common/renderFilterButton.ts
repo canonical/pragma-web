@@ -65,6 +65,7 @@ export default function renderFilterButton({
   content,
   isOpen = false,
   panelControl,
+  disabled = false,
   scripted,
   onToggle,
 }: {
@@ -79,6 +80,8 @@ export default function renderFilterButton({
   readonly isOpen?: boolean | undefined;
   /** The id the focus functions find the panel by. */
   readonly panelControl?: string | undefined;
+  /** The button's disabled face: the panel does not open. */
+  readonly disabled?: boolean | undefined;
   readonly scripted: boolean;
   /** The panel opened or closed, by the platform. */
   readonly onToggle?: ((open: boolean) => void) | undefined;
@@ -101,6 +104,7 @@ export default function renderFilterButton({
       aria-haspopup=${scripted ? "dialog" : nothing}
       aria-expanded=${scripted ? String(isOpen) : nothing}
       aria-controls=${scripted ? id : nothing}
+      ?disabled=${disabled}
       ><span class="label"
         >${
           // While applied, one hidden span carries the whole name, so no

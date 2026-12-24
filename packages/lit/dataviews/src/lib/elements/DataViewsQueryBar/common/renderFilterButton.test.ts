@@ -44,6 +44,7 @@ describe("renderFilterButton", () => {
 
   it("says nothing of a dialog before scripts run, when the platform alone opens it", () => {
     const { button, panel } = draw({ scripted: false });
+    expect(draw({ disabled: true }).button.disabled).toBe(true);
 
     for (const name of ["aria-haspopup", "aria-expanded", "aria-controls"]) {
       expect(button.hasAttribute(name)).toBe(false);

@@ -5,8 +5,11 @@
  */
 import { render } from "@lit-labs/ssr";
 import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
+import { html } from "lit";
 import { renderBlock } from "../../../../storybook/blocks/index.js";
 import { renderStatusWords } from "../../../../storybook/words/index.js";
+import renderButton from "../../../common/templates/renderButton.js";
+import renderFilterButton from "./renderFilterButton.js";
 import renderQueryChip from "./renderQueryChip.js";
 import renderQueryChips from "./renderQueryChips.js";
 import type { ChipSegment } from "./types.js";
@@ -51,6 +54,37 @@ export default {
         ]),
         drawChip("search", "Remove search web", [{ text: "web" }]),
       ],
+    }),
+  ),
+  /** A filter button whose panel is a GET form, for a host with an address. */
+  filterButton: draw(({ scripted }) =>
+    renderFilterButton({
+      id: "status",
+      label: "Status",
+      applied: 1,
+      appliedLabel: "1 applied",
+      scripted,
+      content: html`<form
+        method="get"
+        style="display: grid; gap: var(--dimension-100)"
+      >
+        ${["deployed", "ready", "commissioning", "broken"].map(
+          (value) =>
+            html`<label
+              style="display: flex; align-items: center; gap: var(--dimension-100); min-block-size: var(--dimension-300)"
+              ><input
+                type="checkbox"
+                name="status"
+                value=${value}
+                ?checked=${value === "ready"}
+              />${value}</label
+            >`,
+        )}${renderButton({
+          type: "submit",
+          importance: "secondary",
+          label: "Apply",
+        })}
+      </form>`,
     }),
   ),
   /** One filter's words, with no address to lead to. */
