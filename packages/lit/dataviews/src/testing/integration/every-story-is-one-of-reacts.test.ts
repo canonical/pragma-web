@@ -7,6 +7,7 @@ import { listStoryIds } from "../../../testing/index.js";
  * title joins as its part is drawn whole.
  */
 const WHOLE = [
+  "documentation-guides-composition--",
   "subcomponents-",
   "components-",
   "groups-",
