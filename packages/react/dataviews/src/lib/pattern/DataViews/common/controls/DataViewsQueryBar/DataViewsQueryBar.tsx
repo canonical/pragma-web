@@ -34,7 +34,7 @@ import {
   useSheetAnnouncer,
 } from "./hooks/index.js";
 import type { DataViewsQueryBarProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/styles.css";
 
 const componentCssClassName = "ds data-views-query-bar";
 

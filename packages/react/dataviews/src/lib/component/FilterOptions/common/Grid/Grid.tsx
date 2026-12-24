@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { FilterOptionsGridProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/FilterOptions/common/Grid/styles.css";
 
 const componentCssClassName = "ds filter-options-grid";
 

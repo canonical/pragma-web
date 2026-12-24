@@ -5,7 +5,7 @@ import { IconButtonStandIn } from "../../../../../common/IconButtonStandIn/index
 import { useDataViewsValue, useMergedRef } from "../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import type { DataViewsActionBarProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsActionBar/styles.css";
 
 /**
  * `contrasted` is the design system's contrasted surface: it sets the

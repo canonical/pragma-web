@@ -6,7 +6,7 @@ import {
 } from "../../../../common/index.js";
 import Context from "../Context.js";
 import type { EntryProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/QueryChip/common/Entry/styles.css";
 
 const componentCssClassName = "ds query-chip-entry";
 

@@ -5,7 +5,7 @@ import { AssistiveText, ConditionMark } from "../../common/index.js";
 import { useIsHydrated } from "../../hooks/index.js";
 import { Grid } from "./common/Grid/index.js";
 import type { FilterOptionsOption, FilterOptionsProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/FilterOptions/styles.css";
 
 const componentCssClassName = "ds filter-options";
 

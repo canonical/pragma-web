@@ -8,7 +8,7 @@ import { useDataViewsValue } from "../../../../../../../../../hooks/index.js";
 import { useDataViewsRoot } from "../../../../../../../hooks/index.js";
 import { StepListbox } from "../StepListbox/index.js";
 import type { AddFilterWalkProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/common/AddFilterWalk/styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-add-filter-walk";
 

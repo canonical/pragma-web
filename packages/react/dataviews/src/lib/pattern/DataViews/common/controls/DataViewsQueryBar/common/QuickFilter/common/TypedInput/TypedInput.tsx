@@ -3,7 +3,7 @@ import { DateInput, TextInput } from "@canonical/react-ds-global-form";
 import type { ReactElement } from "react";
 import { useId } from "react";
 import type { TypedInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/TypedInput/styles.css";
 
 const componentCssClassName = "ds data-views-quick-filter-typed";
 
