@@ -33,33 +33,6 @@ type Declare = typeof createColumns<
 >;
 type Columns = Parameters<Declare>[0];
 
-/** The tag that draws each part a scenario names. */
-const TAGS: Readonly<Record<string, string>> = {
-  ActionBar: "ds-data-views-action-bar",
-  Filters: "ds-data-views-filters",
-  Pagination: "ds-data-views-pagination",
-  QueryBar: "ds-data-views-query-bar",
-  SavedViews: "ds-data-views-saved-views",
-  Search: "ds-data-views-search",
-  SortPanel: "ds-data-views-sort-panel",
-  Table: "ds-data-views-table",
-};
-
-/** The name of the error a page throws for an element no entry registers. */
-export const NOT_DRAWN = "NotDrawnError";
-
-/**
- * @throws A marked error, for a tag whose element is not drawn yet: its entry
- * registers nothing, so a page that asks for it cannot be mounted.
- */
-const assertDrawn = (tag: string): void => {
-  if (customElements.get(tag) === undefined) {
-    const error = new Error(`<${tag}> is not drawn yet`);
-    error.name = NOT_DRAWN;
-    throw error;
-  }
-};
-
 /** One list for each table: a table takes no list but `createColumns`'. */
 const declared = new WeakMap<object, ReturnType<Declare>>();
 
@@ -98,11 +71,6 @@ const renderPart = (
   part: Part,
   root: PageSetup["provider"],
 ): TemplateResult => {
-  const tag = TAGS[String(part.part)];
-  if (tag === undefined) {
-    throw new Error(`no part ${String(part.part)} in Lit`);
-  }
-  assertDrawn(tag);
   switch (part.part) {
     case "Table": {
       // The one place where a scenario's data becomes a table's properties.
@@ -198,8 +166,7 @@ const renderPart = (
       ></ds-data-views-sort-panel>`;
     }
     default:
-      // Its tag is known and nothing registers it: `assertDrawn` threw.
-      throw new Error(`no part ${String(part.part)} is drawn in Lit`);
+      throw new Error(`no part ${String(part.part)} in Lit`);
   }
 };
 
@@ -209,8 +176,7 @@ const renderPart = (
  *
  * @param setup - The provider, the parts and the messages.
  * @returns The page.
- * @throws An error named `NOT_DRAWN` where the page asks for an element that
- * is not drawn yet.
+ * @throws Where the page asks for a part the binding has no element for.
  */
 export default function renderPage({
   provider,

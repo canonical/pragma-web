@@ -105,9 +105,8 @@ const startScripts = (container: HTMLElement, setup: PageSetup): void => {
  *
  * @param setup - The page a scenario asks for.
  * @returns The driver the scenario reaches the page through.
- * @throws Where the binding refuses the page: a provider it does not take, a
- * table it cannot draw, or an element that is not drawn yet, by an error
- * named `NOT_DRAWN`.
+ * @throws Where the binding refuses the page: a provider it does not take, or
+ * a table it cannot draw.
  * @note Impure: mounts into the document, and stands in for the platform's
  * `ResizeObserver` and its layout until the driver is disposed.
  */
