@@ -44,11 +44,14 @@ function branchWith(branch: string, file: string): void {
 	git("commit", "--quiet", "--all", "--message", branch);
 }
 
-/** Runs the script on the checked-out branch and returns its two answers. */
-function detect(base: string, affected: string): string[] {
+/** Runs the script on the checked-out branch with the given arguments. */
+function run(
+	affected: string,
+	...args: string[]
+): { exitCode: number; answers: string[] } {
 	const output = join(root, "output");
 	writeFileSync(output, "");
-	Bun.spawnSync(["bash", SCRIPT, base, WALKED_PATHS], {
+	const { exitCode } = Bun.spawnSync(["bash", SCRIPT, ...args], {
 		cwd: repository,
 		env: {
 			PATH: `${stubs}:${process.env["PATH"]}`,
@@ -56,7 +59,13 @@ function detect(base: string, affected: string): string[] {
 			STUB_AFFECTED: affected,
 		},
 	});
-	return readFileSync(output, "utf8").trim().split("\n");
+	const answers = readFileSync(output, "utf8").trim();
+	return { exitCode, answers: answers === "" ? [] : answers.split("\n") };
+}
+
+/** Runs the script on the checked-out branch and returns its two answers. */
+function detect(base: string, affected: string): string[] {
+	return run(affected, base, WALKED_PATHS).answers;
 }
 
 beforeAll(() => {
@@ -97,6 +106,18 @@ describe("detect-browser-suites", () => {
 		const answers = detect("base", "dataviews-react");
 
 		expect(answers).toEqual(["required=false", "keyboard-walks=true"]);
+	});
+
+	it.each([
+		["missing", []],
+		["blank", [" \n "]],
+	])("stops without an answer when the walked paths are %s", (kind, paths) => {
+		branchWith(`paths-${kind}`, "packages/react/dataviews/src/a.ts");
+
+		const { exitCode, answers } = run("dataviews-react", "base", ...paths);
+
+		expect(exitCode).not.toBe(0);
+		expect(answers).toEqual([]);
 	});
 
 	it("fails open on a base git cannot resolve", () => {

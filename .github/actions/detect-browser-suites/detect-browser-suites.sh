@@ -28,7 +28,10 @@ set -uo pipefail
 
 base="${1:?base argument is required}"
 # Split into words without expanding the patterns against the working tree.
-read -ra walked_paths <<< "$(echo "${2:?walked paths argument is required}" | tr '\n' ' ')"
+read -ra walked_paths <<< "$(echo "${2:-}" | tr '\n' ' ')"
+# With no pathspec git would compare the whole tree, and any change would
+# count as one under the walked paths.
+: "${walked_paths[0]:?walked paths argument is required}"
 output="${GITHUB_OUTPUT:-/dev/stdout}"
 
 # Reports both answers as needed and ends the script.
