@@ -8,6 +8,7 @@
   import { DataViews } from "../lib/pattern/DataViews/index.js";
   import { DataViewsPagination } from "../lib/pattern/DataViewsPagination/index.js";
   import { DataViewsTable } from "../lib/pattern/DataViewsTable/index.js";
+  import type { DataTableVirtualization } from "../lib/virtualization/index.js";
   import createStoryProvider from "./createStoryProvider.js";
   import type { MachineProviderConfig, StoryWords } from "./types.js";
 
@@ -23,6 +24,7 @@
     selectable,
     tableProps,
     style,
+    virtualization,
     children,
   }: StoryWords & {
     columns: DeclaredColumns<Machine, TValues>;
@@ -33,6 +35,8 @@
     tableProps?: { style?: string } | undefined;
     /** The style of the table's outer element. */
     style?: string | undefined;
+    /** Mounts only the rows near the viewport, from `virtualizeRows`. */
+    virtualization?: DataTableVirtualization | undefined;
     /** What the columns draw: the list's own `Content` parts. */
     children?: Snippet | undefined;
     /** How the story sets its provider up. */
@@ -53,7 +57,7 @@
   const getRowLabel = $derived(named ? readHostName : undefined);
 </script>
 
-{#snippet table()}<DataViewsTable {provider} {columns} {label} {selectable} {tableProps} {style} {getRowLabel} {messages}>{@render children?.()}</DataViewsTable>{/snippet}
+{#snippet table()}<DataViewsTable {provider} {columns} {label} {selectable} {tableProps} {style} {virtualization} {getRowLabel} {messages}>{@render children?.()}</DataViewsTable>{/snippet}
 
 {#if rooted}<DataViews {provider}>{@render table()}</DataViews>{:else}{@render table()}{/if}{#if pagination}<DataViewsPagination {provider} {sizes} {messages} />{/if}
 

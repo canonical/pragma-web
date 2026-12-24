@@ -5,5 +5,5 @@
  * @packageDocumentation
  */
 
-export { default as useKitNavigation } from "./useKitNavigation.js";
-export { default as useLoadedSource } from "./useLoadedSource.js";
+export { default as useKitNavigation } from "./useKitNavigation.svelte.js";
+export { default as useLoadedSource } from "./useLoadedSource.svelte.js";

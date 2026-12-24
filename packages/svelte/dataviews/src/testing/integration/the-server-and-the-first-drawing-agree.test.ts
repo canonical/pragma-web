@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  ControlsPage,
   createFixtureProvider,
   loadServerPage,
   MachinesPage,
@@ -175,6 +176,55 @@ describe("the server and the first drawing agree", () => {
     );
   });
 
+  it("keeps and applies what a reader edited in the filters before scripts took over", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({ href: "/machines", params: "" }).navigation,
+    );
+    const render = await loadServerPage("renderQueryPage");
+    container.innerHTML = render({ provider });
+    const form = container.querySelector(":scope > .ds.data-views-filters");
+    const text = form?.querySelector<HTMLInputElement>(
+      ".ds.data-views-filters-text input.input",
+    );
+    const bound = form?.querySelector<HTMLInputElement>(
+      '.ds.data-views-filters-bound input[type="number"]',
+    );
+    const choice = form?.querySelector<HTMLInputElement>(
+      '.ds.data-views-filters-choices input[value="failed"]',
+    );
+    if (text == null || bound == null || choice == null) {
+      throw new Error("the server drew no text, bound or choice control");
+    }
+    text.value = "alder";
+    bound.value = "8";
+    choice.checked = true;
+
+    page = hydrate(QueryPage, { target: container, props: { provider } });
+    // Each control still holds the edit as hydration ends, before any effect.
+    expect([text.value, bound.value, choice.checked]).toEqual([
+      "alder",
+      "8",
+      true,
+    ]);
+    flushSync();
+
+    // The machine was told: a filter that applies leaves "More filters", so
+    // each control is found again by what names it.
+    const find = ({ dataset }: HTMLInputElement) =>
+      [...(form?.querySelectorAll<HTMLInputElement>("input") ?? [])].find(
+        (input) => input.dataset.control === dataset.control,
+      );
+    expect([
+      find(text)?.value,
+      find(bound)?.value,
+      find(choice)?.checked,
+    ]).toEqual(["alder", "8", true]);
+    const applied = provider.store.query.state
+      .get()
+      .slice.filter.map(({ operands }) => operands.join());
+    expect(applied).toEqual(expect.arrayContaining(["alder", "8", "failed"]));
+  });
+
   it("breaks no accessibility rule, before scripts run and after", async () => {
     const render = await loadServerPage("renderMachinesPage");
     container.innerHTML = render({ provider: createAddressed() });
@@ -205,6 +255,54 @@ describe("the server and the first drawing agree", () => {
       target: container,
       props: { provider: createFixtureProvider() },
     });
+    flushSync();
+    expect(await listViolations(container)).toEqual([]);
+  });
+
+  it("hydrates the other controls, whose links give way to buttons", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({
+        href: "/machines",
+        params: "sort=name__asc&sort=cores__desc",
+      }).navigation,
+    );
+    provider.store.selection.set(["m-1"]);
+    const render = await loadServerPage("renderControlsPage");
+    container.innerHTML = render({ provider });
+    const served = readDrawing(container);
+    expect(container.querySelectorAll("section a")).toHaveLength(4);
+    expect(container.querySelector("select")).toBeNull();
+
+    const apart = document.createElement("div");
+    const afresh = mount(ControlsPage, { target: apart, props: { provider } });
+    expect(readDrawing(apart)).toBe(served);
+    unmount(afresh);
+
+    page = hydrate(ControlsPage, { target: container, props: { provider } });
+    expect(readDrawing(container)).toBe(served);
+    flushSync();
+
+    expect(container.querySelectorAll("section a")).toHaveLength(0);
+    expect(container.querySelectorAll("section button")).toHaveLength(6);
+    // Scripts run: the saved views draw their select and their commands.
+    expect(container.querySelector("fieldset select")).not.toBeNull();
+    expect(container.querySelector("fieldset.contrasted")).not.toBeNull();
+  });
+
+  it("breaks no accessibility rule in the other controls, before scripts run and after", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({
+        href: "/machines",
+        params: "sort=name__asc",
+      }).navigation,
+    );
+    provider.store.selection.set(["m-1"]);
+    const render = await loadServerPage("renderControlsPage");
+    container.innerHTML = render({ provider });
+    expect(await listViolations(container)).toEqual([]);
+    container.replaceChildren();
+
+    page = mount(ControlsPage, { target: container, props: { provider } });
     flushSync();
     expect(await listViolations(container)).toEqual([]);
   });

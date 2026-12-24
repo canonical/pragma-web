@@ -13,6 +13,7 @@
   } from "@canonical/dataviews-core/testing";
   import { createColumns } from "../../lib/columns/index.js";
   import { DataViews } from "../../lib/pattern/DataViews/index.js";
+  import { DataViewsActionBar } from "../../lib/pattern/DataViewsActionBar/index.js";
   import { DataViewsQueryBar } from "../../lib/pattern/DataViewsQueryBar/index.js";
   import { DataViewsTable } from "../../lib/pattern/DataViewsTable/index.js";
   import { BAR_COLUMN_DECLARATIONS } from "./constants.js";
@@ -39,6 +40,7 @@
     withHistory = false,
     params,
     withPools = false,
+    selected,
     messages,
     ...bar
   }: BarStoryArgs & BarConfig = $props();
@@ -83,17 +85,23 @@
   const machines = withPools ? null : createMachines();
   // svelte-ignore state_referenced_locally
   const pooled = withPools ? createPooled() : null;
+  // svelte-ignore state_referenced_locally
+  if (selected !== undefined) {
+    (machines ?? pooled)?.store.selection.add(selected);
+  }
 </script>
 
 <!-- A control elsewhere that, like a toolbar's, takes no focus on a press, so the edit in the bar keeps it. -->
 {#snippet outside(provider: NonNullable<typeof machines | typeof pooled>)}{#if withOutsideChange}<button type="button" onpointerdown={(event) => event.preventDefault()} onmousedown={(event) => event.preventDefault()} onclick={() => provider.store.query.setPredicate({ field: "tags", operator: "isAny", operands: ["ex-ssd"] })}>Show only machines tagged ex-ssd</button>{/if}{/snippet}
 
+{#snippet actions()}{#if selected !== undefined}<DataViewsActionBar><button type="button">Tag</button></DataViewsActionBar>{/if}{/snippet}
+
 {#snippet field()}<div style={inlineSize === undefined ? undefined : `inline-size: ${inlineSize}`}><DataViewsQueryBar {...bar} /></div>{/snippet}
 
-{#if pooled !== null}<DataViews provider={pooled} {messages}>{@render outside(pooled)}{@render field()}<DataViewsTable columns={pooledColumns} label="Machines" /></DataViews>{:else if machines !== null}<DataViews provider={machines} {messages}>{@render outside(machines)}{@render field()}<DataViewsTable {columns} label="Machines" /></DataViews>{/if}
+{#if pooled !== null}<DataViews provider={pooled} {messages}>{@render actions()}{@render outside(pooled)}{@render field()}<DataViewsTable columns={pooledColumns} label="Machines" selectable={selected !== undefined} /></DataViews>{:else if machines !== null}<DataViews provider={machines} {messages}>{@render actions()}{@render outside(machines)}{@render field()}<DataViewsTable {columns} label="Machines" selectable={selected !== undefined} /></DataViews>{/if}
 
 <!-- @component
 The query bar over the sixty machines, with their table, as a story sets them
-up: on a query, at a width, with the query in the frame's address, or with a
-pool for each machine.
+up: on a query, at a width, with the query in the frame's address, with a pool
+for each machine, or with rows selected under an action bar.
 -->

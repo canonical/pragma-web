@@ -1,9 +1,13 @@
+export { default as ControlsPage } from "./ControlsPage.svelte";
 export { columns, rows, shout } from "./cells.fixtures.svelte";
 export { default as createFixtureProvider } from "./createFixtureProvider.js";
+export { default as createLongProvider } from "./createLongProvider.js";
 export { default as createPrototypesProvider } from "./createPrototypesProvider.js";
+export { default as LongTablePage } from "./LongTablePage.svelte";
 export { default as MachinesPage } from "./MachinesPage.svelte";
 export { default as PrototypesPage } from "./PrototypesPage.svelte";
 export { default as QueryPage } from "./QueryPage.svelte";
+export { default as ResetProbe } from "./ResetProbe.svelte";
 export { default as ScopeProbe } from "./ScopeProbe.svelte";
 export { default as SpeakingChild } from "./SpeakingChild.svelte";
 export { default as StatefulRoot } from "./StatefulRoot.svelte";

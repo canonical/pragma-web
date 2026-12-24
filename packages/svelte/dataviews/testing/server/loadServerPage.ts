@@ -1,5 +1,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import type renderControlsPage from "../fixtures/renderControlsPage.js";
+import type renderLongTablePage from "../fixtures/renderLongTablePage.js";
 import type renderMachinesPage from "../fixtures/renderMachinesPage.js";
 import type renderPrototypesPage from "../fixtures/renderPrototypesPage.js";
 import type renderQueryPage from "../fixtures/renderQueryPage.js";
@@ -9,6 +11,8 @@ import { SERVER_PAGES_FOLDER } from "./constants.js";
 /** What each page compiled for a server renders with. */
 type ServerPages = {
   readonly renderPage: typeof renderPage;
+  readonly renderControlsPage: typeof renderControlsPage;
+  readonly renderLongTablePage: typeof renderLongTablePage;
   readonly renderMachinesPage: typeof renderMachinesPage;
   readonly renderQueryPage: typeof renderQueryPage;
   readonly renderPrototypesPage: typeof renderPrototypesPage;

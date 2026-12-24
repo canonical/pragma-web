@@ -38,7 +38,12 @@ const readNode = (node: Node): string => {
     )
     .sort()
     .join(" ");
-  const inside = Array.from(node.childNodes, readNode).join("");
+  // What stands in a `noscript` is for a page whose scripts never run: a
+  // browser that runs them draws none of it.
+  const inside =
+    node.localName === "noscript"
+      ? ""
+      : Array.from(node.childNodes, readNode).join("");
   return `<${node.localName} ${attributes}${readHeld(node)}>${inside}</${node.localName}>`;
 };
 
@@ -46,6 +51,7 @@ const readNode = (node: Node): string => {
  * Read what a page draws as text that is the same for a server's markup, for
  * what hydration made of it and for a fresh drawing in a browser, wherever
  * the three show the same page: without the comments only Svelte reads,
+ * without what a `noscript` holds,
  * whatever the order of the attributes, with what a control holds read from
  * the control, and with generated ids numbered in their order of appearance.
  *

@@ -1,3 +1,45 @@
+import type {
+  DisplayEntry,
+  RowModel,
+} from "@canonical/dataviews-core/bindings";
+import type { Component, Snippet } from "svelte";
+import type { Attachment } from "svelte/attachments";
+import type { VIRTUALIZED } from "./constants.js";
+
+/** Where a virtualized body places one row, which the row draws itself. */
+export type EntryPlacement = {
+  /** Follows the row while it is on the page. */
+  readonly attach: Attachment<HTMLTableRowElement>;
+  /** Its place among every row, the header's counted: its `aria-rowindex`. */
+  readonly position: number;
+  /** The space above it, in pixels, where rows before it are not mounted. */
+  readonly gap: number;
+};
+
+/** What a table hands the body that mounts only the rows near its viewport. */
+export type VirtualBodyProps = {
+  /** Everything the body shows, in order. */
+  readonly entries: readonly DisplayEntry[];
+  /** Draws one entry as the table does, where the body places it. */
+  readonly row: Snippet<[DisplayEntry, EntryPlacement?]>;
+  /** The records drawn: a replaced one is measured again. */
+  readonly model: RowModel<object>;
+  /** The column tracks drawn: other tracks outdate every height. */
+  readonly tracks: string | undefined;
+  readonly estimatedRowHeight: number;
+  /** Whether scripts have taken over: false draws every row, as a server does. */
+  readonly scripted: boolean;
+};
+
+/** What a descriptor holds under its key. */
+export type Virtualized = {
+  readonly body: Component<VirtualBodyProps>;
+  readonly estimatedRowHeight: number;
+};
+
+/** A descriptor as the table reads it. */
+export type VirtualizedDescriptor = { readonly [VIRTUALIZED]: Virtualized };
+
 /** The brand of a descriptor; never exported. */
 declare const virtualized: unique symbol;
 

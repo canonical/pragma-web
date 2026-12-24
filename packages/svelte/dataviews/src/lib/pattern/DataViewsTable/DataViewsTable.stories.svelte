@@ -1,5 +1,6 @@
 <script lang="ts" module>
   import {
+    buildMachines,
     createEmptySource,
     createFailingSource,
     createForbiddingSource,
@@ -28,6 +29,7 @@
   } from "../../../storybook/types.js";
   import { createColumns } from "../../columns/index.js";
   import { Icon } from "../../common/Icon/index.js";
+  import { virtualizeRows } from "../../virtualization/index.js";
   import DataViewsTable from "./DataViewsTable.svelte";
 
   /** The table's own props, less the ones a story's collection supplies. */
@@ -695,6 +697,164 @@
       await canvas.findByText("No machines match this query."),
     ).toBeInTheDocument();
   };
+
+  /** 24px: a dense row, the border beneath it included. */
+  const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+
+  /** Ten thousand machines, all in one window. */
+  const tenThousand = {
+    source: () => createMachineSource({ rows: buildMachines(10_000) }),
+    query: "page=1&size=10000",
+  } as const;
+
+  /** A note that wraps onto as many lines as it needs, beside two fixed columns. */
+  const notedColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", header: "Host", sizing: { kind: "fixed", px: 224 } },
+      { field: "status", header: "Status", sizing: { kind: "fixed", px: 96 } },
+      {
+        id: "note",
+        header: "Note",
+        sizing: { kind: "flex", weight: 1, minPx: 160 },
+      },
+    ],
+  });
+
+  /**
+   * A virtualized story's consumer code: the table, virtualized, in a capped
+   * frame, over a provider whose window holds every one of ten thousand
+   * machines.
+   */
+  const showVirtualizedCode = (columns: string, content = "") =>
+    showConsumerCode({
+      parts: ["DataViewsTable"],
+      imports:
+        'import { virtualizeRows } from "@canonical/dataviews-svelte/virtualization";',
+      columns,
+      declarations: `// One descriptor serves any number of tables: each keeps its own
+// viewport, measurements and focus.
+const virtualization = virtualizeRows({ estimatedRowHeight: 24 });`,
+      query: "page=1&size=10000",
+      markup: `<DataViewsTable
+  {provider}
+  {columns}
+  label="Machines"
+  selectable
+  getRowLabel={(machine) => machine.name}
+  {virtualization}
+  tableProps={{ style: "max-block-size: 24rem" }}
+${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
+    });
+
+  /** The logical positions of the rows mounted right now. */
+  const listMountedPositions = (table: HTMLElement): number[] =>
+    [...table.querySelectorAll("tr")].map((row) =>
+      Number(row.getAttribute("aria-rowindex")),
+    );
+
+  const playBoundedInTheViewport: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table", { name: "Machines" });
+    await waitFor(() =>
+      expect(table).toHaveAttribute("aria-rowcount", "10001"),
+    );
+    await expect(
+      table.parentElement?.getBoundingClientRect().height,
+    ).toBeLessThanOrEqual(window.innerHeight + 0.5);
+  };
+
+  const playCallerMaximumWins: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table", { name: "Machines" });
+    await waitFor(() =>
+      expect(table).toHaveAttribute("aria-rowcount", "10001"),
+    );
+    await expect(
+      Math.abs(table.getBoundingClientRect().height - 1.5 * window.innerHeight),
+    ).toBeLessThanOrEqual(2);
+  };
+
+  const playVirtualized: Play = async ({ canvas }) => {
+    const table = canvas.getByRole("table");
+    await waitFor(() =>
+      expect(table).toHaveAttribute("aria-rowcount", "10001"),
+    );
+    await waitFor(() =>
+      expect(listMountedPositions(table).length).toBeLessThan(40),
+    );
+    table.scrollTop = table.scrollHeight;
+    const last = await canvas.findByText("node-09999.example.com");
+    await expect(last.closest("tr")).toHaveAttribute("aria-rowindex", "10001");
+    await expect(listMountedPositions(table).length).toBeLessThan(40);
+  };
+
+  const playVirtualizedVariableHeights: Play = async ({ canvas }) => {
+    const table = canvas.getByRole("table");
+    await canvas.findByText("node-00000.example.com");
+    // The first rows are measured before the scroll, so what they add to the
+    // table's height stands above the rows scrolled to.
+    await waitFor(() =>
+      expect(table.querySelector(".ds.data-table-body")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      ),
+    );
+    table.scrollTop = table.scrollHeight / 2;
+    await waitFor(() =>
+      expect(Math.min(...listMountedPositions(table).slice(1))).toBeGreaterThan(
+        1000,
+      ),
+    );
+    const header = table.querySelector(".ds.data-table > .table > .header");
+    const body = table.querySelector(".ds.data-table-body");
+    const listRows = () => [
+      ...table.querySelectorAll(".ds.data-table-body > tr"),
+    ];
+    const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+    /** The row index of the first row the header does not cover. */
+    const readFirstVisible = () =>
+      listRows()
+        .find((row) => row.getBoundingClientRect().bottom > headerBottom)
+        ?.getAttribute("aria-rowindex");
+    // The row being read is one the browser has painted: rows are mounted
+    // and measured within one frame, and read here after it.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    const anchor = readFirstVisible();
+    await expect(Number(anchor)).toBeGreaterThan(1000);
+    // Busy until every mounted row is measured and the scroll corrected.
+    await waitFor(() => expect(body).toHaveAttribute("aria-busy", "false"));
+    // The view stays on the row being read.
+    await expect(readFirstVisible()).toBe(anchor);
+    // The mounted rows cover the viewport, with no blank band at either end.
+    const mounted = listRows();
+    await expect(
+      mounted.at(0)?.getBoundingClientRect().top,
+    ).toBeLessThanOrEqual(headerBottom);
+    await expect(
+      mounted.at(-1)?.getBoundingClientRect().bottom,
+    ).toBeGreaterThanOrEqual(table.getBoundingClientRect().bottom - 1);
+    await expect(
+      new Set(
+        mounted.map((row) => Math.round(row.getBoundingClientRect().height)),
+      ).size,
+    ).toBeGreaterThan(1);
+  };
+
+  const playVirtualizedKeepsFocus: Play = async ({ canvas }) => {
+    const checkbox = await canvas.findByRole("checkbox", {
+      name: "Select node-00000.example.com",
+    });
+    checkbox.focus();
+    const table = canvas.getByRole("table");
+    table.scrollTop = table.scrollHeight / 2;
+    await waitFor(() =>
+      expect(Math.max(...listMountedPositions(table))).toBeGreaterThan(4000),
+    );
+    await expect(checkbox).toBeInTheDocument();
+    await expect(checkbox).toHaveFocus();
+    await expect(checkbox.closest("tr")).toHaveAttribute("aria-rowindex", "2");
+  };
 </script>
 
 <!-- Every column shows the field it names, as text. The rows share one track list, so every column lines up without a width on any cell. -->
@@ -717,9 +877,19 @@
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=25" }} />{/snippet}
 </Story>
 
+<!-- A bounded table, with its frame's borders, fits in the viewport. -->
+<Story name="Bounded In The Viewport" exportName="BoundedInTheViewport" tags={["!dev", "!autodocs"]} play={playBoundedInTheViewport}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} sizes={[5, 10]} pagination {virtualization} />{/snippet}
+</Story>
+
 <!-- The root's border colour reaches every rule the table draws. -->
 <Story name="Border Colour From The Root" exportName="BorderColourFromTheRoot" tags={["!dev", "!autodocs"]} args={{ style: "--data-table-border-color: rgb(255, 0, 0)" }} play={playBorderColour}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=5" }} pagination />{/snippet}
+</Story>
+
+<!-- A bounded table whose caller asks for more than the screen: it gets it. -->
+<Story name="Caller Maximum Wins" exportName="CallerMaximumWins" tags={["!dev", "!autodocs"]} args={{ tableProps: { style: "max-block-size: 150svh" } }} play={playCallerMaximumWins}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} sizes={[5, 10]} pagination {virtualization} />{/snippet}
 </Story>
 
 <!-- A column marked `sortable` makes its heading a control that sorts by it, cycling ascending, descending, then back to the source's own order. Shift with a click, Enter or Space adds the column as a further term. Without scripting each sortable heading is a link to that next ordering. -->
@@ -850,4 +1020,28 @@
 <!-- A value longer than its column is cut with an ellipsis; a column over no field draws its record. -->
 <Story name="Long values" exportName="LongValues" decorators={[withFrame("40rem")]}>
   {#snippet template(args)}<MachinesTable {...args} columns={longColumns}><longColumns.Content column="note">{#snippet cell({ record })}{record.note}{/snippet}</longColumns.Content></MachinesTable>{/snippet}
+</Story>
+
+<!-- Ten thousand machines in one window, and only the rows near the viewport are mounted: a few dozen at a time, however far the table is scrolled. The table is its own scroll viewport, here capped at 24rem, with the header held above its rows. Every row still counts. The table reports ten thousand and one rows, the header's included, and each mounted row its position among them, so a screen reader never takes the last mounted row for the last row. Sorting, selection and the header's select-all reach every row of the result window, mounted or not. -->
+<Story name="Virtualized" args={{ selectable: true, tableProps: { style: "max-block-size: 24rem" } }} play={playVirtualized} parameters={showVirtualizedCode(sortableColumnsCode)}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ ...tenThousand }} {virtualization} />{/snippet}
+</Story>
+
+<!-- Rows of different heights: each note wraps onto as many lines as it needs, so a row runs from one line to three. The estimate only places a row until it is mounted; then it is measured, and the space of the rows around it follows. When a row above the viewport turns out taller than its estimate, the view stays on the rows being read rather than jumping. -->
+<Story name="Virtualized variable heights" exportName="VirtualizedVariableHeights" args={{ selectable: true, tableProps: { style: "max-block-size: 24rem" } }} decorators={[withFrame("40rem")]} play={playVirtualizedVariableHeights} parameters={showVirtualizedCode(`export const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host", sizing: { kind: "fixed", px: 224 } },
+    { field: "status", header: "Status", sizing: { kind: "fixed", px: 96 } },
+    { id: "note", header: "Note", sizing: { kind: "flex", weight: 1, minPx: 160 } },
+  ],
+});`, `  <columns.Content column="note">
+    {#snippet cell({ record })}<span style="white-space: normal">{record.note}</span>{/snippet}
+  </columns.Content>`)}>
+  {#snippet template(args)}<MachinesTable {...args} columns={notedColumns} options={{ ...tenThousand }} {virtualization}><notedColumns.Content column="note">{#snippet cell({ record })}<span style="white-space: normal">{record.note}</span>{/snippet}</notedColumns.Content></MachinesTable>{/snippet}
+</Story>
+
+<!-- The first machine's checkbox has focus, and the table is scrolled thousands of rows past it. Its row stays mounted, with a neighbour on each side, so focus is never dropped and Tab or Shift+Tab from it still reaches the rows beside it. Once focus leaves the table, the row is let go. -->
+<Story name="Virtualized keeps focus" exportName="VirtualizedKeepsFocus" args={{ selectable: true, tableProps: { style: "max-block-size: 24rem" } }} play={playVirtualizedKeepsFocus} parameters={showVirtualizedCode(plainColumnsCode)}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} {virtualization} />{/snippet}
 </Story>
