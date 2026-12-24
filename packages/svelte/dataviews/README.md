@@ -81,7 +81,7 @@ The action bar's control that clears the selection says its name in a tooltip, a
 
 ## Styles
 
-The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. The package ships no stylesheet of its own. The one sheet it holds, `src/storybook/noScripts.css`, is the stories': it shows, in a browser that runs scripts, what a page without them shows, and no entry ships it.
+The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. No entry brings a stylesheet of the package's own. The three sheets under `src/lib` are the prototypes', described below: they are built into `dist`, and no entry reaches them. `src/storybook/noScripts.css` is the stories': it shows, in a browser that runs scripts, what a page without them shows.
 
 Those sheets assume the design system's global styles, which the page loads. Without them the table cannot be used: its checkboxes have no size and its columns do not line up.
 
@@ -94,7 +94,16 @@ The query bar is made of five blocks with sheets of their own: the filter button
 @import url("@canonical/svelte-ds-global-form/index.css");
 ```
 
-`@canonical/styles` carries the tokens, the base rules and the `.app` context the table assumes: draw it inside an element with the `.app` class. `@canonical/svelte-ds-global-form/index.css` carries the chrome of the pagination's selects and of the inputs in a quick filter's panel. The sort chevrons, the menu's icon, and the query bar's search, close and chevron icons and its spinner are `@canonical/ds-assets` icons, served at `/icons`.
+`@canonical/styles` carries the tokens, the base rules and the `.app` context the table assumes: draw it inside an element with the `.app` class. `@canonical/svelte-ds-global-form/index.css` carries the chrome of the pagination's selects and of the inputs in a quick filter's panel.
+
+The icons are `@canonical/ds-assets` icons, which the application serves at `/icons`:
+
+- `chevron-up` and `chevron-down`: the sorts, the selects and the filter buttons.
+- `menu-contextual` and `settings`: a heading's menu and the table's settings.
+- `skip-to-start`, `chevron-left`, `chevron-right` and `skip-to-end`: the ways to another page.
+- `search`, `close` and `spinner`: the query bar, and the action bar's control that clears the selection.
+- `checkmark` and `minus`, from the shared sheets: the checkboxes.
+- `search` and `status-small`, from the shared sheets: the marks of a condition.
 
 ## Prototypes
 
@@ -107,7 +116,7 @@ Four parts are prototypes, each marked `@experimental`: no entry of the package 
 | `DataViewsChart` | `src/lib/pattern/DataViewsChart` | One field's facet, as bars or as a range, with its numbers in a table |
 | `DataViewsChartWithTable` | `src/lib/pattern/DataViewsChartWithTable` | A chart and the table of its records, behind the switch |
 
-Each of the three renderers takes an optional `provider`, as the table does, and reads the enclosing root without one. `StatusItem`, in `src/lib/common`, is private to the cards and the chart. Each prototype but the chart with its table imports a `styles.css` that stands beside it: the only stylesheets this package holds, provisional until the shared sheets carry their rules.
+Each of the three renderers takes an optional `provider`, as the table does, and reads the enclosing root without one. `StatusItem`, in `src/lib/common`, is private to the cards and the chart. Each prototype but the chart with its table imports a `styles.css` that stands beside it: the only stylesheets under `src/lib`, provisional until the shared sheets carry their rules.
 
 Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. All twenty-one of React's stories are drawn. The three that are REST backed reach the endpoint that Mock Service Worker answers in the browser, as the stories of the data sources do.
 
@@ -131,7 +140,7 @@ Each of the three renderers has a written page of recipes beside its stories, th
 
 ## Layout
 
-- `src/lib` holds the entries. `pattern` holds the components, each with its private parts in `common`; `columns` and `scope` hold the functions; `component` and `group` hold the query bar's blocks, which are private, as `reactivity`, `focus` and `common` are.
+- `src/lib` holds the entries. `pattern` holds the components, each with its private parts in `common`, but for `DataTableSettingsMenu`, which stands in `subcomponent`; `columns` and `scope` hold the functions; `kit` and `virtualization` hold the entries of those names; `component` and `group` hold the query bar's blocks, which are private, as `reactivity`, `focus` and `common` are.
 - `src/examples` holds what the types accept, and in `RefusedCells.svelte` and `refused.test-d.ts` what they refuse.
 - `src/storybook` holds what the stories share.
 - `src/docs` holds the documentation: the general pages, the guides, the messages, and the data sources over a REST and a GraphQL endpoint, which Mock Service Worker answers in the browser. `src/docs/guides/BuildARenderer` holds the guide that builds a renderer of one's own in four steps, with its lists and their stories, which no entry exports. The written page of a part stands beside its stories in `src/lib`, and the package ships none of them.
@@ -141,13 +150,15 @@ Each of the three renderers has a written page of recipes beside its stories, th
 | --- | --- |
 | `.` | The root, its parts, `createColumns` and what reads the root |
 | `./virtualization` | `virtualizeRows` |
-| `./kit` | The adapters for SvelteKit 3, an optional peer that no other entry needs |
+| `./kit` | The adapters for SvelteKit 3, an optional peer that no other entry imports |
+
+The peer allows SvelteKit 3 alone, and npm holds an optional peer to its range wherever it is installed. So npm refuses this package beside SvelteKit 2, even in an application that never imports `./kit`.
 
 ## Checks
 
-- `bun run build` builds the package with `svelte-package`.
-- `bun run check` formats, compiles the types and every example, and checks the package's structure with `webarchitect package-svelte`. The accepted examples compile, and each refused one fails without its `@ts-expect-error`.
-- `bun run test` runs every one of the core's shared scenarios over a page drawn in Svelte, and the binding's own tests of its wiring, server rendering, hydration and accessibility. A page before scripts run is compiled for a server once, before the tests, and so is the package itself. One test renders the server's pages with no `window` and no `document`, as a server does; the others read the server's markup in a document. One test bundles a consumer that imports the package by its name: the root loads, and holds nothing of the body that virtualizes rows and nothing of SvelteKit. The same run holds each entry to its approved list of names, every public name to its `@experimental` tag, and the stories and pages of this Storybook to React's, by their ids: neither has one that the other lacks. Each source a written page lets its reader open is an application's code, which the test reads from the stories as Storybook compiles them. The tag of the ten components is not read: the core's reader takes no Svelte file.
+- `bun run build` builds the package with `svelte-package`, and `bun run build:all` its Storybook too.
+- `bun run check` reports what is not formatted or linted, compiles the types and every example, and checks the package's structure with `webarchitect package-svelte`. The accepted examples compile, and each refused one fails without its `@ts-expect-error`. `bun run check:fix` writes the formatting.
+- `bun run test` runs every one of the core's shared scenarios over a page drawn in Svelte, and the binding's own tests of its wiring, server rendering, hydration and accessibility. A page before scripts run is compiled for a server once, before the tests, and so is the package itself. Three tests render a server's pages with no `window` and no `document`, as a server does: the public parts, the prototypes and the guide's lists. The tests of hydration read the server's markup in a document. One test bundles a consumer that imports the package by its name: the root loads, and holds nothing of the body that virtualizes rows and nothing of SvelteKit. The same run holds each entry to its approved list of names, every public name to its `@experimental` tag, and the stories and pages of this Storybook to React's, by their ids: neither has one that the other lacks. Each source a written page lets its reader open is an application's code, which the test reads from the stories as Storybook compiles them. The tag of the ten components is not read: the core's reader takes no Svelte file.
 - `bun run storybook` and `bun run build:storybook` run the package's Storybook. Each story and each written page is the twin of one of React's, under the same title and id, and teaches the same steps in Svelte.
 - `bun run build:storybook && bun run test:keyboard` presses real keys in the built Storybook, in Chromium: the journeys are the core's, shared with React. Every journey passes, with scripts and with scripting off. The prototypes' stories are among them: each of the twenty-one is walked to every control, forwards and backwards, with its focus in view, and four journeys press the keys of the cards' "Selectable" and "Table or cards", the chart's "Counts beside filters" and the chart with its table's "Default". `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names another Chromium than Playwright's own.
 - `bun run build && bun run build:kit && bun run test:kit` builds the application in `testing/kit` over the package as built, serves it with Node, and drives it in Chromium: the server's page holds the rows of the request's address, a sort and a next page move the address and the rows, Back and Forward restore them, a refresh runs `load` again, and with scripts off a link and the search's GET form still ask the server. The application is no workspace and is never published. SvelteKit 3 is a development dependency of this package alone; the other packages keep their own version.
