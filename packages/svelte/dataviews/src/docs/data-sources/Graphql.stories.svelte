@@ -49,8 +49,10 @@ import {
   readSlice,
 } from "@canonical/dataviews-core";
 import { createOperationDescriptor } from "relay-runtime";
-import MachinesQuery from "./__generated__/MachinesQuery.graphql.js";
-import { machineCollection } from "./machines.js";
+import MachinesQuery, {
+  type MachinesQuery as MachinesOperation,
+} from "./__generated__/MachinesQuery.graphql.js";
+import { type Machine, machineCollection } from "./machines.js";
 import { environment } from "./relay.js";
 
 // What the endpoint runs: the parts offer this and nothing else.
@@ -72,7 +74,7 @@ const capabilities = declareCapabilities(machineCollection, {
   facets: ["status", "cores"],
 });
 
-export const source = createRelaySource({
+export const source = createRelaySource<MachinesOperation, Machine>({
   capabilities,
   environment,
   buildOperation: ({ slice, first, after, facets }) => {

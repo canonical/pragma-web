@@ -43,6 +43,20 @@
   ],
 });`;
 
+  const machineCountCode = `<!-- MachineCount.svelte -->
+<script lang="ts">
+  import { getDataViews, useDataViewsValue } from "@canonical/dataviews-svelte";
+  import { machineCollection } from "./machines.js";
+
+  const dv = getDataViews(machineCollection);
+  // Told only when the number of rows moves, not at each new result.
+  const shown = useDataViewsValue(() => dv.store.result.state, {
+    select: (result) => result.rows.entries.length,
+  });
+<\/script>
+
+<p>{shown.current} machines on this page</p>`;
+
   const playDefault: Play = async ({ canvas }) => {
     const table = await canvas.findByRole("table", { name: "Machines" });
     await waitFor(() =>
@@ -74,6 +88,6 @@
 </Story>
 
 <!-- A child of the application's own reads the root with `getDataViews`, and follows one value with `useDataViewsValue`. -->
-<Story name="Own child" exportName="OwnChild" play={playOwnChild} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, query: "page=1&size=5", markup: `<!-- MachineCount.svelte reads the root:\n  const dv = getDataViews(machineCollection);\n  const shown = useDataViewsValue(() => dv.store.result.state, {\n    select: (result) => result.rows.entries.length,\n  });\n  <p>{shown.current} machines on this page</p>\n-->\n<DataViews {provider}>\n  <MachineCount />\n  <DataViewsTable {columns} label="Machines" />\n</DataViews>` })}>
+<Story name="Own child" exportName="OwnChild" play={playOwnChild} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, query: "page=1&size=5", imports: 'import MachineCount from "./MachineCount.svelte";', files: machineCountCode, markup: `<DataViews {provider}>\n  <MachineCount />\n  <DataViewsTable {columns} label="Machines" />\n</DataViews>` })}>
   {#snippet template(args)}<MachineRoot {...args} options={{ query: "page=1&size=5" }}><MachineCount /><DataViewsTable {columns} label="Machines" /></MachineRoot>{/snippet}
 </Story>
