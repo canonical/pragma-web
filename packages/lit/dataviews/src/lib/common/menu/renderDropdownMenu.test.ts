@@ -1,5 +1,5 @@
 import { installPopoverStandIn } from "@canonical/dataviews-core/testing";
-import { html, LitElement } from "lit";
+import { html, LitElement, render } from "lit";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { drawPage, flushUpdates } from "../../../../testing/index.js";
 import MenuController from "./MenuController.js";
@@ -132,5 +132,56 @@ describe("renderDropdownMenu", () => {
 
     expect(onSelect).not.toHaveBeenCalled();
     expect(root.querySelector('[role="menu"]')).not.toBeNull();
+  });
+
+  it("is a plain list before scripts run: links where an item leads somewhere, the rest waiting", () => {
+    const container = document.createElement("div");
+    render(
+      renderDropdownMenu(new MenuController(new WithMenu()), {
+        id: "settings",
+        icon: "settings",
+        triggerLabel: "Table settings",
+        scripted: false,
+        entries: [
+          {
+            kind: "item",
+            key: "hide",
+            label: "Hide",
+            disabled: false,
+            href: "/a",
+          },
+          { kind: "separator", key: "line" },
+          { kind: "item", key: "show", label: "Show", disabled: true },
+          { kind: "separator", key: "last" },
+          {
+            kind: "item",
+            key: "reset",
+            label: "Reset",
+            disabled: false,
+            href: "/b",
+          },
+        ],
+        onSelect,
+      }),
+      container,
+    );
+    const trigger = container.querySelector("button");
+    const waits = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((element) =>
+        element.hasAttribute("data-requires-script"),
+      );
+
+    expect(trigger?.getAttribute("aria-label")).toBe("Table settings");
+    expect(trigger?.hasAttribute("aria-haspopup")).toBe(false);
+    expect(trigger?.hasAttribute("aria-expanded")).toBe(false);
+    expect(
+      [...container.querySelectorAll("a")].map((link) =>
+        link.getAttribute("href"),
+      ),
+    ).toEqual(["/a", "/b"]);
+    expect(waits(".ds.dropdown-button-menu")).toEqual([false]);
+    expect(waits("div.ds.dropdown-button-menu-item")).toEqual([true]);
+    // A line stands only between two groups that each hold a link.
+    expect(waits("hr")).toEqual([true, true]);
   });
 });

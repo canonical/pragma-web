@@ -9,6 +9,11 @@ export type MenuEntry =
       readonly label: string | TemplateResult;
       /** It stays in its place, and cannot be chosen now. */
       readonly disabled: boolean;
+      /**
+       * Where choosing it leads before scripts run: the item is then a link,
+       * and one without is hidden until scripts run.
+       */
+      readonly href?: string | undefined;
     }
   | { readonly kind: "separator"; readonly key: string };
 
@@ -20,8 +25,17 @@ export type DropdownMenu = {
   readonly icon: string;
   /** The classes the button takes beside the icon button's own. */
   readonly className?: string | undefined;
-  /** The id of what names the button. */
-  readonly triggerLabelledBy: string;
+  /** The button's name, or the id of what names it. */
+  readonly triggerLabel?: string | undefined;
+  readonly triggerLabelledBy?: string | undefined;
+  /** The button waits: it keeps its name and its place. */
+  readonly disabled?: boolean | undefined;
+  /**
+   * Whether scripts run the menu, as they do unless a server's page is being
+   * taken over: without them the popover is a plain list of links, opened by
+   * the platform alone.
+   */
+  readonly scripted?: boolean | undefined;
   /** The menu's own name, or the id of what names it. */
   readonly label?: string | undefined;
   readonly labelledBy?: string | undefined;

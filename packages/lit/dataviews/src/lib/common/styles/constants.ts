@@ -53,6 +53,7 @@ import summaryButtonSheet from "@canonical/styles-dataviews/pattern/DataViews/co
 import dataViewsQueryBarSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/styles.css?inline";
 import dataViewsSearchSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSearch/styles.css?inline";
 import dataTableSheet from "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css?inline";
+import dataTableSettingsMenuSheet from "@canonical/styles-dataviews/subcomponent/DataTableSettingsMenu/styles.css?inline";
 import pageControlSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/common/PageControl/styles.css?inline";
 import paginationBarSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/styles.css?inline";
 import badgeSheet from "@canonical/styles-ds-global/component/Badge/styles.css?inline";
@@ -103,6 +104,7 @@ export const TEXT_INPUT = unsafeCSS(textInputSheet);
 
 /** The components' own sheets, and their private parts'. */
 export const DATA_TABLE = unsafeCSS(dataTableSheet);
+export const DATA_TABLE_SETTINGS_MENU = unsafeCSS(dataTableSettingsMenuSheet);
 /** The filters form and its kinds, for each root that draws the form. */
 export const FILTERS_FORM = [
   boundFilterSheet,

@@ -4,6 +4,7 @@ import type {
 } from "@canonical/dataviews-core";
 import type { Scenario } from "@canonical/dataviews-core/testing";
 import { html, nothing, type TemplateResult } from "lit";
+import "../src/lib/elements/DataTableSettingsMenu/index.js";
 import "../src/lib/elements/DataViews/index.js";
 import "../src/lib/elements/DataViewsFilters/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
@@ -37,8 +38,6 @@ const TAGS: Readonly<Record<string, string>> = {
   SortPanel: "ds-data-views-sort-panel",
   Table: "ds-data-views-table",
 };
-
-const SETTINGS_TAG = "ds-data-table-settings-menu";
 
 /** The name of the error a page throws for an element no entry registers. */
 export const NOT_DRAWN = "NotDrawnError";
@@ -91,9 +90,6 @@ const renderPart = (
         readonly selectable?: boolean;
         readonly settings?: boolean;
       };
-      if (settings === true) {
-        assertDrawn(SETTINGS_TAG);
-      }
       return html`<ds-data-views-table
         id=${id ?? nothing}
         label=${label ?? nothing}

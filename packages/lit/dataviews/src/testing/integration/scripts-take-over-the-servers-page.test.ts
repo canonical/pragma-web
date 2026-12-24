@@ -3,6 +3,7 @@ import {
   createAddressedNavigation,
   createMachineSource,
   installFakeClock,
+  installPopoverStandIn,
   machineCollection,
 } from "@canonical/dataviews-core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -199,6 +200,37 @@ describe("scripts take over the server's page", () => {
       expect.arrayContaining(["Move up", "Move down", "Remove"]),
     );
     driver.dispose();
+  });
+
+  it("takes over the settings menu inside the table, the one the reader opened too", async () => {
+    installFakeClock("every");
+    const uninstall = installPopoverStandIn();
+    const { driver, table } = mount([
+      {
+        part: "Table",
+        id: "machines",
+        label: "Machines",
+        settings: true,
+        columns: [{ field: "name", rowHeader: true }, { field: "status" }],
+      },
+    ]);
+    const menu = table.querySelector("ds-data-table-settings-menu")?.shadowRoot;
+    const trigger = menu?.querySelector("button");
+    driver.press({ role: "button", name: "Table settings" });
+    driver.focus({ role: "link", name: "Hide Status" });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(menu?.querySelector("button")).toBe(trigger);
+    expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+    expect(driver.readFocus()).toMatchObject({
+      role: "menuitem",
+      name: "Hide Status",
+    });
+    expect(driver.list("link")).toEqual([]);
+    driver.dispose();
+    uninstall();
   });
 
   it("refuses a server's page that differs from its first drawing, in an attribute too", () => {

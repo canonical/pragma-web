@@ -23,7 +23,8 @@ import { property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { DeclaredColumns } from "../../columns/index.js";
 import rootContext from "../../common/context/rootContext.js";
-import type { RootValue } from "../../common/context/types.js";
+import settingsContext from "../../common/context/settingsContext.js";
+import type { RootValue, SettingsValue } from "../../common/context/types.js";
 import GeometryController from "../../common/controllers/GeometryController.js";
 import MachineController from "../../common/controllers/MachineController.js";
 import RowScopesController from "../../common/controllers/RowScopesController.js";
@@ -141,6 +142,10 @@ export default class DataViewsTable
    * provider it draws from, never one further out.
    */
   private readonly shared = new ContextProvider(this, { context: rootContext });
+  /** What the settings menu the table draws reads: none without settings. */
+  private readonly offered = new ContextProvider(this, {
+    context: settingsContext,
+  });
   private readonly query = new DataViewsValueController(
     this,
     () => this.scope?.provider.store.query.state,
@@ -241,6 +246,7 @@ export default class DataViewsTable
     const { columns, scope } = this;
     this.shared.setValue(scope);
     if (scope === undefined || columns === undefined) {
+      this.offered.setValue(undefined);
       return;
     }
     if (this.label.trim() === "") {
@@ -252,6 +258,7 @@ export default class DataViewsTable
       );
     }
     assertColumnsOver(columns, scope.provider.collection, `<${TAG}>`);
+    this.offered.setValue(this.readSettings(scope));
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -391,6 +398,26 @@ export default class DataViewsTable
     };
     this.config = config;
     return config;
+  }
+
+  /** What the settings menu reads: the same object until it changes. */
+  private readSettings(scope: RootValue): SettingsValue | undefined {
+    const controls = this.settings ? this.controls.machine : undefined;
+    if (controls === undefined) {
+      return undefined;
+    }
+    const held = this.offered.value;
+    return held?.scope === scope && held.controls === controls
+      ? held
+      : {
+          scope,
+          controls,
+          readServed: () =>
+            createColumnControls<string | TemplateResult, HeadedColumn>(
+              scope,
+              this.readConfig(),
+            ),
+        };
   }
 
   /**

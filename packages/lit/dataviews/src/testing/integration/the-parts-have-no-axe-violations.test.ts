@@ -15,6 +15,7 @@ import {
   flushUpdates,
 } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
+import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
@@ -176,6 +177,29 @@ describe("the parts have no axe violations", () => {
     await expectNoAxeViolations(page);
     root.querySelector("dialog")?.close();
     observer.uninstall();
+  });
+
+  it("stays accessible with its settings menu, closed and open", async () => {
+    const page = drawPage(
+      html`<ds-data-views-table
+        id="machines"
+        label="Machines"
+        settings
+        .provider=${createStoryProvider()}
+        .columns=${columns}
+      ></ds-data-views-table>`,
+    );
+    await expectNoAxeViolations(page);
+
+    page
+      .querySelector("ds-data-views-table")
+      ?.shadowRoot?.querySelector("ds-data-table-settings-menu")
+      ?.shadowRoot?.querySelector("button")
+      ?.click();
+    await Promise.resolve();
+    flushUpdates(page);
+
+    await expectNoAxeViolations(page);
   });
 
   it("draws an accessible sort panel, with terms and with none", async () => {

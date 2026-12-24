@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createStoryProvider } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
+import "../../lib/elements/DataTableSettingsMenu/index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
@@ -368,6 +369,57 @@ describe("a server draws the page", () => {
     );
     expect(drawTable("Machines", "machines")).toContain(
       "<ds-data-table-settings-menu",
+    );
+  });
+
+  it("draws the settings menu inside the table: links to each arrangement, or a button that waits", () => {
+    const menu = (navigation?: ReturnType<typeof createAddressedNavigation>) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views-table
+              id="machines"
+              label="Machines"
+              settings
+              .provider=${createStoryProvider({
+                query: "page=2&size=5",
+                navigation,
+              })}
+              .columns=${columns}
+            ></ds-data-views-table>`,
+          ),
+        ),
+        "ds-data-table-settings-menu",
+      );
+
+    const linked = menu(createAddressedNavigation());
+    expect(linked).toMatch(/<button[^>]*aria-label="Table settings"/);
+    expect(linked).not.toMatch(/<button[^>]*disabled/);
+    expect(linked).not.toContain("aria-haspopup");
+    expect(linked).toMatch(
+      /<a class="ds dropdown-button-menu-item" href="\/machines\?[^"]*table\.machines\.hidden=status[^"]*"/,
+    );
+    // What would change nothing leads nowhere, and waits for scripts.
+    expect(linked).toMatch(
+      /<div\s+class="ds dropdown-button-menu-item disabled"[^>]*data-requires-script/,
+    );
+
+    const waiting = menu();
+    expect(waiting).toMatch(/<button[^>]*disabled/);
+    expect(waiting).not.toContain("<a ");
+  });
+
+  it("throws for a settings menu no table draws: none comes later", () => {
+    expect(() =>
+      collectResultSync(
+        render(
+          html`<ds-data-views .provider=${createStoryProvider()}
+            ><ds-data-table-settings-menu></ds-data-table-settings-menu
+          ></ds-data-views>`,
+        ),
+      ),
+    ).toThrow(
+      "<ds-data-table-settings-menu> is drawn by a <ds-data-views-table> with settings: it is in none.",
     );
   });
 });

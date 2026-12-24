@@ -18,7 +18,8 @@
       "import": "./dist/esm/index.js"
     },
     "./DataTableSettingsMenu": {
-      "types": "./dist/types/lib/elements/DataTableSettingsMenu/index.d.ts"
+      "types": "./dist/types/lib/elements/DataTableSettingsMenu/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataTableSettingsMenu/index.js"
     },
     "./DataViews": {
       "types": "./dist/types/lib/elements/DataViews/index.d.ts",
