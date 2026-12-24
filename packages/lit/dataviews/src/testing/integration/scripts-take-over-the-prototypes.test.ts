@@ -27,12 +27,12 @@ const findAll = <TElement extends Element = HTMLElement>(
   ),
 ];
 
-/** Press the button of the page's first choice that offers a renderer. */
-const choose = (page: HTMLElement, name: string): void => {
-  const button = findAll(page, ".choice button").find(
+/** Press the button for a renderer in the choice a switch names. */
+const choose = (page: HTMLElement, choice: string, name: string): void => {
+  const button = findAll(page, `.choice[aria-label="${choice}"] button`).find(
     ({ textContent }) => textContent === name,
   );
-  if (button === undefined) throw new Error(`no choice offers ${name}`);
+  if (button === undefined) throw new Error(`${choice} offers no ${name}`);
   button.click();
   flushUpdates(page);
 };
@@ -105,7 +105,7 @@ describe("scripts take over the prototypes", () => {
     row?.click();
     flushUpdates(page);
 
-    choose(page, "Cards");
+    choose(page, "Show machines as", "Cards");
 
     expect(findAll(page, '[data-renderer="table"]')).toEqual([]);
     const card = findAll(page, '[data-renderer="cards"]')
@@ -124,10 +124,16 @@ describe("scripts take over the prototypes", () => {
 
     const page = drawPage(renderPrototypesPage({ provider: provide() }));
     await expectNoAxeViolations(page);
-    choose(page, "Cards");
+    choose(page, "Show machines as", "Cards");
     await expectNoAxeViolations(page);
-    choose(page, "Table");
-    choose(page, "Table");
+    choose(page, "Show machines as", "Table");
+    choose(page, "Show as", "Table");
+    // The chart with its table shows its table, and its chart no longer.
+    const [drawn] = findAll(page, "ds-data-views-chart-with-table");
+    const root = drawn?.shadowRoot;
+    if (root == null) throw new Error("no chart with its table is drawn");
+    expect(findAll(root, '[data-renderer="table"]')).toHaveLength(1);
+    expect(findAll(root, '[data-renderer="chart"]')).toEqual([]);
     await expectNoAxeViolations(page);
     // Four passes over a whole page: more than a moment on a busy machine.
   }, 60_000);
