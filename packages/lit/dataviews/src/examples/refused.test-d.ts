@@ -200,6 +200,8 @@ new DataViewsResetController(
   // @ts-expect-error: a part of a store has no address to follow
   () => provider && { query: provider.store.query },
 );
+/* A copy of a store has every member, so only the run refuses it. */
+new DataViewsResetController(host, () => provider && { ...provider.store });
 
 /* A source says what it already holds. */
 createDataViewsProvider({
