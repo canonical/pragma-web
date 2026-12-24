@@ -1,9 +1,10 @@
 import {
+  answerBehind,
   createPendingSource,
   type Machine,
   machineCollection,
 } from "@canonical/dataviews-core/testing";
-import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { createColumns } from "../../../index.js";
@@ -19,7 +20,12 @@ import {
   showPrototypeCode,
   useStoryProvider,
 } from "../../../storybook/index.js";
-import { readPaginationSummary } from "../../../storybook/machines/index.js";
+import {
+  createExampleHandlers,
+  createRestStorySource,
+  readPaginationSummary,
+  SERVER_BACKED_FACETS,
+} from "../../../storybook/machines/index.js";
 import "../DataViewsFilters/index.js";
 import "../DataViewsPagination/index.js";
 import "../DataViewsTable/index.js";
@@ -53,6 +59,11 @@ const meta = {
           "A prototype, experimental: no entry of the package exports `ds-data-views-chart`, and it may change or be withdrawn. A story imports it from its folder.",
       },
     },
+    // The endpoint the REST backed stories reach, held by every story, since
+    // the docs page draws them all together. Each answer waits a moment, so
+    // the pending state is seen before it. The Storybook MSW addon installs
+    // the handlers before a story first renders.
+    msw: { handlers: createExampleHandlers({ latency: 300 }) },
   },
 } satisfies Meta<StoryArgs>;
 
@@ -310,5 +321,59 @@ export const Refreshing: Story = {
     await expect(
       chart.getByRole("table", { name, hidden: true }),
     ).toBeInTheDocument();
+  },
+};
+
+/**
+ * Draw the story inside a root over the REST endpoint, which computes its
+ * facets, starting on `query` when one is given.
+ */
+const withRestBackedRoot = (query?: string): Decorator =>
+  withMachineRoot({
+    source: () => createRestStorySource("live"),
+    ...(query === undefined ? {} : { query }),
+    facets: SERVER_BACKED_FACETS,
+  });
+
+/**
+ * Counts over REST: the same chart over a REST endpoint reached through
+ * TanStack Query. The endpoint counts each status over every machine it
+ * matches, and the chart draws what it answers.
+ */
+export const CountsRestBacked: Story = {
+  name: "Counts REST backed",
+  decorators: [withRestBackedRoot("page=1&size=5")],
+  render: (args) => renderChart({ ...args, type: "bar", field: "status" }),
+  play: async ({ canvasElement }) => {
+    const canvas = queryDeep(canvasElement);
+    await answerBehind("rest");
+    const table = await canvas.findByRole("table", {
+      name: "Machines by status, as a table",
+    });
+    await expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["running", "failed", "pending"]);
+  },
+};
+
+/**
+ * The range over REST: the endpoint measures the cores over every machine it
+ * matches, and the chart draws the range it answers.
+ */
+export const RangeRestBacked: Story = {
+  name: "Range REST backed",
+  args: { type: "range", field: "cores", label: "Cores" },
+  decorators: [withRestBackedRoot()],
+  render: (args) => renderChart({ ...args, type: "range", field: "cores" }),
+  play: async ({ canvasElement }) => {
+    const canvas = queryDeep(canvasElement);
+    await answerBehind("rest");
+    await expect(
+      await canvas.findByRole("img", {
+        name: "Cores: a range chart from 2 to 64",
+      }),
+    ).toBeVisible();
   },
 };
