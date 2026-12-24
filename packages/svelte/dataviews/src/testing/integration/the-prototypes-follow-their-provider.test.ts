@@ -1,9 +1,4 @@
 // @vitest-environment jsdom
-import type { Source } from "@canonical/dataviews-core";
-import {
-  createMachineSource,
-  type Machine,
-} from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
 import {
   type ComponentProps,
@@ -15,6 +10,7 @@ import {
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createPrototypesProvider,
+  createRefreshingSource,
   loadServerPage,
   PrototypesPage,
   readDrawing,
@@ -37,22 +33,6 @@ const listViolations = async (element: Element) =>
     rule: violation.id,
     targets: violation.nodes.map((node) => node.target.join(" ")),
   }));
-
-/** The machines, answering the opening query and holding every other. */
-const createRefreshingSource = (): Source<Machine> => {
-  const source = createMachineSource();
-  let opening: string | undefined;
-  return {
-    ...source,
-    execute: (request, deliver) => {
-      const slice = JSON.stringify(request.slice);
-      opening ??= slice;
-      return slice === opening
-        ? source.execute(request, deliver)
-        : () => undefined;
-    },
-  };
-};
 
 /** The first machine, which heads the first row and the first card. */
 const first = rows.at(0) ?? { name: "", status: "running" as const };

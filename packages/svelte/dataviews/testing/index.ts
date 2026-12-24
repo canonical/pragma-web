@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 
+export { default as createRefreshingSource } from "../src/storybook/renderers/createRefreshingSource.js";
 export type { Bundled } from "./bundle/index.js";
 export { bundleConsumer } from "./bundle/index.js";
 export { default as findEntrySource } from "./findEntrySource.js";
