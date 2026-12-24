@@ -6,7 +6,7 @@ import { useDataViewsRoot } from "../../../hooks/index.js";
 import { FilterControl, LinkRefusals } from "./common/index.js";
 import { useFilters } from "./hooks/index.js";
 import type { DataViewsFiltersProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/styles.css";
 
 const componentCssClassName = "ds data-views-filters";
 

@@ -21,7 +21,7 @@ import {
 import { useDataViewsRoot } from "../../../hooks/index.js";
 import { DeleteConfirm, NameForm } from "./common/index.js";
 import type { DataViewsSavedViewsProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/styles.css";
 
 const componentCssClassName = "ds data-views-saved-views";
 
