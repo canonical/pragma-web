@@ -25,11 +25,31 @@ const RESERVED =
   "thead .ds.data-table-select-all-cell, thead .ds.data-table-settings-cell";
 
 /**
+ * The width a table has for its tracks, in whole pixels: inside its padding,
+ * and beside a scrollbar.
+ */
+const readRoom = (table: HTMLElement): number => {
+  const { paddingLeft, paddingRight } = getComputedStyle(table);
+  return (
+    table.clientWidth -
+    (Number.parseFloat(paddingLeft) || 0) -
+    (Number.parseFloat(paddingRight) || 0)
+  );
+};
+
+/**
  * A table's widths: its own measured, less what the cells beside its columns
  * take, shared out by the core. Until it is measured the tracks are the
  * declared ones, which a server draws too. The tracks are also written on the
  * table as they move, so an edge that is dragged draws no row; the host is
  * updated once the widths at rest differ.
+ *
+ * What is measured never depends on the widths written, whatever sheets the
+ * page has: a cell beside the columns can stand in a column's track, and a
+ * table can be as wide as its tracks make it. So the table is measured with
+ * the declared tracks on it, the solved ones written back in the same task,
+ * and only as it or such a cell comes, goes or is resized. A drawing alone
+ * measures nothing, so the widths it asks for cannot ask for another.
  */
 export default class GeometryController implements ReactiveController {
   /** Each shown column's width at rest, once measured. */
@@ -37,6 +57,12 @@ export default class GeometryController implements ReactiveController {
   private available: number | null = null;
   private reserved = 0;
   private table: HTMLElement | null = null;
+  /** The header's cells beside the columns, as last drawn. */
+  private cells: readonly HTMLElement[] = [];
+  /** The table's exact width, as the observer last reported it. */
+  private reported: number | undefined;
+  /** Whether the table was seen to be as wide as its tracks make it. */
+  private isSizedByTracks = false;
   private followed: Geometry | undefined;
   private release: (() => void) | undefined;
   private sizes: ResizeObserver | undefined;
@@ -55,7 +81,7 @@ export default class GeometryController implements ReactiveController {
 
   /** The tracks as they stand; undefined with no columns. */
   get template(): string | undefined {
-    return this.resolve()?.template ?? undefined;
+    return this.resolve(this.available)?.template ?? undefined;
   }
 
   hostConnected(): void {}
@@ -66,13 +92,9 @@ export default class GeometryController implements ReactiveController {
     if (isServer || !this.host.isConnected || reading === undefined) {
       return;
     }
-    if (table !== this.table) {
-      this.sizes?.disconnect();
-      this.table = table;
-      if (table !== null) {
-        this.available = table.clientWidth;
-        this.sizes = this.observeSizes(table);
-      }
+    const cells = [...(table?.querySelectorAll<HTMLElement>(RESERVED) ?? [])];
+    if (table !== this.table || !areListsEqual(cells, this.cells, Object.is)) {
+      this.attach(table, cells);
     }
     if (reading.geometry !== this.followed) {
       this.release?.();
@@ -94,32 +116,76 @@ export default class GeometryController implements ReactiveController {
     this.sizes?.disconnect();
     this.sizes = undefined;
     this.table = null;
+    this.cells = [];
     this.release?.();
     this.release = undefined;
     this.followed = undefined;
   }
 
-  /** The table, and the header's cells beside the columns, as they resize. */
-  private observeSizes(table: HTMLElement): ResizeObserver | undefined {
+  /** Follow the table and the cells drawn, and measure them as they stand. */
+  private attach(
+    table: HTMLElement | null,
+    cells: readonly HTMLElement[],
+  ): void {
+    if (table !== this.table) {
+      this.reported = undefined;
+      this.isSizedByTracks = false;
+    }
+    this.table = table;
+    this.cells = cells;
+    this.sizes?.disconnect();
+    this.sizes = undefined;
+    if (table === null) {
+      return;
+    }
+    this.measure(table);
     if (typeof ResizeObserver === "undefined") {
-      return undefined;
+      return;
     }
     const sizes = new ResizeObserver((entries) => {
       for (const { target, contentRect } of entries) {
-        if (target === this.table) {
-          this.available = contentRect.width;
+        if (target === table) {
+          this.reported = contentRect.width;
         }
       }
+      // The declared tracks can be shorter than an edge held out: a table
+      // scrolled past their end would come back scrolled less.
+      const { scrollLeft, scrollTop } = table;
+      this.measure(table);
       this.write();
+      table.scrollLeft = scrollLeft;
+      table.scrollTop = scrollTop;
     });
-    sizes.observe(table);
-    for (const cell of table.querySelectorAll(RESERVED)) {
-      sizes.observe(cell);
+    for (const element of [table, ...cells]) {
+      sizes.observe(element);
     }
-    return sizes;
+    this.sizes = sizes;
   }
 
-  private resolve(): ReturnType<typeof resolveTableGeometry> | undefined {
+  /**
+   * Measure the table with its declared tracks on it, which are left there:
+   * `write` follows. The width reported is the exact one, and is taken until
+   * the table is seen to change its width with its tracks: from then on only
+   * the width beside the declared tracks is, since the other is an answer to
+   * the widths written before.
+   */
+  private measure(table: HTMLElement): void {
+    const written = getComputedStyle(table).width;
+    this.put(table, this.resolve(null)?.template);
+    if (getComputedStyle(table).width !== written) {
+      this.isSizedByTracks = true;
+    }
+    const exact = this.isSizedByTracks ? undefined : this.reported;
+    this.available = exact ?? readRoom(table);
+    this.reserved = this.cells.reduce(
+      (total, { offsetWidth }) => total + offsetWidth,
+      0,
+    );
+  }
+
+  private resolve(
+    available: number | null,
+  ): ReturnType<typeof resolveTableGeometry> | undefined {
     const reading = this.read();
     if (reading === undefined) {
       return undefined;
@@ -128,30 +194,26 @@ export default class GeometryController implements ReactiveController {
       columns: reading.columns,
       layout: reading.geometry.layout.get(),
       interaction: reading.geometry.interaction.state.get(),
-      available: this.available,
+      available,
       reserved: this.reserved,
     });
   }
 
-  private write(): void {
-    const { table } = this;
-    if (table === null) {
-      return;
-    }
-    let reserved = 0;
-    for (const cell of table.querySelectorAll<HTMLElement>(RESERVED)) {
-      reserved += cell.offsetWidth;
-    }
-    this.reserved = reserved;
-    const resolved = this.resolve();
-    if (resolved === undefined) {
-      return;
-    }
-    if (resolved.template === null) {
+  private put(table: HTMLElement, template: string | null | undefined): void {
+    if (template == null) {
       table.style.removeProperty(TRACKS);
     } else {
-      table.style.setProperty(TRACKS, resolved.template);
+      table.style.setProperty(TRACKS, template);
     }
+  }
+
+  private write(): void {
+    const { table } = this;
+    const resolved = this.resolve(this.available);
+    if (table === null || resolved === undefined) {
+      return;
+    }
+    this.put(table, resolved.template);
     if (!areListsEqual(resolved.widths, this.widths, Object.is)) {
       this.widths = resolved.widths;
       this.host.requestUpdate();
