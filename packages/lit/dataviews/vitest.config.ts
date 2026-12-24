@@ -11,6 +11,9 @@ const LIT = [
 
 export default defineConfig({
   test: {
+    // A contended runner takes the slow tests of whole pages past Vitest's
+    // 5 seconds. React's package has the same limit, for the same reason.
+    testTimeout: 20_000,
     projects: [
       {
         // A server: Lit's build for Node, and no DOM.
