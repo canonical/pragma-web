@@ -409,6 +409,30 @@ test.describe("QueryBar, in Chromium", () => {
     await expect.poll(() => countRows(page)).toBe(24);
   });
 
+  test("F11c: with the chips overflowing, one press of the pointer on the clear control clears", async ({
+    page,
+  }) => {
+    await openStory(page, `${QUERY_BAR}--overflow`);
+    const field = page.locator("#storybook-root .ds.query-input .field");
+    const resting = (await field.boundingBox())?.height ?? 0;
+    const clear = await page
+      .getByRole("button", { name: "Clear filters and search" })
+      .boundingBox();
+    expect(clear).not.toBeNull();
+    // A press as a hand makes it: down, a moment, then up where it began.
+    await page.mouse.move(
+      (clear?.x ?? 0) + (clear?.width ?? 0) / 2,
+      (clear?.y ?? 0) + (clear?.height ?? 0) / 2,
+    );
+    await page.mouse.down();
+    // The press focuses the field, whose chips wrap before it ends.
+    await expect
+      .poll(async () => (await field.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(resting + 8);
+    await page.mouse.up();
+    await expect.poll(() => readChips(page)).toEqual([]);
+  });
+
   test("F12: free text Enter makes one search chip and searches the rows", async ({
     page,
   }) => {
