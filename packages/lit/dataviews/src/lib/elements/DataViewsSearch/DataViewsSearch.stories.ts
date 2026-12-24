@@ -1,13 +1,10 @@
-import {
-  createMemoryNavigation,
-  type NavigationAdapter,
-} from "@canonical/dataviews-core";
+import { createMemoryNavigation } from "@canonical/dataviews-core";
 import { machineCollection } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, type TemplateResult } from "lit";
 import { useMemo } from "storybook/preview-api";
 import { expect, userEvent, waitFor } from "storybook/test";
-import { createColumns, observe } from "../../../index.js";
+import { createColumns } from "../../../index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   queryDeep,

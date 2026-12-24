@@ -26,6 +26,8 @@ describe("the server-backed stories' constants", () => {
     expect(SERVER_BACKED_RENDER_CODE).toContain(
       `label="${SERVER_BACKED_PARTS.tableLabel}"`,
     );
-    expect(SERVER_BACKED_RENDER_CODE).toContain(".sizes=${[5, 10]}");
+    expect(SERVER_BACKED_RENDER_CODE).toContain(
+      `.sizes=\${[${SERVER_BACKED_PARTS.sizes.join(", ")}]}`,
+    );
   });
 });
