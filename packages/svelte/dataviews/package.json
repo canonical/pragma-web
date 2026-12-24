@@ -48,7 +48,7 @@
   "homepage": "https://github.com/canonical/pragma-web#readme",
   "scripts": {
     "build": "svelte-package -o dist -i src/lib --tsconfig ./tsconfig.build.json",
-    "build:all": "bun run build",
+    "build:all": "bun run build && bun run build:storybook",
     "build:kit": "vite build --config testing/kit/vite.config.ts",
     "build:storybook": "storybook build",
     "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
