@@ -6,6 +6,8 @@ import type {
 } from "@canonical/dataviews-core";
 import type {
   Announcer,
+  ColumnBase,
+  ColumnControls,
   FilterInputs,
   ResolvedLabels,
 } from "@canonical/dataviews-core/bindings";
@@ -30,4 +32,31 @@ export type RootValue = {
 export type RootWords = {
   readonly messages?: Partial<DataViewsMessages> | undefined;
   readonly labels?: DataViewsLabels | undefined;
+};
+
+/** A column as the settings menu names it: by its heading. */
+type SettingsColumn = ColumnBase & {
+  readonly header: string | TemplateResult;
+};
+
+/** The machine of a table's columns, as far as the settings menu reads it. */
+type SettingsControls = Pick<
+  ColumnControls<SettingsColumn, string | TemplateResult>,
+  "state" | "change" | "reset" | "spellHref"
+>;
+
+/**
+ * What a table with settings shares with the menu it draws: the root the
+ * table draws from, and the machine of its columns, which the table observes.
+ * Another object only when either changes.
+ */
+export type SettingsValue = {
+  readonly scope: RootValue;
+  readonly controls: SettingsControls;
+  /**
+   * The same columns as a server reads them: a machine nothing observes,
+   * whose links still lead somewhere. The menu takes over a server's page
+   * from it, whether the table has taken over its own already or not.
+   */
+  readonly readServed: () => Pick<SettingsControls, "state" | "spellHref">;
 };

@@ -10,6 +10,7 @@
  */
 
 import { expect, type Locator, type Page, test } from "playwright/test";
+import locateStory from "./locateStory.js";
 
 /** The story id of one QueryInput story. */
 const buildStoryId = (name: string): string => `components-queryinput--${name}`;
@@ -302,7 +303,7 @@ test.describe("QueryInput, keyboard only", () => {
     page,
   }) => {
     await openStory(page, "without-scripts");
-    const entry = page.locator("#storybook-root input[type=search]").first();
+    const entry = locateStory(page).locator("input[type=search]").first();
     const box = await entry.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
     await entry.fill("status");

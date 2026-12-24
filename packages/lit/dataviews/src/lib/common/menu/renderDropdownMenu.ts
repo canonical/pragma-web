@@ -22,6 +22,35 @@ const spellAnchor = (id: string): string => `--${id.replace(/[^\w-]/g, "_")}`;
 const readPanel = (event: Event): HTMLElement | null =>
   (event.currentTarget as Element).closest<HTMLElement>("[popover]");
 
+/**
+ * The separators that would dangle before scripts run, when the items around
+ * them are hidden: each stands only between two groups that hold a link.
+ */
+const listScriptOnlySeparators = (
+  entries: readonly MenuEntry[],
+): ReadonlySet<string> => {
+  // Each separator opens a group; the first group has none.
+  const groups = [{ separator: "", hasLink: false }];
+  for (const entry of entries) {
+    if (!isItem(entry)) {
+      groups.push({ separator: entry.key, hasLink: false });
+    } else if (entry.href !== undefined) {
+      groups[groups.length - 1] = {
+        separator: groups.at(-1)?.separator ?? "",
+        hasLink: true,
+      };
+    }
+  }
+  return new Set(
+    groups
+      .slice(1)
+      .filter(
+        (after, before) => !(groups[before]?.hasLink === true && after.hasLink),
+      )
+      .map(({ separator }) => separator),
+  );
+};
+
 const isShown = (panel: HTMLElement | null): boolean =>
   panel?.matches(":popover-open") === true;
 
@@ -33,9 +62,12 @@ const isShown = (panel: HTMLElement | null): boolean =>
  * arrows, Home and End, and chosen by a press, Enter or Space. Focus goes
  * back to the button as the menu closes with the focus in it.
  *
+ * Before scripts run the popover is a plain list: an item with an `href` is
+ * a link, and every other item waits, hidden, as does a menu with no link.
+ *
  * @param menus - The state of the menus of this shadow root.
  * @param menu - The menu drawn.
- * @returns The button and its popover, for a place where scripts run.
+ * @returns The button and its popover.
  */
 export default function renderDropdownMenu(
   menus: MenuController,
@@ -43,7 +75,10 @@ export default function renderDropdownMenu(
     id,
     icon,
     className,
+    triggerLabel,
     triggerLabelledBy,
+    disabled = false,
+    scripted = true,
     label,
     labelledBy,
     entries,
@@ -149,8 +184,19 @@ export default function renderDropdownMenu(
     (event.currentTarget as HTMLElement).click();
   };
 
+  const hasLink = entries.some(
+    (entry) => isItem(entry) && entry.href !== undefined,
+  );
+  const scriptOnly = listScriptOnlySeparators(entries);
+  /** A link is the platform's to follow: it takes no listener. */
+  const renderLink = (item: Item): TemplateResult =>
+    html`<a class=${itemCssClassName} href=${item.href ?? nothing}
+      ><span class="label">${item.label}</span></a
+    >`;
   const renderItem = (item: Item): TemplateResult =>
-    html`<div
+    item.href !== undefined
+      ? renderLink(item)
+      : html`<div
       class=${[itemCssClassName, item.disabled && "disabled"]
         .filter(Boolean)
         .join(" ")}
@@ -176,11 +222,14 @@ export default function renderDropdownMenu(
     icon,
     id: triggerId,
     className,
+    label: triggerLabel,
     labelledBy: triggerLabelledBy,
+    disabled,
     popoverTarget: panelId,
-    hasPopup: "menu",
-    expanded: open,
-    controls: panelId,
+    // What the menu button pattern adds is said once scripts keep it true.
+    hasPopup: scripted ? "menu" : undefined,
+    expanded: scripted ? open : undefined,
+    controls: scripted ? panelId : undefined,
     anchorName: spellAnchor(panelId),
     onKeyDown: handleTriggerKey,
   })}<div
@@ -198,7 +247,7 @@ export default function renderDropdownMenu(
       aria-label=${open && labelledBy === undefined && label !== undefined ? label : nothing}
       aria-labelledby=${open ? (labelledBy ?? (label === undefined ? triggerId : nothing)) : nothing}
       tabindex=${open ? "-1" : nothing}
-      ?data-requires-script=${!open}
+      ?data-requires-script=${!open && !hasLink}
       @keydown=${open ? handleMenuKey : undefined}
     >${repeat(
       entries,
@@ -206,6 +255,9 @@ export default function renderDropdownMenu(
       (entry) =>
         isItem(entry)
           ? renderItem(entry)
-          : html`<hr class="separator" ?data-requires-script=${!open} />`,
+          : html`<hr
+              class="separator"
+              ?data-requires-script=${!open && scriptOnly.has(entry.key)}
+            />`,
     )}</div></div>`;
 }

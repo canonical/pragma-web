@@ -16,6 +16,7 @@ import { resolve } from "node:path";
 import { expect, type Locator, type Page, test } from "playwright/test";
 import { BAR_NARROW_REM, QUERY_BAR, QUERY_BAR_NARROW } from "./constants.js";
 import openStory from "./openQueryBarStory.js";
+import readPage from "./readPage.js";
 import waitForResizeReport from "./waitForResizeReport.js";
 
 /** axe's browser build, injected into the page: the tested package's own. */
@@ -51,18 +52,18 @@ const countRows = async (page: Page): Promise<number> =>
  * @note Impure: observes the page.
  */
 const recordAnnouncements = (page: Page): Promise<void> =>
-  page.evaluate(() => {
+  readPage(page, (tree) => {
     const said: string[] = [];
     (window as { __said?: string[] }).__said = said;
-    new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (node.parentElement?.closest("dialog .ds.data-views-announcer")) {
-            said.push(node.textContent ?? "");
-          }
-        }
+    tree.watchAdditions((node) => {
+      const parent = node.parentElement;
+      if (
+        parent !== null &&
+        tree.closest(parent, "dialog .ds.data-views-announcer") !== null
+      ) {
+        said.push(node.textContent ?? "");
       }
-    }).observe(document.body, { childList: true, subtree: true });
+    });
   });
 
 /** Everything the sheet's region has said since the recording began. */
@@ -88,7 +89,7 @@ const readPageRegion = (page: Page): Promise<string> =>
  */
 const expectSheetAccessible = async (page: Page): Promise<void> => {
   await page.addScriptTag({ path: AXE_PATH });
-  const violations = await page.evaluate(async () => {
+  const violations = await readPage(page, async (tree) => {
     const { axe } = window as unknown as {
       readonly axe: {
         run: (
@@ -102,7 +103,7 @@ const expectSheetAccessible = async (page: Page): Promise<void> => {
         }>;
       };
     };
-    const dialog = document.querySelector("dialog[open]");
+    const dialog = tree.query("dialog[open]");
     if (dialog === null) return [{ rule: "no open sheet", targets: [] }];
     const results = await axe.run(dialog, {
       runOnly: {
@@ -253,11 +254,14 @@ test.describe("QueryBar's narrow form, in Chromium", () => {
     // Focus is inside it, and Tab keeps it there.
     for (let step = 0; step < 6; step += 1) {
       expect(
-        await page.evaluate(
-          () =>
-            document.activeElement?.closest("dialog") !== null ||
-            document.activeElement === document.body,
-        ),
+        await readPage(page, (tree) => {
+          const active = tree.readActive();
+          return (
+            active === null ||
+            active === document.body ||
+            tree.closest(active, "dialog") !== null
+          );
+        }),
       ).toBe(true);
       await page.keyboard.press("Tab");
     }

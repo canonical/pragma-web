@@ -1,9 +1,17 @@
-import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createDataViewsProvider,
+  createMemoryNavigation,
+  createSavedViews,
+  type NavigationAdapter,
+} from "@canonical/dataviews-core";
 import {
   createAddressedNavigation,
   createMachineSource,
+  createStandInViewStore,
   installFakeClock,
+  installPopoverStandIn,
   machineCollection,
+  standInDialogs,
 } from "@canonical/dataviews-core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountScenario, type PageSetup } from "../../../testing/index.js";
@@ -19,14 +27,30 @@ const PARTS: PageSetup["parts"] = [
   { part: "Pagination" },
 ];
 
+/** An address at `/machines` that starts on parameters of its own. */
+const createAddress = (params: string): NavigationAdapter => {
+  const memory = createMemoryNavigation({ params });
+  return {
+    read: memory.read,
+    navigate: memory.navigate,
+    subscribe: memory.subscribe,
+    spellHref: (spelled) => `/machines?${spelled}`,
+  };
+};
+
 /** A server's page over a source that already holds its first page. */
-const mount = (parts: PageSetup["parts"] = PARTS, query = "page=1&size=5") => {
+const mount = (
+  parts: PageSetup["parts"] = PARTS,
+  query = "page=1&size=5",
+  navigation = createAddressedNavigation(),
+) => {
   const source = createMachineSource();
   const execute = vi.fn(source.execute);
   const provider = createDataViewsProvider({
     collection: machineCollection,
     source: { ...source, execute },
-    navigation: createAddressedNavigation(),
+    navigation,
+    views: createSavedViews(createStandInViewStore()),
     initialState: { query },
   });
   const driver = mountScenario({
@@ -116,6 +140,24 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it("applies what was typed in the search before scripts ran, once the page is taken over", async () => {
+    installFakeClock("every");
+    const { driver } = mount([{ part: "Search" }, ...PARTS]);
+    const input = document
+      .querySelector("ds-data-views-search")
+      ?.shadowRoot?.querySelector<HTMLInputElement>("input[type=search]");
+    if (input == null) throw new Error("expected the server's search");
+    input.value = "birch";
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe("birch");
+    expect(driver.list("row")).toHaveLength(2);
+    driver.dispose();
+  });
+
   it("takes over the filters: Clear links become buttons under the focus, and More filters stays open", async () => {
     installFakeClock("every");
     const { driver } = mount(
@@ -177,6 +219,177 @@ describe("scripts take over the server's page", () => {
     expect(bar.querySelector("details.filters")).toBeNull();
     // Nothing applied what was typed: the source was asked once.
     expect(execute).toHaveBeenCalledTimes(1);
+    driver.dispose();
+  });
+
+  it("takes over the sort panel: its links become buttons under the focus", async () => {
+    installFakeClock("every");
+    const { driver } = mount(
+      [{ part: "SortPanel" }, ...PARTS],
+      "sort=name__asc&page=1&size=5",
+    );
+    driver.focus({ role: "link", name: "Remove" });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({
+      role: "button",
+      name: "Remove",
+    });
+    expect(driver.list("button").map(({ name }) => name)).toEqual(
+      expect.arrayContaining(["Move up", "Move down", "Remove"]),
+    );
+    driver.dispose();
+  });
+
+  it("takes over the settings menu inside the table, the one the reader opened too", async () => {
+    installFakeClock("every");
+    const uninstall = installPopoverStandIn();
+    const { driver, table } = mount([
+      {
+        part: "Table",
+        id: "machines",
+        label: "Machines",
+        settings: true,
+        columns: [{ field: "name", rowHeader: true }, { field: "status" }],
+      },
+    ]);
+    const menu = table.querySelector("ds-data-table-settings-menu")?.shadowRoot;
+    const trigger = menu?.querySelector("button");
+    driver.press({ role: "button", name: "Table settings" });
+    driver.focus({ role: "link", name: "Hide Status" });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(menu?.querySelector("button")).toBe(trigger);
+    expect(trigger?.getAttribute("aria-expanded")).toBe("true");
+    expect(driver.readFocus()).toMatchObject({
+      role: "menuitem",
+      name: "Hide Status",
+    });
+    expect(driver.list("link")).toEqual([]);
+    driver.dispose();
+    uninstall();
+  });
+
+  it("takes over the action bar, which shows once rows are selected and hands the focus back", async () => {
+    installFakeClock("every");
+    const { driver } = mount([...PARTS, { part: "ActionBar", actions: [] }]);
+
+    driver.hydrate();
+    await driver.settle();
+    const [, first] = driver.list("checkbox");
+    if (first === undefined) throw new Error("expected a row's checkbox");
+    driver.press({ role: "checkbox", name: first.name });
+    driver.focus({ role: "checkbox", name: first.name });
+    await driver.settle();
+    const [deselect] = driver
+      .list("button")
+      .filter(({ name }) => name?.startsWith("Deselect"));
+    if (deselect === undefined) throw new Error("expected the bar");
+    driver.focus({ role: "button", name: deselect.name });
+    driver.press({ role: "button", name: deselect.name });
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({
+      role: "checkbox",
+      name: first.name,
+    });
+    driver.dispose();
+  });
+
+  it("takes over the saved views: the notice gives way to the select and its buttons", async () => {
+    installFakeClock("every");
+    standInDialogs();
+    const { driver } = mount([{ part: "SavedViews" }, ...PARTS]);
+    expect(driver.list("combobox").map(({ name }) => name)).not.toContain(
+      "View",
+    );
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.list("combobox").map(({ name }) => name)).toContain("View");
+    expect(driver.list("button").map(({ name }) => name)).toContain("Save as…");
+    driver.dispose();
+  });
+
+  it("takes over a virtualized table: the server's rows, then only those near the viewport", async () => {
+    installFakeClock("every");
+    const { driver, table } = mount(
+      [
+        {
+          part: "Table",
+          label: "Machines",
+          estimatedRowHeight: 24,
+          columns: [{ field: "name", rowHeader: true }],
+        },
+      ],
+      "page=1&size=12",
+    );
+    const row = table.querySelector("tbody tr");
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(12);
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(table.querySelector("tbody tr")).toBe(row);
+    expect(table.querySelector("table")?.getAttribute("aria-rowcount")).toBe(
+      "13",
+    );
+    expect(row?.getAttribute("aria-rowindex")).toBe("2");
+    driver.dispose();
+  });
+
+  it("takes over a page whose address carries a table's arrangement, which leaves the address only then", async () => {
+    installFakeClock("every");
+    const query = "page=1&size=5";
+    const address = createAddress(`${query}&table.machines.hidden=status`);
+    const { driver } = mount(
+      [
+        { part: "Search" },
+        { part: "Filters", primary: ["status"] },
+        {
+          part: "Table",
+          id: "machines",
+          label: "Machines",
+          settings: true,
+          columns: [{ field: "name", rowHeader: true }, { field: "status" }],
+        },
+        { part: "Pagination" },
+      ],
+      query,
+      address,
+    );
+    const listCarried = (): (string | undefined)[] =>
+      ["search", "filters", "pagination"]
+        .flatMap((part) => [
+          ...(document
+            .querySelector(`ds-data-views-${part}`)
+            ?.shadowRoot?.querySelectorAll<HTMLInputElement>(
+              "input[type=hidden][name^='table.']",
+            ) ?? []),
+        ])
+        .map((field) => field.closest("form")?.className);
+    const carried = listCarried();
+    expect(carried.length).toBeGreaterThanOrEqual(3);
+    expect(driver.list("columnheader").map(({ name }) => name)).toEqual([
+      "Host",
+      "",
+    ]);
+
+    // Each part draws once as the server did: over the server's address.
+    driver.hydrate();
+    await driver.settle();
+
+    expect(address.read().toString()).toBe(query);
+    expect(listCarried()).toEqual([]);
+    expect(driver.list("columnheader").map(({ name }) => name)).toEqual([
+      "Host",
+      "",
+    ]);
     driver.dispose();
   });
 

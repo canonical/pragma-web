@@ -24,15 +24,21 @@ const readFieldName = ({ field, id }: HeadedColumn): string => field ?? id;
  * @param view - What the table is drawn from.
  * @param rowId - The record's identity.
  * @param position - The row's place among the entries, which its ids carry.
+ * @param placement - Where a table that leaves rows out places this one:
+ * the row says its place among them all, and keeps the space of the rows
+ * left out right before it as its margin.
  * @returns The row.
  */
 export default function renderRow(
   view: TableView,
   rowId: string,
   position: number,
+  placement?: { readonly gap: number },
 ): unknown {
   const { getRowLabel, scope, scopes, scripted, selectable } = view;
   const { shown } = view.controls.state.get();
+  const gap = placement?.gap ?? 0;
+  const isPlaced = placement !== undefined;
   const channels = scopes.readRow(rowId);
   const record = channels.record.get();
   const draw = (): TemplateResult => {
@@ -63,8 +69,10 @@ export default function renderRow(
       aria-selected=${
         selectable && scripted ? observe(channels.selected, String) : nothing
       }
+      aria-rowindex=${placement === undefined ? nothing : position}
       aria-labelledby=${fromHeader ? headerId : nothing}
       aria-label=${header === undefined || fromHeader ? nothing : name}
+      style=${gap === 0 ? nothing : `margin-block-start: ${gap}px`}
     >${
       selectable
         ? html`<td class="ds data-table-selection-cell">
@@ -91,7 +99,18 @@ export default function renderRow(
     )}</tr>`;
   };
   return guard(
-    [record, shown, scope, scopes, scripted, selectable, getRowLabel, position],
+    [
+      record,
+      shown,
+      scope,
+      scopes,
+      scripted,
+      selectable,
+      getRowLabel,
+      position,
+      isPlaced,
+      gap,
+    ],
     draw,
   );
 }

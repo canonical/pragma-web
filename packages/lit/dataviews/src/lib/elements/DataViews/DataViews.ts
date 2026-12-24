@@ -52,6 +52,8 @@ export default class DataViews
   private given: DataViewsProps = {};
   private observed: RootValue | undefined;
   private releases: readonly (() => void)[] = [];
+  /** Gives up the wait for the page's take-over, while the root waits. */
+  private stopWaiting: (() => void) | undefined;
 
   /**
    * Each of the three shares what the root holds as it is set, not in an
@@ -111,8 +113,19 @@ export default class DataViews
     return html`<slot></slot>${renderAnnouncer(this.said.value ?? [])}`;
   }
 
-  /** After a drawing, and never as the root connects: see `PartElement`. */
+  /**
+   * After a drawing, and never as the root connects: see `PartElement`. Over
+   * a server's page, after the parts that take it over have drawn too.
+   */
   protected override updated(_changed: PropertyValues): void {
+    this.stopWaiting?.();
+    this.stopWaiting = DataViews.takeOver.wait(() => {
+      this.stopWaiting = undefined;
+      this.observe();
+    });
+  }
+
+  private observe(): void {
     const value = this.isConnected ? this.shared.value : undefined;
     if (isServer || value === this.observed) {
       return;
@@ -140,6 +153,8 @@ export default class DataViews
   }
 
   private release(): void {
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
     for (const stop of this.releases) {
       stop();
     }

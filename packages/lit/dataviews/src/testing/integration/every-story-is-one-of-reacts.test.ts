@@ -7,14 +7,21 @@ import { listStoryIds } from "../../../testing/index.js";
  * title joins as its part is drawn whole.
  */
 const WHOLE = [
-  "subcomponents-paginationbar--",
+  "documentation-data-sources-",
+  "documentation-guides-composition--",
+  "documentation-messages-and-internationalization--",
+  "subcomponents-",
   "components-",
   "groups-",
   "patterns-dataviews--",
   "patterns-dataviews-controls-querybar",
   "patterns-dataviews-controls-filters--",
   "patterns-dataviews-controls-search--",
+  "patterns-dataviews-controls-sortpanel--",
   "patterns-dataviews-controls-pagination--",
+  "patterns-dataviews-controls-actionbar--",
+  "patterns-dataviews-controls-savedviews--",
+  "patterns-dataviews-renderers-datatable",
 ];
 
 /** The ids of the prototype renderers' stories and pages: cards and charts. */

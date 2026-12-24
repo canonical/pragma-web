@@ -7,4 +7,5 @@
 @import url("@canonical/styles");
 @import url("@canonical/styles-ds-global/component/Button/styles.css");
 @import url("@canonical/styles-ds-global/component/Icon/styles.css");
+@import url("@canonical/styles-ds-global/component/Tooltip/styles.css");
 @import url("@canonical/styles-ds-global-form/frame.css");

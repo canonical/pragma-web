@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-lit",
-  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root, its table, its pagination, its search, its filters and its query bar as custom elements, and the types of the parts still to be drawn",
+  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root and its parts as custom elements, drawn by a server and taken over by scripts, with the table's virtualization as an entry of its own",
   "version": "0.54.0",
   "private": true,
   "type": "module",
@@ -18,14 +18,16 @@
       "import": "./dist/esm/index.js"
     },
     "./DataTableSettingsMenu": {
-      "types": "./dist/types/lib/elements/DataTableSettingsMenu/index.d.ts"
+      "types": "./dist/types/lib/elements/DataTableSettingsMenu/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataTableSettingsMenu/index.js"
     },
     "./DataViews": {
       "types": "./dist/types/lib/elements/DataViews/index.d.ts",
       "import": "./dist/esm/lib/elements/DataViews/index.js"
     },
     "./DataViewsActionBar": {
-      "types": "./dist/types/lib/elements/DataViewsActionBar/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsActionBar/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsActionBar/index.js"
     },
     "./DataViewsFilters": {
       "types": "./dist/types/lib/elements/DataViewsFilters/index.d.ts",
@@ -40,14 +42,16 @@
       "import": "./dist/esm/lib/elements/DataViewsQueryBar/index.js"
     },
     "./DataViewsSavedViews": {
-      "types": "./dist/types/lib/elements/DataViewsSavedViews/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsSavedViews/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsSavedViews/index.js"
     },
     "./DataViewsSearch": {
       "types": "./dist/types/lib/elements/DataViewsSearch/index.d.ts",
       "import": "./dist/esm/lib/elements/DataViewsSearch/index.js"
     },
     "./DataViewsSortPanel": {
-      "types": "./dist/types/lib/elements/DataViewsSortPanel/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsSortPanel/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsSortPanel/index.js"
     },
     "./DataViewsTable": {
       "types": "./dist/types/lib/elements/DataViewsTable/index.d.ts",
@@ -58,7 +62,8 @@
       "import": "./dist/esm/lib/server/index.js"
     },
     "./virtualization": {
-      "types": "./dist/types/lib/virtualization/index.d.ts"
+      "types": "./dist/types/lib/virtualization/index.d.ts",
+      "import": "./dist/esm/lib/virtualization/index.js"
     }
   },
   "files": [
@@ -89,7 +94,8 @@
     "check:ts:unregistered": "tsc --noEmit -p src/examples/unregistered",
     "check:webarchitect": "webarchitect library",
     "storybook": "storybook dev -p 6012 --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:keyboard": "playwright test --config testing/playwright.config.ts"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",
@@ -100,6 +106,8 @@
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/design-tokens": "^0.51.0",
+    "@canonical/i18n-core": "^0.54.0",
+    "@canonical/storybook-addon-msw": "^0.54.0",
     "@canonical/storybook-config": "^0.54.0",
     "@canonical/styles": "^0.54.0",
     "@canonical/styles-dataviews": "^0.54.0",
@@ -111,10 +119,14 @@
     "@lit-labs/ssr-client": "^1.1.8",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/web-components-vite": "^11.0.7",
+    "@tanstack/query-core": "^5.102.8",
     "@testing-library/dom": "^10.4.1",
     "@types/node": "^26.0.0",
     "axe-core": "^4.11.1",
     "jsdom": "^31.0.0",
+    "msw": "^3.0.0",
+    "playwright": "^1.61.1",
+    "relay-runtime": "^21.0.1",
     "storybook": "^11.0.7",
     "typescript": "~6.0.3",
     "vite": "^8.0.1",

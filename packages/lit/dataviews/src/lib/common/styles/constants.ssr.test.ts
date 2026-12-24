@@ -19,6 +19,11 @@ describe("the shared stylesheets", () => {
     expect(base).toContain(".dense");
     expect(base).toContain(".surface");
     expect(base).toContain(".tertiary");
+    // A destructive control's colours come before the shims that read them.
+    expect(base.indexOf(".destructive")).toBeGreaterThan(-1);
+    expect(base.indexOf(".destructive")).toBeLessThan(
+      base.indexOf(".tertiary"),
+    );
   });
 
   it("gives a root's paragraphs and headings the design system's type, as the page's have", () => {
