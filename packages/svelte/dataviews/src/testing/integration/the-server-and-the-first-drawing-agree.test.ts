@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
-import { createRequestNavigation } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createArraySource,
+  createDataViewsProvider,
+  createRequestNavigation,
+} from "@canonical/dataviews-core";
+import {
+  barMachineCollection,
+  barMachines,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,8 +17,10 @@ import {
   createFixtureProvider,
   loadServerPage,
   MachinesPage,
+  mountScenario,
   QueryPage,
   readDrawing,
+  type ScenarioSetup,
 } from "../../../testing/index.js";
 
 /** A provider over an address, which can say a page and an ordering. */
@@ -273,6 +283,72 @@ describe("the server and the first drawing agree", () => {
       flushSync();
       expect(select.value).toBe(from);
       expect(writes).toHaveLength(2);
+    },
+  );
+
+  it.each([
+    { at: "an address", from: "Any", to: "Has a value" },
+    { at: "an address", from: "Has a value", to: "Any" },
+    { at: "an address", from: "Has a value", to: "Has no value" },
+    { at: "no address", from: "Any", to: "Has a value" },
+    { at: "no address", from: "Has a value", to: "Any" },
+    { at: "no address", from: "Has a value", to: "Has no value" },
+  ])(
+    "applies a presence chosen before scripts took over once, at $at, from $from to $to",
+    async ({ at, from, to }) => {
+      /** What each of the three radios asks of the owner. */
+      const asked: Record<string, readonly string[]> = {
+        Any: [],
+        "Has a value": ["owner isSet true"],
+        "Has no value": ["owner isSet false"],
+      };
+      const { navigation, writes } = createRecordingNavigation({
+        ...(at === "an address" ? { href: "/machines" } : {}),
+        params: `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
+      });
+      const provider = createDataViewsProvider({
+        collection: barMachineCollection,
+        source: createArraySource({
+          collection: barMachineCollection,
+          rows: barMachines,
+        }),
+        navigation,
+      });
+      const driver = await mountScenario({
+        provider: provider as unknown as ScenarioSetup["provider"],
+        parts: [{ part: "Filters", primary: ["owner"] }],
+        messages: {},
+        scripts: false,
+      });
+      const listChecked = () =>
+        driver
+          .list("radio")
+          .filter(({ checked }) => checked === true)
+          .map(({ name }) => name);
+      const readApplied = () =>
+        provider.store.query.state
+          .get()
+          .slice.filter.map(
+            ({ field, operator, operands }) =>
+              `${field} ${operator} ${operands}`,
+          );
+      try {
+        expect(listChecked()).toEqual([from]);
+        driver.press({ role: "radio", name: to });
+
+        driver.hydrate();
+
+        expect(listChecked()).toEqual([to]);
+        expect(readApplied()).toEqual(asked[to]);
+        expect(writes).toHaveLength(1);
+
+        driver.press({ role: "radio", name: from });
+        expect(listChecked()).toEqual([from]);
+        expect(readApplied()).toEqual(asked[from]);
+        expect(writes).toHaveLength(2);
+      } finally {
+        driver.dispose();
+      }
     },
   );
 
