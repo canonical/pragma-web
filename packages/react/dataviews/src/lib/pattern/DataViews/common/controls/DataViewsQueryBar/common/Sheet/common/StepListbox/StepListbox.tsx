@@ -1,6 +1,6 @@
 import { type ReactElement, useId } from "react";
 import type { StepListboxProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/common/StepListbox/styles.css";
 
 const componentCssClassName = "ds data-views-query-bar-step-listbox";
 

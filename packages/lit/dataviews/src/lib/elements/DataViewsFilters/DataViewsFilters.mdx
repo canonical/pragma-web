@@ -1,0 +1,131 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsFilters.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-filters recipes
+
+`ds-data-views-filters` edits the collection's query. It takes no query and no list of fields: which fields it offers comes from the collection's schema, and which operators each accepts comes from what the provider's source declares it can execute. It never offers a restriction the source would refuse, and it has no draft to keep in step with the applied query: each edit is the applied query.
+
+It reads the root around it and takes no provider of its own. Outside a `ds-data-views` it draws nothing and says so once in the console; on a server it throws.
+
+The design has not drawn the filters yet, so the element draws plain form controls: a group of checkboxes for a choices field, any of the options or none of them; a from and a to bound for a number or date field; three radios for a presence field, any record, those that hold a value, those that hold none; and a text input for the text a text field must match, with a select beside it, once scripts run, of how it matches.
+
+## Filters over a composed collection
+
+The collection is declared once, at module scope, and the provider is built over it and a source: the filters read the schema from the one and the capabilities from the other. Each field is named by its label: the root's `labels`, else the field's own `label`, else its name.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// An element is registered, and its tag typed, by importing its entry.
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsFilters";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
+  ],
+});
+
+// Built once: the root observes it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({ rows: machines, collection: machineCollection }),
+});
+
+export const page = html`<ds-data-views .provider=${provider}>
+  <ds-data-views-filters></ds-data-views-filters>
+  <ds-data-views-table .columns=${columns} label="Machines"></ds-data-views-table>
+</ds-data-views>`;
+```
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+## The applied query, not a draft
+
+A checked status, a filled bound or text typed into a text field is the restriction in force. A query the provider starts on, an `initialState`, a view it opens or a URL it adopts, shows in the controls the same way. From inside the root the same edits are made in code through the root's filter handles, which a `DataViewsController` reads: `controller.scope.filters.status.isAny.set(["failed"])`. The handles are the root's, not the provider's: two roots over one provider share the applied query and never each other's half-typed input. Typing a value is one step of history, not one for each keystroke.
+
+<Canvas of={Stories.ChoiceApplied} sourceState="none" />
+
+<Canvas of={Stories.BoundApplied} sourceState="none" />
+
+## Text a field matches
+
+A text field is filtered by the text its value equals, contains, starts or ends with, or by the text it differs from or lacks, compared without regard to case. The select beside the input offers the operators the source declares, starting on contains. The text is taken literally, and nothing is trimmed. Emptying the input is incomplete, not a removal, so the text already applied stays until the clear button removes it.
+
+## Counts beside the options
+
+A provider asked for facets, `createDataViewsProvider({ collection, source, facets: ["status", "cores"] })`, has its source count, over every record the query matches, how many hold each option or set a presence field, and find the least and greatest value a number or date field holds. The filters show each count beside its option and each end of the range beside its bound, as a description of the control and not a part of its name. A field's own restriction is left out of its own facet, so with failed machines kept the other statuses still show how many machines they would add.
+
+A choices field whose options are the server's, declared with no `options` list, takes its options from the facet, with any option the set already holds kept beside them. Once listed, an option stays for as long as the form is on the page, even if a later result drops it.
+
+<Canvas of={Stories.CountsBesideOptions} sourceState="none" />
+
+<Canvas of={Stories.ServerOptionsKept} sourceState="none" />
+
+## Any of, or none of
+
+A choices field is filtered by the options a record is any of, `status=failed`, or none of, `status__isNone`. While a set stands and the source declares the other operator, the set moves there in one step: a real link before any script runs, a button once it does. A set never moves onto one already standing, so no restriction is overwritten.
+
+<Canvas of={Stories.NoneOfApplied} sourceState="none" />
+
+## Several restrictions on one field
+
+A link can join several restrictions on one field. The control edits one and shows each other as a read-only row with its own Clear.
+
+<Canvas of={Stories.FurtherConjunctsApplied} sourceState="none" />
+
+## Presence either way, units and lists
+
+A presence field restricts to records that hold a value or to those that hold none, and Any removes the restriction. A number field declaring `units` names its base unit beside the bound and reads a value typed in any display unit, so `8 GiB` is `8192` MiB. A `choices` field declaring `multiple: true` matches a record's list by element, so two any-of restrictions ask for both.
+
+<Canvas of={Stories.NewOperators} sourceState="none" />
+
+<Canvas of={Stories.PresenceOutsideThePrimaryFilters} sourceState="none" />
+
+## An invalid edit keeps the restriction
+
+A bound outside the schema's bounds is refused, not applied: by the schema, and natively by the browser, since a number bound is a native number input carrying the schema's `min` and `max`. The restriction already in force stays in force, and the message beside the input says so, because the value on screen is no longer what filters the rows. Emptying a bound is incomplete, not a removal; the clear button removes it.
+
+<Canvas of={Stories.InvalidEditKeepsTheRestriction} sourceState="none" />
+
+## What a link asked for and did not get
+
+A followed link can carry a clause the grammar, the collection or the source refuses: `?status=melted`, a filter on a field since removed, a sort by a field the source cannot order. The filters list each one after the controls, under "Not applied from the link", with its reason. A refused filter or search would have narrowed the result, so the provider withholds the query, and the clause has a Clear control that takes it out of the URL, after which the query runs. Focus moves to the next Clear, or to the filters' group once none is left.
+
+## Before any script runs
+
+A server draws the filters as a GET form. Each control is named as the URL spells its clause, `status` repeated once for each chosen option, `owner__isSet` with `true` or `false`, `cores__gte`, `name__contains`, and the rest of the applied query rides hidden beside them, so a submission lands on the destination the provider would have written, from the first page. Without an address the form has no method, no names and no submit. The two stories below show a server's markup in a frame that runs no script.
+
+<Canvas of={Stories.NoJavaScriptHrefFilters} sourceState="none" />
+
+<Canvas of={Stories.NoJavaScriptMemoryFilters} sourceState="none" />
+
+Once scripts run every edit applies as it is made, a submission is cancelled, the submit control is hidden and the clear buttons appear. A reader on a Clear link stays on the button that takes its place, and "More filters" stays as the reader left it.
+
+<Canvas of={Stories.ScriptedWithAnAddress} sourceState="none" />
+
+## Primary filters
+
+A collection with many fields marks the few a reader reaches for first, with the `primary` property: `.primary=${["status"]}`. Their controls show by default, in the order marked, and every other field the source can filter waits under "More filters", a native disclosure that needs no script: its controls still submit with the form. A field carrying a restriction always shows its control, so what filters the rows is never hidden. While "More filters" is open no control moves, so typing into one never loses focus; closing it brings out whatever is now restricted. A template does not check the names: one the collection lacks throws when the element draws.
+
+<Canvas of={Stories.PrimaryFilters} sourceState="none" />
+
+<Canvas of={Stories.MoreFiltersPinned} sourceState="none" />
+
+## Only what the source can run
+
+A field the source does not declare filterable gets no control. Here the source cannot filter by cores, so there is no cores bound, even though the collection's schema names the field.
+
+<Canvas of={Stories.UndeclaredField} sourceState="none" />

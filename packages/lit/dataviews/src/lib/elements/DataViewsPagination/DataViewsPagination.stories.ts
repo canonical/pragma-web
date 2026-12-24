@@ -159,18 +159,31 @@ export const NoJavaScriptHref: Story = {
 
 /**
  * No JavaScript, in memory: nothing to lead to. The selects show the page
- * and the size with no name and no submit, and the page buttons wait for
- * scripting.
+ * and the size with no name and no submit, and the four page buttons wait
+ * for scripts. The frame's browser has scripting on and has started none:
+ * with scripting off, the stylesheet hides the buttons.
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
   render: () =>
-    renderWithoutScripts(serverPages.memory ?? "", "The pagination, in memory"),
+    renderWithoutScripts(
+      serverPages.memory ?? "",
+      "The pagination, in memory",
+      "waiting",
+    ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(canvas.queryAllByRole("link")).toHaveLength(0);
     const page = canvas.getByRole("combobox", { name: "Page" });
     await expect(page).toHaveValue("2");
     await expect(page).not.toHaveAttribute("name");
+    for (const name of [
+      "First page",
+      "Previous page",
+      "Next page",
+      "Last page",
+    ]) {
+      await expect(canvas.getByRole("button", { name })).toBeVisible();
+    }
   },
 };

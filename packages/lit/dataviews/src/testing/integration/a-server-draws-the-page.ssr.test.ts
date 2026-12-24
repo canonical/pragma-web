@@ -10,7 +10,10 @@ import { createStoryProvider } from "../../../testing/index.js";
 import { createColumns } from "../../index.js";
 import { connectDataViews } from "../../lib/server/index.js";
 import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
+import "../../lib/elements/DataViewsQueryBar/index.js";
+import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
 connectDataViews();
@@ -117,6 +120,149 @@ describe("a server draws the page", () => {
     expect(bar).toMatch(/<input type="hidden" name="size" value="5"/);
     expect(bar.match(/type="submit"/g)).toHaveLength(2);
     expect(bar).not.toContain("data-hydrated");
+  });
+
+  it("makes the search a GET form named as the address spells it, with the rest of the query", () => {
+    const search = (
+      navigation?: ReturnType<typeof createAddressedNavigation>,
+    ) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "q=birch&page=2&size=5",
+                navigation,
+              })}
+              ><ds-data-views-search
+                description="Hosts and owners"
+              ></ds-data-views-search
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-search",
+      );
+
+    const linked = search(createAddressedNavigation());
+    expect(linked).toMatch(
+      /<form\s+method="get"\s+class="ds data-views-search"/,
+    );
+    expect(linked).toMatch(/<input[^>]*type="search"[^>]*name="q"/);
+    expect(linked).toMatch(/<input[^>]*type="search"[^>]*value="birch"/);
+    expect(linked).toContain('<input type="hidden" name="page" value="1"');
+    expect(linked).toContain('<input type="hidden" name="size" value="5"');
+    expect(linked).toContain('type="submit"');
+    expect(linked).toMatch(/aria-describedby="description"/);
+
+    const waiting = search();
+    expect(waiting).toContain('class="ds data-views-search scripted"');
+    expect(waiting).not.toContain("method=");
+    expect(waiting).not.toContain("name=");
+    expect(waiting).not.toContain("submit");
+  });
+
+  it("makes the filters a GET form of named controls, with links to clear and nothing that needs scripts", () => {
+    const filters = (
+      navigation?: ReturnType<typeof createAddressedNavigation>,
+    ) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "status=failed&cores__gte=4&cores__gte__1=2&q=birch",
+                navigation,
+              })}
+              ><ds-data-views-filters></ds-data-views-filters
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-filters",
+      );
+
+    const linked = filters(createAddressedNavigation());
+    expect(linked).toMatch(
+      /<form[^>]*method="get"[^>]*class="ds data-views-filters"/,
+    );
+    expect(linked).toMatch(
+      /<input[^>]*type="checkbox"[^>]*name="status"[^>]*value="failed"[^>]*checked/,
+    );
+    expect(linked).toMatch(
+      /<input[^>]*type="number"[^>]*name="cores__gte"[^>]*value="2"/,
+    );
+    expect(linked).toContain(
+      '<input type="hidden" name="cores__gte__1" value="4"',
+    );
+    expect(linked).toContain('<input type="hidden" name="q" value="birch"');
+    expect(linked).toMatch(/<a class="clear" href="[^"]+"/);
+    expect(linked).toContain('type="submit"');
+    // How a text matches and each input's own Clear wait for scripts.
+    expect(linked).not.toContain("<select");
+
+    const waiting = filters();
+    expect(waiting).toContain('class="ds data-views-filters scripted"');
+    expect(waiting).not.toContain("method=");
+    expect(waiting).not.toMatch(/ name="/);
+    expect(waiting).not.toContain("<a ");
+    expect(waiting).not.toContain('type="submit"');
+  });
+
+  it("draws the query bar for a page without scripts: forms, links and a disclosure in one shadow root", () => {
+    const bar = (navigation?: ReturnType<typeof createAddressedNavigation>) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "status=failed&q=birch",
+                navigation,
+              })}
+              ><ds-data-views-query-bar
+                .quickFilters=${["status", "cores"]}
+              ></ds-data-views-query-bar
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-query-bar",
+      );
+
+    const linked = bar(createAddressedNavigation());
+    expect(linked).not.toContain("data-hydrated");
+    // The field: a plain search input in a GET form with the rest of the query.
+    expect(linked).toMatch(
+      /<search class="search"\s*>(<!--[^>]*-->)*<form[^>]*method="get"/,
+    );
+    expect(linked).toMatch(
+      /<input[^>]*type="search"[^>]*name="q"[^>]*value="birch"/,
+    );
+    expect(linked).toContain(
+      '<input type="hidden" name="status" value="failed"',
+    );
+    // A chip's remove, Clear and a quick filter's words are links.
+    expect(linked).toMatch(/<a[^>]*class="remove"[^>]*href="\/machines\?/);
+    expect(linked).toMatch(/<a[^>]*class="ds button tertiary clear"[^>]*href=/);
+    expect(linked).toMatch(/<a[^>]*class="word"[^>]*href=/);
+    // A quick filter's panel is a GET form with its submit.
+    expect(linked).toMatch(/<form[^>]*class="ds data-views-quick-filter-form"/);
+    expect(linked).toContain("popovertarget=");
+    // The filters sit in a disclosure, and the sheet's dialog is drawn whole.
+    expect(linked).toMatch(
+      /<details[^>]*class="ds data-views-query-bar-filters-disclosure filters"/,
+    );
+    expect(
+      linked.match(/class="ds data-views-filters( filters)?"/g),
+    ).toHaveLength(2);
+    expect(linked).toContain('command="show-modal"');
+    // Nothing that needs scripts: no combobox, no suggestions, no entry in a chip.
+    expect(linked).not.toContain('role="combobox"');
+    expect(linked).not.toContain("query-input-suggestions");
+
+    const waiting = bar();
+    expect(waiting).not.toContain("<a ");
+    expect(waiting).not.toContain("<form");
+    expect(waiting).not.toMatch(/ name="/);
+    expect(waiting).not.toContain("<details");
+    expect(waiting).toMatch(/<input[^>]*type="search"[^>]*disabled/);
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {

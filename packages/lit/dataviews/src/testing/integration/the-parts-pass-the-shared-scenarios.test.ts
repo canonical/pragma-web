@@ -11,6 +11,9 @@ import { mountScenario, NOT_DRAWN } from "../../../testing/index.js";
 const scenarios = listScenarios([
   "Table",
   "Pagination",
+  "Search",
+  "Filters",
+  "QueryBar",
   "Root",
   "MixedRecords",
   "Announcer",

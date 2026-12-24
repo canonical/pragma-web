@@ -1,0 +1,59 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as NarrowStories from "./DataViewsQueryBar.narrow.stories";
+import * as Stories from "./DataViewsQueryBar.stories";
+
+<Meta of={Stories} name="Usage" />
+
+# ds-data-views-query-bar usage
+
+`ds-data-views-query-bar` narrows a collection with typed clauses and free text in one field. Each clause is a chip: a field, an operator and its values. It takes no query, no list of fields and no words: the fields come from the collection's schema, the operators from what the source declares, and every word from the root's messages. It reads the root around it and takes no provider of its own.
+
+```ts
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsQueryBar";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+
+export const page = html`<ds-data-views .provider=${provider}>
+  <ds-data-views-query-bar></ds-data-views-query-bar>
+  <ds-data-views-table .columns=${columns} label="Machines"></ds-data-views-table>
+</ds-data-views>`;
+```
+
+<Canvas of={Stories.Default} />
+
+`label` names the field. `quickFilters` lists the fields shown as quick filters beside it, and `presets` gives a field named values, offered first among its suggestions; both are properties, and a field the collection lacks throws when the element draws.
+
+The bar, its suggestions, its quick filters' panels and its sheet are drawn in one shadow root, so the entry controls its list, a button opens its panel and the summary shows its dialog by ids of the same tree, before any script runs.
+
+## Building a clause
+
+Type a field's name, or pick it from the suggestions, and the field becomes a chip whose own entry takes the operator, then the value. A choice takes several values: Enter adds the highlighted one, and Enter again applies the chip. Space applies a value picked from the suggestions; in a typed value, a number, a date or text, a space is text, and Enter or Tab applies it. Free text that names no field is the search.
+
+A typed `>` or `<` reads as at least or at most, since bounds are never strict, and the bar says so. A number is typed in any of its field's display units, `64 GiB`, and read in its base unit.
+
+<Canvas of={Stories.BuildAChip} />
+
+## Editing and removing
+
+Press a chip's part, or move onto the chip with Left and Right and press Enter, and that part takes an entry. Tab and Shift+Tab move across the parts, and past either end the chip applies. Escape closes the suggestions first, then leaves the edit as it was. Backspace on the empty entry selects the last chip, and Backspace or Delete removes a selected chip; the clear control clears every chip and the search.
+
+<Canvas of={Stories.SeveralValues} />
+
+## Two clauses on one field
+
+Each chip is one conjunct, so two chips on the same field both hold: a machine tagged both ex-gpu and ex-nvme. One chip holding several values holds either.
+
+<Canvas of={Stories.SameFieldAnd} />
+
+## On a narrow screen
+
+Below a container width of 37.5rem the chips give way: the entry searches only, and a summary button beside it, "Filters, 2 applied", opens the sheet, a full-screen dialog. It lists the applied chips, each removable, offers "Add filter", which walks field, operator and value one list at a time, and holds the filters form. Every change applies at once, and the rows behind it update; "Show 12 results" closes it, as Escape and the back gesture do, and closing changes nothing. Clear all clears the filters and keeps the search. While the sheet is open the bar keeps the page behind it from scrolling.
+
+<Canvas of={NarrowStories.Narrow} />
+
+## Before any script runs
+
+Over an address a server draws the field as a GET search form around a plain input, with the rest of the query in hidden fields. Each chip's remove control, the clear control and a notice's merge are links; a quick filter's words are links and its panel is a GET form; and the full filters form sits in a disclosure below the field. Without an address the controls show the query and wait for scripts. As scripts take over, links give way to buttons under the focus they had, and what was typed in the entry meanwhile is kept.
+
+<Canvas of={Stories.NoJavaScriptHref} />

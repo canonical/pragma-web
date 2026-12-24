@@ -15,18 +15,35 @@ const spellPageStyles = (): string =>
     .join("\n");
 
 /**
- * Draw a server's markup as a browser with scripting off shows it: in a
- * frame whose document runs no script, so no element in it is ever defined
- * and each declarative shadow root stays as the server sent it. The frame
- * takes this page's stylesheets and its colour scheme. Story-only.
+ * What the frame's browser says of scripting. "disabled" is a browser with
+ * scripting off: the stylesheets show a form's submit and hide what waits
+ * for scripts. "waiting" is a browser whose scripts have not started yet:
+ * the stylesheets show what waits, and nothing in the frame is defined.
+ */
+type Scripting = "disabled" | "waiting";
+
+const SANDBOX: Readonly<Record<Scripting, string>> = {
+  disabled: "allow-same-origin",
+  // The frame may run scripts, and holds none.
+  waiting: "allow-same-origin allow-scripts",
+};
+
+/**
+ * Draw a server's markup before any script runs: in a frame whose document
+ * holds no script, so no element in it is ever defined and each declarative
+ * shadow root stays as the server sent it. The frame takes this page's
+ * stylesheets and its colour scheme. Story-only.
  *
  * @param markup - What the server sent for the page.
  * @param title - The frame's name.
+ * @param scripting - What the frame's browser says of scripting: off, by
+ * default, or on with nothing started yet.
  * @returns The frame.
  */
 export default function renderWithoutScripts(
   markup: string,
   title: string,
+  scripting: Scripting = "disabled",
 ): TemplateResult {
   const page = `<!doctype html>
 <html class="${document.documentElement.className}" lang="en">
@@ -35,7 +52,7 @@ export default function renderWithoutScripts(
 </html>`;
   return html`<iframe
     title=${title}
-    sandbox="allow-same-origin"
+    sandbox=${SANDBOX[scripting]}
     style="display: block; inline-size: 100%; border: 0"
     srcdoc=${page}
     @load=${({ target }: Event) => {

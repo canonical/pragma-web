@@ -1,0 +1,70 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsSearch.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-search recipes
+
+`ds-data-views-search` is the collection's text search: one labelled native search input over the applied search. It takes no value and fires no event. Every edit applies as it is typed, through the store's `query.setSearch`, and the input shows the applied search and nothing else, so Back or a saved view opened is what the input shows next.
+
+It reads the root around it and takes no provider of its own. Outside a `ds-data-views` it draws nothing and says so once in the console; on a server it throws. It also throws where the provider's source declares no search: a control nothing can execute is not offered disabled.
+
+## Search over a composed collection
+
+The source declares which fields its search reads, here host names and owners, and the element edits the query the table answers. `label` names the input. The input is inside the element's shadow root, so the page reaches it through four attributes: `label`, `placeholder`, `autocomplete`, and `description`, a hint tied to the input for assistive technology, since an id of the page's does not reach inside.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// An element is registered, and its tag typed, by importing its entry.
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsSearch";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
+  ],
+});
+
+// Built once: the root observes it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    searchFields: ["name", "owner"],
+  }),
+});
+
+export const page = html`<ds-data-views .provider=${provider}>
+  <ds-data-views-search label="Search machines"></ds-data-views-search>
+  <ds-data-views-table .columns=${columns} label="Machines"></ds-data-views-table>
+</ds-data-views>`;
+```
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+## A search applied
+
+The provider started on a query searching for `ex:a`, and the input shows it. The input is the applied search, not a draft of it: there is no second query to apply or keep in step.
+
+<Canvas of={Stories.SearchApplied} sourceState="none" />
+
+## Typing never floods history
+
+Over a navigation adapter, every keystroke is written to the URL and each write replaces the history entry rather than pushing one, so Back returns to the page the reader arrived from, not through every letter typed. A filter, a sort or a page move pushes, so Back returns from those one step at a time. `history` on the provider's configuration changes that for each transition. Back itself restores the applied search into the input.
+
+<Canvas of={Stories.SearchInTheUrl} sourceState="none" />
+
+## Before any script runs
+
+A server draws the input in a GET form, the search landmark, named `q`, as the URL spells the search, beside hidden controls carrying the rest of the applied query, so a submission lands on the destination the provider would have written. Once scripts run the submit control is hidden and a submission is cancelled: every edit has applied already.

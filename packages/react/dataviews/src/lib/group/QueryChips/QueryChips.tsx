@@ -1,7 +1,7 @@
 import type React from "react";
 import { Children, isValidElement } from "react";
 import type { QueryChipsProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/group/QueryChips/styles.css";
 
 const componentCssClassName = "ds query-chips";
 

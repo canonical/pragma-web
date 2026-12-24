@@ -2,7 +2,7 @@ import { Spinner } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import { useEffect, useRef } from "react";
 import type { SuggestionsProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/QueryInput/common/Suggestions/styles.css";
 
 const componentCssClassName = "ds query-input-suggestions";
 
