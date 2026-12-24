@@ -8,7 +8,13 @@ import { afterAll, beforeAll, describe, it } from "vitest";
 import { mountScenario, NOT_DRAWN } from "../../../testing/index.js";
 
 /** The parts drawn, and what several parts share. */
-const scenarios = listScenarios(["Pagination", "Root", "Announcer"]);
+const scenarios = listScenarios([
+  "Table",
+  "Pagination",
+  "Root",
+  "MixedRecords",
+  "Announcer",
+]);
 
 describe("the shared scenarios of the parts drawn", () => {
   let uninstall: () => void;

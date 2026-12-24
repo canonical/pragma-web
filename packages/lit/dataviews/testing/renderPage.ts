@@ -6,6 +6,7 @@ import type { Scenario } from "@canonical/dataviews-core/testing";
 import { html, nothing, type TemplateResult } from "lit";
 import "../src/lib/elements/DataViews/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
+import "../src/lib/elements/DataViewsTable/index.js";
 import { createColumns } from "../src/index.js";
 
 /** The page a scenario asks for. */
