@@ -13,7 +13,7 @@ import type {
 /**
  * The internal host of a provider, or of its store, for the core and for
  * tests. A provider held over any collection answers with the host less what
- * takes a record. Throws for anything this package's provider factory did
+ * only its own types can say of a record. Throws for anything this package's provider factory did
  * not build.
  *
  * @experimental Pre-release: the whole surface is still settling, and this

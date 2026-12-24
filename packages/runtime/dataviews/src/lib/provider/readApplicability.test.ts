@@ -3,6 +3,7 @@ import { createManualSource, readId } from "../../../testing/index.js";
 import { createCollection } from "../collection/index.js";
 import createDataViewsProvider from "./createDataViewsProvider.js";
 import readApplicability from "./readApplicability.js";
+import type { AnyDataViewsProvider } from "./types.js";
 
 const provider = createDataViewsProvider({
   collection: createCollection({
@@ -25,5 +26,11 @@ describe("readApplicability", () => {
     expect(readApplicability(provider, "host", { id: "v-1", kind: "vm" })).toBe(
       "applies",
     );
+  });
+
+  it("answers for a provider held over any collection", () => {
+    const held: AnyDataViewsProvider = provider;
+    const row: object = { id: "m-1", kind: "metal" };
+    expect(readApplicability(held, "host", row)).toBe("not-applicable");
   });
 });

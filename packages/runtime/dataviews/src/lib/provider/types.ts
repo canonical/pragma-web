@@ -403,11 +403,12 @@ export type ProviderHost<
 
 /**
  * The host of a provider over any collection, as a machine reads it: less
- * what takes a record, which only the provider's own types can say.
+ * what only the provider's own types can say of a record. Applicability
+ * stays, since it reads a row's type name and nothing else of it.
  */
 export type AnyProviderHost = Omit<
   ProviderHost<readonly SchemaFieldDefinition[], object>,
-  "collection" | "complete" | "readApplicability"
+  "collection" | "complete"
 > &
   Pick<AnyDataViewsProvider, "collection">;
 
