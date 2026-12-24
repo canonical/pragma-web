@@ -40,6 +40,6 @@
   };
 </script>
 
-<Story name="Mixed Records" exportName="MixedRecords" args={{ label: "Instances" }} play={playMixedRecords} parameters={{ docs: { source: { language: "svelte", code: mixedRecordsCode } } }}>
+<Story name="Mixed Records" exportName="MixedRecords" args={{ label: "Instances" }} play={playMixedRecords} parameters={{ consumerCode: mixedRecordsCode }}>
   {#snippet template(args)}<Instances {...args} />{/snippet}
 </Story>

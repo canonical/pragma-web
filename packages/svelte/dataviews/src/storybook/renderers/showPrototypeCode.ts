@@ -22,13 +22,13 @@ const isPrototype = (name: string): name is keyof typeof PROTOTYPES =>
  *
  * @param prototypes - The prototypes the sample places.
  * @param code - The sample, as `showConsumerCode` takes it.
- * @returns The story's `parameters`, with the sample as its source.
+ * @returns The story's `parameters`, with the sample.
  */
 export default function showPrototypeCode(
   prototypes: readonly (keyof typeof PROTOTYPES)[],
   code: Parameters<typeof showConsumerCode>[0],
 ) {
-  const shown = showConsumerCode({
+  const { consumerCode } = showConsumerCode({
     ...code,
     imports: [
       code.imports,
@@ -40,21 +40,18 @@ export default function showPrototypeCode(
       .filter((line) => line !== undefined)
       .join("\n"),
   });
-  const { source } = shown.docs;
   return {
-    docs: {
-      source: {
-        ...source,
-        // The package's own line names only what an entry exports.
-        code: source.code.replace(PACKAGE_IMPORT, (_line, names: string) => {
-          const exported = names
-            .split(", ")
-            .filter((name) => name !== "" && !isPrototype(name));
-          return exported.length === 0
-            ? ""
-            : `  import { ${exported.join(", ")} } from "@canonical/dataviews-svelte";\n`;
-        }),
+    // The package's own line names only what an entry exports.
+    consumerCode: consumerCode.replace(
+      PACKAGE_IMPORT,
+      (_line, names: string) => {
+        const exported = names
+          .split(", ")
+          .filter((name) => name !== "" && !isPrototype(name));
+        return exported.length === 0
+          ? ""
+          : `  import { ${exported.join(", ")} } from "@canonical/dataviews-svelte";\n`;
       },
-    },
+    ),
   };
 }

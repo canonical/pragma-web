@@ -59,8 +59,12 @@ const indent = (text: string): string =>
  * columns in a module of their own, then a component that builds its provider
  * once and places the parts.
  *
+ * The sample is a parameter of its own, which the preview shows as the story's
+ * source. It cannot stand in `parameters.docs`: Storybook puts the comment
+ * above a story there, in place of any `docs` the story was given.
+ *
  * @param code - The sample's columns, provider set-up and markup.
- * @returns The story's `parameters`, with the sample as its source.
+ * @returns The story's `parameters`, with the sample.
  */
 export default function showConsumerCode({
   parts,
@@ -102,10 +106,7 @@ export default function showConsumerCode({
   // local rows nor what reads them.
   const local = /\bmachines\b/.test(script);
   return {
-    docs: {
-      source: {
-        language: "svelte",
-        code: `// columns.ts
+    consumerCode: `// columns.ts
 import { createColumns } from "@canonical/dataviews-svelte";
 ${collection === undefined ? 'import { machineCollection } from "./machines.js";' : `import { createCollection } from "@canonical/dataviews-core";\nimport type { Machine } from "./machines.js";\n\n${collection}`}
 
@@ -125,7 +126,5 @@ ${indent(script)}
 </script>
 
 ${markup}`,
-      },
-    },
   };
 }
