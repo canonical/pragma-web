@@ -790,6 +790,14 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
   const playVirtualizedVariableHeights: Play = async ({ canvas }) => {
     const table = canvas.getByRole("table");
     await canvas.findByText("node-00000.example.com");
+    // The first rows are measured before the scroll, so what they add to the
+    // table's height stands above the rows scrolled to.
+    await waitFor(() =>
+      expect(table.querySelector(".ds.data-table-body")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      ),
+    );
     table.scrollTop = table.scrollHeight / 2;
     await waitFor(() =>
       expect(Math.min(...listMountedPositions(table).slice(1))).toBeGreaterThan(
@@ -807,6 +815,11 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
       listRows()
         .find((row) => row.getBoundingClientRect().bottom > headerBottom)
         ?.getAttribute("aria-rowindex");
+    // The row being read is one the browser has painted: rows are mounted
+    // and measured within one frame, and read here after it.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
     const anchor = readFirstVisible();
     await expect(Number(anchor)).toBeGreaterThan(1000);
     // Busy until every mounted row is measured and the scroll corrected.
