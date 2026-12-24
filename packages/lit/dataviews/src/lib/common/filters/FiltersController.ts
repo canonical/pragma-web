@@ -4,9 +4,9 @@ import {
   type FiltersConfig,
   type FiltersState,
 } from "@canonical/dataviews-core/bindings";
-import { watchFocus } from "@canonical/dataviews-core/focus";
 import type { ReactiveController, ReactiveElement } from "lit";
 import type { RootValue } from "../context/types.js";
+import FocusWatchController from "../controllers/FocusWatchController.js";
 import MachineController from "../controllers/MachineController.js";
 
 /** What the form's machine takes that can change under it. */
@@ -34,9 +34,6 @@ export default class FiltersController implements ReactiveController {
   /** Whether "More filters" was open as last drawn. */
   private wasOpen = false;
   private tookOver = false;
-  private watched:
-    | { readonly group: Element; readonly stop: () => void }
-    | undefined;
 
   constructor(
     private readonly host: ReactiveElement,
@@ -63,6 +60,16 @@ export default class FiltersController implements ReactiveController {
         isScripted: options.isScripted,
       },
     );
+    // Told at once: what is typed must apply before a press elsewhere lands.
+    new FocusWatchController(
+      host,
+      () => options.form()?.querySelector(":scope > .group") ?? null,
+      {
+        arrive: (id) => this.machine?.arrive(id),
+        leave: () => this.machine?.leave(),
+      },
+      { atOnce: true },
+    );
     // After the machine's own controller: it has observed by then.
     host.addController(this);
   }
@@ -80,14 +87,6 @@ export default class FiltersController implements ReactiveController {
   hostUpdated(): void {
     const { machine } = this;
     const form = this.options.form();
-    const group = form?.querySelector(":scope > .group") ?? null;
-    if (group !== this.watched?.group) {
-      this.watched?.stop();
-      this.watched =
-        group === null || machine === undefined
-          ? undefined
-          : { group, stop: watchFocus(group, machine, { atOnce: true }) };
-    }
     if (machine === undefined || form === null) {
       return;
     }
@@ -99,11 +98,6 @@ export default class FiltersController implements ReactiveController {
       }
     }
     this.wasOpen = machine.state.get().more?.open === true;
-  }
-
-  hostDisconnected(): void {
-    this.watched?.stop();
-    this.watched = undefined;
   }
 
   /** The same object while the fields marked are the same, in order. */
