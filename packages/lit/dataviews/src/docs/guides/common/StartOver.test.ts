@@ -14,9 +14,7 @@ describe("docs-start-over", () => {
     const page = drawPage(
       html`<docs-start-over .store=${provider.store}></docs-start-over>`,
     );
-    const button = page
-      .querySelector("docs-start-over")
-      ?.shadowRoot?.querySelector("button");
+    const button = page.querySelector("docs-start-over > button");
     expect(button?.getAttribute("aria-disabled")).toBe("true");
 
     provider.store.query.setSearch("birch");
@@ -24,7 +22,7 @@ describe("docs-start-over", () => {
     flushUpdates(page);
     expect(button?.getAttribute("aria-disabled")).toBe("false");
 
-    button?.click();
+    (button as HTMLButtonElement | null)?.click();
     await page.querySelector("docs-start-over")?.updateComplete;
 
     expect(provider.store.query.state.get().slice.search).toBeNull();

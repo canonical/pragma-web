@@ -15,6 +15,11 @@ export default class StartOver extends LitElement {
 
   private readonly whole = new DataViewsResetController(this, () => this.store);
 
+  /** In the page's own tree: its button takes the page's styles. */
+  protected override createRenderRoot(): HTMLElement {
+    return this;
+  }
+
   protected override render(): TemplateResult {
     const { resettable, reset } = this.whole;
     return html`<button
