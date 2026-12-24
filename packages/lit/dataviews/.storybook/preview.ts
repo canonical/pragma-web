@@ -10,7 +10,9 @@ const preview: Preview = {
   parameters: {
     ...previewConfig.parameters,
     // Every story is checked by the accessibility addon, and a violation
-    // fails its test rather than only showing in the panel.
+    // fails its test rather than only showing in the panel. The addon looks
+    // inside no frame: a server's page that a story draws in one is checked
+    // by the `frames` project of `testing/playwright.config.ts`.
     a11y: { test: "error" },
   },
   // Storybook reads `tags` from this file's own text, not from what it spreads.

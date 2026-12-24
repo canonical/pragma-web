@@ -5,7 +5,8 @@
  * project runs the `*.nojs.keyboard.ts` journeys with scripting disabled.
  *
  * The journeys are the core's, shared by every binding whose stories carry
- * the same ids.
+ * the same ids. The `frames` project is this package's: it checks the
+ * accessibility of the pages the stories draw in a frame.
  *
  * `bun run build:storybook && bun run test:keyboard`. A Chromium other than
  * Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names
@@ -46,6 +47,12 @@ export default defineConfig({
       name: "js-off",
       testMatch: "**/*.nojs.keyboard.ts",
       use: { javaScriptEnabled: false },
+    },
+    {
+      // The package's own: the pages its stories draw in a frame.
+      name: "frames",
+      testDir: resolve(import.meta.dirname, "frames"),
+      testMatch: "**/*.a11y.ts",
     },
   ],
   webServer: {
