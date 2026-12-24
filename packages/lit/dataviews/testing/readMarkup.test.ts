@@ -43,14 +43,13 @@ describe("readMarkup", () => {
     ).toBe(readMarkup(parse("<details><summary>More</summary></details>")));
   });
 
-  it("reads through a shadow root, and tells two pages apart by one attribute", () => {
+  it("reads a shadow root when asked for it, stops at an element's own, and tells two pages apart by one attribute", () => {
     const host = parse("<section></section>");
-    host
-      .querySelector("section")
-      ?.attachShadow({ mode: "open" })
-      .append(parse('<a href="/one">One</a>').firstChild as Node);
+    const root = host.querySelector("section")?.attachShadow({ mode: "open" });
+    root?.append(parse('<a href="/one">One</a>').firstChild as Node);
 
-    expect(readMarkup(host)).toContain('<a href="/one">');
+    expect(readMarkup(root as ShadowRoot)).toContain('<a href="/one">');
+    expect(readMarkup(host)).toBe("<section>");
     expect(readMarkup(parse('<a href="/one">One</a>'))).not.toBe(
       readMarkup(parse('<a href="/two">One</a>')),
     );

@@ -42,10 +42,11 @@ const readAttributes = (element: Element): string =>
     .join("");
 
 /**
- * Spell what a tree draws: each element with its attributes and what its
- * native control shows, and each text, in order, through every shadow root.
- * Comments and stylesheets are left out, so a server's markup and a browser's
- * drawing of the same page spell the same.
+ * Spell what one tree draws: each element with its attributes and what its
+ * native control shows, and each text, in order. An element's own shadow
+ * root is another tree, spelled when it is asked for: a drawing that was
+ * never connected has made none. Comments and stylesheets are left out, so a
+ * server's markup and a browser's drawing of the same page spell the same.
  *
  * @param root - The tree: a container, or a shadow root.
  * @returns The spelling, one node a line.
@@ -61,7 +62,7 @@ export default function readMarkup(root: ParentNode): string {
       if (!(node instanceof Element) || node.localName === "style") {
         return [];
       }
-      const inner = readMarkup(node.shadowRoot ?? node);
+      const inner = readMarkup(node);
       return [
         `<${node.localName}${readAttributes(node)}${readShownState(node)}>`,
         ...(inner === "" ? [] : inner.split("\n").map((line) => `  ${line}`)),
