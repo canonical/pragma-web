@@ -239,9 +239,8 @@ const { locale, direction } = useLocale();
 
 ## Right-to-left text
 
-The stylesheets place and space things with logical properties (`padding-inline`, `inset-inline`, `text-align: start`), so the layout follows the page's direction. Three things do not:
+The stylesheets place and space things with logical properties (`padding-inline`, `inset-inline`, `text-align: start`), so the layout follows the page's direction. The resize handle follows it too: right to left, Left Arrow widens a column and Right Arrow narrows it, and a column widens as the pointer drags left. Two things do not:
 
-- The resize handle reads the keys and the pointer physically: Right Arrow widens a column and Left Arrow narrows it, in either direction.
 - `moveColumnLeft` and `moveColumnRight`, and their named forms, move a column one place earlier or later in the order. Word them for that effect in a right-to-left language.
 - No message isolates the names it places. A name written in another direction can reorder the text around it. A locale can isolate names itself, in its own functions, with the Unicode isolates U+2068 and U+2069:
 

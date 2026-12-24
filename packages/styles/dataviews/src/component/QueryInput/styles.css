@@ -182,9 +182,12 @@
       display: none;
     }
 
+    /* A press focuses the field, whose chips then wrap before the pointer
+       lifts: Clear keeps its place on the first line, under the pointer. */
     & .clear {
       display: inline-flex;
       flex: none;
+      align-self: flex-start;
       align-items: center;
       justify-content: center;
       min-inline-size: var(--dimension-300);
