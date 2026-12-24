@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 
 const componentCssClassName = "ds query-chips";
@@ -16,10 +16,13 @@ const componentCssClassName = "ds query-chips";
  */
 export default function renderQueryChips({
   label,
+  labelledBy,
   chips,
   className,
 }: {
-  readonly label: string;
+  /** The set's name, or the id of what names it in the same tree. */
+  readonly label?: string | undefined;
+  readonly labelledBy?: string | undefined;
   readonly chips: readonly {
     readonly key: string;
     readonly chip: TemplateResult;
@@ -28,7 +31,8 @@ export default function renderQueryChips({
 }): TemplateResult {
   return html`<ul
     role="list"
-    aria-label=${label}
+    aria-label=${label ?? nothing}
+    aria-labelledby=${labelledBy ?? nothing}
     class=${[componentCssClassName, className].filter(Boolean).join(" ")}
   >${repeat(
     chips,

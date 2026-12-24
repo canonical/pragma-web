@@ -25,4 +25,13 @@ describe("renderQueryChips", () => {
       ),
     ).toEqual(["one", "two"]);
   });
+
+  it("is named by what a heading of the same tree says, in place of a label", () => {
+    const list = drawTemplate(
+      renderQueryChips({ labelledBy: "applied-filters", chips: [] }),
+    ).querySelector("ul");
+
+    expect(list?.getAttribute("aria-labelledby")).toBe("applied-filters");
+    expect(list?.hasAttribute("aria-label")).toBe(false);
+  });
 });

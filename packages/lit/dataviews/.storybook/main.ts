@@ -9,6 +9,9 @@ const base = createConfig("lit", {
     {
       order: [
         "subcomponents",
+        "components",
+        ["QueryInput", "QueryChip", "FilterButton", "FilterOptions"],
+        "groups",
         "patterns",
         [
           "DataViews",
