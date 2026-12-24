@@ -94,6 +94,7 @@
     & > .sizing > .page-size,
     & > .paging > .page {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--data-table-pagination-bar-gap-control);
       white-space: nowrap;
