@@ -86,6 +86,7 @@
     & > .sizing,
     & > .paging {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: var(--data-table-pagination-bar-gap);
     }
@@ -104,7 +105,6 @@
 
     & > .sizing > .summary {
       padding-inline-start: var(--data-table-pagination-bar-inset-inline);
-      white-space: nowrap;
     }
 
     & > .sizing > .divider,
@@ -141,6 +141,13 @@
     &[data-hydrated] > .sizing > .page-size > .submit,
     &[data-hydrated] > .paging > .page > .submit {
       display: none;
+    }
+
+    /* In a window this short, as zoom makes one, a stuck bar takes so much
+       of the height that it hides the control that has focus: it stays
+       beneath the rows instead. */
+    @media (max-height: 28rem) {
+      position: static;
     }
   }
 }
