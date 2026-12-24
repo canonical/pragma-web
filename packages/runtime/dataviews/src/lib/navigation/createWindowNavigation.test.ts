@@ -235,9 +235,45 @@ describe("createWindowNavigation", () => {
     });
   });
 
-  describe("under the browser's Navigation API", () => {
-    it("hears a platform that tells of a move once made, by its path alone", () => {
-      vi.stubGlobal("window", { navigation: new EventTarget() });
+  describe("over a platform that tells of a move before the address changed", () => {
+    /** A platform on a machines page, whose moves the test tells by hand. */
+    const createEarlyHarness = () => {
+      let href = "https://pragma.test/machines?q=one";
+      let tell!: (location: string, moved?: Promise<boolean>) => void;
+      const navigation = createWindowNavigation({
+        platform: {
+          getLocation: () => href,
+          navigate: () => {},
+          subscribe: (listener) => {
+            tell = listener;
+            return () => {};
+          },
+        },
+      });
+      const heard = vi.fn();
+      const release = navigation.subscribe(heard);
+      return {
+        heard,
+        release,
+        /** A move begins; the returned function lands or cancels it. */
+        begin(location: string) {
+          let settle!: (landed: boolean) => void;
+          tell(
+            location,
+            new Promise<boolean>((resolve) => {
+              settle = resolve;
+            }),
+          );
+          return async (landed: boolean): Promise<void> => {
+            if (landed) href = new URL(location, href).href;
+            settle(landed);
+            await Promise.resolve();
+          };
+        },
+      };
+    };
+
+    it("hears a move at once when told of it once made", () => {
       const listeners = new Set<(location: string) => void>();
       const navigation = createWindowNavigation({
         platform: {
@@ -259,54 +295,35 @@ describe("createWindowNavigation", () => {
       expect(listeners.size).toBe(0);
     });
 
-    it("writes when no move is under way, though the entry reads otherwise", () => {
-      const href = "https://pragma.test/machines";
-      vi.stubGlobal("window", {
-        // The browser keeps a text fragment that `location` never shows.
-        navigation: {
-          transition: null,
-          currentEntry: { url: `${href}#:~:text=one` },
-        },
-        location: { href },
-      });
-      const navigate = vi.fn();
-      go(
-        createWindowNavigation({
-          platform: {
-            getLocation: () => href,
-            navigate,
-            subscribe: () => () => {},
-          },
-        }),
-        "q=two",
-      );
-      expect(navigate).toHaveBeenCalledWith("/machines?q=two", {
-        replace: true,
-        keepsQuery: false,
-      });
+    it("hears a move told early only once it landed", async () => {
+      const { begin, heard } = createEarlyHarness();
+      const settle = begin("/machines?q=zero");
+      await Promise.resolve();
+      expect(heard).not.toHaveBeenCalled();
+      await settle(true);
+      expect(heard).toHaveBeenCalledOnce();
     });
 
-    it("writes through a platform that answers a path while a move finishes", () => {
-      const href = "https://pragma.test/machines";
-      vi.stubGlobal("window", {
-        navigation: { transition: {}, currentEntry: { url: href } },
-        location: { href },
-      });
-      const navigate = vi.fn();
-      go(
-        createWindowNavigation({
-          platform: {
-            getLocation: () => "/machines",
-            navigate,
-            subscribe: () => () => {},
-          },
-        }),
-        "q=two",
-      );
-      expect(navigate).toHaveBeenCalledWith("/machines?q=two", {
-        replace: true,
-        keepsQuery: false,
-      });
+    it("hears nothing of a move that was cancelled or overtaken", async () => {
+      const { begin, heard } = createEarlyHarness();
+      await begin("/machines?q=zero")(false);
+      expect(heard).not.toHaveBeenCalled();
+    });
+
+    it("hears nothing of a move that lands after the release", async () => {
+      const { begin, heard, release } = createEarlyHarness();
+      const settle = begin("/machines?q=zero");
+      release();
+      await settle(true);
+      expect(heard).not.toHaveBeenCalled();
+    });
+
+    it("hears no move to another page, and Back from it to its own", async () => {
+      const { begin, heard } = createEarlyHarness();
+      await begin("/machines/7")(true);
+      expect(heard).not.toHaveBeenCalled();
+      await begin("/machines?q=one")(true);
+      expect(heard).toHaveBeenCalledOnce();
     });
   });
 

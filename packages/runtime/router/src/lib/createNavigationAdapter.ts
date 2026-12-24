@@ -15,9 +15,17 @@ interface NavigationLike {
     type: "navigate",
     listener: (event: NavigateEventLike) => void,
   ): void;
+  addEventListener(
+    type: "currententrychange" | "navigateerror",
+    listener: () => void,
+  ): void;
   removeEventListener(
     type: "navigate",
     listener: (event: NavigateEventLike) => void,
+  ): void;
+  removeEventListener(
+    type: "currententrychange" | "navigateerror",
+    listener: () => void,
   ): void;
 }
 
@@ -54,6 +62,27 @@ interface NavigationWindowLike {
  */
 function ignoreNavigationTransitionError(_error: unknown): void {}
 
+/**
+ * An address without its fragment directive, the part of the hash from
+ * `:~:` on that a text-fragment link carries (`#:~:text=detail`).
+ *
+ * The directive tells the browser what to highlight and is no part of the
+ * address a page reads: `location` never shows it. The Navigation API's
+ * entries and destinations may keep it, as they do in Chromium, so every
+ * address taken from them is read through here. A hash left empty goes too,
+ * as `location` has none.
+ */
+function withoutFragmentDirective(href: string): string {
+  const hashAt = href.indexOf("#");
+  const directiveAt = hashAt === -1 ? -1 : href.indexOf(":~:", hashAt);
+
+  if (directiveAt === -1) {
+    return href;
+  }
+
+  return href.slice(0, directiveAt === hashAt + 1 ? hashAt : directiveAt);
+}
+
 function getDefaultNavigationWindow(): NavigationWindowLike {
   const win = globalThis as { window?: NavigationWindowLike };
 
@@ -66,25 +95,76 @@ function getDefaultNavigationWindow(): NavigationWindowLike {
   return win.window;
 }
 
-/** Create a Navigation API adapter using `window.navigation`. */
+/**
+ * Create a Navigation API adapter using `window.navigation`.
+ *
+ * A navigation the browser starts (Back, Forward, a plain link) is told to
+ * subscribers as it begins, while the address still names the page being
+ * left, so its route can load at once. Each such notice carries the `moved`
+ * promise of `PlatformAdapter.subscribe`, which says when the address names
+ * the new page, or that it never will.
+ *
+ * The address is the one the browser's current entry names. `location` may
+ * trail it for a moment of a navigation, as it does in Firefox on Back, and
+ * a page shown by then would otherwise be read under the address just left.
+ * An entry opened by a text-fragment link is read without its directive, as
+ * `location` reads.
+ */
 export default function createNavigationAdapter(
   navigationWindow: NavigationWindowLike = getDefaultNavigationWindow(),
 ): PlatformAdapter {
-  const subscribers = new Set<(location: string | URL) => void>();
+  const subscribers = new Set<
+    (location: string | URL, moved?: Promise<boolean>) => void
+  >();
   const navigation = navigationWindow.navigation;
+  /** The navigation told to subscribers whose address has not moved yet. */
+  let awaited: {
+    readonly href: string;
+    readonly settle: (moved: boolean) => void;
+  } | null = null;
   let trackedLoad: Promise<void> | null = null;
   /** True while this adapter's own `navigate()` is calling the Navigation
    * API, whose `navigate` event fires synchronously inside that call. */
   let navigatingForRouter = false;
 
-  function getLocation(): URL {
-    return new URL(navigationWindow.location.href);
+  /** The address the current entry names, or `location`'s without one. */
+  function readHref(): string {
+    return withoutFragmentDirective(
+      navigation.currentEntry?.url ?? navigationWindow.location.href,
+    );
   }
 
-  function notify(location: URL = getLocation()): void {
+  function getLocation(): URL {
+    return new URL(readHref());
+  }
+
+  function notify(
+    location: URL = getLocation(),
+    moved?: Promise<boolean>,
+  ): void {
     for (const subscriber of subscribers) {
-      subscriber(new URL(location.href));
+      subscriber(new URL(location.href), moved);
     }
+  }
+
+  /** Say whether the awaited navigation's address moved, once. */
+  function settleAwaited(moved: boolean): void {
+    const settled = awaited;
+
+    awaited = null;
+    settled?.settle(moved);
+  }
+
+  /** The browser's current entry changed: the address may now have moved. */
+  function handleEntryChange(): void {
+    if (awaited?.href === readHref()) {
+      settleAwaited(true);
+    }
+  }
+
+  /** The browser gave a navigation up: cancelled, or cut off by another. */
+  function handleNavigateError(): void {
+    settleAwaited(false);
   }
 
   function handleNavigate(event: NavigateEventLike): void {
@@ -95,6 +175,9 @@ export default function createNavigationAdapter(
     ) {
       return;
     }
+
+    // A navigation still awaited is overtaken by this one.
+    settleAwaited(false);
 
     // Intercept all same-origin navigations to prevent full page reloads.
     // The router handles the URL update and re-render internally.  The
@@ -129,13 +212,33 @@ export default function createNavigationAdapter(
 
     // Notify for every navigation the router did not start itself, so a
     // plain link, Back/Forward or a reload loads its route.  The event's
-    // destination is the address being navigated to: `location.href` still
-    // names the page being left during the event.  A navigation the router
-    // asked for is notified by navigate() after navigation.navigate()
-    // returns, when location.href already names the destination.
-    if (!navigatingForRouter) {
-      notify(new URL(event.destination.url));
+    // destination is the address being navigated to: the current entry still
+    // names the page being left during the event, so the notice carries a
+    // promise of the address moving, kept by the browser's
+    // `currententrychange` and broken by its `navigateerror`.  A reload, or
+    // a link to the address already shown, has nowhere to move.  A
+    // navigation the router asked for is notified by navigate() after
+    // navigation.navigate() returns, when the current entry already names the
+    // destination.
+    if (navigatingForRouter) {
+      return;
     }
+
+    const destination = new URL(
+      withoutFragmentDirective(event.destination.url),
+    );
+
+    if (destination.href === readHref()) {
+      notify(destination);
+      return;
+    }
+
+    notify(
+      destination,
+      new Promise<boolean>((settle) => {
+        awaited = { href: destination.href, settle };
+      }),
+    );
   }
 
   return {
@@ -170,6 +273,8 @@ export default function createNavigationAdapter(
 
       if (shouldAttachListener) {
         navigation.addEventListener("navigate", handleNavigate);
+        navigation.addEventListener("currententrychange", handleEntryChange);
+        navigation.addEventListener("navigateerror", handleNavigateError);
       }
 
       return () => {
@@ -177,6 +282,13 @@ export default function createNavigationAdapter(
 
         if (subscribers.size === 0) {
           navigation.removeEventListener("navigate", handleNavigate);
+          navigation.removeEventListener(
+            "currententrychange",
+            handleEntryChange,
+          );
+          navigation.removeEventListener("navigateerror", handleNavigateError);
+          // Nothing is heard any more, so nothing awaited can still land.
+          settleAwaited(false);
         }
       };
     },

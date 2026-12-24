@@ -696,8 +696,10 @@ function createNavigationHarness(initialPath: string): AdapterHarness {
 
         return undefined;
       },
-      addEventListener(_type: "navigate", listener: NavigateListener) {
-        navigateListener = listener;
+      addEventListener(type: string, listener: unknown) {
+        if (type === "navigate") {
+          navigateListener = listener as NavigateListener;
+        }
       },
       removeEventListener() {
         navigateListener = null;
