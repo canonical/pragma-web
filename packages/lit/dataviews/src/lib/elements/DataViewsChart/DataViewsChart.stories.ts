@@ -14,12 +14,12 @@ import {
 import {
   createRefreshingSource,
   queryDeep,
-  readPaginationSummary,
   type StoryProviderConfig,
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
 } from "../../../storybook/index.js";
+import { readPaginationSummary } from "../../../storybook/machines/index.js";
 import "../DataViewsFilters/index.js";
 import "../DataViewsPagination/index.js";
 import "../DataViewsTable/index.js";
@@ -209,13 +209,13 @@ export const CountsBesideFilters: Story = {
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
     await waitFor(() =>
-      expect(readPaginationSummary(canvasElement)).toHaveTextContent(
+      expect(readPaginationSummary(canvas)).toHaveTextContent(
         "Showing 1–5 out of 12 machines",
       ),
     );
     await userEvent.click(canvas.getByRole("checkbox", { name: /^failed/ }));
     await waitFor(() =>
-      expect(readPaginationSummary(canvasElement)).toHaveTextContent(
+      expect(readPaginationSummary(canvas)).toHaveTextContent(
         "Showing 1–3 out of 3 machines",
       ),
     );

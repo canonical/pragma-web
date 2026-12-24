@@ -13,12 +13,12 @@ import {
 } from "../../../storybook/decorators/index.js";
 import {
   queryDeep,
-  readPaginationSummary,
   type StoryProviderConfig,
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
 } from "../../../storybook/index.js";
+import { readPaginationSummary } from "../../../storybook/machines/index.js";
 import "../DataViewsFilters/index.js";
 import "../DataViewsPagination/index.js";
 import "./index.js";
@@ -227,7 +227,7 @@ export const BesideFilters: Story = {
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
     await waitFor(() =>
-      expect(readPaginationSummary(canvasElement)).toHaveTextContent(
+      expect(readPaginationSummary(canvas)).toHaveTextContent(
         "Showing 1–5 out of 12 machines",
       ),
     );
@@ -237,7 +237,7 @@ export const BesideFilters: Story = {
       within(choice).getByRole("button", { name: "Table" }),
     );
     await waitFor(() =>
-      expect(readPaginationSummary(canvasElement)).toHaveTextContent(
+      expect(readPaginationSummary(canvas)).toHaveTextContent(
         "Showing 1–3 out of 3 machines",
       ),
     );
