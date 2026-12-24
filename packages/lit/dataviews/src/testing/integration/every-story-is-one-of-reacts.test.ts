@@ -8,6 +8,7 @@ import { listStoryIds } from "../../../testing/index.js";
  */
 const WHOLE = [
   "documentation-guides-composition--",
+  "documentation-messages-and-internationalization--",
   "subcomponents-",
   "components-",
   "groups-",
