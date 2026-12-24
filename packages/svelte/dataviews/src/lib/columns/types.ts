@@ -182,3 +182,19 @@ export type DataTableColumnContentComponent<
     props: DataTableColumnContentProps<TRow, TValues, TId>,
   ): Rendered;
 };
+
+/** What one `Content` draws for its column, read as it changes. */
+export type ColumnContent = {
+  readonly column: string;
+  // biome-ignore lint/suspicious/noExplicitAny: each column's cell takes its own value and record, which only the list's types know
+  readonly cell?: Snippet<[DisplayFieldCellProps<any, any>]> | undefined;
+  readonly header?: Snippet<[DataTableHeaderProps]> | undefined;
+};
+
+/** Where a table keeps what its columns draw. */
+export type ContentRegistry = {
+  /** The list the table shows: content of another list is refused. */
+  readonly columns: unknown;
+  /** Add one content; the answer takes it away again. */
+  readonly register: (content: ColumnContent) => () => void;
+};
