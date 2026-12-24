@@ -227,7 +227,7 @@ Any other argument is passed to Nx unchanged. Naming a target replaces `test` an
 
 ## CI/CD
 
-Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. The same job runs the keyboard walks (the `test:keyboard` task) of the affected projects that have them. All jobs must pass before merge.
+Pull requests trigger a build matrix that tests against Node 24 and Node 26: it builds the affected packages, runs their checks, and runs their tests except the browser suites. The browser suites (the projects tagged `playwright`) run once, in a separate job on Node 24, in parallel with the matrix. The same job runs the keyboard walks (the `test:keyboard` task) of the affected projects that have them, when the pull request changes a file under `packages/*/dataviews`; a change that reaches DataViews only through a dependency or a root file does not start them. All jobs must pass before merge.
 
 The Storybook publishing workflows run visual regression tests in Chromatic for component packages. Only the Storybooks a change affects, as Nx's project graph decides, are published, so changes to `react-ds-global` only trigger visual tests for that package and its dependents. This conserves Chromatic snapshots while ensuring visual changes are reviewed.
 

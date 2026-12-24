@@ -73,7 +73,8 @@ jobs:
     # ships the newest LTS Node; the build happens inside it, through the test
     # tasks' dependsOn, from the Nx cache the setup step restores where it can.
     # The keyboard walks (the `test:keyboard` task of the projects that have
-    # one) run in the same image, against each project's built Storybook.
+    # one) run in the same image, against each project's built Storybook,
+    # when the pull request touches a DataViews package.
   browser-suites:
     name: Browser suites (Node 24)
     runs-on: ubuntu-latest
@@ -105,14 +106,23 @@ jobs:
           # The test tasks build what they need inside the container.
           build-command: "echo 'build skipped: the browser suites build inside the container'"
 
+        # The detection decides whether the steps below run at all, so its
+        # answers are tested first: on a scratch repository, with Nx stood in
+        # for. It takes a fraction of a second.
+      - name: Test the detection of the browser suites
+        run: bun run test:browser:detect
+
         # Runs after setup, on a warmed project graph (#901), and fails open:
         # when its answer is suspect, the browser suites and the keyboard
-        # walks run.
+        # walks run. The walks are DataViews': they run only when the pull
+        # request changes a file of a DataViews package, not when a change
+        # reaches one through its dependencies or a root file alone.
       - name: Detect the affected browser suites
         id: pw
         uses: ./.github/actions/detect-browser-suites
         with:
           base: origin/${{ github.event.pull_request.base.ref }}
+          keyboard-walks-paths: ":(glob)packages/*/dataviews/**"
 
         # How many browser suites Nx runs at once inside the container,
         # written out rather than left to Nx's default. 1 and 2 were measured
