@@ -34,6 +34,8 @@
     );
 
     display: inline-flex;
+    /* In a small window the actions go on to further lines. */
+    flex-wrap: wrap;
     /* A fieldset's own frame and floor go: the bar draws none. */
     min-inline-size: 0;
     margin: 0;
