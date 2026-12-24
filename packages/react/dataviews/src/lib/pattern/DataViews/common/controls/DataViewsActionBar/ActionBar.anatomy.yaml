@@ -50,6 +50,8 @@
 #   - The bar is absent while nothing is selected; conditional display is
 #     deferred in the DSL. The design has it overlay the footer; placing it
 #     is the composition's, not the part's.
+#   - In a window too narrow for one line, as 400 % zoom makes one, the bar
+#     wraps: the actions go on to further lines. The DSL has no key for it.
 #   - The design's selection indicator is a menu opening the persistent
 #     selection panel ("Current selection menu", hidden). The panel is a
 #     follow-up part, and a portal, which the DSL defers. Until it ships the
