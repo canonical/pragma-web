@@ -1,10 +1,15 @@
-import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createDataViewsProvider,
+  createSavedViews,
+} from "@canonical/dataviews-core";
 import {
   createAddressedNavigation,
   createMachineSource,
+  createStandInViewStore,
   installFakeClock,
   installPopoverStandIn,
   machineCollection,
+  standInDialogs,
 } from "@canonical/dataviews-core/testing";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mountScenario, type PageSetup } from "../../../testing/index.js";
@@ -28,6 +33,7 @@ const mount = (parts: PageSetup["parts"] = PARTS, query = "page=1&size=5") => {
     collection: machineCollection,
     source: { ...source, execute },
     navigation: createAddressedNavigation(),
+    views: createSavedViews(createStandInViewStore()),
     initialState: { query },
   });
   const driver = mountScenario({
@@ -256,6 +262,22 @@ describe("scripts take over the server's page", () => {
       role: "checkbox",
       name: first.name,
     });
+    driver.dispose();
+  });
+
+  it("takes over the saved views: the notice gives way to the select and its buttons", async () => {
+    installFakeClock("every");
+    standInDialogs();
+    const { driver } = mount([{ part: "SavedViews" }, ...PARTS]);
+    expect(driver.list("combobox").map(({ name }) => name)).not.toContain(
+      "View",
+    );
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.list("combobox").map(({ name }) => name)).toContain("View");
+    expect(driver.list("button").map(({ name }) => name)).toContain("Save as…");
     driver.dispose();
   });
 

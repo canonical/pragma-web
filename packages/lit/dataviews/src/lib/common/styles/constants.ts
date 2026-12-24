@@ -52,6 +52,8 @@ import stepListboxSheet from "@canonical/styles-dataviews/pattern/DataViews/comm
 import querySheetSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/styles.css?inline";
 import summaryButtonSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/SummaryButton/styles.css?inline";
 import dataViewsQueryBarSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/styles.css?inline";
+import savedViewsNameFormSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/common/NameForm/styles.css?inline";
+import dataViewsSavedViewsSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/styles.css?inline";
 import dataViewsSearchSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSearch/styles.css?inline";
 import dataTableSheet from "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css?inline";
 import dataTableSettingsMenuSheet from "@canonical/styles-dataviews/subcomponent/DataTableSettingsMenu/styles.css?inline";
@@ -151,6 +153,11 @@ export const QUERY_INPUT = [
   queryInputSheet,
 ].map(unsafeCSS);
 export const CONDITION_MARK = unsafeCSS(conditionMarkSheet);
+/** The saved views' own sheet, and its name dialog's. */
+export const DATA_VIEWS_SAVED_VIEWS = [
+  savedViewsNameFormSheet,
+  dataViewsSavedViewsSheet,
+].map(unsafeCSS);
 export const DATA_VIEWS_SEARCH = unsafeCSS(dataViewsSearchSheet);
 export const PAGE_CONTROL = unsafeCSS(pageControlSheet);
 export const PAGINATION_BAR = unsafeCSS(paginationBarSheet);

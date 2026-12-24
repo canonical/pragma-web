@@ -1,5 +1,6 @@
 import {
   createAddressedNavigation,
+  createStandInViewStore,
   machineCollection,
 } from "@canonical/dataviews-core/testing";
 import { render } from "@lit-labs/ssr";
@@ -15,6 +16,7 @@ import "../../lib/elements/DataViewsActionBar/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
+import "../../lib/elements/DataViewsSavedViews/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsSortPanel/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
@@ -327,6 +329,42 @@ describe("a server draws the page", () => {
     expect(selected).toContain('<slot name="actions">');
     expect(selected).toMatch(/aria-label="Deselect 2 machines"/);
     expect(selected).not.toContain('role="tooltip"');
+  });
+
+  it("says of the saved views only that they need scripts, to a page that runs none", () => {
+    const views = readRoot(
+      collectResultSync(
+        render(
+          html`<ds-data-views
+            .provider=${createStoryProvider({ views: createStandInViewStore() })}
+            ><ds-data-views-saved-views></ds-data-views-saved-views
+          ></ds-data-views>`,
+        ),
+      ),
+      "ds-data-views-saved-views",
+    );
+
+    expect(views).toMatch(
+      /<fieldset\s+class="ds data-views-saved-views"\s+aria-label="Saved views"/,
+    );
+    expect(views).toContain(
+      '<noscript><p class="unavailable">Saved views need JavaScript. A link to a query still works.</p></noscript>',
+    );
+    expect(views).not.toContain("<select");
+    expect(views).not.toContain("<button");
+    expect(views).not.toContain("<dialog");
+  });
+
+  it("throws for saved views over a provider that was given none", () => {
+    expect(() =>
+      collectResultSync(
+        render(
+          html`<ds-data-views .provider=${createStoryProvider()}
+            ><ds-data-views-saved-views></ds-data-views-saved-views
+          ></ds-data-views>`,
+        ),
+      ),
+    ).toThrow(/views/);
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {

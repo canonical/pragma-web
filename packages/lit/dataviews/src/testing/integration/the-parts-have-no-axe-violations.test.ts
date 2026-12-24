@@ -1,6 +1,7 @@
 import {
   createAddressedNavigation,
   createEmptySource,
+  createStandInViewStore,
   installPopoverStandIn,
   installResizeObserverStandIn,
   machineCollection,
@@ -21,6 +22,7 @@ import "../../lib/elements/DataViewsActionBar/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
 import "../../lib/elements/DataViewsQueryBar/index.js";
+import "../../lib/elements/DataViewsSavedViews/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsSortPanel/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
@@ -220,6 +222,26 @@ describe("the parts have no axe violations", () => {
     );
 
     await expectNoAxeViolations(page);
+  });
+
+  it("draws accessible saved views, at rest and with the dialog that names a view open", async () => {
+    const page = drawPage(
+      html`<ds-data-views
+        .provider=${createStoryProvider({ views: createStandInViewStore() })}
+        ><ds-data-views-saved-views></ds-data-views-saved-views
+      ></ds-data-views>`,
+    );
+    await new Promise((done) => setTimeout(done));
+    flushUpdates(page);
+    await expectNoAxeViolations(page);
+
+    const root = page.querySelector("ds-data-views-saved-views")?.shadowRoot;
+    root?.querySelector<HTMLElement>('button[data-control="save-as"]')?.click();
+    flushUpdates(page);
+    expect(root?.querySelector("dialog")?.open).toBe(true);
+
+    await expectNoAxeViolations(page);
+    root?.querySelector("dialog")?.close();
   });
 
   it("draws an accessible sort panel, with terms and with none", async () => {

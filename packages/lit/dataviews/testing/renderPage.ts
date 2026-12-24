@@ -10,6 +10,7 @@ import "../src/lib/elements/DataViewsActionBar/index.js";
 import "../src/lib/elements/DataViewsFilters/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
 import "../src/lib/elements/DataViewsQueryBar/index.js";
+import "../src/lib/elements/DataViewsSavedViews/index.js";
 import "../src/lib/elements/DataViewsSearch/index.js";
 import "../src/lib/elements/DataViewsSortPanel/index.js";
 import "../src/lib/elements/DataViewsTable/index.js";
@@ -143,6 +144,12 @@ const renderPart = (
         .quickFilters=${quickFilters}
         .presets=${presets}
       ></ds-data-views-query-bar>`;
+    }
+    case "SavedViews": {
+      const { label } = part as { readonly label?: string };
+      return html`<ds-data-views-saved-views
+        label=${label ?? nothing}
+      ></ds-data-views-saved-views>`;
     }
     case "Search": {
       const { label } = part as { readonly label?: string };

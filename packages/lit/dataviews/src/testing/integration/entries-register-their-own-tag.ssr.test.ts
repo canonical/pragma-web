@@ -24,6 +24,10 @@ const ENTRIES = [
     "ds-data-views-query-bar",
   ],
   [
+    () => import("../../lib/elements/DataViewsSavedViews/index.js"),
+    "ds-data-views-saved-views",
+  ],
+  [
     () => import("../../lib/elements/DataViewsSearch/index.js"),
     "ds-data-views-search",
   ],

@@ -1,5 +1,6 @@
 import {
   createEmptySource,
+  createStandInViewStore,
   machineCollection,
 } from "@canonical/dataviews-core/testing";
 import { describe, expect, it, vi } from "vitest";
@@ -24,5 +25,12 @@ describe("createStoryProvider", () => {
 
     expect(source).toHaveBeenCalledTimes(1);
     expect(prepare).toHaveBeenCalledWith(provider);
+  });
+
+  it("has saved views only over the store given for them", () => {
+    expect(createStoryProvider().views).toBeNull();
+    expect(
+      createStoryProvider({ views: createStandInViewStore() }).views,
+    ).not.toBeNull();
   });
 });

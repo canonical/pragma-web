@@ -42,7 +42,8 @@
       "import": "./dist/esm/lib/elements/DataViewsQueryBar/index.js"
     },
     "./DataViewsSavedViews": {
-      "types": "./dist/types/lib/elements/DataViewsSavedViews/index.d.ts"
+      "types": "./dist/types/lib/elements/DataViewsSavedViews/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViewsSavedViews/index.js"
     },
     "./DataViewsSearch": {
       "types": "./dist/types/lib/elements/DataViewsSearch/index.d.ts",

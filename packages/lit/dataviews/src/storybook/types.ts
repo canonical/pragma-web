@@ -3,7 +3,9 @@ import type {
   DataViewsProvider,
   DataViewsProviderConfig,
   NavigationAdapter,
+  Persistor,
   Source,
+  ViewStore,
 } from "@canonical/dataviews-core";
 import type {
   Machine,
@@ -29,6 +31,10 @@ export type StoryProviderConfig = {
   readonly prepare?: ((provider: MachineProvider) => void) | undefined;
   /** Where the applied query lives; in the provider alone by default. */
   readonly navigation?: NavigationAdapter | undefined;
+  /** Where the collection's saved views live; none by default. */
+  readonly views?: ViewStore | undefined;
+  /** Where the reader's arrangement lives; in memory by default. */
+  readonly persistor?: Persistor | undefined;
   /** The fields whose facets every request asks for; none by default. */
   readonly facets?: DataViewsProviderConfig<MachineFields, Machine>["facets"];
 };
