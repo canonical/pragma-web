@@ -1,50 +1,64 @@
 {
   "name": "@canonical/dataviews-lit",
-  "description": "Lit bindings for @canonical/dataviews-core: the types of the DataViews root and its parts, before they are drawn",
+  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root as a custom element, and the types of the parts still to be drawn",
   "version": "0.54.0",
   "private": true,
   "type": "module",
+  "module": "dist/esm/index.js",
+  "types": "dist/types/index.d.ts",
+  "sideEffects": [
+    "./dist/esm/lib/elements/*/index.js",
+    "./dist/esm/lib/elements/*/*.js",
+    "./src/lib/elements/*/index.ts",
+    "./src/lib/elements/*/*.ts"
+  ],
   "exports": {
     ".": {
-      "types": "./src/index.ts"
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js"
     },
     "./DataTableSettingsMenu": {
-      "types": "./src/lib/elements/DataTableSettingsMenu/index.ts"
+      "types": "./dist/types/lib/elements/DataTableSettingsMenu/index.d.ts"
     },
     "./DataViews": {
-      "types": "./src/lib/elements/DataViews/index.ts"
+      "types": "./dist/types/lib/elements/DataViews/index.d.ts",
+      "import": "./dist/esm/lib/elements/DataViews/index.js"
     },
     "./DataViewsActionBar": {
-      "types": "./src/lib/elements/DataViewsActionBar/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsActionBar/index.d.ts"
     },
     "./DataViewsFilters": {
-      "types": "./src/lib/elements/DataViewsFilters/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsFilters/index.d.ts"
     },
     "./DataViewsPagination": {
-      "types": "./src/lib/elements/DataViewsPagination/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsPagination/index.d.ts"
     },
     "./DataViewsQueryBar": {
-      "types": "./src/lib/elements/DataViewsQueryBar/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsQueryBar/index.d.ts"
     },
     "./DataViewsSavedViews": {
-      "types": "./src/lib/elements/DataViewsSavedViews/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsSavedViews/index.d.ts"
     },
     "./DataViewsSearch": {
-      "types": "./src/lib/elements/DataViewsSearch/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsSearch/index.d.ts"
     },
     "./DataViewsSortPanel": {
-      "types": "./src/lib/elements/DataViewsSortPanel/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsSortPanel/index.d.ts"
     },
     "./DataViewsTable": {
-      "types": "./src/lib/elements/DataViewsTable/index.ts"
+      "types": "./dist/types/lib/elements/DataViewsTable/index.d.ts"
     },
     "./server": {
-      "types": "./src/lib/server/index.ts"
+      "types": "./dist/types/lib/server/index.d.ts",
+      "import": "./dist/esm/lib/server/index.js"
     },
     "./virtualization": {
-      "types": "./src/lib/virtualization/index.ts"
+      "types": "./dist/types/lib/virtualization/index.d.ts"
     }
   },
+  "files": [
+    "dist"
+  ],
   "author": {
     "email": "webteam@canonical.com",
     "name": "Canonical Webteam"
@@ -59,27 +73,43 @@
   },
   "homepage": "https://github.com/canonical/pragma-web#readme",
   "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "build:all": "bun run build && bun run build:storybook",
     "build:storybook": "storybook build",
-    "check": "bun run check:biome && bun run check:ts && bun run check:ts:unregistered",
+    "check": "bun run check:biome && bun run check:ts && bun run check:ts:unregistered && bun run check:webarchitect",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
-    "check:fix": "bun run check:biome:fix && bun run check:ts && bun run check:ts:unregistered",
+    "check:fix": "bun run check:biome:fix && bun run check:ts && bun run check:ts:unregistered && bun run check:webarchitect",
     "check:ts": "tsc --noEmit",
     "check:ts:unregistered": "tsc --noEmit -p src/examples/unregistered",
+    "check:webarchitect": "webarchitect library",
     "storybook": "storybook dev -p 6012 --host 0.0.0.0",
     "test": "vitest run"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",
+    "@lit/context": "^1.1.6",
     "lit": "^3.3.2"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
+    "@canonical/design-tokens": "^0.51.0",
     "@canonical/storybook-config": "^0.54.0",
+    "@canonical/styles": "^0.54.0",
+    "@canonical/styles-dataviews": "^0.54.0",
+    "@canonical/styles-ds-global": "^0.54.0",
+    "@canonical/styles-ds-global-form": "^0.54.0",
     "@canonical/typescript-config-lit": "^0.54.0",
+    "@canonical/webarchitect": "^0.51.0",
+    "@lit-labs/ssr": "^4.1.0",
+    "@lit-labs/ssr-client": "^1.1.8",
+    "@storybook/addon-docs": "^11.0.7",
     "@storybook/web-components-vite": "^11.0.7",
+    "@testing-library/dom": "^10.4.1",
     "@types/node": "^26.0.0",
+    "axe-core": "^4.11.1",
+    "jsdom": "^31.0.0",
     "storybook": "^11.0.7",
     "typescript": "~6.0.3",
     "vite": "^8.0.1",

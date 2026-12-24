@@ -3,6 +3,15 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { listEntryExports } from "../../../testing/index.js";
 
+/**
+ * The barrel an entry's declarations are built from: the manifest names what
+ * a build writes, and the sources lie beside it, under the same path.
+ */
+const findBarrel = (types: string): string =>
+  path.resolve(
+    types.replace("./dist/types/", "./src/").replace(/\.d\.ts$/, ".ts"),
+  );
+
 /** What `package.json` offers, by entry: the names of the barrel it names. */
 function readEntries(): Readonly<Record<string, readonly string[]>> {
   // Resolved from the package root, where the suite runs.
@@ -12,7 +21,7 @@ function readEntries(): Readonly<Record<string, readonly string[]>> {
   return Object.fromEntries(
     Object.entries(manifest.exports).map(([entry, { types }]) => [
       entry,
-      listEntryExports(path.resolve(types)),
+      listEntryExports(findBarrel(types)),
     ]),
   );
 }

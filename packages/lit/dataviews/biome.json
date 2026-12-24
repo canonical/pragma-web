@@ -1,6 +1,14 @@
 {
   "extends": ["@canonical/biome-config"],
   "files": {
-    "includes": ["src", "testing", ".storybook", "*.json", "vitest.config.ts"]
+    "includes": [
+      "src",
+      "testing",
+      ".storybook",
+      "*.json",
+      "css.d.ts",
+      "vite.config.ts",
+      "vitest.config.ts"
+    ]
   }
 }

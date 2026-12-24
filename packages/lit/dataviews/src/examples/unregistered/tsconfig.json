@@ -1,5 +1,5 @@
 {
   "extends": "../../../tsconfig.json",
   "include": [],
-  "files": ["tags.ts"]
+  "files": ["tags.ts", "../../../css.d.ts"]
 }
