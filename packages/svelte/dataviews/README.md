@@ -2,6 +2,8 @@
 
 The Svelte 5 bindings for `@canonical/dataviews-core`. The package is private until every part is drawn: so far it draws the root, the table and the pagination, and declares the types of the rest.
 
+The package cannot be imported by its name yet. The root entry names every approved export, drawn or not, so its build imports modules that are not there, and a consumer's build of it fails until the last part is written. Until then a story or a test imports each drawn part from its own folder under `src/lib`. This is the page an application will write once it can:
+
 ```svelte
 <script lang="ts">
   import {
@@ -35,9 +37,18 @@ Keep the provider a constant, or in `$state.raw`: `$state` hands back a copy, wh
 | `DataTableSettingsMenu`, `DataViewsActionBar`, `DataViewsFilters`, `DataViewsQueryBar`, `DataViewsSavedViews`, `DataViewsSearch`, `DataViewsSortPanel`, `useReset` | Declared only: each component has a declaration, `<Name>.svelte.d.ts`, where its `<Name>.svelte` will stand |
 | `./virtualization`, `./kit` | Declared only |
 
-The root entry names every approved export, drawn or not, so it cannot be loaded until the last part is written: its build imports modules that are not there yet. Until then a story or a test imports each drawn part from its own folder under `src/lib`.
+## Styles
 
 The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. The package has no stylesheet of its own.
+
+Those sheets assume the design system's global styles, which the page loads. Without them the table cannot be used: its checkboxes have no size and its columns do not line up.
+
+```css
+@import url("@canonical/styles");
+@import url("@canonical/svelte-ds-global-form/index.css");
+```
+
+`@canonical/styles` carries the tokens, the base rules and the `.app` context the table assumes: draw it inside an element with the `.app` class. `@canonical/svelte-ds-global-form/index.css` carries the chrome of the pagination's selects. The sort chevrons and the menu's icon are `@canonical/ds-assets` icons, served at `/icons`.
 
 ## Layout
 
