@@ -110,13 +110,11 @@ Four elements are prototypes, each marked `@experimental`: no entry of the packa
 
 Each of the three renderers takes an optional `provider`, as the table does, and reads the enclosing root without one. The switch takes none: it speaks the words of the root around it, or the `messages` it is given, with which it needs no root. The cards name the column that heads a card with `titleColumn`, attribute `title-column`, since an element's own `title` is the platform's tooltip. `renderStatusItem`, in `src/lib/common/templates`, is private to the cards and the chart. Each prototype but the chart with its table compiles a `provisional.css` that stands beside its `styles.css`: rules against React's class names, provisional until the shared sheets carry them, which `common/styles/constants.ts` does not import.
 
-Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. Seventeen of React's twenty-one stories are drawn. Four wait:
+Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. Nineteen of React's twenty-one stories are drawn. Two wait:
 
 | Story | Waits for |
 | --- | --- |
-| DataCards, "Sorted and paged" | `ds-data-views-sort-panel`, which is declared and not drawn |
-| DataCards, "REST backed" | A REST endpoint served to the stories, and a story source that reads it |
-| DataChart, "Counts REST backed" | The same |
+| DataChart, "Counts REST backed" | The REST endpoint the data sources' stories reach, served to the chart's too |
 | DataChart, "Range REST backed" | The same |
 
 React's three written pages of these parts, their recipes, have no twin.
@@ -135,7 +133,7 @@ React's three written pages of these parts, their recipes, have no twin.
 - For the switch: its choice kept in the address or in a saved view. It is held only while the switch is in the page. A renderer is drawn in the switch's shadow root, so markup that is no element of its own finds none of the page's rules there. Outside a root and without `messages` it waits, where React's and Svelte's speak English, and what it then says names a provider it does not take.
 - The package's build. `tsc` writes the prototypes' declarations into `dist/types`, though no entry reaches them and `vite` builds none of their modules; one test walks the imports of every entry to show that none does. In this package's own type check, the alias that reads `@canonical/dataviews-lit/<Name>` from the sources resolves a prototype's folder too.
 - Keyboard walks of the three renderers and the switch, and a trial in Firefox and WebKit. The stories were opened in Chromium only.
-- The four stories that wait, above.
+- The two stories that wait, above.
 
 ## In the sources
 

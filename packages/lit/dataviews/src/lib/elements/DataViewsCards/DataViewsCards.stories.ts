@@ -1,4 +1,5 @@
 import {
+  answerBehind,
   createEmptySource,
   createFailingSource,
   createPendingSource,
@@ -7,7 +8,7 @@ import {
   readHostName,
 } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { createColumns, type DeclaredColumns } from "../../../index.js";
 import {
@@ -21,7 +22,13 @@ import {
   showPrototypeCode,
   useStoryProvider,
 } from "../../../storybook/index.js";
+import {
+  createExampleHandlers,
+  createRestStorySource,
+  readPaginationSummary,
+} from "../../../storybook/machines/index.js";
 import "../DataViewsPagination/index.js";
+import "../DataViewsSortPanel/index.js";
 import "../DataViewsTable/index.js";
 import "../RendererSwitch/index.js";
 import "./index.js";
@@ -56,6 +63,11 @@ const meta = {
           "A prototype, experimental: no entry of the package exports `ds-data-views-cards`, and it may change or be withdrawn. A story imports it from its folder.",
       },
     },
+    // The endpoint the REST backed story reaches, held by every story, since
+    // the docs page draws them all together. Each answer waits a moment, so
+    // the pending state is seen before it. The Storybook MSW addon installs
+    // the handlers before a story first renders.
+    msw: { handlers: createExampleHandlers({ latency: 300 }) },
   },
 } satisfies Meta<StoryArgs>;
 
@@ -247,6 +259,61 @@ export const NoData: Story = {
   },
 };
 
+/**
+ * The cards inside the story's root, before its pagination, and after the
+ * sort panel where the story orders them.
+ */
+const renderBesidePagination =
+  (sorted = false): NonNullable<Story["render"]> =>
+  ({ label, titleColumn, selectable }) =>
+    html`${sorted ? html`<ds-data-views-sort-panel></ds-data-views-sort-panel>` : nothing}<ds-data-views-cards
+        label=${label}
+        title-column=${titleColumn}
+        ?selectable=${selectable === true}
+        .columns=${columns}
+        .getRowLabel=${readHostName}
+      ></ds-data-views-cards
+      ><ds-data-views-pagination .sizes=${[5, 10]}></ds-data-views-pagination>`;
+
+/** The first page of five machines, counted by the pagination and drawn as cards. */
+const playFirstPage: NonNullable<Story["play"]> = async ({ canvasElement }) => {
+  const canvas = queryDeep(canvasElement);
+  await waitFor(() =>
+    expect(readPaginationSummary(canvas)).toHaveTextContent(
+      "Showing 1–5 out of 12 machines",
+    ),
+  );
+  await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
+};
+
+/**
+ * Sorted and paged: the cards show nothing of the ordering or the paging
+ * themselves. The sort panel orders them and the pagination bar pages them,
+ * both placed beside the cards in one root.
+ */
+export const SortedAndPaged: Story = {
+  name: "Sorted and paged",
+  args: { selectable: true },
+  decorators: [withMachineRoot({ query: "page=1&size=5" })],
+  parameters: showPrototypeCode(["DataViewsCards"], {
+    elements: ["DataViews", "DataViewsPagination", "DataViewsSortPanel"],
+    declarations: columnsCode,
+    query: "page=1&size=5",
+    render: `<ds-data-views .provider=\${provider}>
+  <ds-data-views-sort-panel></ds-data-views-sort-panel>
+  <ds-data-views-cards
+    .columns=\${columns}
+    title-column="name"
+    label="Machines"
+    selectable
+  ></ds-data-views-cards>
+  <ds-data-views-pagination .sizes=\${[5, 10]}></ds-data-views-pagination>
+</ds-data-views>`,
+  }),
+  render: renderBesidePagination(true),
+  play: playFirstPage,
+};
+
 const nameMachine = (machine: Machine): string => machine.name;
 
 /** A table and cards over the story's root, through the renderer switch. */
@@ -338,5 +405,25 @@ const renderers = [
     await expect(
       within(card).getByRole("checkbox", { name: "Select alder.example.com" }),
     ).toBeChecked();
+  },
+};
+
+/**
+ * REST backed: the same cards over a REST endpoint reached through TanStack
+ * Query. The endpoint pages and counts; the cards draw the page it answers,
+ * and say they are loading until it does.
+ */
+export const RestBacked: Story = {
+  name: "REST backed",
+  decorators: [
+    withMachineRoot({
+      source: () => createRestStorySource("live"),
+      query: "page=1&size=5",
+    }),
+  ],
+  render: renderBesidePagination(),
+  play: async (context) => {
+    await answerBehind("rest");
+    await playFirstPage(context);
   },
 };
