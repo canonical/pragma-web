@@ -63,6 +63,38 @@ describe("declareColumns", () => {
     ).toThrow('adds "map" to its list');
   });
 
+  it("throws for an addition named as a place in the list, taken or not", () => {
+    expect(() =>
+      declareColumns(machines, [{ field: "name" }], { 0: "first" }),
+    ).toThrow('adds "0" to its list, where a column goes');
+    expect(() =>
+      declareColumns(machines, [{ field: "name" }], { 5: "past the end" }),
+    ).toThrow('adds "5" to its list, where a column goes');
+  });
+
+  it("throws for an addition the list would leave out", () => {
+    const mark = Symbol("mark");
+    class Parts {
+      readonly Content = (): string => "a cell";
+      draw(): string {
+        return this.Content();
+      }
+    }
+    expect(() =>
+      declareColumns(machines, [{ field: "name" }], { [mark]: true }),
+    ).toThrow("adds Symbol(mark) to its list, which takes names alone");
+    expect(() =>
+      declareColumns(machines, [{ field: "name" }], new Parts()),
+    ).toThrow("adds what a plain object holds");
+    expect(() =>
+      declareColumns(
+        machines,
+        [{ field: "name" }],
+        Object.create({ Content: null }),
+      ),
+    ).toThrow("adds what a plain object holds");
+  });
+
   it("throws for an id two columns share", () => {
     expect(() =>
       declareColumns(machines, [{ field: "name" }, { id: "name" }]),
