@@ -4,6 +4,12 @@ type ConsumerCode = {
   readonly parts: readonly string[];
   /** The columns' module, as the application declares them. */
   readonly columns: string;
+  /** Functions from `@canonical/dataviews-core` the script uses besides. */
+  readonly core?: readonly string[] | undefined;
+  /** Further import lines of the script. */
+  readonly imports?: string | undefined;
+  /** The provider's navigation adapter, as source text. */
+  readonly navigation?: string | undefined;
   /** The script's own declarations, after the provider. */
   readonly declarations?: string | undefined;
   /** The query the provider starts from, as the URL spells it. */
@@ -34,6 +40,9 @@ const indent = (text: string): string =>
 export default function showConsumerCode({
   parts,
   columns,
+  core = [],
+  imports,
+  navigation,
   declarations,
   query,
   prepare,
@@ -49,7 +58,7 @@ export default function showConsumerCode({
     rows: machines,
     collection: machineCollection,
     searchFields: ["name", "owner"],
-  }),${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}
+  }),${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}
 });`;
   return {
     docs: {
@@ -64,12 +73,11 @@ ${columns}
 <!-- Machines.svelte -->
 <script lang="ts">
   import {
-    createArraySource,
-    createDataViewsProvider,
+${["createArraySource", "createDataViewsProvider", ...core].map((name) => `    ${name},`).join("\n")}
   } from "@canonical/dataviews-core";
   import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
   import { columns } from "./columns.js";
-  import { machineCollection, machines } from "./machines.js";
+  import { machineCollection, machines } from "./machines.js";${imports === undefined ? "" : `\n${indent(imports)}`}
 
   // Built once, and kept out of $state: the parts observe it, which starts
   // its source and ports.
