@@ -71,9 +71,11 @@ Three rules about the record you pass:
 A part given a `provider` is its own root, so it takes `messages` itself. `DataViewsTable` and `DataViewsPagination` do, and so do the prototypes `DataViewsCards` and `DataViewsChart`:
 
 ```svelte
-<DataViewsTable {provider} {columns} label="Machines" messages={FRENCH} />
-<DataViewsPagination {provider} messages={FRENCH} />
+<DataViewsTable {provider} {columns} label="Machines" messages={fr} />
+<DataViewsPagination {provider} messages={fr} />
 ```
+
+Here `fr` is the French record shown below, under **Translating**.
 
 <Canvas of={Stories.StandaloneParts} sourceState="none" />
 
@@ -247,7 +249,7 @@ Mark the language of the region where the record speaks, with `lang`. The packag
 
 ```svelte
 <div lang="fr">
-  <DataViews {provider} messages={FRENCH} labels={FRENCH_LABELS}>
+  <DataViews {provider} messages={fr} labels={FRENCH_LABELS}>
     <DataViewsSearch />
     <DataViewsFilters />
     <DataViewsTable {columns} label="Machines" selectable />
@@ -290,8 +292,8 @@ import {
   type Translations,
 } from "@canonical/i18n-core";
 import type { DataViewsMessages } from "@canonical/dataviews-core";
-import { ar } from "./ar.js";
-import { fr } from "./fr.js";
+import ar from "./ar.js";
+import fr from "./fr.js";
 
 export const config = {
   locales: ["en", "fr", "ar"],
