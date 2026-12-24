@@ -7,3 +7,5 @@
 export { default as findEntrySource } from "./findEntrySource.js";
 export { default as listEntryExports } from "./listEntryExports.js";
 export { default as listStoryIds } from "./listStoryIds.js";
+export type { ScenarioSetup } from "./scenarios/index.js";
+export { mountScenario, readDrawing } from "./scenarios/index.js";

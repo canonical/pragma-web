@@ -19,6 +19,7 @@
     "src/**/*.ts",
     "src/**/*.svelte",
     "testing/**/*.ts",
+    "testing/**/*.svelte",
     ".storybook/*.ts",
     "vite.config.ts"
   ]
