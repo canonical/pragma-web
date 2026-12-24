@@ -1,6 +1,10 @@
 import previewConfig from "@canonical/storybook-config/preview";
 import type { Preview } from "@storybook/web-components-vite";
 
+// The page's own sheets: the tokens every element inherits, since a token
+// declared on `:root` matches nothing inside a shadow root.
+import "./styles.css";
+
 const preview: Preview = {
   ...previewConfig,
   parameters: {

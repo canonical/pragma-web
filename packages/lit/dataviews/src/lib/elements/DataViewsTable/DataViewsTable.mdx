@@ -1,0 +1,316 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Mixed from "./DataViewsTable.mixed.stories";
+import * as Stories from "./DataViewsTable.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-table recipes
+
+`ds-data-views-table` draws the rows of one collection and nothing else: it does not fetch, own the URL or decide where views persist. A provider owns the collection's query, result and selection and drives the source that answers it; the table observes the provider and shows what it holds. Each recipe below is the smallest complete code for one job, followed by the live story that shows it.
+
+The table draws in its own shadow root, inside `div.ds.data-table`, which draws the border. The element is its parent's layout item: a class, a style or an id the page gives it land on the element, and `::part(table)` reaches the `<table>`. It is dense wherever it sits: the inner table carries the design system's `.dense` class, and its rows and cells take their height and padding from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
+
+Inside a `ds-data-views` root, the table draws the root's provider, in the root's words, and says what its activations did through the root's live region. Given a `provider` of its own, it is the root of what it draws. With neither it draws nothing and says so once in the console; on a server it throws. No template checks a property, so the table checks as it draws, and throws: without a `label`, over columns that `createColumns` did not make or that were declared over another collection, and with `settings` and no `id`.
+
+## A table over a provider
+
+Declare the collection once, at module scope: its fields, and the identity every record carries. It is the witness the provider is built over and every controller is handed, and the record type is inferred from `identify`, so nothing is spelled twice. Then build the provider once over the collection and its source. Building it starts nothing: the table observes the provider for as long as it is connected, and the first observer runs the source. A page the source already holds is there as the provider is built; any other is asked for then. From then on every sort, search or page change issues its own request, and the last observer to leave stops it all. The source declares what it can filter and sort, the provider reads that declaration, and the table offers only what the source can run.
+
+```ts
+import {
+  createArraySource,
+  createCollection,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// An element is registered, and its tag typed, by importing its entry.
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { type Machine, machines } from "./machines.js";
+
+// Declared once, beside the records it describes.
+export const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  fields: [
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "owner", kind: "text", label: "Owner" },
+    { field: "region", kind: "text", label: "Region" },
+  ],
+});
+
+// At module scope: a new list on every render would draw the table again.
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
+  ],
+});
+
+// Built once: the table observes it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    searchFields: ["name", "owner"],
+  }),
+});
+
+export const page = html`<ds-data-views-table
+  .provider=${provider}
+  .columns=${columns}
+  label="Machines"
+></ds-data-views-table>`;
+```
+
+Every column names the field it shows; its id defaults to that field. Primitive values are drawn as text, and anything else needs a cell function.
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+## Columns and sizing
+
+The recipes from here on keep the provider built above and change only the columns.
+
+A column is `fixed`, and keeps exactly its width, or `flex`: it takes at least its `minPx`, at most its `maxPx`, and a share of whatever is left by `weight`. The solver reserves every fixed width and every minimum first, then shares the rest; a column that reaches its maximum hands its excess back to the others. When even the reservations do not fit, nothing is squeezed: the table scrolls, and with nothing tabbable inside it is itself a Tab stop, so a keyboard scrolls it. A flexible last column takes whatever width the columns before it leave, up to its own maximum; the space past a capped or fixed last column is the table's, and stays empty rather than stretching a column past what it declares.
+
+```ts
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", sizing: { kind: "flex", weight: 2, minPx: 160 } },
+    { field: "status", sizing: { kind: "fixed", px: 112 } },
+    { field: "region", sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 } },
+    { field: "cores", sizing: { kind: "fixed", px: 80 } },
+    { field: "owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
+  ],
+});
+```
+
+To cap the table's height, set `max-block-size` on the element: the rows scroll inside, with the header held above them.
+
+<Canvas of={Stories.FixedAndFlexibleColumns} sourceState="none" />
+
+## Sorting
+
+Mark a column `sortable` and the table offers the order, but only when the source declares that field sortable: the provider carries the source's declaration, and a `sortable` column on a field outside it is a plain heading. Nothing throws, and no control is offered that the source would refuse. Activating a heading sorts by that column alone and cycles ascending, descending, then back to the source's own order. Shift with a click, Enter or Space adds the column as a further term instead, turns an ascending term descending where it stands, and removes a descending one; a term past what the source orders by changes nothing, and the heading says why, politely. Focus stays on the heading throughout.
+
+The headings show the ordering in force, the reader's own terms or the source's documented default when there are none, so rows a source orders are never shown as unsorted. Each heading the ordering names shows a chevron, up for ascending and down for descending, and from two terms a numeral for its place; its control is described by both, as "descending, 2nd of 3". Exactly one heading, the first term's, carries `aria-sort`. Once scripts run, a menu beside each heading sorts it ascending or descending, in place when the column is already ordered, as a further term while the source has room, and alone once it has none, or removes it from the reader's ordering, where the column offers sorting; it also hides the column, unless it is declared `hideable: false` or is the last one shown, and moves it left or right past the column beside it. Choosing an item returns focus to its button, or to the heading now standing where a hidden column stood, and the table announces a hide or a move with the column's new position. Without scripting each sortable heading is a real link to the next ordering, from the first page, where the navigation adapter spells hrefs.
+
+```ts
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", sortable: true },
+    { field: "status", sortable: true },
+    { field: "region" },
+    { field: "cores", sortable: true },
+    { field: "owner" },
+  ],
+});
+```
+
+To open on an order, issue it once the provider is built, before anything observes it: `provider.store.query.setSort([{ field: "status", direction: "asc" }])`. The first request then carries it.
+
+<Canvas of={Stories.Sortable} sourceState="none" />
+
+<Canvas of={Stories.SortedByTwoTerms} sourceState="none" />
+
+<Canvas of={Stories.DefaultOrdering} sourceState="none" />
+
+## Pagination
+
+Place the pagination beside the table, over the same provider. It sits beneath the rows and sticks to the bottom of whatever scrolls the two.
+
+```ts
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsTable";
+
+export const page = html`<ds-data-views-table
+    .provider=${provider}
+    .columns=${columns}
+    label="Machines"
+  ></ds-data-views-table>
+  <ds-data-views-pagination
+    .provider=${provider}
+    .sizes=${[5, 10, 25]}
+  ></ds-data-views-pagination>`;
+```
+
+<Canvas of={Stories.WithPagination} sourceState="none" />
+
+## Selection
+
+`selectable` adds a leading 32px column of the design system's checkboxes, backed by the provider's selection; the column's width is the stylesheet's, and the data columns share what it leaves. Name each record with `getRowLabel`, so a checkbox says which machine it selects rather than which position it holds. An element knows no record type, so annotate the function's parameter: a wrong one is not refused, and reads undefined. The header checkbox acts on the rows the reader can see, and leaves a selection made on another page alone.
+
+```ts
+import { type Machine, machineCollection } from "./machines.js";
+
+const nameMachine = (machine: Machine) => machine.name;
+
+export const page = html`<ds-data-views-table
+  .provider=${provider}
+  .columns=${columns}
+  .getRowLabel=${nameMachine}
+  label="Machines"
+  selectable
+></ds-data-views-table>`;
+```
+
+<Canvas of={Stories.SelectAllActsOnDisplayedRows} sourceState="none" />
+
+## Row headers
+
+Declare one column `rowHeader` and its cell is the row's header: a `th scope="row"` that names the row, so a reader hears the record before each of its other cells. The row and its checkbox are named by `getRowLabel`, else the header's text, else the record's identity. A blank name counts as none, and so does a header that does not apply. Where the header's column draws a `cell` of its own, the row is named by that text rather than by the cell; `getRowLabel` can give a better name. The header is never hidden, whatever it declares; it can still move. A table has at most one: a second throws, naming both.
+
+```ts
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", rowHeader: true },
+    { field: "status" },
+  ],
+});
+```
+
+<Canvas of={Stories.RowHeader} sourceState="none" />
+
+## Resizing and its limits
+
+`resizable` puts a control on a column's trailing edge, driven by the pointer or the keyboard: a drag, or a press on the edge and then a press in the header row where the column should end, so resizing never needs a drag; arrow keys step the edge, and Escape abandons a drag or a placement. Right to left, the edge is on the left, and a drag, the arrow keys and the placing press all follow it. A press on the edge that does not travel changes nothing until the second press. Every resize is held to the column's declared `minPx` and `maxPx`, however often it has been resized, and a column widened past the container scrolls the table so the edge being moved stays in view.
+
+The last column never gets a control, even when it is declared `resizable`: its trailing edge is the table's own edge, with nothing beyond it to resize against. Where it is flexible, it takes whatever width the others leave instead, up to its maximum. A table whose element has an `id` keeps its widths, column order and hidden columns in the provider's presentation under that id, so saved views and links carry them; two tables with different ids keep their own. A table without an `id` keeps them while it is on the page. A column may declare `hideable: false` to stay in every arrangement.
+
+```ts
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 120, maxPx: 320 } },
+    { field: "region", resizable: true, sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 160 } },
+    { field: "status", sizing: { kind: "fixed", px: 112 } },
+    { field: "owner", sizing: { kind: "flex", weight: 1, minPx: 96 } },
+  ],
+});
+```
+
+<Canvas of={Stories.ResizeWithinBounds} sourceState="none" />
+
+<Canvas of={Stories.ResizePastTheContainer} sourceState="none" />
+
+## A cell handed its record
+
+A column's `cell` is a function handed its field's value, the whole record and whether the field applies to it, typed by the columns `createColumns` declared: here `value` is a string and `record` a machine, with no cast. It returns what Lit draws: a template, text, a node, a list, or nothing. It runs again whenever its record moves. It draws in the table's shadow root: mark an element with `part` and the page that holds the table styles it with `ds-data-views-table::part(…)`.
+
+It is handed `selected` too, a channel of its own row's selection. Draw it with `observe`, which binds one place in the template to the channel: ticking a row writes that place, and draws no cell and no row again.
+
+```ts
+import { createColumns, observe } from "@canonical/dataviews-lit";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { type Machine, machineCollection } from "./machines.js";
+
+const spellWeight = (isSelected: boolean) =>
+  isSelected ? "font-weight: var(--typography-text-primary-bold-font-weight)" : "";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    {
+      field: "name",
+      cell: ({ value, record, selected }) =>
+        html`<span style=${observe(selected, spellWeight)}>
+          ${value}
+          <span style="color: var(--color-text-muted)">(${record.owner})</span>
+        </span>`,
+    },
+    { field: "status" },
+  ],
+});
+
+const nameMachine = (machine: Machine) => machine.name;
+
+export const page = html`<ds-data-views-table
+  .provider=${provider}
+  .columns=${columns}
+  .getRowLabel=${nameMachine}
+  label="Machines"
+  selectable
+></ds-data-views-table>`;
+```
+
+<Canvas of={Stories.CellHandedItsRecord} sourceState="none" />
+
+## Records of several types
+
+A collection may hold records of several types, discriminated by one field. A field scoped with `appliesTo` belongs to those types only: where it does not apply, a cell draws a dash read as "Not applicable", and the column's heading is described by the types it applies to. A column's own `cell` is handed the record at the union of its types, and narrows on the discriminator to read a field one type carries. A nested field is named by its dot path, `host.region`.
+
+```ts
+import { createColumns } from "@canonical/dataviews-lit";
+import { workloadCollection } from "./workloads.js";
+
+const columns = createColumns({
+  collection: workloadCollection,
+  columns: [
+    { field: "name" },
+    { field: "type" },
+    { field: "image" },
+    { field: "cores" },
+    { field: "host.region" },
+    {
+      id: "runs",
+      header: "Runs",
+      cell: ({ record }) =>
+        record.type === "container"
+          ? `from ${record.image}`
+          : `on ${record.cores} cores`,
+    },
+  ],
+});
+```
+
+<Canvas of={Mixed.MixedRecords} sourceState="none" />
+
+## The outcomes
+
+A table with no rows says why, and the reasons stay distinct: nothing has arrived yet (`pending`), the read failed (`failed`), a followed link carried a filter or a search that was refused, so nothing ran rather than something wider (`refused`), the source said the reader may not see these rows (`no-access`, which withdraws any rows kept from before and gives no reason), the collection is empty (`no-data`), or the query matched nothing (`no-results`). They call for different responses from the reader: wait, retry, fix the link, ask for access, add something, change the query. So they are never collapsed into one message.
+
+Two more are said *above* rows rather than in place of them, because a table that keeps showing rows must not hide what went wrong: `refresh-failed`, where the rows still answer the query but the request that would have replaced them failed, and `stale`, where an earlier query produced them. The status is the core's `DisplayStatus`, decided once from the collection's state; the table draws it and decides nothing itself. A settled outcome is announced once as a polite status message, a passing state is silent. `renderStatus` replaces the default text with your own words; the stories below show the defaults.
+
+```ts
+import type { DisplayStatus } from "@canonical/dataviews-core";
+
+const statusText = (status: DisplayStatus): string => {
+  switch (status.status) {
+    case "pending":
+      return "Fetching machines…";
+    case "failed":
+      return `Could not read machines: ${status.reason}`;
+    case "refused":
+      return `This link to machines could not be followed: ${status.reason}`;
+    case "refresh-failed":
+      return `These machines could not be refreshed: ${status.reason}`;
+    case "no-access":
+      return "Ask your administrator for access to these machines.";
+    case "stale":
+      return `These machines do not match the current search: ${status.reason}`;
+    case "no-data":
+      return "No machines are enrolled yet.";
+    case "no-results":
+      return "No machines match this search.";
+  }
+};
+
+export const page = html`<ds-data-views-table
+  .provider=${provider}
+  .columns=${columns}
+  .renderStatus=${statusText}
+  label="Machines"
+></ds-data-views-table>`;
+```
+
+<Canvas of={Stories.Failed} sourceState="none" />
+
+<Canvas of={Stories.NoMatch} sourceState="none" />

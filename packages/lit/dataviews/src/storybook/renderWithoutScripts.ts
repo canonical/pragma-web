@@ -1,0 +1,49 @@
+import { html, type TemplateResult } from "lit";
+
+/**
+ * The page's own stylesheets, for a document of its own: a linked sheet is
+ * linked again, so what it refers to is still found beside it, and a sheet
+ * written in the page is written again.
+ */
+const spellPageStyles = (): string =>
+  [...document.styleSheets]
+    .map((sheet) =>
+      sheet.href === null
+        ? `<style>${[...sheet.cssRules].map((rule) => rule.cssText).join("\n")}</style>`
+        : `<link rel="stylesheet" href="${sheet.href}" />`,
+    )
+    .join("\n");
+
+/**
+ * Draw a server's markup as a browser with scripting off shows it: in a
+ * frame whose document runs no script, so no element in it is ever defined
+ * and each declarative shadow root stays as the server sent it. The frame
+ * takes this page's stylesheets and its colour scheme. Story-only.
+ *
+ * @param markup - What the server sent for the page.
+ * @param title - The frame's name.
+ * @returns The frame.
+ */
+export default function renderWithoutScripts(
+  markup: string,
+  title: string,
+): TemplateResult {
+  const page = `<!doctype html>
+<html class="${document.documentElement.className}" lang="en">
+  <head>${spellPageStyles()}</head>
+  <body style="margin: 0; padding: 0"><div class="app">${markup}</div></body>
+</html>`;
+  return html`<iframe
+    title=${title}
+    sandbox="allow-same-origin"
+    style="display: block; inline-size: 100%; border: 0"
+    srcdoc=${page}
+    @load=${({ target }: Event) => {
+      const frame = target as HTMLIFrameElement;
+      const height = frame.contentDocument?.documentElement.scrollHeight;
+      if (height !== undefined) {
+        frame.style.blockSize = `${height}px`;
+      }
+    }}
+  ></iframe>`;
+}

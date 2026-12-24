@@ -1,0 +1,190 @@
+import { machineCollection } from "@canonical/dataviews-core/testing";
+import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import { html, nothing, type TemplateResult } from "lit";
+import { expect, waitFor } from "storybook/test";
+import { createColumns } from "../../../index.js";
+import {
+  withAppScope,
+  withMachineRoot,
+} from "../../../storybook/decorators/index.js";
+import {
+  queryDeep,
+  renderWithoutScripts,
+  type StoryWords,
+  showCode,
+} from "../../../storybook/index.js";
+import "../DataViewsTable/index.js";
+import serverPages from "./DataViewsPagination.server.ts?server";
+import "./index.js";
+
+/** The part's own properties, and the words its root speaks: its args. */
+type StoryPaginationProps = StoryWords & {
+  readonly label?: string;
+  readonly sizes?: readonly number[];
+};
+
+const meta = {
+  title: "patterns/DataViews/Controls/Pagination",
+  tags: ["experimental"],
+  component: "ds-data-views-pagination",
+  decorators: [withAppScope],
+  args: {
+    sizes: [5, 10, 25],
+  },
+  argTypes: {
+    label: { control: "text" },
+    messages: { control: false },
+  },
+} satisfies Meta<StoryPaginationProps>;
+
+export default meta;
+type Story = StoryObj<StoryPaginationProps>;
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host" },
+    { field: "status", header: "Status" },
+    { field: "owner", header: "Owner" },
+  ],
+});
+
+const columnsCode = `const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host" },
+    { field: "status", header: "Status" },
+    { field: "owner", header: "Owner" },
+  ],
+});`;
+
+const composition = `<ds-data-views .provider=\${provider}>
+  <ds-data-views-table .columns=\${columns} label="Machines"></ds-data-views-table>
+  <ds-data-views-pagination .sizes=\${[5, 10, 25]}></ds-data-views-pagination>
+</ds-data-views>`;
+
+const ELEMENTS = ["DataViews", "DataViewsPagination", "DataViewsTable"];
+
+/** A composed collection inside the story's root: its table and its pagination. */
+const renderComposed = (args: StoryPaginationProps): TemplateResult =>
+  html`<ds-data-views-table
+      label="Machines"
+      .columns=${columns}
+    ></ds-data-views-table
+    ><ds-data-views-pagination
+      label=${args.label ?? nothing}
+      .sizes=${args.sizes}
+    ></ds-data-views-pagination>`;
+
+/** The query the filtered story starts on: failed machines only. */
+const onlyFailed = "status=failed&page=1&size=5";
+
+/**
+ * In a composition: the part pages the root's provider and speaks its words.
+ */
+export const InAComposition: Story = {
+  name: "In a composition",
+  parameters: showCode({
+    elements: ELEMENTS,
+    declarations: columnsCode,
+    query: "page=1&size=5",
+    render: composition,
+  }),
+  decorators: [withMachineRoot({ query: "page=1&size=5" })],
+  render: renderComposed,
+  play: async ({ canvasElement }) => {
+    const canvas = queryDeep(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(
+        "Showing 1–5 out of 12 machines",
+      ),
+    );
+    await expect(canvas.getByText("of 3 pages")).toBeInTheDocument();
+  },
+};
+
+/**
+ * A filtered total: the provider starts on a query keeping only failed
+ * machines, the source counts three, and the part offers the one page they
+ * fill. The total it shows is always the current query's.
+ */
+export const AFilteredTotal: Story = {
+  name: "A filtered total",
+  parameters: showCode({
+    elements: ELEMENTS,
+    declarations: columnsCode,
+    query: onlyFailed,
+    render: composition,
+  }),
+  decorators: [withMachineRoot({ query: onlyFailed })],
+  render: renderComposed,
+  play: async ({ canvasElement }) => {
+    const canvas = queryDeep(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByRole("status")).toHaveTextContent(
+        "Showing 1–3 out of 3 machines",
+      ),
+    );
+    await expect(canvas.getByText("of 1 page")).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: "Next page" }),
+    ).toBeDisabled();
+  },
+};
+
+/** The document of a story's frame, once the browser has parsed it. */
+const findFramedPage = async (canvasElement: HTMLElement) => {
+  const frame = canvasElement.querySelector("iframe");
+  await waitFor(() =>
+    expect(
+      frame?.contentDocument?.querySelector("ds-data-views"),
+    ).not.toBeNull(),
+  );
+  const page = frame?.contentDocument?.body;
+  if (page == null) {
+    throw new Error("expected the frame's page");
+  }
+  return queryDeep(page);
+};
+
+/**
+ * No JavaScript, with an address: the server stands on the request. Each
+ * reachable page is a link, and the page size and the page sit in GET forms
+ * with their submits. The story shows the server's markup in a frame that
+ * runs no script.
+ */
+export const NoJavaScriptHref: Story = {
+  name: "No JavaScript, with an address",
+  render: () =>
+    renderWithoutScripts(
+      serverPages.href ?? "",
+      "The pagination, with an address",
+    ),
+  play: async ({ canvasElement }) => {
+    const canvas = await findFramedPage(canvasElement);
+    await expect(
+      canvas.getByRole("link", { name: "Next page" }),
+    ).toHaveAttribute("href", "/machines?page=3&size=5");
+    await expect(
+      canvas.getByRole("combobox", { name: "Page" }),
+    ).toHaveAttribute("name", "page");
+  },
+};
+
+/**
+ * No JavaScript, in memory: nothing to lead to. The selects show the page
+ * and the size with no name and no submit, and the page buttons wait for
+ * scripting.
+ */
+export const NoJavaScriptMemory: Story = {
+  name: "No JavaScript, memory",
+  render: () =>
+    renderWithoutScripts(serverPages.memory ?? "", "The pagination, in memory"),
+  play: async ({ canvasElement }) => {
+    const canvas = await findFramedPage(canvasElement);
+    await expect(canvas.queryAllByRole("link")).toHaveLength(0);
+    const page = canvas.getByRole("combobox", { name: "Page" });
+    await expect(page).toHaveValue("2");
+    await expect(page).not.toHaveAttribute("name");
+  },
+};
