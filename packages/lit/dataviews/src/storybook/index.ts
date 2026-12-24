@@ -1,11 +1,12 @@
 /**
  * What the package's stories share: the provider each drives, and the
- * queries that reach into a shadow root. Nothing here is shipped.
+ * queries that reach into a shadow root or a frame. Nothing here is shipped.
  *
  * @packageDocumentation
  */
 
 export { default as createStoryProvider } from "./createStoryProvider.js";
+export { default as findFramedPage } from "./findFramedPage.js";
 export { default as queryDeep } from "./queryDeep.js";
 export { default as readFocus } from "./readFocus.js";
 export { default as renderWithoutScripts } from "./renderWithoutScripts.js";

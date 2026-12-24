@@ -8,6 +8,7 @@ import {
   withMachineRoot,
 } from "../../../storybook/decorators/index.js";
 import {
+  findFramedPage,
   queryDeep,
   renderWithoutScripts,
   type StoryWords,
@@ -130,21 +131,6 @@ export const AFilteredTotal: Story = {
       canvas.getByRole("button", { name: "Next page" }),
     ).toBeDisabled();
   },
-};
-
-/** The document of a story's frame, once the browser has parsed it. */
-const findFramedPage = async (canvasElement: HTMLElement) => {
-  const frame = canvasElement.querySelector("iframe");
-  await waitFor(() =>
-    expect(
-      frame?.contentDocument?.querySelector("ds-data-views"),
-    ).not.toBeNull(),
-  );
-  const page = frame?.contentDocument?.body;
-  if (page == null) {
-    throw new Error("expected the frame's page");
-  }
-  return queryDeep(page);
 };
 
 /**
