@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-svelte",
-  "description": "Svelte bindings for @canonical/dataviews-core: the DataViews root, its table, its pagination, its search, its filters and its query bar, and the types of the parts still to be drawn",
+  "description": "Svelte bindings for @canonical/dataviews-core: the DataViews root, its table and its controls, with row virtualization and the SvelteKit 3 adapters in entries of their own",
   "version": "0.54.0",
   "private": true,
   "type": "module",

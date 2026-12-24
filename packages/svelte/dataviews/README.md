@@ -1,8 +1,8 @@
 # @canonical/dataviews-svelte
 
-The Svelte 5 bindings for `@canonical/dataviews-core`. The package is private until every part is drawn: so far it draws the root, the table, the pagination, the search, the filters and the query bar, and declares the types of the rest.
+The Svelte 5 bindings for `@canonical/dataviews-core`: the root, its table, its controls, `createColumns` and what reads the root, with a table that mounts only the rows in view and the adapters for SvelteKit 3 in entries of their own. Every approved name is drawn. The package stays private until the other renderers and the documentation are done.
 
-The package cannot be imported by its name yet. The root entry names every approved export, drawn or not, so its build imports modules that are not there, and a consumer's build of it fails until the last part is written. Until then a story or a test imports each drawn component from its own folder under `src/lib/pattern`, as `DataViewsQueryBar` from `src/lib/pattern/DataViewsQueryBar`, `createColumns` from `src/lib/columns`, and `getDataViews` and `useDataViewsValue` each from its own file in `src/lib/scope`, whose folder also names `useReset`, declared only. This is the page an application will write once it can:
+An application imports it by its name:
 
 ```svelte
 <script lang="ts">
@@ -27,18 +27,57 @@ The package cannot be imported by its name yet. The root entry names every appro
 
 Keep the provider a constant, or in `$state.raw`: `$state` hands back a copy, which the root refuses. The refusal comes in the browser only. A server makes no copy, so a page with this mistake renders there and fails when it hydrates.
 
+A long table mounts only the rows near its viewport when the application hands it a descriptor from the entry that holds that work, which no other import loads:
+
+```svelte
+<script lang="ts" module>
+  import { virtualizeRows } from "@canonical/dataviews-svelte/virtualization";
+
+  const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+</script>
+
+<DataViewsTable {columns} label="Machines" {virtualization} tableProps={{ style: "max-block-size: 24rem" }} />
+```
+
+In SvelteKit 3, the page's `load` answers the rows and SvelteKit moves the address:
+
+```svelte
+<script lang="ts">
+  import { createDataViewsProvider } from "@canonical/dataviews-core";
+  import { DataViews, DataViewsTable } from "@canonical/dataviews-svelte";
+  import { useKitNavigation, useLoadedSource } from "@canonical/dataviews-svelte/kit";
+  import { capabilities, columns, machines } from "./machines.js";
+
+  const { data } = $props();
+
+  const provider = createDataViewsProvider({
+    collection: machines,
+    source: useLoadedSource(() => data.machines, { capabilities }),
+    navigation: useKitNavigation(),
+  });
+</script>
+
+<DataViews {provider}><DataViewsTable {columns} label="Machines" /></DataViews>
+```
+
 ## What is drawn
 
-| Name | State |
+| Name | Draws |
 | --- | --- |
-| `DataViews`, `getDataViews`, `useDataViewsValue` | Drawn |
-| `DataViewsTable`, `createColumns` and the list's own `Content` | Drawn, less `virtualization`, which the table takes and ignores for now |
-| `DataViewsPagination` | Drawn |
-| `DataViewsSearch` | Drawn |
-| `DataViewsFilters` | Drawn |
-| `DataViewsQueryBar` | Drawn, with its quick filters and its narrow sheet |
-| `DataTableSettingsMenu`, `DataViewsActionBar`, `DataViewsSavedViews`, `DataViewsSortPanel`, `useReset` | Declared only: each component has a declaration, `<Name>.svelte.d.ts`, where its `<Name>.svelte` will stand |
-| `./virtualization`, `./kit` | Declared only |
+| `DataViews`, `getDataViews`, `useDataViewsValue`, `useReset` | The root, and what reads it: its scope, one value of it, and what a reset would do |
+| `DataViewsTable`, `createColumns` and the list's own `Content` | The table, its header menus, and what an application draws in a cell or a heading |
+| `DataTableSettingsMenu` | The table's settings, given to a table with an `id` as its `settings` |
+| `DataViewsPagination` | The pagination bar |
+| `DataViewsSearch` | The search |
+| `DataViewsFilters` | The filters form |
+| `DataViewsQueryBar` | The query bar, with its quick filters and its narrow sheet |
+| `DataViewsSortPanel` | The ordering as a list of terms |
+| `DataViewsSavedViews` | The saved views, over a provider given a store |
+| `DataViewsActionBar` | The count of selected rows and the actions over them |
+| `./virtualization` | `virtualizeRows` |
+| `./kit` | `useKitNavigation` and `useLoadedSource` |
+
+The action bar's control that clears the selection has its name and no tooltip: the package draws no tooltip yet.
 
 ## Styles
 
@@ -60,7 +99,8 @@ The query bar is made of five blocks with sheets of their own: the filter button
 - `src/lib` holds the entries. `pattern` holds the components, each with its private parts in `common`; `columns` and `scope` hold the functions; `component` and `group` hold the query bar's blocks, which are private, as `reactivity`, `focus` and `common` are.
 - `src/examples` holds what the types accept, and in `RefusedCells.svelte` and `refused.test-d.ts` what they refuse.
 - `src/storybook` holds what the stories share.
-- `src/testing/integration` holds the tests, and `testing` what they read: the page of a shared scenario, the fixtures, and the pages compiled for a server.
+- `src/docs` holds the stories of the documentation: the messages and the composition. The stories of the data sources, over a REST and a GraphQL endpoint, are not written yet.
+- `src/testing/integration` holds the tests, and `testing` what they read: the page of a shared scenario, the fixtures, the pages compiled for a server, what bundles a consumer, and in `testing/kit` a SvelteKit 3 application with its journeys.
 
 | Entry | Holds |
 | --- | --- |
@@ -72,8 +112,7 @@ The query bar is made of five blocks with sheets of their own: the filter button
 
 - `bun run build` builds the package with `svelte-package`.
 - `bun run check` formats, compiles the types and every example, and checks the package's structure with `webarchitect package-svelte`. The accepted examples compile, and each refused one fails without its `@ts-expect-error`.
-- `bun run test` runs the core's shared scenarios of the table, the pagination, the search, the filters, the query bar, the root, mixed records and the announcer over a page drawn in Svelte, and the binding's own tests of its wiring, server rendering, hydration and accessibility. The scenarios of the parts not drawn yet, the sort panel, the settings menu, the saved views and the action bar, are not run. A page before scripts run is compiled for a server once, before the tests. One test renders those pages with no `window` and no `document`, as a server does; the others read the server's markup in a document. The same run holds each entry to its approved list of names, every public name to its `@experimental` tag, and every story to one of React's, by its id. The tag of the ten components is not read: the core's reader takes neither a Svelte file nor a declaration file.
+- `bun run test` runs every one of the core's shared scenarios over a page drawn in Svelte, and the binding's own tests of its wiring, server rendering, hydration and accessibility. A page before scripts run is compiled for a server once, before the tests, and so is the package itself. One test renders the server's pages with no `window` and no `document`, as a server does; the others read the server's markup in a document. One test bundles a consumer that imports the package by its name: the root loads, and holds nothing of the body that virtualizes rows and nothing of SvelteKit. The same run holds each entry to its approved list of names, every public name to its `@experimental` tag, and every story to one of React's, by its id. The tag of the ten components is not read: the core's reader takes no Svelte file.
 - `bun run storybook` and `bun run build:storybook` run the package's Storybook. Each story is the twin of one of React's, under the same title and id.
-- `bun run build:storybook && bun run test:keyboard` presses real keys in the built Storybook, in Chromium: the journeys are the core's, shared with React. The journeys of the table, the filters, the query bar, wide, narrow, with quick filters and without scripts, and the query input pass. Those of stories not drawn yet fail until their parts arrive: the settings menu, the sort panel, the query bar's story with rows selected, which mounts the action bar, and the pages of the data sources, the composition and the renderers other than the table. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names another Chromium than Playwright's own.
-
-SvelteKit 3 is not installed here: the types of `./kit` are checked against the core only.
+- `bun run build:storybook && bun run test:keyboard` presses real keys in the built Storybook, in Chromium: the journeys are the core's, shared with React. Every journey over a story this package holds passes. Seven journeys name stories it does not hold yet, and fail until they arrive: the prototypes' four, which are the cards' "Selectable" and "Table or cards", the chart's "Counts beside filters" and the chart with its table's "Default", and the three over the REST API's stories "Answered" and "Counts and none of". `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names another Chromium than Playwright's own.
+- `bun run build && bun run build:kit && bun run test:kit` builds the application in `testing/kit` over the package as built, serves it with Node, and drives it in Chromium: the server's page holds the rows of the request's address, a sort and a next page move the address and the rows, Back and Forward restore them, a refresh runs `load` again, and with scripts off a link and the search's GET form still ask the server. The application is no workspace and is never published. SvelteKit 3 is a development dependency of this package alone; the other packages keep their own version.
