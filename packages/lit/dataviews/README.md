@@ -110,9 +110,7 @@ Four elements are prototypes, each marked `@experimental`: no entry of the packa
 
 Each of the three renderers takes an optional `provider`, as the table does, and reads the enclosing root without one. The switch takes none: it speaks the words of the root around it, or the `messages` it is given, with which it needs no root. The cards name the column that heads a card with `titleColumn`, attribute `title-column`, since an element's own `title` is the platform's tooltip. `renderStatusItem`, in `src/lib/common/templates`, is private to the cards and the chart. Each prototype but the chart with its table compiles a `provisional.css` that stands beside its `styles.css`: rules against React's class names, provisional until the shared sheets carry them, which `common/styles/constants.ts` does not import.
 
-Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. All twenty-one of React's stories are drawn, and a test fails if one goes missing.
-
-React's three written pages of these parts, their recipes, have no twin.
+Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. Each title has React's written page of recipes too, which says that the part is a prototype.
 
 ### What is missing for production
 
@@ -134,7 +132,7 @@ React's three written pages of these parts, their recipes, have no twin.
 - `src/lib/elements/<Name>` holds one element: its class, its types, the one stylesheet written here (`styles.css`, the element's `:host` rule), its stories, and in `common/` the private parts it draws.
 - `src/lib/common` holds what the elements share and nothing an application imports: the root's context, the base elements, the controllers over the core's machines, the private menu, the filters form that several elements draw, and `styles/constants.ts`, the one module that imports each shared stylesheet, as text, and compiles it once.
 - `src/examples` holds what the types accept, and in `refused.test-d.ts` what they refuse. `unregistered/tags.ts` is checked in a program of its own, which holds the root and no element's entry: a tag is typed only once its entry is imported. The examples import the package by its name, which `tsconfig.json` maps to the sources.
-- `src/docs` holds the documentation's stories and pages: the composition, the messages, and the REST and GraphQL data sources over mock endpoints.
+- `src/docs` holds the documentation's stories and pages: the welcome and a first page, the guides (the composition, the recipes, the page without JavaScript, and a renderer of one's own, with the elements it builds, tagged `docs-`), the messages, and the REST and GraphQL data sources over mock endpoints. Nothing there is exported.
 - `src/storybook` holds what the stories share, `src/testing/integration` the tests of the package as a whole, and `testing` what the tests read: `mountScenario` mounts the page a shared scenario asks for, from a real server render where it asks for one.
 
 ## Checks
@@ -142,5 +140,5 @@ React's three written pages of these parts, their recipes, have no twin.
 - `bun run build` writes `dist/esm`, one module for each source file, with Lit and the core left to the application, and `dist/types`.
 - `bun run check` formats, compiles the sources and every example, where each refused example fails without its `@ts-expect-error`, and runs `webarchitect library`.
 - `bun run test` runs two projects. `server` runs the `*.ssr.test.ts` files in Node, with Lit's build for a server. `page` runs the others in a DOM, with Lit's build for a browser, and every shared scenario, none skipped.
-- `bun run storybook` and `bun run build:storybook` run the package's Storybook. Its stories carry the ids of React's, which a test holds them to.
+- `bun run storybook` and `bun run build:storybook` run the package's Storybook. Its stories and pages carry the ids of React's, and a test compares the two lists: it fails for any story or page that one of them lacks.
 - `bun run test:keyboard` runs the core's keyboard walks in Chromium against the built Storybook: `bun run build:storybook` first. A Chromium other than Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names one. Every walk of the `chromium` project passes, 180 of them: those of every part drawn here, a server's page in a story's frame included, and those over the prototypes: the four walks of the cards' checkboxes, of the choice between table and cards, of the chart's counts beside the filters and of the choice between a chart and its table, and the walk that reaches every control of each of their stories. None of the `js-off` project's fourteen walks passes yet, all of them over the query bar: each asks a story for a server's page at an address of its choosing and follows its links and forms, and a story's frame holds the markup of the addresses drawn as Storybook was built.

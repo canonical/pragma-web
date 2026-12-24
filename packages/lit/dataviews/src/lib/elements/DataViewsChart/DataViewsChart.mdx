@@ -1,0 +1,112 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsChart.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-chart recipes
+
+`ds-data-views-chart` is a prototype. No entry of the package exports or registers it: a story imports it from its own folder, `src/lib/elements/DataViewsChart`. It may change, or be withdrawn. It exists to find out what a chart over DataViews needs, not to be one.
+
+It draws one field, in one of two types: `type="bar"` draws a bar per value the field holds, as long as the number of records holding it; `type="range"` draws a number field's lowest and highest values as a band on a labelled axis.
+
+`type` has no default, so a field is never drawn as bars by accident: a chart given none waits, and draws nothing. Both types take the same properties otherwise. Like the table, the chart takes a `provider`, or reads the `ds-data-views` around it.
+
+## Counting a field's values (type bar)
+
+The chart reads the field's facet: counts the source computes over every record matching the query, never over the rows on screen. So the field must be one the source facets as values — a `choices` or presence field — and the provider must ask for it through its `facets`. The chart throws for a field the source cannot facet, and for one the source answers with a range.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+// A prototype in src/lib/elements/DataViewsChart: no entry of the package exports it.
+import "./DataViewsChart/index.js";
+import { html } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+// Built once: the chart observes it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({ rows: machines, collection: machineCollection }),
+  facets: ["status", "cores"],
+});
+
+export const page = html`<ds-data-views-chart
+  .provider=${provider}
+  type="bar"
+  field="status"
+  label="Machines by status"
+></ds-data-views-chart>`;
+```
+
+<Canvas of={Stories.StatusCounts} sourceState="none" />
+
+`label` is the chart's caption; the field's own label when left out. A count the source gives as a lower bound is said as "at least"; one it did not count draws no bar and says so.
+
+## A number field's range (type range)
+
+Of type `range`, the chart reads the least and greatest value the source measures over every record matching the query. The field must be a number field the schema declares and the source facets; the chart throws otherwise. The axis starts and ends on round numbers, and reaches the field's declared `min` and `max` where the schema gives them.
+
+```ts
+html`<ds-data-views-chart
+  .provider=${provider}
+  type="range"
+  field="cores"
+  label="Cores"
+></ds-data-views-chart>`;
+```
+
+<Canvas of={Stories.CoresRange} sourceState="none" />
+
+When no matching record holds a value, the chart says so rather than drawing an empty axis.
+
+## Beside the filters
+
+Placed in a root beside `ds-data-views-filters`, the chart is drawn again as the query narrows. A facet lifts its own field's filter, so keeping only the failed machines narrows the table while the bar chart still shows how many machines hold every status.
+
+<Canvas of={Stories.CountsBesideFilters} sourceState="none" />
+
+A range is not lifted the same way: keeping only the failed machines narrows the range to the cores those machines hold.
+
+<Canvas of={Stories.RangeBesideFilters} sourceState="none" />
+
+## The chart's status
+
+The chart's status is its own facet's, never the rows'. While a new filter or search loads it says "Loading…" above the previous drawing, which it keeps in view and hides from assistive technology, so the figure keeps its height. A failure ("This chart could not be loaded") stands in place of the drawing; a failed refresh ("This chart could not be refreshed") stands above the drawing it keeps, as does a failed re-sort or a refused link over the same counts.
+
+<Canvas of={Stories.Loading} sourceState="none" />
+
+<Canvas of={Stories.Refreshing} sourceState="none" />
+
+## Without scripting
+
+The server draws the chart from the facets of the page it renders: the drawing and its table are in the markup, so nothing about it needs a script.
+
+## What the prototype leaves out
+
+The two drawings were built to see what a chart system over DataViews would need. They draw plain SVG with no chart library. What they found:
+
+- **Rules shared by every binding.** The ticks, the chart's status, the spelling of a count, and which facets answer the query are copied here from React, in `src/lib/elements/DataViewsChart/common`, and can drift from it. They belong in the core.
+- **Numerical mapping.** Each drawing maps values to positions with a line of arithmetic of its own. A real system needs scales as their own values — linear from zero for lengths, linear over a domain for positions, and later time and logarithmic scales — with their domain rules stated: a length starts at zero, and a position widens to the field's declared bounds.
+- **Ticks.** A small shared helper picks round steps of one, two or five. The drawings ask it for a fixed number of ticks; a real system chooses the count from the length the axis has, and thins labels that would collide.
+- **Formatting.** The numbers of an axis and of a range are drawn as `String` gives them, so the server and the browser draw the same text. A real system needs locale-aware number and date formatting that comes out the same on both, compact units for large numbers, and sentences with their own word order.
+- **Responsive sizing.** The drawing is a fixed coordinate space scaled to the width it is given, so its text shrinks and grows with the chart. A real system lays out in the page's own units, sized from its container, keeping text on the type scale and moving labels that would overlap — the range's two end labels collide when its ends are close.
+- **Text the drawing cannot measure.** A count's label is kept inside the drawing by estimating its width from its count of characters. A real system measures the text.
+- **Colour tokens.** The bars and the band read a token for the first series of a chart, which the design tokens do not define yet, and fall back to the primary foreground. A real system needs categorical, sequential and status chart tokens, checked for colour-vision separation and contrast in light and dark.
+- **A bound on what is drawn.** Nothing limits how many bars a chart draws: a `choices` field whose options the server owns is counted value by value, so a field of high cardinality gives an arbitrarily tall drawing and an arbitrarily long table. A real chart system draws the largest few and gathers the rest, or refuses the field.
+- **Interaction.** Nothing here is interactive. Hover and focus details, and filtering by pressing a bar, need their own keyboard contract and announcements.
+- **Data.** Counts and ranges are what facets give today. A histogram needs bucketed counts the query grammar does not have; sums and means wait for aggregation; date fields need a date scale.
+- **Accessibility.** An image named for what it shows, followed by a native table of its numbers, carries everything without the drawing. Whether the table shows by default, and how a chart describes a trend, is design work.
+
+No chart library is needed for these two drawings. Whether one is needed at all depends on how many of the needs above a real chart takes on. The package's README lists what each prototype needs before it can be exported.
+
+## Provisional coverage
+
+These notes are provisional, recorded for a prototype.
+
+| Surface | Principal criteria | Behaviour today |
+|---|---|---|
+| Bar chart | 1.1.1, 1.3.1, 1.4.1, 4.1.2 | A figure captioned by its label; the drawing an image named with what it shows; every value and count in a native table with column and row headings; no value carried by colour alone; counts from the source over the matching set, a lower bound said as "at least", an uncounted value said as such |
+| Range chart | 1.1.1, 1.3.1, 1.4.1, 4.1.2 | A figure captioned by its label; the drawing an image named with its range; the lowest and highest values in a native table with row headings; the range from the source over the matching set; "No matching record holds a value." said, not drawn as an empty axis |
+| Chart status | 1.3.1, 4.1.3 | The facet's own status, a settled outcome announced once, politely; a drawing kept while loading is hidden from assistive technology; never a drawing made for another query without a status that says it is loading |

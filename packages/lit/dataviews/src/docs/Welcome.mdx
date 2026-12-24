@@ -1,0 +1,40 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Documentation/Welcome" tags={["experimental"]} />
+
+# DataViews — Lit
+
+`@canonical/dataviews-lit` shows a collection of records, and lets a reader search, filter, sort, select and page through it. The state lives in a provider from `@canonical/dataviews-core`. The parts are custom elements: they draw that state and send the reader's commands back to it.
+
+> **Experimental.** Every export is pre-release, and its shape may change between minor versions. The package is private while the binding is being finished.
+
+## How the parts fit
+
+```
+createDataViewsProvider   @canonical/dataviews-core: the collection, a source, and its ports
+  └─ ds-data-views        the root: puts the provider in reach of the parts inside it
+       ├─ controls        ds-data-views-query-bar · ds-data-views-search · ds-data-views-filters · ds-data-views-sort-panel · ds-data-views-saved-views · ds-data-views-pagination · ds-data-views-action-bar
+       └─ renderers       ds-data-views-table, with ds-data-table-settings-menu as its settings
+```
+
+- The **root**, `ds-data-views`, takes the provider once. Every part inside it reads the root and needs no provider of its own.
+- The **controls** edit the query, the ordering, the arrangement and the selection, through the provider.
+- The **renderers** show the records. `ds-data-views-table` is exported. Four elements are prototypes, and no entry of the package exports them: `ds-data-views-cards`, `ds-data-views-chart`, `ds-data-views-chart-with-table`, and `ds-renderer-switch`, which offers a choice between renderers.
+- `ds-data-views-table` and `ds-data-views-pagination` also work without a root, given a `provider`.
+
+## One entry for each element
+
+Importing an element's entry registers its tag: `@canonical/dataviews-lit/DataViewsTable` registers `ds-data-views-table`, and its default export is the class. A page loads only the elements it imports. A tag whose entry was not imported is an unknown element, and draws only what is written inside it.
+
+The package's root, `@canonical/dataviews-lit`, registers nothing. It exports `createColumns`, the three controllers and the `observe` directive that an element of your own reads a provider with, and the types.
+
+## The sidebar
+
+The sidebar follows the tiers of the design system:
+
+- **patterns / DataViews**: the root, with its controls and renderers.
+- **components** and **groups**: the blocks `ds-data-views-query-bar` is drawn from, which the package does not export.
+- **subcomponents**: the pagination bar and `ds-data-table-settings-menu`.
+- **Documentation**: this page, a first DataViews, guides, the data sources and the messages.
+
+Each part draws a baseline before scripts run. **Guides / Without JavaScript** links the stories that show a part without scripts.

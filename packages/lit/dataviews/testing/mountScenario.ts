@@ -35,15 +35,16 @@ const listHeld = (root: ParentNode): Drawing[] =>
 
 /**
  * Put a server's markup in the document for one test, each element of the
- * binding held until the scripts start over it.
+ * binding, and of its documentation, held until the scripts start over it.
  *
  * @param markup - What the server sent for the page.
  * @returns What holds the page.
  * @note Impure: adds to the document, and removes it as the test ends.
  */
 export const attachServerPage = (markup: string): HTMLElement =>
-  // The elements are defined already: held, none starts by itself.
-  attachMarkup(markup.replaceAll(/<ds-[\w-]+/g, `$& ${HELD}`));
+  // The elements are defined already: held, none starts by itself. The
+  // package's own are `ds-`, the documentation's `docs-`.
+  attachMarkup(markup.replaceAll(/<(?:ds|docs)-[\w-]+/g, `$& ${HELD}`));
 
 /**
  * Start the scripts over a server's page, and compare. Lit does not report

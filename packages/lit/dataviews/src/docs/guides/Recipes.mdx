@@ -1,0 +1,427 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import spellPublicImports from "../../storybook/spellPublicImports";
+import * as Stories from "./Composition.stories";
+import startOverSource from "./common/StartOver.ts?raw";
+
+<Meta title="Documentation/Guides/Recipes" tags={["experimental"]} />
+
+# DataViews composition recipes
+
+A `ds-data-views` root puts one provider in reach of the parts inside it. The parts read the root: they take presentation choices — a name, the filters shown first, the page sizes to offer — and never a second copy of the query, the window or the selection the provider already owns. Ordinary markup and your own elements stand between them.
+
+## A whole screen
+
+Three declarations at module scope, one provider, and the parts. The **collection** is the schema and the record identity, declared once, and named by every element of your own that reads the root. The **provider** is built once over the collection, a source, and the ports it drives — a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement — and it starts nothing until something observes it. Built, it already shows the page its source holds. The root observes it once it has drawn, and that adopts the URL, runs the source and asks for a first page the source did not hold. Your own elements read the root through `new DataViewsController(this, collection)`, and take no provider.
+
+Every `ds-data-views-*` part reads the enclosing root. `ds-data-views-table` and `ds-data-views-pagination` also take a `provider`, for a table or a bar with no root to read: the one given wins over a root's.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+  createSavedViews,
+  createWindowNavigation,
+} from "@canonical/dataviews-core";
+import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";
+import { createColumns } from "@canonical/dataviews-lit";
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsActionBar";
+import "@canonical/dataviews-lit/DataViewsFilters";
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsSavedViews";
+import "@canonical/dataviews-lit/DataViewsSearch";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { type Machine, machineCollection, machines } from "./machines.js";
+import { platform } from "./router.js";
+
+// One store per collection, for as long as the application runs, serving
+// the saved views and the viewer's arrangement alike. On a server
+// `globalThis.indexedDB` is undefined and nothing reads it: the store is
+// first read when the provider is first observed, in the browser.
+const store = createIndexedDBViewStore({
+  indexedDB: globalThis.indexedDB,
+  database: "operations-console-views",
+  collection: "machines",
+  partition: null,
+});
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
+  ],
+});
+
+const nameMachine = (machine: Machine) => machine.name;
+
+// Built once: the root observes it, which starts its source and ports.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    searchFields: ["name", "owner"],
+  }),
+  navigation: createWindowNavigation({ platform }),
+  views: createSavedViews(store),
+  persistor: store,
+  initialState: { query: "page=1&size=5" },
+});
+
+export const page = html`<ds-data-views .provider=${provider}>
+  <ds-data-views-saved-views></ds-data-views-saved-views>
+  <ds-data-views-search label="Search machines"></ds-data-views-search>
+  <ds-data-views-filters></ds-data-views-filters>
+  <ds-data-views-table
+    label="Machines"
+    selectable
+    .columns=${columns}
+    .getRowLabel=${nameMachine}
+  ></ds-data-views-table>
+  <ds-data-views-pagination .sizes=${[5, 10, 25]}></ds-data-views-pagination>
+  <ds-data-views-action-bar></ds-data-views-action-bar>
+</ds-data-views>`;
+```
+
+The collection is declared beside the records, once, in a module the screen imports:
+
+```ts
+import { createCollection } from "@canonical/dataviews-core";
+
+export type Machine = {
+  readonly id: string;
+  readonly name: string;
+  readonly status: "running" | "failed" | "pending";
+  readonly cores: number;
+  readonly owner: string;
+};
+
+// Every field and its kind: the kind decides which filter a field offers —
+// text is filtered by what it contains — and how the rows order by it. The
+// identity is what the selection and every row key hold; the record type is
+// inferred from it.
+export const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  fields: [
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "owner", kind: "text", label: "Owner" },
+  ],
+});
+```
+
+The filters and the table's sortable columns offer nothing the source did not declare it can execute — the provider reads the source's capabilities once, a `sortable` column on a field the source cannot order is a plain heading, and a command outside them is refused at the boundary and moves nothing. Leave `navigation` out and the query lives in the provider alone; leave `views` out and the collection has no saved views; leave `persistor` out and the arrangement — column widths, order and visibility — lives in memory for the session.
+
+<Canvas of={Stories.ConnectedParts} sourceState="none" />
+
+## One wrapper for every table
+
+A function that returns a template sets the column settings and the page sizes once:
+
+```ts
+import type { DataViewsTableProps } from "@canonical/dataviews-lit";
+// A table with `settings` draws the menu itself, once its entry is imported.
+import "@canonical/dataviews-lit/DataTableSettingsMenu";
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html, type TemplateResult } from "lit";
+
+const SIZES = [25, 50, 100];
+
+type AppTable = Pick<
+  DataViewsTableProps,
+  "columns" | "label" | "selectable" | "getRowLabel"
+> & {
+  /** What the table's settings are kept under. */
+  readonly id: string;
+};
+
+/** Every table in the app: column settings in its header, its pages beneath. */
+export const renderAppTable = ({
+  id,
+  columns,
+  label,
+  selectable = false,
+  getRowLabel,
+}: AppTable): TemplateResult =>
+  html`<ds-data-views-table
+      id=${id}
+      label=${label}
+      ?selectable=${selectable}
+      settings
+      .columns=${columns}
+      .getRowLabel=${getRowLabel}
+    ></ds-data-views-table>
+    <ds-data-views-pagination .sizes=${SIZES}></ds-data-views-pagination>`;
+```
+
+Call it in the template of a page, inside a `ds-data-views`: `${renderAppTable({ id: "machines", label: "Machines", columns })}`. The page then finds its table where it wrote it, and its own styles reach the element.
+
+## Your own words
+
+`messages` over English; a `DataViewsMessages` record names every message.
+
+```ts
+import type {
+  AnyDataViewsProvider,
+  DataViewsMessages,
+} from "@canonical/dataviews-core";
+import type { DeclaredColumns } from "@canonical/dataviews-lit";
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html, type TemplateResult } from "lit";
+import type { Machine } from "./machines.js";
+
+// At module scope: the root holds its words while the record is the same.
+const FRENCH: Partial<DataViewsMessages> = {
+  search: "Rechercher",
+  rowsShown: ({ first, shown, total }) => {
+    const range = shown === 0 ? "0" : `${first}–${first + shown - 1}`;
+    if (total.kind === "unknown") return `Lignes ${range}`;
+    const bound = total.kind === "at-least" ? "au moins " : "";
+    return `Lignes ${range} sur ${bound}${total.value}`;
+  },
+};
+
+// One namer for each locale, at module scope too.
+const nameMachine = (machine: Machine) => machine.name;
+const nameMachineInFrench = (machine: Machine) => `machine ${machine.name}`;
+
+export const renderMachines = (
+  provider: AnyDataViewsProvider,
+  columns: DeclaredColumns<Machine>,
+  locale: string,
+): TemplateResult =>
+  html`<ds-data-views
+    .provider=${provider}
+    .messages=${locale === "fr" ? FRENCH : undefined}
+  >
+    <ds-data-views-table
+      label="Machines"
+      selectable
+      .columns=${columns}
+      .getRowLabel=${locale === "fr" ? nameMachineInFrench : nameMachine}
+    ></ds-data-views-table>
+  </ds-data-views>`;
+```
+
+- The parts take the root's words. A table inside a root is given no `messages` of its own: it would ignore them.
+- `messages` and `getRowLabel` are compared by identity. One written inline is new at every drawing of the page, and draws the parts that read it again.
+
+## Keeping the query in the URL
+
+Over a navigation adapter, the URL is the query's other home. The provider owns the loop: every edit the search and the filters make writes the canonical query to the URL, and back, forward or a pasted URL is adopted — one authority, with nothing to wire. A clause the grammar, the collection or the source refuses is left out of the adopted query and kept in the URL, with its reasons and codes published as `refused` on the query state (`provider.store.query.state`), and the filters list each one under "Not applied from the link". A refused filter or search would have narrowed the result, so nothing runs while it stands: the table says "This link could not be followed", with the reason, and the filters offer a Clear for it — a link to the URL without it before scripts run. A refused sort, page or view falls back to its default and is listed only.
+
+A link can AND several restrictions on one field, `tags=ex-gpu&tags__isAny__1=ex-nvme`, and `provider.store.query.clear(paths)` empties the filter or the search in one transition.
+
+History follows the transition. A search replaces the entry, so typing never floods history; a filter, a sort, a page move and a saved view opened each push one, so Back returns from them one step at a time; adopting the URL writes nothing back, and a respelling of a URL that is already the query replaces. `history` on the provider config changes that — one mode for every transition, or overrides per transition:
+
+```ts
+createDataViewsProvider({
+  collection: machineCollection,
+  source,
+  navigation: createWindowNavigation({ platform }),
+  // Every filter keystroke is a step of its own here; make edits replace.
+  history: { filter: "replace" },
+});
+```
+
+## Before any script runs
+
+The search, the filters and the pagination bar are real HTML first. The search and the filters are GET forms whose controls are named as the URL spells their clauses — `q`, `status`, `cores__gte` — with a number bound a native number input carrying the schema's `min` and `max`; every page the bar can reach is a link the same encoder spelled; and the page size and the page select each sit in a GET form. Each form also carries the rest of the applied query hidden, so a submission lands on the destination the provider would have written. Once scripts run the parts intercept a click or a submission and apply the same command in place, the baseline's submit controls are hidden with `@media (scripting: enabled)`, and controls only a script can drive — the clear buttons, page controls with no location to lead to — appear.
+
+A server draws the page from the request's URL. It gives the provider `createRequestNavigation({ url })` over that URL, which the provider reads when it is built, and renders. A source that already holds the page — the array source, or a query client or a Relay store its rows were loaded into — has it published by then, so the markup carries the rows, the ordering and the page the URL asks for, and the forms and links are the ones the browser would have built. Nothing is subscribed. A source that holds nothing is asked for nothing on the server: the table says it is loading, and the browser asks for the page once it has drawn.
+
+One module holds the page, and both sides draw it. An element the server drew has its markup and none of its properties. So the page writes `defer-hydration` on each element, which keeps it from starting until the browser has handed it its provider and columns:
+
+```ts
+// page.ts
+import {
+  type AnyDataViewsProvider,
+  createArraySource,
+  type InitialState,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsFilters";
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsSearch";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html, type TemplateResult } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "cores", sortable: true },
+  ],
+});
+
+const SIZES = [5, 10, 25];
+
+/** The query the page starts on where its address carries none. */
+export const initialState: InitialState = { query: "page=1&size=5" };
+
+export const source = createArraySource({
+  rows: machines,
+  collection: machineCollection,
+  searchFields: ["name", "owner"],
+});
+
+export const renderMachinesPage = (
+  provider: AnyDataViewsProvider,
+): TemplateResult =>
+  html`<ds-data-views defer-hydration .provider=${provider}>
+    <ds-data-views-search
+      defer-hydration
+      label="Search machines"
+    ></ds-data-views-search>
+    <ds-data-views-filters defer-hydration></ds-data-views-filters>
+    <ds-data-views-table
+      defer-hydration
+      label="Machines"
+      .columns=${columns}
+    ></ds-data-views-table>
+    <ds-data-views-pagination
+      defer-hydration
+      .sizes=${SIZES}
+    ></ds-data-views-pagination>
+  </ds-data-views>`;
+```
+
+On the server, `connectDataViews` is called once, at start-up: it lets each element find the root around it. For each request, the provider reads the request's URL and publishes the page its source holds. The initial state goes into the page as JSON beside the markup, with `<` escaped, so that no text in it can end the script element:
+
+```ts
+// server.ts
+import {
+  createDataViewsProvider,
+  createRequestNavigation,
+} from "@canonical/dataviews-core";
+import { connectDataViews } from "@canonical/dataviews-lit/server";
+import { render } from "@lit-labs/ssr";
+import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
+import { machineCollection } from "./machines.js";
+import { initialState, renderMachinesPage, source } from "./page.js";
+
+connectDataViews();
+
+/** The page's markup for one request, by its URL. */
+export function drawMachines(url: string): string {
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source,
+    navigation: createRequestNavigation({ url }),
+    initialState,
+  });
+  const markup = collectResultSync(render(renderMachinesPage(provider)));
+  const handoff = JSON.stringify(initialState).replaceAll("<", "\\u003c");
+  return `<div id="machines">${markup}</div>
+<script type="application/json" id="machines-state">${handoff}</script>`;
+}
+```
+
+`collectResultSync` is enough, because the page is published as the provider is built.
+
+In the browser, once, a provider takes the same initial state, reads the query from the page's own URL and publishes the page its source holds, so that the first drawing is what the server drew. Load Lit's support for hydration before anything that loads Lit. Then `hydrate` sets each property over the server's markup, and an element starts as its `defer-hydration` goes:
+
+```ts
+// client.ts
+import "@lit-labs/ssr-client/lit-element-hydrate-support.js";
+import {
+  createDataViewsProvider,
+  createWindowNavigation,
+} from "@canonical/dataviews-core";
+import { hydrate } from "@lit-labs/ssr-client";
+import { machineCollection } from "./machines.js";
+
+const { renderMachinesPage, source } = await import("./page.js");
+
+const embedded = document.getElementById("machines-state")?.textContent;
+const container = document.getElementById("machines");
+if (embedded != null && container !== null) {
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source,
+    navigation: createWindowNavigation(),
+    initialState: JSON.parse(embedded),
+  });
+  hydrate(renderMachinesPage(provider), container);
+  for (const element of container.querySelectorAll("[defer-hydration]")) {
+    element.removeAttribute("defer-hydration");
+  }
+}
+```
+
+Rows never travel in the handoff. The first drawing in the browser matches the server's only when its source holds the page as well — the array source over rows the page already has, or a source whose `readDelivery` answers from a cache the server's rows were handed to. A source that has to fetch in the browser says it is loading in that first drawing. Lit then finds another structure than the server's, and throws: hand that source's cache the page's rows beside the handoff, or draw the collection in the browser alone. Where only an attribute differs Lit says nothing, and leaves the server's.
+
+Two cases have a shorter way. Where your framework loads the page itself, in a route's loader, hand its answer to `createLoadedSource({ loaded, capabilities, reload })` on both sides: `loaded` is the query asked and its page, plain data the framework already carries to the browser, so both sides draw it with no request. And where the server knows the viewer's columns, as from a cookie, put them in `initialState.preferences`: both sides draw them, and the table does not move as scripts start.
+
+The same initial state puts a collection back on the query an application left: keep `provider.store.readSnapshot()`, the query as canonical text and never the selection or the arrangement, pass it as `initialState`, and the provider starts from that query.
+
+`createWindowNavigation`, `createRequestNavigation` and `createMemoryNavigation` come from `@canonical/dataviews-core`. The window adapter takes your router's platform surface as `platform` — anything with `getLocation`, `navigate` and `subscribe` — and without one it stands on the browser's own address. A provider given no `navigation` keeps its query in `createMemoryNavigation`, with a Back and Forward of its own and no address, so no link or GET form is drawn before scripts run. On a server, `createRequestNavigation({ url })` stands on the request and spells its links.
+
+The story below arrives on a URL carrying `status=failed`. The URL wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. The story then adds running ones in the filters, which writes the query back. It uses a memory adapter, so the story never moves this page's own address.
+
+<Canvas of={Stories.QueryInTheUrl} sourceState="none" />
+
+## Start over
+
+`new DataViewsResetController(this, () => store, () => config)` gives an element `resettable`, `reset` and `href`: whether a reset would change anything, the reset, and the adapter's href of the query it lands on. It draws the element again when one of the two readings changes. A bare reset, with no config, is collection-wide: the query lands on the initial state, the viewer's preferences at the target in force clear, the selection empties and the generation ends. It ends the generation even while `resettable` is false.
+
+This button keeps its place, and the focus on it, while there is nothing to reset:
+
+<Source code={spellPublicImports(startOverSource)} language="ts" />
+
+It draws in the page's own tree and not in a shadow root, so the page's styles reach its button. The page hands it the store: `<docs-start-over .store=${provider.store}></docs-start-over>`.
+
+<Canvas of={Stories.StartingOver} sourceState="none" />
+
+An element inside a root reads the store from its scope instead. `href` is null in memory, and where `at` leaves the query out, so this one draws a link only where it leads somewhere, and works before scripts run:
+
+```ts
+import {
+  DataViewsController,
+  DataViewsResetController,
+} from "@canonical/dataviews-lit";
+import { html, LitElement, nothing } from "lit";
+import { machineCollection } from "./machines.js";
+
+/** Clears the query, and leaves the arrangement as it is. */
+class ClearQuery extends LitElement {
+  private readonly dataViews = new DataViewsController(this, machineCollection);
+  private readonly query = new DataViewsResetController(
+    this,
+    () => this.dataViews.scope?.store,
+    () => ({ at: "query" }),
+  );
+
+  protected override shouldUpdate(): boolean {
+    return this.dataViews.scope !== undefined;
+  }
+
+  protected override render() {
+    const { href, reset, resettable } = this.query;
+    if (!resettable) return nothing;
+    const run = (event: MouseEvent) => {
+      // A press meant for another tab or window is the browser's.
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      reset();
+    };
+    return href === null
+      ? html`<button type="button" @click=${reset}>Clear</button>`
+      : html`<a href=${href} @click=${run}>Clear</a>`;
+  }
+}
+
+customElements.define("app-clear-query", ClearQuery);
+```
+
+The store and the config are functions, read on every update. The config may be written inline, as here: what it says is compared, never the object.

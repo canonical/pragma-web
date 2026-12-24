@@ -22,7 +22,9 @@ export {
   startScripts,
 } from "./mountScenario.js";
 export { default as readMarkup } from "./readMarkup.js";
+export { default as renderGuidePage } from "./renderGuidePage.js";
 export { default as renderOnServer } from "./renderOnServer.js";
 export type { PageSetup } from "./renderPage.js";
 export { default as renderPage } from "./renderPage.js";
 export { default as renderPrototypesPage } from "./renderPrototypesPage.js";
+export { default as settlePage } from "./settlePage.js";

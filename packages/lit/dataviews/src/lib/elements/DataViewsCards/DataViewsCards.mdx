@@ -1,0 +1,112 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsCards.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-cards recipes
+
+`ds-data-views-cards` is a prototype. No entry of the package exports or registers it: a story imports it from its own folder, `src/lib/elements/DataViewsCards`. It may change, or be withdrawn.
+
+It shows the records of the page as cards: one card per record, headed and named by one column, with the other columns listed beneath it. The cards form a list a reader moves through in order. The element takes a `provider`, or reads the `ds-data-views` around it when it is given none.
+
+## Columns and the title
+
+The cards take the list `createColumns` returned, itself and no copy, as a table does. A table's columns can be given to cards as they are: each has an `id`, the record's `field` it shows and, where it needs one, its own `cell`. The field's `label` heads it; a `header` replaces that heading.
+
+`title-column` names, by its `id`, the column that heads each card. A column's `id` is its field unless it declares another. That column names the card for assistive technology, and names the card's checkbox, so pick one that tells one record from another. An element's own `title` is the browser's tooltip, which is why this attribute has a longer name. `getRowLabel` can give the card another name than its title's text.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// A prototype in src/lib/elements/DataViewsCards: no entry of the package exports it.
+import "./DataViewsCards/index.js";
+import { html } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "region" },
+    { field: "cores" },
+  ],
+});
+
+// Built once: the cards observe it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({ rows: machines, collection: machineCollection }),
+});
+
+export const page = html`<ds-data-views-cards
+  .provider=${provider}
+  .columns=${columns}
+  title-column="name"
+  label="Machines"
+></ds-data-views-cards>`;
+```
+
+The cards throw as they draw without a `label`, with a `title-column` that names no column, and over columns `createColumns` did not make or declared for another collection.
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+A column's own `cell` draws on a card as in a table's cell, handed its typed value and record.
+
+<Canvas of={Stories.CustomCell} sourceState="none" />
+
+## Selecting cards
+
+With `selectable`, each card carries a checkbox with the card's name, and one checkbox above the cards selects every card on the page or clears them, showing a mixed state while only some are selected. The selection is the provider's, so a record selected on a card is selected in every table on the same provider, and a selection made on another page is left alone.
+
+<Canvas of={Stories.Selectable} sourceState="none" />
+
+## Status
+
+The cards show the core's status as the table does. While nothing has arrived they say they are loading; when a request fails or there is nothing to show, they say why in a polite status; and cards that no longer answer the current query stay in view beneath a status that says so.
+
+<Canvas of={Stories.Loading} sourceState="none" />
+
+<Canvas of={Stories.Failed} sourceState="none" />
+
+## Ordering and paging
+
+The cards show nothing of the ordering or the paging themselves. Place `ds-data-views-sort-panel` and `ds-data-views-pagination` beside the cards in the same root: the panel orders them and the bar pages them, as they would a table.
+
+<Canvas of={Stories.SortedAndPaged} sourceState="none" />
+
+## A table or cards
+
+Give a table and cards to `ds-renderer-switch`, another prototype, inside one root, and the reader chooses between them with the buttons under the renderers, at the inline end: one button per renderer, the chosen one pressed. Both read one query, one page and one selection.
+
+`.renderers` is a list of `{ id, label, content }`, where `content` is a template. The switch draws the chosen one in its own shadow root. An element brings its own stylesheets there; plain markup of the page finds none of the page's rules.
+
+<Canvas of={Stories.TableOrCards} sourceState="none" />
+
+## Without scripting
+
+The server draws the cards of the URL's query as plain list markup, with native checkboxes, disabled until scripts run, and real links in any cell that draws one. Ordering and paging keep the sort panel's and the pagination bar's own baselines. Nothing about a card needs scripts to be read.
+
+## The layout is provisional
+
+The cards arrange themselves, in as many columns as fit, and need no grid of the page's. Their rules are in `provisional.css`, beside the element. No class of the page reaches inside a shadow root, and the design system's card and its group have no shared stylesheet yet. Until they have, these rules stand in for both, and the cards look simpler than the design system's.
+
+## What the prototype leaves out
+
+No image on a card, since no field kind names one; no menu on a card; no hiding or reordering of a card's columns, as a table's settings do; no virtualization, so every card on the page is drawn; and no design of its own. The package's README lists what each prototype needs before it can be exported.
+
+## Provisional coverage
+
+These notes are provisional, recorded for a prototype and judged again when data cards are designed.
+
+| Surface | Principal criteria | Behaviour today |
+|---|---|---|
+| List of cards | 1.3.1, 1.3.2, 2.4.3, 4.1.2 | A region named by `label` holding a list; one list item per record in result order; no grid role and no roving focus, so Tab moves through each card's controls in order |
+| Card | 1.3.1, 2.4.6, 4.1.2 | A list item named by its title column, or by `getRowLabel`; the other columns as a description list, each value under its heading |
+| Card checkbox | 1.3.1, 2.1.1, 4.1.2 | A native checkbox named "Select" and the card's name; its state agrees with the provider's selection, shared with every table on the provider |
+| Select all displayed machines | 1.3.1, 2.1.1, 4.1.2 | A native labelled checkbox; checked only when every card on the page is selected, mixed when some are; acts on the page's records alone |
+| Status of the cards | 1.3.1, 4.1.3 | The core's status above the cards: a settled outcome announced once, politely; a passing state silent; never an empty list claimed as no results while the source has not answered |
+| Custom cells on a card | 1.1.1, 2.4.4, 4.1.2 | A column's own cell is handed what a table cell hands it; its content is the cell's own to make accessible |

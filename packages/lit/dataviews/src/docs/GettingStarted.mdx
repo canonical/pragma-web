@@ -1,0 +1,101 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as RootStories from "../lib/elements/DataViews/DataViews.stories";
+
+<Meta title="Documentation/Getting started" tags={["experimental"]} />
+
+# Getting started
+
+## Installation
+
+The package is private while the binding is being finished: until it is published, this line finds nothing.
+
+```bash
+bun add @canonical/dataviews-lit @canonical/dataviews-core lit
+bun add @canonical/styles @canonical/styles-ds-global @canonical/styles-ds-global-form
+```
+
+## Styles
+
+Each element draws in a shadow root and brings its own stylesheets, so the page loads no stylesheet of this package. The design system's tokens are inherited into a shadow root from the page. So the page loads them, and the sheets of the parts that declare tokens of their own:
+
+```css
+@import url("@canonical/styles");
+@import url("@canonical/styles-ds-global/component/Button/styles.css");
+@import url("@canonical/styles-ds-global/component/Icon/styles.css");
+@import url("@canonical/styles-ds-global/component/Tooltip/styles.css");
+@import url("@canonical/styles-ds-global-form/frame.css");
+```
+
+The icons are those of `@canonical/ds-assets`, which the page serves at `/icons`. The table expects the `.app` context of `@canonical/styles`: place it inside an element with the `.app` class.
+
+## A first DataViews
+
+Declare the collection once, at module scope. A field's `label` heads its column, and is what filters, the sort panel and announcements say. Import the entry of each element the page places, which registers its tag. Build the provider once, over the collection and a source. Hand it to `ds-data-views`, and place the parts inside.
+
+```ts
+import {
+  createArraySource,
+  createCollection,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// An element is registered, and its tag typed, by importing its entry.
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsQueryBar";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html, render } from "lit";
+
+type Machine = { readonly id: string; readonly hostname: string; readonly status: string };
+
+export const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  fields: [
+    { field: "hostname", kind: "text", label: "Host" },
+    { field: "status", kind: "choices", label: "Status", options: ["deployed", "ready", "broken"] },
+  ],
+});
+
+// At module scope: a new list on every drawing would draw the table again.
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [{ field: "hostname" }, { field: "status" }],
+});
+
+/** Draws the page. Called once: it builds the page's one provider. */
+export function drawMachines(machines: readonly Machine[], container: HTMLElement): void {
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({
+      rows: machines,
+      collection: machineCollection,
+      searchFields: ["hostname"],
+    }),
+  });
+  render(
+    html`<ds-data-views .provider=${provider}>
+      <ds-data-views-query-bar></ds-data-views-query-bar>
+      <ds-data-views-table .columns=${columns} label="Machines"></ds-data-views-table>
+      <ds-data-views-pagination label="Machines pagination"></ds-data-views-pagination>
+    </ds-data-views>`,
+    container,
+  );
+}
+```
+
+A `.` before a name sets a property, for what is not text: the provider and the columns. No template checks what a property is given. An element given something it cannot draw, such as columns `createColumns` did not make, throws as it draws.
+
+In an element of your own, hold the provider in a field of the class and never build it in `render`: a new provider starts over, with another query, page and selection.
+
+The root draws a slot for its parts, and one polite live region after them that says what their commands did. The region is in the root's shadow root, and nothing of it shows on screen. A second root over the same provider has its own.
+
+The table and its pagination, under one root:
+
+<Canvas of={RootStories.Default} />
+
+## Next
+
+- **Guides / Composition** shows the connected parts in one root.
+- **Guides / Recipes** covers a whole screen, the query in the URL, and the page before any script runs.
+- **Data sources** covers a REST API and a GraphQL API.
+- **Messages and internationalization** covers the words the parts speak.

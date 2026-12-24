@@ -1,0 +1,231 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import spellPublicImports from "../../../storybook/spellPublicImports";
+import * as Stories from "./BuildARenderer.stories";
+import connectedSource from "./common/ConnectedRecordList.ts?raw";
+import observeSource from "./common/ObserveController.ts?raw";
+import plainListSource from "./common/PlainList.ts?raw";
+import recordListSource from "./common/RecordList.ts?raw";
+import listStatusSource from "./common/renderListStatus.ts?raw";
+import recordItemSource from "./common/renderRecordItem.ts?raw";
+import scopedSource from "./common/ScopedRecordList.ts?raw";
+import statusListSource from "./common/StatusList.ts?raw";
+import scopedStyles from "./common/styles.css?raw";
+import listTypes from "./common/types.ts?raw";
+
+<Meta title="Documentation/Guides/Build your own renderer" tags={["experimental"]} />
+
+# Build your own renderer
+
+A renderer draws the rows of a DataViews provider. `ds-data-views-table` is one, and so are the prototype cards and charts. They do not fetch, sort or page. The provider does that, and the renderer draws what the provider publishes and sends it the reader's commands.
+
+This page builds a renderer of your own, a list, in four steps:
+
+1. a plain list of the rows on the page;
+2. the same list with the core's status: loading, failed, empty, no match;
+3. a checkbox per record, a sort, and the source's refusals;
+4. a standalone list that takes a provider, and a connected twin that reads the `ds-data-views` around it.
+
+The code shown here is the code in `src/docs/guides/BuildARenderer/common`. It compiles and is tested with the package. The files are shown with their imports as an application writes them, from `@canonical/dataviews-lit` and `@canonical/dataviews-core`, and stand beside one another in one folder. The package exports none of them: their tags start with `docs-`, and yours have a name of your own.
+
+## What a renderer reads
+
+A provider, made by `createDataViewsProvider`, carries a store of channels and commands. A channel holds one immutable value and tells its subscribers when it changes. A renderer reads these:
+
+- `provider.store.query.state`: the query in force, its `slice` and `window`.
+- `provider.store.result.state`: the result, the row model of the current page (`rows`, with `entries`, `ids` and `findRecord(id)`), and whether a request is in flight (`pendingRequestId`).
+- `provider.store.selection.state`: the selection. `provider.store.selection` edits it with `toggle`, `set`, `add`, `remove` and `clear`.
+- `provider.capabilities`: what the source declares it can do, such as `capabilities.sort.fields`.
+- Commands on `provider.store.query`, such as `setSort`, `setSearch` and `navigateWindow`. Each returns the source's refusals, and an empty list means the command applied.
+
+Three names from `@canonical/dataviews-lit` read them in Lit:
+
+- `new DataViewsValueController(this, () => channel)` holds the channel's `value`, and draws the element again when it changes. Pass `{ select }` as the third argument to draw again only when one part of the value changes. The function is read on every update, so it may read a property of the element, and may return `undefined` until there is a channel.
+- `observe(channel, select)` is a directive. It binds one place of a template to a channel: a change writes that place, and draws no element again.
+- `new DataViewsController(this, collection)` holds the `scope` of the `ds-data-views` around the element: the provider's collection, capabilities, store and commands, less `observe`. It throws inside a root whose provider was built over another collection.
+
+The entry `@canonical/dataviews-core/bindings` holds what the package's renderers share, so that every renderer gives the same answer for the same state. This tutorial uses seven of its names, and the types that go with them:
+
+| Name | What it does |
+| --- | --- |
+| `resolveDisplayStatus(query, result)` | The status a renderer shows, or `null` when the rows speak for themselves. |
+| `listDisplayEntries({ rowIds, status })` | The entries a renderer draws, in order: the status first, if any, then one entry per row the status keeps. |
+| `DISPLAY_STATUS_PHASES` | Whether each status is `terminal` (a settled outcome) or `transient` (a passing state). |
+| `createRowScopes({ result, selection, fields })` | One set of channels per row, so a change to one row is written in that row alone. |
+| `resolveMessages(messages)` | The words a renderer says: English, with the application's messages over it. |
+| `resolveLabels(collection, labels)` | The names a renderer gives the data, and its records' `noun`. |
+| `isDataViewsProvider(value)` | Whether a value is a provider made by `createDataViewsProvider`. |
+
+The bindings entry is for code that binds DataViews to a UI, as a renderer does. An application screen that only places parts does not need it.
+
+## Standalone and connected
+
+A renderer reaches its provider in one of two ways. The **standalone** form takes `provider` as a property and never reads the page around it, so it behaves the same alone as inside a root. The **connected** twin takes the same properties less `provider`, and reads the enclosing `ds-data-views`. `ds-data-views-table` does both: it reads the root unless it is given a `provider`. Step 4 builds the two as a pair.
+
+## Step 1: a plain list
+
+The smallest renderer observes the provider and lists its rows.
+
+<Source code={spellPublicImports(plainListSource)} language="ts" />
+
+The properties of every list on this page are in one file, `types.ts`. The first type is this step's; the others belong to the steps below:
+
+<Source code={spellPublicImports(listTypes)} language="ts" />
+
+A page places the list as it places any element, and hands it what is not text with a `.` before the name. Here `provider` is one `createDataViewsProvider` made:
+
+```ts
+import { html } from "lit";
+import type { Machine } from "./machines.js";
+import "./PlainList.js";
+
+export const page = html`<docs-plain-list
+  label="Machines"
+  .provider=${provider}
+  .nameRecord=${(machine: Machine) => machine.name}
+></docs-plain-list>`;
+```
+
+An element does not know the type of its records, because no template checks the type of a property. So `provider` is an `AnyDataViewsProvider`, which every provider is, and the page annotates the parameter of `nameRecord`. The one cast, `record as never`, is where the list calls it.
+
+`shouldUpdate` makes the list wait until the page has set both. An element whose properties arrive late then draws nothing, and leaves the markup a server sent as it is.
+
+The `result` controller draws the list each time the result changes. `repeat` keys each item by the row's identity, never by its position: sorting and paging move records between positions.
+
+### Observing the provider
+
+`provider.observe()` starts the provider: the first observer runs the source and the ports, such as the navigation adapter. It returns the function that stops observing. Observing is counted: two renderers on one provider share one source, and the source stops when the last one leaves the page.
+
+A `ds-data-views` observes its provider for the parts inside it. An element outside every root does it itself, with a small controller:
+
+<Source code={spellPublicImports(observeSource)} language="ts" />
+
+- It observes after the first drawing, never in `connectedCallback`, which runs before it. Over a server's page the first drawing must be the one the server sent, and observing can change what is drawn.
+- `await this.host.updateComplete` waits for the end of the drawing, still before the browser paints. Observing can publish at once, and a change published during an update would ask for another in the middle of it.
+- It observes again when the element is put back in the page, and follows another provider after the drawing that shows it.
+- A server connects no element and runs none of these methods, so a server render starts nothing.
+
+<Canvas of={Stories.APlainList} sourceState="none" />
+
+On a server, build the provider over the request's URL and render the page with `@lit-labs/ssr`. The provider shows the page its source already holds as soon as it is built, as `createArraySource` always does, so the server's markup lists the rows. The recipe is on the **Documentation / Guides / Recipes** page, under "Before any script runs".
+
+## Step 2: the status
+
+Before the first page arrives, the plain list is empty. It is also empty when the source fails, when the collection holds nothing, and when the query matches nothing. A reader cannot tell these apart. The core can: `resolveDisplayStatus(query, result)`, given the query and the result states, returns one of these statuses, or `null` when the rows speak for themselves.
+
+| Status | When | Rows | Phase | English message |
+| --- | --- | --- | --- | --- |
+| `pending` | Nothing that answers the query has arrived yet. | replaced | transient | `statusPending` |
+| `failed` | The source failed, and there are no rows to keep. | replaced | terminal | `statusFailed({ reason, noun })` |
+| `refused` | The query was refused: a link's clause that would have narrowed it, or a query the source cannot run. Nothing ran. Rows already shown are kept as `stale` instead. | replaced | terminal | `statusRefused(reason)` |
+| `refresh-failed` | A refresh failed. The rows shown still answer the query. | kept | terminal | `statusRefreshFailed({ reason, noun })` |
+| `stale` | The current query failed. The rows shown answer an earlier one. | kept | terminal | `statusStale({ reason, noun })` |
+| `no-access` | The source forbids the request. Every row is withdrawn, even rows kept from before. | replaced | terminal | `statusNoAccess({ noun })` |
+| `no-data` | The query has no filter or search, and the collection is empty. | replaced | terminal | `statusNoData` |
+| `no-results` | A filter or a search matches nothing. | replaced | terminal | `statusNoResults({ noun })` |
+
+`listDisplayEntries` applies the "Rows" column for you. It returns a `status` entry first, when there is a status, then a `record` entry for each row the status keeps. Each entry has an `id` that is unique across kinds.
+
+The phase says what to announce. A terminal status is a settled outcome, so the list draws it with `role="status"`, which a screen reader reads politely. A transient status is shown and not announced: what arrives after it speaks for itself. While a request is in flight, the list sets `aria-busy`.
+
+The status line is a function that returns a template. It keeps no state, so it needs no element of its own:
+
+<Source code={spellPublicImports(listStatusSource)} language="ts" />
+
+<Source code={spellPublicImports(statusListSource)} language="ts" />
+
+Every word comes from `messages`: `resolveMessages` puts the application's messages over English, so a list given none speaks English. It builds the whole record on each call, so `willUpdate` calls it only when `messages` has changed. The **Documentation / Messages and internationalization** page covers the messages.
+
+<Canvas of={Stories.StatusLoading} sourceState="none" />
+
+<Canvas of={Stories.StatusFailed} sourceState="none" />
+
+<Canvas of={Stories.StatusNoData} sourceState="none" />
+
+<Canvas of={Stories.StatusNoMatch} sourceState="none" />
+
+## Step 3: selection, sort and refusals
+
+### One scope per row
+
+With a checkbox on each item, a list that read the selection would be drawn again for every record selected. `createRowScopes` gives each row its own channels instead:
+
+- `ids`: the identities of the rows on the page, in order;
+- `readRow(id)`: one row's channels, `record`, `fields` and `selected`. It throws for an identity that is not on the page.
+
+Build the scopes over `provider.store.result.state` and `provider.store.selection.state`, once for each store, and call `scopes.observe()` as you observe the provider, once the list has drawn. Building subscribes to nothing; only `observe()` does. `fields` names the fields whose channels each row carries. This list reads whole records, so it names none.
+
+Each item binds its places to its own row with the `observe` directive. Selecting a record writes one checkbox, and the list is not drawn again:
+
+<Source code={spellPublicImports(recordItemSource)} language="ts" />
+
+The item is a function that returns a template, and not an element: a list holds `li` elements, and a custom element between `ul` and `li` breaks it.
+
+### Selection
+
+The checkbox calls `selection.toggle(id)`. The selection belongs to the provider, so every renderer on the provider shows the same selection: a record selected here is selected in a `ds-data-views-table` over the same provider. The checkbox is named with the `selectRow` message and the record's name.
+
+The browser moves a checkbox by itself as it is pressed. So the listener then writes what the selection holds, and the two cannot come apart.
+
+### Sort and refusals
+
+Offer only what the source declares. `provider.capabilities.sort.fields` lists the fields the source can order by, and `capabilities.sort.terms` how many terms it takes at once. The list offers its sort only when the field is in `fields`.
+
+A command can still be refused. `provider.store.query.setSort(terms)` returns a list of refusals. An empty list means the ordering applied. A refused command changes nothing: the query, the rows and the URL stay as they were. Each refusal has a `part`, a machine-readable `code`, and a `reason` to show the reader. The list shows every reason with the `sortRefused` message, in an element with `role="status"`, so the reader hears why nothing moved.
+
+The ordering in force is the query state's `slice.sort`. The list reads it to mark the pressed button.
+
+### Before scripts run
+
+The server's markup and a browser without scripts see the list and its status. A checkbox or a button does nothing without scripts, so the list draws them only once scripts run. `scripted` is false on the server and in the first drawing, which must match the server's. `firstUpdated` runs in a browser only, and turns it true once that drawing has ended.
+
+The package's own parts work before scripts run: the search and the filters are GET forms, and, where the navigation adapter spells hrefs, the pagination bar's pages are links. Place `ds-data-views-search` and `ds-data-views-pagination` beside your renderer, give the provider a navigation adapter with `spellHref`, and the page can be searched and paged without scripts.
+
+The body of the list, with all of step 3:
+
+<Source code={spellPublicImports(scopedSource)} language="ts" />
+
+The body is a class that the two lists of step 4 extend, and not an element inside them: each list then has one shadow root and one first drawing. The class leaves one thing open, its `scope`, and does not observe a provider. `RecordListScope` names the members it reads: `collection`, `store` and `capabilities`. A provider has them, and so does the scope of `DataViewsController`.
+
+The list draws in a shadow root, where no stylesheet of the page reaches it. Text inside it still inherits the page's font and colour, but a button takes neither. A small sheet of the list's own gives its buttons the page's font, and leaves room between the checkboxes. The buttons keep the browser's colours, whose text and background go together. `styles.css?inline` is Vite's way to read a stylesheet as text:
+
+<Source code={scopedStyles} language="css" />
+
+<Canvas of={Stories.SelectionAndSort} sourceState="none" />
+
+This source refuses every ordering:
+
+<Canvas of={Stories.SortRefused} sourceState="none" />
+
+## Step 4: the standalone list and its connected twin
+
+The standalone list takes a provider, checks it, observes it for as long as it is in the page, and gives it to the body as its scope:
+
+<Source code={spellPublicImports(recordListSource)} language="ts" />
+
+The connected twin gives the body the root's scope instead. It does not observe the provider: the root does, for as long as it is in the page.
+
+<Source code={spellPublicImports(connectedSource)} language="ts" />
+
+The twin names its collection in its own module, and takes none as a property. `DataViewsController` needs the collection as the element is constructed, before a page can set any property. It is the witness that types the scope, compared by identity with the collection of the root's provider. An element of an application is written for one collection, so this costs it nothing.
+
+Outside every root the twin does not throw in a browser, because a root can still be defined later. Its scope stays `undefined`, it draws nothing, and it says so once in the console. On a server it throws. There, call `connectDataViews()` from `@canonical/dataviews-lit/server` once at start-up, and the twin finds the root around it.
+
+Two things the package's own connected parts read from the root are not public: the root's words with its labels, and its announcer. So:
+
+- Pass the same `messages` and `labels` to your connected renderer as to the root. Hold the record at module scope, so its identity stays the same.
+- Say an outcome where it happens, as the list says a refused sort in its own `role="status"` element. The root's live region carries only what its own parts say.
+
+Here the twin sits in a root beside `ds-data-views-table`. The search and the pagination move both. A record selected in one is selected in the other.
+
+<Canvas of={Stories.ConnectedTwin} sourceState="none" />
+
+## Checklist
+
+- The standalone form takes `provider` and observes it once it has drawn, until it leaves the page. The connected twin reads the root and does not observe.
+- `shouldUpdate` waits for the provider or the scope, so a server's markup is not taken over too early.
+- The status comes from `resolveDisplayStatus`, and what to draw from `listDisplayEntries`. A terminal status has `role="status"`; a transient one is not announced.
+- Items are keyed by identity with `repeat`, never by position.
+- Row channels come from `createRowScopes`, observed once the list has drawn, and each item follows its own with `observe`.
+- Every word comes from the messages, every name from `resolveLabels`.
+- A control is offered only where the source's capabilities allow it, and every refusal's reason is shown.
+- Nothing that needs scripts is drawn before scripts run.
