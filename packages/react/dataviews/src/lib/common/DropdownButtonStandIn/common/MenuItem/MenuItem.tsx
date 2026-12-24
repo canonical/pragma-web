@@ -1,7 +1,7 @@
 import type React from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import type { MenuItemProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/MenuItem/styles.css";
 
 const componentCssClassName = "ds dropdown-button-menu-item";
 

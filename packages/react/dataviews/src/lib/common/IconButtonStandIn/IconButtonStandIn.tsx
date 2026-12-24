@@ -1,7 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import type { IconButtonStandInProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/IconButtonStandIn/styles.css";
 
 const componentCssClassName = "ds icon-button";
 

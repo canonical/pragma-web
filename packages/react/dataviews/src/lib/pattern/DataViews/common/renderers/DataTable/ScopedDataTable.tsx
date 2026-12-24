@@ -64,7 +64,7 @@ import {
   useTabStop,
 } from "./hooks/index.js";
 import type { ScopedDataTableProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css";
 
 /** The root: one border around the table. */
 const componentCssClassName = "ds data-table";

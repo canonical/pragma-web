@@ -1,5 +1,5 @@
 import type React from "react";
-import "./styles.css";
+import "@canonical/styles-ds-global/component/Tooltip/styles.css";
 import type { TooltipProps } from "./types.js";
 
 // The `contrasted` surface makes the tooltip invert against the ambient theme

@@ -17,6 +17,8 @@ describe("ScopedDataTable stylesheet", () => {
     // No module above it imports the sheet: dropping this import would leave
     // every table unstyled, which no rendering test would notice, since
     // jsdom loads no stylesheets.
-    expect(source).toContain('import "./styles.css";');
+    expect(source).toContain(
+      'import "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css";',
+    );
   });
 });
