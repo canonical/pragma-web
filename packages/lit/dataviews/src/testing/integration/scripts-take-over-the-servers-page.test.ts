@@ -140,6 +140,24 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it("applies what was typed in the search before scripts ran, once the page is taken over", async () => {
+    installFakeClock("every");
+    const { driver } = mount([{ part: "Search" }, ...PARTS]);
+    const input = document
+      .querySelector("ds-data-views-search")
+      ?.shadowRoot?.querySelector<HTMLInputElement>("input[type=search]");
+    if (input == null) throw new Error("expected the server's search");
+    input.value = "birch";
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(input.isConnected).toBe(true);
+    expect(input.value).toBe("birch");
+    expect(driver.list("row")).toHaveLength(2);
+    driver.dispose();
+  });
+
   it("takes over the filters: Clear links become buttons under the focus, and More filters stays open", async () => {
     installFakeClock("every");
     const { driver } = mount(

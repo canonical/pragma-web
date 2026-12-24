@@ -1,4 +1,5 @@
-import type { PropertyValues } from "lit";
+import { isServer, type PropertyValues } from "lit";
+import keepEntered from "../forms/keepEntered.js";
 import DataViewsElement from "./DataViewsElement.js";
 
 /**
@@ -21,6 +22,9 @@ export default class ServerDrawnElement extends DataViewsElement {
 
   /** Ends the wait for this element's first drawing, while it is counted. */
   private letGo: (() => void) | undefined;
+
+  /** Gives the reader's entries back to the server's controls, once. */
+  private giveBack: (() => void) | undefined;
 
   constructor() {
     super();
@@ -65,11 +69,30 @@ export default class ServerDrawnElement extends DataViewsElement {
     letGo?.();
   }
 
+  /**
+   * The drawing that takes over a server's page writes each control's
+   * applied value over what the reader entered meanwhile: read it first.
+   */
+  protected override update(changed: PropertyValues): void {
+    if (!isServer && !this.scripted && !this.hasUpdated) {
+      this.giveBack = keepEntered(this.shadowRoot);
+    }
+    super.update(changed);
+  }
+
   protected override updated(_changed: PropertyValues): void {
     if (!this.scripted) {
       // The server's page is drawn and taken over: scripts run from here on.
       this.scripted = true;
       this.requestUpdate();
+      return;
+    }
+    const { giveBack } = this;
+    if (giveBack !== undefined) {
+      // Drawn by scripts, so an edit applies as one made now does; and after
+      // the whole page is taken over, since applying it moves the query.
+      this.giveBack = undefined;
+      DataViewsElement.takeOver.wait(giveBack);
     }
   }
 }
