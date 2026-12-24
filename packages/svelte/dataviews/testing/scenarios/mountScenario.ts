@@ -47,12 +47,15 @@ export default async function mountScenario(
     observer.uninstall();
     removeLayout();
   };
+  /** The server's page as it arrived, before a reader touched it. */
+  let sent = "";
   try {
     if (setup.scripts) {
       page = mount(Page, { target: container, props: setup });
       flushSync();
     } else {
       container.innerHTML = (await loadServerPage("renderPage"))(setup);
+      sent = readDrawing(container);
     }
   } catch (error) {
     dispose();
@@ -71,7 +74,9 @@ export default async function mountScenario(
     hydrate: () => {
       // Svelte keeps a server's attribute where its own would differ, and
       // says nothing: the server's page is compared with a fresh first
-      // drawing, and with what hydration made of it before any effect ran.
+      // drawing, and what stood as scripts started, with whatever a reader
+      // typed meanwhile, with what hydration made of it before any effect
+      // ran.
       const served = readDrawing(container);
       const afresh = drawAfresh(setup);
       const said: string[] = [];
@@ -91,9 +96,9 @@ export default async function mountScenario(
       if (said.length > 0) {
         throw new Error(`hydration was not clean:\n${said.join("\n")}`);
       }
-      if (afresh !== served) {
+      if (afresh !== sent) {
         throw new Error(
-          `a first drawing differs from the server's page:\n${served}\n---\n${afresh}`,
+          `a first drawing differs from the server's page:\n${sent}\n---\n${afresh}`,
         );
       }
       if (hydrated !== served) {
