@@ -1,10 +1,50 @@
 # @canonical/dataviews-svelte
 
-The types of the Svelte 5 bindings for `@canonical/dataviews-core`. They are declared before the components are written, so that the interface can be judged and compiled against. Nothing here runs: the package is private and has no build.
+The Svelte 5 bindings for `@canonical/dataviews-core`. The package is private until every part is drawn: so far it draws the root, the table and the pagination, and declares the types of the rest.
 
-- `src/lib` holds the types. Each component has a declaration, `<Name>.svelte.d.ts`, where its `<Name>.svelte` will stand.
+```svelte
+<script lang="ts">
+  import {
+    DataViews,
+    DataViewsPagination,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { columns } from "./columns.js";
+  import { provider } from "./provider.js";
+</script>
+
+<DataViews {provider}>
+  <DataViewsTable {columns} label="Machines">
+    <columns.Content column="status">
+      {#snippet cell({ value })}<b>{value}</b>{/snippet}
+    </columns.Content>
+  </DataViewsTable>
+  <DataViewsPagination />
+</DataViews>
+```
+
+Keep the provider a constant, or in `$state.raw`: `$state` hands back a copy, which the root refuses.
+
+## What is drawn
+
+| Name | State |
+| --- | --- |
+| `DataViews`, `getDataViews`, `useDataViewsValue` | Drawn |
+| `DataViewsTable`, `createColumns` and the list's own `Content` | Drawn, less `virtualization`, which the table takes and ignores for now |
+| `DataViewsPagination` | Drawn |
+| `DataTableSettingsMenu`, `DataViewsActionBar`, `DataViewsFilters`, `DataViewsQueryBar`, `DataViewsSavedViews`, `DataViewsSearch`, `DataViewsSortPanel`, `useReset` | Declared only: each component has a declaration, `<Name>.svelte.d.ts`, where its `<Name>.svelte` will stand |
+| `./virtualization`, `./kit` | Declared only |
+
+The root entry names every approved export, drawn or not, so it cannot be loaded until the last part is written: its build imports modules that are not there yet. Until then a story or a test imports each drawn part from its own folder under `src/lib`.
+
+The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. The package has no stylesheet of its own.
+
+## Layout
+
+- `src/lib` holds the entries. `pattern` holds the components, each with its private parts in `common`; `columns` and `scope` hold the functions; `reactivity`, `focus` and `common` are private.
 - `src/examples` holds what the types accept, and in `RefusedCells.svelte` and `refused.test-d.ts` what they refuse.
-- `src/testing/integration` holds the tests, and `testing` what they read.
+- `src/storybook` holds what the stories share.
+- `src/testing/integration` holds the tests, and `testing` what they read: the page of a shared scenario, the fixtures, and the pages compiled for a server.
 
 | Entry | Holds |
 | --- | --- |
@@ -14,10 +54,10 @@ The types of the Svelte 5 bindings for `@canonical/dataviews-core`. They are dec
 
 ## Checks
 
-- `bun run check` formats, and compiles the types and every example: the accepted ones compile, and each refused one fails without its `@ts-expect-error`.
-- `bun run test` holds each entry to its approved list of names, every public name to its `@experimental` tag, and every story of this package's Storybook to one of React's, by its id. The tag of the ten components is not read yet: the core's reader takes no declaration file.
-- `bun run storybook` and `bun run build:storybook` run the package's Storybook, which has no story until the first component is drawn.
-
-`webarchitect package-svelte` is not part of `check` yet. It fails on `package-structure` alone: `package.json` has no `module`, `types` or `files` and no `build` script, and its root entry has no `import` and `svelte` conditions, with `types` outside `./dist`. A build of declarations alone would emit modules that cannot be loaded, so these arrive with the first component, and `check:webarchitect` with them.
+- `bun run build` builds the package with `svelte-package`.
+- `bun run check` formats, compiles the types and every example, and checks the package's structure with `webarchitect package-svelte`. The accepted examples compile, and each refused one fails without its `@ts-expect-error`.
+- `bun run test` runs the core's shared scenarios of the table, the pagination, the root, mixed records and the announcer over a page drawn in Svelte, and the binding's own tests of its wiring, server rendering, hydration and accessibility. A page before scripts run is compiled for a server once, before the tests. Two scenarios that also mount the filters form wait for it. The same run holds each entry to its approved list of names, every public name to its `@experimental` tag, and every story to one of React's, by its id. The tag of the ten components is not read: the core's reader takes neither a Svelte file nor a declaration file.
+- `bun run storybook` and `bun run build:storybook` run the package's Storybook. Each story is the twin of one of React's, under the same title and id.
+- `bun run build:storybook && bun run test:keyboard` presses real keys in the built Storybook, in Chromium: the journeys are the core's, shared with React. Those of stories not drawn yet fail until their parts arrive. `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names another Chromium than Playwright's own.
 
 SvelteKit 3 is not installed here: the types of `./kit` are checked against the core only.
