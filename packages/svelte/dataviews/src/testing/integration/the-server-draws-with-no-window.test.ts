@@ -108,6 +108,19 @@ describe("the server draws with no window", () => {
     expect(markup).not.toContain("table.machines.hidden");
   });
 
+  it("draws the action bar only over a selection", async () => {
+    const render = await loadServerPage("renderControlsPage");
+    const provider = createFixtureProvider();
+
+    expect(count(render({ provider }), "fieldset")).toBe(0);
+    provider.store.selection.set(["m-1", "m-2"]);
+    const markup = render({ provider });
+
+    expect(count(markup, "fieldset")).toBe(1);
+    expect(markup).toContain("2 machines selected");
+    expect(markup).toContain(">Archive</button>");
+  });
+
   it("draws every way an application fills the table, in memory", async () => {
     const render = await loadServerPage("renderMachinesPage");
     const provider = createFixtureProvider();
