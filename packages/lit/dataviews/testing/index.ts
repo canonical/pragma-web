@@ -14,6 +14,7 @@ export { default as drawTemplate } from "./drawTemplate.js";
 export { default as expectNoAxeViolations } from "./expectNoAxeViolations.js";
 export { default as flushUpdates } from "./flushUpdates.js";
 export { default as listEntryExports } from "./listEntryExports.js";
+export { default as listReachableFiles } from "./listReachableFiles.js";
 export { default as listStoryIds } from "./listStoryIds.js";
 export {
   attachServerPage,
