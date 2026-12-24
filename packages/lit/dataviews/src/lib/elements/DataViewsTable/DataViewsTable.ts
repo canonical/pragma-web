@@ -97,6 +97,7 @@ const canAnchorPopover = (node: HTMLElement): boolean =>
  * The table: the records of the page in columns, inside a root or over a
  * provider of its own. Part `table`, and any part a cell names. To cap its
  * height, the page sets `max-block-size` on it, and the rows scroll inside.
+ * No inline editing or grouping yet.
  *
  * @implements ds:apps.pattern.datatable
  *

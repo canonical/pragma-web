@@ -54,10 +54,11 @@ type Change = Parameters<Controls["change"]>[1];
  * links to a keyboard shortcuts reference modal.
  *
  * The table's settings: which columns show, and in what order, with no
- * pinning. A table with `settings` draws it; elsewhere it draws nothing and
- * says so once in the browser's console, and on the server it throws. Before
- * scripts run its items are links to the arrangement each names, where the
- * navigation spells an address.
+ * pinning and no link to a keyboard shortcuts reference. A table with
+ * `settings` draws it; elsewhere it draws nothing and says so once in the
+ * browser's console, and on the server it throws. Before scripts run its
+ * items are links to the arrangement each names, where the navigation spells
+ * an address.
  *
  * @implements ds:apps.subcomponent.data_table-settings_menu
  *
