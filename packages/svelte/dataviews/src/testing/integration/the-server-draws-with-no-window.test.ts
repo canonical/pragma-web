@@ -36,6 +36,37 @@ describe("the server draws with no window", () => {
     expect(markup).toContain(">RUNNING</b>");
   });
 
+  it("draws the search, the filters and the query bar over an address", async () => {
+    const render = await loadServerPage("renderQueryPage");
+
+    const markup = render({
+      provider: createFixtureProvider(
+        createRequestNavigation({
+          url: "https://example.test/machines?status=failed&q=web",
+        }),
+      ),
+    });
+
+    // The search, the filters, the bar's own search, a quick filter's panel
+    // and the filters in the bar's disclosure and in its sheet.
+    expect(count(markup, "form")).toBe(6);
+    expect(count(markup, "dialog")).toBe(1);
+    expect(markup).toContain('aria-label="Remove Status is failed"');
+    expect(markup).not.toContain("data-hydrated");
+  });
+
+  it("draws the search, the filters and the query bar in memory", async () => {
+    const render = await loadServerPage("renderQueryPage");
+
+    const markup = render({ provider: createFixtureProvider() });
+
+    // The search and the filters keep their forms, which lead nowhere; the
+    // bar draws none.
+    expect(count(markup, "form")).toBe(2);
+    expect(markup).not.toContain("method=");
+    expect(count(markup, "a")).toBe(0);
+  });
+
   it("draws every way an application fills the table, in memory", async () => {
     const render = await loadServerPage("renderMachinesPage");
     const provider = createFixtureProvider();

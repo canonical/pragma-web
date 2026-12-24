@@ -11,4 +11,5 @@ export const SERVER_PAGES_FOLDER = ".build-cache/server-pages";
 export const SERVER_PAGES = {
   renderPage: "testing/scenarios/renderPage.ts",
   renderMachinesPage: "testing/fixtures/renderMachinesPage.ts",
+  renderQueryPage: "testing/fixtures/renderQueryPage.ts",
 } as const;

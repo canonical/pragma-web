@@ -1,6 +1,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type renderMachinesPage from "../fixtures/renderMachinesPage.js";
+import type renderQueryPage from "../fixtures/renderQueryPage.js";
 import type renderPage from "../scenarios/renderPage.js";
 import { SERVER_PAGES_FOLDER } from "./constants.js";
 
@@ -8,6 +9,7 @@ import { SERVER_PAGES_FOLDER } from "./constants.js";
 type ServerPages = {
   readonly renderPage: typeof renderPage;
   readonly renderMachinesPage: typeof renderMachinesPage;
+  readonly renderQueryPage: typeof renderQueryPage;
 };
 
 /**
