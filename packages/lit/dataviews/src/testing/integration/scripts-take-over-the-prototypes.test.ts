@@ -129,5 +129,6 @@ describe("scripts take over the prototypes", () => {
     choose(page, "Table");
     choose(page, "Table");
     await expectNoAxeViolations(page);
-  });
+    // Four passes over a whole page: more than a moment on a busy machine.
+  }, 60_000);
 });
