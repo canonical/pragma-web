@@ -37,6 +37,13 @@ const listViolations = async (element: Element) =>
     targets: violation.nodes.map((node) => node.target.join(" ")),
   }));
 
+/** The machine each row of a page's table names. */
+const listNames = (within: Element) =>
+  Array.from(
+    within.querySelectorAll("tbody > tr"),
+    (row) => /\w+\.example\.com/.exec(row.textContent)?.[0],
+  );
+
 describe("the server and the first drawing agree", () => {
   const container = document.createElement("div");
   document.body.append(container);
@@ -224,6 +231,50 @@ describe("the server and the first drawing agree", () => {
       .slice.filter.map(({ operands }) => operands.join());
     expect(applied).toEqual(expect.arrayContaining(["alder", "8", "failed"]));
   });
+
+  it.each([
+    { select: "page", from: "2", early: "3", query: "page=3&size=5" },
+    { select: "page-size", from: "5", early: "10", query: "page=1&size=10" },
+  ])(
+    "applies a $select chosen before scripts took over, and a later one once",
+    async ({ select: name, from, early, query }) => {
+      const { navigation, writes } = createRecordingNavigation({
+        href: "/machines",
+        params: "page=2&size=5",
+      });
+      const provider = createFixtureProvider(navigation);
+      const render = await loadServerPage("renderMachinesPage");
+      container.innerHTML = render({ provider });
+      const select = container.querySelector<HTMLSelectElement>(
+        `nav form.${name} select`,
+      );
+      if (select === null) throw new Error("the server drew no select");
+      expect(select.value).toBe(from);
+      select.value = early;
+
+      page = hydrate(MachinesPage, { target: container, props: { provider } });
+      flushSync();
+
+      expect(select.isConnected).toBe(true);
+      expect(select.value).toBe(early);
+      // The one step a reader's Back takes back.
+      expect(writes).toEqual([[query, "push"]]);
+      const apart = document.createElement("div");
+      apart.innerHTML = render({
+        provider: createFixtureProvider(
+          createRecordingNavigation({ href: "/machines", params: query })
+            .navigation,
+        ),
+      });
+      expect(listNames(container)).toEqual(listNames(apart));
+
+      select.value = from;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      flushSync();
+      expect(select.value).toBe(from);
+      expect(writes).toHaveLength(2);
+    },
+  );
 
   it("breaks no accessibility rule, before scripts run and after", async () => {
     const render = await loadServerPage("renderMachinesPage");
