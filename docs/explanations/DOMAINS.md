@@ -80,13 +80,14 @@ What does not belong: anything a React consumer would also want. Shared logic go
 
 ## `packages/lit`: The Web Components Implementation
 
-Lit-based custom elements, and anything that has to import Lit to do its job. Currently one prototype package; see [web components architecture](WEB_COMPONENTS_ARCHITECTURE.md) for the decisions behind it.
+Lit-based custom elements, and anything that has to import Lit to do its job. It holds a prototype of the design system's components and the Lit bindings of DataViews; see [web components architecture](WEB_COMPONENTS_ARCHITECTURE.md) for the decisions behind them.
 
 What does not belong: a helper that never touches Lit. If it holds logic and imports nothing framework-shaped, it is a runtime.
 
 | Folder | npm name | Folder-derived |
 |---|---|---|
 | `lit/ds-prototype` | `@canonical/lit-ds-prototype` | same |
+| `lit/dataviews` | `@canonical/dataviews-lit` | `lit-dataviews` |
 
 ## `packages/storybook`: The Storybook Extensions
 
