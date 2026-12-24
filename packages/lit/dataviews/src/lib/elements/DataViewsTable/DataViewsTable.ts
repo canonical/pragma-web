@@ -1,3 +1,12 @@
+/*
+ * Past the size a file usually keeps: one element is the table's one shadow
+ * root, and what it joins is its own state: the machines of its columns and
+ * of its sort, the scopes of its rows, the menus, the handles and the
+ * geometry, each told of the others, the settings it offers the menu it
+ * draws, and the body a virtualization mounts in place of its rows. The
+ * templates and the controllers that stand without that state are in
+ * `common/`.
+ */
 import type { DisplayStatus } from "@canonical/dataviews-core";
 import {
   areDisplayStatusesEqual,
