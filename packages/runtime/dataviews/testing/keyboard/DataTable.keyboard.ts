@@ -189,12 +189,10 @@ const markControls = (page: Page): Promise<Controls> =>
       (element) =>
         element.tabIndex >= 0 &&
         !element.matches(":disabled") &&
-        !(element instanceof HTMLInputElement && element.type === "hidden") &&
+        !element.matches('input[type="hidden"]') &&
         !(
-          element instanceof HTMLInputElement &&
-          element.type === "radio" &&
-          element.name !== "" &&
-          !isRadioStop(element)
+          element.matches('input[type="radio"]:not([name=""])[name]') &&
+          !isRadioStop(element as HTMLInputElement)
         ) &&
         element.checkVisibility({ visibilityProperty: true }) &&
         tree.closest(element, "[inert], [aria-hidden='true']") === null,
@@ -317,8 +315,11 @@ const walk = async (
     await page.keyboard.press(key);
     const landed = await readPage(page, (tree) => {
       const active = tree.readActive();
+      // An element of a frame is an HTML element of the frame's own window.
+      const view = active?.ownerDocument.defaultView;
       if (
-        !(active instanceof HTMLElement) ||
+        view == null ||
+        !(active instanceof view.HTMLElement) ||
         active === document.body ||
         active.dataset["keyboardProbe"] !== undefined
       ) {

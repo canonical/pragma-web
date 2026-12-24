@@ -223,4 +223,4 @@ describe("the shared scenarios", () => {
 - A table's `columns` are plain lists. Hand them to your `createColumns` over the provider's collection, once for each table: a table takes no other list.
 - A provider the binding refuses must fail the mount.
 
-The scenarios run without a browser. The walks in [`testing/keyboard`](testing/keyboard) press real keys in a built Storybook, and run for every binding whose stories carry the same ids as React's.
+The scenarios run without a browser. The walks in [`testing/keyboard`](testing/keyboard) press real keys in a built Storybook, and run for every binding whose stories carry the same ids as React's. A walk reads the page through every open shadow root, and through a frame of the page's own origin, where a story may draw a server's page that runs no script.

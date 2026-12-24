@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import createComposedTree from "./createComposedTree.js";
 
 /**
@@ -115,5 +115,46 @@ describe("createComposedTree", () => {
     await Promise.resolve();
 
     expect(told).toEqual(["said", "", "later"]);
+  });
+
+  it("reads a frame's page as part of the page that shows it", () => {
+    document.body.innerHTML = `<button id="before">before</button><div class="story"><iframe></iframe></div>`;
+    const frame = document.querySelector("iframe") as HTMLIFrameElement;
+    const framed = frame.contentDocument as Document;
+    framed.body.innerHTML = `<form class="filters"><input id="inside"></form>`;
+    const host = framed.body.appendChild(framed.createElement("section"));
+    host.attachShadow({
+      mode: "open",
+    }).innerHTML = `<button id="deep">deep</button>`;
+    const inside = framed.querySelector("#inside") as HTMLElement;
+    const deep = host.shadowRoot?.querySelector("#deep") as HTMLElement;
+    const tree = createComposedTree();
+
+    expect(tree.queryAll("button, input").map(({ id }) => id)).toEqual([
+      "before",
+      "inside",
+      "deep",
+    ]);
+    expect(tree.closest(deep, ".story")).toBe(document.querySelector(".story"));
+    expect(tree.contains(frame, inside)).toBe(true);
+    // No element of the frame's page has the focus: the frame has it.
+    frame.focus();
+    expect(tree.readActive()).toBe(frame);
+    deep.focus();
+    expect(tree.readActive()).toBe(deep);
+  });
+
+  it("tells of what is added in a frame's page", async () => {
+    document.body.innerHTML = `<iframe></iframe>`;
+    const framed = (document.querySelector("iframe") as HTMLIFrameElement)
+      .contentDocument as Document;
+    const told: string[] = [];
+    createComposedTree().watchAdditions((node) => {
+      told.push(node.nodeName);
+    });
+
+    framed.body.append(framed.createElement("output"));
+
+    await vi.waitFor(() => expect(told).toEqual(["OUTPUT"]));
   });
 });

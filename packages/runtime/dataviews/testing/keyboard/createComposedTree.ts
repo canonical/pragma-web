@@ -4,30 +4,53 @@ import type { ComposedTree } from "./types.js";
  * Make the readers of the composed tree. It runs in the page: it is sent
  * there as its own source, so it reads nothing outside itself.
  *
+ * A node of a frame's document is an instance of no class of this page's:
+ * what a node is, it is asked by its own properties.
+ *
  * @returns The readers, over the page's document.
  */
 export default function createComposedTree(): ComposedTree {
-  /** What an element shows inside it: its shadow tree, a slot's content. */
+  /** The document a frame shows, where the page may read it; else null. */
+  const readFramed = (element: Element): Document | null =>
+    element.localName === "iframe"
+      ? (element as HTMLIFrameElement).contentDocument
+      : null;
+  /** What an element shows inside it: its shadow tree, a slot's or a frame's content. */
   const listShown = (element: Element): readonly Element[] => {
-    if (element instanceof HTMLSlotElement) {
-      const assigned = element.assignedElements();
+    if (element.localName === "slot") {
+      const assigned = (element as HTMLSlotElement).assignedElements();
       if (assigned.length > 0) {
         return assigned;
       }
     }
-    return [...(element.shadowRoot ?? element).children];
+    const framed = readFramed(element)?.documentElement;
+    return framed == null
+      ? [...(element.shadowRoot ?? element).children]
+      : [framed];
   };
-  /** The element that shows this one: its slot, its parent, or its host. */
+  /**
+   * The element that shows this one: its slot, its parent, its host, or the
+   * frame of its document.
+   */
   const findShownIn = (node: Node): Element | null => {
-    if (node instanceof Element && node.assignedSlot !== null) {
-      return node.assignedSlot;
+    const slot =
+      node.nodeType === Node.ELEMENT_NODE
+        ? (node as Element).assignedSlot
+        : null;
+    if (slot !== null) {
+      return slot;
     }
     const parent = node.parentNode;
-    return parent instanceof ShadowRoot
-      ? parent.host
-      : parent instanceof Element
-        ? parent
-        : null;
+    switch (parent?.nodeType) {
+      case Node.ELEMENT_NODE:
+        return parent as Element;
+      case Node.DOCUMENT_FRAGMENT_NODE:
+        return (parent as Partial<ShadowRoot>).host ?? null;
+      case Node.DOCUMENT_NODE:
+        return (parent as Document).defaultView?.frameElement ?? null;
+      default:
+        return null;
+    }
   };
   const queryAll = <TElement extends Element = HTMLElement>(
     selector: string,
@@ -43,8 +66,8 @@ export default function createComposedTree(): ComposedTree {
       }
     };
     // Inside an element is what it shows: its shadow tree, where it has one.
-    for (const child of root instanceof Element
-      ? listShown(root)
+    for (const child of root.nodeType === Node.ELEMENT_NODE
+      ? listShown(root as Element)
       : root.children) {
       visit(child);
     }
@@ -60,8 +83,14 @@ export default function createComposedTree(): ComposedTree {
   return {
     readActive: () => {
       let active = document.activeElement;
-      while (active?.shadowRoot?.activeElement != null) {
-        active = active.shadowRoot.activeElement;
+      while (active !== null) {
+        const framed = readFramed(active);
+        const inner = active.shadowRoot?.activeElement ?? framed?.activeElement;
+        // A frame whose page holds the focus on no element has it itself.
+        if (inner == null || inner === framed?.body) {
+          break;
+        }
+        active = inner;
       }
       return active;
     },
@@ -80,9 +109,19 @@ export default function createComposedTree(): ComposedTree {
     },
     readElementAt: (x, y) => {
       let top = document.elementFromPoint(x, y);
-      while (top?.shadowRoot != null) {
-        const inner = top.shadowRoot.elementFromPoint(x, y);
-        if (inner === null || inner === top) {
+      // The point, in the viewport of the document `top` stands in.
+      let at = { x, y };
+      while (top !== null) {
+        const framed = readFramed(top);
+        if (framed !== null) {
+          const box = top.getBoundingClientRect();
+          at = {
+            x: at.x - box.left - top.clientLeft,
+            y: at.y - box.top - top.clientTop,
+          };
+        }
+        const inner = (framed ?? top.shadowRoot)?.elementFromPoint(at.x, at.y);
+        if (inner == null || inner === top) {
           break;
         }
         top = inner;
@@ -97,30 +136,34 @@ export default function createComposedTree(): ComposedTree {
             if (node.nodeType !== Node.COMMENT_NODE) {
               tell(node);
             }
-            if (node instanceof Element) {
-              watch(node);
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              watch(node as Element);
             }
           }
         }
       });
-      /** Watch a tree, and each shadow tree its elements hold. */
-      const watch = (tree: Element | ShadowRoot): void => {
-        if (tree instanceof ShadowRoot && !watched.has(tree)) {
+      /** Watch a tree of its own: a shadow tree, or a frame's page. */
+      const watchApart = (tree: ShadowRoot | HTMLElement): void => {
+        if (!watched.has(tree)) {
           watched.add(tree);
           observer.observe(tree, { childList: true, subtree: true });
         }
+        watch(tree);
+      };
+      /** Watch each shadow tree and each frame's page a tree holds. */
+      const watch = (tree: Element | ShadowRoot): void => {
         const elements = [
-          ...(tree instanceof Element ? [tree] : []),
+          ...(tree.nodeType === Node.ELEMENT_NODE ? [tree as Element] : []),
           ...tree.querySelectorAll("*"),
         ];
-        for (const { shadowRoot } of elements) {
-          if (shadowRoot !== null) {
-            watch(shadowRoot);
+        for (const element of elements) {
+          const apart = element.shadowRoot ?? readFramed(element)?.body;
+          if (apart != null) {
+            watchApart(apart);
           }
         }
       };
-      observer.observe(document.body, { childList: true, subtree: true });
-      watch(document.body);
+      watchApart(document.body);
     },
   };
 }

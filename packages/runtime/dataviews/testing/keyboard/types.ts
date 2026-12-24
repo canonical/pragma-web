@@ -1,11 +1,18 @@
 /**
- * What a walk's page code reads a page by, through every open shadow root:
- * a binding may draw each part inside one, where the document names only the
- * host. In a page without shadow roots each answers as the document's own
- * method of the same name does.
+ * What a walk's page code reads a page by, through every open shadow root
+ * and every frame the page may read: a binding may draw each part inside a
+ * shadow root, where the document names only the host, and a server's page
+ * in a frame that runs no script. In a page with neither each answers as the
+ * document's own method of the same name does.
+ *
+ * An element of a frame is an instance of no class of the page's: page code
+ * asks an element what it is by `matches`, never by `instanceof`.
  */
 export type ComposedTree = {
-  /** The element that has the focus; the body or null where none has. */
+  /**
+   * The element that has the focus; the body or null where none has, and a
+   * frame where its page has it on no element.
+   */
   readonly readActive: () => Element | null;
   /** Every element a selector matches, in the order the page shows them. */
   readonly queryAll: <TElement extends Element = HTMLElement>(
