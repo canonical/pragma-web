@@ -1,21 +1,28 @@
 name: Detect the affected browser suites
-description: Reports whether any project tagged `playwright` is affected between a base and HEAD, failing open (required) whenever the answer is suspect, so the browser job can skip starting Playwright's image.
+description: Reports whether any project tagged `playwright` is affected between a base and HEAD, and whether the keyboard walks are needed (a file under the walked paths changed and a project with a `test:keyboard` task is affected), failing open (both reported true) whenever the answer is suspect, so the browser job can skip starting Playwright's image.
 inputs:
   base:
     description: "The base the affected projects are computed against, such as `origin/main`."
+    required: true
+  keyboard-walks-paths:
+    description: "The git pathspecs, separated by whitespace, under which a change calls for the keyboard walks, such as `:(glob)packages/*/dataviews/**`."
     required: true
 outputs:
   required:
     description: "'true' when a browser suite is affected or the answer is suspect; 'false' otherwise."
     value: ${{ steps.detect.outputs.required }}
+  keyboard-walks:
+    description: "'true' when a file under the walked paths changed and a project with keyboard walks is affected, or the answer is suspect; 'false' otherwise."
+    value: ${{ steps.detect.outputs.keyboard-walks }}
 runs:
   using: composite
   steps:
-    - name: Ask Nx for the affected projects tagged playwright
+    - name: Ask Nx for the affected browser suites and keyboard walks
       id: detect
       shell: bash
-      # The input goes through the environment, not the command line, so no
+      # The inputs go through the environment, not the command line, so no
       # branch name is expanded into the shell script.
       env:
         BASE: ${{ inputs.base }}
-      run: '"$GITHUB_ACTION_PATH/detect-browser-suites.sh" "$BASE"'
+        KEYBOARD_WALKS_PATHS: ${{ inputs.keyboard-walks-paths }}
+      run: '"$GITHUB_ACTION_PATH/detect-browser-suites.sh" "$BASE" "$KEYBOARD_WALKS_PATHS"'
