@@ -1,32 +1,39 @@
-import type { Collection } from "../collection/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
+import type { AnyDataViewsProvider } from "../provider/index.js";
 import readColumnRegistry from "./readColumnRegistry.js";
 
 /**
- * Throw where columns came from `declareColumns` over another collection
- * than the renderer's own, naming that collection by its fields. A list
- * written by hand carries no collection, and is not checked.
+ * Throw where a renderer's columns are not a list `declareColumns` made over
+ * the renderer's own collection. A list written by hand, a copy of a declared
+ * one and anything that is no list are all unknown, and refused: only the
+ * declared list itself carries its collection. One declared over another
+ * collection is refused by that collection's fields.
  *
  * @note Impure: reads the registry `declareColumns` writes.
  *
- * @param columns - The columns a renderer was given.
+ * @param columns - What a renderer was given as its columns.
  * @param collection - The renderer's own collection.
  * @param part - The renderer's name, for the message.
- * @throws When the columns were declared over another collection.
+ * @throws When `declareColumns` did not make the columns, or made them over
+ * another collection.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function assertColumnsOver<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  columns: readonly object[],
-  collection: Collection<TFields, TRow>,
+export default function assertColumnsOver(
+  columns: unknown,
+  collection: AnyDataViewsProvider["collection"],
   part: string,
 ): void {
-  const declared = readColumnRegistry().get(columns);
-  if (declared === undefined || declared === collection) return;
+  const declared =
+    typeof columns === "object" && columns !== null
+      ? readColumnRegistry().get(columns)
+      : undefined;
+  if (declared === undefined) {
+    throw new Error(
+      `${part} was given columns that createColumns did not make; declare them with createColumns, and hand over that list itself, not a copy`,
+    );
+  }
+  if (declared === collection) return;
   const names = declared.schema.fieldNames
     .map((name) => `"${name}"`)
     .join(", ");

@@ -1,6 +1,7 @@
 /** Hook domain types for the hooks every part shares. */
 
 import type {
+  AnyDataViewsProvider,
   Collection,
   DataViewsLabels,
   DataViewsMessages,
@@ -142,26 +143,20 @@ export type UseMergedRefResult<TElement> = (node: TElement) => () => void;
 export type UseIsHydratedResult = boolean;
 
 /** What the answered-facets hook takes: the provider whose result answers. */
-export type UseAnsweredFacetsProps<
-  TFields extends
-    readonly SchemaFieldDefinition[] = readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = readonly [provider: DataViewsProvider<TFields, TRow>];
+export type UseAnsweredFacetsProps = readonly [provider: AnyDataViewsProvider];
 
 /** The facets answering the applied filter and search, by field, or null. */
 export type UseAnsweredFacetsResult = Readonly<Record<string, Facet>> | null;
 
 /** What `useLabels` takes: the collection, then the application's labels. */
-export type UseLabelsProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = readonly [
-  collection: Collection<TFields, TRow>,
-  options?: {
-    /** The application's labels, over what the collection declares. */
-    readonly labels?: DataViewsLabels<TFields> | undefined;
-  },
-];
+export type UseLabelsProps<TFields extends readonly SchemaFieldDefinition[]> =
+  readonly [
+    collection: Pick<Collection<TFields>, "schema" | "noun">,
+    options?: {
+      /** The application's labels, over what the collection declares. */
+      readonly labels?: DataViewsLabels<TFields> | undefined;
+    },
+  ];
 
 /** What `useLabels` returns: the names every part gives the data. */
 export type UseLabelsResult = ResolvedLabels;
@@ -197,11 +192,8 @@ export type UseRowScopesResult<TRow extends object = RowRecord> =
   RowScopes<TRow>;
 
 /** What a part hands a machine of its root: the provider, and its words. */
-export type MachineScope<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
-> = Pick<
-  BindingContext<TFields, TRow, ReactNode>,
+export type MachineScope = Pick<
+  BindingContext<ReactNode>,
   "provider" | "messages" | "names"
 > & {
   /** Says an outcome through the root's announcer. */
@@ -214,19 +206,14 @@ export type MachineScope<
  * reference while it says the same.
  */
 export type UseMachineProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
   TConfig extends object,
   TMachine extends Pick<
     Machine<unknown, TConfig, ReactNode>,
     "observe" | "update"
   >,
 > = readonly [
-  create: (
-    context: BindingContext<TFields, TRow, ReactNode>,
-    config: TConfig,
-  ) => TMachine,
-  scope: MachineScope<TFields, TRow>,
+  create: (context: BindingContext<ReactNode>, config: TConfig) => TMachine,
+  scope: MachineScope,
   config: TConfig,
 ];
 
@@ -300,10 +287,9 @@ export type UseStableValueProps<TValue> = readonly [
 export type UseStableValueResult<TValue> = TValue;
 
 /** What the redraw hook takes: the provider whose destinations a render spells. */
-export type UseRedrawOnDestinationInputsProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = readonly [provider: DataViewsProvider<TFields, TRow>];
+export type UseRedrawOnDestinationInputsProps = readonly [
+  provider: AnyDataViewsProvider,
+];
 
 /** What the redraw hook returns: nothing, since it only redraws. */
 export type UseRedrawOnDestinationInputsResult = undefined;

@@ -1,4 +1,8 @@
 import { format } from "node:util";
+import type {
+  RowRecord,
+  SchemaFieldDefinition,
+} from "@canonical/dataviews-core";
 import {
   createPageDriver,
   installLayoutStandIn,
@@ -16,6 +20,7 @@ import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { vi } from "vitest";
 import {
+  createColumns,
   DataTableSettingsMenu,
   DataViews,
   DataViewsActionBar,
@@ -44,17 +49,39 @@ const PARTS = {
   Table: DataViewsTable,
 };
 
-/** Draw one part from its data, whose members are React's own props. */
+/** What a table's data holds: its plain columns, and a provider of its own. */
+type TableData = {
+  readonly columns?: Parameters<
+    typeof createColumns<readonly SchemaFieldDefinition[], RowRecord>
+  >[0]["columns"];
+  readonly provider?: Setup["provider"];
+};
+
+/**
+ * Draw one part from its data, whose members are React's own props. A table
+ * takes no list but one from `createColumns`, so its plain columns are
+ * declared here, once, over the collection of its own provider or the root's.
+ */
 const drawPart = (
   { part, actions, settings, ...props }: Setup["parts"][number],
   index: number,
+  root: Setup["provider"],
 ): ReactElement => {
   const component = Object.entries(PARTS).find(([name]) => name === part)?.[1];
   if (component === undefined) throw new Error(`no part ${part} in React`);
   // The one place where data becomes the props of whichever part it names.
+  const { columns, provider = root }: TableData = props;
   return createElement(component as FunctionComponent<typeof props>, {
     ...props,
     key: index,
+    ...(columns === undefined
+      ? {}
+      : {
+          columns: createColumns({
+            collection: provider.collection,
+            columns,
+          }),
+        }),
     ...(settings === true ? { settings: <DataTableSettingsMenu /> } : {}),
     ...(Array.isArray(actions)
       ? {
@@ -84,7 +111,7 @@ export default function mountScenario({
 }: Setup): ScenarioDriver {
   const page = (
     <DataViews provider={provider} messages={messages}>
-      {parts.map(drawPart)}
+      {parts.map((part, index) => drawPart(part, index, provider))}
     </DataViews>
   );
   const observer = installResizeObserverStandIn();

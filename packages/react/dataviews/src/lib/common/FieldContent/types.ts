@@ -6,8 +6,11 @@ import type { DisplayField } from "../DisplayField/index.js";
 export type FieldContentProps<TRow extends object> = {
   /** The record's row channels. */
   readonly channels: RowChannels<TRow>;
-  /** The field's name on the record; its channel is in `channels`. */
-  readonly field: string;
+  /**
+   * The field's name on the record, whose channel is in `channels`; undefined
+   * for content over no field, which is handed no value.
+   */
+  readonly field: string | undefined;
   /** The declaring field's identity: a table's column, a card's field. */
   readonly columnId: string;
   /** The field's own content; left out, the default text. */

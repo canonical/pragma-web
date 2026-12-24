@@ -118,7 +118,7 @@ describe("useDataViews", () => {
         wrapper: withRoot(provider),
       }),
     ).toThrow(
-      "useDataViews was passed a collection that is not the one the enclosing DataViews root's provider was built over",
+      "useDataViews was given a collection other than the one its provider was built over",
     );
     // A root over another collection is the same mismatch from the other side.
     const rackProvider = createDataViewsProvider({
@@ -133,7 +133,7 @@ describe("useDataViews", () => {
           <DataViews provider={rackProvider}>{children}</DataViews>
         ),
       }),
-    ).toThrow("not the one the enclosing DataViews root's provider");
+    ).toThrow("other than the one its provider was built over");
   });
 
   it("commands the shared query through the scope", () => {

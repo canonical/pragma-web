@@ -125,12 +125,7 @@ describe("bundle isolation", () => {
         )
         .map((id) => path.basename(id))
         .sort(),
-    ).toEqual([
-      "Context.tsx",
-      "narrowRootRecords.ts",
-      "usePartScope.ts",
-      "widenRootProvider.ts",
-    ]);
+    ).toEqual(["Context.tsx", "narrowRootRecords.ts", "usePartScope.ts"]);
     expect(modules.filter((id) => id.includes("/PaginationBar/"))).toEqual([]);
     expect(css).toContain("data-table");
     expect(css).not.toContain("virtual");

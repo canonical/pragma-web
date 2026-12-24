@@ -1,11 +1,13 @@
-import type { BindingContext } from "../machine/index.js";
 import {
   type Channel,
   createBatch,
   createChannel,
   protectChannel,
 } from "../observable/index.js";
-import { readProviderHost } from "../provider/index.js";
+import {
+  type AnyDataViewsProvider,
+  readProviderHost,
+} from "../provider/index.js";
 import {
   addressPredicate,
   areListsEqual,
@@ -16,8 +18,7 @@ import {
   type PredicateOperator,
   type Slice,
 } from "../query/index.js";
-import type { RowRecord } from "../rows/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
+import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import createFilterInput from "./createFilterInput.js";
 import isSamePredicate from "./isSamePredicate.js";
 import type {
@@ -90,10 +91,13 @@ const areOthersEqual = (
  */
 export default function createFilterInputs<
   TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
 >({
   provider,
-}: Pick<BindingContext<TFields, TRow>, "provider">): FilterInputs<TFields> {
+}: {
+  readonly provider: AnyDataViewsProvider & {
+    readonly collection: { readonly schema: Schema<TFields> };
+  };
+}): FilterInputs<TFields> {
   const host = readProviderHost(provider);
   const { schema } = host.collection;
   // Whatever one edit or one move of the query changes is told of once.

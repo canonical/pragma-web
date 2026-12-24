@@ -161,6 +161,7 @@ describe("public surface", () => {
       "isPlainClick",
       "listDisplayEntries",
       "listHiddenFields",
+      "narrowProvider",
       "readApplicability",
       "readKeyPress",
       "readPageSelection",

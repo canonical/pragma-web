@@ -8,9 +8,8 @@ import type { SuggestedFacets } from "../clauses/index.js";
 import type { ResolvedLabels } from "../labels/index.js";
 import type { DataViewsMessages } from "../messages/index.js";
 import type { ReadonlyChannel } from "../observable/index.js";
-import type { DataViewsProvider } from "../provider/index.js";
+import type { AnyDataViewsProvider } from "../provider/index.js";
 import type { Count, SourceRefusal } from "../result/index.js";
-import type { RowRecord } from "../rows/index.js";
 import type { Schema, SchemaFieldDefinition } from "../schema/index.js";
 import type { SourceCapabilities } from "../source/index.js";
 import type { QueryGroup } from "../store/index.js";
@@ -26,13 +25,9 @@ import type { QueryGroup } from "../store/index.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export type BindingContext<
-  TFields extends
-    readonly SchemaFieldDefinition[] = readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-  TWords = string,
-> = {
-  readonly provider: DataViewsProvider<TFields, TRow>;
+export type BindingContext<TWords = string> = {
+  /** The provider, over whatever collection it was built. */
+  readonly provider: AnyDataViewsProvider;
   readonly messages: DataViewsMessages;
   readonly names: ResolvedLabels;
   /**
@@ -45,7 +40,7 @@ export type BindingContext<
 
 /** The words a machine is given, which can change under it. */
 type MachineWords<TWords = string> = Pick<
-  BindingContext<readonly SchemaFieldDefinition[], RowRecord, TWords>,
+  BindingContext<TWords>,
   "messages" | "names" | "announcer"
 >;
 

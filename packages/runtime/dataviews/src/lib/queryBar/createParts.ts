@@ -1,5 +1,4 @@
 import type { BindingContext } from "../machine/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import createChipCommands from "./createChipCommands.js";
 import createClauseEdit from "./createClauseEdit.js";
 import createEditSession from "./createEditSession.js";
@@ -16,11 +15,8 @@ import type { QueryBarConfig, QueryBarParts } from "./types.js";
  * @param isScripted - Whether scripts ran: links are for before.
  * @returns The pieces.
  */
-export default function createParts<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createParts(
+  context: BindingContext,
   config: QueryBarConfig,
   isScripted: () => boolean,
 ): QueryBarParts {

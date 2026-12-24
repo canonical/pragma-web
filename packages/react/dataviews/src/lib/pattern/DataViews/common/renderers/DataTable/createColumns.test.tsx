@@ -135,7 +135,7 @@ describe("createColumns", () => {
       ).toEqual(["CORE", "unowned"]);
     });
 
-    it("takes a column over no field, handed its record", () => {
+    it("takes a column over no field, handed its record and no value", () => {
       const { provider } = createMachineProvider({
         rows: [buildMachine("m-1", "alpha")],
       });
@@ -144,9 +144,13 @@ describe("createColumns", () => {
         collection: machines,
         columns: [
           {
-            id: "actions",
+            // The record holds "m-1" under this id, which is no field.
+            id: "id",
             header: "Actions",
-            cell: ({ record }) => `Restart ${record.name}`,
+            cell: ({ value, record }) => {
+              const none: undefined = value;
+              return `Restart ${record.name}, of ${String(none)}`;
+            },
           },
         ],
       });
@@ -154,7 +158,9 @@ describe("createColumns", () => {
       render(
         <DataViewsTable provider={provider} columns={columns} label="Fleet" />,
       );
-      expect(screen.getByRole("cell")).toHaveTextContent("Restart alpha");
+      expect(screen.getByRole("cell")).toHaveTextContent(
+        "Restart alpha, of undefined",
+      );
     });
 
     it("throws for two columns sharing an id", () => {

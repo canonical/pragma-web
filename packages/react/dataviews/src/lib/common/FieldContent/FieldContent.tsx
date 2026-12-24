@@ -1,4 +1,7 @@
-import { spellFieldValue } from "@canonical/dataviews-core/bindings";
+import {
+  type RowChannels,
+  spellFieldValue,
+} from "@canonical/dataviews-core/bindings";
 import { type ReactNode, useContext } from "react";
 import { useDataViewsValue } from "../../hooks/index.js";
 import { areRecordsEqual } from "../../utils/index.js";
@@ -16,9 +19,16 @@ const keepRecord = <TRow extends object>(record: TRow): TRow | null => record;
 const isSameRecord = (a: object | null, b: object | null): boolean =>
   a === null || b === null ? a === b : areRecordsEqual(a, b);
 
+/** What content over no field reads its value from: nothing, ever. */
+const NO_VALUE: RowChannels<object>["fields"][string] = {
+  get: () => undefined,
+  subscribe: () => () => {},
+};
+
 /**
  * One field's content in a table's cell or on a card: its text, a dash where
- * the field does not apply, or the field's own cell.
+ * the field does not apply, or the field's own cell. Content over no field,
+ * which a table's extra column is, is handed the record and no value.
  *
  * @implements ds:apps.subcomponent.data_views-field_content
  */
@@ -29,7 +39,7 @@ export default function FieldContent<TRow extends object>({
   cell: Content,
   readApplicability,
 }: FieldContentProps<TRow>): ReactNode {
-  const channel = channels.fields[field];
+  const channel = field === undefined ? NO_VALUE : channels.fields[field];
   if (channel === undefined) {
     // The scopes observe every field shown, so content without its channel
     // is drawn against another field list.
@@ -38,7 +48,8 @@ export default function FieldContent<TRow extends object>({
   const value = useDataViewsValue(channel);
   const names = useContext(DataLabelsContext);
   const applicability = useDataViewsValue(channels.record, {
-    select: (record) => readApplicability(field, record),
+    select: (record) =>
+      field === undefined ? "applies" : readApplicability(field, record),
   });
   const record = useDataViewsValue(channels.record, {
     select: Content === undefined ? ignoreRecord : keepRecord<TRow>,
@@ -49,7 +60,8 @@ export default function FieldContent<TRow extends object>({
     if (!applies) {
       return <NotApplicable />;
     }
-    return spellFieldValue(field, value, names);
+    // Over no field there is no value to spell.
+    return field === undefined ? null : spellFieldValue(field, value, names);
   }
   return (
     <Content

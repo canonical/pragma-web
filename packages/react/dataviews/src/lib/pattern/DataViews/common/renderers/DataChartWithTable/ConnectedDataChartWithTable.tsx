@@ -29,11 +29,7 @@ export default function ConnectedDataChartWithTable<
   return (
     <ScopedDataChartWithTable
       {...props}
-      provider={narrowRootRecords(
-        provider,
-        props.tableProps.columns,
-        "DataViewsTable",
-      )}
+      provider={narrowRootRecords<TRow>(provider)}
       messages={messages}
       names={names}
     />

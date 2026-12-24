@@ -10,7 +10,7 @@ import * as Stories from "./DataTable.stories";
 
 The table sits in `div.ds.data-table`, which draws the border and is its parent's layout item; `className`, `style` and `ref` land on the root, and the `<table>`'s own attributes go in `tableProps`. It is dense wherever it sits: it carries the design system's `.dense` class, and its rows and cells take their height and padding from the density channel of `@canonical/styles`, so load that stylesheet on the page. Its sort chevrons and checkbox marks are `@canonical/ds-assets` icons, which the page serves at `/icons`, as for every other design-system icon.
 
-Inside a root, `DataViewsTable` renders the same table for the root's provider, in the root's words, and says what its activations did through the root's announcer. It throws outside a root, and at mount for columns declared over another collection.
+Inside a root, `DataViewsTable` renders the same table for the root's provider, in the root's words, and says what its activations did through the root's announcer. It throws outside a root, and at mount for columns that `createColumns` did not make or that were declared over another collection.
 
 ## A table over a provider
 

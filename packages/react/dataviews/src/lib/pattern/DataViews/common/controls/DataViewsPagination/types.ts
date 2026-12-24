@@ -16,8 +16,5 @@ export type DataViewsPaginationProps<
   TFields extends
     readonly SchemaFieldDefinition[] = readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
-> = Omit<
-  ScopedPaginationBarProps<TFields, TRow>,
-  "provider" | "messages" | "names"
-> &
+> = Omit<ScopedPaginationBarProps, "provider" | "messages" | "names"> &
   ProviderProps<TFields, TRow>;

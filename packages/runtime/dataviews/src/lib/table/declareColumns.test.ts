@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createCollection } from "../collection/index.js";
+import assertColumnsOver from "./assertColumnsOver.js";
 import declareColumns from "./declareColumns.js";
 
 const machines = createCollection({
@@ -39,6 +40,27 @@ describe("declareColumns", () => {
     expect(Object.isFrozen(columns)).toBe(true);
     expect(Object.isFrozen(columns.at(0))).toBe(true);
     expect(Object.isFrozen(given)).toBe(false);
+  });
+
+  it("puts what a binding adds on the one list, before it freezes it", () => {
+    const Content = (): string => "a cell";
+    const columns = declareColumns(machines, [{ field: "name" }], { Content });
+    const added: () => string = columns.Content;
+    expect(added).toBe(Content);
+    expect(Object.isFrozen(columns)).toBe(true);
+    expect(Object.keys(columns)).toEqual(["0"]);
+    expect(() => assertColumnsOver(columns, machines, "Table")).not.toThrow();
+    // @ts-expect-error a list has what was added, and nothing else
+    expect(columns.Header).toBeUndefined();
+  });
+
+  it("throws for an addition named as a member every list has", () => {
+    expect(() =>
+      declareColumns(machines, [{ field: "name" }], { length: 2 }),
+    ).toThrow('adds "length" to its list');
+    expect(() =>
+      declareColumns(machines, [{ field: "name" }], { map: null }),
+    ).toThrow('adds "map" to its list');
   });
 
   it("throws for an id two columns share", () => {

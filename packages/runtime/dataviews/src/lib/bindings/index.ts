@@ -49,6 +49,7 @@ export { createMemoryPresentation } from "../presentation/index.js";
 export {
   hasDestinations,
   isDataViewsProvider,
+  narrowProvider,
   readApplicability,
   watchDestinations,
 } from "../provider/index.js";

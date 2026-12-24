@@ -53,11 +53,8 @@ const spellRestriction = ({ filter, search }: Slice): string =>
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createFilters<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createFilters(
+  context: BindingContext,
   { inputs, primary }: FiltersConfig,
 ): Filters {
   const { provider } = context;

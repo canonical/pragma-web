@@ -1,5 +1,4 @@
 import type { SuggestedFacets } from "../clauses/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import createOutcome from "./createOutcome.js";
 import type { BindingContext, MachineScope } from "./types.js";
 
@@ -13,10 +12,7 @@ import type { BindingContext, MachineScope } from "./types.js";
  * @param context - The provider, and the root's words and announcer.
  * @returns The scope.
  */
-export default function createScope<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(context: BindingContext<TFields, TRow>): MachineScope {
+export default function createScope(context: BindingContext): MachineScope {
   const { provider } = context;
   const schema: MachineScope["schema"] = provider.collection.schema;
   const group = provider.store.query;

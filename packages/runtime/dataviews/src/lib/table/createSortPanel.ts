@@ -4,7 +4,6 @@ import {
   type FocusTarget,
 } from "../machine/index.js";
 import type { SortTerm } from "../query/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import createSortControls from "./createSortControls.js";
 import type { SortChange, SortPanel } from "./types.js";
 
@@ -66,10 +65,7 @@ const listFocusIds = (
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createSortPanel<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(context: BindingContext<TFields, TRow>): SortPanel {
+export default function createSortPanel(context: BindingContext): SortPanel {
   const controls = createSortControls(context);
   const { query } = context.provider.store;
   let focus: FocusTarget | null = null;

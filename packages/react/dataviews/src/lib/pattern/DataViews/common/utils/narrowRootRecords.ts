@@ -2,21 +2,19 @@ import type {
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import { assertColumnsOver } from "@canonical/dataviews-core/bindings";
-import type { ConnectedColumns, ContextOptions } from "../../types.js";
+import type { ContextOptions } from "../../types.js";
 
 /**
- * Narrow a root's provider to the records of `columns`.
- *
- * @throws When the columns were declared over another collection.
+ * Type a root's provider by the records its part draws: `RowRecord` for a
+ * plain list of fields, or the records the part's columns were declared
+ * over. A table then checks those columns against this provider's collection
+ * before it draws a row; cards and charts take theirs as given.
  */
 export default function narrowRootRecords<TRow extends object>(
   provider: ContextOptions["provider"],
-  columns: ConnectedColumns<TRow, object>,
-  part: string,
 ): DataViewsProvider<readonly SchemaFieldDefinition[], TRow> {
-  assertColumnsOver(columns, provider.collection, part);
-  // `TRow` is `RowRecord`, or the brand's over the collection just checked.
+  // `TRow` is the brand of the part's columns, which is this package's own
+  // type: the core, which knows no brand, cannot narrow by it.
   return provider as unknown as DataViewsProvider<
     readonly SchemaFieldDefinition[],
     TRow

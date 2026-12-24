@@ -3,12 +3,7 @@
  * and result types here.
  */
 
-import type {
-  Applicability,
-  ReadonlyChannel,
-  RowRecord,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import type { Applicability, ReadonlyChannel } from "@canonical/dataviews-core";
 import type {
   ColumnControls,
   GridInteraction,
@@ -27,16 +22,13 @@ import type {
  * and announcer, the declared columns, the header row, and the table's id,
  * under which its arrangement is kept. Without one it is kept for the mount.
  */
-export type UseColumnManagementProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
-  TColumn extends HeadedDataTableColumn,
-> = readonly [
-  scope: MachineScope<TFields, TRow>,
-  columns: readonly TColumn[],
-  headerRow: RefObject<HTMLTableRowElement | null>,
-  options?: { readonly id?: string | undefined },
-];
+export type UseColumnManagementProps<TColumn extends HeadedDataTableColumn> =
+  readonly [
+    scope: MachineScope,
+    columns: readonly TColumn[],
+    headerRow: RefObject<HTMLTableRowElement | null>,
+    options?: { readonly id?: string | undefined },
+  ];
 
 /** The table's column management: the core's state, and its commands. */
 export type UseColumnManagementResult<TColumn extends HeadedDataTableColumn> =
@@ -89,11 +81,8 @@ export type UseTableGeometryResult = {
  * What the header row's sort hook reads: the provider, the columns shown,
  * and the words and announcer an activation's outcome is said through.
  */
-export type UseHeaderSortProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = readonly [
-  scope: MachineScope<TFields, TRow>,
+export type UseHeaderSortProps = readonly [
+  scope: MachineScope,
   columns: ReadonlyChannel<{ readonly shown: readonly AnyDataTableColumn[] }>,
 ];
 

@@ -51,10 +51,7 @@ export default function ScopedRecordList<
   // The collection's names, with the application's labels over them.
   const { noun } = useMemo(
     () =>
-      resolveLabels<readonly SchemaFieldDefinition[], TRow>(
-        scope.collection,
-        labels,
-      ),
+      resolveLabels<readonly SchemaFieldDefinition[]>(scope.collection, labels),
     [scope.collection, labels],
   );
   const scripted = useIsScripted();

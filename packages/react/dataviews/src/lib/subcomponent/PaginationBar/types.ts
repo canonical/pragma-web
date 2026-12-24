@@ -1,19 +1,14 @@
 import type {
+  AnyDataViewsProvider,
   DataViewsMessages,
-  DataViewsProvider,
-  RowRecord,
-  SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { ResolvedLabels } from "@canonical/dataviews-core/bindings";
 import type { LinkComponent } from "@canonical/react-ds-global";
 import type { ComponentProps } from "react";
 
-type OwnProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
-> = {
+type OwnProps = {
   /** The provider created by `createDataViewsProvider` whose window the bar pages. */
-  readonly provider: DataViewsProvider<TFields, TRow>;
+  readonly provider: AnyDataViewsProvider;
   /** Every message the bar renders, resolved. */
   readonly messages: DataViewsMessages;
   /** The names the bar gives the data, resolved. */
@@ -44,15 +39,8 @@ type OwnProps<
  * `navigation` role, and `aria-label` and `aria-labelledby`, which would
  * override the name it takes from `label`. Never exported from the package.
  */
-export type ScopedPaginationBarProps<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
-> = OwnProps<TFields, TRow> &
+export type ScopedPaginationBarProps = OwnProps &
   Omit<
     ComponentProps<"nav">,
-    | keyof OwnProps<TFields, TRow>
-    | "children"
-    | "role"
-    | "aria-label"
-    | "aria-labelledby"
+    keyof OwnProps | "children" | "role" | "aria-label" | "aria-labelledby"
   >;

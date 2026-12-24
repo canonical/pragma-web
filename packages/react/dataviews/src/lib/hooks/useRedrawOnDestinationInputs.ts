@@ -1,7 +1,3 @@
-import type {
-  RowRecord,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
 import { watchDestinations } from "@canonical/dataviews-core/bindings";
 import { useMemo, useSyncExternalStore } from "react";
 import type {
@@ -16,11 +12,8 @@ import type {
  *
  * @note Impure: subscribes to the open view and the navigation while mounted.
  */
-export default function useRedrawOnDestinationInputs<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->(
-  ...[provider]: UseRedrawOnDestinationInputsProps<TFields, TRow>
+export default function useRedrawOnDestinationInputs(
+  ...[provider]: UseRedrawOnDestinationInputsProps
 ): UseRedrawOnDestinationInputsResult {
   const destinations = useMemo(() => watchDestinations(provider), [provider]);
   useSyncExternalStore(

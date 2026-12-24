@@ -111,6 +111,38 @@ describe("FieldContent", () => {
       expect(screen.getByText("undefined: not-applicable")).toBeVisible();
     });
 
+    it("is handed no value over no field, whatever the record holds under its id", () => {
+      const { scopes, readApplicability } = observeWorkloadRows();
+      const drawn = vi.fn(
+        ({ value, record, applicability }: DisplayFieldCellProps) =>
+          `${String(value)} of ${String(record["name"])}: ${applicability}`,
+      );
+      render(
+        <FieldContent
+          channels={scopes.readRow("w-1")}
+          field={undefined}
+          columnId="name"
+          cell={drawn}
+          readApplicability={readApplicability}
+        />,
+      );
+      expect(screen.getByText("undefined of web: applies")).toBeVisible();
+    });
+
+    it("draws nothing over no field without content of its own", () => {
+      const { scopes, readApplicability } = observeWorkloadRows();
+      const { container } = render(
+        <FieldContent
+          channels={scopes.readRow("w-1")}
+          field={undefined}
+          columnId="name"
+          cell={undefined}
+          readApplicability={readApplicability}
+        />,
+      );
+      expect(container).toBeEmptyDOMElement();
+    });
+
     it("draws again once for a replaced record, while the default text does not", () => {
       const { scopes, readApplicability, replace } = observeWorkloadRows();
       const channels = scopes.readRow("w-1");

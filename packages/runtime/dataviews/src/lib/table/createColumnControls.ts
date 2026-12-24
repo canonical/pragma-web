@@ -24,7 +24,6 @@ import {
 } from "../presentation/index.js";
 import { hasDestinations, watchDestinations } from "../provider/index.js";
 import { areListsEqual } from "../query/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import type { QueryState } from "../store/index.js";
 import { spellTableId } from "../wire/index.js";
 import assertOneRowHeader from "./assertOneRowHeader.js";
@@ -146,12 +145,10 @@ const readTable = <TColumn extends ColumnBase>(
  * name may change or move before the first release.
  */
 export default function createColumnControls<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
   TWords,
   TColumn extends ColumnBase,
 >(
-  context: BindingContext<TFields, TRow, TWords>,
+  context: BindingContext<TWords>,
   config: ColumnControlsConfig<TColumn, TWords>,
 ): ColumnControls<TColumn, TWords> {
   const { store, views, capabilities, collection } = context.provider;

@@ -28,9 +28,8 @@ const dropBlank = (label: string | undefined): string | undefined =>
  */
 export default function resolveLabels<
   TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
 >(
-  collection: Collection<TFields, TRow>,
+  collection: Pick<Collection<TFields>, "schema" | "noun">,
   labels: DataViewsLabels<TFields> = {},
 ): ResolvedLabels {
   const fields: { readonly [name: string]: string | undefined } =
