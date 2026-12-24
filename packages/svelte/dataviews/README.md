@@ -42,7 +42,7 @@ Keep the provider a constant, or in `$state.raw`: `$state` hands back a copy, wh
 
 ## Styles
 
-The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. The package has no stylesheet of its own.
+The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. The package ships no stylesheet of its own. The one sheet it holds, `src/storybook/noScripts.css`, is the stories': it shows, in a browser that runs scripts, what a page without them shows, and no entry ships it.
 
 Those sheets assume the design system's global styles, which the page loads. Without them the table cannot be used: its checkboxes have no size and its columns do not line up.
 
