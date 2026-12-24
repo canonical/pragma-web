@@ -1,0 +1,438 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import startOverSource from "../../storybook/composition/StartOver.svelte?raw";
+import spellPublicImports from "../../storybook/spellPublicImports.js";
+import * as Stories from "./Composition.stories.svelte";
+
+<Meta title="Documentation/Guides/Recipes" tags={["experimental"]} />
+
+# DataViews composition recipes
+
+A `DataViews` root runs one provider for the parts inside it. The parts read the root: they take presentation choices, such as a name or the page sizes to offer, and never a second copy of the query, the window or the selection the provider already owns. Ordinary wrappers and your own components sit between them. The table's slot is a snippet, `settings`.
+
+## A whole screen
+
+A collection, its columns and a store in modules of their own, one provider in the component, and the parts. The **collection** is the schema and the record identity, declared once and named as the witness wherever a root is read. The **provider** is built once over the collection, a source, and the ports it drives: a navigation adapter for the URL, a store for saved views, a store for the viewer's arrangement. It starts nothing until something reads it. Built, it already shows the page its source holds. The root observes it once it is on the page, and that adopts the URL, runs the source and asks for a first page the source did not hold. Your own children read the root through `getDataViews(collection)`, and take no provider prop.
+
+Every `DataViews*` part reads the enclosing root. `DataViewsTable` and `DataViewsPagination` also take a `provider`, for a table or a bar with no root to read: the one given wins over a root's.
+
+```svelte
+<!-- Machines.svelte -->
+<script lang="ts">
+  import {
+    createArraySource,
+    createDataViewsProvider,
+    createSavedViews,
+    createWindowNavigation,
+  } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsActionBar,
+    DataViewsFilters,
+    DataViewsPagination,
+    DataViewsSavedViews,
+    DataViewsSearch,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { columns, machineCollection, machines } from "./machines.js";
+  import { platform } from "./router.js";
+  import { store } from "./store.js";
+
+  // Built once, and kept out of $state: the root observes it, which starts
+  // its source and ports.
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({
+      rows: machines,
+      collection: machineCollection,
+      searchFields: ["name", "owner"],
+    }),
+    navigation: createWindowNavigation({ platform }),
+    views: createSavedViews(store),
+    persistor: store,
+    initialState: { query: "page=1&size=5" },
+  });
+</script>
+
+<DataViews {provider}>
+  <DataViewsSavedViews />
+  <DataViewsSearch label="Search machines" />
+  <DataViewsFilters />
+  <DataViewsTable {columns} label="Machines" selectable getRowLabel={(machine) => machine.name} />
+  <DataViewsPagination sizes={[5, 10, 25]} />
+  <DataViewsActionBar />
+</DataViews>
+```
+
+The collection is declared beside the records, once, with its columns, in a module the screen imports:
+
+```ts
+// machines.ts
+import { createCollection } from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-svelte";
+
+export type Machine = {
+  readonly id: string;
+  readonly name: string;
+  readonly status: "running" | "failed" | "pending";
+  readonly cores: number;
+  readonly owner: string;
+};
+
+// Every field and its kind: the kind decides which filter a field offers
+// (text is filtered by what it contains) and how the rows order by it. The
+// identity is what the selection and every row key hold; the record type is
+// inferred from it.
+export const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  fields: [
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
+    { field: "cores", kind: "number", label: "Cores", min: 1 },
+    { field: "name", kind: "text", label: "Host" },
+    { field: "owner", kind: "text", label: "Owner" },
+  ],
+});
+
+export const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+    { field: "owner" },
+  ],
+});
+
+export const machines: readonly Machine[] = [
+  { id: "m-1", name: "alder", status: "running", cores: 8, owner: "web" },
+  { id: "m-2", name: "birch", status: "failed", cores: 4, owner: "data" },
+];
+```
+
+The store is one module's too:
+
+```ts
+// store.ts
+import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";
+
+// One store for each collection, for as long as the application runs, serving
+// the saved views and the viewer's arrangement alike. On a server
+// `globalThis.indexedDB` is undefined and nothing reads it: the store is
+// first read when the provider is first observed, in the browser.
+export const store = createIndexedDBViewStore({
+  indexedDB: globalThis.indexedDB,
+  database: "operations-console-views",
+  collection: "machines",
+  partition: null,
+});
+```
+
+The filters and the table's sortable columns offer nothing the source did not declare it can execute. The provider reads the source's capabilities once, a `sortable` column on a field the source cannot order is a plain heading, and a command outside them is refused at the boundary and moves nothing. Leave `navigation` out and the query lives in the provider alone; leave `views` out and the collection has no saved views; leave `persistor` out and the arrangement (column widths, order and visibility) lives in memory for the session.
+
+<Canvas of={Stories.ConnectedParts} sourceState="none" />
+
+## One wrapper for every table
+
+Wrap the parts to set the column settings and the page sizes once:
+
+```svelte
+<!-- AppTable.svelte -->
+<script lang="ts" generics="TRow extends object, TValues extends object">
+  import {
+    DataTableSettingsMenu,
+    DataViewsPagination,
+    DataViewsTable,
+    type DeclaredColumns,
+  } from "@canonical/dataviews-svelte";
+  import type { Snippet } from "svelte";
+
+  const {
+    id,
+    columns,
+    label,
+    selectable,
+    getRowLabel,
+    children,
+  }: {
+    id: string;
+    columns: DeclaredColumns<TRow, TValues>;
+    label: string;
+    selectable?: boolean | undefined;
+    getRowLabel?: ((row: TRow, rowId: string) => string) | undefined;
+    children?: Snippet | undefined;
+  } = $props();
+</script>
+
+<DataViewsTable {id} {columns} {label} {selectable} {getRowLabel} {children}>
+  {#snippet settings()}<DataTableSettingsMenu />{/snippet}
+</DataViewsTable>
+<DataViewsPagination sizes={[25, 50, 100]} />
+```
+
+What the columns draw still goes between the wrapper's tags, as the list's own `<columns.Content>` parts: they reach the table as its `children`. The two type parameters keep each record and each cell's value typed through the wrapper.
+
+## Your own words
+
+`messages` over English; a `DataViewsMessages` record names every message.
+
+```svelte
+<!-- Machines.svelte -->
+<script lang="ts" module>
+  import type {
+    DataViewsMessages,
+    DataViewsProvider,
+  } from "@canonical/dataviews-core";
+  import type { Machine, machineCollection } from "./machines.js";
+
+  type MachineProvider = DataViewsProvider<
+    typeof machineCollection.schema.fields,
+    Machine
+  >;
+
+  // In the module: made once, for every instance.
+  const FRENCH: Partial<DataViewsMessages> = {
+    search: "Rechercher",
+    rowsShown: ({ first, shown, total }) => {
+      const range = shown === 0 ? "0" : `${first}–${first + shown - 1}`;
+      if (total.kind === "unknown") return `Lignes ${range}`;
+      const bound = total.kind === "at-least" ? "au moins " : "";
+      return `Lignes ${range} sur ${bound}${total.value}`;
+    },
+  };
+</script>
+
+<script lang="ts">
+  import { DataViews, DataViewsTable } from "@canonical/dataviews-svelte";
+  import { columns } from "./machines.js";
+
+  const {
+    provider,
+    locale,
+  }: { provider: MachineProvider; locale: string } = $props();
+</script>
+
+<DataViews {provider} messages={locale === "fr" ? FRENCH : {}}>
+  <DataViewsTable
+    {columns}
+    label="Machines"
+    selectable
+    getRowLabel={(machine) =>
+      locale === "fr" ? `machine ${machine.name}` : machine.name}
+  />
+</DataViews>
+```
+
+- `getRowLabel` follows what it reads: when `locale` changes, every row is named again.
+
+## Keeping the query in the URL
+
+Over a navigation adapter, the URL is the query's other home. The provider owns the loop: every edit the search and the filters make writes the canonical query to the URL, and back, forward or a pasted URL is adopted. There is one authority, no effect that mirrors one into the other, and nothing to wire. A clause the grammar, the collection or the source refuses is left out of the adopted query and kept in the URL, with its reasons and codes published as `refused` on the query state (`provider.store.query.state`), and the filters list each one under "Not applied from the link". A refused filter or search would have narrowed the result, so nothing runs while it stands: the table says "This link could not be followed", with the reason, and the filters offer a Clear for it, which is a link to the URL without it before scripts run. A refused sort, page or view falls back to its default and is listed only.
+
+A link can AND several restrictions on one field, `tags=ex-gpu&tags__isAny__1=ex-nvme`, and `provider.store.query.clear(paths)` empties the filter or the search in one transition.
+
+History follows the transition. A search replaces the entry, so typing never floods history; a filter, a sort, a page move and a saved view opened each push one, so Back returns from them one step at a time; adopting the URL writes nothing back, and a respelling of a URL that is already the query replaces. `history` on the provider config changes that, as one mode for every transition or as overrides for each kind:
+
+```ts
+createDataViewsProvider({
+  collection: machineCollection,
+  source,
+  navigation: createWindowNavigation({ platform }),
+  // Every filter edit is a step of its own by default; make edits replace.
+  history: { filter: "replace" },
+});
+```
+
+## Before any script runs
+
+The search, the filters and the pagination bar are real HTML first. The search and the filters are GET forms whose controls are named as the URL spells their clauses (`q`, `status`, `cores__gte`), with a number bound a native number input carrying the schema's `min` and `max`; every page the bar can reach is a link the same encoder spelled; and the page size and the page select each sit in a GET form. Each form also carries the rest of the applied query hidden, so a submission lands on the destination the provider would have written. Once scripts run the parts intercept a click or a submission and apply the same command in place, the baseline's submit controls are hidden, and controls only scripts can drive appear: the clear buttons, and page controls with no location to lead to.
+
+A server renders the page from the request's URL. It gives the provider `createRequestNavigation({ url })` over that URL, which the provider reads when it is built, and renders. A source that already holds the page (the array source, or a query client or a Relay store its rows were loaded into) has it published by then, so the markup carries the rows, the ordering and the page the URL asks for, and the forms and links are the ones the browser would have built. Nothing is subscribed, since a server runs no effect. A source that holds nothing is asked for nothing on the server: it renders the loading status, and the client asks for the page once it is on screen.
+
+The server hands the client its `initialState` and `provider.store.readSnapshot()`: the query as canonical text, never the selection or the arrangement, which comes from a saved view or the persistor. The screen takes the provider it is handed, so one component renders on both sides:
+
+```svelte
+<!-- MachinesPage.svelte -->
+<script lang="ts">
+  import type { DataViewsProvider } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsFilters,
+    DataViewsPagination,
+    DataViewsSearch,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { columns, type Machine, type machineCollection } from "./machines.js";
+
+  const {
+    provider,
+  }: {
+    provider: DataViewsProvider<typeof machineCollection.schema.fields, Machine>;
+  } = $props();
+</script>
+
+<DataViews {provider}>
+  <DataViewsSearch label="Search machines" />
+  <DataViewsFilters />
+  <DataViewsTable {columns} label="Machines" />
+  <DataViewsPagination sizes={[5, 10, 25]} />
+</DataViews>
+```
+
+On the server, for each request, the provider reads the request's URL and publishes the page its source holds. The initial state and the query go into the page as JSON beside the markup, with `<` escaped, since the query comes from the URL.
+
+```ts
+// server.ts
+import {
+  createDataViewsProvider,
+  createRequestNavigation,
+  type Source,
+} from "@canonical/dataviews-core";
+import { render } from "svelte/server";
+import { type Machine, machineCollection } from "./machines.js";
+import MachinesPage from "./MachinesPage.svelte";
+
+const initialState = { query: "page=1&size=5" };
+
+export const renderMachines = (request: Request, source: Source<Machine>): string => {
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source,
+    navigation: createRequestNavigation({ url: request.url }),
+    initialState,
+  });
+  const { head, body } = render(MachinesPage, { props: { provider } });
+  const handoff = JSON.stringify({
+    initialState,
+    query: provider.store.readSnapshot(),
+  }).replaceAll("<", "\\u003c");
+  return `<!doctype html>
+<html lang="en">
+<head>${head}</head>
+<body>
+<div id="machines">${body}</div>
+<script type="application/json" id="machines-state">${handoff}</script>
+<script type="module" src="/client.js"></script>
+</body>
+</html>`;
+};
+```
+
+In the browser, once, the client's provider takes the same initial state, reads the query from its own URL and publishes the page its source holds, so that its first drawing is what the server drew:
+
+```ts
+// client.ts
+import {
+  createDataViewsProvider,
+  createWindowNavigation,
+} from "@canonical/dataviews-core";
+import { hydrate } from "svelte";
+import { machineCollection } from "./machines.js";
+import MachinesPage from "./MachinesPage.svelte";
+import { platform } from "./router.js";
+import { source } from "./source.js";
+
+const embedded = document.getElementById("machines-state")?.textContent ?? null;
+const target = document.getElementById("machines");
+if (embedded !== null && target !== null) {
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source,
+    navigation: createWindowNavigation({ platform }),
+    initialState: JSON.parse(embedded).initialState,
+  });
+  hydrate(MachinesPage, { target, props: { provider } });
+}
+```
+
+Rows never travel in the handoff. The client's first drawing matches the server's only when its source holds the page as well: the array source over rows the page already has, or a source whose `readDelivery` answers from a cache the server's rows were handed to. A source that has to fetch in the browser draws the loading status first, in place of the rows the server sent, until its answer arrives. Hand that source's cache the page's rows beside the handoff, or render the collection on the client alone.
+
+Where the server knows the viewer's columns, as from a cookie, put them in `initialState.preferences`: both sides draw them, and the table does not move at hydration. The same initial state puts a collection back on the query an application left: pass one kept earlier as `initialState`, and the provider starts from that query.
+
+`createWindowNavigation`, `createRequestNavigation` and `createMemoryNavigation` come from `@canonical/dataviews-core`. The platform is your router's platform surface, anything with `getLocation`, `navigate` and `subscribe`, and without one the window adapter stands on the browser's own address. A provider given no `navigation` keeps its query in `createMemoryNavigation`, with a Back and Forward of its own and no address, so no link or GET form renders before scripts run. On a server, `createRequestNavigation({ url })` stands on the request and spells its links.
+
+```ts
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source,
+  // The URL: adopted when it carries a query, written on every edit.
+  navigation: createWindowNavigation({ platform }),
+});
+```
+
+The story below arrives on a URL carrying `status=failed`. The URL wins when it carries a query, so the provider adopts it, and the filters and the table show only failed machines. It uses a memory adapter, so the story never moves this page's own address.
+
+<Canvas of={Stories.QueryInTheUrl} sourceState="none" />
+
+### In SvelteKit
+
+SvelteKit 3 renders on the server, hands the rows to the browser and moves the address, so none of the wiring above is yours to write. `#lib`, in the samples, is SvelteKit 3's name for `src/lib`. The entry `@canonical/dataviews-svelte/kit` holds two functions for it. It is the only entry that needs `@sveltejs/kit`, an optional peer of the package, at version 3.
+
+The page's `load` reads the query from the address, and answers it with its page:
+
+```ts
+// src/routes/machines/+page.server.ts
+import { decodeQuery } from "@canonical/dataviews-core";
+import { listMachines } from "#lib/server/listMachines.js";
+import { capabilities, machineCollection } from "#lib/machines.js";
+import type { PageServerLoad } from "./$types";
+
+export const load: PageServerLoad = async ({ url }) => {
+  const { slice, window } = decodeQuery({
+    schema: machineCollection.schema,
+    params: url.searchParams,
+    capabilities,
+  });
+  const query = { slice, window };
+  return { machines: { query, page: await listMachines(query) } };
+};
+```
+
+The page gives that answer to a source, and the address to the provider:
+
+```svelte
+<!-- src/routes/machines/+page.svelte -->
+<script lang="ts">
+  import { createDataViewsProvider } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsFilters,
+    DataViewsPagination,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import {
+    useKitNavigation,
+    useLoadedSource,
+  } from "@canonical/dataviews-svelte/kit";
+  import { capabilities, columns, machineCollection } from "#lib/machines.js";
+  import type { PageProps } from "./$types";
+
+  const { data }: PageProps = $props();
+
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: useLoadedSource(() => data.machines, { capabilities }),
+    navigation: useKitNavigation(),
+  });
+</script>
+
+<DataViews {provider}>
+  <DataViewsFilters />
+  <DataViewsTable {columns} label="Machines" />
+  <DataViewsPagination />
+</DataViews>
+```
+
+`capabilities` says what the server can do with a query, made once with `declareCapabilities` and read by both sides, so the parts offer nothing `load` would refuse. `listMachines` stands for your own read of the database: it answers with `createPage({ rows, matched })`. Where it can fail, answer `{ query, failure }` with the reason to show, in place of `page`.
+
+An edit moves the address through SvelteKit, `load` runs, and the source is handed the new answer. A link, Back and Forward are followed the same way, and `provider.refresh()` runs `load` again. Both sides draw the page `load` answered, so hydration asks for nothing.
+
+Another framework's loader works the same way through `createLoadedSource({ loaded, capabilities, reload })`, from the core: `loaded` is the query asked and its page, plain data the framework already carries to the browser.
+
+## Start over
+
+`useReset(getStore, getConfig?)` returns `{ resettable, reset, href }`, live: whether a reset would change anything, the reset, and the adapter's href of the query it lands on. A bare reset is collection-wide: the query lands on the initial state, the viewer's preferences at the target in force clear, the selection empties and the generation ends. It ends the generation even while `resettable` is false. `href` is null in memory, and where `at` leaves the query out, so the link is drawn only where it leads somewhere:
+
+<Source code={spellPublicImports(startOverSource)} language="svelte" />
+
+<Canvas of={Stories.StartingOver} sourceState="none" />
+
+The store and the config are given as functions, so both may change: `useReset(() => provider.store, () => ({ at: ["query", "preferences.table.machines"] }))` resets the query and one table's arrangement. Read `resettable` and `href` from what is returned, or name them through `$derived`: taken apart in the script, they stay as they were at the start.

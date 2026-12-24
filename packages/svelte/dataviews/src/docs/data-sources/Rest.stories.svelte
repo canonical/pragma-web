@@ -43,18 +43,15 @@
     imports: 'import { source } from "./source.js";',
     files: `// source.ts
 import {
+  type Count,
   createPage,
   createQuerySource,
   declareCapabilities,
   encodeQuery,
+  type Facet,
 } from "@canonical/dataviews-core";
 import { QueryClient, QueryObserver } from "@tanstack/query-core";
-import { machineCollection } from "./machines.js";
-
-const queryClient = new QueryClient();
-// Mounted, so its queries refetch when the window regains focus or the
-// network reconnects.
-queryClient.mount();
+import { type Machine, machineCollection } from "./machines.js";
 
 // What the endpoint runs: the parts offer this and nothing else.
 const capabilities = declareCapabilities(machineCollection, {
@@ -74,50 +71,58 @@ const capabilities = declareCapabilities(machineCollection, {
   facets: ["status", "cores"],
 });
 
-/** Whether a value is a count, of a kind the envelope names. */
-const isCount = (count) =>
-  count?.kind === "unknown" ||
-  ((count?.kind === "exact" || count?.kind === "at-least") &&
-    typeof count.value === "number");
+const queryClient = new QueryClient();
+// Mounted, so its queries refetch when the window regains focus or the
+// network reconnects.
+queryClient.mount();
+
+type FacetValue = Extract<Facet, { kind: "values" }>["values"][number];
+
+/** Whether a value is a JSON object. */
+const isObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Whether a value is a count, of a kind the core names. */
+const isCount = (value: unknown): value is Count =>
+  isObject(value) &&
+  (value.kind === "unknown" ||
+    ((value.kind === "exact" || value.kind === "at-least") &&
+      typeof value.value === "number"));
 
 /** Whether a value is one value of a values facet, with its count. */
-const isFacetValue = (entry) =>
-  (typeof entry?.value === "string" ||
-    typeof entry?.value === "number" ||
-    entry?.value === true) &&
-  isCount(entry.count);
+const isFacetValue = (value: unknown): value is FacetValue =>
+  isObject(value) &&
+  (typeof value.value === "string" ||
+    typeof value.value === "number" ||
+    value.value === true) &&
+  isCount(value.count);
 
 /** Whether a value is one end of a range facet. */
-const isRangeEnd = (end) =>
-  end === null || typeof end === "string" || typeof end === "number";
+const isRangeEnd = (value: unknown): value is string | number | null =>
+  value === null || typeof value === "string" || typeof value === "number";
 
 /**
  * The facets an answer carries, read rather than trusted: a range with two
  * ends, or values each with a count, and anything else left out.
  */
-const readAnsweredFacets = (answered) => {
-  if (typeof answered !== "object" || answered === null) {
-    return undefined;
-  }
-  const facets = {};
+const readAnsweredFacets = (
+  answered: unknown,
+): Readonly<Record<string, Facet>> | undefined => {
+  if (!isObject(answered)) return undefined;
+  const facets: Record<string, Facet> = {};
   for (const [field, facet] of Object.entries(answered)) {
-    if (
-      facet?.kind === "range" &&
-      isRangeEnd(facet.min) &&
-      isRangeEnd(facet.max)
-    ) {
-      facets[field] = { kind: "range", min: facet.min, max: facet.max };
-    } else if (facet?.kind === "values" && Array.isArray(facet.values)) {
-      facets[field] = {
-        kind: "values",
-        values: facet.values.filter(isFacetValue),
-      };
+    if (!isObject(facet)) continue;
+    const { kind, min, max, values } = facet;
+    if (kind === "range" && isRangeEnd(min) && isRangeEnd(max)) {
+      facets[field] = { kind, min, max };
+    } else if (kind === "values" && Array.isArray(values)) {
+      facets[field] = { kind, values: values.filter(isFacetValue) };
     }
   }
   return facets;
 };
 
-export const source = createQuerySource({
+export const source = createQuerySource<Machine>({
   capabilities,
   queryKey: ["machines"],
   fetchPage: async ({ slice, window, facets }) => {
@@ -127,27 +132,25 @@ export const source = createQuerySource({
       window,
     });
     // The endpoint computes a facet for each field named.
-    for (const field of facets) {
-      params.append("facet", field);
-    }
+    for (const field of facets) params.append("facet", field);
     const response = await fetch(\`/api/machines?\${params}\`);
     // Read the answer, never trust it: a field of another shape is absent.
-    const body = await response.json().catch(() => null);
+    const body: unknown = await response.json().catch(() => null);
     if (!response.ok) {
       // A failure's message is what the table shows beside the rows.
       throw new Error(
-        typeof body?.reason === "string"
+        isObject(body) && typeof body.reason === "string"
           ? body.reason
           : response.statusText || \`the endpoint answered \${response.status}\`,
       );
     }
-    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    if (!isObject(body)) {
       throw new Error("the endpoint answered without a JSON object");
     }
     if (!Array.isArray(body.items)) {
       throw new Error("the endpoint answered without machines");
     }
-    return createPage({
+    return createPage<Machine>({
       rows: body.items,
       matched: typeof body.matched === "number" ? body.matched : undefined,
       facets: readAnsweredFacets(body.facets),

@@ -1,0 +1,71 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataTableSettingsMenu.stories.svelte";
+
+<Meta of={Stories} name="Recipes" />
+
+# DataTableSettingsMenu recipes
+
+`DataTableSettingsMenu` is a table's column settings, given in its `settings` snippet: each column's visibility and place, and a reset. A table with settings needs an `id`, and the types refuse one without. The menu's props are its button's own attributes. Outside a table's settings it throws.
+
+## Settings in a table
+
+The menu lists every column the table declares, hidden ones included, in the order the table shows them. Each has a toggle named for it (Hide, or Show while it is hidden) and Move left and Move right, which step past the shown column beside it; hidden columns keep their places. A column declared `hideable: false` says it is always shown in place of its toggle, and the last column shown can never be hidden, so a table always has a column. Reset table settings returns every column's width, place and visibility to the arrangement beneath the viewer's own changes: the open saved view's, or the one the columns declare.
+
+```svelte
+<script lang="ts" module>
+  import { createColumns } from "@canonical/dataviews-svelte";
+  import { machineCollection } from "./machines.js";
+
+  const columns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", hideable: false, sortable: true },
+      { field: "status", sortable: true },
+      { field: "cores", sortable: true },
+      { field: "owner" },
+    ],
+  });
+</script>
+
+<script lang="ts">
+  import {
+    createArraySource,
+    createDataViewsProvider,
+  } from "@canonical/dataviews-core";
+  import {
+    DataTableSettingsMenu,
+    DataViews,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { machines } from "./machines.js";
+
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({ rows: machines, collection: machineCollection }),
+  });
+</script>
+
+<DataViews {provider}>
+  <DataViewsTable id="machines" {columns} label="Machines">
+    {#snippet settings()}<DataTableSettingsMenu />{/snippet}
+  </DataViewsTable>
+</DataViews>
+```
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+## Hiding and moving are presentation
+
+Each table keeps its arrangement under its `id` (`table.machines.order`, `table.machines.hidden`, `table.machines.width.<column>`) and a change asks the source for nothing. While a linked view loads, every change is disabled and the menu says why. The table announces each change. A saved view keeps the arrangement it was saved with, and reset returns to it.
+
+Hiding a sorted column keeps the ordering: the rows stay ordered by it, and `DataViewsSortPanel` still lists its term, where it can be moved or removed. The heading of the ordering's first term carries `aria-sort` wherever that column now stands; while it is hidden no heading does, and no later term's heading takes the claim over.
+
+<Canvas of={Stories.HideAColumn} sourceState="none" />
+
+<Canvas of={Stories.ArrangedByTheViewer} sourceState="none" />
+
+## Before any script runs
+
+Without scripts the settings button still opens its menu, a native popover, and each change it can reach is a real link, where the navigation adapter spells hrefs: the same page and query, carrying the column order and the hidden columns its change leaves, named for the table's URI-encoded id: `table.machines.order` and `table.machines.hidden`. Without a navigation adapter that spells hrefs there is no link, and the button is drawn disabled, and hidden, until scripts run.
+
+Dragging a header, or a long touch on it, does not reorder the columns yet; the menu is the path to every arrangement, and it needs no pointer.

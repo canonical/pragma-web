@@ -3,6 +3,7 @@ export { columns, rows, shout } from "./cells.fixtures.svelte";
 export { default as createFixtureProvider } from "./createFixtureProvider.js";
 export { default as createLongProvider } from "./createLongProvider.js";
 export { default as createPrototypesProvider } from "./createPrototypesProvider.js";
+export { default as GuidePage } from "./GuidePage.svelte";
 export { default as LongTablePage } from "./LongTablePage.svelte";
 export { default as MachinesPage } from "./MachinesPage.svelte";
 export { default as PrototypesPage } from "./PrototypesPage.svelte";

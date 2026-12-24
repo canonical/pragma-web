@@ -6,6 +6,7 @@
   import { withAppScope } from "../../../storybook/decorators.js";
   import MachineCount from "../../../storybook/MachineCount.svelte";
   import MachineRoot from "../../../storybook/MachineRoot.svelte";
+  import machineCountCode from "../../../storybook/machineCountCode.js";
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import { createColumns } from "../../columns/index.js";
@@ -74,6 +75,6 @@
 </Story>
 
 <!-- A child of the application's own reads the root with `getDataViews`, and follows one value with `useDataViewsValue`. -->
-<Story name="Own child" exportName="OwnChild" play={playOwnChild} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, query: "page=1&size=5", markup: `<!-- MachineCount.svelte reads the root:\n  const dv = getDataViews(machineCollection);\n  const shown = useDataViewsValue(() => dv.store.result.state, {\n    select: (result) => result.rows.entries.length,\n  });\n  <p>{shown.current} machines on this page</p>\n-->\n<DataViews {provider}>\n  <MachineCount />\n  <DataViewsTable {columns} label="Machines" />\n</DataViews>` })}>
+<Story name="Own child" exportName="OwnChild" play={playOwnChild} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, query: "page=1&size=5", imports: 'import MachineCount from "./MachineCount.svelte";', files: machineCountCode, markup: `<DataViews {provider}>\n  <MachineCount />\n  <DataViewsTable {columns} label="Machines" />\n</DataViews>` })}>
   {#snippet template(args)}<MachineRoot {...args} options={{ query: "page=1&size=5" }}><MachineCount /><DataViewsTable {columns} label="Machines" /></MachineRoot>{/snippet}
 </Story>

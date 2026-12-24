@@ -20,10 +20,14 @@ export const primaryMarkup = `<DataViews {provider}>
   <DataViewsTable {provider} {columns} label="Machines" />
 </DataViews>`;
 
-export const withoutCoresCode = `// What a source declares is what the filters offer. An endpoint that cannot
+export const withoutCoresCode = `// withoutCores.ts
+import type { Source } from "@canonical/dataviews-core";
+import type { Machine } from "./machines.js";
+
+// What a source declares is what the filters offer. An endpoint that cannot
 // filter or order by cores leaves the field out of its declaration; this
 // takes it out of the local source's, which declares every schema field.
-const withoutCores = (source: Source<Machine>): Source<Machine> => {
+export const withoutCores = (source: Source<Machine>): Source<Machine> => {
   const { cores: _cores, ...filter } = source.capabilities.filter;
   return {
     ...source,

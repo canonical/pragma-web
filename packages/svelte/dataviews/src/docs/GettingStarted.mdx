@@ -1,0 +1,112 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as RootStories from "../lib/pattern/DataViews/DataViews.stories.svelte";
+
+<Meta title="Documentation/Getting started" tags={["experimental"]} />
+
+# Getting started
+
+## Installation
+
+The package is not published yet. In this repository, a workspace names it among its dependencies. Once it is published:
+
+```bash
+bun add @canonical/dataviews-svelte @canonical/dataviews-core
+bun add @canonical/styles @canonical/svelte-ds-global-form @canonical/ds-assets
+```
+
+## Styles and icons
+
+Each part imports its own stylesheets, and your bundler gathers them. They stand on the design system's global styles, which the page loads:
+
+```css
+@import url("@canonical/styles");
+@import url("@canonical/svelte-ds-global-form/index.css");
+```
+
+The first carries the tokens and the base rules, and without it the table cannot be used. The second carries the chrome of the selects and of the inputs in a quick filter's panel.
+
+The table expects the `.app` context of `@canonical/styles`: draw it inside an element with the `.app` class.
+
+The parts draw the design system's icons by address, such as `/icons/search.svg`. Serve the `icons` folder of `@canonical/ds-assets` at `/icons`. The sort chevrons, the page controls, the marks of the checkboxes, the menus and the query bar all read from it.
+
+## A first DataViews
+
+Declare the collection once, in a module of its own, and the columns with it. A field's `label` heads its column, and is what filters, the sort panel and announcements say.
+
+```ts
+// machines.ts
+import { createCollection } from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-svelte";
+
+export type Machine = { readonly id: string; readonly hostname: string; readonly status: string };
+
+export const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  fields: [
+    { field: "hostname", kind: "text", label: "Host" },
+    { field: "status", kind: "choices", label: "Status", options: ["deployed", "ready", "broken"] },
+  ],
+});
+
+export const columns = createColumns({
+  collection: machineCollection,
+  columns: [{ field: "hostname" }, { field: "status" }],
+});
+
+export const machines: readonly Machine[] = [
+  { id: "m-1", hostname: "alder", status: "deployed" },
+  { id: "m-2", hostname: "birch", status: "broken" },
+];
+```
+
+Build the provider once, over the collection and a source, in the script of the component that shows it. Hand it to `DataViews`, and place the parts inside.
+
+```svelte
+<!-- MachinesPage.svelte -->
+<script lang="ts">
+  import {
+    createArraySource,
+    createDataViewsProvider,
+  } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsPagination,
+    DataViewsQueryBar,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { columns, machineCollection, machines } from "./machines.js";
+
+  // A constant, and not in $state: the root refuses a copy.
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: createArraySource({
+      rows: machines,
+      collection: machineCollection,
+      searchFields: ["hostname"],
+    }),
+  });
+</script>
+
+<div class="app">
+  <DataViews {provider}>
+    <DataViewsQueryBar />
+    <DataViewsTable {columns} label="Machines" />
+    <DataViewsPagination label="Machines pagination" />
+  </DataViews>
+</div>
+```
+
+A component's script runs once for each instance, so the provider is built once and needs nothing around it. Keep it a constant, or in `$state.raw` where the page replaces it. `$state` hands back a copy, which the root refuses in the browser.
+
+The root draws no element around its parts. It runs the provider for them while it is on the page, and draws one polite live region after them that says what their commands did. A second root over the same provider has its own.
+
+The table and its pagination, under one root:
+
+<Canvas of={RootStories.Default} />
+
+## Next
+
+- **Guides / Composition** shows the connected parts in one root.
+- **Guides / Recipes** covers a whole screen, the query in the URL, the page before any script runs, and SvelteKit.
+- **Data sources** covers a REST API and a GraphQL API.
+- **Messages and internationalization** covers the words the parts speak.

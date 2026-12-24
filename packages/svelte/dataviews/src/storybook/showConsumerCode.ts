@@ -59,8 +59,12 @@ const indent = (text: string): string =>
  * columns in a module of their own, then a component that builds its provider
  * once and places the parts.
  *
+ * The sample is a parameter of its own, which the preview shows as the story's
+ * source. It cannot stand in `parameters.docs`: Storybook puts the comment
+ * above a story there, in place of any `docs` the story was given.
+ *
  * @param code - The sample's columns, provider set-up and markup.
- * @returns The story's `parameters`, with the sample as its source.
+ * @returns The story's `parameters`, with the sample.
  */
 export default function showConsumerCode({
   parts,
@@ -86,9 +90,11 @@ export default function showConsumerCode({
   const imported = [...new Set([...parts, ...placed])]
     .filter((name) => name !== "createColumns")
     .sort();
+  // A provider runs its source's actions only through a runner.
+  const acts = source.includes("runAction:");
   const provider = `const provider = createDataViewsProvider({
   collection: machineCollection,
-  source: ${source},${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
+  source: ${source},${acts ? "\n  actions: createActionRunner," : ""}${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
 });`;
   const script = [
     store ? VIEW_STORE : undefined,
@@ -102,10 +108,7 @@ export default function showConsumerCode({
   // local rows nor what reads them.
   const local = /\bmachines\b/.test(script);
   return {
-    docs: {
-      source: {
-        language: "svelte",
-        code: `// columns.ts
+    consumerCode: `// columns.ts
 import { createColumns } from "@canonical/dataviews-svelte";
 ${collection === undefined ? 'import { machineCollection } from "./machines.js";' : `import { createCollection } from "@canonical/dataviews-core";\nimport type { Machine } from "./machines.js";\n\n${collection}`}
 
@@ -114,7 +117,7 @@ ${files === undefined ? "" : `\n${files}\n`}
 <!-- Machines.svelte -->
 <script lang="ts">
   import {
-${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...core].map((name) => `    ${name},`).join("\n")}
+${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...(acts ? ["createActionRunner"] : []), ...core].map((name) => `    ${name},`).join("\n")}
   } from "@canonical/dataviews-core";${store ? '\n  import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";' : ""}
   import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
   import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";${collection !== undefined && !local ? "" : `\n  import { ${[...(collection === undefined ? ["machineCollection"] : []), ...(local ? ["machines"] : [])].join(", ")} } from "./machines.js";`}${imports === undefined ? "" : `\n${indent(imports)}`}
@@ -125,7 +128,5 @@ ${indent(script)}
 </script>
 
 ${markup}`,
-      },
-    },
   };
 }

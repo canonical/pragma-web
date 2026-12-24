@@ -45,7 +45,7 @@
   } = {}) =>
     showConsumerCode({
       parts: ["DataViews", "createColumns"],
-      imports: `import { archiveMachines, machines } from "./machines.js";
+      imports: `import { archiveMachines } from "./machines.js";
 import SelectionAction from "./SelectionAction.svelte";${indicator ? '\nimport MachinesSelected from "./MachinesSelected.svelte";' : ""}`,
       columns: columnsCode,
       files: `${selectionActionCode}${indicator ? `\n\n${machinesSelectedCode}` : ""}`,

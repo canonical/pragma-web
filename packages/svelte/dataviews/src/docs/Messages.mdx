@@ -1,0 +1,352 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import frenchSource from "../../../../runtime/dataviews/testing/examples/locales/fr.ts?raw";
+import spellPublicImports from "../storybook/spellPublicImports.js";
+import * as Stories from "./Messages.stories.svelte";
+
+<Meta title="Documentation/Messages and internationalization" tags={["experimental"]} />
+
+# Messages and internationalization
+
+Every word DataViews draws or announces comes from one record of messages. The record ships in English. An application rewords some of it, or replaces all of it with another language.
+
+## One record
+
+The record's type is `DataViewsMessages`, from `@canonical/dataviews-core`. It holds every word the parts say, grouped by the part that says them. Each member's doc comment says what it names.
+
+The English record is the default. A message the application does not give keeps its English.
+
+## The root's `messages` prop
+
+`DataViews` takes `messages`. Every part inside the root reads the root's words, so the parts take no `messages` of their own.
+
+Give a **partial set** to reword a few messages. The rest stay English:
+
+```svelte
+<script lang="ts">
+  import type { DataViewsMessages } from "@canonical/dataviews-core";
+  import {
+    DataViews,
+    DataViewsPagination,
+    DataViewsSearch,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { columns } from "./machines.js";
+  import { provider } from "./provider.js";
+
+  const OWN_WORDS: Partial<DataViewsMessages> = {
+    search: "Find a machine",
+    statusNoResults: () => "No machine matches this search.",
+    pageCount: (pages) => `of ${pages} ${pages === 1 ? "screen" : "screens"}`,
+  };
+</script>
+
+<DataViews {provider} messages={OWN_WORDS}>
+  <DataViewsSearch />
+  <DataViewsTable {columns} label="Machines" />
+  <DataViewsPagination sizes={[5, 10]} />
+</DataViews>
+```
+
+<Canvas of={Stories.PartialOverride} sourceState="none" />
+
+Give a **whole replacement** to translate. Annotate it as `DataViewsMessages`, not `Partial<DataViewsMessages>`. Then a missing message fails to compile, and a message added to the record in a later release fails to compile until you translate it:
+
+```ts
+import type { DataViewsMessages } from "@canonical/dataviews-core";
+
+export const FRENCH: DataViewsMessages = {
+  statusPending: "Chargement…",
+  // … every other message
+};
+```
+
+Three rules about the record you pass:
+
+- A message given as `undefined` is left out, so it keeps its English. A catalog that has not loaded yet, or a lookup that missed, does not blank a control's name.
+- The parts follow the record. Give the root another one, and every part says the new words where it stands: nothing is mounted again. A record that depends on `$state` is read in the markup or through `$derived`, as any other prop is.
+- The resolved record is frozen. No part can reword another part's messages.
+
+## Parts given a provider
+
+A part given a `provider` is its own root, so it takes `messages` itself. `DataViewsTable` and `DataViewsPagination` do, and so do the prototypes `DataViewsCards` and `DataViewsChart`:
+
+```svelte
+<DataViewsTable {provider} {columns} label="Machines" messages={fr} />
+<DataViewsPagination {provider} messages={fr} />
+```
+
+Here `fr` is the French record shown below, under **Translating**.
+
+<Canvas of={Stories.StandaloneParts} sourceState="none" />
+
+Without a `provider`, both take the enclosing root's words instead, and words given to them do not compile.
+
+## Messages that state a fact
+
+A message that states facts is a function of one argument. The part calls it with the facts, and the message words them:
+
+<table>
+  <thead>
+    <tr>
+      <th>Message</th>
+      <th>Called with</th>
+      <th>English</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`selectRow`</td>
+      <td>the row's name</td>
+      <td>`Select alpha`</td>
+    </tr>
+    <tr>
+      <td>`statusFailed`</td>
+      <td>`{ reason, noun }`</td>
+      <td>`These machines could not be loaded: the inventory is offline.`</td>
+    </tr>
+    <tr>
+      <td>`clearSelection`</td>
+      <td>`{ count, noun }`</td>
+      <td>`Deselect 3 machines`</td>
+    </tr>
+    <tr>
+      <td>`pageCount`</td>
+      <td>a count</td>
+      <td>`of 1 page`, `of 12 pages`</td>
+    </tr>
+    <tr>
+      <td>`rowsShown`</td>
+      <td>`{ first, shown, total, noun }`, the total a `Count`</td>
+      <td>`Showing 1–5 out of 12 machines`</td>
+    </tr>
+    <tr>
+      <td>`sortPrecedence`</td>
+      <td>`{ direction, position, total }`</td>
+      <td>`ascending, 2nd of 3`</td>
+    </tr>
+    <tr>
+      <td>`columnMoved`</td>
+      <td>`{ name, position, total }`</td>
+      <td>`Host moved to position 2 of 4`</td>
+    </tr>
+    <tr>
+      <td>`filterRefused`</td>
+      <td>`{ reasons, retained }`</td>
+      <td>`Must be a number. The previous restriction still applies.`</td>
+    </tr>
+    <tr>
+      <td>`viewPending`</td>
+      <td>the saved-view command</td>
+      <td>`Saving…`</td>
+    </tr>
+    <tr>
+      <td>`appliedCount`</td>
+      <td>`{ count, condition }`: how many values a quick filter applies, and the condition they share</td>
+      <td>`2 applied`, `none of 2`</td>
+    </tr>
+    <tr>
+      <td>`searchOptions`</td>
+      <td>`{ label }`: the field's label</td>
+      <td>`Search pool options`</td>
+    </tr>
+    <tr>
+      <td>`optionsShown`</td>
+      <td>`{ count }`: how many options a quick filter's search leaves</td>
+      <td>`3 options`</td>
+    </tr>
+    <tr>
+      <td>`optionExcluded`</td>
+      <td>`{ value }`: a quick filter's word its query excludes</td>
+      <td>`broken, excluded`</td>
+    </tr>
+  </tbody>
+</table>
+
+The quick filters also word, as text, `allOptions` (`All`), `optionsNone` (`No options`), `optionsPending` (`Loading options`) and `submitQuickFilter` (`Apply`).
+
+How the facts are passed:
+
+- One argument at most. Two or more facts are passed as one object naming each, so a translation cannot take them in the wrong order, and so are a newer message's, such as `{ label }`. An older message of one fact takes it as is.
+- A `Count` is `exact`, `at-least`, or (for `rowsShown`) `unknown`.
+- A list of like facts as an array, such as the reasons `sortRefused` takes.
+- A name is placed where the message puts it and never altered. It may stand for a column heading drawn as an element, not as text.
+
+**Plurals and ordinals are the message's own to word.** The parts pass numbers, never words like "row" or "rows". The English record chooses its forms through `Intl.PluralRules("en")`, its ordinals (`1st`, `2nd`, `3rd`) through `Intl.PluralRules("en", { type: "ordinal" })`, and groups its numbers through `Intl.NumberFormat("en")`. A translation uses its own language's rules.
+
+**Reasons come from elsewhere.** A reason is a short lowercase fragment from the source, the schema or the store, such as `the machine inventory could not be reached`. The record places it and does not translate it. The core's own reasons, such as those `createArraySource` gives, are English. A source you write can give its reasons in the reader's language. Each refusal also carries a machine-readable `code`.
+
+## `resolveMessages`
+
+`resolveMessages(messages)`, from `@canonical/dataviews-core/bindings`, is what a root does with its `messages`: it returns the whole record, the given messages over English, frozen, with `undefined` members left out. Called with nothing, it returns the English record.
+
+```ts
+import { resolveMessages } from "@canonical/dataviews-core/bindings";
+
+const english = resolveMessages();
+const words = resolveMessages({ search: "Find a machine" });
+words.search; // "Find a machine"
+words.page; // "Page"
+```
+
+A renderer of your own uses it to speak the same words: see **Documentation / Guides / Build your own renderer**.
+
+## Labels are data, not messages
+
+The record holds the library's words. The names of the application's data are labels, in one cascade:
+
+- **The collection's defaults**, in one language: `createCollection({ noun })`, each field's `label`, and a choices field's `optionLabels`.
+- **The root's `labels`**, per locale: `{ noun, fields, options }`, typed by the collection's fields. Each overrides the collection's.
+- **A column's `header`**, per renderer. It is a heading only: it overrides the label in the header cell, its menu and the settings menu, and nowhere else.
+
+Without a label, a field shows its name and an option its value. Filters, the sort panel, the query bar and ordering announcements use the label. A part given a `provider` takes `labels` as it takes `messages`.
+
+```ts
+import { createCollection } from "@canonical/dataviews-core";
+import type { Machine } from "./machines.js";
+
+const machines = createCollection({
+  identify: (machine: Machine) => machine.id,
+  noun: { singular: "machine", plural: "machines" },
+  fields: [
+    { field: "name", kind: "text", label: "Host" },
+    { field: "status", kind: "choices", label: "Status", options: ["running", "failed"] },
+  ],
+});
+```
+
+The noun is a `RecordNoun`: `singular` and `plural`, and optionally `counted`, the noun's form after a count where a language has more than two, and `gender`, an opaque string a translation reads. A message naming the records takes it as its `noun` fact, and uses its own word where nothing names them: "items" in English.
+
+The names the application gives a region, such as a table's `label`, stay props.
+
+## The announcer
+
+Each `DataViews` root draws one polite live region after its children (`aria-live="polite"`, `aria-relevant="additions"`). It shows nothing on screen. A `DataViewsTable` given a `provider` draws its own region last in its outer element.
+
+It says outcomes that have no place on screen:
+
+- the ordering now in force, after a heading, its menu or the sort panel changes it (`sortApplied`, `sortDefaulted`, `sortAbsent`);
+- why a sort changed nothing (`sortRefused`);
+- a column hidden, shown or moved, with its new position (`columnHidden`, `columnShown`, `columnMoved`), a column that cannot be hidden (`columnAlwaysShown`), and the table's settings reset (`tableSettingsReset`).
+
+It does not say what a place on screen already says. The table's status, the pagination summary, a filter's feedback and the saved views' status each speak from their own element, and the announcer stays silent, so a reader hears each outcome once.
+
+How it speaks:
+
+- Messages said within 100 ms are spoken as one announcement. In that moment the same text is said once.
+- An outcome with one latest answer, such as the ordering, replaces what was waiting under the same topic.
+- Each announcement leaves the region 7 seconds after it was spoken.
+- A second root over the same provider has its own region and says nothing of the first root's commands.
+
+The announcer's words come from the same record as everything else.
+
+## Translating
+
+A whole locale is a `DataViewsMessages` record written in the language. This French record agrees with the noun's `gender`, chooses its plurals with `Intl.PluralRules("fr")`, in which 0 and 1 take the singular, its ordinals with `Intl.PluralRules("fr", { type: "ordinal" })` (`1er`, `2e`), and groups its numbers with `Intl.NumberFormat("fr")`:
+
+<Source code={spellPublicImports(frenchSource)} language="ts" />
+
+Mark the language of the region where the record speaks, with `lang`. The package sets no `lang` of its own:
+
+```svelte
+<div lang="fr">
+  <DataViews {provider} messages={fr} labels={FRENCH_LABELS}>
+    <DataViewsSearch />
+    <DataViewsFilters />
+    <DataViewsTable {columns} label="Machines" selectable />
+    <DataViewsPagination sizes={[5, 10]} />
+    <DataViewsActionBar />
+  </DataViews>
+</div>
+```
+
+where the labels name the machines in French:
+
+```ts
+import type { DataViewsLabels } from "@canonical/dataviews-core";
+import type { machineCollection } from "./machines.js";
+
+const FRENCH_LABELS: DataViewsLabels<typeof machineCollection.schema.fields> = {
+  noun: { singular: "machine", plural: "machines", gender: "feminine" },
+  fields: { name: "Hôte", status: "État", cores: "Cœurs" },
+  options: { status: { running: "En marche", failed: "En panne" } },
+};
+```
+
+<Canvas of={Stories.FrenchLocale} sourceState="none" />
+
+## Arabic
+
+Arabic has six plural categories: `Intl.PluralRules("ar")` selects `zero`, `one`, `two`, `few` (3–10), `many` (11–99) and `other` (100–102). The noun's `counted` gives a form for each, and the Arabic record drops the number for one and two, whose forms carry it. The record isolates every name it places. Its words are illustrative: no Arabic speaker has reviewed them yet.
+
+<Canvas of={Stories.ArabicLocale} sourceState="none" />
+
+## Switching locale
+
+An application that offers several locales keeps one record of messages and one set of labels per locale, picks both by the active locale, and marks the region's `lang` and `dir` from it. `createLocaleSource`, from `@canonical/i18n-core`, holds that locale. It keeps Svelte's store contract, so a component reads it as `$locale`, and `set` switches it:
+
+```ts
+// locale.ts
+import {
+  createLocaleSource,
+  type I18nConfig,
+  type Translations,
+} from "@canonical/i18n-core";
+import type { DataViewsMessages } from "@canonical/dataviews-core";
+import ar from "./ar.js";
+import fr from "./fr.js";
+
+export const config = {
+  locales: ["en", "fr", "ar"],
+  defaultLocale: "en",
+} satisfies I18nConfig;
+
+export const locale = createLocaleSource(config);
+
+// English is the default, so its record has nothing to say.
+export const MESSAGES: Translations<Partial<DataViewsMessages>> = { en: {}, fr, ar };
+```
+
+```svelte
+<script lang="ts">
+  import { getDirection } from "@canonical/i18n-core";
+  import {
+    DataViews,
+    DataViewsPagination,
+    DataViewsTable,
+  } from "@canonical/dataviews-svelte";
+  import { LABELS } from "./labels.js";
+  import { config, locale, MESSAGES } from "./locale.js";
+  import { columns } from "./machines.js";
+  import { provider } from "./provider.js";
+</script>
+
+<div lang={$locale} dir={getDirection(config, $locale)}>
+  <DataViews {provider} messages={MESSAGES[$locale]} labels={LABELS[$locale]}>
+    <DataViewsTable {columns} label="Machines" />
+    <DataViewsPagination />
+  </DataViews>
+</div>
+```
+
+<Canvas of={Stories.SwitchingLocale} sourceState="none" />
+
+## Right-to-left text
+
+The stylesheets place and space things with logical properties (`padding-inline`, `inset-inline`, `text-align: start`), so the layout follows the page's direction. The resize handle follows it too: right to left it stands on a column's left edge, a drag to the left widens the column, and so does Left Arrow.
+
+Two things do not follow the direction by themselves:
+
+- `moveColumnLeft` and `moveColumnRight`, and `moveNamedColumnLeft` and `moveNamedColumnRight`, move a column one place earlier or later in the order. Word them for that effect in a right-to-left language.
+- No part isolates the names it places in a message. A name written in another direction can reorder the text around it. A locale can isolate names itself, in its own functions, with the Unicode isolates U+2068 and U+2069:
+
+```ts
+import type { DataViewsMessages } from "@canonical/dataviews-core";
+
+const isolate = (name: string): string => `\u2068${name}\u2069`;
+
+const ARABIC: Partial<DataViewsMessages> = {
+  // …
+  selectRow: (name) => `تحديد ${isolate(name)}`,
+  // …
+};
+```

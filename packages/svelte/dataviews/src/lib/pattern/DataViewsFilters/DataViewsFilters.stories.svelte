@@ -420,7 +420,7 @@
 </Story>
 
 <!-- This source declares no filter on cores, so the filters offer none, though the collection has the field. -->
-<Story name="Undeclared field" exportName="UndeclaredField" play={playUndeclaredField} parameters={showConsumerCode({ parts, columns, imports: 'import type { Source } from "@canonical/dataviews-core";\nimport type { Machine } from "./machines.js";', declarations: withoutCoresCode, source: "withoutCores(\n    createArraySource({ rows: machines, collection: machineCollection }),\n  )", markup })}>
+<Story name="Undeclared field" exportName="UndeclaredField" play={playUndeclaredField} parameters={showConsumerCode({ parts, columns, imports: 'import { withoutCores } from "./withoutCores.js";', files: withoutCoresCode, source: "withoutCores(\n    createArraySource({ rows: machines, collection: machineCollection }),\n  )", markup })}>
   {#snippet template(args)}<FilteredRecords {...args} create={over({ source: createSourceWithoutCores })} columns={machineColumns} />{/snippet}
 </Story>
 
