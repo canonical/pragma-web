@@ -12,6 +12,7 @@ export {
   createFixtureProvider,
   MachinesPage,
   QueryPage,
+  ResetProbe,
   rows,
   ScopeProbe,
   SpeakingChild,
