@@ -2,14 +2,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type {
-  Mounted,
-  Naming,
-  NativeProps,
-  Options,
-  ProviderProps,
-  Rendered,
-} from "../../types.js";
+import type { Naming, NativeProps, ProviderProps } from "../../types.js";
 
 /**
  * Props of the pagination, inside a root or over a provider of its own. It is
@@ -28,20 +21,3 @@ export type DataViewsPaginationProps<
   /** The page sizes offered; 50, 75 and 100 by default. */
   sizes?: readonly number[] | undefined;
 } & NativeProps<"nav", Naming | "role">;
-
-/** The pagination, inferring its fields and records from `provider`. */
-export type DataViewsPaginationComponent = {
-  new <
-    TFields extends readonly SchemaFieldDefinition[],
-    TRow extends object = RowRecord,
-  >(
-    options: Options<DataViewsPaginationProps<TFields, TRow>>,
-  ): Mounted<DataViewsPaginationProps<TFields, TRow>>;
-  <
-    TFields extends readonly SchemaFieldDefinition[],
-    TRow extends object = RowRecord,
-  >(
-    internals: unknown,
-    props: DataViewsPaginationProps<TFields, TRow>,
-  ): Rendered;
-};
