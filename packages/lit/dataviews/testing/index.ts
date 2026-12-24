@@ -4,7 +4,9 @@
  * @packageDocumentation
  */
 
+export { default as createRefreshingSource } from "../src/storybook/createRefreshingSource.js";
 export { default as createStoryProvider } from "../src/storybook/createStoryProvider.js";
+export type { StoryProviderConfig } from "../src/storybook/types.js";
 export { default as createTestChannel } from "./createTestChannel.js";
 export { default as drawPage } from "./drawPage.js";
 export { default as drawTable } from "./drawTable.js";
