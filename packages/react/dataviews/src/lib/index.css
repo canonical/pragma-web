@@ -34,6 +34,7 @@
 @import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/common/AddFilterWalk/styles.css");
 @import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/common/StepListbox/styles.css");
 @import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/styles.css");
+@import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/pageScrollLock.css");
 @import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/SummaryButton/styles.css");
 @import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/styles.css");
 @import url("@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSavedViews/common/NameForm/styles.css");

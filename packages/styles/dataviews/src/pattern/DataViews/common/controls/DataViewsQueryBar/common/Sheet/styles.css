@@ -105,11 +105,4 @@
       margin-inline-start: auto;
     }
   }
-
-  /* The page behind the open sheet does not scroll. Its scrollbar's room
-     is kept, so the bar's width, and its narrow form, hold. */
-  :root:has(.ds.data-views-query-bar-sheet[open]) {
-    overflow: hidden;
-    scrollbar-gutter: stable;
-  }
 }
