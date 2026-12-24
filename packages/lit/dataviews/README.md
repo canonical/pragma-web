@@ -1,6 +1,6 @@
 # @canonical/dataviews-lit
 
-The Lit bindings for `@canonical/dataviews-core`: custom elements that draw DataViews, and the controllers an application's own elements read a root with. The package is private while the binding is being drawn. Six elements are drawn so far: the root, the table, the pagination, the search, the filters and the query bar. The other entries hold their types, and gain their element as it is drawn.
+The Lit bindings for `@canonical/dataviews-core`: custom elements that draw DataViews, and the controllers an application's own elements read a root with. The package is private while the binding is being finished. Every approved entry has its module: the root and nine parts as elements, the server's entry, and the table's virtualization.
 
 ```ts
 import {
@@ -35,19 +35,27 @@ export const page = html`<ds-data-views .provider=${provider}>
 
 ## Entries
 
-| Entry | Holds | Drawn |
-| --- | --- | --- |
-| `.` | `createColumns`, `DataViewsController`, `DataViewsValueController`, `DataViewsResetController`, `observe` and every type; it registers no element and types no tag | yes |
-| `./DataViews` | `ds-data-views`, the root: one provider and its words in reach of the parts inside it, and one live region | yes |
-| `./DataViewsTable` | `ds-data-views-table`, with its headings, their menus, the handles on their edges, and its rows | yes |
-| `./DataViewsPagination` | `ds-data-views-pagination` | yes |
-| `./DataViewsFilters` | `ds-data-views-filters`, one control per field and operator the source can filter by, in one form | yes |
-| `./DataViewsQueryBar` | `ds-data-views-query-bar`, the search and the filters as one line of editable clauses, with its quick filters and, where it is narrow, its sheet, all in one shadow root | yes |
-| `./DataViewsSearch` | `ds-data-views-search`, one input over the fields the source searches | yes |
-| `./server` | `connectDataViews`, which needs the optional peer `@lit-labs/ssr` | yes |
-| `./<Name>` of the four other elements, `./virtualization` | Their types | not yet |
+| Entry | Holds |
+| --- | --- |
+| `.` | `createColumns`, `DataViewsController`, `DataViewsValueController`, `DataViewsResetController`, `observe` and every type; it registers no element and types no tag |
+| `./DataViews` | `ds-data-views`, the root: one provider and its words in reach of the parts inside it, and one live region |
+| `./DataViewsTable` | `ds-data-views-table`, with its headings, their menus, the handles on their edges, and its rows |
+| `./DataViewsPagination` | `ds-data-views-pagination` |
+| `./DataViewsFilters` | `ds-data-views-filters`, one control per field and operator the source can filter by, in one form |
+| `./DataViewsQueryBar` | `ds-data-views-query-bar`, the search and the filters as one line of editable clauses, with its quick filters and, where it is narrow, its sheet, all in one shadow root |
+| `./DataViewsSearch` | `ds-data-views-search`, one input over the fields the source searches |
+| `./DataViewsSortPanel` | `ds-data-views-sort-panel`, every term the rows are ordered by, each moved or removed |
+| `./DataViewsSavedViews` | `ds-data-views-saved-views`, the select of the views kept, its buttons and the dialogs they open, in one shadow root |
+| `./DataViewsActionBar` | `ds-data-views-action-bar`, over a selection: its count, the page's actions in the slot `actions`, and what the page puts in the slot `indicator` in place of the count |
+| `./DataTableSettingsMenu` | `ds-data-table-settings-menu`, which a table with `settings` draws in its header: the page imports the entry and never writes the tag |
+| `./server` | `connectDataViews`, which needs the optional peer `@lit-labs/ssr` |
+| `./virtualization` | `virtualizeRows`, for a table that mounts only the rows near its viewport; it registers no element, and a table that is never given it never ships it |
 
-Importing an element's entry registers its tag and types it, and the entry's default export is the class. An entry that is not drawn yet has no module to load: its `exports` condition is `types` alone, and it gains `import` with its element.
+Importing an element's entry registers its tag and types it, and the entry's default export is the class.
+
+A table with the `settings` attribute, and an `id` its settings are kept under, draws the settings menu itself: until the page has imported `./DataTableSettingsMenu` the cell is empty, and it fills as the entry loads. A table given `.virtualization=${virtualizeRows({ estimatedRowHeight: 24 })}` is its own scroll viewport, no taller than the screen; the page caps it on the table's part, `ds-data-views-table::part(table)`.
+
+What the page puts in a slot of the action bar is the page's own markup, styled by the page's own sheets. A server does not see what a slot holds: on a page a server draws over a selection, `hide-count` beside an indicator of the page's leaves the bar's own count out.
 
 ## What the page loads
 
@@ -57,6 +65,7 @@ Each element draws in a shadow root, with the shared stylesheets of `@canonical/
 @import url("@canonical/styles");
 @import url("@canonical/styles-ds-global/component/Button/styles.css");
 @import url("@canonical/styles-ds-global/component/Icon/styles.css");
+@import url("@canonical/styles-ds-global/component/Tooltip/styles.css");
 @import url("@canonical/styles-ds-global-form/frame.css");
 ```
 
@@ -99,5 +108,5 @@ Either way the order between elements is free. An element whose provider, or who
 
 - `bun run build` writes `dist/esm`, one module for each source file, with Lit and the core left to the application, and `dist/types`.
 - `bun run check` formats, compiles the sources and every example, where each refused example fails without its `@ts-expect-error`, and runs `webarchitect library`.
-- `bun run test` runs two projects. `server` runs the `*.ssr.test.ts` files in Node, with Lit's build for a server. `page` runs the others in a DOM, with Lit's build for a browser, and the shared scenarios of the parts drawn: a page that asks for an element which is not drawn yet is skipped by name.
+- `bun run test` runs two projects. `server` runs the `*.ssr.test.ts` files in Node, with Lit's build for a server. `page` runs the others in a DOM, with Lit's build for a browser, and every shared scenario, none skipped.
 - `bun run storybook` and `bun run build:storybook` run the package's Storybook. Its stories carry the ids of React's, which a test holds them to.

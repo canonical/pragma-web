@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-lit",
-  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root, its table, its pagination, its search, its filters and its query bar as custom elements, and the types of the parts still to be drawn",
+  "description": "Lit bindings for @canonical/dataviews-core: the DataViews root and its parts as custom elements, drawn by a server and taken over by scripts, with the table's virtualization as an entry of its own",
   "version": "0.54.0",
   "private": true,
   "type": "module",
