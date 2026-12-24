@@ -6,6 +6,7 @@
   import { withAppScope } from "../../../storybook/decorators.js";
   import MachineCount from "../../../storybook/MachineCount.svelte";
   import MachineRoot from "../../../storybook/MachineRoot.svelte";
+  import machineCountCode from "../../../storybook/machineCountCode.js";
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import { createColumns } from "../../columns/index.js";
@@ -42,20 +43,6 @@
     { field: "cores" },
   ],
 });`;
-
-  const machineCountCode = `<!-- MachineCount.svelte -->
-<script lang="ts">
-  import { getDataViews, useDataViewsValue } from "@canonical/dataviews-svelte";
-  import { machineCollection } from "./machines.js";
-
-  const dv = getDataViews(machineCollection);
-  // Told only when the number of rows moves, not at each new result.
-  const shown = useDataViewsValue(() => dv.store.result.state, {
-    select: (result) => result.rows.entries.length,
-  });
-<\/script>
-
-<p>{shown.current} machines on this page</p>`;
 
   const playDefault: Play = async ({ canvas }) => {
     const table = await canvas.findByRole("table", { name: "Machines" });
