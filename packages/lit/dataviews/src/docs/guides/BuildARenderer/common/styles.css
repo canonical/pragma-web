@@ -1,0 +1,9 @@
+/* A button takes no font from the page by itself, in a shadow root either. */
+button {
+  font: inherit;
+}
+
+/* Room between two checkboxes: one is pressed without touching the next. */
+li {
+  padding-block: 0.25rem;
+}

@@ -1,6 +1,7 @@
 import { render } from "@lit-labs/ssr";
 import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
 import { connectDataViews } from "../src/lib/server/index.js";
+import renderGuidePage from "./renderGuidePage.js";
 import renderPage from "./renderPage.js";
 import renderPrototypesPage from "./renderPrototypesPage.js";
 
@@ -10,6 +11,7 @@ connectDataViews();
 const PAGES = {
   scenario: renderPage,
   prototypes: renderPrototypesPage,
+  guide: renderGuidePage,
 };
 
 /** What each page is drawn from, by the page's name. */
