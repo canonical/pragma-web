@@ -82,6 +82,10 @@ function getDefaultNavigationWindow(): NavigationWindowLike {
  * left, so its route can load at once. Each such notice carries the `moved`
  * promise of `PlatformAdapter.subscribe`, which says when the address names
  * the new page, or that it never will.
+ *
+ * The address is the one the browser's current entry names. `location` may
+ * trail it for a moment of a navigation, as it does in Firefox on Back, and
+ * a page shown by then would otherwise be read under the address just left.
  */
 export default function createNavigationAdapter(
   navigationWindow: NavigationWindowLike = getDefaultNavigationWindow(),
@@ -100,8 +104,13 @@ export default function createNavigationAdapter(
    * API, whose `navigate` event fires synchronously inside that call. */
   let navigatingForRouter = false;
 
+  /** The address the current entry names, or `location`'s without one. */
+  function readHref(): string {
+    return navigation.currentEntry?.url ?? navigationWindow.location.href;
+  }
+
   function getLocation(): URL {
-    return new URL(navigationWindow.location.href);
+    return new URL(readHref());
   }
 
   function notify(
@@ -123,7 +132,7 @@ export default function createNavigationAdapter(
 
   /** The browser's current entry changed: the address may now have moved. */
   function handleEntryChange(): void {
-    if (awaited?.href === navigationWindow.location.href) {
+    if (awaited?.href === readHref()) {
       settleAwaited(true);
     }
   }
@@ -178,13 +187,13 @@ export default function createNavigationAdapter(
 
     // Notify for every navigation the router did not start itself, so a
     // plain link, Back/Forward or a reload loads its route.  The event's
-    // destination is the address being navigated to: `location.href` still
+    // destination is the address being navigated to: the current entry still
     // names the page being left during the event, so the notice carries a
     // promise of the address moving, kept by the browser's
     // `currententrychange` and broken by its `navigateerror`.  A reload, or
     // a link to the address already shown, has nowhere to move.  A
     // navigation the router asked for is notified by navigate() after
-    // navigation.navigate() returns, when location.href already names the
+    // navigation.navigate() returns, when the current entry already names the
     // destination.
     if (navigatingForRouter) {
       return;
@@ -192,7 +201,7 @@ export default function createNavigationAdapter(
 
     const destination = new URL(event.destination.url);
 
-    if (destination.href === navigationWindow.location.href) {
+    if (destination.href === readHref()) {
       notify(destination);
       return;
     }

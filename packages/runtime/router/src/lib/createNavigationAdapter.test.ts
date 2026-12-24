@@ -22,6 +22,9 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
   /** The listeners for what became of a navigation, by event type. */
   const outcomeListeners = new Map<string, () => void>();
 
+  /** The current entry's address while `location` trails it. */
+  let entryAhead: string | null = null;
+
   const navigationWindow = {
     location: { href: initialHref },
     // Set to emulate the real Navigation API's `{ committed, finished }`
@@ -30,7 +33,9 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
       | { committed?: Promise<unknown>; finished?: Promise<unknown> }
       | undefined,
     navigation: {
-      currentEntry: { url: initialHref },
+      get currentEntry() {
+        return { url: entryAhead ?? navigationWindow.location.href };
+      },
       navigate(url: string, options?: { history?: "push" | "replace" }) {
         const destination = new URL(url, navigationWindow.location.href).href;
 
@@ -82,7 +87,13 @@ function createFakeNavigationWindow(initialHref = "https://example.com/") {
     },
     /** The address moves, and the browser says so. */
     land(nextHref: string) {
+      entryAhead = null;
       navigationWindow.location.href = nextHref;
+      outcomeListeners.get("currententrychange")?.();
+    },
+    /** The entry moves and the browser says so; `location` trails it. */
+    landAhead(nextHref: string) {
+      entryAhead = nextHref;
       outcomeListeners.get("currententrychange")?.();
     },
     /** The browser gives the navigation under way up. */
@@ -220,6 +231,23 @@ describe("createNavigationAdapter (Navigation API)", () => {
 
       navigationWindow.land("https://example.com/back");
       await expect(moved).resolves.toBe(true);
+    });
+
+    it("says the address moved where location trails the current entry", async () => {
+      const navigationWindow = createFakeNavigationWindow();
+      const adapter = createNavigationAdapter(navigationWindow);
+      const listener =
+        vi.fn<(location: string | URL, moved?: Promise<boolean>) => void>();
+
+      adapter.subscribe(listener);
+      navigationWindow.dispatchNavigateRaw(
+        buildEvent("https://example.com/back"),
+      );
+      navigationWindow.landAhead("https://example.com/back");
+
+      await expect(listener.mock.calls[0]?.[1]).resolves.toBe(true);
+      expect(navigationWindow.location.href).toBe("https://example.com/");
+      expect(adapter.getLocation()).toMatchObject({ pathname: "/back" });
     });
 
     it("says the address never moved for a navigation given up", async () => {
