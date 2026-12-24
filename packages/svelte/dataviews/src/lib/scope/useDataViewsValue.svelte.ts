@@ -1,5 +1,9 @@
 import type { ReadonlyChannel } from "@canonical/dataviews-core";
+import { readChannel } from "../reactivity/index.js";
 import type { DataViewsValue } from "./types.js";
+
+/** The whole value: what a call without `select` reads. */
+const selectWhole = (value: unknown): unknown => value;
 
 /**
  * Follow one channel of a provider, told only when what `select` reads from it
@@ -13,7 +17,7 @@ import type { DataViewsValue } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
  */
-declare function useDataViewsValue<TValue>(
+function useDataViewsValue<TValue>(
   getChannel: () => ReadonlyChannel<TValue>,
   options?: {
     readonly select?: undefined;
@@ -22,7 +26,7 @@ declare function useDataViewsValue<TValue>(
       | undefined;
   },
 ): DataViewsValue<TValue>;
-declare function useDataViewsValue<TValue, TSelected>(
+function useDataViewsValue<TValue, TSelected>(
   getChannel: () => ReadonlyChannel<TValue>,
   options: {
     readonly select: (value: TValue) => TSelected;
@@ -31,5 +35,29 @@ declare function useDataViewsValue<TValue, TSelected>(
       | undefined;
   },
 ): DataViewsValue<TSelected>;
+function useDataViewsValue(
+  getChannel: () => ReadonlyChannel<unknown>,
+  options: {
+    readonly select?: ((value: unknown) => unknown) | undefined;
+    readonly isEqual?:
+      | ((previous: unknown, next: unknown) => boolean)
+      | undefined;
+  } = {},
+): DataViewsValue<unknown> {
+  // The value last handed out: one that says the same is handed out again,
+  // so whoever reads `current` is told of nothing.
+  let held: { readonly value: unknown } | null = null;
+  const current = $derived.by(() => {
+    const { select = selectWhole, isEqual = Object.is } = options;
+    const next = select(readChannel(getChannel()));
+    if (held === null || !isEqual(held.value, next)) held = { value: next };
+    return held.value;
+  });
+  return {
+    get current() {
+      return current;
+    },
+  };
+}
 
 export default useDataViewsValue;

@@ -1,6 +1,7 @@
 /** The scope of a root: what an application reads and edits. */
 
 import type {
+  DataViewsMessages,
   DataViewsProvider,
   DisplayStatus,
   FilterHandle,
@@ -12,12 +13,15 @@ import type {
   SourceRefusal,
 } from "@canonical/dataviews-core";
 import type {
+  Announcer,
   EmptyOr,
   FilterFeedback,
   FilterHandles,
+  FilterInputs,
   RowModel,
   SelectionState,
 } from "@canonical/dataviews-core/bindings";
+import type { MachineScope } from "../reactivity/index.js";
 
 /** What a channel of the core holds. */
 type Held<TChannel> =
@@ -114,4 +118,29 @@ export type DataViewsReset = {
   /** Where the reset lands as a link; null where addresses cannot be spelled. */
   readonly href: string | null;
   readonly reset: () => boolean;
+};
+
+/**
+ * What a part works with, each member read as it changes: the provider, the
+ * words, who speaks for the part, and whether scripts run.
+ */
+export type PartScope = MachineScope & {
+  /**
+   * The announcer whose live region the part draws itself: a root's own, and
+   * that of a part given a provider. Null where the enclosing root speaks.
+   */
+  readonly region: Announcer | null;
+};
+
+/** What a root puts in reach of its parts. */
+export type DataViewsRoot = MachineScope & {
+  /** This root's filter records, shared by its form and the application. */
+  readonly inputs: FilterInputs<readonly SchemaFieldDefinition[]>;
+};
+
+/** The provider and words a root or a part was given, as it reads them. */
+export type GivenScope = {
+  readonly provider?: unknown;
+  readonly messages?: Partial<DataViewsMessages> | undefined;
+  readonly labels?: object | undefined;
 };

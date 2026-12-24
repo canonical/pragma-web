@@ -3,7 +3,12 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import { narrowProvider } from "@canonical/dataviews-core/bindings";
+import createScope from "./createScope.js";
+import rootContext from "./rootContext.js";
 import type { DataViewsScope } from "./types.js";
+
+const [getRoot, , hasRoot] = rootContext;
 
 /**
  * The enclosing root's scope, typed by the collection it is asked with. Called
@@ -17,9 +22,15 @@ import type { DataViewsScope } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
  */
-declare function getDataViews<
+export default function getDataViews<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->(collection: Collection<TFields, TRow>): DataViewsScope<TFields, TRow>;
-
-export default getDataViews;
+>(collection: Collection<TFields, TRow>): DataViewsScope<TFields, TRow> {
+  if (!hasRoot()) {
+    throw new Error("getDataViews must be used inside a DataViews root");
+  }
+  const root = getRoot();
+  // Refused as it is asked, not at the first read.
+  narrowProvider(root.provider, collection, "getDataViews");
+  return createScope(root, collection);
+}

@@ -4,7 +4,7 @@ import type {
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import type { Snippet } from "svelte";
-import type { Mounted, Options, Rendered, WordsProps } from "../../types.js";
+import type { WordsProps } from "../../types.js";
 
 /**
  * Props of the root. It takes no attributes, having no element of its own.
@@ -20,21 +20,4 @@ export type DataViewsProps<
   provider: DataViewsProvider<TFields, TRow>;
   /** The parts, and whatever stands between them. */
   children?: Snippet | undefined;
-};
-
-/** The root, inferring its fields and records from `provider`. */
-export type DataViewsComponent = {
-  new <
-    TFields extends readonly SchemaFieldDefinition[],
-    TRow extends object = RowRecord,
-  >(
-    options: Options<DataViewsProps<TFields, TRow>>,
-  ): Mounted<DataViewsProps<TFields, TRow>>;
-  <
-    TFields extends readonly SchemaFieldDefinition[],
-    TRow extends object = RowRecord,
-  >(
-    internals: unknown,
-    props: DataViewsProps<TFields, TRow>,
-  ): Rendered;
 };
