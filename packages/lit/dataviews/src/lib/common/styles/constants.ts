@@ -3,6 +3,10 @@
  * element lists the ones its shadow root draws with in its `static styles`,
  * and every instance of every element shares the compiled sheet. No rule is
  * written here.
+ *
+ * Each compile is marked pure: a bundler cannot tell that a call at the top
+ * of a module does nothing else, and without the mark an application that
+ * imports one element ships the sheets of all of them.
  */
 
 import anticipationSheet from "@canonical/design-tokens/dist/modifiers.anticipation.css?inline";
@@ -74,7 +78,7 @@ import textInputSheet from "@canonical/styles-ds-global-form/subcomponent/TextIn
 import { unsafeCSS } from "lit";
 
 /** The order of the layers: first in every root, since layers belong to one tree. */
-export const LAYERS = unsafeCSS(layersSheet);
+export const LAYERS = /* @__PURE__ */ unsafeCSS(layersSheet);
 
 /**
  * What every root that draws controls starts with, after the layers: the
@@ -83,7 +87,7 @@ export const LAYERS = unsafeCSS(layersSheet);
  * rules are the design system's own entry for them: its reset, and the type
  * of its paragraphs and headings.
  */
-export const BASE = [
+export const BASE = /* @__PURE__ */ [
   elementsSheet,
   surfaceSheet,
   // Before the shims below, as the design system orders them: on a
@@ -99,24 +103,28 @@ export const BASE = [
 ].map(unsafeCSS);
 
 /** The design system's own parts, drawn as markup inside a root. */
-export const BADGE = unsafeCSS(badgeSheet);
-export const BUTTON = unsafeCSS(buttonSheet);
-export const ICON = unsafeCSS(iconSheet);
-export const INPUT_FRAME = unsafeCSS(inputFrameSheet);
-export const CHECKBOX_INPUT = unsafeCSS(checkboxInputSheet);
-export const DATE_INPUT = unsafeCSS(dateInputSheet);
-export const RADIO_INPUT = unsafeCSS(radioInputSheet);
-export const SELECT_INPUT = unsafeCSS(selectInputSheet);
-export const SPINNER = unsafeCSS(spinnerSheet);
-export const TEXT_INPUT = unsafeCSS(textInputSheet);
-export const TOOLTIP = unsafeCSS(tooltipSheet);
+export const BADGE = /* @__PURE__ */ unsafeCSS(badgeSheet);
+export const BUTTON = /* @__PURE__ */ unsafeCSS(buttonSheet);
+export const ICON = /* @__PURE__ */ unsafeCSS(iconSheet);
+export const INPUT_FRAME = /* @__PURE__ */ unsafeCSS(inputFrameSheet);
+export const CHECKBOX_INPUT = /* @__PURE__ */ unsafeCSS(checkboxInputSheet);
+export const DATE_INPUT = /* @__PURE__ */ unsafeCSS(dateInputSheet);
+export const RADIO_INPUT = /* @__PURE__ */ unsafeCSS(radioInputSheet);
+export const SELECT_INPUT = /* @__PURE__ */ unsafeCSS(selectInputSheet);
+export const SPINNER = /* @__PURE__ */ unsafeCSS(spinnerSheet);
+export const TEXT_INPUT = /* @__PURE__ */ unsafeCSS(textInputSheet);
+export const TOOLTIP = /* @__PURE__ */ unsafeCSS(tooltipSheet);
 
 /** The components' own sheets, and their private parts'. */
-export const DATA_TABLE = unsafeCSS(dataTableSheet);
-export const DATA_VIEWS_ACTION_BAR = unsafeCSS(dataViewsActionBarSheet);
-export const DATA_TABLE_SETTINGS_MENU = unsafeCSS(dataTableSettingsMenuSheet);
+export const DATA_TABLE = /* @__PURE__ */ unsafeCSS(dataTableSheet);
+export const DATA_VIEWS_ACTION_BAR = /* @__PURE__ */ unsafeCSS(
+  dataViewsActionBarSheet,
+);
+export const DATA_TABLE_SETTINGS_MENU = /* @__PURE__ */ unsafeCSS(
+  dataTableSettingsMenuSheet,
+);
 /** The filters form and its kinds, for each root that draws the form. */
-export const FILTERS_FORM = [
+export const FILTERS_FORM = /* @__PURE__ */ [
   boundFilterSheet,
   furtherConjunctSheet,
   linkRefusalsSheet,
@@ -125,7 +133,7 @@ export const FILTERS_FORM = [
   dataViewsFiltersSheet,
 ].map(unsafeCSS);
 /** The query bar's own parts: its lines, its quick filters and its sheet. */
-export const QUERY_BAR = [
+export const QUERY_BAR = /* @__PURE__ */ [
   filtersDisclosureSheet,
   messageLineSheet,
   boundsPanelSheet,
@@ -141,33 +149,35 @@ export const QUERY_BAR = [
   dataViewsQueryBarSheet,
 ].map(unsafeCSS);
 /** The blocks a query is drawn with, each alone and in the order they nest. */
-export const FILTER_BUTTON = unsafeCSS(filterButtonSheet);
-export const FILTER_OPTIONS = [filterOptionsGridSheet, filterOptionsSheet].map(
-  unsafeCSS,
-);
-export const QUERY_CHIP = [
+export const FILTER_BUTTON = /* @__PURE__ */ unsafeCSS(filterButtonSheet);
+export const FILTER_OPTIONS = /* @__PURE__ */ [
+  filterOptionsGridSheet,
+  filterOptionsSheet,
+].map(unsafeCSS);
+export const QUERY_CHIP = /* @__PURE__ */ [
   queryChipEntrySheet,
   queryChipSegmentSheet,
   queryChipSheet,
 ].map(unsafeCSS);
-export const QUERY_CHIPS = unsafeCSS(queryChipsSheet);
-export const QUERY_INPUT = [
+export const QUERY_CHIPS = /* @__PURE__ */ unsafeCSS(queryChipsSheet);
+export const QUERY_INPUT = /* @__PURE__ */ [
   queryInputEntrySheet,
   queryInputSuggestionsSheet,
   queryInputSheet,
 ].map(unsafeCSS);
-export const CONDITION_MARK = unsafeCSS(conditionMarkSheet);
+export const CONDITION_MARK = /* @__PURE__ */ unsafeCSS(conditionMarkSheet);
 /** The saved views' own sheet, and its name dialog's. */
-export const DATA_VIEWS_SAVED_VIEWS = [
+export const DATA_VIEWS_SAVED_VIEWS = /* @__PURE__ */ [
   savedViewsNameFormSheet,
   dataViewsSavedViewsSheet,
 ].map(unsafeCSS);
-export const DATA_VIEWS_SEARCH = unsafeCSS(dataViewsSearchSheet);
-export const PAGE_CONTROL = unsafeCSS(pageControlSheet);
-export const PAGINATION_BAR = unsafeCSS(paginationBarSheet);
-export const ANNOUNCER = unsafeCSS(announcerSheet);
-export const ASSISTIVE_TEXT = unsafeCSS(assistiveTextSheet);
-export const MENU = unsafeCSS(menuSheet);
-export const MENU_ITEM = unsafeCSS(menuItemSheet);
-export const PANEL = unsafeCSS(panelSheet);
-export const ICON_BUTTON = unsafeCSS(iconButtonSheet);
+export const DATA_VIEWS_SEARCH =
+  /* @__PURE__ */ unsafeCSS(dataViewsSearchSheet);
+export const PAGE_CONTROL = /* @__PURE__ */ unsafeCSS(pageControlSheet);
+export const PAGINATION_BAR = /* @__PURE__ */ unsafeCSS(paginationBarSheet);
+export const ANNOUNCER = /* @__PURE__ */ unsafeCSS(announcerSheet);
+export const ASSISTIVE_TEXT = /* @__PURE__ */ unsafeCSS(assistiveTextSheet);
+export const MENU = /* @__PURE__ */ unsafeCSS(menuSheet);
+export const MENU_ITEM = /* @__PURE__ */ unsafeCSS(menuItemSheet);
+export const PANEL = /* @__PURE__ */ unsafeCSS(panelSheet);
+export const ICON_BUTTON = /* @__PURE__ */ unsafeCSS(iconButtonSheet);

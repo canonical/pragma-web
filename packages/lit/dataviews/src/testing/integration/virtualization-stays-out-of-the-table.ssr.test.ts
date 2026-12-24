@@ -1,14 +1,6 @@
 import path from "node:path";
-import { build } from "vite";
 import { describe, expect, it } from "vitest";
-
-/** One built file of a consumer's bundle, as far as its modules are read. */
-type Built = {
-  readonly output: readonly {
-    readonly type: string;
-    readonly moduleIds?: readonly string[];
-  }[];
-};
+import { listModules } from "../../../testing/index.js";
 
 /** The package's own virtualization, by its folder. */
 const OWN = path.resolve("src/lib/virtualization") + path.sep;
@@ -16,42 +8,6 @@ const OWN = path.resolve("src/lib/virtualization") + path.sep;
 /** A module of the core's virtualization: any other folder of that name. */
 const isCores = (id: string): boolean =>
   /[\\/]virtualization[\\/]/.test(id) && !id.startsWith(OWN);
-
-/**
- * Bundle one consumer of the package's sources as an application would, the
- * core with it, and list the modules the bundle holds.
- *
- * @note Impure: runs a build, and writes nothing.
- */
-const listModules = async (source: string): Promise<readonly string[]> => {
-  const result = (await build({
-    configFile: false,
-    logLevel: "silent",
-    // Resolved from the package root, where the suite runs.
-    root: path.resolve("."),
-    plugins: [
-      {
-        name: "consumer",
-        resolveId: (id) => (id === "consumer" ? "\0consumer" : null),
-        load: (id) => (id === "\0consumer" ? source : null),
-      },
-    ],
-    build: {
-      write: false,
-      minify: false,
-      rollupOptions: {
-        input: "consumer",
-        // An application build drops its entry's exports, and with them
-        // everything but side effects: keep them, as a consumer's use would.
-        preserveEntrySignatures: "strict",
-        external: [/^lit($|\/)/, /^@lit\//, /^@lit-labs\//],
-      },
-    },
-  })) as Built | readonly Built[];
-  return (Array.isArray(result) ? result : [result as Built])
-    .flatMap(({ output }) => output)
-    .flatMap((file) => (file.type === "chunk" ? (file.moduleIds ?? []) : []));
-};
 
 const quote = (entry: string): string =>
   JSON.stringify(path.resolve("src/lib", entry));
