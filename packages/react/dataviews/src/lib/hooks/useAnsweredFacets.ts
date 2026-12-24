@@ -1,8 +1,6 @@
 import type {
   QueryState,
   ResultGroupState,
-  RowRecord,
-  SchemaFieldDefinition,
   Slice,
 } from "@canonical/dataviews-core";
 import type {
@@ -28,17 +26,14 @@ const readOutcome = <TRow extends object>(
  * the state: a chart or a control never shows counts or ranges computed
  * for another restriction, and a re-sort keeps them.
  */
-export default function useAnsweredFacets<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->(
-  ...[provider]: UseAnsweredFacetsProps<TFields, TRow>
+export default function useAnsweredFacets(
+  ...[provider]: UseAnsweredFacetsProps
 ): UseAnsweredFacetsResult {
   const slice = useDataViewsValue(provider.store.query.state, {
     select: readSlice,
   });
   const outcome = useDataViewsValue(provider.store.result.state, {
-    select: readOutcome<TRow>,
+    select: readOutcome,
   });
   // The facets of the result answering the applied filter and search, or
   // null while none does, so a pending sort or grouping keeps them.

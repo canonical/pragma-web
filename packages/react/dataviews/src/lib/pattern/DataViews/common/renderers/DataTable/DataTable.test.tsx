@@ -238,6 +238,25 @@ describe("DataViewsTable", () => {
     );
   });
 
+  it("throws at mount for a list createColumns did not make, a copy of one included", () => {
+    silenceRenderErrors();
+    const { provider } = createMachineProvider();
+    const copied = [
+      ...createColumns({
+        collection: machines,
+        columns: [{ field: "name", header: "Name" }],
+      }),
+    ];
+    expect(() =>
+      render(
+        // @ts-expect-error a copy is no list from createColumns
+        <DataViewsTable provider={provider} columns={copied} label="Fleet" />,
+      ),
+    ).toThrow(
+      "DataViewsTable was given columns that createColumns did not make",
+    );
+  });
+
   it("draws columns declared over its own collection", () => {
     const { provider } = createMachineProvider({
       rows: [buildMachine("m-1", "alpha")],

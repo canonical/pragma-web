@@ -19,7 +19,7 @@ const TABLE = {
   part: "Table",
   id: "t",
   label: "Machines",
-  columns: [{ id: "name", header: "Name", sortable: true, rowHeader: true }],
+  columns: [{ field: "name", header: "Name", sortable: true, rowHeader: true }],
 };
 
 /** Mount parts over the machines, disposed as the test ends. */

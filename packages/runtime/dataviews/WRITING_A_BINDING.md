@@ -38,6 +38,8 @@ The root is what the application mounts around its parts. For each one:
 4. Create the announcer, and draw its live region.
 5. Hand all of it to the parts. Every machine is built from the same [`BindingContext`](src/lib/machine/types.ts).
 
+Hold the provider as [`AnyDataViewsProvider`](src/lib/provider/types.ts): every provider is one, and the machines and the functions of `./bindings` take it as it is. Where an application asks for its records by their collection, as React's `useDataViews(collection)` does, `narrowProvider` hands the provider back in that collection's types, and throws for another collection.
+
 A table or a pagination bar given a `provider` of its own is its own root: its own words, its own announcer, and it observes that provider itself.
 
 ## What to observe
@@ -81,7 +83,7 @@ What no machine holds is read with a function. Read it again when what it reads 
 | A row's name | `readRowName` | the same |
 | Column widths | `resolveTableGeometry` | the layout, the interaction or a measure moves |
 
-Your `createColumns` hands its list to `declareColumns`, which checks it, and the table calls `assertColumnsOver` before it draws one.
+Your `createColumns` hands its list to `declareColumns`, which checks it and freezes it. What your binding hangs on the list, such as a component that draws one of its cells, goes in as the third argument, and is on the list before it is frozen. The table calls `assertColumnsOver` before it draws: it throws for a list `createColumns` did not make, and for one declared over another collection.
 
 Search and the action bar need neither: they read and command `provider.store` directly.
 
@@ -214,7 +216,7 @@ describe("the shared scenarios", () => {
 - `innerHTML` attaches no declarative shadow root: put a server's page that has some in place with `attachMarkup`.
 - `flush` draws what it changed before it returns, so each step of the driver does. React has `act` and Svelte `flushSync`; in Lit, call `performUpdate()` on each element that waits, the nested ones too.
 - `advance` lets 100 ms go by on the fake clock, the time the announcer joins words for.
-- A table's `columns` are plain lists. Hand them to your `createColumns` where your table takes no other.
+- A table's `columns` are plain lists. Hand them to your `createColumns` over the provider's collection, once for each table: a table takes no other list.
 - A provider the binding refuses must fail the mount.
 
 The scenarios run without a browser. The walks in [`testing/keyboard`](testing/keyboard) press real keys in a built Storybook, and run for every binding whose stories carry the same ids as React's.

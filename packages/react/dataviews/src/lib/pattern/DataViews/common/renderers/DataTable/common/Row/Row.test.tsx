@@ -16,7 +16,7 @@ import { deliverRows } from "../../../../../../../../../testing/index.js";
 import Row from "./Row.js";
 
 const COLUMNS = [
-  { id: "name", header: "Name" },
+  { id: "name", header: "Name", field: "name" },
   { id: "host", header: "Host", field: "status" },
 ] as const;
 

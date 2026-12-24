@@ -1,4 +1,3 @@
-import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import {
   createColumnControls,
   createMemoryPresentation,
@@ -35,8 +34,6 @@ const sayHeading = (
  * every render is handed over only once it says something else.
  */
 export default function useColumnManagement<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
   TColumn extends HeadedDataTableColumn,
 >(
   ...[
@@ -44,7 +41,7 @@ export default function useColumnManagement<
     columns,
     headerRow,
     { id } = {},
-  ]: UseColumnManagementProps<TFields, TRow, TColumn>
+  ]: UseColumnManagementProps<TColumn>
 ): UseColumnManagementResult<TColumn> {
   const declared = useStableValue(columns, areColumnsEqual);
   // Built once for the mount, and read only while the table has no id.
@@ -54,7 +51,7 @@ export default function useColumnManagement<
     [id, declared, preferences],
   );
   const controls = useMachine(
-    createColumnControls<TFields, TRow, ReactNode, TColumn>,
+    createColumnControls<ReactNode, TColumn>,
     { provider, messages, names, announce },
     config,
   );

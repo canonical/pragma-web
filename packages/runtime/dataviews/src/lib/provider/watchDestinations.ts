@@ -1,9 +1,7 @@
 import type { ReadonlyChannel } from "../observable/index.js";
-import type { RowRecord } from "../rows/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import type { DataViewsStore } from "../store/index.js";
-import readProviderHost from "./readProviderHost.js";
-import type { DataViewsProvider } from "./types.js";
+import readAnyProviderHost from "./readAnyProviderHost.js";
+import type { AnyDataViewsProvider } from "./types.js";
 
 /**
  * A count that ticks when an address may have changed though the query did
@@ -20,13 +18,10 @@ import type { DataViewsProvider } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function watchDestinations<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->(
-  owner: DataViewsProvider<TFields, TRow> | DataViewsStore<TRow>,
+export default function watchDestinations(
+  owner: AnyDataViewsProvider | DataViewsStore<object>,
 ): ReadonlyChannel<number> {
-  const { navigation, view } = readProviderHost(owner);
+  const { navigation, view } = readAnyProviderHost(owner);
   const readInputs = (): string =>
     `${view.get() ?? ""}\u0000${navigation.read().toString()}`;
   let seen = readInputs();

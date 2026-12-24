@@ -17,7 +17,6 @@ import {
 import { createDataViewsProvider } from "../provider/index.js";
 import type { Predicate, Query } from "../query/index.js";
 import type { SourceRefusal } from "../result/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import { createArraySource, declareCapabilities } from "../source/index.js";
 import createQueryBar from "./createQueryBar.js";
 import type { QueryBar, QueryBarConfig } from "./types.js";
@@ -72,13 +71,7 @@ const pressOf = (key: string, more: Partial<KeyPress> = {}): KeyPress => ({
 });
 
 /** Put a bar over a provider, and read it by what a reader sees. */
-const drive = <
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
-  config?: QueryBarConfig,
-) => {
+const drive = (context: BindingContext, config?: QueryBarConfig) => {
   const bar = createQueryBar(context, config);
   const { query } = context.provider.store;
   let publications = 0;

@@ -19,7 +19,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   expectNoAxeViolations,
-  RACKED_MACHINE_COLLECTION,
   silenceRenderErrors,
 } from "../../../../../../../testing/index.js";
 import type {
@@ -100,25 +99,6 @@ describe("DataCards", () => {
         />,
       ),
     ).toThrow('DataCards names no field "owner" as its title');
-  });
-
-  it("throws at mount for fields declared over another collection", () => {
-    silenceRenderErrors();
-    const { provider } = createMachineProvider({ rows });
-    const racked = createColumns({
-      collection: RACKED_MACHINE_COLLECTION,
-      columns: [{ field: "name", header: "Name" }],
-    });
-    expect(() =>
-      render(
-        <DataCards
-          provider={provider}
-          fields={racked}
-          title="name"
-          label="Machines"
-        />,
-      ),
-    ).toThrow("DataCards was given columns declared over another collection");
   });
 
   it("renders the design system's cards as a list, one item per record, each named by its title", () => {

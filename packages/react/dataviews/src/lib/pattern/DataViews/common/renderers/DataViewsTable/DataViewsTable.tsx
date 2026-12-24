@@ -25,8 +25,8 @@ import type { DataViewsTableProps } from "./types.js";
  *
  * `import { DataViewsTable } from "@canonical/dataviews-react";`
  *
- * @throws With neither a provider nor a root, or over columns declared for
- * another collection.
+ * @throws With neither a provider nor a root, or over columns that
+ * `createColumns` did not make or that were declared for another collection.
  *
  * @implements ds:apps.pattern.datatable
  *
@@ -49,7 +49,7 @@ export default function DataViewsTable<
   return (
     <ScopedDataTable
       {...props}
-      provider={narrowRootRecords(provider, props.columns, "DataViewsTable")}
+      provider={narrowRootRecords<TRow>(provider)}
       messages={messages}
       names={names}
       announce={announce}

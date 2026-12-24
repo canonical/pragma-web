@@ -1,7 +1,6 @@
 import { assertInvariant } from "../assertion/index.js";
 import { readDraftId } from "../clauses/index.js";
 import { type BindingContext, createMachine } from "../machine/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import { ENTRY_ID } from "./constants.js";
 import createControlKeys from "./createControlKeys.js";
 import createEntryKeys from "./createEntryKeys.js";
@@ -40,11 +39,8 @@ const readItem = (control: LocatedControl): string | null => {
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createQueryBar<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createQueryBar(
+  context: BindingContext,
   config: QueryBarConfig = {},
 ): QueryBar {
   const parts = createParts(context, config, (): boolean =>

@@ -3,7 +3,6 @@ import {
   createMachine,
   type FocusTarget,
 } from "../machine/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import { describeViewStatus, type ViewOutcome } from "../views/index.js";
 import listViewActions from "./listViewActions.js";
 import listViewNotices from "./listViewNotices.js";
@@ -41,10 +40,9 @@ const PICKER_ID = "view";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createViewControls<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(context: BindingContext<TFields, TRow>): ViewControls {
+export default function createViewControls(
+  context: BindingContext,
+): ViewControls {
   const { views, store } = context.provider;
   if (views === null) {
     throw new Error(

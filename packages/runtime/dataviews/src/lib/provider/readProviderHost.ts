@@ -6,8 +6,9 @@ import readStoreRegistry from "./readStoreRegistry.js";
 import type { DataViewsProvider, ProviderHost } from "./types.js";
 
 /**
- * The internal host of a provider, or of its store, for the core and for
- * tests. Throws for anything this package's provider factory did not build.
+ * The internal host of a provider, or of its store, in the provider's own
+ * types: for its ports and for tests. Throws for anything this package's
+ * provider factory did not build.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.

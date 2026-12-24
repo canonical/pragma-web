@@ -1,6 +1,5 @@
 import type {
   DataViewsLabels,
-  RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
 import { resolveLabels } from "@canonical/dataviews-core/bindings";
@@ -46,9 +45,8 @@ const areLabelsEqual = (a: DataViewsLabels, b: DataViewsLabels): boolean =>
  */
 export default function useLabels<
   TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
 >(
-  ...[collection, { labels = {} } = {}]: UseLabelsProps<TFields, TRow>
+  ...[collection, { labels = {} } = {}]: UseLabelsProps<TFields>
 ): UseLabelsResult {
   // A part given no labels holds one empty record: every empty one is equal.
   const given = useStableValue<DataViewsLabels<TFields>>(

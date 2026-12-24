@@ -19,7 +19,6 @@ import {
 import { createDataViewsProvider } from "../provider/index.js";
 import type { Query } from "../query/index.js";
 import type { Facet, SourceRefusal } from "../result/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import {
   createArraySource,
   declareCapabilities,
@@ -77,11 +76,8 @@ const PANELS: QuickFiltersConfig["fields"] = [
 ];
 
 /** Put quick filters over a provider, and read them by field. */
-const drive = <
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+const drive = (
+  context: BindingContext,
   fields: QuickFiltersConfig["fields"],
 ) => {
   const filters = createQuickFilters(context, { fields });

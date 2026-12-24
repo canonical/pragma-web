@@ -1,7 +1,4 @@
-import type {
-  DataViewsProvider,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import type { AnyDataViewsProvider } from "@canonical/dataviews-core";
 
 /**
  * Props of the hidden query fields of a GET search form. Exempt from the
@@ -9,5 +6,5 @@ import type {
  */
 export type HiddenQueryFieldsProps = {
   /** The provider whose applied query the destination is spelled from. */
-  readonly provider: DataViewsProvider<readonly SchemaFieldDefinition[]>;
+  readonly provider: AnyDataViewsProvider;
 };

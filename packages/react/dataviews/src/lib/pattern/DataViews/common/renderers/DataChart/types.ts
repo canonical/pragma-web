@@ -1,4 +1,5 @@
 import type {
+  AnyDataViewsProvider,
   DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
@@ -91,7 +92,9 @@ export type DataViewsDataChartProps = Omit<
 export type ScopedDataChartProps<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
-> = Omit<DataChartProps<TFields, TRow>, "messages" | "labels"> & {
+> = Omit<DataChartProps<TFields, TRow>, "provider" | "messages" | "labels"> & {
+  /** The provider, over whatever records: the chart draws facets, not rows. */
+  readonly provider: AnyDataViewsProvider;
   /** Every message the part renders, resolved. */
   readonly messages: DataViewsMessages;
   /** The names the part gives the data, resolved. */

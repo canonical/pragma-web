@@ -33,6 +33,7 @@ export {
 export type { ReadonlyChannel } from "./observable/index.js";
 export type { Persistor, PreferencesState } from "./presentation/index.js";
 export type {
+  AnyDataViewsProvider,
   DataViewsProvider,
   DataViewsProviderConfig,
 } from "./provider/index.js";

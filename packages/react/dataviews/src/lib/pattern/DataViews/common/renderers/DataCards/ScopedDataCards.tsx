@@ -6,7 +6,6 @@ import type {
 import {
   areDisplayStatusesEqual,
   areListsEqual,
-  assertColumnsOver,
   describeStatus,
   listDisplayEntries,
   readApplicability,
@@ -61,7 +60,6 @@ export default function ScopedDataCards<
   className,
   ...rest
 }: ScopedDataCardsProps<TFields, TRow>): ReactElement {
-  assertColumnsOver(fields, provider.collection, "DataCards");
   // Each field headed: its own header, or its field's label.
   const declared = useStableValue(
     headFields(fields, dataNames),

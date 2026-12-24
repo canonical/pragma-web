@@ -8,7 +8,6 @@ import {
 import type { Predicate } from "../query/index.js";
 import { findStandingDraft } from "../queryBar/index.js";
 import { UNKNOWN_COUNT } from "../result/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import { FILTERS_ID } from "./constants.js";
 import createFilterWalk from "./createFilterWalk.js";
 import type {
@@ -33,11 +32,8 @@ import type {
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createQueryBarSheet<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createQueryBarSheet(
+  context: BindingContext,
   { bar }: QueryBarSheetConfig,
 ): QueryBarSheet {
   const scope = createScope(context);

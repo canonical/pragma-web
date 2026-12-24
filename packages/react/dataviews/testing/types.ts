@@ -77,7 +77,7 @@ export type QuickFilterHostProps = {
   /** The fields, in order, as the bar takes them. */
   readonly fields: QuickFiltersConfig["fields"];
   /** Where the filters speak; the root's own announcer by default. */
-  readonly announce?: MachineScope<never, never>["announce"] | undefined;
+  readonly announce?: MachineScope["announce"] | undefined;
   /** Draw one filter, with the machine its controls run. */
   readonly children: (filter: QuickFilter, filters: QuickFilters) => ReactNode;
 };

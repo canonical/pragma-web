@@ -1,4 +1,3 @@
-import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import type { Machine } from "@canonical/dataviews-core/bindings";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import type { UseMachineProps, UseMachineResult } from "./types.js";
@@ -17,8 +16,6 @@ import type { UseMachineProps, UseMachineResult } from "./types.js";
  * effect, so new words show before the browser paints.
  */
 export default function useMachine<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
   TConfig extends object,
   TMachine extends Pick<
     Machine<unknown, TConfig, ReactNode>,
@@ -26,8 +23,6 @@ export default function useMachine<
   >,
 >(
   ...[create, { provider, messages, names, announce }, config]: UseMachineProps<
-    TFields,
-    TRow,
     TConfig,
     TMachine
   >

@@ -8,7 +8,6 @@ import {
 } from "@canonical/dataviews-core/bindings";
 import { useEffect, useMemo } from "react";
 import { useAnnouncer, useLabels, useMessages } from "../../../hooks/index.js";
-import { widenRootProvider } from "../common/utils/index.js";
 import type { UseProviderStateProps, UseProviderStateResult } from "./types.js";
 
 /**
@@ -37,11 +36,7 @@ export default function useProviderState<
       "DataViews requires a provider created by createDataViewsProvider",
     );
   }
-  const widest = widenRootProvider(provider);
-  const inputs = useMemo(
-    () => createFilterInputs({ provider: widest }),
-    [widest],
-  );
+  const inputs = useMemo(() => createFilterInputs({ provider }), [provider]);
   const words = useMessages({ messages });
   const names = useLabels(provider.collection, { labels });
   const { ref, announce } = useAnnouncer();
@@ -49,13 +44,13 @@ export default function useProviderState<
   useEffect(() => inputs.observe(), [inputs]);
   return useMemo(
     () => ({
-      provider: widest,
+      provider,
       inputs,
       messages: words,
       names,
       announce,
       announcer: ref,
     }),
-    [widest, inputs, words, names, announce, ref],
+    [provider, inputs, words, names, announce, ref],
   );
 }

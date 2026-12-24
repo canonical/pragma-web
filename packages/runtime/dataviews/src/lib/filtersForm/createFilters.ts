@@ -9,7 +9,7 @@ import {
 } from "../machine/index.js";
 import {
   hasDestinations,
-  readProviderHost,
+  readAnyProviderHost,
   watchDestinations,
 } from "../provider/index.js";
 import type { PredicateOperator, Slice } from "../query/index.js";
@@ -53,11 +53,8 @@ const spellRestriction = ({ filter, search }: Slice): string =>
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createFilters<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createFilters(
+  context: BindingContext,
   { inputs, primary }: FiltersConfig,
 ): Filters {
   const { provider } = context;
@@ -65,7 +62,7 @@ export default function createFilters<
   const { group, schema, capabilities } = scope;
   const result = provider.store.result.state;
   const { navigation, clearRefused, spellRefusedHref } =
-    readProviderHost(provider);
+    readAnyProviderHost(provider);
   const hasHref = hasDestinations(provider);
   const readPrimary = (
     fields: readonly string[] = [],

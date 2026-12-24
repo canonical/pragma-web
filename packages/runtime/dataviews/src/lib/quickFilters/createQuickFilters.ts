@@ -46,11 +46,8 @@ const isInList = ({ act }: FilterControl): boolean =>
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createQuickFilters<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createQuickFilters(
+  context: BindingContext,
   config: QuickFiltersConfig,
 ): QuickFilters {
   const { provider } = context;

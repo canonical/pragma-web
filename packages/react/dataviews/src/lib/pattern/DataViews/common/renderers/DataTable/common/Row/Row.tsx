@@ -73,7 +73,9 @@ const Row = <TRow extends object>({
           {...(column === header ? { id: headerId } : {})}
           channels={channels}
           column={column}
-          field={readFieldName(column)}
+          // A declared column without a field is over none: its cell is
+          // handed the record, and no value.
+          field={column.field}
           readApplicability={readApplicability}
         />
       ))}

@@ -29,9 +29,14 @@ describe("assertColumnsOver", () => {
     );
   });
 
-  it("does not check a list written by hand", () => {
-    expect(() =>
-      assertColumnsOver([{ id: "name" }], images, "Table"),
-    ).not.toThrow();
+  it.each([
+    ["a list written by hand", [{ id: "name" }]],
+    ["a copy of a declared list", [...declareColumns(images, [])]],
+    ["what is no list", 5],
+    ["nothing", undefined],
+  ])("throws for %s, naming the part", (_, columns) => {
+    expect(() => assertColumnsOver(columns, images, "Table")).toThrow(
+      "Table was given columns that createColumns did not make",
+    );
   });
 });

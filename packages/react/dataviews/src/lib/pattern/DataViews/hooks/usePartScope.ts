@@ -1,4 +1,5 @@
 import type {
+  AnyDataViewsProvider,
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
@@ -6,7 +7,6 @@ import { isDataViewsProvider } from "@canonical/dataviews-core/bindings";
 import { useContext } from "react";
 import { useAnnouncer, useLabels, useMessages } from "../../../hooks/index.js";
 import Context from "../Context.js";
-import { widenRootProvider } from "../common/utils/index.js";
 import type { UsePartScopeProps, UsePartScopeResult } from "./types.js";
 
 /**
@@ -29,8 +29,7 @@ export default function usePartScope<
       `${part} requires a provider created by createDataViewsProvider`,
     );
   }
-  const owner =
-    provider === undefined ? root?.provider : widenRootProvider(provider);
+  const owner: AnyDataViewsProvider | undefined = provider ?? root?.provider;
   if (owner === undefined) {
     throw new Error(
       `${part} must be used inside a DataViews root, or given a provider`,

@@ -114,6 +114,30 @@ export type DataViewsProvider<
 };
 
 /**
+ * A provider over any collection, as a binding holds one where it cannot
+ * know the records: in a root's context, or in an element's property. Every
+ * `DataViewsProvider` is one, with no cast. Only the collection's `identify`
+ * is left out: it takes the record its collection was declared over, and so
+ * keeps a provider of one record type from standing for a provider of any.
+ * The machines and the readers of `./bindings` take this type, and
+ * `narrowProvider` gives the typed provider back to whoever holds its
+ * collection.
+ *
+ * @experimental Pre-release: the whole surface is still settling, and this
+ * name may change or move before the first release.
+ */
+export type AnyDataViewsProvider = Omit<
+  DataViewsProvider<readonly SchemaFieldDefinition[], object>,
+  "collection"
+> & {
+  /** The collection the provider was built over, less its `identify`. */
+  readonly collection: Omit<
+    Collection<readonly SchemaFieldDefinition[], object>,
+    "identify"
+  >;
+};
+
+/**
  * Configuration of one DataViews provider: the collection it is built
  * over, the source that answers it, and the ports it drives.
  *

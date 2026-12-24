@@ -1,10 +1,6 @@
 /** The query bar's hook types: each hook's props and result. */
 
 import type {
-  RowRecord,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
-import type {
   QueryBar,
   QueryBarConfig,
   QueryBarState,
@@ -71,7 +67,7 @@ export type UseSheetAnnouncerResult = {
  */
 export type UseQuickFiltersProps = readonly [
   part: RefObject<HTMLDivElement | null>,
-  scope: MachineScope<readonly SchemaFieldDefinition[], RowRecord>,
+  scope: MachineScope,
   fields: QuickFiltersConfig["fields"],
 ];
 
@@ -81,7 +77,7 @@ export type UseQuickFiltersProps = readonly [
  */
 export type UseQueryBarProps = readonly [
   rootRef: RefObject<HTMLElement | null>,
-  scope: MachineScope<readonly SchemaFieldDefinition[], RowRecord>,
+  scope: MachineScope,
   presets?: QueryBarConfig["presets"],
 ];
 

@@ -1,7 +1,3 @@
-import type {
-  RowRecord,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
 import { createSortControls } from "@canonical/dataviews-core/bindings";
 import { useMemo } from "react";
 import {
@@ -15,12 +11,11 @@ import type { UseHeaderSortProps, UseHeaderSortResult } from "./types.js";
  * columns shown now: what each heading shows of the ordering in force, and
  * the commands every heading shares.
  */
-export default function useHeaderSort<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->(...[scope, columns]: UseHeaderSortProps<TFields, TRow>): UseHeaderSortResult {
+export default function useHeaderSort(
+  ...[scope, columns]: UseHeaderSortProps
+): UseHeaderSortResult {
   const config = useMemo(() => ({ columns }), [columns]);
-  const controls = useMachine(createSortControls<TFields, TRow>, scope, config);
+  const controls = useMachine(createSortControls, scope, config);
   const { linked, places, primary, refusal } = useDataViewsValue(
     controls.state,
   );

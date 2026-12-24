@@ -4,6 +4,7 @@
  * trailing options object.
  */
 import type {
+  AnyDataViewsProvider,
   Collection,
   DataViewsProvider,
   RowRecord,
@@ -70,7 +71,7 @@ export type UsePartScopeResult = Pick<
 
 /** What the applied-search hook takes: the provider whose search it reads. */
 export type UseAppliedSearchProps = readonly [
-  provider: Pick<DataViewsProvider<readonly SchemaFieldDefinition[]>, "store">,
+  provider: Pick<AnyDataViewsProvider, "store">,
 ];
 
 /** What the applied-search hook returns: the applied search, empty for none. */

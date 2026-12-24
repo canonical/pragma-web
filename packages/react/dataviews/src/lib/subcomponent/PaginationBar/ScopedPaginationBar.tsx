@@ -1,7 +1,3 @@
-import type {
-  RowRecord,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
 import {
   areListsEqual,
   type PaginationView,
@@ -60,10 +56,7 @@ const renderHiddenFields = (
  * @note Impure: observes the provider while mounted, and moves stranded
  * focus to the page select.
  */
-export default function ScopedPaginationBar<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object = RowRecord,
->({
+export default function ScopedPaginationBar({
   provider,
   messages,
   names,
@@ -72,7 +65,7 @@ export default function ScopedPaginationBar<
   LinkComponent = "a",
   className,
   ...rest
-}: ScopedPaginationBarProps<TFields, TRow>): ReactElement {
+}: ScopedPaginationBarProps): ReactElement {
   // Observed for as long as the bar is mounted: a standalone bar is a mount
   // that reads the provider, and the ref-count makes a bar inside a root
   // that already observes cost nothing.

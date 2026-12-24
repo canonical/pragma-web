@@ -47,8 +47,8 @@ type ExtraColumn<TRow extends object> = ColumnMembers<TRow> & {
   readonly id: string;
   /** The column's heading. */
   readonly header: ReactNode;
-  /** The column's content, handed the record. */
-  readonly cell: FunctionComponent<DisplayFieldCellProps<unknown, TRow>>;
+  /** The column's content, handed the record, and no value: it has no field. */
+  readonly cell: FunctionComponent<DisplayFieldCellProps<undefined, TRow>>;
 };
 
 /** One declared column over whichever of the collection's fields it shows. */

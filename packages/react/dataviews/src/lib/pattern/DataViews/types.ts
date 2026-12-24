@@ -1,4 +1,5 @@
 import type {
+  AnyDataViewsProvider,
   DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
@@ -84,14 +85,14 @@ export type ProviderProps<
 
 /**
  * The value one root installs for its connected parts and hooks: the
- * provider, at the widest shape the context can hold, this root's own
+ * provider, held over whatever collection it was built, this root's own
  * filter records and the words it speaks. The hooks narrow the provider back
  * to its collection's types after checking, at runtime, that the collection
  * is the one they were handed.
  */
 export type ContextOptions = {
-  /** The root's provider, at the widest shape the context can hold. */
-  readonly provider: DataViewsProvider<readonly SchemaFieldDefinition[]>;
+  /** The root's provider, over whatever collection it was built. */
+  readonly provider: AnyDataViewsProvider;
   /** Every message the root's parts render or announce, resolved over English. */
   readonly messages: DataViewsMessages;
   /** The names the root's parts give the data, over the collection's. */

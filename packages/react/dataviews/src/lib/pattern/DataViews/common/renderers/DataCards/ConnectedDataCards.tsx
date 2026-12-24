@@ -29,7 +29,7 @@ export default function ConnectedDataCards<TRow extends object = RowRecord>(
   return (
     <ScopedDataCards
       {...props}
-      provider={narrowRootRecords(provider, props.fields, "DataCards")}
+      provider={narrowRootRecords<TRow>(provider)}
       messages={messages}
       names={names}
     />

@@ -1,7 +1,4 @@
-import type {
-  DataViewsProvider,
-  SchemaFieldDefinition,
-} from "@canonical/dataviews-core";
+import type { AnyDataViewsProvider } from "@canonical/dataviews-core";
 import {
   createMachineProvider,
   type MachineProviderConfig,
@@ -22,9 +19,7 @@ import type { RootedHook } from "./types.js";
  */
 export default function renderInRoot<TResult>(
   part: string,
-  read: (
-    provider: DataViewsProvider<readonly SchemaFieldDefinition[]>,
-  ) => TResult,
+  read: (provider: AnyDataViewsProvider) => TResult,
   config: MachineProviderConfig = {},
 ): RootedHook<TResult> {
   const fixture = createMachineProvider(config);

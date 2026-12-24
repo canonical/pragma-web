@@ -1,6 +1,5 @@
 import type { BindingContext } from "../machine/index.js";
 import type { ResultWindow } from "../query/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import { listHiddenFields, QUERY_KEYS } from "../wire/index.js";
 import { DEFAULT_PAGE_SIZES } from "./constants.js";
 import resolvePagination from "./resolvePagination.js";
@@ -24,15 +23,12 @@ import type { PaginationView } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function readPagination<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
+export default function readPagination(
   {
     provider,
     messages,
     names: { noun },
-  }: Pick<BindingContext<TFields, TRow>, "provider" | "messages" | "names">,
+  }: Pick<BindingContext, "provider" | "messages" | "names">,
   sizes: readonly number[] = DEFAULT_PAGE_SIZES,
 ): PaginationView {
   const { query: group, result } = provider.store;

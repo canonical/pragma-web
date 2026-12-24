@@ -9,7 +9,6 @@ import {
   placeSortTerm,
   type SortTerm,
 } from "../query/index.js";
-import type { SchemaFieldDefinition } from "../schema/index.js";
 import { resolveEffectiveOrdering } from "../source/index.js";
 import readColumnField from "./readColumnField.js";
 import type {
@@ -81,11 +80,8 @@ const moveTerm = (
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
  */
-export default function createSortControls<
-  TFields extends readonly SchemaFieldDefinition[],
-  TRow extends object,
->(
-  context: BindingContext<TFields, TRow>,
+export default function createSortControls(
+  context: BindingContext,
   {
     columns,
   }: {
