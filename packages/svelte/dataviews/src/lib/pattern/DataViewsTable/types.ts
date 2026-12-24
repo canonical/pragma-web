@@ -5,13 +5,7 @@ import type {
 } from "@canonical/dataviews-core";
 import type { Snippet } from "svelte";
 import type { DeclaredColumns } from "../../columns/index.js";
-import type {
-  Mounted,
-  NativeProps,
-  Options,
-  ProviderProps,
-  Rendered,
-} from "../../types.js";
+import type { NativeProps, ProviderProps } from "../../types.js";
 import type { DataTableVirtualization } from "../../virtualization/index.js";
 
 /** A settings cell is drawn only by a table whose settings have an id. */
@@ -83,22 +77,3 @@ export type DataViewsTableProps<
     | "aria-label"
     | "aria-labelledby"
   >;
-
-/** The table, inferring its records and cells from `columns`. */
-export type DataViewsTableComponent = {
-  new <
-    TFields extends readonly SchemaFieldDefinition[],
-    TRow extends object,
-    TValues extends object,
-  >(
-    options: Options<DataViewsTableProps<TFields, TRow, TValues>>,
-  ): Mounted<DataViewsTableProps<TFields, TRow, TValues>>;
-  <
-    TFields extends readonly SchemaFieldDefinition[],
-    TRow extends object,
-    TValues extends object,
-  >(
-    internals: unknown,
-    props: DataViewsTableProps<TFields, TRow, TValues>,
-  ): Rendered;
-};

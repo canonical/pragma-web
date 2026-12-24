@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false
+  },
+  "exclude": [
+    "src/**/*.stories.svelte",
+    "src/**/*.test.ts",
+    "src/examples",
+    "src/storybook",
+    "src/testing",
+    "testing",
+    "vite.config.ts",
+    ".storybook"
+  ]
+}

@@ -1,9 +1,12 @@
 import * as files from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { listEntryExports } from "../../../testing/index.js";
+import { findEntrySource, listEntryExports } from "../../../testing/index.js";
 
-/** What `package.json` offers, by entry: the names of the barrel it names. */
+/**
+ * What `package.json` offers, by entry: the names of the source barrel that
+ * the entry is built from.
+ */
 function readEntries(): Readonly<Record<string, readonly string[]>> {
   // Resolved from the package root, where the suite runs.
   const manifest: {
@@ -12,7 +15,7 @@ function readEntries(): Readonly<Record<string, readonly string[]>> {
   return Object.fromEntries(
     Object.entries(manifest.exports).map(([entry, { types }]) => [
       entry,
-      listEntryExports(path.resolve(types)),
+      listEntryExports(path.resolve(findEntrySource(types))),
     ]),
   );
 }

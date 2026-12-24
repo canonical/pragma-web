@@ -13,8 +13,9 @@ describe("every public name is experimental", () => {
   });
 
   it("tags every name the root exports that the reader can read", () => {
-    // The reader takes no declaration file, and a component is declared in
-    // one until it is written: the ten are tagged, and read here as untagged.
+    // The reader takes neither a Svelte file nor a declaration file, and a
+    // component is one or the other: the ten are tagged, and read here as
+    // untagged.
     expect(listUnmarked("src/lib/index.ts")).toEqual([
       "DataTableSettingsMenu",
       "DataViews",

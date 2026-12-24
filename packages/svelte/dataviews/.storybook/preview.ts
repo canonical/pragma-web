@@ -1,6 +1,8 @@
 import previewConfig from "@canonical/storybook-config/preview";
 import type { Preview } from "@storybook/svelte-vite";
 
+import "./styles.css";
+
 const preview: Preview = {
   ...previewConfig,
   parameters: {

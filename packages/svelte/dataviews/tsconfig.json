@@ -6,12 +6,20 @@
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
-    "types": ["node", "svelte"]
+    "types": ["node", "svelte", "vite/client"],
+    "paths": {
+      "@canonical/dataviews-svelte": ["./src/lib/index.ts"],
+      "@canonical/dataviews-svelte/kit": ["./src/lib/kit/index.ts"],
+      "@canonical/dataviews-svelte/virtualization": [
+        "./src/lib/virtualization/index.ts"
+      ]
+    }
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.svelte",
     "testing/**/*.ts",
+    "testing/**/*.svelte",
     ".storybook/*.ts",
     "vite.config.ts"
   ]

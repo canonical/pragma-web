@@ -1,0 +1,853 @@
+<script lang="ts" module>
+  import {
+    createEmptySource,
+    createFailingSource,
+    createForbiddingSource,
+    createMachineSource,
+    createOneTermSource,
+    createPendingSource,
+    type Machine,
+    machineCollection,
+    type SortableField,
+  } from "@canonical/dataviews-core/testing";
+  import { defineMeta } from "@storybook/svelte-vite";
+  import { expect, userEvent, waitFor, within } from "storybook/test";
+  import type { Component, ComponentProps } from "svelte";
+  import {
+    withAppScope,
+    withFlexColumn,
+    withFrame,
+    withGridTrack,
+  } from "../../../storybook/decorators.js";
+  import MachinesTable from "../../../storybook/MachinesTable.svelte";
+  import RuledHeader from "../../../storybook/RuledHeader.svelte";
+  import showConsumerCode from "../../../storybook/showConsumerCode.js";
+  import type {
+    MachineProvider,
+    StoryWords,
+  } from "../../../storybook/types.js";
+  import { createColumns } from "../../columns/index.js";
+  import { Icon } from "../../common/Icon/index.js";
+  import DataViewsTable from "./DataViewsTable.svelte";
+
+  /** The table's own props, less the ones a story's collection supplies. */
+  type StoryArgs = StoryWords & {
+    label: string;
+    selectable?: boolean;
+    style?: string;
+    tableProps?: { style?: string };
+  };
+
+  /**
+   * The data table presents structured data in rows and columns, with sorting,
+   * row selection and column management. Use it for machine inventories, user
+   * lists and job histories, where users compare records attribute by
+   * attribute.
+   */
+  const { Story } = defineMeta({
+    title: "patterns/DataViews/Renderers/DataTable",
+    tags: ["experimental"],
+    // Each story supplies its own provider and columns, so the args are the
+    // props a control can edit.
+    component: DataViewsTable as unknown as Component<StoryArgs>,
+    decorators: [withAppScope],
+    args: { label: "Machines" },
+  });
+
+  type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
+
+  const plainColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", header: "Host" },
+      { field: "status", header: "Status" },
+      { field: "region", header: "Region" },
+      { field: "cores", header: "Cores" },
+      { field: "owner", header: "Owner" },
+    ],
+  });
+
+  // Every sortable column below is on a field the example source orders by:
+  // a `sortable` column on any other field would draw a plain heading.
+  const sortable = (field: SortableField, header: string) =>
+    ({ field, header, sortable: true }) as const;
+
+  const sortableColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      sortable("name", "Host"),
+      sortable("status", "Status"),
+      { field: "region", header: "Region" },
+      sortable("cores", "Cores"),
+      { field: "owner", header: "Owner" },
+    ],
+  });
+
+  const oneTermColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      sortable("name", "Host"),
+      { ...sortable("status", "Status"), resizable: true },
+      { field: "region", header: "Region" },
+      sortable("cores", "Cores"),
+      { field: "owner", header: "Owner" },
+    ],
+  });
+
+  /** The sized columns, and whether the two that take an edge are resizable. */
+  const declareSized = (resizable: boolean) =>
+    createColumns({
+      collection: machineCollection,
+      columns: [
+        {
+          field: "name",
+          header: "Host",
+          sizing: { kind: "flex", weight: 2, minPx: 160 },
+          resizable,
+        },
+        {
+          field: "status",
+          header: "Status",
+          sizing: { kind: "fixed", px: 112 },
+        },
+        {
+          field: "region",
+          header: "Region",
+          sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 },
+          resizable,
+        },
+        { field: "cores", header: "Cores", sizing: { kind: "fixed", px: 80 } },
+        {
+          field: "owner",
+          header: "Owner",
+          sizing: { kind: "flex", weight: 1, minPx: 96 },
+        },
+      ],
+    });
+  const sizedColumns = declareSized(false);
+  const sizedResizableColumns = declareSized(true);
+  /** The sizing rule each sized column states under its name. */
+  const SIZED_RULES = [
+    ["name", "flex ×2 · min 160"],
+    ["status", "fixed 112"],
+    ["region", "flex ×1 · 96–144"],
+    ["cores", "fixed 80"],
+    ["owner", "flex ×1 · min 96"],
+  ] as const;
+
+  /** The sized columns under their plain headings, three of them resizable. */
+  const resizableColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      {
+        field: "name",
+        header: "Host",
+        sizing: { kind: "flex", weight: 2, minPx: 160 },
+        resizable: true,
+      },
+      { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
+      {
+        field: "region",
+        header: "Region",
+        sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 },
+        resizable: true,
+      },
+      { field: "cores", header: "Cores", sizing: { kind: "fixed", px: 80 } },
+      {
+        field: "owner",
+        header: "Owner",
+        sizing: { kind: "flex", weight: 1, minPx: 96 },
+        resizable: true,
+      },
+    ],
+  });
+
+  const mixedResizableColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", header: "Host", resizable: true },
+      { field: "status", header: "Status" },
+      { field: "region", header: "Region", resizable: true },
+      { field: "cores", header: "Cores" },
+      { field: "owner", header: "Owner" },
+    ],
+  });
+
+  const boundedColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      {
+        field: "name",
+        header: "Host",
+        sizing: { kind: "flex", weight: 1, minPx: 120, maxPx: 320 },
+        resizable: true,
+      },
+      {
+        field: "region",
+        header: "Region",
+        sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 160 },
+        resizable: true,
+      },
+      { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
+      {
+        field: "owner",
+        header: "Owner",
+        sizing: { kind: "flex", weight: 1, minPx: 96 },
+      },
+    ],
+  });
+  const BOUNDED_RULES = [
+    ["name", "resizable · 120–320"],
+    ["region", "resizable · 96–160"],
+    ["status", "fixed 112"],
+    ["owner", "takes the rest"],
+  ] as const;
+
+  const fixedColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      {
+        field: "name",
+        header: "Host",
+        sizing: { kind: "fixed", px: 200 },
+        resizable: true,
+      },
+      { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
+      { field: "owner", header: "Owner", sizing: { kind: "fixed", px: 120 } },
+    ],
+  });
+  const FIXED_RULES = [
+    ["name", "resizable · fixed 200"],
+    ["status", "fixed 112"],
+    ["owner", "fixed 120"],
+  ] as const;
+
+  const headedColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", rowHeader: true },
+      { field: "status" },
+      { field: "cores" },
+    ],
+  });
+
+  const scopedColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", header: "Host" },
+      { field: "status", header: "Status" },
+      { field: "region", header: "Region" },
+      { field: "cores", header: "Cores" },
+    ],
+  });
+
+  const longColumns = createColumns({
+    collection: machineCollection,
+    columns: [
+      { field: "name", header: "Host", sizing: { kind: "fixed", px: 176 } },
+      { field: "status", header: "Status", sizing: { kind: "fixed", px: 96 } },
+      {
+        id: "note",
+        header: "Note",
+        sizing: { kind: "flex", weight: 1, minPx: 160 },
+      },
+    ],
+  });
+
+  /** How a status is drawn: its words, its icon and the icon's colour. */
+  const statusDisplay = {
+    running: {
+      label: "Running",
+      icon: "success",
+      tone: "var(--color-icon-success)",
+    },
+    failed: {
+      label: "Failed",
+      icon: "error",
+      tone: "var(--color-icon-destructive)",
+    },
+    pending: {
+      label: "Pending",
+      icon: "queued",
+      tone: "var(--color-icon-muted)",
+    },
+  } as const satisfies Record<Machine["status"], object>;
+
+  const sortBy =
+    (field: SortableField, direction: "asc" | "desc") =>
+    (provider: MachineProvider): void => {
+      provider.store.query.setSort([{ field, direction }]);
+    };
+  const sortByStatusThenCores = (provider: MachineProvider): void => {
+    provider.store.query.setSort([
+      { field: "status", direction: "asc" },
+      { field: "cores", direction: "desc" },
+    ]);
+  };
+  const selectOnAndOffThePage = (provider: MachineProvider): void => {
+    provider.store.selection.add(["m-02", "m-09"]);
+  };
+  const searchForNothing = (provider: MachineProvider): void => {
+    provider.store.query.setSearch("quartz");
+  };
+
+  /** What every table story imports from the package. */
+  const tableParts = ["DataViewsTable", "createColumns"];
+  /** The table, as a story's consumer code places it. */
+  const tableCode = `<DataViewsTable {provider} {columns} label="Machines" />`;
+  const plainColumnsCode = `export const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host" },
+    { field: "status", header: "Status" },
+    { field: "region", header: "Region" },
+    { field: "cores", header: "Cores" },
+    { field: "owner", header: "Owner" },
+  ],
+});`;
+  const sortableColumnsCode = `export const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host", sortable: true },
+    { field: "status", header: "Status", sortable: true },
+    { field: "region", header: "Region" },
+    { field: "cores", header: "Cores", sortable: true },
+    { field: "owner", header: "Owner" },
+  ],
+});`;
+  const resizableCode = showConsumerCode({
+    parts: tableParts,
+    columns: `export const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host", sizing: { kind: "flex", weight: 2, minPx: 160 }, resizable: true },
+    { field: "status", header: "Status", sizing: { kind: "fixed", px: 112 } },
+    { field: "region", header: "Region", sizing: { kind: "flex", weight: 1, minPx: 96, maxPx: 144 }, resizable: true },
+    { field: "cores", header: "Cores", sizing: { kind: "fixed", px: 80 } },
+    { field: "owner", header: "Owner", sizing: { kind: "flex", weight: 1, minPx: 96 }, resizable: true },
+  ],
+});`,
+    markup: tableCode,
+  });
+
+  /** Press one key on a control, `times` times over. */
+  const press = async (
+    control: HTMLElement,
+    key: string,
+    times: number,
+  ): Promise<void> => {
+    control.focus();
+    await userEvent.keyboard(`{${key}>${times}/}`);
+  };
+
+  /** An element's rendered width, in whole pixels. */
+  const measureWidth = (element: HTMLElement): number =>
+    Math.round(element.getBoundingClientRect().width);
+
+  /** What placing a column's edge says of the handle. */
+  const PLACEMENT_HINT =
+    "Click or tap in the header row where the Host column should end. Press the edge again or Escape to cancel.";
+
+  const playWithPagination: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table", { name: "Machines" });
+    const bar = canvas.getByRole("navigation", { name: "Pagination" });
+    await expect(within(table).queryByRole("navigation")).toBeNull();
+    // Outside the table's frame, and right after it.
+    await expect(table.parentElement?.nextElementSibling).toBe(bar);
+  };
+
+  const playInANarrowGrid: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table", { name: "Machines" });
+    const frame = table.parentElement;
+    const track = frame?.parentElement;
+    if (!(frame instanceof HTMLElement) || !(track instanceof HTMLElement)) {
+      throw new Error("expected the frame in its grid");
+    }
+    await expect(
+      Math.abs(
+        frame.getBoundingClientRect().width -
+          track.getBoundingClientRect().width,
+      ),
+    ).toBeLessThanOrEqual(1);
+    await expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+  };
+
+  const playInAShortFlexColumn: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table", { name: "Machines" });
+    // Every machine on one page: twelve rows under the header.
+    await waitFor(() =>
+      expect(within(table).getAllByRole("row")).toHaveLength(13),
+    );
+    const frame = table.parentElement;
+    const column = frame?.parentElement;
+    if (!(frame instanceof HTMLElement) || !(column instanceof HTMLElement)) {
+      throw new Error("expected the frame in its column");
+    }
+    await expect(
+      Math.abs(
+        frame.getBoundingClientRect().height -
+          column.getBoundingClientRect().height,
+      ),
+    ).toBeLessThanOrEqual(1);
+    await expect(table.scrollHeight).toBeGreaterThan(table.clientHeight);
+  };
+
+  const playBorderColour: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table", { name: "Machines" });
+    const header = table.querySelector(":scope > .header");
+    if (header === null) throw new Error("expected the header row group");
+    await expect(getComputedStyle(header).borderBlockEndColor).toBe(
+      "rgb(255, 0, 0)",
+    );
+  };
+
+  const playSortable: Play = async ({ canvas }) => {
+    const host = await canvas.findByRole("columnheader", { name: "Host" });
+    await expect(host).not.toHaveAttribute("aria-sort");
+    const hostSort = within(host).getByRole("button", { name: "Host" });
+    await userEvent.click(hostSort);
+    await waitFor(() => expect(host).toHaveAttribute("aria-sort", "ascending"));
+    await userEvent.click(hostSort);
+    await waitFor(() =>
+      expect(host).toHaveAttribute("aria-sort", "descending"),
+    );
+    // A third press returns to the source's own order, leaving the story at rest.
+    await userEvent.click(hostSort);
+    await waitFor(() => expect(host).not.toHaveAttribute("aria-sort"));
+  };
+
+  const playSortedAscending: Play = async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("columnheader", { name: "Status" }),
+      ).toHaveAttribute("aria-sort", "ascending"),
+    );
+    // The chevron repeats the order for the eye; an unsorted heading's sort
+    // control shows none (its column menu keeps its own icon).
+    await expect(
+      canvas.getByRole("columnheader", { name: "Status" }).querySelector("use"),
+    ).toHaveAttribute("href", expect.stringMatching(/#chevron-up$/));
+    await expect(
+      canvas.getByRole("button", { name: "Host" }).querySelector("svg"),
+    ).toBeNull();
+    await waitFor(() =>
+      expect(
+        canvas
+          .getAllByRole("row")
+          .slice(1)
+          .map((row) => within(row).getAllByRole("cell").at(0)?.textContent),
+      ).toEqual(
+        [
+          "alder",
+          "cedar",
+          "elm",
+          "gum",
+          "ironwood",
+          "karri",
+          "birch",
+          "fir",
+          "juniper",
+          "dogwood",
+          "hazel",
+          "larch",
+        ].map((host) => `${host}.example.com`),
+      ),
+    );
+  };
+
+  const playSortedDescending: Play = async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("columnheader", { name: "Cores" }),
+      ).toHaveAttribute("aria-sort", "descending"),
+    );
+    await expect(
+      canvas.getByRole("columnheader", { name: "Cores" }).querySelector("use"),
+    ).toHaveAttribute("href", expect.stringMatching(/#chevron-down$/));
+    await waitFor(() =>
+      expect(canvas.getAllByRole("cell").at(0)).toHaveTextContent(
+        "ironwood.example.com",
+      ),
+    );
+  };
+
+  const playSortLimitedToOneTerm: Play = async ({ canvas }) => {
+    const hostSort = await canvas.findByRole("button", { name: "Host" });
+    const host = canvas.getByRole("columnheader", { name: "Host" });
+    await userEvent.click(hostSort);
+    const status = canvas.getByRole("columnheader", { name: "Status" });
+    within(status).getByRole("button", { name: "Status" }).focus();
+    await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+    const refusal = "Sort unchanged: this source orders by at most 1 term.";
+    await expect(await within(status).findByText(refusal)).toBeInTheDocument();
+    await expect(host).toHaveAttribute("aria-sort", "ascending");
+    // Back to the source's own order, which leaves the story at rest.
+    await userEvent.click(hostSort);
+    await userEvent.click(hostSort);
+    await waitFor(() => expect(host).not.toHaveAttribute("aria-sort"));
+    await waitFor(() =>
+      expect(within(status).queryByText(refusal)).not.toBeInTheDocument(),
+    );
+  };
+
+  const playSortedByTwoTerms: Play = async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("columnheader", { name: "Status" }),
+      ).toHaveAttribute("aria-sort", "ascending"),
+    );
+    await expect(
+      canvas.getByRole("columnheader", { name: "Cores" }),
+    ).not.toHaveAttribute("aria-sort");
+    await expect(
+      canvas.getByRole("button", { name: "Cores" }),
+    ).toHaveAccessibleDescription("descending, 2nd of 2");
+  };
+
+  const playDefaultOrdering: Play = async ({ canvas }) => {
+    await waitFor(() =>
+      expect(
+        canvas.getByRole("columnheader", { name: "Host" }),
+      ).toHaveAttribute("aria-sort", "ascending"),
+    );
+    await expect(
+      canvas.getByRole("button", { name: "Host" }),
+    ).toHaveAccessibleDescription("ascending");
+  };
+
+  const playSelectable: Play = async ({ canvas }) => {
+    await canvas.findByRole("checkbox", {
+      name: "Select all displayed machines",
+    });
+    const [selection, ...columns] = canvas.getAllByRole("columnheader");
+    await expect(selection === undefined ? null : measureWidth(selection)).toBe(
+      32,
+    );
+    const shared = columns.reduce(
+      (total, column) => total + column.getBoundingClientRect().width,
+      0,
+    );
+    await expect(
+      Math.abs(32 + shared - canvas.getByRole("table").clientWidth),
+    ).toBeLessThanOrEqual(1);
+  };
+
+  const playSelectAll: Play = async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("checkbox", { name: "Select birch.example.com" }),
+    ).toBeChecked();
+    await expect(
+      canvas.getByRole("checkbox", { name: "Select all displayed machines" }),
+    ).toBePartiallyChecked();
+  };
+
+  const playRowHeader: Play = async ({ canvas }) => {
+    const [header] = await canvas.findAllByRole("rowheader");
+    await expect(header).toHaveAttribute("scope", "row");
+    const name = header?.textContent ?? "";
+    await expect(canvas.getByRole("row", { name })).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("checkbox", { name: `Select ${name}` }),
+    ).toBeInTheDocument();
+  };
+
+  const playResizable: Play = async ({ canvas }) => {
+    const controls = await canvas.findAllByRole("separator");
+    await expect(controls).toHaveLength(2);
+    await expect(canvas.queryByRole("separator", { name: /^Owner/ })).toBe(
+      null,
+    );
+  };
+
+  const playMixedResizable: Play = async ({ canvas }) => {
+    await canvas.findByRole("separator", { name: "Host" });
+    await expect(
+      canvas.getByRole("separator", { name: "Region" }),
+    ).toBeInTheDocument();
+    for (const name of ["Status", "Cores", "Owner"]) {
+      await expect(canvas.queryByRole("separator", { name })).toBeNull();
+    }
+  };
+
+  const playResizeWithoutDragging: Play = async ({ canvas }) => {
+    const host = await canvas.findByRole("separator", { name: /^Host/ });
+    const before = Number(host.getAttribute("aria-valuenow"));
+    const edge = host.getBoundingClientRect();
+    const centre = edge.top + edge.height / 2;
+    await userEvent.pointer({
+      keys: "[MouseLeft]",
+      target: host,
+      coords: { clientX: edge.left + edge.width / 2, clientY: centre },
+    });
+    await expect(host.parentElement).toHaveAttribute("data-mode", "placing");
+    await expect(host).toHaveAccessibleDescription(PLACEMENT_HINT);
+    const status = canvas.getByRole("columnheader", { name: "Status" });
+    await userEvent.pointer({
+      keys: "[MouseLeft]",
+      target: status,
+      coords: { clientX: edge.right + 40, clientY: centre },
+    });
+    await expect(host.parentElement).not.toHaveAttribute("data-mode");
+    await expect(Number(host.getAttribute("aria-valuenow"))).toBeGreaterThan(
+      before,
+    );
+  };
+
+  const playPlacingAColumnsEdge: Play = async ({ canvas }) => {
+    const host = await canvas.findByRole("separator", { name: /^Host/ });
+    const edge = host.getBoundingClientRect();
+    await userEvent.pointer({
+      keys: "[MouseLeft]",
+      target: host,
+      coords: {
+        clientX: edge.left + edge.width / 2,
+        clientY: edge.top + edge.height / 2,
+      },
+    });
+    await expect(host.parentElement).toHaveAttribute("data-mode", "placing");
+    await expect(host).toHaveAccessibleDescription(PLACEMENT_HINT);
+    const hint = host.ownerDocument.getElementById(
+      host.getAttribute("aria-describedby") ?? "",
+    );
+    await expect(hint).toBeVisible();
+  };
+
+  const playResizeWithinBounds: Play = async ({ canvas }) => {
+    const host = await canvas.findByRole("separator", { name: /^Host/ });
+    const region = canvas.getByRole("separator", { name: /^Region/ });
+    await expect(Number(host.getAttribute("aria-valuenow"))).toBeLessThan(320);
+    await press(host, "ArrowRight", 20);
+    await expect(host).toHaveAttribute("aria-valuenow", "320");
+    await expect(host).toHaveAttribute("aria-valuemax", "320");
+    await press(region, "ArrowLeft", 10);
+    await expect(region).toHaveAttribute("aria-valuenow", "96");
+    await expect(region).toHaveAttribute("aria-valuemin", "96");
+  };
+
+  const playResizePastTheContainer: Play = async ({ canvas }) => {
+    const table = await canvas.findByRole("table");
+    const host = await canvas.findByRole("separator", { name: /^Host/ });
+    await expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
+    await press(host, "ArrowRight", 25);
+    await expect(table.scrollWidth).toBeGreaterThan(table.clientWidth);
+    // The edge being moved stays inside the table's visible width.
+    await expect(table.scrollLeft).toBeGreaterThan(0);
+    const view = table.getBoundingClientRect();
+    const edge = host.getBoundingClientRect();
+    const start = view.left + table.clientLeft;
+    await expect(edge.left).toBeGreaterThanOrEqual(start - 0.5);
+    await expect(edge.right).toBeLessThanOrEqual(
+      start + table.clientWidth + 0.5,
+    );
+    await expect(
+      measureWidth(canvas.getByRole("columnheader", { name: /^Owner/ })),
+    ).toBe(96);
+  };
+
+  const playSpaceAfterFixedColumns: Play = async ({ canvas }) => {
+    await expect(
+      Math.round(
+        measureWidth(
+          await canvas.findByRole("columnheader", { name: /^Owner/ }),
+        ),
+      ),
+    ).toBe(120);
+  };
+
+  const playLoading: Play = async ({ canvas }) => {
+    await expect(await canvas.findByText("Loading…")).toBeInTheDocument();
+    await expect(canvas.getByRole("table")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+  };
+
+  const playFailed: Play = async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        "These machines could not be loaded: the machine inventory could not be reached.",
+      ),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("table")).toHaveAttribute(
+      "aria-busy",
+      "false",
+    );
+  };
+
+  const playNoAccess: Play = async ({ canvas }) => {
+    const status = await canvas.findByText(
+      "You do not have permission to see these machines.",
+    );
+    await expect(status.closest("[data-status]")).toHaveAttribute(
+      "data-status",
+      "no-access",
+    );
+  };
+
+  const playEmptyCollection: Play = async ({ canvas }) => {
+    await expect(
+      await canvas.findByText("There is nothing here yet."),
+    ).toBeInTheDocument();
+  };
+
+  const playNoMatch: Play = async ({ canvas }) => {
+    await expect(
+      await canvas.findByText("No machines match this query."),
+    ).toBeInTheDocument();
+  };
+</script>
+
+<!-- Every column shows the field it names, as text. The rows share one track list, so every column lines up without a width on any cell. -->
+<Story name="Default" parameters={showConsumerCode({ parts: tableParts, columns: plainColumnsCode, markup: tableCode })}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} />{/snippet}
+</Story>
+
+<!-- With pagination: the bar beside the table, over the same provider. -->
+<Story name="With Pagination" exportName="WithPagination" play={playWithPagination} parameters={showConsumerCode({ parts: ["DataViewsTable", "DataViewsPagination", "createColumns"], columns: plainColumnsCode, query: "page=1&size=5", markup: `${tableCode}\n<DataViewsPagination {provider} sizes={[5, 10, 25]} />` })}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=5" }} pagination />{/snippet}
+</Story>
+
+<!-- A grid track narrower than the columns: the table, not the page, scrolls. -->
+<Story name="In A Narrow Grid" exportName="InANarrowGrid" tags={["!dev", "!autodocs"]} decorators={[withGridTrack("20rem")]} play={playInANarrowGrid}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sizedColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedColumns.Content>{/each}</MachinesTable>{/snippet}
+</Story>
+
+<!-- A column flex box shorter than the rows: the table, not the page, scrolls. -->
+<Story name="In A Short Flex Column" exportName="InAShortFlexColumn" tags={["!dev", "!autodocs"]} decorators={[withFlexColumn("16rem")]} play={playInAShortFlexColumn}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=25" }} />{/snippet}
+</Story>
+
+<!-- The root's border colour reaches every rule the table draws. -->
+<Story name="Border Colour From The Root" exportName="BorderColourFromTheRoot" tags={["!dev", "!autodocs"]} args={{ style: "--data-table-border-color: rgb(255, 0, 0)" }} play={playBorderColour}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=5" }} pagination />{/snippet}
+</Story>
+
+<!-- A column marked `sortable` makes its heading a control that sorts by it, cycling ascending, descending, then back to the source's own order. Shift with a click, Enter or Space adds the column as a further term. Without scripting each sortable heading is a link to that next ordering. -->
+<Story name="Sortable" play={playSortable} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, markup: tableCode })}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} />{/snippet}
+</Story>
+
+<!-- The Status heading reads `ascending`, and the rows fall into the order the collection declares the status options in. -->
+<Story name="Sorted ascending" exportName="SortedAscending" play={playSortedAscending} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, prepare: `provider.store.query.setSort([{ field: "status", direction: "asc" }]);`, markup: tableCode })}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ prepare: sortBy("status", "asc") }} />{/snippet}
+</Story>
+
+<!-- The Cores heading reads `descending`, largest machine first. Activating it once more clears the order. -->
+<Story name="Sorted descending" exportName="SortedDescending" play={playSortedDescending} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, prepare: `provider.store.query.setSort([{ field: "cores", direction: "desc" }]);`, markup: tableCode })}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ prepare: sortBy("cores", "desc") }} />{/snippet}
+</Story>
+
+<!-- This source orders by a single term. Sort by a heading, then Shift-activate another: the ordering stays, and the second heading says why below it while focus is in that heading or its menu. -->
+<Story name="Sort limited to one term" exportName="SortLimitedToOneTerm" play={playSortLimitedToOneTerm}>
+  {#snippet template(args)}<MachinesTable {...args} columns={oneTermColumns} options={{ source: createOneTermSource }} />{/snippet}
+</Story>
+
+<!-- Two terms: the first heading states the ordering, and each sorted heading describes its direction and its place. -->
+<Story name="Sorted by two terms" exportName="SortedByTwoTerms" play={playSortedByTwoTerms}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ prepare: sortByStatusThenCores }} />{/snippet}
+</Story>
+
+<!-- The source's own ordering shows on its heading while the reader has stated none. -->
+<Story name="Default ordering" exportName="DefaultOrdering" play={playDefaultOrdering}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ source: () => createMachineSource({ defaultSort: [{ field: "name", direction: "asc" }] }) }} />{/snippet}
+</Story>
+
+<!-- A leading column of checkboxes over the provider's selection, on a track of its own. -->
+<Story name="Selectable" args={{ selectable: true }} play={playSelectable}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} />{/snippet}
+</Story>
+
+<!-- Select all acts on the rows displayed: a selection made on another page is left alone, and shows as partly checked. -->
+<Story name="Select all acts on displayed rows" exportName="SelectAllActsOnDisplayedRows" args={{ selectable: true }} play={playSelectAll}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=5", prepare: selectOnAndOffThePage }} />{/snippet}
+</Story>
+
+<!-- The column marked `rowHeader` heads each row: its cell names the row, and the row's checkbox with it. -->
+<Story name="Row header" exportName="RowHeader" args={{ selectable: true }} play={playRowHeader}>
+  {#snippet template(args)}<MachinesTable {...args} columns={headedColumns} options={{ query: "page=1&size=5" }} named={false} />{/snippet}
+</Story>
+
+<!-- Fixed columns keep their width, and flexible ones share what is left by weight, within their bounds. -->
+<Story name="Fixed and flexible columns" exportName="FixedAndFlexibleColumns" decorators={[withFrame("48rem")]}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sizedColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedColumns.Content>{/each}</MachinesTable>{/snippet}
+</Story>
+
+<!-- Where the columns' minimums no longer fit, the table scrolls rather than squeezing a column. -->
+<Story name="Horizontal scroll" exportName="HorizontalScroll" decorators={[withFrame("24rem")]}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sizedColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedColumns.Content>{/each}</MachinesTable>{/snippet}
+</Story>
+
+<!-- A column marked `resizable` offers a handle on its trailing edge; never the last column, whose edge is the table's own. -->
+<Story name="Resizable" decorators={[withFrame("48rem")]} play={playResizable} parameters={resizableCode}>
+  {#snippet template(args)}<MachinesTable {...args} columns={resizableColumns} />{/snippet}
+</Story>
+
+<!-- Only the columns that ask for it are resizable. -->
+<Story name="Mixed resizable columns" exportName="MixedResizableColumns" decorators={[withFrame("48rem")]} play={playMixedResizable}>
+  {#snippet template(args)}<MachinesTable {...args} columns={mixedResizableColumns} />{/snippet}
+</Story>
+
+<!-- A press on a handle, then a press in the header row, places the column's edge without a drag. -->
+<Story name="Resize without dragging" exportName="ResizeWithoutDragging" decorators={[withFrame("48rem")]} play={playResizeWithoutDragging} parameters={resizableCode}>
+  {#snippet template(args)}<MachinesTable {...args} columns={resizableColumns} />{/snippet}
+</Story>
+
+<!-- While an edge is being placed, a hint under the heading says where to press next. -->
+<Story name="Placing a column's edge" exportName="PlacingAColumnsEdge" decorators={[withFrame("48rem")]} play={playPlacingAColumnsEdge} parameters={resizableCode}>
+  {#snippet template(args)}<MachinesTable {...args} columns={resizableColumns} />{/snippet}
+</Story>
+
+<!-- The arrow keys move an edge within the column's declared bounds, and no further. -->
+<Story name="Resize within bounds" exportName="ResizeWithinBounds" decorators={[withFrame("48rem")]} play={playResizeWithinBounds}>
+  {#snippet template(args)}<MachinesTable {...args} columns={boundedColumns}>{#each BOUNDED_RULES as [column, rule] (column)}<boundedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</boundedColumns.Content>{/each}</MachinesTable>{/snippet}
+</Story>
+
+<!-- A column widened past its container makes the table scroll, and the edge being moved stays in view. -->
+<Story name="Resize past the container" exportName="ResizePastTheContainer" decorators={[withFrame("36rem")]} play={playResizePastTheContainer}>
+  {#snippet template(args)}<MachinesTable {...args} columns={sizedResizableColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedResizableColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedResizableColumns.Content>{/each}</MachinesTable>{/snippet}
+</Story>
+
+<!-- Fixed columns alone leave the rest of the table's width empty after them. -->
+<Story name="Space after fixed columns" exportName="SpaceAfterFixedColumns" decorators={[withFrame("48rem")]} play={playSpaceAfterFixedColumns}>
+  {#snippet template(args)}<MachinesTable {...args} columns={fixedColumns}>{#each FIXED_RULES as [column, rule] (column)}<fixedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</fixedColumns.Content>{/each}</MachinesTable>{/snippet}
+</Story>
+
+<!-- A column's cell is drawn in the markup, by the list's own `Content`, and is handed its field's value at its type. -->
+<Story name="Custom cell renderer" exportName="CustomCellRenderer">
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns}><plainColumns.Content column="status">{#snippet cell({ value })}<span><span style="color: {statusDisplay[value].tone}"><Icon icon={statusDisplay[value].icon} />{" "}</span>{statusDisplay[value].label}</span>{/snippet}</plainColumns.Content></MachinesTable>{/snippet}
+</Story>
+
+<!-- A cell is handed its whole record, and whether its row is selected: selecting one row draws one cell again. -->
+<Story name="Cell handed its record" exportName="CellHandedItsRecord" args={{ selectable: true }}>
+  {#snippet template(args)}<MachinesTable {...args} columns={scopedColumns} rooted><scopedColumns.Content column="name">{#snippet cell({ value, record, selected })}<span style:font-weight={selected ? "var(--typography-text-primary-bold-font-weight)" : undefined}>{value}<span style="color: var(--color-text-muted)">{" "}({record.owner})</span></span>{/snippet}</scopedColumns.Content></MachinesTable>{/snippet}
+</Story>
+
+<!-- While the first request is in flight the table says so, and is busy. -->
+<Story name="Loading" play={playLoading}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createPendingSource }} />{/snippet}
+</Story>
+
+<!-- A failed request says why in place of the rows. -->
+<Story name="Failed" play={playFailed}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createFailingSource }} />{/snippet}
+</Story>
+
+<!-- A forbidden request withdraws every row, and says only that. -->
+<Story name="No access" exportName="NoAccess" play={playNoAccess}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createForbiddingSource }} />{/snippet}
+</Story>
+
+<!-- A collection with nothing in it is not a query that matched nothing. -->
+<Story name="Empty collection" exportName="EmptyCollection" play={playEmptyCollection}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createEmptySource }} />{/snippet}
+</Story>
+
+<!-- A query that matches nothing says so, by the collection's own noun. -->
+<Story name="No match" exportName="NoMatch" play={playNoMatch}>
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ prepare: searchForNothing }} />{/snippet}
+</Story>
+
+<!-- A value longer than its column is cut with an ellipsis; a column over no field draws its record. -->
+<Story name="Long values" exportName="LongValues" decorators={[withFrame("40rem")]}>
+  {#snippet template(args)}<MachinesTable {...args} columns={longColumns}><longColumns.Content column="note">{#snippet cell({ record })}{record.note}{/snippet}</longColumns.Content></MachinesTable>{/snippet}
+</Story>

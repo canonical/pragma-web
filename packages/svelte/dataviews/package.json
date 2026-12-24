@@ -1,20 +1,37 @@
 {
   "name": "@canonical/dataviews-svelte",
-  "description": "Svelte bindings for @canonical/dataviews-core: the types of the DataViews root and its parts, before they are drawn",
+  "description": "Svelte bindings for @canonical/dataviews-core: the DataViews root, its table and its pagination, and the types of the parts still to be drawn",
   "version": "0.54.0",
   "private": true,
   "type": "module",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
-      "types": "./src/lib/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "svelte": "./dist/index.js"
     },
     "./kit": {
-      "types": "./src/lib/kit/index.ts"
+      "types": "./dist/kit/index.d.ts",
+      "import": "./dist/kit/index.js",
+      "svelte": "./dist/kit/index.js"
     },
     "./virtualization": {
-      "types": "./src/lib/virtualization/index.ts"
+      "types": "./dist/virtualization/index.d.ts",
+      "import": "./dist/virtualization/index.js",
+      "svelte": "./dist/virtualization/index.js"
     }
   },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "!dist/**/*.fixtures.*",
+    "!dist/**/*.stories.*"
+  ],
   "author": {
     "email": "webteam@canonical.com",
     "name": "Canonical Webteam"
@@ -29,26 +46,40 @@
   },
   "homepage": "https://github.com/canonical/pragma-web#readme",
   "scripts": {
+    "build": "svelte-package -o dist -i src/lib --tsconfig ./tsconfig.build.json",
+    "build:all": "bun run build",
     "build:storybook": "storybook build",
-    "check": "bun run check:biome && bun run check:ts",
+    "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
     "check:fix": "bun run check:biome:fix && bun run check:ts",
     "check:ts": "svelte-check --tsconfig ./tsconfig.json",
+    "check:webarchitect": "webarchitect package-svelte -v",
     "storybook": "storybook dev -p 6013 --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:keyboard": "playwright test --config testing/playwright.config.ts"
   },
   "dependencies": {
-    "@canonical/dataviews-core": "^0.54.0"
+    "@canonical/dataviews-core": "^0.54.0",
+    "@canonical/styles": "^0.54.0",
+    "@canonical/styles-dataviews": "^0.54.0",
+    "@canonical/styles-ds-global": "^0.54.0",
+    "@canonical/svelte-ds-global-form": "^0.54.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
     "@canonical/storybook-config": "^0.54.0",
     "@canonical/typescript-config-svelte": "^0.54.0",
+    "@canonical/webarchitect": "^0.51.0",
     "@storybook/svelte-vite": "^11.0.7",
+    "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@testing-library/dom": "^10.4.1",
     "@types/node": "^26.0.0",
+    "axe-core": "^4.11.1",
+    "jsdom": "^31.0.0",
+    "playwright": "^1.61.1",
     "storybook": "^11.0.7",
     "svelte-check": "^4.4.5",
     "typescript": "~6.0.3",
