@@ -102,6 +102,7 @@ Either way the order between elements is free. An element whose provider, or who
 - `src/lib/elements/<Name>` holds one element: its class, its types, the one stylesheet written here (`styles.css`, the element's `:host` rule), its stories, and in `common/` the private parts it draws.
 - `src/lib/common` holds what the elements share and nothing an application imports: the root's context, the base elements, the controllers over the core's machines, the private menu, the filters form that several elements draw, and `styles/constants.ts`, the one module that imports each shared stylesheet, as text, and compiles it once.
 - `src/examples` holds what the types accept, and in `refused.test-d.ts` what they refuse. `unregistered/tags.ts` is checked in a program of its own, which holds the root and no element's entry: a tag is typed only once its entry is imported. The examples import the package by its name, which `tsconfig.json` maps to the sources.
+- `src/docs` holds the documentation's stories and pages: the composition, the messages, and the REST and GraphQL data sources over mock endpoints.
 - `src/storybook` holds what the stories share, `src/testing/integration` the tests of the package as a whole, and `testing` what the tests read: `mountScenario` mounts the page a shared scenario asks for, from a real server render where it asks for one.
 
 ## Checks
@@ -110,3 +111,4 @@ Either way the order between elements is free. An element whose provider, or who
 - `bun run check` formats, compiles the sources and every example, where each refused example fails without its `@ts-expect-error`, and runs `webarchitect library`.
 - `bun run test` runs two projects. `server` runs the `*.ssr.test.ts` files in Node, with Lit's build for a server. `page` runs the others in a DOM, with Lit's build for a browser, and every shared scenario, none skipped.
 - `bun run storybook` and `bun run build:storybook` run the package's Storybook. Its stories carry the ids of React's, which a test holds them to.
+- `bun run test:keyboard` runs the core's keyboard walks in Chromium against the built Storybook: `bun run build:storybook` first. A Chromium other than Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names one. The walks of a page without scripts do not pass yet: they follow links and forms, which a story's frame of server markup cannot.
