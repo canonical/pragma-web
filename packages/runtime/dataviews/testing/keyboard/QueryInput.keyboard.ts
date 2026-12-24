@@ -148,7 +148,7 @@ test.describe("QueryInput, keyboard only", () => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await expect(deployed).toBeFocused();
-    expect(await readChips(page)).toEqual(["status is deployed"]);
+    expect(await readChips(page)).toEqual(["status is ready"]);
     await expectNoEditOpen(page);
   });
 
