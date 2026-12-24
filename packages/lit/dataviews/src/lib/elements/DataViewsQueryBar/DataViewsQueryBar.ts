@@ -1,3 +1,11 @@
+/*
+ * Past the size a file usually keeps: one element draws the field, the quick
+ * filters and the sheet in one shadow root, since an id reaches no further
+ * than its root, and what joins the three is the element's own state: three
+ * machines built from one another, the sheet's announcer in place of the
+ * root's, and the focus told to each. The templates and the controllers that
+ * stand without that state are in `common/`.
+ */
 import {
   createAnnouncer,
   createQueryBar,
