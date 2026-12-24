@@ -2,7 +2,7 @@
 
 The Svelte 5 bindings for `@canonical/dataviews-core`. The package is private until every part is drawn: so far it draws the root, the table and the pagination, and declares the types of the rest.
 
-The package cannot be imported by its name yet. The root entry names every approved export, drawn or not, so its build imports modules that are not there, and a consumer's build of it fails until the last part is written. Until then a story or a test imports each drawn part from its own folder under `src/lib`. This is the page an application will write once it can:
+The package cannot be imported by its name yet. The root entry names every approved export, drawn or not, so its build imports modules that are not there, and a consumer's build of it fails until the last part is written. Until then a story or a test imports each drawn component from its own folder under `src/lib/pattern`, `createColumns` from `src/lib/columns`, and `getDataViews` and `useDataViewsValue` each from its own file in `src/lib/scope`, whose folder also names `useReset`, declared only. This is the page an application will write once it can:
 
 ```svelte
 <script lang="ts">
