@@ -10,6 +10,7 @@ export { default as PrototypesPage } from "./PrototypesPage.svelte";
 export { default as QueryPage } from "./QueryPage.svelte";
 export { default as ResetProbe } from "./ResetProbe.svelte";
 export { default as ScopeProbe } from "./ScopeProbe.svelte";
+export { default as SetupProbe } from "./SetupProbe.svelte";
 export { default as SpeakingChild } from "./SpeakingChild.svelte";
 export { default as StatefulRoot } from "./StatefulRoot.svelte";
 export type { FixtureProvider } from "./types.js";
