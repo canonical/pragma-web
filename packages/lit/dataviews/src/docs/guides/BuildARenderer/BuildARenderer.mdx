@@ -186,7 +186,7 @@ The body of the list, with all of step 3:
 
 The body is a class that the two lists of step 4 extend, and not an element inside them: each list then has one shadow root and one first drawing. The class leaves one thing open, its `scope`, and does not observe a provider. `RecordListScope` names the members it reads: `collection`, `store` and `capabilities`. A provider has them, and so does the scope of `DataViewsController`.
 
-The list draws in a shadow root, where no stylesheet of the page reaches it. Fonts and colours are inherited, except by a button. A small sheet of the list's own puts that right, and leaves room between the checkboxes. `styles.css?inline` is Vite's way to read a stylesheet as text:
+The list draws in a shadow root, where no stylesheet of the page reaches it. Text inside it still inherits the page's font and colour, but a button takes neither. A small sheet of the list's own gives its buttons the page's font, and leaves room between the checkboxes. The buttons keep the browser's colours, whose text and background go together. `styles.css?inline` is Vite's way to read a stylesheet as text:
 
 <Source code={scopedStyles} language="css" />
 
