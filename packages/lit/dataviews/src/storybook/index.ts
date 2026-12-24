@@ -13,6 +13,7 @@ export { default as readFocus } from "./readFocus.js";
 export { default as renderWithoutScripts } from "./renderWithoutScripts.js";
 export { default as replaceText } from "./replaceText.js";
 export { default as showCode } from "./showCode.js";
+export { default as showPrototypeCode } from "./showPrototypeCode.js";
 export type {
   MachineFields,
   MachineProvider,
