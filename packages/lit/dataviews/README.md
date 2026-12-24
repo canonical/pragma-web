@@ -65,7 +65,27 @@ The icons are `@canonical/ds-assets`', which the page serves at `/icons`. A comp
 
 A server draws the elements with `@lit-labs/ssr`, each with its declarative shadow root. Call `connectDataViews()` from `./server` once, at start-up, so that each element finds its root there: it gives each Lit element the shadow root it has in a browser, and connects none. Over an address, sorting, paging, searching and filtering are then links and GET forms, which work with no script.
 
-In the browser, load `@lit-labs/ssr-client/lit-element-hydrate-support.js` before anything that loads Lit, then the elements' entries. Each element draws once as the server did, then scripts take over: links give way to buttons, and what waited for scripts is enabled. An element whose provider, or whose table's `columns`, has not arrived waits, and leaves the server's markup as it is.
+In the browser, load `@lit-labs/ssr-client/lit-element-hydrate-support.js` before anything that loads Lit, then the elements' entries. Each element draws once as the server did, then scripts take over: links give way to buttons, and what waited for scripts is enabled.
+
+A server's element has its markup and none of its properties: a provider, a table's `columns` and any other property set by script are the page's to hand over. Two ways do it.
+
+- The server's markup carries `defer-hydration` on each element: the page writes it on those in its own markup, and `@lit-labs/ssr` writes it itself on an element drawn inside another's shadow root. The page then hydrates its own template over the same container with `hydrate` from `@lit-labs/ssr-client`: the same template the server rendered, which sets each `.provider`, `.columns` and the like, after which the page removes the attribute from the elements it wrote it on. An element starts only once the attribute is gone, with every property in place.
+
+  ```ts
+  import "@lit-labs/ssr-client/lit-element-hydrate-support.js";
+  import { hydrate } from "@lit-labs/ssr-client";
+
+  const { renderPage } = await import("./page.js");
+  const container = document.querySelector("main");
+  hydrate(renderPage(provider), container);
+  for (const element of container.querySelectorAll("[defer-hydration]")) {
+    element.removeAttribute("defer-hydration");
+  }
+  ```
+
+- Or the page sets the properties itself, element by element, and removes the attribute where the server wrote one.
+
+Either way the order between elements is free. An element whose provider, or whose table's `columns`, has not arrived waits: it draws nothing, hydrates nothing and leaves the server's markup as it is, and takes over as the property is set. A part inside a `ds-data-views` waits the same way for the root's provider. The first drawing must be the server's, so hand over the very provider state the server rendered from: the same address, and rows the source already holds.
 
 ## In the sources
 
