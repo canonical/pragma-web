@@ -108,6 +108,14 @@ describe("detect-browser-suites", () => {
 		expect(answers).toEqual(["required=false", "keyboard-walks=true"]);
 	});
 
+	it("leaves the walks out for a change under the walked paths that affects no walked project", () => {
+		branchWith("unwalked", "packages/react/dataviews/src/a.ts");
+
+		const answers = detect("base", "ds-global");
+
+		expect(answers).toEqual(["required=true", "keyboard-walks=false"]);
+	});
+
 	it.each([
 		["missing", []],
 		["blank", [" \n "]],
