@@ -55,6 +55,47 @@ The query bar is made of five blocks with sheets of their own: the filter button
 
 `@canonical/styles` carries the tokens, the base rules and the `.app` context the table assumes: draw it inside an element with the `.app` class. `@canonical/svelte-ds-global-form/index.css` carries the chrome of the pagination's selects and of the inputs in a quick filter's panel. The sort chevrons, the menu's icon, and the query bar's search, close and chevron icons and its spinner are `@canonical/ds-assets` icons, served at `/icons`.
 
+## Prototypes
+
+Four parts are prototypes, each marked `@experimental`: no entry of the package exports them, and each may change or be withdrawn. They stand in `src/lib` beside the parts they will join, and a story or a test imports each from its own folder.
+
+| Prototype | Stands in | Draws |
+| --- | --- | --- |
+| `RendererSwitch` | `src/lib/common/RendererSwitch` | One of several renderers of a collection, and once scripts run the choice between them |
+| `DataViewsCards` | `src/lib/pattern/DataViewsCards` | The records of the page as a list of cards, over the list `createColumns` returned |
+| `DataViewsChart` | `src/lib/pattern/DataViewsChart` | One field's facet, as bars or as a range, with its numbers in a table |
+| `DataViewsChartWithTable` | `src/lib/pattern/DataViewsChartWithTable` | A chart and the table of its records, behind the switch |
+
+Each of the three renderers takes an optional `provider`, as the table does, and reads the enclosing root without one. `StatusItem`, in `src/lib/common`, is private to the cards and the chart. Each prototype but the chart with its table imports a `styles.css` that stands beside it: the only stylesheets this package holds, provisional until the shared sheets carry their rules.
+
+Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. Seventeen of React's twenty-one stories are drawn. Four wait:
+
+| Story | Waits for |
+| --- | --- |
+| DataCards, "Sorted and paged" | `DataViewsSortPanel`, which is declared and not drawn |
+| DataCards, "REST backed" | A REST endpoint served to the stories, and a story source that reads it |
+| DataChart, "Counts REST backed" | The same |
+| DataChart, "Range REST backed" | The same |
+
+React's three written pages of these parts, their recipes, have no twin, as the written pages of the drawn parts have none.
+
+### What is missing for production
+
+- A ruling that admits a renderer in React, Lit and Svelte at once, with its public name, its props and its entry. `DataViewsCards`, `DataViewsChart`, `DataViewsChartWithTable` and `RendererSwitch` are the names the prototypes go by here, not approved ones.
+- Rows in the design system's graph and an anatomy for each, and then `@implements` on each component, which the prototypes do not carry.
+- Shared stylesheets. The sheets of React's cards, chart and switch, and of the design system's Card and Cards group, exist only in React's packages. Until they are shared, the prototypes draw React's class names and keep provisional rules of their own, and the cards stand in for the frame of the design system's card instead of reading it.
+- A design for cards, for charts and for the switch, and a segmented control from the design system in place of the switch's buttons.
+- The rules of the chart in the core: its ticks, its status, the facets that answer the applied filter and search, and when two facets say the same. They are copied here from React, in `src/lib/pattern/DataViewsChart/common`, and can drift from it.
+- Shared scenarios of the core for all four, which every binding passes. The prototypes are proven by this package's own tests and by their stories only.
+- A chart that measures its text. The drawings estimate a label's width from its count of characters, and scale their text with their width.
+- For the cards: virtualization, an image and a menu on a card, columns hidden and ordered as a table's settings do, and a keyboard walk.
+- For the switch: its choice kept in the address or in a saved view. It is held only while the switch is mounted.
+- The words of a refusal. The list's own `Content` used outside the cards or the table of its list says "table", whichever refuses it.
+- The chart with its table over a provider of its own is a root of its own, so a provider that is no provider is refused in the root's name, `DataViews`.
+- The package's build. `svelte-package` builds every file under `src/lib`, so the prototypes are built although no entry reaches them; one test walks the imports of every entry to show that none does.
+- Keyboard walks of the three renderers and the switch, and a trial in Firefox and WebKit. The stories were opened in Chromium only.
+- The four stories that wait, above.
+
 ## Layout
 
 - `src/lib` holds the entries. `pattern` holds the components, each with its private parts in `common`; `columns` and `scope` hold the functions; `component` and `group` hold the query bar's blocks, which are private, as `reactivity`, `focus` and `common` are.
