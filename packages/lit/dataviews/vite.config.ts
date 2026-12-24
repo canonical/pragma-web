@@ -2,18 +2,16 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
-/** One entry of the manifest: an entry without `import` has no module yet. */
-type Entry = { readonly types: string; readonly import?: string };
+/** One entry of the manifest. */
+type Entry = { readonly import: string };
 
 const manifest: { readonly exports: Readonly<Record<string, Entry>> } =
   JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
-// The manifest is the one list of entries: an entry is built once it names
-// the module it loads, and that module's place says where its source is.
-const entry = Object.values(manifest.exports).flatMap(({ import: module }) =>
-  module === undefined
-    ? []
-    : [module.replace("./dist/esm/", "src/").replace(/\.js$/, ".ts")],
+// The manifest is the one list of entries: the place of the module an entry
+// loads says where its source is.
+const entry = Object.values(manifest.exports).map(({ import: module }) =>
+  module.replace("./dist/esm/", "src/").replace(/\.js$/, ".ts"),
 );
 
 const sources = fileURLToPath(new URL("./src/", import.meta.url));
