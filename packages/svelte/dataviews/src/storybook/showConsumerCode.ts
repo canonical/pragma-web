@@ -90,9 +90,11 @@ export default function showConsumerCode({
   const imported = [...new Set([...parts, ...placed])]
     .filter((name) => name !== "createColumns")
     .sort();
+  // A provider runs its source's actions only through a runner.
+  const acts = source.includes("runAction:");
   const provider = `const provider = createDataViewsProvider({
   collection: machineCollection,
-  source: ${source},${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
+  source: ${source},${acts ? "\n  actions: createActionRunner," : ""}${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
 });`;
   const script = [
     store ? VIEW_STORE : undefined,
@@ -115,7 +117,7 @@ ${files === undefined ? "" : `\n${files}\n`}
 <!-- Machines.svelte -->
 <script lang="ts">
   import {
-${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...core].map((name) => `    ${name},`).join("\n")}
+${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...(acts ? ["createActionRunner"] : []), ...core].map((name) => `    ${name},`).join("\n")}
   } from "@canonical/dataviews-core";${store ? '\n  import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";' : ""}
   import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
   import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";${collection !== undefined && !local ? "" : `\n  import { ${[...(collection === undefined ? ["machineCollection"] : []), ...(local ? ["machines"] : [])].join(", ")} } from "./machines.js";`}${imports === undefined ? "" : `\n${indent(imports)}`}
