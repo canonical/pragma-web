@@ -99,16 +99,20 @@ describe("the guide's lists follow their provider", () => {
     expect(container.querySelectorAll("fieldset button")).toHaveLength(2);
   });
 
-  it("observes the provider while mounted, and stops as the last list leaves", () => {
-    const { provider, source } = createMachineProvider();
-    draw({ provider });
-    expect(source.calls).toHaveLength(1);
+  // Each alone on the page, so that no other list observes in its place.
+  it.each(["plain", "status", "standalone"] as const)(
+    "observes the provider while the %s list is mounted, and stops as it leaves",
+    (list) => {
+      const { provider, source } = createMachineProvider();
+      draw({ provider, show: [list] });
+      expect(source.calls).toHaveLength(1);
 
-    if (page !== null) unmount(page);
-    page = null;
+      if (page !== null) unmount(page);
+      page = null;
 
-    expect(source.readLatest().releases).toBe(1);
-  });
+      expect(source.readLatest().releases).toBe(1);
+    },
+  );
 
   it("says its status in place of the rows, and keeps rows a refresh failed to replace", () => {
     const { provider, source } = createMachineProvider();
