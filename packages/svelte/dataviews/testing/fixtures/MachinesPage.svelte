@@ -4,6 +4,7 @@
   import { DataViewsTable } from "../../src/lib/pattern/DataViewsTable/index.js";
   import {
     columns,
+    markedHeading,
     markedStatus,
     otherColumns,
     shoutedStatus,
@@ -13,12 +14,15 @@
   const {
     provider,
     content = "shouted",
+    headed = false,
     twice = false,
     nested = false,
   }: {
     provider: FixtureProvider;
     /** What draws the status: a cell, another list's cell, or nothing. */
     content?: "shouted" | "both" | "foreign" | "none" | undefined;
+    /** Draws the status's heading in place of its text. */
+    headed?: boolean | undefined;
     /** Draws a second table over the same list, with a cell of its own. */
     twice?: boolean | undefined;
     /** Draws a table over the same list inside each owner's cell. */
@@ -31,6 +35,7 @@
     {#if content === "shouted" || content === "both"}<columns.Content column="status" cell={shoutedStatus} />{/if}
     {#if content === "both"}<columns.Content column="status" cell={markedStatus} />{/if}
     {#if content === "foreign"}<otherColumns.Content column="status" cell={markedStatus} />{/if}
+    {#if headed}<columns.Content column="status" header={markedHeading} />{/if}
     {#if nested}<columns.Content column="owner">{#snippet cell({ rowId })}<DataViewsTable {columns} label="Inside {rowId}" />{/snippet}</columns.Content>{/if}
   </DataViewsTable>
   {#if twice}<DataViewsTable {columns} label="Again"><columns.Content column="status" cell={markedStatus} /></DataViewsTable>{/if}

@@ -44,6 +44,19 @@ describe("column content follows its table", () => {
     expect(readStatusCell("Machines")).toBe(first);
   });
 
+  it("names a drawn heading's menu button by what the heading draws", () => {
+    draw({ content: "none", headed: true });
+    const button = document.querySelector<HTMLElement>(
+      '[data-control="heading:status"] .data-table-header-menu',
+    );
+    const name = document.getElementById(
+      button?.getAttribute("aria-labelledby") ?? "",
+    );
+    expect(name?.innerHTML.replaceAll(/<!--.*?-->/g, "")).toBe(
+      "Column options for <i>Status</i>",
+    );
+  });
+
   it("draws the content that started last, and the other again once it goes", () => {
     let content = $state("both");
     page = mount(MachinesPage, {

@@ -4,7 +4,10 @@
     machineCollection,
     storyMachines,
   } from "@canonical/dataviews-core/testing";
-  import type { DisplayFieldCellProps } from "../../src/lib/columns/index.js";
+  import type {
+    DataTableHeaderProps,
+    DisplayFieldCellProps,
+  } from "../../src/lib/columns/index.js";
   import { createColumns } from "../../src/lib/columns/index.js";
 
   /** The records every fixture page shows. */
@@ -30,12 +33,14 @@
   export const shout = (status: Machine["status"]): string =>
     status.toUpperCase();
 
-  export { markedStatus, shoutedStatus };
+  export { markedHeading, markedStatus, shoutedStatus };
 </script>
 
 {#snippet shoutedStatus({ value, selected }: DisplayFieldCellProps<Machine["status"], Machine>)}<b data-selected={selected}>{shout(value)}</b>{/snippet}
 
 {#snippet markedStatus({ value }: DisplayFieldCellProps<Machine["status"], Machine>)}<i>{value}</i>{/snippet}
+
+{#snippet markedHeading({ text }: DataTableHeaderProps)}<i>{text}</i>{/snippet}
 
 <!-- @component
 The cells the fixture pages draw, and the data behind them.
