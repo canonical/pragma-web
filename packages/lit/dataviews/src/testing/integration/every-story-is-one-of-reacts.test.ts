@@ -18,6 +18,7 @@ const WHOLE = [
   "patterns-dataviews-controls-pagination--",
   "patterns-dataviews-controls-actionbar--",
   "patterns-dataviews-controls-savedviews--",
+  "patterns-dataviews-renderers-datatable",
 ];
 
 describe("every story is one of React's", () => {
