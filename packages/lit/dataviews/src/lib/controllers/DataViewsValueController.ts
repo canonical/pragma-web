@@ -6,6 +6,10 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
  * to the channel and starts nothing: a renderer outside every root calls
  * `provider.observe()` when it connects, and its answer when it leaves.
  *
+ * Leave the type parameters to be inferred. A class cannot refuse a `TSelected`
+ * written by hand without `select`: it compiles, and the value is then the
+ * whole channel value, whatever the parameter says.
+ *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
  */

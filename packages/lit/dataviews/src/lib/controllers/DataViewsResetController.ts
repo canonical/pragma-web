@@ -11,8 +11,10 @@ import type { ReactiveController, ReactiveControllerHost } from "lit";
 declare class DataViewsResetController implements ReactiveController {
   /**
    * @param host - The element updated.
-   * @param readStore - Reads the store, on every update: the scope's own, never
-   * a copy, whose address could not be followed.
+   * @param readStore - Reads the store, on every update: the whole store, as
+   * the scope or a provider gives it. The reset follows addresses through the
+   * store itself, so a part of one or a copy of one is refused where it is
+   * written, and would throw if it ran.
    * @param readConfig - Reads what to reset, and where to land, on every
    * update; everything, to where the provider started, when left out or
    * undefined.

@@ -7,8 +7,9 @@ import type { ReactiveController, ReactiveElement } from "lit";
 import type { DataViewsScope } from "./types.js";
 
 /**
- * The enclosing root's scope, for an application's own element. The collection
- * types it, and is compared by reference when it is read.
+ * The enclosing root's scope, for an application's own element. The root holds
+ * a provider over any collection; the collection given here is the witness
+ * that types it, compared by identity by the core each time the scope is read.
  *
  * The nearest root answers: a `ds-data-views`, or a table given a provider of
  * its own, for what its cells draw. An element defined before the root asks
@@ -35,7 +36,8 @@ declare class DataViewsController<
    * Outside every root it stays undefined in the browser, with one
    * `console.error`: no compiler sees where an element is placed.
    *
-   * @throws Inside a root over another collection; on the server, outside one.
+   * @throws Inside a root whose provider was built over another collection; on
+   * the server, outside every root.
    */
   get scope(): DataViewsScope<TFields, TRow> | undefined;
   hostConnected(): void;

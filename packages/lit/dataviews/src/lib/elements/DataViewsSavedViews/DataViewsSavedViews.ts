@@ -17,9 +17,3 @@ declare class DataViewsSavedViews extends LitElement {}
 interface DataViewsSavedViews extends DataViewsSavedViewsProps {}
 
 export default DataViewsSavedViews;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views-saved-views": DataViewsSavedViews;
-  }
-}

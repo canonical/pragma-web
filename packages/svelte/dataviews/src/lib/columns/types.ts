@@ -125,8 +125,10 @@ declare const declaredOver: unique symbol;
 
 /**
  * A list `createColumns` returned, over records `TRow`, whose columns hand
- * their cells `TValues`. Two tables may show one list; each takes its own
- * content.
+ * their cells `TValues`. It is one list: the core checks and freezes it with
+ * `Content` on it, as a member no walk over the list meets, and remembers the
+ * collection it was declared over. A table takes that list itself, never a
+ * copy. Two tables may show one list; each takes its own content.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
@@ -134,11 +136,13 @@ declare const declaredOver: unique symbol;
 export type DeclaredColumns<
   TRow extends object = RowRecord,
   TValues extends object = object,
-> = readonly DataTableColumn[] & {
-  readonly [declaredOver]: { readonly row: TRow; readonly values: TValues };
-  /** What one of these columns draws: `<columns.Content column="status">`. */
-  readonly Content: DataTableColumnContentComponent<TRow, TValues>;
-};
+> = readonly DataTableColumn[] &
+  Readonly<{
+    /** What one of these columns draws: `<columns.Content column="status">`. */
+    Content: DataTableColumnContentComponent<TRow, TValues>;
+  }> & {
+    readonly [declaredOver]: { readonly row: TRow; readonly values: TValues };
+  };
 
 /**
  * Props of `columns.Content`.

@@ -16,9 +16,3 @@ declare class DataViewsSortPanel extends LitElement {}
 interface DataViewsSortPanel extends DataViewsSortPanelProps {}
 
 export default DataViewsSortPanel;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views-sort-panel": DataViewsSortPanel;
-  }
-}

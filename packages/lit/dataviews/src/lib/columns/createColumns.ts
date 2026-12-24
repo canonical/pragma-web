@@ -12,7 +12,9 @@ import type { DeclaredColumns, TypedColumn } from "./types.js";
  *
  * @param config - The collection the columns show, and the columns in their
  * declared order.
- * @returns The list a table takes as `columns`.
+ * @returns The list a table takes as `columns`, frozen by the core, which
+ * remembers the collection it was declared over: hand a table the list itself,
+ * never a copy.
  * @throws When two columns share an id, an extra column's id names a field,
  * or two columns head the rows.
  *

@@ -17,6 +17,10 @@
 <label>
   Host <input bind:value={dv.filters.name.contains.input} />
 </label>
+<!-- A second condition on the field applies too, so it is shown. -->
+{#each dv.filters.name.contains.others as other (other.nth)}
+  <span>and {other.operands.join(", ")}</span>
+{/each}
 <button type="button" onclick={() => dv.store.query.setSearch("node")}>
   Nodes
 </button>

@@ -78,6 +78,15 @@ scope.filters.name.gte;
 scope.filters.status.isAny.input;
 // @ts-expect-error: a machine is never "broken"
 scope.filters.status.isAny.choices = ["broken"];
+/* A filter says which condition it edits, and which others stand beside it. */
+export const edited: number = scope.filters.name.contains.nth;
+export const beside: readonly number[] = scope.filters.name.contains.others.map(
+  (other) => other.nth,
+);
+// @ts-expect-error: the other conditions are read here, never written
+scope.filters.name.contains.others = [];
+// @ts-expect-error: a condition has operands, and no value of its own
+scope.filters.status.isAny.others.map((other) => other.value);
 // @ts-expect-error: the query is read here, and moved by the store's commands
 scope.query.slice.search = "node";
 

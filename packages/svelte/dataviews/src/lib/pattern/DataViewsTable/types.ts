@@ -28,7 +28,7 @@ type SettingsProps =
     };
 
 type OwnProps<TRow extends object, TValues extends object> = {
-  /** A list `createColumns` returned, in declared order. */
+  /** The list `createColumns` returned, itself and no copy of it. */
   columns: DeclaredColumns<TRow, TValues>;
   /** The table's accessible name. */
   label: string;

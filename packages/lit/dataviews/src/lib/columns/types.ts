@@ -55,7 +55,8 @@ export type DataTableColumn<TRow extends object = RowRecord> = ColumnBase & {
   readonly header?: string | TemplateResult | undefined;
   /**
    * Draws the cell, in the table's shadow root: mark an element with `part` to
-   * style it from the page.
+   * style it from the page. It is handed its field's value, and undefined by a
+   * column over no field.
    */
   readonly cell?:
     | ((props: DisplayFieldCellProps<unknown, TRow>) => Renderable)
@@ -68,7 +69,8 @@ declare const declaredOver: unique symbol;
 /**
  * A list `createColumns` returned over records `TRow`. An element knows no
  * record type and takes any such list, as `DeclaredColumns<never>`, and nothing
- * else: a list written by hand is refused.
+ * else: a list written by hand is refused where it is written, and where no
+ * compiler looks the core refuses it when the table draws.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
@@ -98,12 +100,15 @@ type FieldColumn<
     | undefined;
 };
 
-/** A column over no field: it brings its own id, heading and cell. */
+/**
+ * A column over no field: it brings its own id, heading and cell. There is no
+ * field, so the cell is handed no value, and draws from the record.
+ */
 type ExtraColumn<TRow extends object> = ColumnOptions & {
   readonly field?: undefined;
   readonly id: string;
   readonly header: string | TemplateResult;
-  readonly cell: (props: DisplayFieldCellProps<unknown, TRow>) => Renderable;
+  readonly cell: (props: DisplayFieldCellProps<undefined, TRow>) => Renderable;
 };
 
 /** One column as `createColumns` takes it. */

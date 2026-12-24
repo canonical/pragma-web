@@ -1,8 +1,8 @@
 import type {
+  AnyDataViewsProvider,
   DataViewsLabels,
   DataViewsMessages,
 } from "@canonical/dataviews-core";
-import type { HeldProvider } from "../../types.js";
 
 /**
  * Properties of the root, each set as a property: none has an attribute.
@@ -12,11 +12,11 @@ import type { HeldProvider } from "../../types.js";
  */
 export type DataViewsProps = {
   /**
-   * Made by `createDataViewsProvider`: anything else throws when it draws.
-   * Undefined until the page has it: the parts wait, and leave a server's
-   * markup as it is.
+   * Made by `createDataViewsProvider`, over any collection: an element takes
+   * no type parameter. Anything else throws when it draws. Undefined until the
+   * page has it: the parts wait, and leave a server's markup as it is.
    */
-  provider?: HeldProvider | undefined;
+  provider?: AnyDataViewsProvider | undefined;
   /** Any of the messages, over the English record. */
   messages?: Partial<DataViewsMessages> | undefined;
   /**

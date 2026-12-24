@@ -17,9 +17,3 @@ declare class DataViewsActionBar extends LitElement {}
 interface DataViewsActionBar extends DataViewsActionBarProps {}
 
 export default DataViewsActionBar;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views-action-bar": DataViewsActionBar;
-  }
-}

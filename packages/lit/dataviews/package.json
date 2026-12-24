@@ -59,11 +59,12 @@
   },
   "homepage": "https://github.com/canonical/pragma-web#readme",
   "scripts": {
-    "check": "bun run check:biome && bun run check:ts",
-    "check:fix": "bun run check:biome:fix && bun run check:ts",
+    "check": "bun run check:biome && bun run check:ts && bun run check:ts:unregistered",
     "check:biome": "biome check",
     "check:biome:fix": "biome check --write",
-    "check:ts": "tsc --noEmit"
+    "check:fix": "bun run check:biome:fix && bun run check:ts && bun run check:ts:unregistered",
+    "check:ts": "tsc --noEmit",
+    "check:ts:unregistered": "tsc --noEmit -p src/examples/unregistered"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",

@@ -14,9 +14,3 @@ declare class DataViewsPagination extends LitElement {}
 interface DataViewsPagination extends DataViewsPaginationProps {}
 
 export default DataViewsPagination;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views-pagination": DataViewsPagination;
-  }
-}

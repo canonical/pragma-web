@@ -19,6 +19,8 @@ import {
   DataViewsValueController,
   observe,
 } from "@canonical/dataviews-lit";
+import "@canonical/dataviews-lit/DataViewsSearch";
+import "@canonical/dataviews-lit/DataViewsTable";
 import { html, type ReactiveElement } from "lit";
 import { map } from "lit/directives/map.js";
 import {
@@ -110,6 +112,18 @@ export const extraWithoutCell = createColumns({
   columns: [{ id: "menu" }],
 });
 
+export const extraValue = createColumns({
+  collection: machineCollection,
+  columns: [
+    {
+      id: "menu",
+      header: "Actions",
+      // @ts-expect-error: a column over no field hands its cell no value
+      cell: ({ value }) => value.length,
+    },
+  ],
+});
+
 /* A table takes any list `createColumns` returned, and no list but one. */
 table.columns = known;
 declare const plain: readonly DataTableColumn<Machine>[];
@@ -153,7 +167,10 @@ export const selected: number | undefined = size.value;
 // @ts-expect-error: undefined while there is no channel
 export const always: number = size.value;
 
-/* A tag is typed by its entry, and an element made by hand is checked. */
+/*
+ * A tag is typed by its entry, imported above, and an element made by hand is
+ * checked. What a tag is without its entry is in `unregistered/tags.ts`.
+ */
 export const byTag: DataViewsTable | null = document.querySelector(
   "ds-data-views-table",
 );
@@ -211,3 +228,13 @@ export const settingsWithoutId = html`<ds-data-views-table
   settings
 ></ds-data-views-table>`;
 table.getRowLabel = (machine: { readonly nope: string }) => machine.nope;
+
+/*
+ * Not refused either, since a class cannot refuse a type parameter: a result
+ * type written by hand, with no `select`. The value is the whole selection,
+ * whatever the parameter says.
+ */
+export const posed = new DataViewsValueController<
+  { readonly ids: ReadonlySet<string> },
+  number
+>(host, () => provider.store.selection.state);

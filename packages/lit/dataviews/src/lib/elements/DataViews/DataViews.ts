@@ -14,9 +14,3 @@ declare class DataViews extends LitElement {}
 interface DataViews extends DataViewsProps {}
 
 export default DataViews;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views": DataViews;
-  }
-}

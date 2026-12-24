@@ -5,9 +5,10 @@ import type { DataViewsTableComponent } from "./types.js";
  * provider of its own.
  *
  * @throws With neither a provider nor a root; over a provider
- * `createDataViewsProvider` did not build; over columns declared for another
- * collection than its provider's; and drawing a column that shows no
- * field and has no cell of its own.
+ * `createDataViewsProvider` did not build; over columns that `createColumns`
+ * did not make, a copy of its list included, or declared for another
+ * collection than its provider's; and drawing a column that shows no field
+ * and has no cell of its own.
  *
  * @implements ds:apps.pattern.datatable
  *

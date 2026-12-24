@@ -17,9 +17,3 @@ declare class DataViewsSearch extends LitElement {}
 interface DataViewsSearch extends DataViewsSearchProps {}
 
 export default DataViewsSearch;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views-search": DataViewsSearch;
-  }
-}

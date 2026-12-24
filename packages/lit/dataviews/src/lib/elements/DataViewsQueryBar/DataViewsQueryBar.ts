@@ -16,9 +16,3 @@ declare class DataViewsQueryBar extends LitElement {}
 interface DataViewsQueryBar extends DataViewsQueryBarProps {}
 
 export default DataViewsQueryBar;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-views-query-bar": DataViewsQueryBar;
-  }
-}

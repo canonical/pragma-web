@@ -15,9 +15,3 @@ declare class DataTableSettingsMenu extends LitElement {}
 interface DataTableSettingsMenu extends DataTableSettingsMenuProps {}
 
 export default DataTableSettingsMenu;
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "ds-data-table-settings-menu": DataTableSettingsMenu;
-  }
-}

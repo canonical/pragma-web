@@ -4,9 +4,12 @@
  *
  * This entry registers no element, so its element names are types. An element
  * is registered by importing its own entry, `@canonical/dataviews-lit/<Name>`,
- * whose default export is the class. A tag is typed as soon as this entry is
- * imported, registered or not: a missing entry leaves an unknown element, which
- * the compiler cannot tell.
+ * whose default export is the class. That entry also types the tag: until it
+ * is imported, `document.createElement` and `querySelector` give a plain
+ * element for it, as the browser does, where a tag whose entry was forgotten
+ * is an unknown element and draws only what is written inside it. The class
+ * types are therefore read here from each element's own files, past the entry
+ * that registers it.
  *
  * @packageDocumentation
  */
@@ -23,43 +26,23 @@ export {
   DataViewsValueController,
 } from "./lib/controllers/index.js";
 export { observe } from "./lib/directives/index.js";
-export type {
-  DataTableSettingsMenuProps,
-  default as DataTableSettingsMenu,
-} from "./lib/elements/DataTableSettingsMenu/index.js";
-export type {
-  DataViewsProps,
-  default as DataViews,
-} from "./lib/elements/DataViews/index.js";
-export type {
-  DataViewsActionBarProps,
-  default as DataViewsActionBar,
-} from "./lib/elements/DataViewsActionBar/index.js";
-export type {
-  DataViewsFiltersProps,
-  default as DataViewsFilters,
-} from "./lib/elements/DataViewsFilters/index.js";
-export type {
-  DataViewsPaginationProps,
-  default as DataViewsPagination,
-} from "./lib/elements/DataViewsPagination/index.js";
-export type {
-  DataViewsQueryBarProps,
-  default as DataViewsQueryBar,
-} from "./lib/elements/DataViewsQueryBar/index.js";
-export type {
-  DataViewsSavedViewsProps,
-  default as DataViewsSavedViews,
-} from "./lib/elements/DataViewsSavedViews/index.js";
-export type {
-  DataViewsSearchProps,
-  default as DataViewsSearch,
-} from "./lib/elements/DataViewsSearch/index.js";
-export type {
-  DataViewsSortPanelProps,
-  default as DataViewsSortPanel,
-} from "./lib/elements/DataViewsSortPanel/index.js";
-export type {
-  DataViewsTableProps,
-  default as DataViewsTable,
-} from "./lib/elements/DataViewsTable/index.js";
+export type { default as DataTableSettingsMenu } from "./lib/elements/DataTableSettingsMenu/DataTableSettingsMenu.js";
+export type { DataTableSettingsMenuProps } from "./lib/elements/DataTableSettingsMenu/types.js";
+export type { default as DataViews } from "./lib/elements/DataViews/DataViews.js";
+export type { DataViewsProps } from "./lib/elements/DataViews/types.js";
+export type { default as DataViewsActionBar } from "./lib/elements/DataViewsActionBar/DataViewsActionBar.js";
+export type { DataViewsActionBarProps } from "./lib/elements/DataViewsActionBar/types.js";
+export type { default as DataViewsFilters } from "./lib/elements/DataViewsFilters/DataViewsFilters.js";
+export type { DataViewsFiltersProps } from "./lib/elements/DataViewsFilters/types.js";
+export type { default as DataViewsPagination } from "./lib/elements/DataViewsPagination/DataViewsPagination.js";
+export type { DataViewsPaginationProps } from "./lib/elements/DataViewsPagination/types.js";
+export type { default as DataViewsQueryBar } from "./lib/elements/DataViewsQueryBar/DataViewsQueryBar.js";
+export type { DataViewsQueryBarProps } from "./lib/elements/DataViewsQueryBar/types.js";
+export type { default as DataViewsSavedViews } from "./lib/elements/DataViewsSavedViews/DataViewsSavedViews.js";
+export type { DataViewsSavedViewsProps } from "./lib/elements/DataViewsSavedViews/types.js";
+export type { default as DataViewsSearch } from "./lib/elements/DataViewsSearch/DataViewsSearch.js";
+export type { DataViewsSearchProps } from "./lib/elements/DataViewsSearch/types.js";
+export type { default as DataViewsSortPanel } from "./lib/elements/DataViewsSortPanel/DataViewsSortPanel.js";
+export type { DataViewsSortPanelProps } from "./lib/elements/DataViewsSortPanel/types.js";
+export type { default as DataViewsTable } from "./lib/elements/DataViewsTable/DataViewsTable.js";
+export type { DataViewsTableProps } from "./lib/elements/DataViewsTable/types.js";

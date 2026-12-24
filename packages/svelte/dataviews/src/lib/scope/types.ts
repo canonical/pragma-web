@@ -6,6 +6,7 @@ import type {
   FilterHandle,
   PredicateOperand,
   QueryState,
+  ReadonlyChannel,
   RowRecord,
   SchemaFieldDefinition,
   SourceRefusal,
@@ -18,6 +19,10 @@ import type {
   SelectionState,
 } from "@canonical/dataviews-core/bindings";
 
+/** What a channel of the core holds. */
+type Held<TChannel> =
+  TChannel extends ReadonlyChannel<infer TValue> ? TValue : never;
+
 /** What every filter carries. */
 type FilterMembers<TApplied> = {
   /** The applied value, or empty while no predicate stands. */
@@ -29,6 +34,14 @@ type FilterMembers<TApplied> = {
     operands: readonly PredicateOperand[],
   ) => readonly SourceRefusal[];
   readonly clear: () => readonly SourceRefusal[];
+  /**
+   * The other conditions that stand on the field under this operator, those
+   * this filter does not edit, each with its `nth` there. Empty while one
+   * condition stands, or none.
+   */
+  readonly others: Held<FilterHandle<TApplied>["others"]>;
+  /** Which of the conditions this filter edits; 0 while none stands. */
+  readonly nth: Held<FilterHandle<TApplied>["nth"]>;
 };
 
 /** A filter that is typed: text, a number or a date. */
