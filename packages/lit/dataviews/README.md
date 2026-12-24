@@ -1,6 +1,6 @@
 # @canonical/dataviews-lit
 
-The Lit bindings for `@canonical/dataviews-core`: custom elements that draw DataViews, and the controllers an application's own elements read a root with. The package is private while the binding is being drawn. Five elements are drawn so far: the root, the table, the pagination, the search and the filters. The other entries hold their types, and gain their element as it is drawn.
+The Lit bindings for `@canonical/dataviews-core`: custom elements that draw DataViews, and the controllers an application's own elements read a root with. The package is private while the binding is being drawn. Six elements are drawn so far: the root, the table, the pagination, the search, the filters and the query bar. The other entries hold their types, and gain their element as it is drawn.
 
 ```ts
 import {
@@ -42,9 +42,10 @@ export const page = html`<ds-data-views .provider=${provider}>
 | `./DataViewsTable` | `ds-data-views-table`, with its headings, their menus, the handles on their edges, and its rows | yes |
 | `./DataViewsPagination` | `ds-data-views-pagination` | yes |
 | `./DataViewsFilters` | `ds-data-views-filters`, one control per field and operator the source can filter by, in one form | yes |
+| `./DataViewsQueryBar` | `ds-data-views-query-bar`, the search and the filters as one line of editable clauses, with its quick filters and, where it is narrow, its sheet, all in one shadow root | yes |
 | `./DataViewsSearch` | `ds-data-views-search`, one input over the fields the source searches | yes |
 | `./server` | `connectDataViews`, which needs the optional peer `@lit-labs/ssr` | yes |
-| `./<Name>` of the five other elements, `./virtualization` | Their types | not yet |
+| `./<Name>` of the four other elements, `./virtualization` | Their types | not yet |
 
 Importing an element's entry registers its tag and types it, and the entry's default export is the class. An entry that is not drawn yet has no module to load: its `exports` condition is `types` alone, and it gains `import` with its element.
 
@@ -59,7 +60,7 @@ Each element draws in a shadow root, with the shared stylesheets of `@canonical/
 @import url("@canonical/styles-ds-global-form/frame.css");
 ```
 
-The icons are `@canonical/ds-assets`', which the page serves at `/icons`. A component's own token is declared on the inner root, so a value the page sets on the element for one is overridden inside: semantic tokens and `::part` are the two ways in. The table's part is `table`, and any part a cell names.
+The icons are `@canonical/ds-assets`', which the page serves at `/icons`. The query bar's sheet is a modal dialog inside the bar's shadow root, where no rule of the page's reaches it: while it is open the bar itself keeps the page from scrolling, on the page's root element, and puts back what the page had as it closes. A component's own token is declared on the inner root, so a value the page sets on the element for one is overridden inside: semantic tokens and `::part` are the two ways in. The table's part is `table`, and any part a cell names.
 
 ## Before scripts run
 

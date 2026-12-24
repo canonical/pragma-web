@@ -13,6 +13,7 @@ const scenarios = listScenarios([
   "Pagination",
   "Search",
   "Filters",
+  "QueryBar",
   "Root",
   "MixedRecords",
   "Announcer",

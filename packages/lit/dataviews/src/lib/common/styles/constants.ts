@@ -18,25 +18,54 @@ import normalizeSheet from "@canonical/styles/normalize.css?inline";
 import resetSheet from "@canonical/styles/reset.css?inline";
 import announcerSheet from "@canonical/styles-dataviews/common/Announcer/styles.css?inline";
 import assistiveTextSheet from "@canonical/styles-dataviews/common/AssistiveText/styles.css?inline";
+import conditionMarkSheet from "@canonical/styles-dataviews/common/ConditionMark/styles.css?inline";
 import menuSheet from "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Menu/styles.css?inline";
 import menuItemSheet from "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/MenuItem/styles.css?inline";
 import panelSheet from "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Panel/styles.css?inline";
 import iconButtonSheet from "@canonical/styles-dataviews/common/IconButtonStandIn/styles.css?inline";
+import filterButtonSheet from "@canonical/styles-dataviews/component/FilterButton/styles.css?inline";
+import filterOptionsGridSheet from "@canonical/styles-dataviews/component/FilterOptions/common/Grid/styles.css?inline";
+import filterOptionsSheet from "@canonical/styles-dataviews/component/FilterOptions/styles.css?inline";
+import queryChipEntrySheet from "@canonical/styles-dataviews/component/QueryChip/common/Entry/styles.css?inline";
+import queryChipSegmentSheet from "@canonical/styles-dataviews/component/QueryChip/common/Segment/styles.css?inline";
+import queryChipSheet from "@canonical/styles-dataviews/component/QueryChip/styles.css?inline";
+import queryInputEntrySheet from "@canonical/styles-dataviews/component/QueryInput/common/Entry/styles.css?inline";
+import queryInputSuggestionsSheet from "@canonical/styles-dataviews/component/QueryInput/common/Suggestions/styles.css?inline";
+import queryInputSheet from "@canonical/styles-dataviews/component/QueryInput/styles.css?inline";
+import queryChipsSheet from "@canonical/styles-dataviews/group/QueryChips/styles.css?inline";
 import boundFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/styles.css?inline";
 import furtherConjunctSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/FurtherConjuncts/common/FurtherConjunct/styles.css?inline";
 import linkRefusalsSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/LinkRefusals/styles.css?inline";
 import presenceFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/styles.css?inline";
 import textFilterSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/TextFilter/styles.css?inline";
 import dataViewsFiltersSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/styles.css?inline";
+import filtersDisclosureSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/FiltersDisclosure/styles.css?inline";
+import messageLineSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/MessageLine/styles.css?inline";
+import boundsPanelSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/BoundsPanel/styles.css?inline";
+import choicesPanelSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/ChoicesPanel/styles.css?inline";
+import panelFormSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/PanelForm/styles.css?inline";
+import presencePanelSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/PresencePanel/styles.css?inline";
+import textPanelSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/TextPanel/styles.css?inline";
+import typedInputSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/TypedInput/styles.css?inline";
+import addFilterWalkSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/common/AddFilterWalk/styles.css?inline";
+import stepListboxSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/common/StepListbox/styles.css?inline";
+import querySheetSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/styles.css?inline";
+import summaryButtonSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/SummaryButton/styles.css?inline";
+import dataViewsQueryBarSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/styles.css?inline";
 import dataViewsSearchSheet from "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsSearch/styles.css?inline";
 import dataTableSheet from "@canonical/styles-dataviews/pattern/DataViews/common/renderers/DataTable/styles.css?inline";
 import pageControlSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/common/PageControl/styles.css?inline";
 import paginationBarSheet from "@canonical/styles-dataviews/subcomponent/PaginationBar/styles.css?inline";
+import badgeSheet from "@canonical/styles-ds-global/component/Badge/styles.css?inline";
 import buttonSheet from "@canonical/styles-ds-global/component/Button/styles.css?inline";
 import iconSheet from "@canonical/styles-ds-global/component/Icon/styles.css?inline";
+import spinnerSheet from "@canonical/styles-ds-global/subcomponent/Spinner/styles.css?inline";
 import inputFrameSheet from "@canonical/styles-ds-global-form/frame.css?inline";
 import checkboxInputSheet from "@canonical/styles-ds-global-form/subcomponent/CheckboxInput/styles.css?inline";
+import dateInputSheet from "@canonical/styles-ds-global-form/subcomponent/DateInput/styles.css?inline";
+import radioInputSheet from "@canonical/styles-ds-global-form/subcomponent/RadioInput/styles.css?inline";
 import selectInputSheet from "@canonical/styles-ds-global-form/subcomponent/SelectInput/styles.css?inline";
+import textInputSheet from "@canonical/styles-ds-global-form/subcomponent/TextInput/styles.css?inline";
 import { unsafeCSS } from "lit";
 
 /** The order of the layers: first in every root, since layers belong to one tree. */
@@ -61,11 +90,16 @@ export const BASE = [
 ].map(unsafeCSS);
 
 /** The design system's own parts, drawn as markup inside a root. */
+export const BADGE = unsafeCSS(badgeSheet);
 export const BUTTON = unsafeCSS(buttonSheet);
 export const ICON = unsafeCSS(iconSheet);
 export const INPUT_FRAME = unsafeCSS(inputFrameSheet);
 export const CHECKBOX_INPUT = unsafeCSS(checkboxInputSheet);
+export const DATE_INPUT = unsafeCSS(dateInputSheet);
+export const RADIO_INPUT = unsafeCSS(radioInputSheet);
 export const SELECT_INPUT = unsafeCSS(selectInputSheet);
+export const SPINNER = unsafeCSS(spinnerSheet);
+export const TEXT_INPUT = unsafeCSS(textInputSheet);
 
 /** The components' own sheets, and their private parts'. */
 export const DATA_TABLE = unsafeCSS(dataTableSheet);
@@ -78,6 +112,39 @@ export const FILTERS_FORM = [
   textFilterSheet,
   dataViewsFiltersSheet,
 ].map(unsafeCSS);
+/** The query bar's own parts: its lines, its quick filters and its sheet. */
+export const QUERY_BAR = [
+  filtersDisclosureSheet,
+  messageLineSheet,
+  boundsPanelSheet,
+  choicesPanelSheet,
+  panelFormSheet,
+  presencePanelSheet,
+  textPanelSheet,
+  typedInputSheet,
+  addFilterWalkSheet,
+  stepListboxSheet,
+  querySheetSheet,
+  summaryButtonSheet,
+  dataViewsQueryBarSheet,
+].map(unsafeCSS);
+/** The blocks a query is drawn with, each alone and in the order they nest. */
+export const FILTER_BUTTON = unsafeCSS(filterButtonSheet);
+export const FILTER_OPTIONS = [filterOptionsGridSheet, filterOptionsSheet].map(
+  unsafeCSS,
+);
+export const QUERY_CHIP = [
+  queryChipEntrySheet,
+  queryChipSegmentSheet,
+  queryChipSheet,
+].map(unsafeCSS);
+export const QUERY_CHIPS = unsafeCSS(queryChipsSheet);
+export const QUERY_INPUT = [
+  queryInputEntrySheet,
+  queryInputSuggestionsSheet,
+  queryInputSheet,
+].map(unsafeCSS);
+export const CONDITION_MARK = unsafeCSS(conditionMarkSheet);
 export const DATA_VIEWS_SEARCH = unsafeCSS(dataViewsSearchSheet);
 export const PAGE_CONTROL = unsafeCSS(pageControlSheet);
 export const PAGINATION_BAR = unsafeCSS(paginationBarSheet);

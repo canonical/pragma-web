@@ -145,6 +145,41 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it("takes over the query bar: links become buttons under the focus, and what was typed in its entry is kept", async () => {
+    installFakeClock("every");
+    const { driver, execute } = mount(
+      [{ part: "QueryBar", quickFilters: ["status", "cores"] }, ...PARTS],
+      "status=failed&page=1&size=5",
+    );
+    const bar = document.querySelector("ds-data-views-query-bar")?.shadowRoot;
+    const entry = bar?.querySelector<HTMLInputElement>(".ds.query-input-entry");
+    if (bar == null || entry == null) throw new Error("expected the bar");
+    const links = driver.list("link").map(({ name }) => name);
+    expect(links).toContain("Remove Status is failed");
+    expect(links).toContain("Clear filters and search");
+    expect(bar.querySelector("details.filters form")).not.toBeNull();
+    expect(bar.querySelector(".ds.filter-button-panel form")).not.toBeNull();
+    entry.value = "bir";
+    driver.focus({ role: "link", name: "Remove Status is failed" });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({
+      role: "button",
+      name: "Remove Status is failed",
+    });
+    expect(entry.value).toBe("bir");
+    expect(entry.isConnected).toBe(true);
+    expect(driver.list("link").map(({ name }) => name)).not.toContain(
+      "Clear filters and search",
+    );
+    expect(bar.querySelector("details.filters")).toBeNull();
+    // Nothing applied what was typed: the source was asked once.
+    expect(execute).toHaveBeenCalledTimes(1);
+    driver.dispose();
+  });
+
   it("refuses a server's page that differs from its first drawing, in an attribute too", () => {
     installFakeClock("every");
     const { driver, table } = mount();

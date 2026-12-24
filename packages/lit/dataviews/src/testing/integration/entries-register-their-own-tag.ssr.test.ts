@@ -4,6 +4,7 @@ const TAGS = [
   "ds-data-views",
   "ds-data-views-filters",
   "ds-data-views-pagination",
+  "ds-data-views-query-bar",
   "ds-data-views-search",
   "ds-data-views-table",
 ];
@@ -26,8 +27,11 @@ describe("entries register their own tag", () => {
     await import("../../lib/elements/DataViewsPagination/index.js");
     expect(listDefined()).toEqual(TAGS.slice(0, 3));
 
-    await import("../../lib/elements/DataViewsSearch/index.js");
+    await import("../../lib/elements/DataViewsQueryBar/index.js");
     expect(listDefined()).toEqual(TAGS.slice(0, 4));
+
+    await import("../../lib/elements/DataViewsSearch/index.js");
+    expect(listDefined()).toEqual(TAGS.slice(0, 5));
 
     await import("../../lib/elements/DataViewsTable/index.js");
     expect(listDefined()).toEqual(TAGS);

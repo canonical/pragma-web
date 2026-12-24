@@ -12,6 +12,7 @@ import { connectDataViews } from "../../lib/server/index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
+import "../../lib/elements/DataViewsQueryBar/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
@@ -204,6 +205,64 @@ describe("a server draws the page", () => {
     expect(waiting).not.toMatch(/ name="/);
     expect(waiting).not.toContain("<a ");
     expect(waiting).not.toContain('type="submit"');
+  });
+
+  it("draws the query bar for a page without scripts: forms, links and a disclosure in one shadow root", () => {
+    const bar = (navigation?: ReturnType<typeof createAddressedNavigation>) =>
+      readRoot(
+        collectResultSync(
+          render(
+            html`<ds-data-views
+              .provider=${createStoryProvider({
+                query: "status=failed&q=birch",
+                navigation,
+              })}
+              ><ds-data-views-query-bar
+                .quickFilters=${["status", "cores"]}
+              ></ds-data-views-query-bar
+            ></ds-data-views>`,
+          ),
+        ),
+        "ds-data-views-query-bar",
+      );
+
+    const linked = bar(createAddressedNavigation());
+    expect(linked).not.toContain("data-hydrated");
+    // The field: a plain search input in a GET form with the rest of the query.
+    expect(linked).toMatch(
+      /<search class="search"\s*>(<!--[^>]*-->)*<form[^>]*method="get"/,
+    );
+    expect(linked).toMatch(
+      /<input[^>]*type="search"[^>]*name="q"[^>]*value="birch"/,
+    );
+    expect(linked).toContain(
+      '<input type="hidden" name="status" value="failed"',
+    );
+    // A chip's remove, Clear and a quick filter's words are links.
+    expect(linked).toMatch(/<a[^>]*class="remove"[^>]*href="\/machines\?/);
+    expect(linked).toMatch(/<a[^>]*class="ds button tertiary clear"[^>]*href=/);
+    expect(linked).toMatch(/<a[^>]*class="word"[^>]*href=/);
+    // A quick filter's panel is a GET form with its submit.
+    expect(linked).toMatch(/<form[^>]*class="ds data-views-quick-filter-form"/);
+    expect(linked).toContain("popovertarget=");
+    // The filters sit in a disclosure, and the sheet's dialog is drawn whole.
+    expect(linked).toMatch(
+      /<details[^>]*class="ds data-views-query-bar-filters-disclosure filters"/,
+    );
+    expect(
+      linked.match(/class="ds data-views-filters( filters)?"/g),
+    ).toHaveLength(2);
+    expect(linked).toContain('command="show-modal"');
+    // Nothing that needs scripts: no combobox, no suggestions, no entry in a chip.
+    expect(linked).not.toContain('role="combobox"');
+    expect(linked).not.toContain("query-input-suggestions");
+
+    const waiting = bar();
+    expect(waiting).not.toContain("<a ");
+    expect(waiting).not.toContain("<form");
+    expect(waiting).not.toMatch(/ name="/);
+    expect(waiting).not.toContain("<details");
+    expect(waiting).toMatch(/<input[^>]*type="search"[^>]*disabled/);
   });
 
   it("leaves out links, names and methods where nothing leads anywhere", () => {

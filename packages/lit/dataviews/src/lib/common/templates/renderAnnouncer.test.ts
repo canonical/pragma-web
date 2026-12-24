@@ -25,4 +25,15 @@ describe("renderAnnouncer", () => {
       "3 machines.",
     ]);
   });
+
+  it("is a dialog's own status region, read whole, where it is atomic", () => {
+    const region = drawPage(
+      renderAnnouncer([{ id: 1, words: ["3 machines."] }], { atomic: true }),
+    ).querySelector("div");
+
+    expect(region?.getAttribute("role")).toBe("status");
+    expect(region?.getAttribute("aria-atomic")).toBe("true");
+    expect(region?.hasAttribute("aria-live")).toBe(false);
+    expect(region?.textContent).toBe("3 machines.");
+  });
 });

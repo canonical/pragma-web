@@ -1,5 +1,5 @@
 import type { Announcer } from "@canonical/dataviews-core/bindings";
-import { html, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 
 const componentCssClassName = "ds data-views-announcer";
@@ -10,16 +10,24 @@ const componentCssClassName = "ds data-views-announcer";
  * stand: a live region reads what is added to it, so the same words said in
  * two moments are read twice.
  *
- * @param said - What the root's announcer shows now.
- * @returns The region, for the root's shadow root.
+ * Atomic, it is a status region that holds only the latest announcement,
+ * read whole each time it changes, for a modal dialog, where the page's
+ * region behind it is inert.
+ *
+ * @param said - What the announcer shows now.
+ * @param options - `atomic` draws a dialog's own region.
+ * @returns The region, for the shadow root of what speaks.
  */
 export default function renderAnnouncer(
   said: ReturnType<Announcer<TemplateResult>["state"]["get"]>,
+  { atomic = false }: { readonly atomic?: boolean | undefined } = {},
 ): TemplateResult {
   return html`<div
     class=${componentCssClassName}
-    aria-live="polite"
-    aria-relevant="additions"
+    role=${atomic ? "status" : nothing}
+    aria-atomic=${atomic ? "true" : nothing}
+    aria-live=${atomic ? nothing : "polite"}
+    aria-relevant=${atomic ? nothing : "additions"}
   >${repeat(
     said,
     ({ id }) => id,

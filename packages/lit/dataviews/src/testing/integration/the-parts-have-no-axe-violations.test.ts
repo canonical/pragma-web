@@ -2,10 +2,12 @@ import {
   createAddressedNavigation,
   createEmptySource,
   installPopoverStandIn,
+  installResizeObserverStandIn,
   machineCollection,
+  standInDialogs,
 } from "@canonical/dataviews-core/testing";
 import { html } from "lit";
-import { afterAll, beforeAll, describe, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   createStoryProvider,
   drawPage,
@@ -16,6 +18,7 @@ import { createColumns } from "../../index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsFilters/index.js";
 import "../../lib/elements/DataViewsPagination/index.js";
+import "../../lib/elements/DataViewsQueryBar/index.js";
 import "../../lib/elements/DataViewsSearch/index.js";
 import "../../lib/elements/DataViewsTable/index.js";
 
@@ -31,6 +34,7 @@ const columns = createColumns({
 describe("the parts have no axe violations", () => {
   let uninstall: () => void;
   beforeAll(() => {
+    standInDialogs();
     uninstall = installPopoverStandIn();
   });
   afterAll(() => uninstall());
@@ -111,6 +115,66 @@ describe("the parts have no axe violations", () => {
     flushUpdates(page);
 
     await expectNoAxeViolations(page);
+  });
+
+  /** A query bar over a query of two clauses, with its quick filters. */
+  const drawBar = () => {
+    const page = drawPage(
+      html`<ds-data-views
+        .provider=${createStoryProvider({
+          query: "status=failed&cores__gte=4&q=birch",
+        })}
+        ><ds-data-views-query-bar
+          .quickFilters=${["status", "cores", "owner"]}
+        ></ds-data-views-query-bar
+      ></ds-data-views>`,
+    );
+    const bar = page.querySelector("ds-data-views-query-bar");
+    const root = bar?.shadowRoot;
+    if (bar == null || root == null) throw new Error("expected the bar");
+    return { page, bar, root };
+  };
+
+  it("draws an accessible query bar, with its chips, its quick filters and its suggestions open", async () => {
+    const { page, root } = drawBar();
+    await expectNoAxeViolations(page);
+
+    const entry = root.querySelector<HTMLInputElement>(
+      '[data-control="entry"]',
+    );
+    if (entry == null) throw new Error("expected the entry");
+    entry.focus();
+    entry.value = "ow";
+    entry.dispatchEvent(new Event("input", { bubbles: true }));
+    flushUpdates(page);
+    expect(
+      root
+        .querySelector(".ds.query-input-suggestions")
+        ?.matches(":popover-open"),
+    ).toBe(true);
+
+    await expectNoAxeViolations(page);
+  });
+
+  it("stays accessible with a quick filter's panel open, and with the narrow bar's sheet open", async () => {
+    const observer = installResizeObserverStandIn();
+    const { page, bar, root } = drawBar();
+    root.querySelector<HTMLElement>(".ds.filter-button")?.click();
+    await Promise.resolve();
+    flushUpdates(page);
+    await expectNoAxeViolations(page);
+
+    observer.resize(bar, 320);
+    flushUpdates(page);
+    root.querySelector<HTMLElement>(".summary")?.click();
+    flushUpdates(page);
+    root.querySelector<HTMLElement>(".add")?.click();
+    flushUpdates(page);
+    expect(root.querySelector("dialog")?.open).toBe(true);
+
+    await expectNoAxeViolations(page);
+    root.querySelector("dialog")?.close();
+    observer.uninstall();
   });
 
   it("stays accessible with no rows, and over an address", async () => {

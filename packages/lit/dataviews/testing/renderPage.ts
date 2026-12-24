@@ -7,9 +7,13 @@ import { html, nothing, type TemplateResult } from "lit";
 import "../src/lib/elements/DataViews/index.js";
 import "../src/lib/elements/DataViewsFilters/index.js";
 import "../src/lib/elements/DataViewsPagination/index.js";
+import "../src/lib/elements/DataViewsQueryBar/index.js";
 import "../src/lib/elements/DataViewsSearch/index.js";
 import "../src/lib/elements/DataViewsTable/index.js";
-import { createColumns } from "../src/index.js";
+import {
+  createColumns,
+  type DataViewsQueryBarProps as QueryBarProps,
+} from "../src/index.js";
 
 /** The page a scenario asks for. */
 export type PageSetup = Parameters<Parameters<Scenario["run"]>[0]>[0];
@@ -114,6 +118,18 @@ const renderPart = (
     }
     case "Pagination":
       return html`<ds-data-views-pagination></ds-data-views-pagination>`;
+    case "QueryBar": {
+      const { label, quickFilters, presets } = part as {
+        readonly label?: string;
+        readonly quickFilters?: QueryBarProps["quickFilters"];
+        readonly presets?: QueryBarProps["presets"];
+      };
+      return html`<ds-data-views-query-bar
+        label=${label ?? nothing}
+        .quickFilters=${quickFilters}
+        .presets=${presets}
+      ></ds-data-views-query-bar>`;
+    }
     case "Search": {
       const { label } = part as { readonly label?: string };
       return html`<ds-data-views-search
