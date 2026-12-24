@@ -6,7 +6,7 @@
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
-    "types": ["node", "svelte", "vite/client"],
+    "types": ["node", "svelte", "vite/client", "@sveltejs/kit"],
     "paths": {
       "@canonical/dataviews-svelte": ["./src/lib/index.ts"],
       "@canonical/dataviews-svelte/kit": ["./src/lib/kit/index.ts"],

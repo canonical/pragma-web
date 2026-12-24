@@ -1,0 +1,4 @@
+/* The design system's global styles, which the parts assume. */
+@import url("@canonical/styles");
+/* The input chrome the pagination bar's selects are themed on. */
+@import url("@canonical/svelte-ds-global-form/index.css");

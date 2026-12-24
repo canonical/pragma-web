@@ -1,4 +1,10 @@
-import type { DataTableVirtualization, VirtualRowsConfig } from "./types.js";
+import { VirtualBody } from "./common/VirtualBody/index.js";
+import { VIRTUALIZED } from "./constants.js";
+import type {
+  DataTableVirtualization,
+  VirtualizedDescriptor,
+  VirtualRowsConfig,
+} from "./types.js";
 
 /**
  * Describe a table that mounts only the rows near its viewport.
@@ -10,8 +16,17 @@ import type { DataTableVirtualization, VirtualRowsConfig } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
  */
-declare function virtualizeRows(
-  config: VirtualRowsConfig,
-): DataTableVirtualization;
-
-export default virtualizeRows;
+export default function virtualizeRows({
+  estimatedRowHeight,
+}: VirtualRowsConfig): DataTableVirtualization {
+  if (!Number.isFinite(estimatedRowHeight) || estimatedRowHeight <= 0) {
+    throw new Error(
+      "virtualizeRows requires a positive estimatedRowHeight, in pixels",
+    );
+  }
+  const descriptor: VirtualizedDescriptor = Object.freeze({
+    [VIRTUALIZED]: Object.freeze({ body: VirtualBody, estimatedRowHeight }),
+  });
+  // An application reads nothing of it: the type it sees is a brand alone.
+  return descriptor as unknown as DataTableVirtualization;
+}

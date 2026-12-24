@@ -1,6 +1,6 @@
 {
   "name": "@canonical/dataviews-svelte",
-  "description": "Svelte bindings for @canonical/dataviews-core: the DataViews root, its table, its pagination, its search, its filters and its query bar, and the types of the parts still to be drawn",
+  "description": "Svelte bindings for @canonical/dataviews-core: the DataViews root, its table and its controls, with row virtualization and the SvelteKit 3 adapters in entries of their own",
   "version": "0.54.0",
   "private": true,
   "type": "module",
@@ -48,6 +48,7 @@
   "scripts": {
     "build": "svelte-package -o dist -i src/lib --tsconfig ./tsconfig.build.json",
     "build:all": "bun run build",
+    "build:kit": "vite build --config testing/kit/vite.config.ts",
     "build:storybook": "storybook build",
     "check": "bun run check:biome && bun run check:ts && bun run check:webarchitect",
     "check:biome": "biome check",
@@ -57,7 +58,8 @@
     "check:webarchitect": "webarchitect package-svelte -v",
     "storybook": "storybook dev -p 6013 --host 0.0.0.0",
     "test": "vitest run",
-    "test:keyboard": "playwright test --config testing/playwright.config.ts"
+    "test:keyboard": "playwright test --config testing/playwright.config.ts",
+    "test:kit": "playwright test --config testing/kit/playwright.config.ts"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",
@@ -70,17 +72,23 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@canonical/biome-config": "^0.51.0",
+    "@canonical/storybook-addon-msw": "^0.54.0",
     "@canonical/storybook-config": "^0.54.0",
     "@canonical/typescript-config-svelte": "^0.54.0",
     "@canonical/webarchitect": "^0.51.0",
     "@storybook/svelte-vite": "^11.0.7",
+    "@sveltejs/adapter-node": "^6.0.8",
+    "@sveltejs/kit": "^3.7.0",
     "@sveltejs/package": "3.0.3",
     "@sveltejs/vite-plugin-svelte": "^7.0.0",
+    "@tanstack/query-core": "^5.102.8",
     "@testing-library/dom": "^10.4.1",
     "@types/node": "^26.0.0",
     "axe-core": "^4.11.1",
     "jsdom": "^31.0.0",
+    "msw": "^3.0.0",
     "playwright": "^1.61.1",
+    "relay-runtime": "^21.0.1",
     "storybook": "^11.0.7",
     "svelte-check": "^4.4.5",
     "typescript": "~6.0.3",

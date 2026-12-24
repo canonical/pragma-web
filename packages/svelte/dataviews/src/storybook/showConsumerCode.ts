@@ -25,9 +25,25 @@ type ConsumerCode = {
   readonly query?: string | undefined;
   /** Commands issued once the provider is built. */
   readonly prepare?: string | undefined;
+  /** Gives the provider the browser's store, as `views` and `persistor`. */
+  readonly store?: boolean | undefined;
+  /** The sample's other modules and components, each a file of its own. */
+  readonly files?: string | undefined;
   /** The markup, as the application writes it. */
   readonly markup: string;
 };
+
+/** The application's store, declared once beside the collection. */
+const VIEW_STORE = `// One store for each collection, for as long as the application runs,
+// serving the saved views and the viewer's arrangement alike. On a server
+// \`globalThis.indexedDB\` is undefined and nothing reads it: the store is
+// first read when the provider is first observed, in the browser.
+const store = createIndexedDBViewStore({
+  indexedDB: globalThis.indexedDB,
+  database: "operations-console-views",
+  collection: "machines",
+  partition: null,
+});`;
 
 /** The parts a sample's markup places, which its script imports. */
 const PLACED_PART = /<(DataViews[A-Z]\w*|DataTableSettingsMenu)\b/g;
@@ -62,6 +78,8 @@ export default function showConsumerCode({
   declarations,
   query,
   prepare,
+  store = false,
+  files,
   markup,
 }: ConsumerCode) {
   const placed = [...markup.matchAll(PLACED_PART)].map(([, name = ""]) => name);
@@ -70,8 +88,19 @@ export default function showConsumerCode({
     .sort();
   const provider = `const provider = createDataViewsProvider({
   collection: machineCollection,
-  source: ${source},${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}
+  source: ${source},${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
 });`;
+  const script = [
+    store ? VIEW_STORE : undefined,
+    provider,
+    prepare,
+    declarations,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  // The script imports what it names: a source of its own needs neither the
+  // local rows nor what reads them.
+  const local = /\bmachines\b/.test(script);
   return {
     docs: {
       source: {
@@ -81,19 +110,18 @@ import { createColumns } from "@canonical/dataviews-svelte";
 ${collection === undefined ? 'import { machineCollection } from "./machines.js";' : `import { createCollection } from "@canonical/dataviews-core";\nimport type { Machine } from "./machines.js";\n\n${collection}`}
 
 ${columns}
-
+${files === undefined ? "" : `\n${files}\n`}
 <!-- Machines.svelte -->
 <script lang="ts">
   import {
-${["createArraySource", "createDataViewsProvider", ...core].map((name) => `    ${name},`).join("\n")}
-  } from "@canonical/dataviews-core";
+${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...core].map((name) => `    ${name},`).join("\n")}
+  } from "@canonical/dataviews-core";${store ? '\n  import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";' : ""}
   import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
-  import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";
-  import { ${collection === undefined ? "machineCollection, " : ""}machines } from "./machines.js";${imports === undefined ? "" : `\n${indent(imports)}`}
+  import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";${collection !== undefined && !local ? "" : `\n  import { ${[...(collection === undefined ? ["machineCollection"] : []), ...(local ? ["machines"] : [])].join(", ")} } from "./machines.js";`}${imports === undefined ? "" : `\n${indent(imports)}`}
 
   // Built once, and kept out of $state: the parts observe it, which starts
   // its source and ports.
-${indent([provider, prepare, declarations].filter(Boolean).join("\n"))}
+${indent(script)}
 </script>
 
 ${markup}`,

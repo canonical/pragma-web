@@ -1,0 +1,6 @@
+{
+  "name": "dataviews-svelte-kit-application",
+  "description": "A SvelteKit 3 application that tries @canonical/dataviews-svelte/kit; never published, and no workspace",
+  "private": true,
+  "type": "module"
+}

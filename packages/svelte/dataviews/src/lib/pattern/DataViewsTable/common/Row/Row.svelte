@@ -6,6 +6,7 @@
     spellFieldValue,
   } from "@canonical/dataviews-core/bindings";
   import { readChannel } from "../../../../reactivity/index.js";
+  import type { EntryPlacement } from "../../../../virtualization/types.js";
   import { BodyCell } from "../BodyCell/index.js";
   import { SelectionCell } from "../SelectionCell/index.js";
   import tableContext from "../tableContext.js";
@@ -16,12 +17,15 @@
     columns,
     selectable,
     getRowLabel,
+    placement,
   }: {
     channels: RowChannels<object>;
     /** The columns shown, in order. */
     columns: readonly HeadedColumn[];
     selectable: boolean;
     getRowLabel: RowLabeller | undefined;
+    /** Where a virtualized body places the row; left out, it is not placed. */
+    placement?: EntryPlacement | undefined;
   } = $props();
 
   const headerId = $props.id();
@@ -61,7 +65,7 @@
   );
 </script>
 
-<tr class="ds data-table-row" aria-selected={selectable && scope.scripted ? selected : undefined} aria-labelledby={named.fromHeader ? headerId : undefined} aria-label={header === undefined || named.fromHeader ? undefined : named.name}>{#if selectable}<SelectionCell rowId={channels.id} {selected} name={named.name} />{/if}{#each columns as column (column.id)}<BodyCell id={column === header ? headerId : undefined} {channels} {column} />{/each}</tr>
+<tr class="ds data-table-row" aria-rowindex={placement?.position} style:margin-block-start={placement === undefined || placement.gap === 0 ? undefined : `${placement.gap}px`} {@attach placement?.attach} aria-selected={selectable && scope.scripted ? selected : undefined} aria-labelledby={named.fromHeader ? headerId : undefined} aria-label={header === undefined || named.fromHeader ? undefined : named.name}>{#if selectable}<SelectionCell rowId={channels.id} {selected} name={named.name} />{/if}{#each columns as column (column.id)}<BodyCell id={column === header ? headerId : undefined} {channels} {column} />{/each}</tr>
 
 <!-- @component
 One data row on the table's shared tracks, drawn again only for its own

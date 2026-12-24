@@ -7,13 +7,13 @@
   import { untrack } from "svelte";
   import { Announcer } from "../../../../common/Announcer/index.js";
   import { Button } from "../../../../common/Button/index.js";
+  import { runInvokerFallback } from "../../../../common/Invoker/index.js";
   import { reportFocus, useFocusRequest } from "../../../../focus/index.js";
   import { QueryChips } from "../../../../group/QueryChips/index.js";
   import { useMachine } from "../../../../reactivity/index.js";
   import rootContext from "../../../../scope/rootContext.js";
   import type { DataViewsRoot } from "../../../../scope/types.js";
   import { DataViewsFilters } from "../../../DataViewsFilters/index.js";
-  import runInvokerFallback from "../runInvokerFallback.js";
   import { AddFilterWalk } from "./common/AddFilterWalk/index.js";
   import { SheetChip } from "./common/SheetChip/index.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/Sheet/styles.css";

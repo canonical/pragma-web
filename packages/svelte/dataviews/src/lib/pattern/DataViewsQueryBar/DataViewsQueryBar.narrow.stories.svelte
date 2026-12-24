@@ -64,6 +64,14 @@
     ).toBeVisible();
   };
 
+  const playRowsSelected: Play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("2 machines selected")).toBeVisible();
+    await expect(
+      await canvas.findByRole("button", { name: "Filters, 2 applied" }),
+    ).toBeVisible();
+  };
+
   const playNoJavaScriptHref: Play = async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole("button", { name: "Filters, 2 applied" }),
@@ -79,6 +87,11 @@
 <!-- The summary button pressed, then "Add filter", and a field chosen, so the sheet shows its operator step. -->
 <Story name="The sheet open" exportName="SheetOpen" play={playSheetOpen}>
   {#snippet template(args)}<BarMachines {...args} query={NARROW_QUERY} inlineSize={PHONE_SIZE} />{/snippet}
+</Story>
+
+<!-- The action bar over the selection stands above the narrow bar, and neither pushes the page wider than the frame. -->
+<Story name="Rows selected" exportName="RowsSelected" play={playRowsSelected}>
+  {#snippet template(args)}<BarMachines {...args} query={NARROW_QUERY} inlineSize={PHONE_SIZE} selected={["bm-01", "bm-02"]} />{/snippet}
 </Story>
 
 <!-- What a server sends over an address, at 22.5rem. The summary button opens the sheet through its invoker command, with no script; inside, each chip's remove control and "Clear all" are links, and the footer's button submits the filters' GET form, which keeps the search. -->

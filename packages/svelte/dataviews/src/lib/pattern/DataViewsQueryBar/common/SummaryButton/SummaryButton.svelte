@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Badge } from "../../../../common/Badge/index.js";
   import { Button } from "../../../../common/Button/index.js";
+  import { runInvokerFallback } from "../../../../common/Invoker/index.js";
   import getRoot from "../../../../scope/getRoot.js";
-  import runInvokerFallback from "../runInvokerFallback.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/SummaryButton/styles.css";
 
   const {

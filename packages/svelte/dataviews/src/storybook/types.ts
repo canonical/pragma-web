@@ -5,7 +5,9 @@ import type {
   DataViewsProvider,
   DataViewsProviderConfig,
   NavigationAdapter,
+  Persistor,
   Source,
+  ViewStore,
 } from "@canonical/dataviews-core";
 import type {
   Machine,
@@ -28,6 +30,8 @@ export type MachineProviderConfig = {
   readonly prepare?: ((provider: MachineProvider) => void) | undefined;
   /** Builds the navigation adapter; left out, the query lives in memory. */
   readonly navigation?: (() => NavigationAdapter) | undefined;
+  /** Where the saved views and the viewer's arrangement are kept. */
+  readonly store?: (ViewStore & Persistor) | undefined;
   /** The fields whose facets every request asks for; none by default. */
   readonly facets?: DataViewsProviderConfig<MachineFields, Machine>["facets"];
 };

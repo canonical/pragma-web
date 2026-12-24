@@ -20,4 +20,6 @@ export type BarConfig = {
   readonly params?: string | undefined;
   /** Puts each machine in one of twelve pools, a field to search in a panel. */
   readonly withPools?: boolean | undefined;
+  /** The machines selected as the story opens, with an action bar over them. */
+  readonly selected?: readonly string[] | undefined;
 };
