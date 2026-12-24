@@ -25,3 +25,4 @@ export { default as readMarkup } from "./readMarkup.js";
 export { default as renderOnServer } from "./renderOnServer.js";
 export type { PageSetup } from "./renderPage.js";
 export { default as renderPage, NOT_DRAWN } from "./renderPage.js";
+export { default as renderPrototypesPage } from "./renderPrototypesPage.js";

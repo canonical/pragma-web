@@ -2,12 +2,14 @@ import { render } from "@lit-labs/ssr";
 import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
 import { connectDataViews } from "../src/lib/server/index.js";
 import renderPage from "./renderPage.js";
+import renderPrototypesPage from "./renderPrototypesPage.js";
 
 connectDataViews();
 
 /** Each page the server's half draws, by name: one template over its setup. */
 const PAGES = {
   scenario: renderPage,
+  prototypes: renderPrototypesPage,
 };
 
 /** What each page is drawn from, by the page's name. */
