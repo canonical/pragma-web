@@ -2,43 +2,16 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { listStoryIds } from "../../../testing/index.js";
 
-/**
- * The titles whose every story is drawn here, as the start of their ids. A
- * title joins as its part is drawn whole.
- */
-const WHOLE = [
-  "documentation-data-sources-",
-  "documentation-guides-composition--",
-  "documentation-messages-and-internationalization--",
-  "subcomponents-",
-  "components-",
-  "groups-",
-  "patterns-dataviews--",
-  "patterns-dataviews-controls-querybar",
-  "patterns-dataviews-controls-filters--",
-  "patterns-dataviews-controls-search--",
-  "patterns-dataviews-controls-sortpanel--",
-  "patterns-dataviews-controls-pagination--",
-  "patterns-dataviews-controls-actionbar--",
-  "patterns-dataviews-controls-savedviews--",
-  "patterns-dataviews-renderers-datatable",
-];
+/** The ids of one list that the other lacks. */
+const listMissing = (
+  ids: readonly string[],
+  from: readonly string[],
+): readonly string[] => {
+  const held = new Set(from);
+  return ids.filter((id) => !held.has(id));
+};
 
-/** The ids of the prototype renderers' stories and pages: cards and charts. */
-const PROTOTYPE_RENDERER =
-  /^patterns-dataviews-renderers-(datacards|datachart|datachartwithtable)--/;
-
-/**
- * React's written pages of the same parts. A page is no story, and the
- * prototypes twin none.
- */
-const WRITTEN_PAGES = [
-  "patterns-dataviews-renderers-datacards--recipes",
-  "patterns-dataviews-renderers-datachart--recipes",
-  "patterns-dataviews-renderers-datachartwithtable--recipes",
-];
-
-describe("every story is one of React's", () => {
+describe("every story and page is one of React's, and every one of React's is here", () => {
   let reacts: readonly string[];
   let own: readonly string[];
 
@@ -48,33 +21,12 @@ describe("every story is one of React's", () => {
     own = listStoryIds(path.resolve("."));
   }, 60_000);
 
-  it("lists no story or page that React's Storybook lacks", () => {
-    const known = new Set(reacts);
-
+  it("lists every story and page React's Storybook has", () => {
     expect(reacts.length).toBeGreaterThan(0);
-    expect(own.filter((id) => !known.has(id))).toEqual([]);
+    expect(listMissing(reacts, own)).toEqual([]);
   });
 
-  it("lists every story and page React's Storybook has under the titles drawn whole", () => {
-    const drawn = new Set(own);
-
-    expect(
-      reacts.filter(
-        (id) => WHOLE.some((title) => id.startsWith(title)) && !drawn.has(id),
-      ),
-    ).toEqual([]);
-  });
-
-  it("twins every story of React's prototype renderers", () => {
-    const drawn = new Set(own);
-    const missing = reacts.filter(
-      (id) => PROTOTYPE_RENDERER.test(id) && !drawn.has(id),
-    );
-
-    // React's 21 stories, the three pages Storybook writes from them, and
-    // its three written pages.
-    expect(reacts.filter((id) => PROTOTYPE_RENDERER.test(id))).toHaveLength(27);
-    // A twin that is missing fails here: the written pages alone have none.
-    expect(missing).toEqual(WRITTEN_PAGES);
+  it("lists no story or page that React's Storybook lacks", () => {
+    expect(listMissing(own, reacts)).toEqual([]);
   });
 });

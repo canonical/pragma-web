@@ -1,0 +1,97 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsChartWithTable.stories";
+
+<Meta of={Stories} name="Recipes" />
+
+# ds-data-views-chart-with-table recipes
+
+`ds-data-views-chart-with-table` is a prototype. No entry of the package exports or registers it: a story imports it from its own folder, `src/lib/elements/DataViewsChartWithTable`. It may change, or be withdrawn.
+
+It puts a `ds-data-views-chart` and a `ds-data-views-table` behind one switch: the chart is shown first, and the table of its records is a press away.
+
+## A chart and its table over one provider
+
+Give it one provider, the chart's own properties in `.chartProps` and the table's own in `.tableProps`. Each takes everything it takes on its own, less the provider and the words, which come from here; `.tableProps` also takes the `id` the table's settings are kept under. Both parts read the same provider, so choosing asks the source for nothing: one query, one result, one selection.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// A prototype in src/lib/elements/DataViewsChartWithTable: no entry of the package exports it.
+import "./DataViewsChartWithTable/index.js";
+import { html } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "cores" },
+  ],
+});
+
+// Built once: the element observes it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({ rows: machines, collection: machineCollection }),
+  facets: ["status", "cores"],
+});
+
+// At module scope: new objects at every drawing would draw both parts again.
+const chartProps = { type: "bar", field: "status", label: "Machines by status" };
+const tableProps = { columns, label: "Machines" };
+
+export const page = html`<ds-data-views-chart-with-table
+  .provider=${provider}
+  .chartProps=${chartProps}
+  .tableProps=${tableProps}
+></ds-data-views-chart-with-table>`;
+```
+
+Until it has both `.chartProps` and `.tableProps`, the element waits and draws nothing.
+
+<Canvas of={Stories.Default} sourceState="none" />
+
+`.chartProps` takes either type of chart: a number field's range draws the same way.
+
+<Canvas of={Stories.RangeOrTable} sourceState="none" />
+
+## Choosing the table
+
+Pressing "Table" draws the table in place of the chart and keeps the focus on the button. A row selected in the table stays selected when the chart is shown and the table comes back, since the selection is the provider's. The choice is held while the element is in the page, and is written to neither the URL nor a saved view.
+
+## Inside a root
+
+Given no `provider`, the element reads the `ds-data-views` around it, so it sits beside the root's filters and pagination. Keeping only the failed machines narrows the table, while the chart still counts every status, since a facet lifts its own field's filter.
+
+<Canvas of={Stories.BesideFilters} sourceState="none" />
+
+While no result answers the query, the chart shows its status in place of its drawing.
+
+<Canvas of={Stories.Loading} sourceState="none" />
+
+## Without scripting
+
+The server draws the chart, the default, alone in a region named for it ("Chart"), and no button, since there is nothing to choose with: drawing both would repeat every record's checkbox, link and status in the page. Once scripts run, the table is a press away.
+
+## The segmented choice
+
+The choice is drawn by `ds-renderer-switch`, another prototype. It comes after the renderers in the page and sits at their inline end, bottom right in a left-to-right page, so what is read and what is seen keep one order. It is a group named by `label`, or the words' own "Show as", of one button per renderer, named by the words `chartRenderer` and `tableRenderer`. The chosen one is pressed (`aria-pressed`) and primary, the other secondary, so the state is not carried by colour alone. Each button is a Tab stop that Enter and Space press.
+
+The switch draws its own native buttons in the design system's button classes, because the button the other elements share has no pressed state. The design system names a `SegmentedControlInput`, but no library implements it yet. The switch adopts it once one does. The package's README lists what each prototype needs before it can be exported.
+
+## Provisional coverage
+
+These notes are provisional, recorded for a prototype.
+
+| Surface | Principal criteria | Behaviour today |
+|---|---|---|
+| Choice group | 1.3.1, 4.1.2 | A group named by `label` or the words' own `renderer` |
+| Choice buttons | 1.4.1, 2.1.1, 4.1.2 | One native button per renderer, named by the words; the chosen one pressed and primary, so its state is not colour alone; Tab, Enter and Space reach and press each |
+| Order and focus | 1.3.2, 2.4.3 | The choice follows the renderers in the page as on screen; pressing keeps the focus on the pressed button |
+| Renderer regions | 1.3.1 | The chart and the table each in a region named for it; the chart alone drawn without scripting |
+| Chart figure | 1.1.1, 1.3.1 | The chart keeps its caption, and its own numbers table as its text alternative |
+| Table | 1.3.1, 4.1.2 | The `ds-data-views-table` over the same provider, with its own baseline |
