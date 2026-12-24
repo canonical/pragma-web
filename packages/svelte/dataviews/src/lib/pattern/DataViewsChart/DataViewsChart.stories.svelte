@@ -1,5 +1,8 @@
 <script lang="ts" module>
-  import { createPendingSource } from "@canonical/dataviews-core/testing";
+  import {
+    answerBehind,
+    createPendingSource,
+  } from "@canonical/dataviews-core/testing";
   import { defineMeta } from "@storybook/svelte-vite";
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
@@ -7,6 +10,8 @@
   import createRefreshingSource from "../../../storybook/renderers/createRefreshingSource.js";
   import MachineChart from "../../../storybook/renderers/MachineChart.svelte";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
+  import createExampleHandlers from "../../../storybook/sources/createExampleHandlers.js";
+  import createRestStorySource from "../../../storybook/sources/createRestStorySource.js";
   import readPaginationSummary from "../../../storybook/sources/readPaginationSummary.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import DataViewsChart from "./DataViewsChart.svelte";
@@ -36,6 +41,11 @@
     argTypes: {
       type: { control: "inline-radio", options: ["bar", "range"] },
     },
+    // The endpoint the REST backed stories reach, held by every story, since
+    // the docs page draws them all together. Each answer waits a moment, so
+    // the pending state is seen before it. The Storybook MSW addon installs
+    // the handlers before a story is first drawn.
+    parameters: { msw: { handlers: createExampleHandlers({ latency: 300 }) } },
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
@@ -69,6 +79,9 @@
     ).toBeVisible();
   };
 
+  /** Build a source over the REST endpoint, which computes the facets itself. */
+  const createRestBackedSource = () => createRestStorySource("live");
+
   const playCountsBesideFilters: Play = async ({ canvas }) => {
     await waitFor(() =>
       expect(readPaginationSummary(canvas)).toHaveTextContent(
@@ -100,6 +113,23 @@
         canvas.getByRole("img", { name: "Cores: a range chart from 2 to 8" }),
       ).toBeVisible(),
     );
+  };
+
+  const playCountsRestBacked: Play = async ({ canvas }) => {
+    await answerBehind("rest");
+    const table = await canvas.findByRole("table", {
+      name: "Machines by status, as a table",
+    });
+    await expect(
+      within(table)
+        .getAllByRole("rowheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["running", "failed", "pending"]);
+  };
+
+  const playRangeRestBacked: Play = async (context) => {
+    await answerBehind("rest");
+    await playCoresRange(context);
   };
 
   const playLoading: Play = async ({ canvas }) => {
@@ -159,4 +189,14 @@
 <!-- A filter asks the source again, which holds the answer, so the chart says that it is loading above its last drawing, kept in view and hidden from assistive technology. -->
 <Story name="Refreshing" play={playRefreshing}>
   {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="filters" options={{ query: "page=1&size=5", source: createRefreshingSource }} />{/snippet}
+</Story>
+
+<!-- The same chart over a REST endpoint reached through TanStack Query. The endpoint counts each status over every machine it matches, and the chart draws what it answers. -->
+<Story name="Counts REST backed" exportName="CountsRestBacked" play={playCountsRestBacked}>
+  {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="nothing" options={{ source: createRestBackedSource, query: "page=1&size=5" }} />{/snippet}
+</Story>
+
+<!-- The endpoint measures the cores over every machine it matches, and the chart draws the range it answers. -->
+<Story name="Range REST backed" exportName="RangeRestBacked" args={coresRange} play={playRangeRestBacked}>
+  {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="nothing" options={{ source: createRestBackedSource }} />{/snippet}
 </Story>

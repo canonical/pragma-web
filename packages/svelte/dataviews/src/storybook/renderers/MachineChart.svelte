@@ -41,10 +41,11 @@
     /** The chart's caption. */
     label?: string | undefined;
     /**
-     * Draws the chart inside a root, after the filters, and before a table
-     * and its pagination where the story asks for them too.
+     * Draws the chart inside a root: with nothing beside it, or after the
+     * filters, and before a table and its pagination where the story asks
+     * for them too.
      */
-    beside?: "filters" | "filters and table" | undefined;
+    beside?: "nothing" | "filters" | "filters and table" | undefined;
     /** How the story sets its provider up. */
     options?: MachineProviderConfig | undefined;
   } = $props();
@@ -57,10 +58,10 @@
   });
 </script>
 
-{#if beside === undefined}<DataViewsChart {provider} {type} {field} {label} {messages} />{:else}<DataViews {provider}><DataViewsFilters /><DataViewsChart {type} {field} {label} />{#if beside === "filters and table"}<DataViewsTable {columns} label="Machines" getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10]} />{/if}</DataViews>{/if}
+{#if beside === undefined}<DataViewsChart {provider} {type} {field} {label} {messages} />{:else}<DataViews {provider}>{#if beside !== "nothing"}<DataViewsFilters />{/if}<DataViewsChart {type} {field} {label} />{#if beside === "filters and table"}<DataViewsTable {columns} label="Machines" getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10]} />{/if}</DataViews>{/if}
 
 <!-- @component
 The chart over a provider that asks its source for the statuses' counts and
-the cores' range: on its own, in the story's words, or inside a root beside
-the filters.
+the cores' range: on its own, in the story's words, or inside a root, alone
+or beside the filters.
 -->
