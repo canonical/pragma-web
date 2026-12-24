@@ -183,6 +183,8 @@ export default class DataViewsQueryBar
   private readonly openPanels = new Set<string>();
   /** What the reader typed in a server's entry before scripts ran. */
   private typed: string | undefined;
+  /** Whether a drawing starts with the focus in the filters' disclosure. */
+  private wasInDisclosure = false;
   private releaseScroll: (() => void) | undefined;
   private stopSheetVoice: (() => void) | undefined;
   private fieldObserver: ResizeObserver | undefined;
@@ -456,6 +458,12 @@ export default class DataViewsQueryBar
       })}`;
   }
 
+  protected override update(changed: PropertyValues): void {
+    this.wasInDisclosure =
+      this.shadowRoot?.activeElement?.closest("details.filters") != null;
+    super.update(changed);
+  }
+
   protected override updated(changed: PropertyValues): void {
     const bar = this.bar.machine;
     const { typed, dialog } = this;
@@ -477,6 +485,11 @@ export default class DataViewsQueryBar
       this.measureField();
     }
     super.updated(changed);
+    if (this.wasInDisclosure && this.shadowRoot?.activeElement === null) {
+      // The disclosure goes once scripts run, and its fields have no match in
+      // the bar: a reader in one of them goes on in the bar's entry.
+      this.entry?.focus();
+    }
   }
 
   /** Whether the navigation spells addresses, as links and GET forms need. */

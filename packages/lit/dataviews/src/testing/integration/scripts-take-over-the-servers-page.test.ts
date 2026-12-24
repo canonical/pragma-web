@@ -222,6 +222,45 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  /** The bar's Filters disclosure as a server draws it, opened by a reader. */
+  const openDisclosure = () => {
+    const bar = document.querySelector("ds-data-views-query-bar")?.shadowRoot;
+    const disclosure = bar?.querySelector<HTMLDetailsElement>(
+      ".ds.data-views-query-bar-filters-disclosure",
+    );
+    if (bar == null || disclosure == null) {
+      throw new Error("expected the bar's Filters disclosure");
+    }
+    disclosure.open = true;
+    return { bar, disclosure };
+  };
+
+  it.each([
+    { field: "checkbox", selector: "input[type=checkbox]" },
+    { field: "text field", selector: "input[type=text]" },
+  ])(
+    "hands the focus in a $field of the bar's Filters disclosure, which goes, to the bar's entry",
+    async ({ selector }) => {
+      installFakeClock("every");
+      // The entry offers its suggestions as it takes the focus.
+      const uninstall = installPopoverStandIn();
+      const { driver } = mount([{ part: "QueryBar" }, ...PARTS]);
+      const { bar, disclosure } = openDisclosure();
+      const control = disclosure.querySelector<HTMLInputElement>(selector);
+      if (control === null) throw new Error(`expected ${selector}`);
+      control.focus();
+      expect(bar.activeElement).toBe(control);
+
+      driver.hydrate();
+      await driver.settle();
+
+      expect(disclosure.isConnected).toBe(false);
+      expect(bar.activeElement?.getAttribute("data-control")).toBe("entry");
+      driver.dispose();
+      uninstall();
+    },
+  );
+
   it("takes over the sort panel: its links become buttons under the focus", async () => {
     installFakeClock("every");
     const { driver } = mount(
