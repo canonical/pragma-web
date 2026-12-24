@@ -11,7 +11,7 @@ import { Entry } from "./common/Entry/index.js";
 import { Suggestions } from "./common/Suggestions/index.js";
 import { useChipLayout } from "./hooks/index.js";
 import type { QueryInputProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/QueryInput/styles.css";
 
 const componentCssClassName = "ds query-input";
 

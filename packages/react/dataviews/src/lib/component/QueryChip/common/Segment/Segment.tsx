@@ -2,7 +2,7 @@ import { type ComponentProps, type ReactElement, useContext } from "react";
 import { useRovingItem } from "../../../../common/index.js";
 import Context from "../Context.js";
 import type { SegmentProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/QueryChip/common/Segment/styles.css";
 
 const componentCssClassName = "ds query-chip-segment";
 

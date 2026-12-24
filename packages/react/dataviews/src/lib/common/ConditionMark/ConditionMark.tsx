@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import type { ConditionMarkProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/common/ConditionMark/styles.css";
 
 const componentCssClassName = "ds condition-mark";
 

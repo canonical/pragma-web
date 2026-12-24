@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useRovingItem } from "../../../../common/Roving/index.js";
 import type { EntryProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/component/QueryInput/common/Entry/styles.css";
 
 const componentCssClassName = "ds query-input-entry";
 

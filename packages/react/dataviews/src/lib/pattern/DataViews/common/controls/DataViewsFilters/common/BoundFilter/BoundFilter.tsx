@@ -1,7 +1,7 @@
 import { Button } from "@canonical/react-ds-global";
 import { type ReactElement, useId } from "react";
 import type { BoundFilterProps } from "./types.js";
-import "./styles.css";
+import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/BoundFilter/styles.css";
 
 const componentCssClassName = "ds data-views-filters-bound";
 
