@@ -282,6 +282,24 @@
     }
   }
 
+  /* Forced colours replace the hairline's fill with the page's own: it takes
+     the text colour, and the highlight while it is pointed at, focused or
+     placed. */
+  @media (forced-colors: active) {
+    .ds.data-table-resize-handle {
+      & > .strip::after {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      & > .strip:hover::after,
+      & > .strip:focus-visible::after,
+      &[data-mode="placing"] > .strip::after {
+        background-color: Highlight;
+      }
+    }
+  }
+
   .ds.data-table-header-cell {
     /* The containing block of the two overlays drawn below the heading: a
        refusal's reason, and the resize hint while the column's edge is
