@@ -261,6 +261,48 @@ describe("scripts take over the server's page", () => {
     },
   );
 
+  it("drops what was typed in the bar's Filters disclosure and not sent, where the filters part applies the same text", async () => {
+    installFakeClock("every");
+    const type = (form: ParentNode | null | undefined): void => {
+      const field = form?.querySelector<HTMLInputElement>(
+        "input[name=region__contains]",
+      );
+      if (field == null) throw new Error("expected the field of a region");
+      field.value = "east";
+    };
+    const query = "page=1&size=5";
+    const first = createAddress(query);
+    const { driver: bar } = mount(
+      [{ part: "QueryBar" }, ...PARTS],
+      query,
+      first,
+    );
+    const { disclosure } = openDisclosure();
+    type(disclosure);
+
+    bar.hydrate();
+    await bar.settle();
+
+    expect(disclosure.isConnected).toBe(false);
+    expect(first.read().get("region__contains")).toBeNull();
+    expect(bar.list("row")).toHaveLength(6);
+    bar.dispose();
+
+    const second = createAddress(query);
+    const { driver: filters } = mount(
+      [{ part: "Filters", primary: ["region"] }, ...PARTS],
+      query,
+      second,
+    );
+    type(document.querySelector("ds-data-views-filters")?.shadowRoot);
+
+    filters.hydrate();
+    await filters.settle();
+
+    expect(second.read().get("region__contains")).toBe("east");
+    filters.dispose();
+  });
+
   it("takes over the sort panel: its links become buttons under the focus", async () => {
     installFakeClock("every");
     const { driver } = mount(
