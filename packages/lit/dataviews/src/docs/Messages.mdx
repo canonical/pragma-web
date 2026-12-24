@@ -1,10 +1,7 @@
 import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
 import frenchSource from "../../../../runtime/dataviews/testing/examples/locales/fr.ts?raw";
+import spellPublicImports from "../storybook/spellPublicImports";
 import * as Stories from "./Messages.stories";
-
-{/* The record's source as an application writes it: the core by its name. */}
-export const spellPublicImports = (source) =>
-  source.replace(/"(?:\.\.\/)+src\/lib\/index\.js"/g, '"@canonical/dataviews-core"');
 
 <Meta title="Documentation/Messages and internationalization" tags={["experimental"]} />
 
