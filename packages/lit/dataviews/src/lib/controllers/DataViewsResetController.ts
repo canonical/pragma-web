@@ -13,8 +13,8 @@ declare class DataViewsResetController implements ReactiveController {
    * @param host - The element updated.
    * @param readStore - Reads the store, on every update: the whole store, as
    * the scope or a provider gives it. The reset follows addresses through the
-   * store itself, so a part of one or a copy of one is refused where it is
-   * written, and would throw if it ran.
+   * store itself. A part of one is refused where it is written. A copy of one,
+   * such as a spread makes, is not: it compiles, and throws when it runs.
    * @param readConfig - Reads what to reset, and where to land, on every
    * update; everything, to where the provider started, when left out or
    * undefined.
