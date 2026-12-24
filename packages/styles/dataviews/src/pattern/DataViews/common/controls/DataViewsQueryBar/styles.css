@@ -1,5 +1,19 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-query-bar.
+ * Parts  .search or .ds.query-input, a direct child: the field, or the
+ *        search around it, with a `form` as its direct child.
+ *        .line, a direct child in their place where there are quick
+ *        filters, with .search and .quick-filters as direct children.
+ *        .summary, .messages and .filters, direct children.
+ *        .ds.query-input, with its .field, its .ds.query-chips and its
+ *        .hidden-count, in the root.
+ * State  [data-hydrated] on the root, once scripts run.
+ */
+
 @layer ds.components.global {
   /* The query bar lays out its field; the field draws itself. Its width
      is the container the narrow form is queried against. The field takes

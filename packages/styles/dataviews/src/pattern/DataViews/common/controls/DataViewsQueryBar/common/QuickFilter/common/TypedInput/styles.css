@@ -1,5 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-quick-filter-typed.
+ * Parts  .field, a direct child, holding .label.
+ *        .error, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * One typed value of a quick filter's panel: its label above its input,

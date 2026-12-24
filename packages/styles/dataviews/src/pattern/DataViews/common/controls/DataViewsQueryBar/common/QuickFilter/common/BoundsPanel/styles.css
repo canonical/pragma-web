@@ -1,5 +1,13 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-quick-filter-bounds.
+ * Parts  .hint, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * The quick filter's bounds panel: the hint naming a number's units, then

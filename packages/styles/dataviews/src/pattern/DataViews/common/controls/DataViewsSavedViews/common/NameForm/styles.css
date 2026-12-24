@@ -1,5 +1,15 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-saved-views-name-form, a `dialog`.
+ * Parts  `form`, a direct child.
+ *        .ds.input.text, a direct child of the form: an `input`.
+ *        .error, a direct child of the form.
+ * State  :user-invalid on the input.
+ */
+
 @layer ds.components.global {
   /**
    * The name form: its controls in a row, its input as wide as its content,

@@ -1,5 +1,18 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.filter-options.
+ * Parts  .label, a direct child: the filter's name.
+ *        .options, a direct child: the list of words.
+ *        .word, in .options: an `a` or a `button` where it leads somewhere,
+ *        any other element where it does not.
+ *        .count, in a word.
+ *        .mark, in .label or a direct child of a word: the condition mark.
+ * State  [aria-current="true"] or [aria-pressed="true"] on a word.
+ */
+
 @layer ds.components.global {
   /**
    * FilterOptions styles

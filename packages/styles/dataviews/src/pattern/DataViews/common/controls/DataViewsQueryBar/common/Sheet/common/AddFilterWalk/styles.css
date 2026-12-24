@@ -1,5 +1,16 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-query-bar-add-filter-walk.
+ * Parts  .add, in the root, while closed.
+ *        .bar, in the root, holding .back and .step.
+ *        .typed, in the root, holding .input, an `input`, and .format.
+ *        .invalid and .commit, in the root.
+ * State  .open on the root; [aria-invalid="true"] on .input.
+ */
+
 @layer ds.components.global {
   /* "Add filter": the button, or, once open, Back and the step's name
      above the step's list or input, then Add. */

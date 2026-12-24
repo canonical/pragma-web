@@ -1,5 +1,13 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-filters-presence.
+ * Parts  .option, direct children, each with a `label` as a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * PresenceFilter styles

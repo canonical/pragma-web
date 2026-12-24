@@ -1,5 +1,13 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-filters-bound.
+ * Parts  .clear, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * BoundFilter styles

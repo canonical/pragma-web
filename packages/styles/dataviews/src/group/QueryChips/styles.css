@@ -1,5 +1,13 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-chips, a list.
+ * Parts  `li`, direct children, one around each chip.
+ * State  none.
+ */
+
 @layer ds.components.global {
   .ds.query-chips {
     /* 8 px, so a focused chip's ring, which reaches 5 px past it, never draws

@@ -1,5 +1,16 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-input-suggestions, a popover.
+ * Parts  [role="listbox"], in the root.
+ *        .option, in the listbox, holding .option-label and .option-hint.
+ *        .loading, .empty and .footer, in the root.
+ * State  :popover-open on the root; on an option, [aria-selected="true"],
+ *        [aria-disabled="true"], [data-current] and [data-group-start].
+ */
+
 @layer ds.components.global {
   /**
    * QueryInput's suggestions

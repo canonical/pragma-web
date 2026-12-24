@@ -1,5 +1,18 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-saved-views, a `fieldset`.
+ * Parts  .controls, a direct child, with .picker and .commands as direct
+ *        children.
+ *        .ds.input.select and .modified, direct children of .picker.
+ *        .ds.data-views-saved-views-confirm, a direct child: a `dialog`.
+ *        .notices, a direct child.
+ *        `p`, anywhere in the root.
+ * State  [open] on the confirm dialog.
+ */
+
 @layer ds.components.global {
   /**
    * SavedViews styles

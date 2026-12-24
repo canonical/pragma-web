@@ -1,5 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.button.data-views-query-bar-summary-button, a Button.
+ * Parts  .label, in the root: Button's own label.
+ *        .assistive, in the root.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /* Button's secondary face, its label and Badge spaced apart, at least a
      24 px target. */

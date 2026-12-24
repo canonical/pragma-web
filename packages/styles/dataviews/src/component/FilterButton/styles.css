@@ -1,5 +1,17 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.button.filter-button, a Button, directly followed by its panel.
+ * Parts  .label, in the root: Button's own label.
+ *        .mark, in the root: the condition mark.
+ *        .chevron, in the root, around the chevron's icon.
+ *        .ds.filter-button-panel, the root's next sibling: a popover.
+ * State  [aria-expanded="true"] on the root, or :popover-open on the panel
+ *        beside it, while the panel is open; :disabled on the root.
+ */
+
 @layer ds.components.global {
   /**
    * FilterButton styles

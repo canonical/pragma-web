@@ -1,5 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.condition-mark, an inline element with no content.
+ * Parts  none.
+ * State  [data-condition] on the root, one of "inclusion", "exclusion",
+ *        "match", "range" and "presence", picks the glyph.
+ */
+
 @layer ds.components.global {
   /**
    * A Condition's mark: a square of the text colour, cut to the value's

@@ -1,5 +1,13 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-table-action-bar, with .contrasted: a `fieldset`.
+ * Parts  .indicator, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * ActionBar styles

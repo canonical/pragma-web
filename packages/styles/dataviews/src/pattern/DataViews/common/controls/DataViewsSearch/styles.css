@@ -1,5 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-search, a `form`.
+ * Parts  .input, a direct child: an `input`.
+ *        .submit, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * Search styles

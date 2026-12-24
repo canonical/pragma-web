@@ -1,5 +1,19 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-chip.
+ * Parts  .body, a direct child, holding the segments and the entry as
+ *        direct children.
+ *        .assistive, anywhere in the root.
+ *        .remove, a direct child after .body: an `a` or a `button`.
+ * State  .joined on the root; [data-disabled] on the root; :disabled on a
+ *        button .remove; [data-invalid] on a direct child of .body; a
+ *        .ds.query-chip-entry as a direct child of .body, while a part is
+ *        edited.
+ */
+
 @layer ds.components.global {
   /* The component tokens are read with their defaults, so a theme or an
      application can set any of them on the chip or any container. */

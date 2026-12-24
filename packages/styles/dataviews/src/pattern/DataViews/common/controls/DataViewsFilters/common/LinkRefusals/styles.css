@@ -1,5 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-filters-link-refusals.
+ * Parts  .list, a direct child, with an `li` for each refusal as direct
+ *        children.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * The refused clauses of a followed link: each reason, then its Clear.

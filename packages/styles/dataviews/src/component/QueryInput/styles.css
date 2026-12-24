@@ -1,5 +1,20 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-input.
+ * Parts  .field, a direct child.
+ *        .search-icon, in the field.
+ *        .content, in the field, with a .ds.query-chips list and the
+ *        .ds.query-input-entry as direct children.
+ *        .hidden-count, in the field.
+ *        .clear, in the field: a Button, or a link with Button's classes.
+ *        .assistive, in the root.
+ * State  [data-disabled] and [data-overflowing] on the root;
+ *        [data-clipped] on an `li` of the chips' list.
+ */
+
 @layer ds.components.global {
   /**
    * QueryInput styles

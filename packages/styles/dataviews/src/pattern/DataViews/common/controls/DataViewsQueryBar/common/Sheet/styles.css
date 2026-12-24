@@ -1,5 +1,18 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-query-bar-sheet, a `dialog`.
+ * Parts  .frame, a direct child, with .header, .body and .footer as direct
+ *        children.
+ *        .title and a .ds.button, direct children of .header.
+ *        .chips and .filters, direct children of .body; .submit, a direct
+ *        child of .filters; checkboxes and radios, anywhere in .filters.
+ *        .results, a direct child of .footer.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /* The narrow form: a modal dialog filling the viewport, its frame on the
      modal surface, its title and close button above a body that scrolls, and

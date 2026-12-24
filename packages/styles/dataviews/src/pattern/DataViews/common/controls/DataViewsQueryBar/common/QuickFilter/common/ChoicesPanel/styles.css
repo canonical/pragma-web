@@ -1,5 +1,17 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-quick-filter-choices, a `fieldset`.
+ * Parts  .legend, a direct child.
+ *        .search, a direct child, its input its last child.
+ *        .options, a direct child, holding .status and each .option.
+ *        .count, in an option.
+ *        .switch, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * The quick filter's choices panel, a group under the set's phrase: the

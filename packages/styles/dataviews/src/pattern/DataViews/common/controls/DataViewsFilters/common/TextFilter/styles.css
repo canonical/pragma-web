@@ -1,5 +1,14 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-filters-text.
+ * Parts  .operator, a direct child: a `select`.
+ *        .clear, a direct child.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * TextFilter styles

@@ -1,5 +1,15 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-query-bar-step-listbox, a list.
+ * Parts  .option, in the root, holding .mark, .label and .hint.
+ *        .empty, the root's next sibling.
+ * State  on an option, [aria-selected="true"], [aria-disabled="true"] and
+ *        [data-current].
+ */
+
 @layer ds.components.global {
   /* One step of "Add filter": full-width rows, each a target well over
      24 px, the focused one ringed, a chosen one filled and bold. */

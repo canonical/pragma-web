@@ -1,5 +1,15 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.data-views-quick-filter-presence, a `fieldset` where it holds
+ *        choices.
+ * Parts  .legend, a direct child.
+ *        .option, direct children.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * The quick filter's presence panel: three radios in a column, each label

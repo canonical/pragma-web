@@ -1,5 +1,15 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-chip-entry, a direct child of the chip's .body.
+ * Parts  .input, a direct child: an `input`.
+ *        .template, a direct child, holding .typed as a direct child.
+ *        .suffix, a direct child.
+ * State  [data-invalid] on the root; :disabled and :focus-visible on .input.
+ */
+
 @layer ds.components.global {
   /* Its tokens are the chip's, set on .ds.query-chip. */
   /* The input and its format template share one grid cell, so the part is

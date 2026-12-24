@@ -1,5 +1,13 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-input-entry, an `input`.
+ * Parts  none.
+ * State  none.
+ */
+
 @layer ds.components.global {
   /**
    * QueryInput's own entry; a chip's entry styles itself.

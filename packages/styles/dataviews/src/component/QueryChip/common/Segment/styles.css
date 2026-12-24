@@ -1,5 +1,18 @@
 /* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
 
+/*
+ * The markup this stylesheet expects.
+ *
+ * Root   .ds.query-chip-segment, a direct child of the chip's .body: a
+ *        `button` where it acts, any other element where it does not.
+ * Parts  .text, a direct child.
+ *        .glyph, a direct child.
+ * State  [data-condition] on the root, one of "inclusion", "exclusion",
+ *        "match", "range" and "presence"; [data-invalid] on the root;
+ *        :disabled on a button root, [data-disabled] on any other;
+ *        [data-fault] on .glyph.
+ */
+
 @layer ds.components.global {
   /* Its tokens are the chip's, set on .ds.query-chip for each unity. A
      chip-wide state, such as selected, reaches it through
