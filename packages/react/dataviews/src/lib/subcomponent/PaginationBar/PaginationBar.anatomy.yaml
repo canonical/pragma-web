@@ -108,8 +108,9 @@
 #   - `spacing.internal.inline.start` and `.end` bind one side's inset: a
 #     level below the documented keys, valid under the open key pattern.
 #   - The groups wrap onto two lines when the bar is too narrow for both,
-#     and each group's own parts and the summary's words wrap when it is too
-#     narrow for one group; the DSL has no wrapping key.
+#     each group's own parts and the summary's words wrap when it is too
+#     narrow for one group, and a form's label, select and submit control
+#     wrap when it is too narrow for one form; the DSL has no wrapping key.
 #   - Conditional display is deferred in the DSL. The submit controls show
 #     until the page hydrates, and the `.scripted` page controls only once
 #     scripting is enabled.
