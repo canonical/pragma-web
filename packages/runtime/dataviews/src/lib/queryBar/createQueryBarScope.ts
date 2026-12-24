@@ -1,7 +1,7 @@
 import { assertInvariant } from "../assertion/index.js";
 import { findContradictions } from "../clauses/index.js";
 import { type BindingContext, createScope } from "../machine/index.js";
-import { readProviderHost } from "../provider/index.js";
+import { readAnyProviderHost } from "../provider/index.js";
 import { listOfferedOperators } from "../source/index.js";
 import type { QueryBarConfig, QueryBarPreset, QueryBarScope } from "./types.js";
 
@@ -29,7 +29,7 @@ export default function createQueryBarScope(
 
   return {
     ...scope,
-    host: readProviderHost(provider),
+    host: readAnyProviderHost(provider),
     readPresets: (field) => presets?.[field] ?? NO_PRESETS,
     listOffered: (field) =>
       listOfferedOperators(

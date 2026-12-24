@@ -9,7 +9,7 @@ import {
 } from "../machine/index.js";
 import {
   hasDestinations,
-  readProviderHost,
+  readAnyProviderHost,
   watchDestinations,
 } from "../provider/index.js";
 import type { PredicateOperator, Slice } from "../query/index.js";
@@ -62,7 +62,7 @@ export default function createFilters(
   const { group, schema, capabilities } = scope;
   const result = provider.store.result.state;
   const { navigation, clearRefused, spellRefusedHref } =
-    readProviderHost(provider);
+    readAnyProviderHost(provider);
   const hasHref = hasDestinations(provider);
   const readPrimary = (
     fields: readonly string[] = [],

@@ -6,7 +6,7 @@ import {
 } from "../observable/index.js";
 import {
   type AnyDataViewsProvider,
-  readProviderHost,
+  readAnyProviderHost,
 } from "../provider/index.js";
 import {
   addressPredicate,
@@ -98,7 +98,7 @@ export default function createFilterInputs<
     readonly collection: { readonly schema: Schema<TFields> };
   };
 }): FilterInputs<TFields> {
-  const host = readProviderHost(provider);
+  const host = readAnyProviderHost(provider);
   const { schema } = host.collection;
   // Whatever one edit or one move of the query changes is told of once.
   const batch = createBatch();

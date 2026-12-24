@@ -1,5 +1,5 @@
 import type { Applicability } from "../rows/index.js";
-import readProviderHost from "./readProviderHost.js";
+import readAnyProviderHost from "./readAnyProviderHost.js";
 import type { AnyDataViewsProvider } from "./types.js";
 
 /**
@@ -23,5 +23,5 @@ export default function readApplicability(
   field: string,
   row: object,
 ): Applicability {
-  return readProviderHost(provider).readApplicability(field, row);
+  return readAnyProviderHost(provider).readApplicability(field, row);
 }

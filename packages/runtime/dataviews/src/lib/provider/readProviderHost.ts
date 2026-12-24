@@ -3,18 +3,12 @@ import type { SchemaFieldDefinition } from "../schema/index.js";
 import type { DataViewsStore } from "../store/index.js";
 import readProviderRegistry from "./readProviderRegistry.js";
 import readStoreRegistry from "./readStoreRegistry.js";
-import type {
-  AnyDataViewsProvider,
-  AnyProviderHost,
-  DataViewsProvider,
-  ProviderHost,
-} from "./types.js";
+import type { DataViewsProvider, ProviderHost } from "./types.js";
 
 /**
- * The internal host of a provider, or of its store, for the core and for
- * tests. A provider held over any collection answers with the host less what
- * only its own types can say of a record. Throws for anything this package's provider factory did
- * not build.
+ * The internal host of a provider, or of its store, in the provider's own
+ * types: for its ports and for tests. Throws for anything this package's
+ * provider factory did not build.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move before the first release.
@@ -24,11 +18,7 @@ export default function readProviderHost<
   TRow extends object = RowRecord,
 >(
   owner: DataViewsProvider<TFields, TRow> | DataViewsStore<TRow>,
-): ProviderHost<TFields, TRow>;
-export default function readProviderHost(
-  owner: AnyDataViewsProvider | DataViewsStore<object>,
-): AnyProviderHost;
-export default function readProviderHost(owner: object): unknown {
+): ProviderHost<TFields, TRow> {
   const host =
     readProviderRegistry().get(owner) ?? readStoreRegistry().get(owner);
   if (host === undefined) {
@@ -37,5 +27,5 @@ export default function readProviderHost(owner: object): unknown {
     );
   }
   // Registered with the provider's own type, and read back at it.
-  return host;
+  return host as ProviderHost<TFields, TRow>;
 }

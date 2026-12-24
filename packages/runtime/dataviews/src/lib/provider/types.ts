@@ -401,17 +401,6 @@ export type ProviderHost<
   readonly readRecordType: (id: string) => string | null;
 };
 
-/**
- * The host of a provider over any collection, as a machine reads it: less
- * what only the provider's own types can say of a record. Applicability
- * stays, since it reads a row's type name and nothing else of it.
- */
-export type AnyProviderHost = Omit<
-  ProviderHost<readonly SchemaFieldDefinition[], object>,
-  "collection" | "complete"
-> &
-  Pick<AnyDataViewsProvider, "collection">;
-
 /** Configuration of one collection's record typing. */
 export type RecordTypingConfig<
   TFields extends readonly SchemaFieldDefinition[],

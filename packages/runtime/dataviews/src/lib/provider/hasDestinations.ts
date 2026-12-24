@@ -1,4 +1,4 @@
-import readProviderHost from "./readProviderHost.js";
+import readAnyProviderHost from "./readAnyProviderHost.js";
 import type { AnyDataViewsProvider } from "./types.js";
 
 /**
@@ -14,5 +14,5 @@ import type { AnyDataViewsProvider } from "./types.js";
 export default function hasDestinations(
   provider: AnyDataViewsProvider,
 ): boolean {
-  return readProviderHost(provider).navigation.spellHref !== undefined;
+  return readAnyProviderHost(provider).navigation.spellHref !== undefined;
 }

@@ -3,6 +3,7 @@ export { default as createRecordTyping } from "./createRecordTyping.js";
 export { default as hasDestinations } from "./hasDestinations.js";
 export { default as isDataViewsProvider } from "./isDataViewsProvider.js";
 export { default as narrowProvider } from "./narrowProvider.js";
+export { default as readAnyProviderHost } from "./readAnyProviderHost.js";
 export { default as readApplicability } from "./readApplicability.js";
 export { default as readProviderHost } from "./readProviderHost.js";
 export { default as runSource } from "./runSource.js";
