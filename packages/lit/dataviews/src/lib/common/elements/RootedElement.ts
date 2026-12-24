@@ -9,12 +9,16 @@ import ServerDrawnElement from "./ServerDrawnElement.js";
  * waits, drawing nothing and leaving a server's markup as it is.
  *
  * Where scripts take over a server's page, the first drawing is the
- * server's, and only then is anything observed.
+ * server's, and only then is anything observed: once every element of the
+ * page that is taking over has drawn, since a provider observed spells
+ * other links than the server's.
  */
 export default class RootedElement extends ServerDrawnElement {
   private readonly inherited = new RootController(this, () => this.isOwnRoot);
   private observed: RootValue | undefined;
   private releases: readonly (() => void)[] = [];
+  /** Gives up the wait for the page's take-over, while the part waits. */
+  private stopWaiting: (() => void) | undefined;
   /** What has the focus as a drawing starts, which may move or replace it. */
   private focused:
     | { readonly element: HTMLElement; readonly control: string | undefined }
@@ -76,7 +80,11 @@ export default class RootedElement extends ServerDrawnElement {
   }
 
   protected override updated(changed: PropertyValues): void {
-    this.observe();
+    this.stopWaiting?.();
+    this.stopWaiting = RootedElement.takeOver.wait(() => {
+      this.stopWaiting = undefined;
+      this.observe();
+    });
     this.keepFocus();
     super.updated(changed);
   }
@@ -128,6 +136,8 @@ export default class RootedElement extends ServerDrawnElement {
   }
 
   private release(): void {
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
     for (const stop of this.releases) {
       stop();
     }

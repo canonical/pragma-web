@@ -95,7 +95,7 @@ A server's element has its markup and none of its properties: a provider, a tabl
 
 - Or the page sets the properties itself, element by element, and removes the attribute where the server wrote one.
 
-Either way the order between elements is free. An element whose provider, or whose table's `columns`, has not arrived waits: it draws nothing, hydrates nothing and leaves the server's markup as it is, and takes over as the property is set. A part inside a `ds-data-views` waits the same way for the root's provider. The first drawing must be the server's, so hand over the very provider state the server rendered from: the same address, and rows the source already holds.
+Either way the order between elements is free. Elements started in the same task take the page over together: the provider is observed, which rewrites an address that carries a table's arrangement, only once each of them has drawn as the server did. An element whose provider, or whose table's `columns`, has not arrived waits: it draws nothing, hydrates nothing and leaves the server's markup as it is, and takes over as the property is set. A part inside a `ds-data-views` waits the same way for the root's provider. The first drawing must be the server's, so hand over the very provider state the server rendered from: the same address, and rows the source already holds.
 
 ## In the sources
 

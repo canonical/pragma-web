@@ -5,6 +5,10 @@ import DataViewsElement from "./DataViewsElement.js";
  * An element a server may have drawn: when scripts take over a server's
  * page its first drawing is the server's, and only the next one is the
  * scripts' own.
+ *
+ * The elements of a page take it over together: each is counted from the
+ * moment it starts until its first drawing is done, and what must follow
+ * the server's page waits in `takeOver` for the last of them.
  */
 export default class ServerDrawnElement extends DataViewsElement {
   /**
@@ -15,6 +19,22 @@ export default class ServerDrawnElement extends DataViewsElement {
 
   private placed = false;
 
+  /** Ends the wait for this element's first drawing, while it is counted. */
+  private letGo: (() => void) | undefined;
+
+  constructor() {
+    super();
+    // Lit starts an element held back by `defer-hydration` past every
+    // `connectedCallback` but its own: a controller hears each start.
+    this.addController({
+      hostConnected: () => {
+        if (!this.scripted && !this.hasUpdated) {
+          this.letGo ??= DataViewsElement.takeOver.hold();
+        }
+      },
+    });
+  }
+
   override connectedCallback(): void {
     if (!this.placed) {
       this.placed = true;
@@ -23,6 +43,26 @@ export default class ServerDrawnElement extends DataViewsElement {
       this.scripted = this.shadowRoot === null;
     }
     super.connectedCallback();
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.endTakeOver();
+  }
+
+  /** The first update ends the wait, whether it drew or had nothing to. */
+  override performUpdate(): void {
+    try {
+      super.performUpdate();
+    } finally {
+      this.endTakeOver();
+    }
+  }
+
+  private endTakeOver(): void {
+    const { letGo } = this;
+    this.letGo = undefined;
+    letGo?.();
   }
 
   protected override updated(_changed: PropertyValues): void {

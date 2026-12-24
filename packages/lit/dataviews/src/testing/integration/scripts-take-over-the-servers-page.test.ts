@@ -1,6 +1,8 @@
 import {
   createDataViewsProvider,
+  createMemoryNavigation,
   createSavedViews,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import {
   createAddressedNavigation,
@@ -25,14 +27,29 @@ const PARTS: PageSetup["parts"] = [
   { part: "Pagination" },
 ];
 
+/** An address at `/machines` that starts on parameters of its own. */
+const createAddress = (params: string): NavigationAdapter => {
+  const memory = createMemoryNavigation({ params });
+  return {
+    read: memory.read,
+    navigate: memory.navigate,
+    subscribe: memory.subscribe,
+    spellHref: (spelled) => `/machines?${spelled}`,
+  };
+};
+
 /** A server's page over a source that already holds its first page. */
-const mount = (parts: PageSetup["parts"] = PARTS, query = "page=1&size=5") => {
+const mount = (
+  parts: PageSetup["parts"] = PARTS,
+  query = "page=1&size=5",
+  navigation = createAddressedNavigation(),
+) => {
   const source = createMachineSource();
   const execute = vi.fn(source.execute);
   const provider = createDataViewsProvider({
     collection: machineCollection,
     source: { ...source, execute },
-    navigation: createAddressedNavigation(),
+    navigation,
     views: createSavedViews(createStandInViewStore()),
     initialState: { query },
   });
@@ -305,6 +322,56 @@ describe("scripts take over the server's page", () => {
       "13",
     );
     expect(row?.getAttribute("aria-rowindex")).toBe("2");
+    driver.dispose();
+  });
+
+  it("takes over a page whose address carries a table's arrangement, which leaves the address only then", async () => {
+    installFakeClock("every");
+    const query = "page=1&size=5";
+    const address = createAddress(`${query}&table.machines.hidden=status`);
+    const { driver } = mount(
+      [
+        { part: "Search" },
+        { part: "Filters", primary: ["status"] },
+        {
+          part: "Table",
+          id: "machines",
+          label: "Machines",
+          settings: true,
+          columns: [{ field: "name", rowHeader: true }, { field: "status" }],
+        },
+        { part: "Pagination" },
+      ],
+      query,
+      address,
+    );
+    const listCarried = (): (string | undefined)[] =>
+      ["search", "filters", "pagination"]
+        .flatMap((part) => [
+          ...(document
+            .querySelector(`ds-data-views-${part}`)
+            ?.shadowRoot?.querySelectorAll<HTMLInputElement>(
+              "input[type=hidden][name^='table.']",
+            ) ?? []),
+        ])
+        .map((field) => field.closest("form")?.className);
+    const carried = listCarried();
+    expect(carried.length).toBeGreaterThanOrEqual(3);
+    expect(driver.list("columnheader").map(({ name }) => name)).toEqual([
+      "Host",
+      "",
+    ]);
+
+    // Each part draws once as the server did: over the server's address.
+    driver.hydrate();
+    await driver.settle();
+
+    expect(address.read().toString()).toBe(query);
+    expect(listCarried()).toEqual([]);
+    expect(driver.list("columnheader").map(({ name }) => name)).toEqual([
+      "Host",
+      "",
+    ]);
     driver.dispose();
   });
 
