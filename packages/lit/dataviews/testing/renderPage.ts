@@ -1,0 +1,125 @@
+import type {
+  RowRecord,
+  SchemaFieldDefinition,
+} from "@canonical/dataviews-core";
+import type { Scenario } from "@canonical/dataviews-core/testing";
+import { html, nothing, type TemplateResult } from "lit";
+import "../src/lib/elements/DataViews/index.js";
+import "../src/lib/elements/DataViewsPagination/index.js";
+import "../src/lib/elements/DataViewsTable/index.js";
+import { createColumns } from "../src/index.js";
+
+/** The page a scenario asks for. */
+export type PageSetup = Parameters<Parameters<Scenario["run"]>[0]>[0];
+
+type Part = PageSetup["parts"][number];
+type Declare = typeof createColumns<
+  readonly SchemaFieldDefinition[],
+  RowRecord
+>;
+type Columns = Parameters<Declare>[0];
+
+/** The tag that draws each part a scenario names. */
+const TAGS: Readonly<Record<string, string>> = {
+  ActionBar: "ds-data-views-action-bar",
+  Filters: "ds-data-views-filters",
+  Pagination: "ds-data-views-pagination",
+  QueryBar: "ds-data-views-query-bar",
+  SavedViews: "ds-data-views-saved-views",
+  Search: "ds-data-views-search",
+  SortPanel: "ds-data-views-sort-panel",
+  Table: "ds-data-views-table",
+};
+
+const SETTINGS_TAG = "ds-data-table-settings-menu";
+
+/** The name of the error a page throws for an element no entry registers. */
+export const NOT_DRAWN = "NotDrawnError";
+
+/**
+ * @throws A marked error, for a tag whose element is not drawn yet: its entry
+ * registers nothing, so a page that asks for it cannot be mounted.
+ */
+const assertDrawn = (tag: string): void => {
+  if (customElements.get(tag) === undefined) {
+    const error = new Error(`<${tag}> is not drawn yet`);
+    error.name = NOT_DRAWN;
+    throw error;
+  }
+};
+
+/** One list for each table: a table takes no list but `createColumns`'. */
+const declared = new WeakMap<object, ReturnType<Declare>>();
+
+const declareColumns = (
+  columns: Columns["columns"],
+  collection: Columns["collection"],
+): ReturnType<Declare> => {
+  const held = declared.get(columns);
+  if (held !== undefined) {
+    return held;
+  }
+  const made = createColumns({ collection, columns });
+  declared.set(columns, made);
+  return made;
+};
+
+const renderPart = (
+  part: Part,
+  root: PageSetup["provider"],
+): TemplateResult => {
+  const tag = TAGS[String(part.part)];
+  if (tag === undefined) {
+    throw new Error(`no part ${String(part.part)} in Lit`);
+  }
+  assertDrawn(tag);
+  switch (part.part) {
+    case "Table": {
+      // The one place where a scenario's data becomes a table's properties.
+      const { columns, id, label, provider, selectable, settings } = part as {
+        readonly columns?: Columns["columns"];
+        readonly id?: string;
+        readonly label?: string;
+        readonly provider?: PageSetup["provider"];
+        readonly selectable?: boolean;
+        readonly settings?: boolean;
+      };
+      if (settings === true) {
+        assertDrawn(SETTINGS_TAG);
+      }
+      return html`<ds-data-views-table
+        id=${id ?? nothing}
+        label=${label ?? nothing}
+        ?selectable=${selectable === true}
+        ?settings=${settings === true}
+        .provider=${provider}
+        .columns=${
+          columns === undefined
+            ? undefined
+            : declareColumns(columns, (provider ?? root).collection)
+        }
+      ></ds-data-views-table>`;
+    }
+    default:
+      return html`<ds-data-views-pagination></ds-data-views-pagination>`;
+  }
+};
+
+/**
+ * Draw the page a scenario asks for, as a server and a browser both draw it:
+ * one root over the scenario's provider, and its parts in order.
+ *
+ * @param setup - The provider, the parts and the messages.
+ * @returns The page.
+ * @throws An error named `NOT_DRAWN` where the page asks for an element that
+ * is not drawn yet.
+ */
+export default function renderPage({
+  provider,
+  parts,
+  messages,
+}: PageSetup): TemplateResult {
+  return html`<ds-data-views .provider=${provider} .messages=${messages}
+    >${parts.map((part) => renderPart(part, provider))}</ds-data-views
+  >`;
+}

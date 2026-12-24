@@ -1,0 +1,110 @@
+import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createAddressedNavigation,
+  createMachineSource,
+  installFakeClock,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { mountScenario, type PageSetup } from "../../../testing/index.js";
+
+/** The parts of the page: a sortable, selectable table and its pagination. */
+const PARTS: PageSetup["parts"] = [
+  {
+    part: "Table",
+    label: "Machines",
+    selectable: true,
+    columns: [{ field: "name", sortable: true }, { field: "status" }],
+  },
+  { part: "Pagination" },
+];
+
+/** A server's page over a source that already holds its first page. */
+const mount = () => {
+  const source = createMachineSource();
+  const execute = vi.fn(source.execute);
+  const provider = createDataViewsProvider({
+    collection: machineCollection,
+    source: { ...source, execute },
+    navigation: createAddressedNavigation(),
+    initialState: { query: "page=1&size=5" },
+  });
+  const driver = mountScenario({
+    // A scenario's page takes a provider over any records: this one's are
+    // machines, which the page reads through the provider alone.
+    provider: provider as unknown as PageSetup["provider"],
+    parts: PARTS,
+    messages: {},
+    scripts: false,
+  });
+  const table = document.querySelector("ds-data-views-table")?.shadowRoot;
+  if (table == null) throw new Error("expected the server's table");
+  return { driver, execute, table };
+};
+
+describe("scripts take over the server's page", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("draws what the server drew, and asks the source for nothing a second time", async () => {
+    installFakeClock("every");
+    const { driver, execute, table } = mount();
+    const row = table.querySelector("tbody tr");
+    expect(driver.list("row")).toHaveLength(6);
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(table.querySelector("tbody tr")).toBe(row);
+    expect(driver.list("row")).toHaveLength(6);
+    // The server asked nothing: it read what the source held. The first
+    // observer starts the source, once, for the root and both its parts.
+    expect(execute).toHaveBeenCalledTimes(1);
+    driver.dispose();
+  });
+
+  it("gives way from links to buttons, and enables what waited for scripts", async () => {
+    installFakeClock("every");
+    const { driver } = mount();
+    expect(driver.list("link").map(({ name }) => name)).toContain("Host");
+    expect(driver.list("checkbox").every(({ disabled }) => disabled)).toBe(
+      true,
+    );
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.list("button").map(({ name }) => name)).toContain("Host");
+    expect(driver.list("checkbox").some(({ disabled }) => disabled)).toBe(
+      false,
+    );
+    // The pagination keeps its links.
+    expect(driver.list("link").map(({ name }) => name)).toContain("Next page");
+    driver.dispose();
+  });
+
+  it("keeps the focus on a sort link that becomes a button", async () => {
+    installFakeClock("every");
+    const { driver } = mount();
+    driver.focus({ role: "link", name: "Host" });
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject({ role: "button", name: "Host" });
+    driver.dispose();
+  });
+
+  it("refuses a server's page that differs from its first drawing, in an attribute too", () => {
+    installFakeClock("every");
+    const { driver, table } = mount();
+
+    table.querySelector("a.sort")?.setAttribute("href", "/elsewhere");
+
+    expect(() => driver.hydrate()).toThrow(
+      "<ds-data-views-table> draws another page than the server sent",
+    );
+    driver.dispose();
+  });
+});

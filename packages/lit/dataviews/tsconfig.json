@@ -7,12 +7,24 @@
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    // The examples import the package by its name, as an application does:
+    // the name is read from the sources, so `check` needs no build first.
+    "paths": {
+      "@canonical/dataviews-lit": ["./src/index.ts"],
+      "@canonical/dataviews-lit/server": ["./src/lib/server/index.ts"],
+      "@canonical/dataviews-lit/virtualization": [
+        "./src/lib/virtualization/index.ts"
+      ],
+      "@canonical/dataviews-lit/*": ["./src/lib/elements/*/index.ts"]
+    }
   },
   "include": [
     "src/**/*.ts",
     "testing/**/*.ts",
     ".storybook/*.ts",
+    "css.d.ts",
+    "vite.config.ts",
     "vitest.config.ts"
   ],
   "exclude": ["src/examples/unregistered"]

@@ -1,0 +1,10 @@
+/*
+ * What a page that uses the elements loads. A token declared on `:root`
+ * matches nothing inside a shadow root: each element inherits it from the
+ * page. So the page loads the design system's tokens, and the sheets of the
+ * design-system parts the elements draw, which declare their own on `:root`.
+ */
+@import url("@canonical/styles");
+@import url("@canonical/styles-ds-global/component/Button/styles.css");
+@import url("@canonical/styles-ds-global/component/Icon/styles.css");
+@import url("@canonical/styles-ds-global-form/frame.css");

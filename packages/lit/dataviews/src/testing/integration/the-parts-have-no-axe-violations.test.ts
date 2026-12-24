@@ -1,0 +1,93 @@
+import {
+  createAddressedNavigation,
+  createEmptySource,
+  installPopoverStandIn,
+  machineCollection,
+} from "@canonical/dataviews-core/testing";
+import { html } from "lit";
+import { afterAll, beforeAll, describe, it } from "vitest";
+import {
+  createStoryProvider,
+  drawPage,
+  expectNoAxeViolations,
+  flushUpdates,
+} from "../../../testing/index.js";
+import { createColumns } from "../../index.js";
+import "../../lib/elements/DataViews/index.js";
+import "../../lib/elements/DataViewsPagination/index.js";
+import "../../lib/elements/DataViewsTable/index.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host", sortable: true, rowHeader: true },
+    { field: "status", sortable: true, resizable: true },
+    { field: "owner" },
+  ],
+});
+
+describe("the parts have no axe violations", () => {
+  let uninstall: () => void;
+  beforeAll(() => {
+    uninstall = installPopoverStandIn();
+  });
+  afterAll(() => uninstall());
+
+  it("draws an accessible root, table and pagination, sorted and partly selected", async () => {
+    const provider = createStoryProvider({
+      query: "sort=name__asc&page=2&size=5",
+      prepare: ({ store }) => store.selection.add(["m-06"]),
+    });
+
+    const page = drawPage(
+      html`<ds-data-views .provider=${provider}
+        ><ds-data-views-table
+          label="Machines"
+          selectable
+          .columns=${columns}
+        ></ds-data-views-table
+        ><ds-data-views-pagination></ds-data-views-pagination
+      ></ds-data-views>`,
+    );
+
+    await expectNoAxeViolations(page);
+  });
+
+  it("stays accessible with a heading's menu open", async () => {
+    const page = drawPage(
+      html`<ds-data-views-table
+        label="Machines"
+        .provider=${createStoryProvider()}
+        .columns=${columns}
+      ></ds-data-views-table>`,
+    );
+    page
+      .querySelector("ds-data-views-table")
+      ?.shadowRoot?.querySelector<HTMLElement>(".ds.data-table-header-menu")
+      ?.click();
+    await Promise.resolve();
+    flushUpdates(page);
+
+    await expectNoAxeViolations(page);
+  });
+
+  it("stays accessible with no rows, and over an address", async () => {
+    const provider = createStoryProvider({
+      source: createEmptySource,
+      navigation: createAddressedNavigation(),
+    });
+
+    const page = drawPage(
+      html`<ds-data-views-table
+          label="Machines"
+          .provider=${provider}
+          .columns=${columns}
+        ></ds-data-views-table
+        ><ds-data-views-pagination
+          .provider=${provider}
+        ></ds-data-views-pagination>`,
+    );
+
+    await expectNoAxeViolations(page);
+  });
+});

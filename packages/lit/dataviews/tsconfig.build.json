@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationDir": "dist/types",
+    "declarationMap": true
+  },
+  "include": ["src/**/*.ts", "css.d.ts"],
+  "exclude": [
+    "src/examples",
+    "src/storybook",
+    "src/testing",
+    "src/**/*.server.ts",
+    "src/**/*.test.ts",
+    "src/**/*.stories.ts"
+  ]
+}

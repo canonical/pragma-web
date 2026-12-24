@@ -3,6 +3,7 @@ import type {
   RowRecord,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
+import { declareColumns } from "@canonical/dataviews-core/bindings";
 import type { DeclaredColumns, TypedColumn } from "./types.js";
 
 /**
@@ -21,12 +22,20 @@ import type { DeclaredColumns, TypedColumn } from "./types.js";
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
  */
-declare function createColumns<
+export default function createColumns<
   const TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
->(config: {
+>({
+  collection,
+  columns,
+}: {
   readonly collection: Collection<TFields, TRow>;
   readonly columns: readonly TypedColumn<TFields, TRow>[];
-}): DeclaredColumns<TRow>;
-
-export default createColumns;
+}): DeclaredColumns<TRow> {
+  // The brand is the core's word that it checked the list: only this call
+  // gives it, so the cast says what the core has just done.
+  return declareColumns(
+    collection,
+    columns,
+  ) as unknown as DeclaredColumns<TRow>;
+}

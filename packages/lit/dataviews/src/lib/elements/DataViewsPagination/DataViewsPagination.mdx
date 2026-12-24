@@ -1,0 +1,80 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as Stories from "./DataViewsPagination.stories";
+
+<Meta of={Stories} name="Usage" />
+
+# ds-data-views-pagination
+
+`ds-data-views-pagination` is the bar beneath a collection's rows: the page size, the summary, the page select and four page controls. Inside a `ds-data-views` root it pages the root's provider. Given a `provider`, it pages that one and takes its own `messages` and `labels`. With neither it draws nothing and says so once in the console; on a server it throws. What the bar shows, and when, is on the **subcomponents / PaginationBar / Recipes** page.
+
+## In a composition
+
+The element takes presentation choices, a name and the page sizes, and never a second copy of the window the provider owns. Moving it means moving the element: it can sit anywhere inside the root. The root observes the provider for as long as it is connected, and that is what starts the source; the parts inside it read what the provider holds.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+// An element is registered, and its tag typed, by importing its entry.
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsPagination";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { machineCollection, machines } from "./machines.js";
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name" },
+    { field: "status" },
+    { field: "owner" },
+  ],
+});
+
+// Built once: the root observes it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    searchFields: ["name", "owner"],
+  }),
+  initialState: { query: "page=1&size=5" },
+});
+
+export const page = html`<ds-data-views .provider=${provider}>
+  <ds-data-views-table .columns=${columns} label="Machines"></ds-data-views-table>
+  <ds-data-views-pagination
+    label="Machines pagination"
+    .sizes=${[5, 10, 25]}
+  ></ds-data-views-pagination>
+</ds-data-views>`;
+```
+
+<Canvas of={Stories.InAComposition} sourceState="none" />
+
+## A filtered total
+
+The summary and the page total describe the current query. Filter the collection and both follow the source's new count; while the new count is on its way, they say nothing rather than repeat the old one. A query the collection should open on is in the provider's `initialState`: the story below starts on failed machines only.
+
+```ts
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { machineCollection, machines } from "./machines.js";
+
+const provider = createDataViewsProvider({
+  collection: machineCollection,
+  source: createArraySource({
+    rows: machines,
+    collection: machineCollection,
+    searchFields: ["name", "owner"],
+  }),
+  initialState: { query: "status=failed&size=5" },
+});
+```
+
+<Canvas of={Stories.AFilteredTotal} sourceState="none" />

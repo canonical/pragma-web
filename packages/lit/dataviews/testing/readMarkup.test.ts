@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import readMarkup from "./readMarkup.js";
+
+const parse = (markup: string): HTMLElement => {
+  const container = document.createElement("div");
+  container.innerHTML = markup;
+  return container;
+};
+
+describe("readMarkup", () => {
+  it("spells elements, their attributes in one order, and their text, without comments or styles", () => {
+    expect(
+      readMarkup(
+        parse(
+          '<style>p{}</style><p id="a" class="b"><!--mark-->Hello<b>you</b></p>',
+        ),
+      ),
+    ).toBe('<p class="b" id="a">\n  "Hello"\n  <b>\n    "you"');
+  });
+
+  it("spells a control by what it shows, as a property or as an attribute", () => {
+    const set = parse('<input type="checkbox">');
+    const box = set.querySelector("input");
+    if (box !== null) box.checked = true;
+
+    expect(readMarkup(set)).toBe(
+      readMarkup(parse('<input type="checkbox" checked>')),
+    );
+  });
+
+  it("reads through a shadow root, and tells two pages apart by one attribute", () => {
+    const host = parse("<section></section>");
+    host
+      .querySelector("section")
+      ?.attachShadow({ mode: "open" })
+      .append(parse('<a href="/one">One</a>').firstChild as Node);
+
+    expect(readMarkup(host)).toContain('<a href="/one">');
+    expect(readMarkup(parse('<a href="/one">One</a>'))).not.toBe(
+      readMarkup(parse('<a href="/two">One</a>')),
+    );
+  });
+});
