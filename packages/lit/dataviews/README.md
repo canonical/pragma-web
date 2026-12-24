@@ -88,6 +88,46 @@ A server's element has its markup and none of its properties: a provider, a tabl
 
 Either way the order between elements is free. An element whose provider, or whose table's `columns`, has not arrived waits: it draws nothing, hydrates nothing and leaves the server's markup as it is, and takes over as the property is set. A part inside a `ds-data-views` waits the same way for the root's provider. The first drawing must be the server's, so hand over the very provider state the server rendered from: the same address, and rows the source already holds.
 
+## Prototypes
+
+Four elements are prototypes, each marked `@experimental`: no entry of the package exports or registers them, and each may change or be withdrawn. They stand in `src/lib/elements` beside the parts they will join, laid out as a drawn element is, and a story or a test registers each by importing its own folder.
+
+| Prototype | Tag | Stands in | Draws |
+| --- | --- | --- | --- |
+| `RendererSwitch` | `ds-renderer-switch` | `src/lib/elements/RendererSwitch` | One of several renderers of a collection, in its shadow root, and once scripts run the choice between them |
+| `DataViewsCards` | `ds-data-views-cards` | `src/lib/elements/DataViewsCards` | The records of the page as a list of cards, over the list `createColumns` returned |
+| `DataViewsChart` | `ds-data-views-chart` | `src/lib/elements/DataViewsChart` | One field's facet, as bars or as a range, with its numbers in a table |
+| `DataViewsChartWithTable` | `ds-data-views-chart-with-table` | `src/lib/elements/DataViewsChartWithTable` | A chart and the table of its records, behind the switch |
+
+Each of the three renderers takes an optional `provider`, as the table does, and reads the enclosing root without one. The switch takes none: it speaks the words of the root around it, or the `messages` it is given, with which it needs no root. The cards name the column that heads a card with `titleColumn`, attribute `title-column`, since an element's own `title` is the platform's tooltip. `renderStatusItem`, in `src/lib/common/templates`, is private to the cards and the chart. Each prototype but the chart with its table compiles a `provisional.css` that stands beside its `styles.css`: rules against React's class names, provisional until the shared sheets carry them, which `common/styles/constants.ts` does not import.
+
+Their stories are the twins of React's, under React's titles: `patterns/DataViews/Renderers/DataCards`, `DataChart` and `DataChartWithTable`. The switch has no stories of its own, in React either: the cards' "Table or cards" and the chart with its table show it. Seventeen of React's twenty-one stories are drawn. Four wait:
+
+| Story | Waits for |
+| --- | --- |
+| DataCards, "Sorted and paged" | `ds-data-views-sort-panel`, which is declared and not drawn |
+| DataCards, "REST backed" | A REST endpoint served to the stories, and a story source that reads it |
+| DataChart, "Counts REST backed" | The same |
+| DataChart, "Range REST backed" | The same |
+
+React's three written pages of these parts, their recipes, have no twin.
+
+### What is missing for production
+
+- A ruling that admits a renderer in React, Lit and Svelte at once, with its public name, its properties, its tag and its entry. `DataViewsCards`, `DataViewsChart`, `DataViewsChartWithTable` and `RendererSwitch`, their tags and `titleColumn` are the names the prototypes go by here, not approved ones.
+- Rows in the design system's graph and an anatomy for each, and then `@implements` on each class, which the prototypes do not carry.
+- Shared stylesheets. The sheets of React's cards, chart and switch, and of the design system's Card and Cards group, exist only in React's packages. Until they are shared, the prototypes draw React's class names and keep provisional rules of their own, and the cards stand in for the frame of the design system's card and for the grid of its group, which no class of the page reaches inside a shadow root.
+- A design for cards, for charts and for the switch, and a segmented control from the design system in place of the switch's buttons.
+- The rules of the chart in the core: its ticks, its status, how it spells a count, the facets that answer the applied filter and search, and when two facets say the same. They are copied here from React, in `src/lib/elements/DataViewsChart/common`, and can drift from it.
+- One rule for a column's value. The cards draw it with a copy of the table cell's rule, in `src/lib/elements/DataViewsCards/common/renderFieldValue.ts`, so that nothing an entry reaches was changed for them.
+- Shared scenarios of the core for all four, which every binding passes. The prototypes are proven by this package's own tests and by their stories only: a server draws each with its declarative shadow root, scripts take over that markup with a first drawing equal to the server's, a selection made on a card shows in a table over the same provider, and no accessibility rule a machine checks is broken before scripts or after.
+- A chart that measures its text. The drawings estimate a label's width from its count of characters, and scale their text with their width.
+- For the cards: virtualization, an image and a menu on a card, columns hidden and ordered as a table's settings do, and a keyboard walk.
+- For the switch: its choice kept in the address or in a saved view. It is held only while the switch is in the page. A renderer is drawn in the switch's shadow root, so markup that is no element of its own finds none of the page's rules there. Outside a root and without `messages` it waits, where React's and Svelte's speak English, and what it then says names a provider it does not take.
+- The package's build. `tsc` writes the prototypes' declarations into `dist/types`, though no entry reaches them and `vite` builds none of their modules; one test walks the imports of every entry to show that none does. In this package's own type check, the alias that reads `@canonical/dataviews-lit/<Name>` from the sources resolves a prototype's folder too.
+- Keyboard walks of the three renderers and the switch, and a trial in Firefox and WebKit. The stories were opened in Chromium only.
+- The four stories that wait, above.
+
 ## In the sources
 
 - `src/lib/elements/<Name>` holds one element: its class, its types, the one stylesheet written here (`styles.css`, the element's `:host` rule), its stories, and in `common/` the private parts it draws.
