@@ -6,10 +6,11 @@
 import Frame from "./Frame.svelte";
 
 /** A frame with one class or style. */
-const frame = (props: { class?: string; style?: string }) => () => ({
-  Component: Frame,
-  props,
-});
+const frame =
+  (props: { class?: string; style?: string; dir?: "rtl" }) => () => ({
+    Component: Frame,
+    props,
+  });
 
 /**
  * The `.app` scope, which the table and its bars assume: primary text there
@@ -17,6 +18,9 @@ const frame = (props: { class?: string; style?: string }) => () => ({
  * values.
  */
 export const withAppScope = frame({ class: "app" });
+
+/** Text that runs right to left. */
+export const withRightToLeft = frame({ dir: "rtl" });
 
 /** A frame of the given width, as a layout would be. */
 export const withFrame = (maxWidth: string) =>
