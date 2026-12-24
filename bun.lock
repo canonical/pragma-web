@@ -1772,6 +1772,7 @@
       "version": "0.54.0",
       "dependencies": {
         "@canonical/dataviews-core": "^0.54.0",
+        "@canonical/ds-utils": "^0.54.0",
         "@canonical/styles": "^0.54.0",
         "@canonical/styles-dataviews": "^0.54.0",
         "@canonical/styles-ds-global": "^0.54.0",

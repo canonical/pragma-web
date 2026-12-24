@@ -9,6 +9,7 @@
   import { createFilterInputs } from "@canonical/dataviews-core/bindings";
   import { untrack } from "svelte";
   import { Announcer } from "../../common/Announcer/index.js";
+  import { scriptedContext } from "../../reactivity/index.js";
   import rootContext from "../../scope/rootContext.js";
   import useScope from "../../scope/useScope.svelte.js";
   import type { DataViewsProps } from "./types.js";
@@ -48,6 +49,14 @@
     },
     get inputs() {
       return inputs;
+    },
+  });
+
+  // The blocks that draw no provider's data, such as a chip, ask this alone.
+  const [, setScripted] = scriptedContext;
+  setScripted({
+    get scripted() {
+      return scope.scripted;
     },
   });
 
