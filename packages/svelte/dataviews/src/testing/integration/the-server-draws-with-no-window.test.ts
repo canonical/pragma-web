@@ -2,6 +2,7 @@ import { createRequestNavigation } from "@canonical/dataviews-core";
 import { describe, expect, it } from "vitest";
 import {
   createFixtureProvider,
+  createLongProvider,
   loadServerPage,
 } from "../../../testing/index.js";
 
@@ -132,6 +133,16 @@ describe("the server draws with no window", () => {
     expect(count(markup, "fieldset")).toBe(2);
     expect(markup).toContain("2 machines selected");
     expect(markup).toContain(">Archive</button>");
+  });
+
+  it("draws every row of a virtualized table", async () => {
+    const render = await loadServerPage("renderLongTablePage");
+
+    const markup = render({ provider: createLongProvider(200) });
+
+    expect(count(markup, "tr")).toBe(201);
+    expect(markup).toContain('aria-rowcount="201"');
+    expect(markup).toContain('aria-rowindex="201"');
   });
 
   it("draws every way an application fills the table, in memory", async () => {

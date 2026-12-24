@@ -15,6 +15,7 @@
     createMemoryPresentation,
     createRowScopes,
     createSortControls,
+    type DisplayEntry,
     listDisplayEntries,
     type ResolvedLabels,
     readSizingBounds,
@@ -30,6 +31,8 @@
   import { useFocusHandoff, useFocusRequest } from "../../focus/index.js";
   import { readChannel, useMachine } from "../../reactivity/index.js";
   import usePartScope from "../../scope/usePartScope.svelte.js";
+  import readVirtualized from "../../virtualization/readVirtualized.js";
+  import type { EntryPlacement } from "../../virtualization/types.js";
   import { HeaderCell } from "./common/HeaderCell/index.js";
   import observeResize from "./common/observeResize.js";
   import { Row } from "./common/Row/index.js";
@@ -47,9 +50,7 @@
     id,
     selectable = false,
     getRowLabel,
-    // Taken by the entry that mounts only the rows near the viewport, which
-    // is not drawn yet: named here so that it reaches no element.
-    virtualization: _virtualization,
+    virtualization,
     status: statusContent,
     children,
     settings,
@@ -193,6 +194,12 @@
   // Busy while a request is in flight, and only then.
   const busy = $derived(result.pendingRequestId !== null);
 
+  // The body that mounts only the rows near the viewport, where the
+  // application handed one over: the table loads none of it by itself.
+  const virtualized = $derived(
+    virtualization === undefined ? undefined : readVirtualized(virtualization),
+  );
+
   /** The space inside the table's border; null before it is measured. */
   let available = $state<number | null>(null);
   /** The measured width of each cell beside the columns. */
@@ -261,12 +268,14 @@
   } = $derived(tableProps ?? {});
 </script>
 
-<!-- First, so that what each column draws is known before the header is drawn, by a server's one pass too. A native table follows, drawn on one shared track list: its stylesheet lays rows out as grids, so no row sizes itself by its content. -->
+{#snippet row(entry: DisplayEntry, placement?: EntryPlacement)}{#if entry.kind === "status"}<StatusRow status={entry.status} content={statusContent} span={tracks} {placement} />{:else}<Row channels={scopes.readRow(entry.rowId)} columns={drawn} {selectable} getRowLabel={getRowLabel as RowLabeller | undefined} {placement} />{/if}{/snippet}
+
+<!-- First, so that what each column draws is known before the header is drawn, by a server's one pass too. A native table follows, bounded as its own scroll viewport where its rows are virtualized, and counting every logical row, the header's included, so a row that is not mounted is still counted. It is drawn on one shared track list: its stylesheet lays rows out as grids, so no row sizes itself by its content. -->
 {@render children?.()}<div {...rest} class={["ds data-table", className]}>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <table {...tableRest} bind:this={tableRef} tabindex={(hasTabStop ?? hasLinks) ? -1 : 0} {id} class={["table dense", tableClass]} style={tableStyle} style:--data-table-columns={solved.template ?? undefined} aria-label={label} aria-busy={busy} {@attach measureTable} {@attach followTabStops}>
-    <thead class="header"><tr bind:this={headerRowRef} class="row">{#if selectable}<SelectAllCell ids={scopes.ids} {reserve} />{/if}{#each headings as heading, at (heading.column.id)}<HeaderCell {heading} precedence={places.get(heading.field) ?? null} primary={heading.column.id === primary} destination={heading.sortable && !scope.scripted ? sort.machine.spellHref({ kind: "cycle", column: heading.column.id, field: heading.field }) : null} reason={refusal?.column === heading.column.id ? refusal.text : null} onsort={sort.machine.change} onclearrefusal={sort.machine.dismissRefusal} columnsReason={waiting} onchangecolumn={(change) => arrangement.machine.change(heading.column.id, change)} interaction={geometry.interaction} bounds={readSizingBounds(assertInvariant(layout.declared[heading.column.id], "the layout declares every column shown"))} width={assertInvariant(solved.widths.at(at), "a solved width for every column shown")} />{/each}{#if settings}<SettingsCell {settings} {arrangement} {reserve} />{/if}</tr></thead>
-    <tbody class="ds data-table-body">{#each entries as entry (entry.id)}{#if entry.kind === "status"}<StatusRow status={entry.status} content={statusContent} span={tracks} />{:else}<Row channels={scopes.readRow(entry.rowId)} columns={drawn} {selectable} getRowLabel={getRowLabel as RowLabeller | undefined} />{/if}{/each}</tbody>
+  <table {...tableRest} bind:this={tableRef} tabindex={(hasTabStop ?? hasLinks) ? -1 : 0} {id} class={["table dense", virtualized !== undefined && "bounded", tableClass]} style={tableStyle} style:--data-table-columns={solved.template ?? undefined} aria-label={label} aria-busy={busy} aria-rowcount={virtualized === undefined ? undefined : entries.length + 1} {@attach measureTable} {@attach followTabStops}>
+    <thead class="header"><tr bind:this={headerRowRef} class="row" aria-rowindex={virtualized === undefined ? undefined : 1}>{#if selectable}<SelectAllCell ids={scopes.ids} {reserve} />{/if}{#each headings as heading, at (heading.column.id)}<HeaderCell {heading} precedence={places.get(heading.field) ?? null} primary={heading.column.id === primary} destination={heading.sortable && !scope.scripted ? sort.machine.spellHref({ kind: "cycle", column: heading.column.id, field: heading.field }) : null} reason={refusal?.column === heading.column.id ? refusal.text : null} onsort={sort.machine.change} onclearrefusal={sort.machine.dismissRefusal} columnsReason={waiting} onchangecolumn={(change) => arrangement.machine.change(heading.column.id, change)} interaction={geometry.interaction} bounds={readSizingBounds(assertInvariant(layout.declared[heading.column.id], "the layout declares every column shown"))} width={assertInvariant(solved.widths.at(at), "a solved width for every column shown")} />{/each}{#if settings}<SettingsCell {settings} {arrangement} {reserve} />{/if}</tr></thead>
+    {#if virtualized}{@const Body = virtualized.body}<Body {entries} {row} model={result.rows} tracks={solved.template ?? undefined} estimatedRowHeight={virtualized.estimatedRowHeight} scripted={scope.scripted} />{:else}<tbody class="ds data-table-body">{#each entries as entry (entry.id)}{@render row(entry)}{/each}</tbody>{/if}
   </table>
   {#if scope.region}<Announcer announcer={scope.region} />{/if}
 </div>
@@ -280,7 +289,8 @@ provider of its own.
 @throws With neither a provider nor a root; over a provider
 `createDataViewsProvider` did not build; over columns that `createColumns`
 did not make, a copy of its list included, or declared for another
-collection than its provider's; and drawing a column that shows no field
+collection than its provider's; over a `virtualization` that `virtualizeRows`
+did not return; and drawing a column that shows no field
 and has no cell of its own.
 
 @implements ds:apps.pattern.datatable

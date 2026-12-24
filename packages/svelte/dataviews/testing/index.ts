@@ -10,6 +10,8 @@ export {
   ControlsPage,
   columns,
   createFixtureProvider,
+  createLongProvider,
+  LongTablePage,
   MachinesPage,
   QueryPage,
   ResetProbe,
