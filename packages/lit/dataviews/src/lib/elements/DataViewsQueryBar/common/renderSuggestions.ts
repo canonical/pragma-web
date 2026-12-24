@@ -82,13 +82,14 @@ export default function renderSuggestions({
             @click=${() => {
               if (!isUnavailable) onSelect?.(option.id);
             }}
-          >
-            <span class="option-label">${option.label}</span>${
+            ><span class="option-label">${option.label}</span>${
+              // No space between the tags: an option's text is its label,
+              // then its hint.
               option.hint
                 ? html`<span class="option-hint">${option.hint}</span>`
                 : nothing
-            }
-          </div>`;
+            }</div
+          >`;
         },
       )}
     </div>

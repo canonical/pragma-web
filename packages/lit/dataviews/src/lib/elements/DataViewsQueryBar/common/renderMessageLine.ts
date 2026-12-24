@@ -40,13 +40,14 @@ export default function renderMessageLine(
   if (entries.length === 0) {
     return nothing;
   }
-  return html`<div class=${`${componentCssClassName} messages`}>
-    ${repeat(
+  // No space between the tags: a message's text starts with its first word.
+  return html`<div class=${`${componentCssClassName} messages`}
+    >${repeat(
       entries,
       ({ id }) => id,
       ({ id, text, severity, action }) =>
-        html`<p class="message" data-severity=${severity}>
-          <span class="text">${text}</span>${
+        html`<p class="message" data-severity=${severity}
+          ><span class="text">${text}</span>${
             action === undefined
               ? nothing
               : "href" in action
@@ -64,8 +65,8 @@ export default function renderMessageLine(
                     onMouseDown: keepFocus,
                     onClick: action.onAction,
                   })
-          }
-        </p>`,
-    )}
-  </div>`;
+          }</p
+        >`,
+    )}</div
+  >`;
 }

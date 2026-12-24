@@ -42,6 +42,8 @@ describe("renderSuggestions", () => {
       popover.querySelector('[role="listbox"]')?.getAttribute("aria-label"),
     ).toBe("Filter machines");
     expect(status?.getAttribute("aria-label")).toBe("status, choices");
+    // An option's text is its label, then its hint, with no space around.
+    expect(status?.textContent).toBe("statuschoices");
     expect(status?.getAttribute("aria-selected")).toBe("true");
     expect(pool?.getAttribute("aria-disabled")).toBe("true");
     expect(pool?.getAttribute("aria-current")).toBe("true");

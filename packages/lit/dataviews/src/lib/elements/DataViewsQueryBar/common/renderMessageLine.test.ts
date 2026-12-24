@@ -41,6 +41,8 @@ describe("renderMessageLine", () => {
     expect(line?.querySelector(".message")?.getAttribute("data-severity")).toBe(
       "error",
     );
+    // A message's text starts with its first word, and its action follows.
+    expect(line?.textContent).toBe("Not a date.Two sets.MergeTwo more.Merge");
     expect(link?.querySelector("a.action")?.getAttribute("href")).toBe("/m");
     expect(button?.querySelector("button")?.className).toBe(
       "ds button tertiary action",
