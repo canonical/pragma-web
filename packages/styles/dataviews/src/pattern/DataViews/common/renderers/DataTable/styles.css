@@ -13,10 +13,11 @@
     --data-table-border-color: var(--color-border-muted);
     /* shim: design-tokens stacking */
     --data-table-stacking-sticky: var(--stacking-sticky, 1);
-    /* How far above the bottom of what scrolls a focused control stops:
-       5rem plus the border, 81px at the default text size, more than the
-       pagination bar on two lines. A taller sticky bar sets its own
-       height. */
+    /* How far inside what scrolls a focused control stops, above its bottom
+       and, in the body, below its top: 5rem plus the border, 81px at the
+       default text size, more than the pagination bar on two lines and than
+       a header three 24px lines tall. A taller sticky bar or header is not
+       cleared until its height is set here. */
     --data-table-focus-clearance: calc(
       var(--dimension-1000) +
       var(--data-table-border-width)
@@ -516,6 +517,13 @@
     & > .table,
     & > .table * {
       scroll-margin-block-end: var(--data-table-focus-clearance);
+    }
+
+    /* What takes focus in the body stops clear of the sticky header too. The
+       header's own controls never pass beneath it: with this margin,
+       focusing one would scroll the table. */
+    & > .table > .ds.data-table-body * {
+      scroll-margin-block-start: var(--data-table-focus-clearance);
     }
   }
 }
