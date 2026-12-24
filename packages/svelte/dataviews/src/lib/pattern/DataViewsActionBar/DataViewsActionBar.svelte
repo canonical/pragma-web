@@ -1,5 +1,6 @@
 <script lang="ts">
   import { IconButton } from "../../common/IconButton/index.js";
+  import { Tooltip } from "../../common/Tooltip/index.js";
   import { returnFocus } from "../../focus/index.js";
   import { readChannel } from "../../reactivity/index.js";
   import getRoot from "../../scope/getRoot.js";
@@ -18,9 +19,12 @@
   const { selection } = $derived(root.provider.store);
   const count = $derived(readChannel(selection.state).ids.size);
   const { noun } = $derived(root.names);
+  const clearSelection = $derived(
+    root.messages.clearSelection({ count, noun }),
+  );
 </script>
 
-{#if count > 0}<fieldset {...rest} aria-label={label ?? root.messages.actionBar} class={["ds data-table-action-bar contrasted", className]} {@attach returnFocus()}>{#if indicator === undefined}<span role="status" class="indicator">{root.messages.rowsSelected({ count, noun })}</span>{:else if indicator !== null}{@render indicator()}{/if}{@render children?.()}<IconButton type="button" importance="tertiary" icon="close" class="deselect" aria-label={root.messages.clearSelection({ count, noun })} onclick={() => selection.clear()} /></fieldset>{/if}
+{#if count > 0}<fieldset {...rest} aria-label={label ?? root.messages.actionBar} class={["ds data-table-action-bar contrasted", className]} {@attach returnFocus()}>{#if indicator === undefined}<span role="status" class="indicator">{root.messages.rowsSelected({ count, noun })}</span>{:else if indicator !== null}{@render indicator()}{/if}{@render children?.()}<Tooltip message={clearSelection}>{#snippet children(id)}<IconButton type="button" importance="tertiary" icon="close" class="deselect" aria-label={clearSelection} aria-describedby={id} onclick={() => selection.clear()} />{/snippet}</Tooltip></fieldset>{/if}
 
 <!-- @component
 The action bar: how many rows are selected, the actions over them, and a

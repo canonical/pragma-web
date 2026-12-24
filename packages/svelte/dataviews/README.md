@@ -77,13 +77,15 @@ In SvelteKit 3, the page's `load` answers the rows and SvelteKit moves the addre
 | `./virtualization` | `virtualizeRows` |
 | `./kit` | `useKitNavigation` and `useLoadedSource` |
 
-The action bar's control that clears the selection has its name and no tooltip: the package draws no tooltip yet.
+The action bar's control that clears the selection says its name in a tooltip, a moment after the pointer or the keyboard's focus rests on it. The tooltip stands in the page's `body`, as React's does, and a page before scripts run has the control and its name alone.
 
 ## Styles
 
 The parts draw the class names, nesting and state attributes that the shared stylesheets select, and import those sheets as they are, from `@canonical/styles-dataviews`, `@canonical/styles-ds-global` and `@canonical/svelte-ds-global-form`. The package ships no stylesheet of its own. The one sheet it holds, `src/storybook/noScripts.css`, is the stories': it shows, in a browser that runs scripts, what a page without them shows, and no entry ships it.
 
 Those sheets assume the design system's global styles, which the page loads. Without them the table cannot be used: its checkboxes have no size and its columns do not line up.
+
+The button and the tooltip are the design system's markup over its shared sheets, private to the package: the Svelte design system's own read other sheets, which give the same classes other rules.
 
 The query bar is made of five blocks with sheets of their own: the filter button, the filter options, the query chip, the chips' list and the query input. They stand in `src/lib/component` and `src/lib/group`, work without a provider, and no entry exports them.
 

@@ -133,6 +133,9 @@ describe("the server draws with no window", () => {
     expect(count(markup, "fieldset")).toBe(2);
     expect(markup).toContain("2 machines selected");
     expect(markup).toContain(">Archive</button>");
+    // A tooltip needs scripts: the control has its name alone.
+    expect(markup).toContain('aria-label="Deselect 2 machines"');
+    expect(markup).not.toContain('role="tooltip"');
   });
 
   it("draws every row of a virtualized table", async () => {
