@@ -11,6 +11,7 @@ import { createColumns, observe } from "../../../index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   queryDeep,
+  renderLocation,
   type StoryProviderConfig,
   type StoryWords,
   showCode,
@@ -68,20 +69,6 @@ const composition = `<ds-data-views .provider=\${provider}>
 </ds-data-views>`;
 
 const ELEMENTS = ["DataViews", "DataViewsSearch", "DataViewsTable"];
-
-/** The query the location carries, shown the way an address bar would. */
-const renderLocation = (navigation: NavigationAdapter): TemplateResult =>
-  html`<p
-    ><output aria-label="Location"
-      >${observe(
-        {
-          get: () => `/machines?${navigation.read()}`,
-          subscribe: navigation.subscribe,
-        },
-        (location) => location,
-      )}</output
-    ></p
-  >`;
 
 /** A composed collection: a root, its search and its table, in its words. */
 const renderSearched = (

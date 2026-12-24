@@ -2,6 +2,10 @@
 type ConsumerCode = {
   /** The names imported from the package's root, beside `createColumns`. */
   readonly names?: readonly string[] | undefined;
+  /** Functions of `@canonical/dataviews-core` the page uses beside the two every page does. */
+  readonly core?: readonly string[] | undefined;
+  /** Whole import lines of the page's own, after the packages'. */
+  readonly imports?: readonly string[] | undefined;
   /** The entries whose elements the page places. */
   readonly elements: readonly string[];
   /** Module-level code: the columns, an element of the application's own. */
@@ -33,6 +37,8 @@ const DEFAULT_SOURCE = `source: createArraySource({
  */
 export default function showCode({
   names = ["createColumns"],
+  core = [],
+  imports = [],
   elements,
   declarations,
   query,
@@ -43,7 +49,7 @@ export default function showCode({
   readonly docs: { readonly source: { readonly code: string } };
 } {
   const lines = [
-    `import { createArraySource, createDataViewsProvider } from "@canonical/dataviews-core";`,
+    `import { ${["createArraySource", "createDataViewsProvider", ...core].join(", ")} } from "@canonical/dataviews-core";`,
     ...(names.length === 0
       ? []
       : [`import { ${names.join(", ")} } from "@canonical/dataviews-lit";`]),
@@ -51,6 +57,7 @@ export default function showCode({
     ...elements.map((name) => `import "@canonical/dataviews-lit/${name}";`),
     `import { html } from "lit";`,
     `import { machineCollection, machines } from "./machines.js";`,
+    ...imports,
     "",
     ...(declarations === undefined ? [] : [declarations, ""]),
     "// Built once: the elements observe it, which starts its source.",

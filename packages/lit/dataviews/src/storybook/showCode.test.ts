@@ -26,4 +26,18 @@ describe("showCode", () => {
       "export const page = html`<ds-data-views-table></ds-data-views-table>`;",
     );
   });
+
+  it("names what else the page takes from the core, and its own import lines", () => {
+    const { code } = showCode({
+      core: ["createSavedViews"],
+      imports: ['import { platform } from "./router.js";'],
+      elements: [],
+      render: "",
+    }).docs.source;
+
+    expect(code).toContain(
+      'import { createArraySource, createDataViewsProvider, createSavedViews } from "@canonical/dataviews-core";',
+    );
+    expect(code).toContain('import { platform } from "./router.js";');
+  });
 });

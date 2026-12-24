@@ -9,6 +9,7 @@ export { default as createStoryProvider } from "./createStoryProvider.js";
 export { default as findFramedPage } from "./findFramedPage.js";
 export { default as queryDeep } from "./queryDeep.js";
 export { default as readFocus } from "./readFocus.js";
+export { default as renderLocation } from "./renderLocation.js";
 export { default as renderWithoutScripts } from "./renderWithoutScripts.js";
 export { default as replaceText } from "./replaceText.js";
 export { default as showCode } from "./showCode.js";
@@ -19,3 +20,4 @@ export type {
   StoryWords,
 } from "./types.js";
 export { default as useStoryProvider } from "./useStoryProvider.js";
+export { default as useStoryViewStore } from "./useStoryViewStore.js";

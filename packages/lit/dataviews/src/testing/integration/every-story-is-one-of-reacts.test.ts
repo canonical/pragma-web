@@ -17,6 +17,7 @@ const WHOLE = [
   "patterns-dataviews-controls-sortpanel--",
   "patterns-dataviews-controls-pagination--",
   "patterns-dataviews-controls-actionbar--",
+  "patterns-dataviews-controls-savedviews--",
 ];
 
 describe("every story is one of React's", () => {
