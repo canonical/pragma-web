@@ -45,13 +45,12 @@ const listSpecifiers = (file: string): readonly string[] => {
 };
 
 /**
- * The file a relative specifier names: itself, the TypeScript it was
- * compiled from, or, for a part that is declared and not drawn yet, its
- * declaration. Null where there is none of them.
+ * The file a relative specifier names: itself, or the TypeScript it was
+ * compiled from. Null where there is neither.
  */
 const resolve = (from: string, specifier: string): string | null => {
   const named = path.resolve(path.dirname(from), specifier);
-  const candidates = [named, named.replace(/\.js$/, ".ts"), `${named}.d.ts`];
+  const candidates = [named, named.replace(/\.js$/, ".ts")];
   return candidates.find((candidate) => files.existsSync(candidate)) ?? null;
 };
 

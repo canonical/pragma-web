@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
-import { createRequestNavigation } from "@canonical/dataviews-core";
-import { createRecordingNavigation } from "@canonical/dataviews-core/testing";
+import {
+  createArraySource,
+  createDataViewsProvider,
+  createRequestNavigation,
+} from "@canonical/dataviews-core";
+import {
+  barMachineCollection,
+  barMachines,
+  createRecordingNavigation,
+} from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
 import { flushSync, hydrate, mount, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,8 +17,10 @@ import {
   createFixtureProvider,
   loadServerPage,
   MachinesPage,
+  mountScenario,
   QueryPage,
   readDrawing,
+  type ScenarioSetup,
 } from "../../../testing/index.js";
 
 /** A provider over an address, which can say a page and an ordering. */
@@ -36,6 +46,13 @@ const listViolations = async (element: Element) =>
     rule: violation.id,
     targets: violation.nodes.map((node) => node.target.join(" ")),
   }));
+
+/** The machine each row of a page's table names. */
+const listNames = (within: Element) =>
+  Array.from(
+    within.querySelectorAll("tbody > tr"),
+    (row) => /\w+\.example\.com/.exec(row.textContent)?.[0],
+  );
 
 describe("the server and the first drawing agree", () => {
   const container = document.createElement("div");
@@ -224,6 +241,116 @@ describe("the server and the first drawing agree", () => {
       .slice.filter.map(({ operands }) => operands.join());
     expect(applied).toEqual(expect.arrayContaining(["alder", "8", "failed"]));
   });
+
+  it.each([
+    { select: "page", from: "2", early: "3", query: "page=3&size=5" },
+    { select: "page-size", from: "5", early: "10", query: "page=1&size=10" },
+  ])(
+    "applies a $select chosen before scripts took over, and a later one once",
+    async ({ select: name, from, early, query }) => {
+      const { navigation, writes } = createRecordingNavigation({
+        href: "/machines",
+        params: "page=2&size=5",
+      });
+      const provider = createFixtureProvider(navigation);
+      const render = await loadServerPage("renderMachinesPage");
+      container.innerHTML = render({ provider });
+      const select = container.querySelector<HTMLSelectElement>(
+        `nav form.${name} select`,
+      );
+      if (select === null) throw new Error("the server drew no select");
+      expect(select.value).toBe(from);
+      select.value = early;
+
+      page = hydrate(MachinesPage, { target: container, props: { provider } });
+      flushSync();
+
+      expect(select.isConnected).toBe(true);
+      expect(select.value).toBe(early);
+      // The one step a reader's Back takes back.
+      expect(writes).toEqual([[query, "push"]]);
+      const apart = document.createElement("div");
+      apart.innerHTML = render({
+        provider: createFixtureProvider(
+          createRecordingNavigation({ href: "/machines", params: query })
+            .navigation,
+        ),
+      });
+      expect(listNames(container)).toEqual(listNames(apart));
+
+      select.value = from;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      flushSync();
+      expect(select.value).toBe(from);
+      expect(writes).toHaveLength(2);
+    },
+  );
+
+  it.each([
+    { at: "an address", from: "Any", to: "Has a value" },
+    { at: "an address", from: "Has a value", to: "Any" },
+    { at: "an address", from: "Has a value", to: "Has no value" },
+    { at: "no address", from: "Any", to: "Has a value" },
+    { at: "no address", from: "Has a value", to: "Any" },
+    { at: "no address", from: "Has a value", to: "Has no value" },
+  ])(
+    "applies a presence chosen before scripts took over once, at $at, from $from to $to",
+    async ({ at, from, to }) => {
+      /** What each of the three radios asks of the owner. */
+      const asked: Record<string, readonly string[]> = {
+        Any: [],
+        "Has a value": ["owner isSet true"],
+        "Has no value": ["owner isSet false"],
+      };
+      const { navigation, writes } = createRecordingNavigation({
+        ...(at === "an address" ? { href: "/machines" } : {}),
+        params: `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
+      });
+      const provider = createDataViewsProvider({
+        collection: barMachineCollection,
+        source: createArraySource({
+          collection: barMachineCollection,
+          rows: barMachines,
+        }),
+        navigation,
+      });
+      const driver = await mountScenario({
+        provider: provider as unknown as ScenarioSetup["provider"],
+        parts: [{ part: "Filters", primary: ["owner"] }],
+        messages: {},
+        scripts: false,
+      });
+      const listChecked = () =>
+        driver
+          .list("radio")
+          .filter(({ checked }) => checked === true)
+          .map(({ name }) => name);
+      const readApplied = () =>
+        provider.store.query.state
+          .get()
+          .slice.filter.map(
+            ({ field, operator, operands }) =>
+              `${field} ${operator} ${operands}`,
+          );
+      try {
+        expect(listChecked()).toEqual([from]);
+        driver.press({ role: "radio", name: to });
+
+        driver.hydrate();
+
+        expect(listChecked()).toEqual([to]);
+        expect(readApplied()).toEqual(asked[to]);
+        expect(writes).toHaveLength(1);
+
+        driver.press({ role: "radio", name: from });
+        expect(listChecked()).toEqual([from]);
+        expect(readApplied()).toEqual(asked[from]);
+        expect(writes).toHaveLength(2);
+      } finally {
+        driver.dispose();
+      }
+    },
+  );
 
   it("breaks no accessibility rule, before scripts run and after", async () => {
     const render = await loadServerPage("renderMachinesPage");

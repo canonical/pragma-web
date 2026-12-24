@@ -394,7 +394,7 @@ A table draws every row of its result window, which is the right default: a page
 - **Every row still counts.** The table reports how many rows it has and each mounted row its position among them, so assistive technology knows there is more above and below. Selection, the header's select-all and sorting act on every row of the result window, mounted or not.
 - **Focus stays put.** The row holding focus stays mounted however far the table scrolls, with a neighbour on each side, and is let go when focus leaves the table.
 - **What it does not do.** Rows that are not mounted are not in the page, so the browser's own search does not find them. On the server, and without JavaScript, the table draws its whole result window, and paging is what keeps that bounded: keep real page links for readers without JavaScript.
-- **The first drawing draws every row.** Svelte does not say whether a page is being hydrated, so the first drawing in a browser matches a server's, on a page no server drew too, and the table narrows to the rows in view right after it. A window of thousands of rows makes that first drawing slow, so keep the window no larger than the job needs. A table added later, inside a root whose scripts already run, mounts only the rows in view from the start.
+- **A server draws every row.** Over a server's page, the first drawing in a browser matches it, every row included, and the table narrows to the rows in view right after. A window of thousands of rows makes that page long and its first drawing slow, so on a page a server draws, keep the window no larger than the job needs. A table that no server drew mounts only the rows in view from the start.
 
 <Canvas of={Stories.Virtualized} sourceState="none" />
 

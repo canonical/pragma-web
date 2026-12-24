@@ -1,9 +1,6 @@
 <script lang="ts">
   import { machineCollection } from "@canonical/dataviews-core/testing";
-  // Each from its own module: the scope's barrel also names what is not
-  // written yet, which cannot be loaded.
-  import getDataViews from "../lib/scope/getDataViews.js";
-  import useDataViewsValue from "../lib/scope/useDataViewsValue.svelte.js";
+  import { getDataViews, useDataViewsValue } from "../lib/scope/index.js";
 
   const dv = getDataViews(machineCollection);
   // Told only when the number of rows moves, not at each new result.

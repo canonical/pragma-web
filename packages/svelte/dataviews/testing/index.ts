@@ -23,6 +23,7 @@ export {
   ResetProbe,
   rows,
   ScopeProbe,
+  SetupProbe,
   SpeakingChild,
   StatefulRoot,
   shout,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import getRoot from "../../../../scope/getRoot.js";
   import type { ControlOf, FilterCommands } from "../types.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/styles.css";
@@ -16,9 +17,47 @@
   // Radios group by their name, so without an address they take one of their
   // own once scripts run; before, nothing may be submitted.
   const name = $derived(control.name ?? (root.scripted ? baseId : undefined));
+
+  type Choice = (typeof control.choices)[number];
+  /**
+   * What binds one radio, each a group of its own. A radio that is bound, and
+   * no other, keeps what a reader chose before scripts started. Svelte tells
+   * of that choice late: without an address the radios have taken their name
+   * by then, and the browser may have left the wrong one checked. So the
+   * radio is asked as soon as it is on the page, and a choice told again, or
+   * the one already standing, changes nothing.
+   */
+  const bindChoice = (readChoice: () => Choice) => {
+    const choose = (): void => {
+      const { id, checked } = readChoice();
+      if (!checked) filters.choose(id);
+    };
+    return {
+      get chosen(): string | null {
+        const { value, checked } = readChoice();
+        return checked ? value : null;
+      },
+      // No value where another radio took this one's place.
+      set chosen(next: string | null | undefined) {
+        if (next === readChoice().value) choose();
+      },
+      /**
+       * Tells the machine of a choice made before scripts started, and gives
+       * way to one: two radios without a name may both be checked, and must
+       * not be as they take one.
+       */
+      adoptChoice(input: HTMLInputElement): void {
+        if (!input.checked) return;
+        untrack(() => {
+          if (!input.defaultChecked) choose();
+          input.checked = readChoice().checked;
+        });
+      },
+    };
+  };
 </script>
 
-<fieldset class="ds data-views-filters-presence"><legend class="legend">{control.label}</legend>{#each control.choices as { id, label, value, checked, disabled, count }, place (id)}<div class="option"><label><input type="radio" {name} {value} {checked} {disabled} aria-describedby={count === null ? undefined : `${baseId}-count-${place}`} data-control={id} onchange={() => filters.choose(id)} />{label}</label>{#if count !== null}<span id="{baseId}-count-{place}" class="count">{count}</span>{/if}</div>{/each}</fieldset>
+<fieldset class="ds data-views-filters-presence"><legend class="legend">{control.label}</legend>{#each control.choices as choice, place (choice.id)}{@const { id, label, value, disabled, count } = choice}{@const bound = bindChoice(() => choice)}<div class="option"><label><input type="radio" {name} {value} bind:group={bound.chosen} {disabled} aria-describedby={count === null ? undefined : `${baseId}-count-${place}`} data-control={id} {@attach bound.adoptChoice} />{label}</label>{#if count !== null}<span id="{baseId}-count-{place}" class="count">{count}</span>{/if}</div>{/each}</fieldset>
 
 <!-- @component
 One presence filter: a group of three radios, any record, records that hold a

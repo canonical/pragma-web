@@ -18,8 +18,8 @@ const createAddressed = () =>
 const count = (markup: string, name: string): number =>
   markup.split(new RegExp(`<${name}[ >]`)).length - 1;
 
-// This file names no environment, so it runs as a server does: the other
-// tests of a server's page read its markup in a document, where a part that
+// This file names no environment, so it runs as a server does: the tests that
+// hydrate a server's page render it beside a document, where a part that
 // reached for the browser as it initialised would find one.
 describe("the server draws with no window", () => {
   it("runs where a server does", () => {
