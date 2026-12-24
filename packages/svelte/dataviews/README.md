@@ -25,7 +25,7 @@ The package cannot be imported by its name yet. The root entry names every appro
 </DataViews>
 ```
 
-Keep the provider a constant, or in `$state.raw`: `$state` hands back a copy, which the root refuses.
+Keep the provider a constant, or in `$state.raw`: `$state` hands back a copy, which the root refuses. The refusal comes in the browser only. A server makes no copy, so a page with this mistake renders there and fails when it hydrates.
 
 ## What is drawn
 
