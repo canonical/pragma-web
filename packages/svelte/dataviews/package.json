@@ -56,7 +56,8 @@
     "check:ts": "svelte-check --tsconfig ./tsconfig.json",
     "check:webarchitect": "webarchitect package-svelte -v",
     "storybook": "storybook dev -p 6013 --host 0.0.0.0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:keyboard": "playwright test --config testing/playwright.config.ts"
   },
   "dependencies": {
     "@canonical/dataviews-core": "^0.54.0",
