@@ -65,9 +65,24 @@
   let navRef = $state<HTMLElement>();
   /** The control last focused among the ways to another page. */
   let focused: HTMLElement | null = null;
+  // Forgets the control once the focus left it for good. A browser reports
+  // the loss while it removes the element holding the focus, before the
+  // element is gone: where the focus went to nothing, the control is forgotten
+  // only if the drawing under way left it standing.
+  const release = (event: FocusEvent) => {
+    const control = event.target as HTMLElement;
+    if (event.relatedTarget !== null) {
+      focused = null;
+      return;
+    }
+    queueMicrotask(() => {
+      if (focused !== control || !control.isConnected) return;
+      if (!control.matches(":disabled")) focused = null;
+    });
+  };
   // Hands the focus to the page select after a drawing that disabled or
-  // removed the control holding it, which reports no blur: a reader on "Next
-  // page" as the last page arrives is not left on nothing.
+  // removed the control holding it: a reader on "Next page" as the last page
+  // arrives is not left on nothing.
   $effect(() => {
     void view;
     const control = focused;
@@ -91,7 +106,7 @@
   <div class="paging">
     <form method={linked ? "get" : undefined} class={linked ? "page" : "page scripted"} onsubmit={(event) => event.preventDefault()}><SelectInput name={linked ? QUERY_KEYS.page : undefined} aria-label={scope.messages.page} aria-describedby={view.pageCountLabel === null ? undefined : totalId} value={String(view.page)} options={listOptions(view.pageOptions)} onchange={(event) => { group.navigateWindow({ page: Number(event.currentTarget.value), cursor: null }); }} />{#if view.pageCountLabel !== null}<span id={totalId} class="total">{view.pageCountLabel}</span>{/if}{@render hidden(view.forms?.page)}{#if linked}<Button type="submit" importance="secondary" class="submit">{scope.messages.submitPage}</Button>{/if}</form>
     <span class="divider"></span>
-    <div class="navigation" onfocusin={(event) => { focused = event.target as HTMLElement; }} onfocusout={() => { focused = null; }}>{#each MOVES as { name, icon } (name)}<PageControl {icon} class={name} label={view.moves[name].label} destination={view.moves[name].href} reachable={view.moves[name].reachable} onnavigate={() => group.navigateWindow(view.moves[name].window)} />{/each}</div>
+    <div class="navigation" onfocusin={(event) => { focused = event.target as HTMLElement; }} onfocusout={release}>{#each MOVES as { name, icon } (name)}<PageControl {icon} class={name} label={view.moves[name].label} destination={view.moves[name].href} reachable={view.moves[name].reachable} onnavigate={() => group.navigateWindow(view.moves[name].window)} />{/each}</div>
   </div>
 </nav>
 
