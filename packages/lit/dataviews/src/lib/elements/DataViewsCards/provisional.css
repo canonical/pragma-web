@@ -1,0 +1,90 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  /**
+   * The cards' provisional rules
+   *
+   * Provisional, as the prototype is: no design exists for data cards, and no
+   * shared stylesheet holds these rules, nor the design system's card and its
+   * group, whose classes the cards draw. Until those sheets are shared, the
+   * rules below arrange the cards and stand in for the card's own frame and
+   * for the group's grid, which no class of the page reaches in a shadow root.
+   */
+  .ds.data-cards {
+    --data-cards-gap: var(--space-200);
+    --data-cards-status-padding-block: var(--space-100);
+    --data-cards-select-all-gap: var(--space-050);
+    --data-cards-field-row-gap: var(--space-050);
+    --data-cards-field-column-gap: var(--space-200);
+    --data-cards-card-min-inline-size: 16rem;
+    --data-cards-card-padding: var(--space-200);
+    --data-cards-card-border-color: var(--color-border-muted);
+    --data-cards-card-border-width: var(--dimension-stroke-thickness-medium);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--data-cards-gap);
+    color: var(--color-text);
+    font-family: var(--typography-text-primary-font-family);
+    font-size: var(--typography-text-primary-font-size);
+    font-weight: var(--typography-text-primary-font-weight);
+
+    & > .status {
+      padding-block: var(--data-cards-status-padding-block);
+    }
+
+    & > .select-all {
+      display: flex;
+      align-items: center;
+      gap: var(--data-cards-select-all-gap);
+    }
+
+    /* The group: as many columns of cards as fit, each card as tall as its
+       row's tallest. */
+    & > .cards {
+      display: grid;
+      grid-template-columns: repeat(
+          auto-fill,
+          minmax(var(--data-cards-card-min-inline-size), 1fr)
+        );
+      gap: var(--data-cards-gap);
+    }
+
+    & .data-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--data-cards-field-row-gap);
+      padding: var(--data-cards-card-padding);
+      border: var(--data-cards-card-border-width) solid
+        var(--data-cards-card-border-color);
+    }
+
+    & .data-card .header {
+      display: flex;
+      align-items: center;
+      gap: var(--data-cards-select-all-gap);
+    }
+
+    /* The title takes the header's room, so it starts beside the checkbox. */
+    & .data-card .title {
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
+    }
+
+    & .data-card .fields {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--data-cards-field-row-gap) var(--data-cards-field-column-gap);
+      margin: 0;
+    }
+
+    & .data-card .field {
+      display: contents;
+    }
+
+    & .data-card dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+}
