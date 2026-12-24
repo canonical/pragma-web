@@ -27,6 +27,13 @@
   }: DataViewsFiltersProps = $props();
 
   const root = getRoot("DataViewsFilters");
+  let formRef = $state<HTMLFormElement>();
+  // Before the machine is held: observing it takes the links away, and the
+  // focus on one is noted first.
+  useFocusHandoff(
+    () => formRef,
+    () => root.scripted,
+  );
   /** Whether "More filters" was open as last drawn. */
   let wasOpen = false;
   const filters = useMachine(
@@ -44,12 +51,7 @@
   );
   const { groupId, controls, more, refusals, hidden } = $derived(filters.state);
 
-  let formRef = $state<HTMLFormElement>();
   useFocusRequest(() => formRef, filters);
-  useFocusHandoff(
-    () => formRef,
-    () => root.scripted,
-  );
 
   // Remembers, after each drawing, whether "More filters" stands open, for
   // the machine another provider brings.
