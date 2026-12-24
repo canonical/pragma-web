@@ -1,15 +1,14 @@
-<script lang="ts">
-  import { mount, unmount } from "svelte";
-  import PagedMachines from "./PagedMachines.svelte";
-  import type { MachineProviderConfig, StoryWords } from "./types.js";
+<script lang="ts" generics="TProps extends Record<string, unknown>">
+  import { type Component, mount, unmount } from "svelte";
 
-  const props: StoryWords & {
-    /** How the story sets its provider up. */
-    options?: MachineProviderConfig | undefined;
-    /** The pagination landmark's name. */
-    label?: string | undefined;
-    /** The page sizes offered. */
-    sizes?: readonly number[] | undefined;
+  const {
+    page,
+    props,
+  }: {
+    /** The page a server would draw. */
+    page: Component<TProps>;
+    /** What the page is drawn with. */
+    props: TProps;
   } = $props();
 
   /**
@@ -20,12 +19,19 @@
    */
   const placeFirstDrawing = (element: HTMLElement) => {
     const apart = document.createElement("div");
-    const page = mount(PagedMachines, { target: apart, props });
+    const drawn = mount(page, { target: apart, props });
     for (const option of apart.querySelectorAll("option")) {
       option.toggleAttribute("selected", option.selected);
     }
+    for (const input of apart.querySelectorAll("input")) {
+      if (input.type === "checkbox" || input.type === "radio") {
+        input.toggleAttribute("checked", input.checked);
+      } else if (input.value !== "") {
+        input.setAttribute("value", input.value);
+      }
+    }
     element.innerHTML = apart.innerHTML;
-    unmount(page);
+    unmount(drawn);
     return () => element.replaceChildren();
   };
 </script>
@@ -33,7 +39,7 @@
 <div class="no-scripts" {@attach placeFirstDrawing}></div>
 
 <!-- @component
-What a server sends for the machines and their pagination, drawn where no
-script ever takes over: links and GET forms where the address can say a page,
-and plain controls otherwise.
+What a server sends for a page, drawn where no script ever takes over: links
+and GET forms where the address can say them, and plain controls otherwise.
+It is shown as a page with scripting disabled shows it.
 -->
