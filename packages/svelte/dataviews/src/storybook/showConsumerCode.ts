@@ -25,11 +25,11 @@ type ConsumerCode = {
   readonly query?: string | undefined;
   /** Commands issued once the provider is built. */
   readonly prepare?: string | undefined;
-  /** The markup, as the application writes it. */
   /** Gives the provider the browser's store, as `views` and `persistor`. */
   readonly store?: boolean | undefined;
-  /** The sample's other components, each a file of its own. */
+  /** The sample's other modules and components, each a file of its own. */
   readonly files?: string | undefined;
+  /** The markup, as the application writes it. */
   readonly markup: string;
 };
 
@@ -90,6 +90,17 @@ export default function showConsumerCode({
   collection: machineCollection,
   source: ${source},${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
 });`;
+  const script = [
+    store ? VIEW_STORE : undefined,
+    provider,
+    prepare,
+    declarations,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  // The script imports what it names: a source of its own needs neither the
+  // local rows nor what reads them.
+  const local = /\bmachines\b/.test(script);
   return {
     docs: {
       source: {
@@ -103,15 +114,14 @@ ${files === undefined ? "" : `\n${files}\n`}
 <!-- Machines.svelte -->
 <script lang="ts">
   import {
-${["createArraySource", "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...core].map((name) => `    ${name},`).join("\n")}
+${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...core].map((name) => `    ${name},`).join("\n")}
   } from "@canonical/dataviews-core";${store ? '\n  import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";' : ""}
   import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
-  import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";
-  import { ${collection === undefined ? "machineCollection, " : ""}machines } from "./machines.js";${imports === undefined ? "" : `\n${indent(imports)}`}
+  import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";${collection !== undefined && !local ? "" : `\n  import { ${[...(collection === undefined ? ["machineCollection"] : []), ...(local ? ["machines"] : [])].join(", ")} } from "./machines.js";`}${imports === undefined ? "" : `\n${indent(imports)}`}
 
   // Built once, and kept out of $state: the parts observe it, which starts
   // its source and ports.
-${indent([store ? VIEW_STORE : undefined, provider, prepare, declarations].filter(Boolean).join("\n"))}
+${indent(script)}
 </script>
 
 ${markup}`,
