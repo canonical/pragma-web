@@ -11,7 +11,8 @@ const Swapped = ({
 }: {
   readonly hydrated: boolean;
 }): ReactElement => {
-  const { link, button } = useHydrationFocusHandoff(hydrated);
+  const { outgoing: link, successor: button } =
+    useHydrationFocusHandoff(hydrated);
   return hydrated ? (
     <button ref={button} type="button">
       Move
