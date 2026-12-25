@@ -1,4 +1,8 @@
 <script lang="ts" module>
+  // Longer than a sitting, and one file: Storybook makes one page of the
+  // stories of one file, in their order there, and a story moved to another
+  // leaves the input's page. Each play is its story's own.
+
   import { defineMeta } from "@storybook/svelte-vite";
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import type { ComponentProps } from "svelte";
