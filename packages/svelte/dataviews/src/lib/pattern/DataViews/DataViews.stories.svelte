@@ -4,6 +4,7 @@
   import { expect, waitFor, within } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import MachineCount from "../../../storybook/MachineCount.svelte";
   import MachineRoot from "../../../storybook/MachineRoot.svelte";
   import machineCountCode from "../../../storybook/machineCountCode.js";
@@ -26,6 +27,7 @@
     // Each story builds the provider it gives: the words are its only args.
     component: DataViews as unknown as Component<StoryWords>,
     decorators: [withAppScope],
+    argTypes: dropControls("provider", "messages", "labels"),
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;

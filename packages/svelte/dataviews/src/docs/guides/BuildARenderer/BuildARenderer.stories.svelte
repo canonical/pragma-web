@@ -11,6 +11,7 @@
   import { expect, userEvent, within } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import type { StoryWords } from "../../../storybook/types.js";
   import GuideMachines from "./GuideMachines.svelte";
   import RecordList from "./RecordList.svelte";
@@ -21,6 +22,14 @@
     tags: ["!autodocs", "experimental"],
     component: RecordList as unknown as Component<StoryWords>,
     decorators: [withAppScope],
+    // Each step gives its list all but the words, which alone an input edits.
+    argTypes: dropControls(
+      "provider",
+      "label",
+      "nameRecord",
+      "selectable",
+      "sortBy",
+    ),
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
@@ -72,7 +81,7 @@
 </script>
 
 <!-- Step 1: one list item for each row on the page, and nothing else. -->
-<Story name="A plain list" exportName="APlainList">
+<Story name="A plain list" exportName="APlainList" argTypes={dropControls("messages", "labels")}>
   {#snippet template()}<GuideMachines list="plain" />{/snippet}
 </Story>
 

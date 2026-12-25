@@ -13,7 +13,7 @@
   import { DataViewsPagination } from "../../lib/pattern/DataViewsPagination/index.js";
   import { DataViewsTable } from "../../lib/pattern/DataViewsTable/index.js";
   import createStoryProvider from "../createStoryProvider.js";
-  import type { MachineProviderConfig, StoryWords } from "../types.js";
+  import type { MachineProviderConfig, StoryNames } from "../types.js";
 
   /** The table beside the chart. */
   const columns = createColumns({
@@ -34,7 +34,8 @@
     beside,
     options,
     messages,
-  }: StoryWords & {
+    labels,
+  }: StoryNames & {
     type: DataViewsChartType;
     /** The field the chart draws. */
     field: string;
@@ -58,7 +59,7 @@
   });
 </script>
 
-{#if beside === undefined}<DataViewsChart {provider} {type} {field} {label} {messages} />{:else}<DataViews {provider}>{#if beside !== "nothing"}<DataViewsFilters />{/if}<DataViewsChart {type} {field} {label} />{#if beside === "filters and table"}<DataViewsTable {columns} label="Machines" getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10]} />{/if}</DataViews>{/if}
+{#if beside === undefined}<DataViewsChart {provider} {type} {field} {label} {messages} {labels} />{:else}<DataViews {provider} {messages} {labels}>{#if beside !== "nothing"}<DataViewsFilters />{/if}<DataViewsChart {type} {field} {label} />{#if beside === "filters and table"}<DataViewsTable {columns} label="Machines" getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10]} />{/if}</DataViews>{/if}
 
 <!-- @component
 The chart over a provider that asks its source for the statuses' counts and

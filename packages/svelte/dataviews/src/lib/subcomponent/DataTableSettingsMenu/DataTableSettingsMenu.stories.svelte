@@ -14,6 +14,9 @@
   import { DataViewsTable } from "../../pattern/DataViewsTable/index.js";
   import DataTableSettingsMenu from "./DataTableSettingsMenu.svelte";
 
+  /** The class a caller gives the menu's button, and the root's words. */
+  type StoryArgs = StoryWords & { class?: string };
+
   /**
    * The table's settings: a button that ends the header, and a menu of each
    * column's visibility and place, with a reset. It is given to a table with
@@ -22,11 +25,19 @@
   const { Story } = defineMeta({
     title: "subcomponents/DataTableSettingsMenu",
     tags: ["experimental"],
-    component: DataTableSettingsMenu as unknown as Component<StoryWords>,
+    component: DataTableSettingsMenu as unknown as Component<StoryArgs>,
     decorators: [withAppScope],
     // The menu is a top-layer popover, so docs preview each story in its own
     // frame, tall enough for the open menu.
     parameters: { docs: { story: { inline: false, iframeHeight: "440px" } } },
+    // The columns come from the table and the words from the root.
+    argTypes: {
+      class: {
+        control: "text",
+        description: "Classes for the menu's button, merged with its own.",
+        table: { type: { summary: "string" } },
+      },
+    },
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
@@ -54,7 +65,7 @@
 
   const markup = `<DataViews {provider}>
   <DataViewsTable id="machines" {columns} label="Machines">
-    {#snippet settings()}<DataTableSettingsMenu />{/snippet}
+    {#snippet settings()}<DataTableSettingsMenu {...menu} />{/snippet}
   </DataViewsTable>
 </DataViews>`;
 
@@ -136,7 +147,7 @@
   };
 </script>
 
-{#snippet collection(words: StoryWords, prepare?: (provider: MachineProvider) => void)}<MachineRoot {...words} options={{ prepare }}><DataViewsTable id="machines" {columns} label="Machines">{#snippet settings()}<DataTableSettingsMenu />{/snippet}</DataViewsTable></MachineRoot>{/snippet}
+{#snippet collection({ messages, ...menu }: StoryArgs, prepare?: (provider: MachineProvider) => void)}<MachineRoot {messages} options={{ prepare }}><DataViewsTable id="machines" {columns} label="Machines">{#snippet settings()}<DataTableSettingsMenu {...menu} />{/snippet}</DataViewsTable></MachineRoot>{/snippet}
 
 <!-- The settings button ends the table's header. Its menu lists every column with a toggle named for it, Move left and Move right, then Reset table settings. Host is declared `hideable: false`, so its menu says it is always shown; the last column shown can never be hidden. -->
 <Story name="Default" play={playDefault} parameters={code}>

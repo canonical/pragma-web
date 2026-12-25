@@ -84,16 +84,25 @@
     };
   });
 
-  /** Change the view as another tab would, from beside the collection. */
+  /**
+   * Change the view as another tab would, from beside the collection. The
+   * button is busy until the change is stored.
+   */
+  let isChanging = $state(false);
   const changeElsewhere = async (view: ViewDraft): Promise<void> => {
-    const found = await other.get(view.id);
-    if (found.status === "found") {
-      await other.update(found.view, { query: "status=pending" });
+    isChanging = true;
+    try {
+      const found = await other.get(view.id);
+      if (found.status === "found") {
+        await other.update(found.view, { query: "status=pending" });
+      }
+    } finally {
+      isChanging = false;
     }
   };
 </script>
 
-<DataViews {provider} {messages}><DataViewsSavedViews {...rest} /><DataViewsFilters />{#if changed}<Button type="button" importance="secondary" onclick={() => changeElsewhere(changed)}>Change it in another tab</Button>{/if}{#if navigation}<QueryInTheLocation {navigation} />{/if}<DataViewsTable id="machines" {provider} {columns} label="Machines" {messages} /><DataViewsPagination sizes={[5, 10, 25]} /></DataViews>
+<DataViews {provider} {messages}><DataViewsSavedViews {...rest} /><DataViewsFilters />{#if changed}<Button type="button" importance="secondary" aria-busy={isChanging} onclick={() => changeElsewhere(changed)}>Change it in another tab</Button>{/if}{#if navigation}<QueryInTheLocation {navigation} />{/if}<DataViewsTable id="machines" {provider} {columns} label="Machines" {messages} /><DataViewsPagination sizes={[5, 10, 25]} /></DataViews>
 
 <!-- @component
 The machines over a story's own saved-view store, seeded as given: the root,

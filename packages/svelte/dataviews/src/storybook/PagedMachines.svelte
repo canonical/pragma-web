@@ -5,7 +5,7 @@
   import { DataViewsPagination } from "../lib/pattern/DataViewsPagination/index.js";
   import { DataViewsTable } from "../lib/pattern/DataViewsTable/index.js";
   import createStoryProvider from "./createStoryProvider.js";
-  import type { MachineProviderConfig, StoryWords } from "./types.js";
+  import type { MachineProviderConfig, StoryNames } from "./types.js";
 
   const columns = createColumns({
     collection: machineCollection,
@@ -21,9 +21,10 @@
   const {
     options,
     messages,
+    labels,
     label,
     sizes,
-  }: StoryWords & {
+  }: StoryNames & {
     /** How the story sets its provider up. */
     options?: MachineProviderConfig | undefined;
     /** The pagination landmark's name. */
@@ -37,7 +38,7 @@
   const provider = createStoryProvider(options);
 </script>
 
-<DataViews {provider} {messages}><DataViewsTable {columns} label="Machines" /><DataViewsPagination {label} {sizes} /></DataViews>
+<DataViews {provider} {messages} {labels}><DataViewsTable {columns} label="Machines" /><DataViewsPagination {label} {sizes} /></DataViews>
 
 <!-- @component
 The machines in a root, with the pagination beside the table: the composition

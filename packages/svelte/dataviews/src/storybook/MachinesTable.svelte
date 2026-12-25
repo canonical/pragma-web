@@ -10,7 +10,7 @@
   import { DataViewsTable } from "../lib/pattern/DataViewsTable/index.js";
   import type { DataTableVirtualization } from "../lib/virtualization/index.js";
   import createStoryProvider from "./createStoryProvider.js";
-  import type { MachineProviderConfig, StoryWords } from "./types.js";
+  import type { MachineProviderConfig, StoryNames } from "./types.js";
 
   const {
     columns,
@@ -20,16 +20,23 @@
     rooted = false,
     named = true,
     messages,
+    labels,
     label,
+    id,
+    paginationLabel,
     selectable,
     tableProps,
     style,
     virtualization,
     children,
-  }: StoryWords & {
+  }: StoryNames & {
     columns: DeclaredColumns<Machine, TValues>;
     /** The table's accessible name. */
     label: string;
+    /** The table's own id. */
+    id?: string | undefined;
+    /** The pagination landmark's name; its own by default. */
+    paginationLabel?: string | undefined;
     selectable?: boolean | undefined;
     /** The table element's own style. */
     tableProps?: { style?: string } | undefined;
@@ -57,9 +64,9 @@
   const getRowLabel = $derived(named ? readHostName : undefined);
 </script>
 
-{#snippet table()}<DataViewsTable {provider} {columns} {label} {selectable} {tableProps} {style} {virtualization} {getRowLabel} {messages}>{@render children?.()}</DataViewsTable>{/snippet}
+{#snippet table()}<DataViewsTable {provider} {columns} {label} {id} {selectable} {tableProps} {style} {virtualization} {getRowLabel} {messages} {labels}>{@render children?.()}</DataViewsTable>{/snippet}
 
-{#if rooted}<DataViews {provider}>{@render table()}</DataViews>{:else}{@render table()}{/if}{#if pagination}<DataViewsPagination {provider} {sizes} {messages} />{/if}
+{#if rooted}<DataViews {provider}>{@render table()}</DataViews>{:else}{@render table()}{/if}{#if pagination}<DataViewsPagination {provider} label={paginationLabel} {sizes} {messages} {labels} />{/if}
 
 <!-- @component
 The table over a provider bound to the story's own source, with the pagination

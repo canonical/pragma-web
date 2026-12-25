@@ -7,7 +7,7 @@
   import { DataViewsSearch } from "../../lib/pattern/DataViewsSearch/index.js";
   import { DataViewsTable } from "../../lib/pattern/DataViewsTable/index.js";
   import createStoryProvider from "../createStoryProvider.js";
-  import type { StoryWords } from "../types.js";
+  import type { StoryNames } from "../types.js";
   import {
     SERVER_BACKED_COLUMNS,
     SERVER_BACKED_FACETS,
@@ -19,7 +19,8 @@
     source,
     navigation,
     messages,
-  }: StoryWords & {
+    labels,
+  }: StoryNames & {
     /** Builds the source reaching the endpoint, once for the screen. */
     source: () => Source<Machine>;
     /** Builds where the applied query lives; in the provider alone by default. */
@@ -36,7 +37,7 @@
   });
 </script>
 
-<DataViews {provider} {messages}><DataViewsSearch label={SERVER_BACKED_PARTS.searchLabel} /><DataViewsFilters /><DataViewsTable columns={SERVER_BACKED_COLUMNS} label={SERVER_BACKED_PARTS.tableLabel} /><DataViewsPagination sizes={SERVER_BACKED_PARTS.sizes} /></DataViews>
+<DataViews {provider} {messages} {labels}><DataViewsSearch label={SERVER_BACKED_PARTS.searchLabel} /><DataViewsFilters /><DataViewsTable columns={SERVER_BACKED_COLUMNS} label={SERVER_BACKED_PARTS.tableLabel} /><DataViewsPagination sizes={SERVER_BACKED_PARTS.sizes} /></DataViews>
 
 <!-- @component
 The screen the server-backed stories draw: search, filters, the sortable table

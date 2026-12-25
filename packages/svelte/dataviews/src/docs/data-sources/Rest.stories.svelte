@@ -5,6 +5,7 @@
   import type { Component, ComponentProps } from "svelte";
   import { DataViews } from "../../lib/pattern/DataViews/index.js";
   import { withAppScope } from "../../storybook/decorators.js";
+  import dropControls from "../../storybook/dropControls.js";
   import showConsumerCode from "../../storybook/showConsumerCode.js";
   import {
     SERVER_BACKED_COLUMNS_CODE,
@@ -27,6 +28,7 @@
     tags: ["experimental"],
     component: DataViews as unknown as Component<StoryWords>,
     decorators: [withAppScope],
+    argTypes: dropControls("provider"),
     // Every scenario at once, each under its own path: a story reaches the one
     // its source addresses, and the docs page draws them all together. Each
     // answer waits a moment, so the pending state is seen between them. The

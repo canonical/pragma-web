@@ -32,9 +32,15 @@
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
 
-  /** The bar's own entry. */
+  /** The bar's own entry, where the bar is wide enough to filter. */
   const findEntry = (canvasElement: HTMLElement): HTMLElement =>
     within(canvasElement).getByRole("combobox", { name: "Filter machines" });
+
+  /** The entry of a bar of any width: a narrow one's searches, and says so. */
+  const findEntryAtAnyWidth = (canvasElement: HTMLElement): HTMLElement =>
+    within(canvasElement).getByRole("combobox", {
+      name: /^(Filter|Search) machines$/,
+    });
 
   const eachFieldKind =
     "status=deployed&tags=ex-gpu&memory__gte=65536&owner__isSet=true&hostname__contains=node-1&deployed__lte=2026-06-30";
@@ -61,11 +67,11 @@
 
   const playDefault: Play = async ({ canvasElement }) => {
     await waitFor(() => expect(countRows(canvasElement)).toBe(50));
-    await expect(findEntry(canvasElement)).toHaveValue("");
+    await expect(findEntryAtAnyWidth(canvasElement)).toHaveValue("");
   };
 
   const playSuggestionsOpen: Play = async ({ canvasElement }) => {
-    await userEvent.click(findEntry(canvasElement));
+    await userEvent.click(findEntryAtAnyWidth(canvasElement));
     await expect(findEntry(canvasElement)).toHaveAttribute(
       "aria-expanded",
       "true",
@@ -75,7 +81,7 @@
   const playBuildAChip: Play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() => expect(countRows(canvasElement)).toBe(50));
-    await userEvent.click(findEntry(canvasElement));
+    await userEvent.click(findEntryAtAnyWidth(canvasElement));
     await userEvent.keyboard("sta{ArrowDown}{Enter}");
     await waitFor(() =>
       expect(
@@ -202,7 +208,7 @@
 
   const playPresets: Play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(findEntry(canvasElement));
+    await userEvent.click(findEntryAtAnyWidth(canvasElement));
     await userEvent.type(findEntry(canvasElement), "deployed{Enter}");
     const operator = canvas.getByRole("combobox", {
       name: "Operator for deployed",

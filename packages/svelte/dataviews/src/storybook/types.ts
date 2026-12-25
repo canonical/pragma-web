@@ -1,6 +1,7 @@
 /** What the stories share: the machines' provider, and how one is set up. */
 
 import type {
+  DataViewsLabels,
   DataViewsMessages,
   DataViewsProvider,
   DataViewsProviderConfig,
@@ -39,4 +40,9 @@ export type MachineProviderConfig = {
 /** The words a story's args may replace. */
 export type StoryWords = {
   readonly messages?: Partial<DataViewsMessages> | undefined;
+};
+
+/** The words, and the names of the machines' data. */
+export type StoryNames = StoryWords & {
+  readonly labels?: DataViewsLabels<MachineFields> | undefined;
 };

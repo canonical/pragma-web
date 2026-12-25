@@ -148,9 +148,11 @@
 
   const playAConflictBetweenTabs: Play = async ({ canvas }) => {
     await open(canvas, "Failed machines");
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Change it in another tab" }),
-    );
+    const change = canvas.getByRole("button", {
+      name: "Change it in another tab",
+    });
+    await userEvent.click(change);
+    await waitFor(() => expect(change).toHaveAttribute("aria-busy", "false"));
     await userEvent.click(canvas.getByRole("checkbox", { name: "running" }));
     await userEvent.click(
       getViews(canvas).getByRole("button", { name: "Save" }),

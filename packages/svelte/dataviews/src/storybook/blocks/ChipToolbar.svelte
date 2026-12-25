@@ -31,14 +31,12 @@
       : (target.selectionEnd ?? 0) < target.value.length;
   };
 
-  const moveStop = (
-    event: KeyboardEvent & { currentTarget: HTMLDivElement },
-  ): void => {
+  const moveStop = (toolbar: HTMLElement, event: KeyboardEvent): void => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (step === undefined || isCaretMove(event)) return;
     event.preventDefault();
     const controls = [
-      ...event.currentTarget.querySelectorAll<HTMLElement>(
+      ...toolbar.querySelectorAll<HTMLElement>(
         "[data-control]:not(.remove, :disabled)",
       ),
     ];
@@ -49,9 +47,16 @@
     activeItem = next?.dataset["control"] ?? initial;
     next?.focus();
   };
+
+  /** Hear the arrow keys of the controls inside: the toolbar takes no focus. */
+  const followArrows = (toolbar: HTMLElement) => {
+    const handleKeyDown = (event: KeyboardEvent) => moveStop(toolbar, event);
+    toolbar.addEventListener("keydown", handleKeyDown);
+    return () => toolbar.removeEventListener("keydown", handleKeyDown);
+  };
 </script>
 
-<div role="toolbar" tabindex="-1" aria-label="Query" style={ROW} onkeydown={moveStop}>{@render children()}</div>
+<div role="toolbar" aria-label="Query" style={ROW} {@attach followArrows}>{@render children()}</div>
 
 <!-- @component
 Hosts its chips in one roving toolbar, as a query input does: the arrow keys

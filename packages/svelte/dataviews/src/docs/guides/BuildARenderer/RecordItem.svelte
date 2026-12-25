@@ -43,9 +43,7 @@
       type="checkbox"
       aria-label={messages.selectRow(name)}
       bind:checked={() => selected.current, () => selection.toggle(channels.id)}
-    />
-  {/if}
-  {name}
+    />{/if}{name}
 </li>
 
 <!-- @component

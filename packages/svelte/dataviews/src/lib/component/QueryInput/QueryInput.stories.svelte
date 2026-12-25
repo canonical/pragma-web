@@ -8,6 +8,7 @@
     FIELDS,
     MANY,
   } from "../../../storybook/blocks/constants.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import QueryBuilder from "../../../storybook/QueryBuilder.svelte";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import TextHost from "../../../storybook/TextHost.svelte";
@@ -25,6 +26,22 @@
     title: "components/QueryInput",
     tags: ["experimental"],
     component: QueryInput,
+    // Each story's host holds the field's state, which no input reaches.
+    argTypes: dropControls(
+      "clearHref",
+      "clearLabel",
+      "loading",
+      "loadingLabel",
+      "label",
+      "description",
+      "value",
+      "activeItem",
+      "options",
+      "open",
+      "highlighted",
+      "emptyText",
+      "footer",
+    ),
     // The suggestions are a popover in the top layer, which escapes every
     // container, so each docs preview gets its own iframe.
     parameters: {
@@ -382,6 +399,28 @@
       entry.getBoundingClientRect().top,
     );
   };
+
+  const playWithoutScripts: Play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const entry = canvas.getByRole("searchbox", { name: "Filter machines" });
+    await expect(entry).toBeEnabled();
+    await expect(entry).toHaveAttribute("name", "q");
+    await expect(
+      canvas.getByRole("link", { name: "Clear filters and search" }),
+    ).toHaveAttribute("href", "?");
+    await expect(canvas.queryByRole("toolbar")).toBeNull();
+    await expect(canvas.queryByRole("listbox", { hidden: true })).toBeNull();
+  };
+
+  const playWithoutAddresses: Play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("searchbox", { name: "Filter machines" }),
+    ).toBeDisabled();
+    await expect(
+      canvas.getByRole("button", { name: "Clear filters and search" }),
+    ).toBeDisabled();
+  };
 </script>
 
 <!-- Type a field's name and choose it: the field becomes a chip, and the chip's own entry takes its operator. -->
@@ -490,11 +529,11 @@
 </Story>
 
 <!-- As the server sends it, for a host that can spell addresses: a plain search input in its GET form, with no toolbar, combobox or suggestions. -->
-<Story name="Without scripts" exportName="WithoutScripts">
+<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts}>
   {#snippet template()}<ServerDrawing page={TextHost} props={{ method: "get", name: "q", clearHref: "?", clearLabel: "Clear filters and search" }} />{/snippet}
 </Story>
 
 <!-- As the server sends it, without a `name` or an address to clear to, as under a query kept in memory: the entry and the clear button are inert until scripts run. -->
-<Story name="Without addresses" exportName="WithoutAddresses">
+<Story name="Without addresses" exportName="WithoutAddresses" play={playWithoutAddresses}>
   {#snippet template()}<ServerDrawing page={TextHost} props={{ onclear: () => {}, clearLabel: "Clear filters and search" }} />{/snippet}
 </Story>

@@ -31,7 +31,7 @@
   import { DataViewsTable } from "../../lib/pattern/DataViewsTable/index.js";
   import createStoryProvider from "../createStoryProvider.js";
   import QueryInTheLocation from "../QueryInTheLocation.svelte";
-  import type { StoryWords } from "../types.js";
+  import type { StoryNames } from "../types.js";
   import StartOver from "./StartOver.svelte";
 
   const {
@@ -40,7 +40,8 @@
     select = [],
     between = "location",
     messages,
-  }: StoryWords & {
+    labels,
+  }: StoryNames & {
     /** The query the location arrives carrying; none where left out. */
     params?: string | undefined;
     /** The saved views the screen's store opens with; no store where left out. */
@@ -92,7 +93,7 @@
   });
 </script>
 
-<DataViews {provider} {messages}>{#if provider.views !== null}<DataViewsSavedViews />{/if}<DataViewsSearch label="Search machines" /><DataViewsFilters />{#if between === "location"}<QueryInTheLocation {navigation} />{:else if between === "start-over"}<StartOver store={provider.store} />{/if}<DataViewsTable {columns} label="Machines" selectable getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10, 25]} /><DataViewsActionBar /></DataViews>
+<DataViews {provider} {messages} {labels}>{#if provider.views !== null}<DataViewsSavedViews />{/if}<DataViewsSearch label="Search machines" /><DataViewsFilters />{#if between === "location"}<QueryInTheLocation {navigation} />{:else if between === "start-over"}<StartOver store={provider.store} />{/if}<DataViewsTable {columns} label="Machines" selectable getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10, 25]} /><DataViewsActionBar /></DataViews>
 
 <!-- @component
 The root and its parts over one provider, as an application lays them out:

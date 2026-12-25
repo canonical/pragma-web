@@ -3,6 +3,7 @@
   import { expect } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import Instances from "../../../storybook/Instances.svelte";
   import mixedRecordsCode from "../../../storybook/mixedRecordsCode.js";
   import DataViewsTable from "./DataViewsTable.svelte";
@@ -18,6 +19,17 @@
     // The story supplies its provider and columns: its name is its only arg.
     component: DataViewsTable as unknown as Component<{ label: string }>,
     decorators: [withAppScope],
+    argTypes: dropControls(
+      "provider",
+      "columns",
+      "label",
+      "id",
+      "selectable",
+      "tableProps",
+      "virtualization",
+      "messages",
+      "labels",
+    ),
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
