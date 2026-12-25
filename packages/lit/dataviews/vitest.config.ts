@@ -9,6 +9,9 @@ const LIT = [
   /^@lit-labs\//,
 ];
 
+/** Lit's build for a browser, which is not what Node resolves by itself. */
+const BROWSER = { conditions: ["browser", "development"] };
+
 export default defineConfig({
   test: {
     // A contended runner takes the slow tests of whole pages past Vitest's
@@ -26,15 +29,14 @@ export default defineConfig({
         },
       },
       {
-        // A page: Lit's build for a browser, which is not what Node resolves
-        // by itself, in a DOM.
-        resolve: { conditions: ["browser", "development"] },
-        ssr: { resolve: { conditions: ["browser", "development"] } },
+        // A page: Lit's build for a browser, in a DOM.
+        resolve: BROWSER,
+        ssr: { resolve: BROWSER },
         test: {
           name: "page",
           environment: "jsdom",
           include: ["src/**/*.test.ts", "testing/**/*.test.ts"],
-          exclude: ["src/**/*.ssr.test.ts"],
+          exclude: ["src/**/*.ssr.test.ts", "src/**/*.stories.test.ts"],
           server: { deps: { inline: LIT } },
           // Files share one DOM and one copy of each module: making them
           // again for every file took longer than the tests. A test must
@@ -43,6 +45,19 @@ export default defineConfig({
           // The server's half of the test page is built once, for Node.
           globalSetup: ["./testing/buildServerPage.ts"],
           setupFiles: ["./testing/setupPage.ts"],
+        },
+      },
+      {
+        // The story modules, which the tests here load and do not draw. Each
+        // file has a DOM and modules of its own: the stories' would otherwise
+        // stand in for those another file mocks, or loads before Lit.
+        resolve: BROWSER,
+        ssr: { resolve: BROWSER },
+        test: {
+          name: "stories",
+          environment: "jsdom",
+          include: ["src/**/*.stories.test.ts"],
+          server: { deps: { inline: LIT } },
         },
       },
     ],
