@@ -513,4 +513,16 @@ export const WithoutScripts: Story = {
       </RovingProvider>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", {
+        name: "Remove status is any of deployed, ready",
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Remove status" }),
+    ).toBeDisabled();
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+  },
 };

@@ -83,4 +83,9 @@ export const WithoutScripts: Story = {
   name: "Without scripts",
   decorators: [withServerMarkup],
   render: (args) => <Component {...args} />,
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("list", { name: "Filters" }),
+    ).toBeInTheDocument();
+  },
 };

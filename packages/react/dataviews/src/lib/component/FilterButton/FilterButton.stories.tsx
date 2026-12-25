@@ -288,6 +288,14 @@ export const WithoutScripts: StoryFn = () => (
 );
 WithoutScripts.storyName = "Without scripts";
 WithoutScripts.decorators = [withServerMarkup];
+WithoutScripts.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const trigger = canvas.getByRole("button", { name: "Status, 1 applied" });
+  const panel = canvasElement.querySelector("[popover]");
+  await expect(panel?.id).toBeTruthy();
+  await expect(trigger).toHaveAttribute("popovertarget", panel?.id);
+  await expect(trigger).not.toHaveAttribute("aria-expanded");
+};
 
 /** `onToggle` hears the panel open and close, however it happens. */
 export const OnToggle: StoryFn = () => {
