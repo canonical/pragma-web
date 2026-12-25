@@ -58,8 +58,9 @@ type LoadingProps =
     };
 
 /**
- * Props of the query input; the rest reach its own entry, an `input`. Chips
- * need `hiddenLabel`, the words for the ones an unfocused field hides.
+ * Props of the query input: `id`, `class` and `style` reach its root, and the
+ * rest reach its own entry, an `input`. Chips need `hiddenLabel`, the words
+ * for the ones an unfocused field hides.
  */
 export type QueryInputProps = ClearProps &
   LoadingProps & {
@@ -71,6 +72,13 @@ export type QueryInputProps = ClearProps &
     children?: Snippet | undefined;
     /** The typed text; bindable. */
     value: string;
+    /** Shown while nothing is typed and no chip is held. */
+    placeholder?: NativeProps<"input">["placeholder"];
+    /**
+     * Disables the field, its clear control included; the suggestions stay
+     * closed.
+     */
+    disabled?: NativeProps<"input">["disabled"];
     /**
      * The control that holds the toolbar's tab stop, by its `data-control`;
      * bindable. The entry's own is `entry`, which holds it by default.
@@ -103,6 +111,8 @@ export type QueryInputProps = ClearProps &
     "input",
     | "label"
     | "value"
+    | "placeholder"
+    | "disabled"
     | "type"
     | "role"
     | "tabindex"

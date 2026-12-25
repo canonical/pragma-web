@@ -44,6 +44,8 @@
       "label",
       "description",
       "value",
+      "placeholder",
+      "disabled",
       "activeItem",
       "options",
       "open",
