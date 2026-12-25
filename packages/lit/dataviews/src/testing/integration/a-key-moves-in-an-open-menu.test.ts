@@ -27,6 +27,7 @@ const columns = createColumns({
     { field: "name", header: "Host", rowHeader: true, sortable: true },
     { field: "status", header: "Status" },
     { field: "owner", header: "Owner" },
+    { field: "region", header: "Region" },
   ],
 });
 
@@ -78,15 +79,20 @@ const draw = () => {
       table.querySelector<HTMLElement>(
         `th[data-control="heading:${column}"] .ds.data-table-header-menu`,
       ),
+    findSettings: () =>
+      table
+        .querySelector("ds-data-table-settings-menu")
+        ?.shadowRoot?.querySelector("button"),
   };
 };
 
+let uninstall: () => void;
+beforeAll(() => {
+  uninstall = installPopoverStandIn();
+});
+afterAll(() => uninstall());
+
 describe("a letter moves in a header menu", () => {
-  let uninstall: () => void;
-  beforeAll(() => {
-    uninstall = installPopoverStandIn();
-  });
-  afterAll(() => uninstall());
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -164,20 +170,12 @@ describe("a letter moves in a header menu", () => {
   });
 
   it("moves nothing in the settings menu, whose items say no words of their own, and is taken there too", async () => {
-    const { open, press, readFocus, table } = draw();
-    await open(
-      table
-        .querySelector("ds-data-table-settings-menu")
-        ?.shadowRoot?.querySelector("button"),
-    );
+    const { findSettings, open, press, readFocus } = draw();
+    await open(findSettings());
     // A change, so that the reset can be chosen: its words begin with `r`.
     press("ArrowDown");
     press(" ");
-    await open(
-      table
-        .querySelector("ds-data-table-settings-menu")
-        ?.shadowRoot?.querySelector("button"),
-    );
+    await open(findSettings());
     press("End");
     expect(readFocus()).toBe("Reset table settings");
     press("Home");
@@ -187,5 +185,74 @@ describe("a letter moves in a header menu", () => {
       expect(press(letter)).toBe(true);
       expect(readFocus()).toBe(first);
     }
+  });
+});
+
+/** A key pressed, and the item React's menu of the same columns goes to. */
+type Step = readonly [key: string, item: string];
+
+describe("Page Up and Page Down move by ten entries, as in React", () => {
+  it.each<{ readonly column: string; readonly steps: readonly Step[] }>([
+    {
+      // Five entries round: ten on is the item itself.
+      column: "name",
+      steps: [
+        ["PageDown", "Sort ascending"],
+        ["PageUp", "Sort ascending"],
+        ["End", "Move column right"],
+        ["PageDown", "Move column right"],
+      ],
+    },
+    {
+      // Three: ten on is the next.
+      column: "status",
+      steps: [
+        ["PageDown", "Move column left"],
+        ["PageDown", "Move column right"],
+        ["PageDown", "Hide column"],
+        ["PageUp", "Move column right"],
+        ["PageUp", "Move column left"],
+      ],
+    },
+  ])("in the header menu of $column", async ({ column, steps }) => {
+    const { findButton, open, press, readFocus } = draw();
+    await open(findButton(column));
+
+    for (const [key, item] of steps) {
+      expect(press(key)).toBe(true);
+      expect(readFocus()).toBe(item);
+    }
+  });
+
+  it("in the settings menu, past separators and disabled items", async () => {
+    const { findSettings, open, press, readFocus } = draw();
+    await open(findSettings());
+    const steps: readonly Step[] = [
+      ["PageDown", "Move Owner right"],
+      ["PageDown", "Hide Status"],
+      ["PageDown", "Host is always shown"],
+      ["PageUp", "Move Status right"],
+      ["PageUp", "Move Region left"],
+      ["PageUp", "Move Host right"],
+      ["PageUp", "Move Owner left"],
+      ["End", "Move Region left"],
+      ["PageDown", "Move Status right"],
+    ];
+
+    for (const [key, item] of steps) {
+      expect(press(key)).toBe(true);
+      expect(readFocus()).toBe(item);
+    }
+  });
+
+  it("keeps the letters typed", async () => {
+    const { findButton, open, press, readFocus } = draw();
+    await open(findButton("status"));
+
+    press("m");
+    press("PageDown");
+    expect(readFocus()).toBe("Move column right");
+    press("o");
+    expect(readFocus()).toBe("Move column left");
   });
 });

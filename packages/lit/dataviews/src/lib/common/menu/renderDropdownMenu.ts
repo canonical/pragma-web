@@ -59,9 +59,9 @@ const isShown = (panel: HTMLElement | null): boolean =>
  * yet: an icon button, and the menu it opens in a native popover. The
  * platform opens and closes the popover, by the button, by Escape and by a
  * press elsewhere; while it is open its items are one tab stop, walked by the
- * arrows, Home, End and the first letters of an item's words, and chosen by
- * a press, Enter or Space. Focus goes back to the button as the menu closes
- * with the focus in it.
+ * arrows, Home, End, Page Up and Page Down, and the first letters of an
+ * item's words, and chosen by a press, Enter or Space. Focus goes back to the
+ * button as the menu closes with the focus in it.
  *
  * Before scripts run the popover is a plain list: an item with an `href` is
  * a link, and every other item waits, hidden, as does a menu with no link.
@@ -162,6 +162,11 @@ export default function renderDropdownMenu(
     if (next !== undefined) {
       event.preventDefault();
       menus.activate(next.key);
+      return;
+    }
+    if (event.key === "PageDown" || event.key === "PageUp") {
+      event.preventDefault();
+      menus.jump(event.key, entries);
       return;
     }
     if (event.key.length === 1 && !event.ctrlKey && !event.metaKey) {

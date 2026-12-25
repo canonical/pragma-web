@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import createTypeAhead from "./createTypeAhead.js";
+import createMenuNavigation from "./createMenuNavigation.js";
 import type { MenuEntry } from "./types.js";
 
 const item = (key: string, words?: string, disabled = false): MenuEntry => ({
@@ -22,7 +22,7 @@ const ENTRIES: readonly MenuEntry[] = [
   item("drawn"),
 ];
 
-describe("createTypeAhead", () => {
+describe("createMenuNavigation", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -33,14 +33,14 @@ describe("createTypeAhead", () => {
 
   /** Types letters in one menu, each from the item the one before found. */
   const start = () => {
-    const typeAhead = createTypeAhead();
+    const navigation = createMenuNavigation();
     let current = "asc";
     return {
-      typeAhead,
+      navigation,
       type: (letters: string, from = current): string => {
         current = from;
         for (const letter of letters) {
-          current = typeAhead.type(letter, ENTRIES, current) ?? current;
+          current = navigation.type(letter, ENTRIES, current) ?? current;
         }
         return current;
       },
@@ -54,11 +54,11 @@ describe("createTypeAhead", () => {
   });
 
   it("joins the letters typed, those that find nothing too", () => {
-    const { type, typeAhead } = start();
+    const { type, navigation } = start();
 
     expect(type("sort d")).toBe("desc");
-    expect(typeAhead.type("x", ENTRIES, "desc")).toBeUndefined();
-    expect(typeAhead.type("h", ENTRIES, "desc")).toBeUndefined();
+    expect(navigation.type("x", ENTRIES, "desc")).toBeUndefined();
+    expect(navigation.type("h", ENTRIES, "desc")).toBeUndefined();
   });
 
   it("forgets the letters 700 ms after the last of them", () => {
@@ -92,10 +92,10 @@ describe("createTypeAhead", () => {
   });
 
   it("starts again once told to forget, and leaves no timer", () => {
-    const { type, typeAhead } = start();
+    const { type, navigation } = start();
 
     type("m");
-    typeAhead.forget();
+    navigation.forget();
 
     expect(vi.getTimerCount()).toBe(0);
     expect(type("h")).toBe("hide");
@@ -106,5 +106,41 @@ describe("createTypeAhead", () => {
     vi.stubGlobal("process", undefined);
 
     expect(type("m")).toBe("right");
+  });
+
+  describe("by ten entries", () => {
+    const { jump } = createMenuNavigation();
+    // Twelve entries round: ten on is two back.
+    const LONG: readonly MenuEntry[] = [
+      item("a"),
+      item("b", undefined, true),
+      item("c"),
+      { kind: "separator", key: "one" },
+      item("d"),
+      item("e"),
+      { kind: "separator", key: "two" },
+      item("f"),
+      item("g"),
+      item("h"),
+      item("i", undefined, true),
+      item("j", undefined, true),
+    ];
+
+    it.each([
+      { key: "PageDown", from: "a", to: "a" },
+      { key: "PageDown", from: "c", to: "a" },
+      { key: "PageDown", from: "e", to: "d" },
+      { key: "PageDown", from: "g", to: "f" },
+      { key: "PageUp", from: "a", to: "c" },
+      { key: "PageUp", from: "c", to: "d" },
+      { key: "PageUp", from: "d", to: "e" },
+      { key: "PageUp", from: "h", to: "h" },
+    ] as const)("$key goes from $from to $to", ({ key, from, to }) => {
+      expect(jump(key, LONG, from) ?? from).toBe(to);
+    });
+
+    it("moves nowhere where no item has the focus", () => {
+      expect(jump("PageDown", LONG, null)).toBeUndefined();
+    });
   });
 });

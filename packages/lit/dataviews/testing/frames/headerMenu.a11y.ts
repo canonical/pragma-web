@@ -1,7 +1,9 @@
 /**
- * The letters typed in an open menu, by real keys: in a column's header menu
- * they move the focus to the item whose words begin with them, and in the
- * settings menu, whose items may hold any heading, they move nothing.
+ * The keys that move the focus in an open menu beside its arrows, by real
+ * keys. In a column's header menu the letters typed move it to the item whose
+ * words begin with them, and in the settings menu, whose items may hold any
+ * heading, they move nothing. Page Up and Page Down move it by ten entries,
+ * round either end, and never scroll the page.
  */
 
 import { expect, type Page, test } from "playwright/test";
@@ -60,4 +62,31 @@ test("a letter moves nothing in the settings menu", async ({ page }) => {
   // The next item from the first: no letter had moved the focus on.
   await page.keyboard.press("ArrowDown");
   await expect(findItem(page, "Move Host right")).toBeFocused();
+});
+
+test("Page Up and Page Down move by ten entries in the settings menu, and the page stays", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 200 });
+  await openStory(page, SETTINGS);
+  await openMenu(page, "Table settings", "Host is always shown");
+  const readRoom = () =>
+    page.evaluate(() => {
+      const { scrollTop, scrollHeight, clientHeight } =
+        document.documentElement;
+      return { scrollTop, canScroll: scrollHeight > clientHeight };
+    });
+  expect(await readRoom()).toEqual({ scrollTop: 0, canScroll: true });
+
+  // Seventeen entries, a line after each column's, and the reset disabled.
+  for (const [key, item] of [
+    ["PageDown", "Move Cores right"],
+    ["PageDown", "Hide Status"],
+    ["PageUp", "Move Cores right"],
+    ["PageUp", "Host is always shown"],
+  ] as const) {
+    await page.keyboard.press(key);
+    await expect(findItem(page, item)).toBeFocused();
+  }
+  expect((await readRoom()).scrollTop).toBe(0);
 });
