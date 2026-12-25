@@ -26,7 +26,7 @@ test("Sortable: letters move in a header's menu, past a disabled item", async ({
   // The first column cannot move left.
   await page.keyboard.press("m");
   await expect(item("Move column right")).toBeFocused();
-  // The focus returns a moment after the menu closes.
+  // The focus returns as the menu closes.
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", { name: "Column options for Host", exact: true }),

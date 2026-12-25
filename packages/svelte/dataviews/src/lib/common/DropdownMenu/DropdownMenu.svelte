@@ -184,12 +184,21 @@
     panelRef?.showPopover();
   };
 
+  const focusTrigger = (panel: HTMLElement): void =>
+    readTree(panel)?.getElementById(triggerId)?.focus();
+
+  // The focus goes back before the panel closes, not once it has: by the time
+  // a browser tells of a closed panel, a fast reader can be on another
+  // control. The browser's own return is not enough: Chromium makes none in a
+  // shadow root, and one in Safari, where a press focuses no button, goes to
+  // what had the focus before the press.
   const handleBeforeToggle = (
     event: ToggleEvent & { currentTarget: HTMLElement },
   ): void => {
     if (event.newState !== "closed") return;
     const panel = event.currentTarget;
     hadFocus = panel.contains(readTree(panel)?.activeElement ?? null);
+    if (hadFocus) focusTrigger(panel);
   };
 
   const handleToggle = (
@@ -201,7 +210,11 @@
     current = -1;
     if (!hadFocus) return;
     hadFocus = false;
-    readTree(event.currentTarget)?.getElementById(triggerId)?.focus();
+    // A choice that moves the button's column takes the button off the page
+    // for a moment, and the focus with it.
+    const panel = event.currentTarget;
+    const { activeElement, body } = panel.ownerDocument;
+    if (activeElement === null || activeElement === body) focusTrigger(panel);
   };
 
   const handleMenuKeydown = (event: KeyboardEvent): void => {

@@ -43,23 +43,33 @@ describe("a key moves in a header menu", () => {
     uninstallPopovers();
   });
 
-  /** Open the menu of a button, the focus on its first enabled item. */
-  const openMenu = async (name: string): Promise<void> => {
-    vi.useRealTimers();
+  /** The button of a menu, by its name, in the page or in a shadow root. */
+  const findMenuButton = (
+    name: string,
+    tree: Document | ShadowRoot = document,
+  ): HTMLButtonElement => {
     const button = [
-      ...container.querySelectorAll<HTMLButtonElement>("button[aria-haspopup]"),
+      ...tree.querySelectorAll<HTMLButtonElement>("button[aria-haspopup]"),
     ].find(
       (one) =>
         (one.getAttribute("aria-label") ??
-          document.getElementById(one.getAttribute("aria-labelledby") ?? "")
+          tree.getElementById(one.getAttribute("aria-labelledby") ?? "")
             ?.textContent) === name,
     );
     if (button === undefined) throw new Error(`no menu button ${name}`);
-    button.focus();
-    press("ArrowDown");
-    // The panel tells of its toggle a moment after it.
+    return button;
+  };
+  /** Let a panel tell of its toggle, a moment after it. */
+  const settleToggle = async (): Promise<void> => {
     await tick();
     flushSync();
+  };
+  /** Open the menu of a button, the focus on its first enabled item. */
+  const openMenu = async (name: string): Promise<void> => {
+    vi.useRealTimers();
+    findMenuButton(name).focus();
+    press("ArrowDown");
+    await settleToggle();
     vi.useFakeTimers();
   };
   /** The host's items: both sorts, Hide, a disabled Move left, Move right. */
@@ -189,5 +199,67 @@ describe("a key moves in a header menu", () => {
     press("PageDown");
     expect(readFocused()).toBe("Move column right");
     expect(type("o")).toBe("Move column left");
+  });
+
+  describe("and, as the menu closes, gives the focus back to its button", () => {
+    it("at once, and stays where the reader takes it next", async () => {
+      await openMenu(HOST);
+      press("Escape");
+      expect(document.activeElement).toBe(findMenuButton(HOST));
+
+      findMenuButton(STATUS).focus();
+      await settleToggle();
+
+      expect(document.activeElement).toBe(findMenuButton(STATUS));
+    });
+
+    it("and not to the control the reader was on, where a press focuses no button", async () => {
+      container.querySelector<HTMLElement>("tbody input")?.focus();
+      expect(document.activeElement).not.toBe(document.body);
+      // As in Safari, a click here leaves the focus where it was.
+      findMenuButton(HOST).click();
+      await settleToggle();
+      expect(readFocused()).toBe("Sort ascending");
+
+      press("Escape");
+      await settleToggle();
+
+      expect(document.activeElement).toBe(findMenuButton(HOST));
+    });
+
+    it("once the choice that moves its column is drawn", async () => {
+      await openMenu(HOST);
+      type("m");
+      press("Enter");
+      await settleToggle();
+
+      expect(
+        [...container.querySelectorAll("button[aria-haspopup]")].indexOf(
+          findMenuButton(HOST),
+        ),
+      ).toBeGreaterThan(0);
+      expect(document.activeElement).toBe(findMenuButton(HOST));
+    });
+
+    it("in a shadow root", async () => {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const target = host.attachShadow({ mode: "open" });
+      const shadowed = mount(ControlsPage, {
+        target,
+        props: { provider: createFixtureProvider() },
+      });
+      flushSync();
+      findMenuButton(HOST, target).click();
+      await settleToggle();
+      expect(target.activeElement?.textContent).toBe("Sort ascending");
+
+      press("Escape");
+      await settleToggle();
+
+      expect(target.activeElement).toBe(findMenuButton(HOST, target));
+      unmount(shadowed);
+      host.remove();
+    });
   });
 });
