@@ -127,6 +127,15 @@
       ),
     );
   };
+
+  const playWithoutScripts: Play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole("button", { name: "Status, 1 applied" });
+    const panel = canvasElement.querySelector("[popover]");
+    await expect(panel?.id).toBeTruthy();
+    await expect(trigger).toHaveAttribute("popovertarget", panel?.id);
+    await expect(trigger).not.toHaveAttribute("aria-expanded");
+  };
 </script>
 
 <!-- Nothing applies: the tertiary face, with the chevron. -->
@@ -170,7 +179,7 @@
 </Story>
 
 <!-- The same markup before any script runs, for a host that can spell addresses, drawn as the server sends it: the trigger opens the native popover, and the panel holds a GET form whose submit button commits. -->
-<Story name="Without scripts" exportName="WithoutScripts" argTypes={ownState}>
+<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts} argTypes={ownState}>
   {#snippet template()}<ServerDrawing page={FormFilter} props={{}} />{/snippet}
 </Story>
 

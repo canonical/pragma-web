@@ -110,6 +110,19 @@
     await userEvent.keyboard("{ArrowLeft}");
     await expect(status).toHaveFocus();
   };
+
+  const playWithoutScripts: Play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("link", {
+        name: "Remove status is any of deployed, ready",
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Remove status" }),
+    ).toBeDisabled();
+    await expect(canvas.queryByRole("textbox")).toBeNull();
+  };
 </script>
 
 {#snippet clause()}<QueryChip.Segment>status</QueryChip.Segment><QueryChip.Segment condition="inclusion">is any of</QueryChip.Segment><QueryChip.Segment>deployed, ready</QueryChip.Segment>{/snippet}
@@ -167,6 +180,6 @@
 </Story>
 
 <!-- What a server sends before any script runs: plain-text segments, no entry, a remove link where the host gives an address, and an inert remove button where it does not. -->
-<Story name="Without scripts" exportName="WithoutScripts" argTypes={ownChips}>
+<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts} argTypes={ownChips}>
   {#snippet template()}<ServerDrawing page={ChipsBeforeScripts} props={{}} />{/snippet}
 </Story>

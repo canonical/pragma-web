@@ -22,6 +22,12 @@
     args: { label: "Filters" },
   });
 
+  const playWithoutScripts: Play = async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("list", { name: "Filters" }),
+    ).toBeInTheDocument();
+  };
+
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
 
   const playWrapping: Play = async ({ canvasElement }) => {
@@ -47,6 +53,6 @@
 </Story>
 
 <!-- What a server sends before any script runs. -->
-<Story name="Without scripts" exportName="WithoutScripts">
+<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts}>
   {#snippet template(args)}<ServerDrawing page={ExampleChips} props={args} />{/snippet}
 </Story>
