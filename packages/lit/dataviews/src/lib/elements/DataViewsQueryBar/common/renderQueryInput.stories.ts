@@ -645,6 +645,13 @@ export const AtTheBottom: Story = {
     const canvas = queryDeep(canvasElement);
     const entry = findEntry(canvas);
     await userEvent.click(entry);
+    // Where the bar is narrow its summary shows, and the entry searches only:
+    // it suggests nothing, so there is no list to place.
+    if (
+      findInBar(canvasElement, ".ds.button.summary")?.checkVisibility() === true
+    ) {
+      return;
+    }
     const list = await canvas.findByRole("listbox", { hidden: true });
     await waitFor(() =>
       expect(list.getBoundingClientRect().height).toBeGreaterThan(0),

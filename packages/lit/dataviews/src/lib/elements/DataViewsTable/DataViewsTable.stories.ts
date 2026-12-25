@@ -417,31 +417,6 @@ export const InAShortFlexColumn: Story = {
   },
 };
 
-/**
- * A border colour set on the table's element reaches every rule the table
- * draws. A component's own token is declared inside the shadow root, so the
- * page reaches it through the semantic token it is bound to.
- */
-export const BorderColourFromTheRoot: Story = {
-  tags: ["!dev", "!autodocs"],
-  render: (args) =>
-    renderWithPagination(args, useStoryProvider({ query: "page=1&size=5" }), {
-      style: "--color-border-muted: rgb(255, 0, 0)",
-    }),
-  play: async ({ canvasElement }) => {
-    const table = await queryDeep(canvasElement).findByRole("table", {
-      name: "Machines",
-    });
-    const header = table.querySelector(":scope > .header");
-    if (header === null) {
-      throw new Error("expected the header row group");
-    }
-    await expect(getComputedStyle(header).borderBlockEndColor).toBe(
-      "rgb(255, 0, 0)",
-    );
-  },
-};
-
 /** 24px: a dense row, the border beneath it included. */
 const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
 
@@ -468,6 +443,31 @@ export const BoundedInTheViewport: Story = {
     await expect(
       table.parentElement?.getBoundingClientRect().height,
     ).toBeLessThanOrEqual(window.innerHeight + 0.5);
+  },
+};
+
+/**
+ * A border colour set on the table's element reaches every rule the table
+ * draws. A component's own token is declared inside the shadow root, so the
+ * page reaches it through the semantic token it is bound to.
+ */
+export const BorderColourFromTheRoot: Story = {
+  tags: ["!dev", "!autodocs"],
+  render: (args) =>
+    renderWithPagination(args, useStoryProvider({ query: "page=1&size=5" }), {
+      style: "--color-border-muted: rgb(255, 0, 0)",
+    }),
+  play: async ({ canvasElement }) => {
+    const table = await queryDeep(canvasElement).findByRole("table", {
+      name: "Machines",
+    });
+    const header = table.querySelector(":scope > .header");
+    if (header === null) {
+      throw new Error("expected the header row group");
+    }
+    await expect(getComputedStyle(header).borderBlockEndColor).toBe(
+      "rgb(255, 0, 0)",
+    );
   },
 };
 
@@ -1378,7 +1378,7 @@ const scopedColumns = createColumns({
       cell: ({ value, record, selected }) =>
         html`<span style=${observe(selected, spellWeight)}
           >${value}<span style="color: var(--color-text-muted)"
-            >${" "}${"("}${record.owner}${")"}</span
+            > (${record.owner})</span
           ></span
         >`,
     },
@@ -1748,6 +1748,9 @@ const columns = createColumns({
     const canvas = queryDeep(canvasElement);
     const table = await canvas.findByRole("table");
     await canvas.findByText("node-00000.example.com");
+    const body = table.querySelector(".ds.data-table-body");
+    // The table's height is an estimate until its first rows are measured.
+    await waitFor(() => expect(body).toHaveAttribute("aria-busy", "false"));
     table.scrollTop = table.scrollHeight / 2;
     await waitFor(() =>
       expect(Math.min(...listMountedPositions(table).slice(1))).toBeGreaterThan(
@@ -1755,7 +1758,6 @@ const columns = createColumns({
       ),
     );
     const header = table.querySelector(":scope > .header");
-    const body = table.querySelector(".ds.data-table-body");
     const listRows = () => [
       ...table.querySelectorAll(".ds.data-table-body > tr"),
     ];
