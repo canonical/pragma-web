@@ -108,7 +108,7 @@ const TYPED = [
   {
     field: "hostname",
     id: "hostname:0",
-    params: "hostname__contains=exam&hostname__contains=a",
+    params: "hostname__contains=a&hostname__contains__1=exam",
   },
   {
     field: "hostname",
@@ -133,6 +133,7 @@ describe("a reset of the filters clears them", () => {
         params,
       );
       expect(control(id).value).not.toBe("");
+      expect(listApplied()).toHaveLength(new URLSearchParams(params).size);
 
       await resetForm(form, by);
 

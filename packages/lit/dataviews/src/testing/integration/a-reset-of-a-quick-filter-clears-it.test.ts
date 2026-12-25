@@ -108,7 +108,7 @@ describe("a reset of a quick filter clears it", () => {
       {
         by,
         field: "hostname",
-        params: "hostname__contains=alder&hostname__contains=com",
+        params: "hostname__contains=alder&hostname__contains__1=com",
         shows: [],
       },
       { by, field: "memory", params: "memory__gte=8192", shows: [] },
@@ -136,6 +136,8 @@ describe("a reset of a quick filter clears it", () => {
         `${params}&tags=ex-gpu&q=a`,
       );
       expect(listShown()).not.toEqual(shows);
+      // The field's own, and the one on the tags.
+      expect(listApplied()).toHaveLength(new URLSearchParams(params).size + 1);
 
       await resetForm(form, by);
 
