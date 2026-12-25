@@ -310,7 +310,16 @@ test.describe("QueryInput, keyboard only", () => {
     expect(box.height).toBeGreaterThanOrEqual(24);
     await entry.fill("status");
     // Where a browser draws its own clear control in a search input.
-    await entry.click({ position: { x: box.width - 8, y: box.height / 2 } });
+    const end = { x: box.width - 8, y: box.height / 2 };
+    await entry.click({ position: end });
+    await expect(entry).toHaveValue("status");
+    // WebKit draws the control whatever its appearance: made to do the same,
+    // any engine must still take no press there.
+    await page.addStyleTag({
+      content:
+        "input::-webkit-search-cancel-button { appearance: auto !important; }",
+    });
+    await entry.click({ position: end });
     await expect(entry).toHaveValue("status");
   });
 
