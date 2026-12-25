@@ -23,7 +23,8 @@ const readChipId = (control: Element): string | null =>
  * on its control, and one on a quick filter panel's Apply, which goes,
  * stays in the panel. Matched by name and chip within the bar, not by a
  * selector built from a field's name. Focus in the filters' disclosure,
- * which goes once scripts run, goes to its match, or else to the entry.
+ * which goes once scripts run, goes to its match where that shows, or else
+ * to the entry.
  *
  */
 // @note Impure: reads and moves focus.
@@ -80,10 +81,13 @@ export default function useLinkFocusHandoff(
         readChipId(button) === held.chipId
       ) {
         button.focus();
-        return;
+        // One of that name that does not show takes no focus: in a closed
+        // panel, or the narrow bar's in a wide one.
+        if (root.ownerDocument.activeElement === button) return;
       }
     }
-    // A control of the disclosure with no match hands focus to the entry.
+    // A control of the disclosure with no match that shows hands focus to
+    // the entry.
     if (held.isInDisclosure) {
       root.querySelector<HTMLElement>('[data-control="entry"]')?.focus();
       return;
