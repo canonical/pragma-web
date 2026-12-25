@@ -71,13 +71,14 @@ export default function DataViewsSearch({
   // What was typed before scripts ran is applied. Compared with the search
   // this render drew, not the store's: another search box on the page may
   // just have applied its own, which this one's untouched text must not undo.
+  // An input holds no line break, so the search is compared without any.
   // @note Impure: reads the input as the server drew it.
   useLayoutEffect(() => {
     const input = assertInvariant(
       inputRef.current,
       "the input renders before its effects run",
     );
-    if (input.value !== applied) {
+    if (input.value !== applied.replace(/[\r\n]/g, "")) {
       provider.store.query.setSearch(input.value);
     }
   }, [provider, applied]);

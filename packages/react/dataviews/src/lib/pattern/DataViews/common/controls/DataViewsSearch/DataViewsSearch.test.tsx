@@ -342,7 +342,7 @@ describe("DataViewsSearch", () => {
       });
       expect(error).not.toHaveBeenCalled();
       const readSearch = () => provider.store.query.state.get().slice.search;
-      return { input, readSearch, source, writes };
+      return { input, provider, readSearch, source, writes };
     };
 
     it("applies what was typed before scripts ran, once, replacing the history entry", async () => {
@@ -375,6 +375,22 @@ describe("DataViewsSearch", () => {
       );
       expect(readSearch()).toBe("alder");
       expect(writes).toEqual([]);
+    });
+
+    // An input holds no line break, so its text is not the search it shows.
+    it("leaves an applied search with a line break as it was, then and later", async () => {
+      const { input, readSearch, source, writes, provider } = await hydrate(
+        "q=host%0A-02&page=1&size=50",
+        null,
+      );
+      expect(input).toHaveValue("host-02");
+      expect(readSearch()).toBe("host\n-02");
+      expect(writes).toEqual([]);
+      expect(source.calls).toHaveLength(1);
+      act(() => provider.store.query.setSearch("host\r\n-03"));
+      expect(input).toHaveValue("host-03");
+      expect(readSearch()).toBe("host\r\n-03");
+      expect(writes).toHaveLength(1);
     });
 
     it("applies no search where the box was emptied", async () => {
