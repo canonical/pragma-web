@@ -662,6 +662,9 @@ function ServerRenderedSpareFilters({
       <DataViews provider={provider} {...words}>
         <Component {...args} />
       </DataViews>,
+      // A page shows both stories in one document, and each render numbers its
+      // ids from the start.
+      { identifierPrefix: href === undefined ? "memory" : "href" },
     );
   });
   // The server's markup, placed as a browser parses it: React keeps no
