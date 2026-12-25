@@ -93,21 +93,82 @@ Without a `provider`, both take the enclosing root's words instead.
 
 A message that states facts is a function of one argument. The part calls it with the facts, and the message words them:
 
-| Message | Called with | English |
-| --- | --- | --- |
-| `selectRow` | the row's name | `Select alpha` |
-| `statusFailed` | `{ reason, noun }` | `These machines could not be loaded: the inventory is offline.` |
-| `clearSelection` | `{ count, noun }` | `Deselect 3 machines` |
-| `pageCount` | a count | `of 1 page`, `of 12 pages` |
-| `rowsShown` | `{ first, shown, total, noun }`, the total a `Count` | `Showing 1–5 out of 12 machines` |
-| `sortPrecedence` | `{ direction, position, total }` | `ascending, 2nd of 3` |
-| `columnMoved` | `{ name, position, total }` | `Host moved to position 2 of 4` |
-| `filterRefused` | `{ reasons, retained }` | `Must be a number. The previous restriction still applies.` |
-| `viewPending` | the saved-view command | `Saving…` |
-| `appliedCount` | `{ count, condition }`: how many values a quick filter applies, and the condition they share | `2 applied`, `none of 2` |
-| `searchOptions` | `{ label }`: the field's label | `Search pool options` |
-| `optionsShown` | `{ count }`: how many options a quick filter's search leaves | `3 options` |
-| `optionExcluded` | `{ value }`: a quick filter's word its query excludes | `broken, excluded` |
+<table>
+  <thead>
+    <tr>
+      <th>Message</th>
+      <th>Called with</th>
+      <th>English</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`selectRow`</td>
+      <td>the row's name</td>
+      <td>`Select alpha`</td>
+    </tr>
+    <tr>
+      <td>`statusFailed`</td>
+      <td>`{ reason, noun }`</td>
+      <td>`These machines could not be loaded: the inventory is offline.`</td>
+    </tr>
+    <tr>
+      <td>`clearSelection`</td>
+      <td>`{ count, noun }`</td>
+      <td>`Deselect 3 machines`</td>
+    </tr>
+    <tr>
+      <td>`pageCount`</td>
+      <td>a count</td>
+      <td>`of 1 page`, `of 12 pages`</td>
+    </tr>
+    <tr>
+      <td>`rowsShown`</td>
+      <td>`{ first, shown, total, noun }`, the total a `Count`</td>
+      <td>`Showing 1–5 out of 12 machines`</td>
+    </tr>
+    <tr>
+      <td>`sortPrecedence`</td>
+      <td>`{ direction, position, total }`</td>
+      <td>`ascending, 2nd of 3`</td>
+    </tr>
+    <tr>
+      <td>`columnMoved`</td>
+      <td>`{ name, position, total }`</td>
+      <td>`Host moved to position 2 of 4`</td>
+    </tr>
+    <tr>
+      <td>`filterRefused`</td>
+      <td>`{ reasons, retained }`</td>
+      <td>`Must be a number. The previous restriction still applies.`</td>
+    </tr>
+    <tr>
+      <td>`viewPending`</td>
+      <td>the saved-view command</td>
+      <td>`Saving…`</td>
+    </tr>
+    <tr>
+      <td>`appliedCount`</td>
+      <td>`{ count, condition }`: how many values a quick filter applies, and the condition they share</td>
+      <td>`2 applied`, `none of 2`</td>
+    </tr>
+    <tr>
+      <td>`searchOptions`</td>
+      <td>`{ label }`: the field's label</td>
+      <td>`Search pool options`</td>
+    </tr>
+    <tr>
+      <td>`optionsShown`</td>
+      <td>`{ count }`: how many options a quick filter's search leaves</td>
+      <td>`3 options`</td>
+    </tr>
+    <tr>
+      <td>`optionExcluded`</td>
+      <td>`{ value }`: a quick filter's word its query excludes</td>
+      <td>`broken, excluded`</td>
+    </tr>
+  </tbody>
+</table>
 
 The quick filters also word, as text, `allOptions` (`All`), `optionsNone` (`No options`), `optionsPending` (`Loading options`) and `submitQuickFilter` (`Apply`).
 

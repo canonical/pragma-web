@@ -45,15 +45,44 @@ Two hooks from `@canonical/dataviews-react` read them in React:
 
 The entry `@canonical/dataviews-core/bindings` holds what the package's renderers share, so that every renderer gives the same answer for the same state. This tutorial uses seven of its names:
 
-| Name | What it does |
-| --- | --- |
-| `resolveDisplayStatus(query, result)` | The status a renderer shows, or `null` when the rows speak for themselves. |
-| `listDisplayEntries({ rowIds, status })` | The entries a renderer draws, in order: the status first, if any, then one entry per row the status keeps. |
-| `DISPLAY_STATUS_PHASES` | Whether each status is `terminal` (a settled outcome) or `transient` (a passing state). |
-| `createRowScopes({ result, selection, fields })` | One set of channels per row, so a change to one row re-renders that row alone. |
-| `resolveMessages(messages)` | The words a renderer says: English, with the application's messages over it. |
-| `resolveLabels(collection, labels)` | The names a renderer gives the data, and its records' `noun`. |
-| `isDataViewsProvider(value)` | Whether a value is a provider made by `createDataViewsProvider`. |
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`resolveDisplayStatus(query, result)`</td>
+      <td>The status a renderer shows, or `null` when the rows speak for themselves.</td>
+    </tr>
+    <tr>
+      <td>`listDisplayEntries({ rowIds, status })`</td>
+      <td>The entries a renderer draws, in order: the status first, if any, then one entry per row the status keeps.</td>
+    </tr>
+    <tr>
+      <td>`DISPLAY_STATUS_PHASES`</td>
+      <td>Whether each status is `terminal` (a settled outcome) or `transient` (a passing state).</td>
+    </tr>
+    <tr>
+      <td>`createRowScopes({ result, selection, fields })`</td>
+      <td>One set of channels per row, so a change to one row re-renders that row alone.</td>
+    </tr>
+    <tr>
+      <td>`resolveMessages(messages)`</td>
+      <td>The words a renderer says: English, with the application's messages over it.</td>
+    </tr>
+    <tr>
+      <td>`resolveLabels(collection, labels)`</td>
+      <td>The names a renderer gives the data, and its records' `noun`.</td>
+    </tr>
+    <tr>
+      <td>`isDataViewsProvider(value)`</td>
+      <td>Whether a value is a provider made by `createDataViewsProvider`.</td>
+    </tr>
+  </tbody>
+</table>
 
 The bindings entry is for code that binds DataViews to a UI, as a renderer does. An application screen that only places parts does not need it.
 
@@ -81,16 +110,75 @@ On a server, build the provider over the request's URL and render it. The provid
 
 Before the first page arrives, the plain list is empty. It is also empty when the source fails, when the collection holds nothing, and when the query matches nothing. A reader cannot tell these apart. The core can: `resolveDisplayStatus(query, result)`, given the query and the result states, returns one of these statuses, or `null` when the rows speak for themselves.
 
-| Status | When | Rows | Phase | English message |
-| --- | --- | --- | --- | --- |
-| `pending` | Nothing that answers the query has arrived yet. | replaced | transient | `statusPending` |
-| `failed` | The source failed, and there are no rows to keep. | replaced | terminal | `statusFailed({ reason, noun })` |
-| `refused` | The query was refused: a link's clause that would have narrowed it, or a query the source cannot run. Nothing ran. Rows already shown are kept as `stale` instead. | replaced | terminal | `statusRefused(reason)` |
-| `refresh-failed` | A refresh failed. The rows shown still answer the query. | kept | terminal | `statusRefreshFailed({ reason, noun })` |
-| `stale` | The current query failed. The rows shown answer an earlier one. | kept | terminal | `statusStale({ reason, noun })` |
-| `no-access` | The source forbids the request. Every row is withdrawn, even rows kept from before. | replaced | terminal | `statusNoAccess({ noun })` |
-| `no-data` | The query has no filter or search, and the collection is empty. | replaced | terminal | `statusNoData` |
-| `no-results` | A filter or a search matches nothing. | replaced | terminal | `statusNoResults({ noun })` |
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>When</th>
+      <th>Rows</th>
+      <th>Phase</th>
+      <th>English message</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>`pending`</td>
+      <td>Nothing that answers the query has arrived yet.</td>
+      <td>replaced</td>
+      <td>transient</td>
+      <td>`statusPending`</td>
+    </tr>
+    <tr>
+      <td>`failed`</td>
+      <td>The source failed, and there are no rows to keep.</td>
+      <td>replaced</td>
+      <td>terminal</td>
+      <td>`statusFailed({ reason, noun })`</td>
+    </tr>
+    <tr>
+      <td>`refused`</td>
+      <td>The query was refused: a link's clause that would have narrowed it, or a query the source cannot run. Nothing ran. Rows already shown are kept as `stale` instead.</td>
+      <td>replaced</td>
+      <td>terminal</td>
+      <td>`statusRefused(reason)`</td>
+    </tr>
+    <tr>
+      <td>`refresh-failed`</td>
+      <td>A refresh failed. The rows shown still answer the query.</td>
+      <td>kept</td>
+      <td>terminal</td>
+      <td>`statusRefreshFailed({ reason, noun })`</td>
+    </tr>
+    <tr>
+      <td>`stale`</td>
+      <td>The current query failed. The rows shown answer an earlier one.</td>
+      <td>kept</td>
+      <td>terminal</td>
+      <td>`statusStale({ reason, noun })`</td>
+    </tr>
+    <tr>
+      <td>`no-access`</td>
+      <td>The source forbids the request. Every row is withdrawn, even rows kept from before.</td>
+      <td>replaced</td>
+      <td>terminal</td>
+      <td>`statusNoAccess({ noun })`</td>
+    </tr>
+    <tr>
+      <td>`no-data`</td>
+      <td>The query has no filter or search, and the collection is empty.</td>
+      <td>replaced</td>
+      <td>terminal</td>
+      <td>`statusNoData`</td>
+    </tr>
+    <tr>
+      <td>`no-results`</td>
+      <td>A filter or a search matches nothing.</td>
+      <td>replaced</td>
+      <td>terminal</td>
+      <td>`statusNoResults({ noun })`</td>
+    </tr>
+  </tbody>
+</table>
 
 `listDisplayEntries` applies the "Rows" column for you. It returns a `status` entry first, when there is a status, then a `record` entry for each row the status keeps. Each entry has an `id` that is unique across kinds.
 
