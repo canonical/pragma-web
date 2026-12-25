@@ -81,8 +81,9 @@
       <summary class="summary" onclick={(event) => { event.preventDefault(); filters.machine.setMoreOpen(!more.open); }}>{root.messages.moreFilters}</summary>{#each more.controls as control (control.id)}<FilterControl {control} filters={filters.machine} />{/each}</details>{/if}</fieldset>{#if refusals.length > 0}<LinkRefusals {refusals} filters={filters.machine} />{/if}{#if hidden !== null}<HiddenFields fields={hidden} /><Button type="submit" importance="secondary" class="submit">{root.messages.submitFilters}</Button>{/if}</form>
 
 <!-- @component
-The filters: one control per field and operator the source can filter by. It
-is a GET form before scripts run, and applies each edit after; where no
+The collection's query-editing controls, offered as the provider's schema and
+source allow: one for each field and operator the source can filter by. They
+are a GET form before scripts run, and apply each edit after; where no
 address can say a filter, the form waits for scripts. The rest of the props
 reach the form.
 

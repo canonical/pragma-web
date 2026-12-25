@@ -8,7 +8,10 @@ import type { Naming, NativeProps, Part } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsSearchProps = {
-  /** Its name; the messages' `search` by default. */
+  /**
+   * The input's visible label, which names the search; the messages' `search`
+   * by default.
+   */
   label?: string | undefined;
 } & NativeProps<
   "input",

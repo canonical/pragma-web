@@ -281,8 +281,19 @@
 </div>
 
 <!-- @component
-The table: the records of the page in columns, inside a root or over a
-provider of its own.
+The data table presents structured data in rows and columns, with sorting,
+row selection, inline editing, column management and grouping. It suits
+application products where users work with medium to large datasets, and it
+adapts across viewport sizes. Use it for machine inventories, user lists and
+job histories, where users compare records attribute by attribute. Each of
+its parts is documented as a separate subcomponent.
+
+It reads the enclosing root, whose live region says what its controls did, or
+the `provider` it is given: a table given one is its own root, with its own
+words and its own live region. This implementation draws the provider's rows
+as a native table, with sorting, selection, resizing, column settings and
+optional virtualization; no inline editing or grouping yet. What a column
+draws goes between its tags, as the list's own `<columns.Content>` parts.
 
 `import { DataViewsTable } from "@canonical/dataviews-svelte";`
 

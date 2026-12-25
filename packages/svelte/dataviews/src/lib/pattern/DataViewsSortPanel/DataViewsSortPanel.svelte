@@ -78,11 +78,16 @@
 <section {...rest} bind:this={panelRef} data-control="panel" tabindex="-1" aria-label={label ?? root.messages.sortPanel} class={["ds data-views-sort-panel", className]} {@attach reportFocus(() => panel.machine)}>{#if stated.length === 0}<p>{summary}</p>{:else}<ol>{#each stated as term, at (term.field)}{@const termId = `${baseId}-${term.field}`}<li><span id={termId}>{describe(term)}</span>{#each listActions(term.field, at) as { action, text, change, offered } (action)}{@const control = `${term.field}:${action}`}{#if root.scripted}<Button type="button" importance="tertiary" class={action === "remove" ? "remove" : undefined} data-field={term.field} data-control={control} aria-describedby={termId} disabled={!offered} onclick={() => panel.machine.change(change)}>{text}</Button>{:else}{@const destination = offered ? panel.machine.spellHref(change) : null}{#if destination !== null}<a href={destination} class={action === "remove" ? "remove" : undefined} data-control={control} aria-describedby={termId}>{text}</a>{/if}{/if}{/each}</li>{/each}</ol>{/if}</section>
 
 <!-- @component
-The sort panel: every term the rows are ordered by, in order, each moved up,
-moved down or removed. Before scripts run, each change is a link to the
-ordering it leads to, where an address can spell one. With no term of the
-reader's, it says what orders the rows instead. The rest of the props reach
-its `section`.
+The collection's ordering as a list: each of the reader's terms in precedence
+order, moved up, moved down or removed. Before scripts run, each change is a
+link to the ordering it leads to, where the navigation adapter spells
+addresses.
+
+With no term of the reader's, it says what orders the rows instead: the
+source's own order, or nothing. A term whose column a table hides is still
+listed, so its sort can be seen and changed here. The root announces the new
+ordering, or why the source refused it. The rest of the props reach its
+`section`.
 
 `import { DataViewsSortPanel } from "@canonical/dataviews-svelte";`
 

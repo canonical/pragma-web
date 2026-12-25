@@ -17,11 +17,6 @@
   /** What a caller gives the menu's button, and the root's words. */
   type StoryArgs = StoryWords & { class?: string; id?: string; style?: string };
 
-  /**
-   * The table's settings: a button that ends the header, and a menu of each
-   * column's visibility and place, with a reset. It is given to a table with
-   * an `id` as its `settings`.
-   */
   const { Story } = defineMeta({
     title: "subcomponents/DataTableSettingsMenu",
     tags: ["experimental"],
@@ -32,21 +27,9 @@
     parameters: { docs: { story: { inline: false, iframeHeight: "440px" } } },
     // The columns come from the table and the words from the root.
     argTypes: {
-      class: {
-        control: "text",
-        description: "Classes for the menu's button, merged with its own.",
-        table: { type: { summary: "string" } },
-      },
-      id: {
-        control: "text",
-        description: "The button's id.",
-        table: { type: { summary: "string" } },
-      },
-      style: {
-        control: "text",
-        description: "Inline styles for the menu's button.",
-        table: { type: { summary: "string" } },
-      },
+      class: { control: "text" },
+      id: { control: "text" },
+      style: { control: "text" },
     },
   });
 
@@ -75,7 +58,7 @@
 
   const markup = `<DataViews {provider}>
   <DataViewsTable id="machines" {columns} label="Machines">
-    {#snippet settings()}<DataTableSettingsMenu {...menu} />{/snippet}
+    {#snippet settings()}<DataTableSettingsMenu />{/snippet}
   </DataViewsTable>
 </DataViews>`;
 

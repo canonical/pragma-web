@@ -103,10 +103,16 @@
 </DropdownMenu>
 
 <!-- @component
-The table's settings: which columns show, and in what order, with a reset,
-from an icon button in the header's last cell. Before scripts run each item
-is a link to the arrangement it leads to, where an address can spell one. The
-rest of the props reach its button.
+Almost all configurable aspects of the table are available through the table
+settings menu. This menu provides a centralized interface accessed through a
+settings wheel (gear) icon button in the table header for column reordering,
+column pinning, column visibility, and resetting user customizations. It also
+links to a keyboard shortcuts reference modal.
+
+It is given to a table with an `id`, in its `settings` snippet, and covers
+visibility, place and the reset, with no pinning and no list of shortcuts.
+Before scripts run each item is a link to the arrangement it leads to, where
+an address can spell one. Its props are its button's own attributes.
 
 `import { DataTableSettingsMenu } from "@canonical/dataviews-svelte";`
 

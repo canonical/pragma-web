@@ -42,13 +42,19 @@
   <ul class="options" role="list">{#each options as option (option.value)}<li>{@render word(option)}</li>{/each}</ul></div>
 
 <!-- @component
-One filter's values as words, beside its name, for a filter of few values.
-Each word is a link where it has an address, so it works before scripts run;
-the word that applies is marked current. With one word at a time, they behave
-as a radio group; with several, as toggles. While something applies, the name
-carries the host's words for it and the mark of its condition, and an excluded
-value shows the exclusion mark. Several filters line up in a
-`FilterOptions.Grid`, one per line.
+Filter options show one filter's values as words, beside its name, for a
+filter of few values. Each word is a link where it has an address, so it
+works before scripts run; the word that applies is marked current. With one
+word at a time, they behave as a radio group whose first word is usually
+"All"; with several, as toggles. While something applies, the name carries
+the host's words for it and the mark of its Condition, and an excluded value
+shows the Exclusion mark. Unlike **FilterButton**, the values show without
+opening anything. Unlike **Chip**, a word offers a value rather than standing
+for one applied. Several filters line up in a **FilterOptions.Grid**, one per
+line.
+
+It is private to the package: the query bar draws it, and no entry exports
+it.
 
 @implements ds:global_dataviews.component.filter_options
 -->

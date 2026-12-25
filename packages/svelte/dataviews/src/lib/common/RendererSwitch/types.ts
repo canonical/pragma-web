@@ -19,7 +19,10 @@ export type RendererChoice = {
 };
 
 type OwnProps = {
-  /** The switch's accessible name, and its choice's; the messages' `renderer` when left out. */
+  /**
+   * The switch's accessible name, which names its choice too; the messages'
+   * `renderer` by default.
+   */
   label?: string | undefined;
   /** The renderers offered, in order; the first shows until another is chosen. */
   renderers: readonly RendererChoice[];

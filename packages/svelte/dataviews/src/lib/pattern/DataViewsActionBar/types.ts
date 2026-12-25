@@ -8,11 +8,19 @@ import type { Naming, NativeProps, Part } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsActionBarProps = {
-  /** Its name; the messages' `actionBar` by default. */
+  /** The group's accessible name; the messages' `actionBar` by default. */
   label?: string | undefined;
-  /** The count of selected rows by default; null shows none. */
+  /**
+   * The selection indicator: the count of selected rows by default. A snippet
+   * of your own, such as a menu that opens the selection, replaces it; `null`
+   * shows none.
+   */
   indicator?: Snippet | null | undefined;
-  /** The actions, each reading the selection as it is activated. */
+  /**
+   * The actions that apply to the selection. Each reads the selection when it
+   * is activated, through `getDataViews`, so the bar takes no second copy of
+   * it.
+   */
   children?: Snippet | undefined;
 } & NativeProps<"fieldset", Naming | "role">;
 

@@ -20,10 +20,6 @@
   import ServerBackedMachines from "../../storybook/sources/ServerBackedMachines.svelte";
   import type { StoryWords } from "../../storybook/types.js";
 
-  /**
-   * A GraphQL endpoint through Relay: a forward connection that pages by cursor
-   * and counts no rows.
-   */
   const { Story } = defineMeta({
     title: "Documentation/Data sources/GraphQL API",
     tags: ["experimental"],

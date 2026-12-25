@@ -29,16 +29,31 @@ export type SettingsMenuContext = {
   ) => Snippet<[DataTableHeaderProps]> | undefined;
 };
 
+/** The menu's button, less what the menu sets itself. */
+type MenuButton = NativeProps<
+  "button",
+  "type" | "disabled" | "aria-label" | "aria-labelledby"
+>;
+
+/** The attributes a caller gives the button to place it and to find it. */
+type OwnProps = {
+  /** Classes for the menu's button, merged with its own. */
+  class?: MenuButton["class"];
+  /** The button's id. */
+  id?: MenuButton["id"];
+  /** Inline styles for the menu's button. */
+  style?: MenuButton["style"];
+};
+
 /**
- * Props of the settings menu: its button's own attributes.
+ * Props of the settings menu: its button's own attributes, less its type, its
+ * state and its name, which the menu owns.
  *
  * @experimental Pre-release: the whole surface is still settling, and this
  * name may change or move.
  */
-export type DataTableSettingsMenuProps = NativeProps<
-  "button",
-  "type" | "disabled" | "aria-label" | "aria-labelledby"
->;
+export type DataTableSettingsMenuProps = OwnProps &
+  Omit<MenuButton, keyof OwnProps>;
 
 /** The component, which reads everything else from the enclosing root. */
 export type DataTableSettingsMenuComponent = Part<DataTableSettingsMenuProps>;

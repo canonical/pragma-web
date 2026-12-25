@@ -4,20 +4,22 @@
   import type { Component, ComponentProps } from "svelte";
   import BarInstances from "../../../storybook/bar/BarInstances.svelte";
   import BarMachines from "../../../storybook/bar/BarMachines.svelte";
+  import {
+    instancesCode,
+    outsideChangeCode,
+    presetsCode,
+    refusedLinkCode,
+  } from "../../../storybook/bar/barCode.js";
   import countRows from "../../../storybook/bar/countRows.js";
   import followInFrame from "../../../storybook/bar/followInFrame.js";
   import readFrameQuery from "../../../storybook/bar/readFrameQuery.js";
   import ServedBar from "../../../storybook/bar/ServedBar.svelte";
+  import showBarCode from "../../../storybook/bar/showBarCode.js";
   import type { BarStoryArgs } from "../../../storybook/bar/types.js";
   import { withAppScope } from "../../../storybook/decorators.js";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import DataViewsQueryBar from "./DataViewsQueryBar.svelte";
 
-  /**
-   * The query bar reads the enclosing root: the search and the filters as one
-   * line of editable clauses. Focus the field to see the fields; type to
-   * narrow them, and Enter or a press to start a clause.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/QueryBar",
     tags: ["experimental"],
@@ -243,86 +245,86 @@
 </script>
 
 <!-- The bar at rest over sixty machines. Focus the field to see the fields; type to narrow them, and Enter or a press to start a clause. -->
-<Story name="Default" play={playDefault}>
+<Story name="Default" play={playDefault} parameters={showBarCode()}>
   {#snippet template(args)}<BarMachines {...args} />{/snippet}
 </Story>
 
 <!-- Focusing the field lists the fields any operator is offered on. -->
-<Story name="Suggestions open" exportName="SuggestionsOpen" play={playSuggestionsOpen}>
+<Story name="Suggestions open" exportName="SuggestionsOpen" play={playSuggestionsOpen} parameters={showBarCode({ query: "status=deployed" })}>
   {#snippet template(args)}<BarMachines {...args} query="status=deployed" />{/snippet}
 </Story>
 
 <!-- A chip built by keys: a field typed and chosen, its operator, then a value and Enter again. The rows narrow, and focus is back in the entry. -->
-<Story name="Build a chip" exportName="BuildAChip" play={playBuildAChip}>
+<Story name="Build a chip" exportName="BuildAChip" play={playBuildAChip} parameters={showBarCode()}>
   {#snippet template(args)}<BarMachines {...args} />{/snippet}
 </Story>
 
 <!-- A chip on a choice, a list of tags, a number in its display unit, presence, text and a date. -->
-<Story name="Each field kind" exportName="EachFieldKind" play={playEachFieldKind}>
+<Story name="Each field kind" exportName="EachFieldKind" play={playEachFieldKind} parameters={showBarCode({ query: eachFieldKind })}>
   {#snippet template(args)}<BarMachines {...args} query={eachFieldKind} />{/snippet}
 </Story>
 
 <!-- One chip holding any of three statuses, in canonical order. -->
-<Story name="Several values" exportName="SeveralValues" play={playSeveralValues}>
+<Story name="Several values" exportName="SeveralValues" play={playSeveralValues} parameters={showBarCode({ query: "status=deployed&status=ready&status=allocated" })}>
   {#snippet template(args)}<BarMachines {...args} query="status=deployed&status=ready&status=allocated" />{/snippet}
 </Story>
 
 <!-- Two chips on tags, so a machine holds both, beside one chip holding either. -->
-<Story name="Two clauses on one field" exportName="SameFieldAnd" play={playSameFieldAnd}>
+<Story name="Two clauses on one field" exportName="SameFieldAnd" play={playSameFieldAnd} parameters={showBarCode({ query: "tags=ex-gpu&tags__isAny__1=ex-nvme&status=deployed&status=ready" })}>
   {#snippet template(args)}<BarMachines {...args} query="tags=ex-gpu&tags__isAny__1=ex-nvme&status=deployed&status=ready" />{/snippet}
 </Story>
 
 <!-- A change from outside the bar, such as another control, while a chip is being edited: the edit keeps its entry, its text and focus. -->
-<Story name="Outside change" exportName="OutsideChange" play={playOutsideChange}>
+<Story name="Outside change" exportName="OutsideChange" play={playOutsideChange} parameters={showBarCode({ query: "status=deployed", above: outsideChangeCode })}>
   {#snippet template(args)}<BarMachines {...args} query="status=deployed" withOutsideChange />{/snippet}
 </Story>
 
 <!-- Seven chips in a field just wider than the narrow form hold one line while it is not focused, with the count of those hidden; focusing it wraps them. -->
-<Story name="Overflow">
+<Story name="Overflow" parameters={showBarCode({ inlineSize: "38rem", query: overflowing })}>
   {#snippet template(args)}<BarMachines {...args} inlineSize="38rem" query={overflowing} />{/snippet}
 </Story>
 
 <!-- The chip says what was asked, "status is Running", and the rows say what they are: a starting instance counts as running, so it stays in the result with its own phase beside it. -->
-<Story name="Status alias" exportName="StatusAlias" play={playStatusAlias}>
+<Story name="Status alias" exportName="StatusAlias" play={playStatusAlias} parameters={{ consumerCode: instancesCode }}>
   {#snippet template(args)}<BarInstances {...args} />{/snippet}
 </Story>
 
 <!-- With the query in the address: each clause added or cleared is a step of history, so Back after the clear control brings the clauses back. -->
-<Story name="With history" exportName="WithHistory">
+<Story name="With history" exportName="WithHistory" parameters={showBarCode({ query: "status=deployed&status=ready", core: ["createWindowNavigation"], navigation: "createWindowNavigation()" })}>
   {#snippet template(args)}<BarMachines {...args} query="status=deployed&status=ready" withHistory />{/snippet}
 </Story>
 
-<!-- A field's lower and upper bound as one chip. Each bound edits its own value; removing the chip removes both in one step, which one Back brings back. -->
-<Story name="Range" play={playRange}>
+<!-- A field's lower and upper bound as one chip. Each bound edits its own value; removing the chip removes both in one step, which one Back brings back, the query being kept in the frame's address. -->
+<Story name="Range" play={playRange} parameters={showBarCode({ query: "memory__gte=8192&memory__lte=65536", core: ["createWindowNavigation"], navigation: "createWindowNavigation()" })}>
   {#snippet template(args)}<BarMachines {...args} query="memory__gte=8192&memory__lte=65536" withHistory />{/snippet}
 </Story>
 
 <!-- A lower bound above the upper. The line below the field warns that nothing matches, and Merge swaps the bounds into one range. -->
-<Story name="Contradiction" play={playContradiction}>
+<Story name="Contradiction" play={playContradiction} parameters={showBarCode({ query: "memory__gte=131072&memory__lte=65536" })}>
   {#snippet template(args)}<BarMachines {...args} query="memory__gte=131072&memory__lte=65536" />{/snippet}
 </Story>
 
 <!-- A number typed in a unit the field lacks. The entry is marked, and the line below the field says why, and that what applied still does. -->
-<Story name="Invalid input" exportName="InvalidInput" play={playInvalidInput}>
+<Story name="Invalid input" exportName="InvalidInput" play={playInvalidInput} parameters={showBarCode({ query: "memory__gte=65536" })}>
   {#snippet template(args)}<BarMachines {...args} query="memory__gte=65536" />{/snippet}
 </Story>
 
 <!-- The address asks for a status the machines lack. The clause shows as a refused chip, its reason described; Clear removes it. -->
-<Story name="Refused link" exportName="RefusedLink" play={playRefusedLink}>
+<Story name="Refused link" exportName="RefusedLink" play={playRefusedLink} parameters={showBarCode({ core: ["createWindowNavigation"], navigation: "createWindowNavigation()", declarations: refusedLinkCode })}>
   {#snippet template(args)}<BarMachines {...args} params="status=melted&tags=ex-gpu" />{/snippet}
 </Story>
 
 <!-- Named values offered first among a field's values. "Deployed this year" resolves to the year's first day when it is chosen. -->
-<Story name="Presets" args={{ presets }} play={playPresets}>
+<Story name="Presets" args={{ presets }} play={playPresets} parameters={showBarCode({ parts: ["type DataViewsQueryBarProps"], declarations: presetsCode, bar: "<DataViewsQueryBar {presets} />" })}>
   {#snippet template(args)}<BarMachines {...args} />{/snippet}
 </Story>
 
-<!-- What a server sends over an address. The search is a GET form around a plain input that keeps the filters in hidden fields; each chip's remove control and the clear control are links; the filters form sits in a disclosure. The frame's `query` parameter sets the address; a followed link or a submitted form draws the page it leads to. -->
-<Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref}>
+<!-- What a server sends over an address. The search is a GET form around a plain input that keeps the filters in hidden fields; each chip's remove control and the clear control are links; the filters form sits in a disclosure, "Filters (n)". The frame's `query` parameter sets the address, so its links and forms can be followed: a followed link or a submitted form draws the page it leads to. -->
+<Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref} parameters={showBarCode({ request: "/machines?status=deployed&memory__gte=8192&memory__lte=65536&q=web", withTable: false })}>
   {#snippet template(args)}<ServerDrawing page={ServedBar} props={{ ...args, href: `https://example.test/machines?${readFrameQuery("status=deployed&memory__gte=8192&memory__lte=65536&q=web")}` }} onfollow={followInFrame} />{/snippet}
 </Story>
 
 <!-- What a server sends where no address can say a query: no form, no address and no name. The controls show the query, inert, and work once scripts run. -->
-<Story name="No JavaScript, memory" exportName="NoJavaScriptMemory" play={playNoJavaScriptMemory}>
+<Story name="No JavaScript, memory" exportName="NoJavaScriptMemory" play={playNoJavaScriptMemory} parameters={showBarCode({ query: "status=deployed&q=web", withTable: false })}>
   {#snippet template(args)}<ServerDrawing page={ServedBar} props={args} onfollow={followInFrame} />{/snippet}
 </Story>

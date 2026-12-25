@@ -43,9 +43,18 @@ export type Naming = "label" | "aria-label" | "aria-labelledby";
 
 /** The words a root, or a part over a provider of its own, speaks. */
 export type WordsProps<TFields extends readonly SchemaFieldDefinition[]> = {
-  /** Any of the messages, over the English record. */
+  /**
+   * The words drawn and announced, over the English record: any of them, or
+   * all. A whole replacement annotated as `DataViewsMessages` fails to compile
+   * while it misses one. Given another record, each part says its words where
+   * it stands.
+   */
   messages?: Partial<DataViewsMessages> | undefined;
-  /** The names of the collection's data, in the reader's language. */
+  /**
+   * The names of the collection's data, in the reader's language: the
+   * records' noun, each field's label and each option's, over what the
+   * collection declares.
+   */
   labels?: DataViewsLabels<TFields> | undefined;
 };
 
@@ -59,7 +68,10 @@ export type ProviderProps<
   TRow extends object,
 > =
   | ({
-      /** Wins over the root's. Kept out of `$state`. */
+      /**
+       * Made by `createDataViewsProvider`, and kept out of `$state`. It wins
+       * over the root's. Left out, the enclosing root's is read.
+       */
       provider: DataViewsProvider<TFields, TRow>;
     } & WordsProps<TFields>)
   | {
