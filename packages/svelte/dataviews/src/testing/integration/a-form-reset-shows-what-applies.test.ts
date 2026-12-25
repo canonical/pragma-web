@@ -148,4 +148,33 @@ describe("a form's reset shows what applies", () => {
       expect(writes).toHaveLength(wrote + 1);
     },
   );
+
+  it.each(
+    ["a press", "a script"].flatMap((by) => [
+      { by, field: "hostname", applied: "", wrote: 0 },
+      { by, field: "hostname", applied: "hostname__contains=alder", wrote: 1 },
+      { by, field: "memory", applied: "memory__gte=8192", wrote: 1 },
+    ]),
+  )(
+    "shows the value that applies in the $field quick filter after $by, where '$applied' did",
+    async ({ by, field, applied, wrote }) => {
+      const { page, writes, listApplied } = await mountInForm(
+        "the quick filters",
+        field,
+        applied === "" ? "" : `${applied}&`,
+      );
+      const listShown = () =>
+        page
+          .list("textbox")
+          .map(({ value }) => value)
+          .filter((value) => value !== "");
+      expect(listShown()).toHaveLength(wrote);
+
+      await reset(by);
+
+      expect(listShown()).toEqual([]);
+      expect(listApplied()).toEqual([]);
+      expect(writes).toHaveLength(wrote);
+    },
+  );
 });

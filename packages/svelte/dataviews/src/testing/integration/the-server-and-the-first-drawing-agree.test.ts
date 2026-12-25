@@ -339,11 +339,68 @@ describe("the server and the first drawing agree", () => {
 
     /** Open the quick filter's panel, as its button does without scripts. */
     const openPanel = (driver: ScenarioDriver, field: string): void => {
-      const [button] = driver
+      // The chip of a filter that applies has a part of that name before it.
+      const button = driver
         .list("button")
-        .filter(({ name }) => name?.toLowerCase().startsWith(field));
+        .findLast(({ name }) => name?.toLowerCase().startsWith(field));
       if (button === undefined) throw new Error("no quick filter to open");
       driver.press(button);
+    };
+
+    /** The input of a quick filter's panel, by the control it is. */
+    const findInput = (id: string): HTMLInputElement => {
+      const input = document.querySelector<HTMLInputElement>(
+        `.ds.filter-button-panel input[data-control="${id}"]`,
+      );
+      if (input === null) throw new Error(`no input "${id}"`);
+      return input;
+    };
+
+    /** Type over what an input holds, as a reader who stays in it does. */
+    const typeIn = (input: HTMLInputElement, text: string): void => {
+      input.focus();
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      flushSync();
+    };
+
+    /** What an input shows, and why what it holds does not apply. */
+    const readInput = (id: string) => {
+      const input = findInput(id);
+      return {
+        // A unit stands off its number by a space that does not break.
+        value: input.value.replaceAll("\u00a0", " "),
+        invalid: input.getAttribute("aria-invalid"),
+        fault: (input.getAttribute("aria-describedby") ?? "")
+          .split(" ")
+          .map((one) => document.getElementById(one)?.textContent)
+          .join(" "),
+      };
+    };
+
+    /** A bar with one quick filter, whose panel is open. */
+    const openQuickFilter = async (
+      field: string,
+      params: string,
+      scripts = false,
+    ) => {
+      const { navigation, writes } = createNavigation(
+        `${params}page=1&size=50`,
+      );
+      const provider = createBarProvider(navigation);
+      const driver = await mountScenario({
+        provider: provider as object as ScenarioSetup["provider"],
+        parts: [
+          {
+            part: "QueryBar",
+            quickFilters: [{ field, arrangement: "button" }],
+          },
+        ],
+        messages: {},
+        scripts,
+      });
+      openPanel(driver, field);
+      return { driver, provider, writes };
     };
 
     let uninstallPopovers: () => void;
@@ -442,6 +499,125 @@ describe("the server and the first drawing agree", () => {
           expect(listChecked(driver, "checkbox")).toEqual(from);
           expect(readApplied()).toEqual(from);
           expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    /** A value of each kind of field: as it is typed, and as it applies. */
+    const VALUES = {
+      "memory:gte": [
+        { typed: "8 GiB", applies: "8192" },
+        { typed: "16 GiB", applies: "16384" },
+        { typed: "32 GiB", applies: "32768" },
+      ],
+      "hostname:contains": [
+        { typed: "alder", applies: "alder" },
+        { typed: "birch", applies: "birch" },
+        { typed: "cedar", applies: "cedar" },
+      ],
+      "deployed:gte": [
+        { typed: "2025-01-01", applies: "2025-01-01" },
+        { typed: "2025-02-01", applies: "2025-02-01" },
+        { typed: "2025-03-01", applies: "2025-03-01" },
+      ],
+    } as const;
+
+    it.each(
+      (["memory:gte", "hostname:contains", "deployed:gte"] as const).flatMap(
+        (id) => [
+          { id, did: "typed", from: null, early: VALUES[id][1] },
+          { id, did: "replaced", from: VALUES[id][0], early: VALUES[id][1] },
+          { id, did: "cleared", from: VALUES[id][0], early: null },
+        ],
+      ),
+    )(
+      "applies a value $did in $id before scripts took over once, and a later one once more",
+      async ({ id, from, early }) => {
+        const [field = "", operator] = id.split(":");
+        const { driver, provider, writes } = await openQuickFilter(
+          field,
+          from === null ? "" : `${field}__${operator}=${from.applies}&`,
+        );
+        const later = VALUES[id][2];
+        try {
+          expect(readInput(id).value).toBe(from?.typed ?? "");
+          typeIn(findInput(id), early?.typed ?? "");
+
+          driver.hydrate();
+
+          expect(readInput(id)).toMatchObject({
+            value: early?.typed ?? "",
+            invalid: null,
+          });
+          expect(listApplied(provider)).toEqual(
+            early === null ? [] : [`${field} ${operator} ${early.applies}`],
+          );
+          expect(writes).toHaveLength(1);
+
+          typeIn(findInput(id), later.typed);
+          expect(writes).toHaveLength(1);
+          driver.leave();
+          expect(readInput(id).value).toBe(later.typed);
+          expect(listApplied(provider)).toEqual([
+            `${field} ${operator} ${later.applies}`,
+          ]);
+          expect(writes).toHaveLength(2);
+
+          provider.store.query.clear(["filter"]);
+          flushSync();
+          expect(readInput(id).value).toBe("");
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
+      { id: "memory:gte", text: "abc", from: "" },
+      { id: "memory:gte", text: "abc", from: "8192" },
+      // Half typed, a date reads as empty, and only the input says it does
+      // not. Live, a browser tells of that where a value stood before it.
+      { id: "deployed:gte", text: "", from: "" },
+      { id: "deployed:gte", text: "", from: "2025-01-01" },
+    ])(
+      "says why '$text' in $id over '$from' does not apply, as where it is typed live",
+      async ({ id, text, from }) => {
+        const [field = "", operator] = id.split(":");
+        const params = from === "" ? "" : `${field}__${operator}=${from}&`;
+        /** Type the text, which jsdom cannot half type into a date. */
+        const enter = (): void => {
+          const input = findInput(id);
+          if (field === "deployed") {
+            Object.defineProperty(input, "validity", {
+              value: { badInput: true },
+            });
+          }
+          typeIn(input, text);
+        };
+        const live = await openQuickFilter(field, params, true);
+        enter();
+        live.driver.pressKey(null, { key: "Enter" });
+        const told = readInput(id);
+        live.driver.dispose();
+        expect(told).toMatchObject({ value: text, invalid: "true" });
+
+        const { driver, provider, writes } = await openQuickFilter(
+          field,
+          params,
+        );
+        try {
+          enter();
+
+          driver.hydrate();
+
+          expect(readInput(id)).toEqual(told);
+          expect(listApplied(provider)).toEqual(
+            from === "" ? [] : [`${field} ${operator} ${from}`],
+          );
+          expect(writes).toEqual([]);
+          expect(live.writes).toEqual([]);
         } finally {
           driver.dispose();
         }

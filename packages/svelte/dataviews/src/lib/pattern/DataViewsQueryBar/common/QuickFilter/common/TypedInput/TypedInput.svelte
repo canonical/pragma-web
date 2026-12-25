@@ -1,6 +1,11 @@
 <script lang="ts">
-  import { readKeyPress } from "@canonical/dataviews-core/bindings";
+  import {
+    type KeyPress,
+    readKeyPress,
+  } from "@canonical/dataviews-core/bindings";
   import { DateInput, TextInput } from "@canonical/svelte-ds-global-form";
+  import type { Attachment } from "svelte/attachments";
+  import { adoptEdit } from "../../../../../../reactivity/index.js";
   import type { PanelFilter, QuickFilterCommands } from "../../types.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/TypedInput/styles.css";
 
@@ -27,10 +32,51 @@
       .join(" ") || undefined,
   );
   const Input = $derived(kind === "date" ? DateInput : TextInput);
-  type TypedEvent = { currentTarget: HTMLInputElement };
+
+  /** The press that commits what an input holds. */
+  const ENTER: KeyPress = {
+    key: "Enter",
+    shift: false,
+    modified: false,
+    composing: false,
+    caret: null,
+  };
+  /** Tell the machine what the input holds, and whether it reads at all. */
+  const report = (control: HTMLInputElement, text: string): void => {
+    filters.type(id, text, !control.validity.badInput);
+  };
+  /** Tell it, and have it applied. */
+  const commit = (control: HTMLInputElement, text: string): void => {
+    report(control, text);
+    filters.press(id, ENTER);
+  };
+  /** Whether the reader is typing, as an input event under way says. */
+  let isTyping = false;
+  /**
+   * What binds the input. What is typed waits for Enter, or for the focus to
+   * leave. The reset of a form that holds the input is told of too, and
+   * applies at once: nobody types it, so nothing would come to commit it.
+   */
+  const typed = adoptEdit<string, HTMLInputElement>(
+    () => value,
+    (control, text) => {
+      if (isTyping) report(control, text);
+      else commit(control, text);
+      isTyping = false;
+    },
+    commit,
+  );
+  /**
+   * Make the input known. A date half typed before scripts started reads as
+   * empty, as one nobody touched does, so only the input says it was edited.
+   */
+  const attach: Attachment<HTMLInputElement> = (control) => {
+    if (control.validity.badInput) typed.set(control.value);
+    return typed.attach(control);
+  };
 </script>
 
-<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} {value} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninput={({ currentTarget }: TypedEvent) => filters.type(id, currentTarget.value, !currentTarget.validity.badInput)} onkeydown={(event: KeyboardEvent & TypedEvent) => { if (filters.press(id, readKeyPress(event, event.currentTarget))) event.preventDefault(); }} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
+<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={typed.get, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninputcapture={() => { isTyping = true; }} onkeydown={(event: KeyboardEvent & { currentTarget: HTMLInputElement }) => { if (filters.press(id, readKeyPress(event, event.currentTarget))) event.preventDefault(); }} {@attach attach} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
 
 <!-- @component
 One typed value of a quick filter's panel: a labelled input showing the value
@@ -38,4 +84,5 @@ that applies, a date in a native date input. Enter, or leaving the input,
 commits what was typed; emptied, it removes the value. A value that does not
 read keeps the one that applied: the input is marked invalid and described by
 why. A date with a part cleared or half typed reads as empty, and is told so.
+What was typed before scripts ran is committed once they do.
 -->
