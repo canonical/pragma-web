@@ -6,10 +6,11 @@ import {
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
 import { SelectInput } from "@canonical/react-ds-global-form";
-import { type ReactElement, useEffect, useId, useMemo, useRef } from "react";
+import { type ReactElement, useEffect, useId, useMemo } from "react";
 import {
   useDataViewsValue,
   useFocusRescue,
+  useHydrationFocusHandoff,
   useIsHydrated,
   useRedrawOnDestinationInputs,
   useStableValue,
@@ -53,8 +54,9 @@ const renderHiddenFields = (
  * The pagination bar within its UI scope, with its words and names supplied
  * resolved: what DataViewsPagination renders. Never exported from the package.
  *
- * @note Impure: observes the provider while mounted, and moves stranded
- * focus to the page select.
+ * @note Impure: observes the provider while mounted, moves a submit's focus
+ * to its form's select as scripts take over, and moves the navigation's
+ * stranded focus to the page select.
  */
 export default function ScopedPaginationBar({
   provider,
@@ -103,10 +105,15 @@ export default function ScopedPaginationBar({
   const pages = useStableValue(listed, arePagesEqual);
   const pageOptions = useMemo(() => listSizeOptions(pages), [pages]);
 
+  // The stylesheet hides each form's submit once hydrated: its focus goes to
+  // the select it submits, or the reader who tabbed to it is left on nothing.
+  const { outgoing: sizeSubmit, successor: sizeSelect } =
+    useHydrationFocusHandoff<HTMLButtonElement, HTMLSelectElement>(hydrated);
+  const { outgoing: pageSubmit, successor: pageSelect } =
+    useHydrationFocusHandoff<HTMLButtonElement, HTMLSelectElement>(hydrated);
   // A navigation control disabled or replaced under the focus hands it to
   // the page select. Tracked on the navigation group, where focus events
   // reach it from any control — a router's own link included.
-  const pageSelect = useRef<HTMLSelectElement>(null);
   const trackFocus = useFocusRescue(pageSelect);
 
   return (
@@ -124,6 +131,7 @@ export default function ScopedPaginationBar({
             {messages.rowsPerPage({ noun: names.noun })}
           </label>
           <SelectInput
+            ref={sizeSelect}
             id={sizeId}
             name={linked ? QUERY_KEYS.size : undefined}
             value={String(size)}
@@ -142,7 +150,12 @@ export default function ScopedPaginationBar({
               new size is a new window, so the old page cannot survive it. */}
           {renderHiddenFields(forms?.size)}
           {linked && (
-            <Button type="submit" importance="secondary" className="submit">
+            <Button
+              ref={sizeSubmit}
+              type="submit"
+              importance="secondary"
+              className="submit"
+            >
               {messages.submitPageSize}
             </Button>
           )}
@@ -175,7 +188,12 @@ export default function ScopedPaginationBar({
           )}
           {renderHiddenFields(forms?.page)}
           {linked && (
-            <Button type="submit" importance="secondary" className="submit">
+            <Button
+              ref={pageSubmit}
+              type="submit"
+              importance="secondary"
+              className="submit"
+            >
               {messages.submitPage}
             </Button>
           )}
