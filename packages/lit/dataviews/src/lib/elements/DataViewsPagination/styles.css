@@ -8,6 +8,15 @@
   z-index: var(--stacking-sticky, 1);
 }
 
+/* In a window this short, as zoom makes one, a stuck bar takes so much of the
+   height that it hides the control that has focus: it stays beneath the rows
+   instead, and the host keeps its box. */
+@media (max-height: 28rem) {
+  :host {
+    position: static;
+  }
+}
+
 /* One box alone sticks: a sticky bar in a sticky host has its text drawn a
    pixel off in Chromium. */
 .data-table-pagination-bar {

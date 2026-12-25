@@ -7,6 +7,7 @@
 
 import axe from "axe-core";
 import { type Browser, expect, type Page, test } from "playwright/test";
+import openStory from "./openStory.js";
 
 /** One page a story draws in a frame. */
 type Framed = {
@@ -15,18 +16,6 @@ type Framed = {
   /** Whether the frame's browser would run scripts: the sheets ask. */
   readonly scripting: boolean;
 };
-
-/** The render phases once a story is drawn, and those it fails in. */
-const DRAWN_PHASES = [
-  "playing",
-  "played",
-  "completing",
-  "completed",
-  "afterEach",
-  "finished",
-  "errored",
-  "aborted",
-];
 
 /**
  * WCAG 2.1 A and AA. The rule on a target's size, of 2.2, is left to the
@@ -53,27 +42,14 @@ const listStories = async (page: Page): Promise<readonly string[]> => {
 /**
  * Open one story alone, and read the page of every frame it drew.
  *
- * @throws When the story does not draw.
+ * @throws When the story, or its play, fails.
  * @note Impure: navigates the page.
  */
 const readFrames = async (
   page: Page,
   story: string,
 ): Promise<readonly Framed[]> => {
-  await page.goto(`/iframe.html?id=${story}&viewMode=story`);
-  const drawn = await page.waitForFunction((phases) => {
-    const phase = (
-      window as {
-        readonly __STORYBOOK_PREVIEW__?: {
-          readonly currentRender?: { readonly phase?: string };
-        };
-      }
-    ).__STORYBOOK_PREVIEW__?.currentRender?.phase;
-    return phase !== undefined && phases.includes(phase) ? phase : null;
-  }, DRAWN_PHASES);
-  expect(["errored", "aborted"], `${story} draws`).not.toContain(
-    await drawn.jsonValue(),
-  );
+  await openStory(page, story);
   // A locator looks through shadow roots by itself.
   const frames = await page
     .locator("#storybook-root iframe[srcdoc]")
