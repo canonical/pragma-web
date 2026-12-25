@@ -66,33 +66,34 @@ export const draw = (name: keyof typeof PAGES, asked: Page = {}): string => {
     ...page,
     ...asked,
   };
+  const bar = html`<ds-data-views
+    .provider=${createDataViewsProvider({
+      collection: barMachineCollection,
+      source: createArraySource({
+        rows: barMachines,
+        collection: barMachineCollection,
+        searchFields: ["hostname"],
+      }),
+      ...(page.query === undefined
+        ? { initialState: { query: "status=deployed&q=web" } }
+        : {
+            navigation: createRequestNavigation({
+              url: `https://example.test/machines?${query}`,
+            }),
+          }),
+    })}
+    .messages=${messages}
+    ><ds-data-views-query-bar
+      label=${label ?? nothing}
+      .quickFilters=${quickFilters}
+      .presets=${presets}
+    ></ds-data-views-query-bar
+  ></ds-data-views>`;
   return collectResultSync(
     render(
-      html`<div
-        style=${inlineSize === undefined ? nothing : `inline-size: ${inlineSize}`}
-        ><ds-data-views
-          .provider=${createDataViewsProvider({
-            collection: barMachineCollection,
-            source: createArraySource({
-              rows: barMachines,
-              collection: barMachineCollection,
-              searchFields: ["hostname"],
-            }),
-            ...(page.query === undefined
-              ? { initialState: { query: "status=deployed&q=web" } }
-              : {
-                  navigation: createRequestNavigation({
-                    url: `https://example.test/machines?${query}`,
-                  }),
-                }),
-          })}
-          .messages=${messages}
-          ><ds-data-views-query-bar
-            label=${label ?? nothing}
-            .quickFilters=${quickFilters}
-            .presets=${presets}
-          ></ds-data-views-query-bar></ds-data-views
-      ></div>`,
+      inlineSize === undefined
+        ? bar
+        : html`<div style="inline-size: ${inlineSize}">${bar}</div>`,
     ),
   );
 };
