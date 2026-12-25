@@ -1,8 +1,7 @@
+import indent from "../indent.js";
 import { FIELDS } from "./constants.js";
 
 /** The query input's stories, as the query bar would draw them. */
-
-const indent = (text: string): string => text.replaceAll(/^(?=.)/gm, "  ");
 
 /** The query bar, which hosts the input and gives it its chips. */
 export const hosted = `<DataViews {provider}>

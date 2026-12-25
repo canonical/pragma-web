@@ -1,3 +1,5 @@
+import indent from "../indent.js";
+
 /** The filter options' stories, as the query bar would draw them. */
 
 const statusState = (initial: string | null): string =>
@@ -45,8 +47,6 @@ ${state.join("\n\n")}
 </script>
 
 ${markup}`;
-
-const indent = (text: string): string => text.replaceAll(/^(?=.)/gm, "  ");
 
 /** One status at a time after "All", from the one current at the start. */
 export const spellStatusWords = (initial: string | null): string =>

@@ -1,3 +1,5 @@
+import indent from "./indent.js";
+
 /** What one story's code sample is spelled from. */
 type ConsumerCode = {
   /** What the sample imports from the package, beside the parts it places. */
@@ -66,12 +68,6 @@ const UNREAD = /\/\*[\s\S]*?\*\/|\/\/.*$|"[^"\n]*"/gm;
 
 /** The parts a sample's markup places, which its script imports. */
 const PLACED_PART = /<(DataViews(?:[A-Z]\w*)?|DataTableSettingsMenu)\b/g;
-
-const indent = (text: string): string =>
-  text
-    .split("\n")
-    .map((line) => (line === "" ? line : `  ${line}`))
-    .join("\n");
 
 /** One import line, or none where nothing is taken from the module. */
 const spellImport = (names: readonly string[], from: string): string[] =>

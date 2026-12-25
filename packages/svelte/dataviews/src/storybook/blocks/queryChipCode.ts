@@ -1,6 +1,6 @@
-/** The query chip's stories, as the query bar would draw them. */
+import indent from "../indent.js";
 
-const indent = (text: string): string => text.replaceAll(/^(?=.)/gm, "  ");
+/** The query chip's stories, as the query bar would draw them. */
 
 /** One settled part: its text, and the condition an operator's carries. */
 const segment = (text: string, attributes = ""): string =>

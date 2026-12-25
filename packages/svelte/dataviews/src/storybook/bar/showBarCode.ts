@@ -1,3 +1,4 @@
+import indent from "../indent.js";
 import showConsumerCode from "../showConsumerCode.js";
 import { BAR_COLUMN_DECLARATIONS } from "./constants.js";
 
@@ -27,8 +28,6 @@ ${BAR_COLUMN_DECLARATIONS.map(
 ).join("\n")}
   ],
 });`;
-
-const indent = (text: string): string => text.replace(/^(?=.)/gm, "  ");
 
 /**
  * Spell a query bar story's code as an application would write it: the root
