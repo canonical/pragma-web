@@ -5,7 +5,7 @@
  * project runs the `*.nojs.keyboard.ts` journeys with scripting disabled.
  *
  * The journeys are the core's, shared by every binding whose stories carry
- * the same ids.
+ * the same ids. The `own` project runs this package's, in `keyboard`.
  *
  * `bun run build:storybook && bun run test:keyboard`. A Chromium other than
  * Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names
@@ -46,6 +46,11 @@ export default defineConfig({
       name: "js-off",
       testMatch: "**/*.nojs.keyboard.ts",
       use: { javaScriptEnabled: false },
+    },
+    {
+      name: "own",
+      testDir: resolve(import.meta.dirname, "keyboard"),
+      testMatch: "**/*.keyboard.ts",
     },
   ],
   webServer: {

@@ -38,6 +38,7 @@ export { default as readEntryExports } from "./readEntryExports.js";
 export type { StoryIndexEntry } from "./readStoryIndex.js";
 export { default as readStoryIndex } from "./readStoryIndex.js";
 export { default as readSvelteArgNames } from "./readSvelteArgNames.js";
+export { default as resetForm } from "./resetForm.js";
 export type { ScenarioSetup } from "./scenarios/index.js";
 export { mountScenario, readDrawing } from "./scenarios/index.js";
 export { loadServerPage } from "./server/index.js";

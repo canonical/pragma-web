@@ -22,9 +22,16 @@
       .join(" "),
   );
 
-  /** Tell the machine what the field holds, and whether it reads at all. */
-  const report = (input: HTMLInputElement): void => {
-    filters.type(id, input.value, !input.validity.badInput);
+  /**
+   * Tell the machine what is typed, and whether it reads at all. The form
+   * clears what applies as it is reset.
+   */
+  const report = (
+    input: HTMLInputElement,
+    _: unknown,
+    isReset: boolean,
+  ): void => {
+    if (!isReset) filters.type(id, input.value, !input.validity.badInput);
   };
   // A number field hands a binding a number, and the others their text.
   const number = adoptEdit<string | number | null, HTMLInputElement>(

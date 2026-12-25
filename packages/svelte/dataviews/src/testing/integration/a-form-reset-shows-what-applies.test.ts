@@ -10,9 +10,17 @@ import {
   pooledMachines,
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
-import { flushSync, tick } from "svelte";
+import { flushSync } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { mountScenario, type ScenarioSetup } from "../../../testing/index.js";
+import {
+  mountScenario,
+  resetForm,
+  type ScenarioSetup,
+} from "../../../testing/index.js";
+
+/** Who resets a form. */
+const RESETS = ["a press", "a script"] as const;
+type ResetBy = (typeof RESETS)[number];
 
 /** The two parts that edit a field, each over one field. */
 const PARTS: Readonly<
@@ -92,30 +100,17 @@ describe("a form's reset shows what applies", () => {
 
   /**
    * Reset the form that owns the part's controls, which is one of its own
-   * for the filters, and let each control hear of it. A script's reset
-   * empties the controls before what its event calls for runs; a reader's
-   * press on a reset button empties them only after.
+   * for the filters.
    */
-  const reset = async (by: string): Promise<void> => {
+  const reset = async (by: ResetBy): Promise<void> => {
     const owner = form.querySelector("input")?.form;
-    if (by === "a press") {
-      owner?.dispatchEvent(new Event("reset", { bubbles: true }));
-      await tick();
-      // The controls change now, and nothing hears of it again.
-      window.addEventListener(
-        "reset",
-        (event) => event.stopImmediatePropagation(),
-        { capture: true, once: true },
-      );
-    }
-    owner?.reset();
-    await tick();
-    flushSync();
+    if (owner == null) throw new Error("no form owns the part's controls");
+    await resetForm(owner, by);
   };
 
   it.each(
     Object.keys(PARTS).flatMap((where) =>
-      ["a press", "a script"].flatMap((by) => [
+      RESETS.flatMap((by) => [
         { where, by, applied: [], wrote: 0 },
         { where, by, applied: ["deployed"], wrote: 1 },
       ]),
@@ -150,7 +145,7 @@ describe("a form's reset shows what applies", () => {
   );
 
   it.each(
-    ["a press", "a script"].flatMap((by) => [
+    RESETS.flatMap((by) => [
       { by, field: "hostname", applied: "", wrote: 0 },
       { by, field: "hostname", applied: "hostname__contains=alder", wrote: 1 },
       { by, field: "memory", applied: "memory__gte=8192", wrote: 1 },
@@ -210,7 +205,7 @@ describe("a form's reset shows what applies", () => {
   );
 
   it.each(
-    ["a press", "a script"].flatMap((by) => [
+    RESETS.flatMap((by) => [
       { by, from: "Any", params: "", wrote: 0 },
       { by, from: "Has a value", params: "owner__isSet=true&", wrote: 1 },
       { by, from: "Has no value", params: "owner__isSet=false&", wrote: 1 },
@@ -262,7 +257,7 @@ describe("a form's reset shows what applies", () => {
     expect(writes).toEqual([]);
   });
 
-  it.each(["a press", "a script"])(
+  it.each(RESETS)(
     "lists every option again after %s empties the search of a quick filter",
     async (by) => {
       const { page, writes } = await mountInForm(

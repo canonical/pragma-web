@@ -171,7 +171,7 @@ A followed link can carry a clause the grammar, the collection or the source ref
 
 ## Before any script runs
 
-The filters are a GET form. Each control is named as the URL spells its clause (`status` repeated once per chosen option, `owner__isSet` with `true` or `false`, `cores__gte`, `name__contains`), and the rest of the applied query rides hidden beside them, so a submission lands on the destination the provider would have written, from the first page. Once scripts run every edit applies as it is made, a submission is intercepted, the submit control is hidden and the clear buttons appear.
+The filters are a GET form. Each control is named as the URL spells its clause (`status` repeated once per chosen option, `owner__isSet` with `true` or `false`, `cores__gte`, `name__contains`), and the rest of the applied query rides hidden beside them, so a submission lands on the destination the provider would have written, from the first page. Once scripts run every edit applies as it is made, a submission is intercepted, the submit control is hidden and the clear buttons appear. A reset of the form clears every filter in one step.
 
 The two stories below are what a server sends, with no script run over it. Over an address each control carries its name, Apply filters submits them, and the further tag's Clear is a link:
 

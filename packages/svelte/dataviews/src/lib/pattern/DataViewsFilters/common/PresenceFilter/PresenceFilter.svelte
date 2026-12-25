@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { followReset } from "../../../../reactivity/index.js";
   import getRoot from "../../../../scope/getRoot.js";
   import type { ControlOf, FilterCommands } from "../types.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsFilters/common/PresenceFilter/styles.css";
@@ -37,7 +38,8 @@
         const { value, checked } = readChoice();
         return checked ? value : null;
       },
-      // No value where another radio took this one's place.
+      // No value where another radio took this one's place, or as the form is
+      // reset, which clears what applies.
       set chosen(next: string | null | undefined) {
         if (next === readChoice().value) choose();
       },
@@ -55,9 +57,19 @@
       },
     };
   };
+  /**
+   * Has the reset check "Any", which asks nothing. Marked in the markup, it
+   * would hide from Svelte a choice made before scripts started.
+   */
+  const checkAny = (group: HTMLFieldSetElement): void => {
+    const any = [...group.querySelectorAll("input")].find(
+      ({ value }) => value === "",
+    );
+    if (any !== undefined) any.defaultChecked = true;
+  };
 </script>
 
-<fieldset class="ds data-views-filters-presence"><legend class="legend">{control.label}</legend>{#each control.choices as choice, place (choice.id)}{@const { id, label, value, disabled, count } = choice}{@const bound = bindChoice(() => choice)}<div class="option"><label><input type="radio" {name} {value} bind:group={bound.chosen} {disabled} aria-describedby={count === null ? undefined : `${baseId}-count-${place}`} data-control={id} {@attach bound.adoptChoice} />{label}</label>{#if count !== null}<span id="{baseId}-count-{place}" class="count">{count}</span>{/if}</div>{/each}</fieldset>
+<fieldset class="ds data-views-filters-presence" {@attach followReset(checkAny)}><legend class="legend">{control.label}</legend>{#each control.choices as choice, place (choice.id)}{@const { id, label, value, disabled, count } = choice}{@const bound = bindChoice(() => choice)}<div class="option"><label><input type="radio" {name} {value} bind:group={bound.chosen} {disabled} aria-describedby={count === null ? undefined : `${baseId}-count-${place}`} data-control={id} {@attach bound.adoptChoice} />{label}</label>{#if count !== null}<span id="{baseId}-count-{place}" class="count">{count}</span>{/if}</div>{/each}</fieldset>
 
 <!-- @component
 One presence filter: a group of three radios, any record, records that hold a
