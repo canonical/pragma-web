@@ -213,9 +213,20 @@ ${partsCode}
     await expect(
       canvas.getByRole("group", { name: "Selection actions" }),
     ).toHaveTextContent("2 machines selected");
-    await expect(
-      canvas.getByRole("group", { name: "Saved views" }),
-    ).toBeVisible();
+    const savedViews = canvas.getByRole("group", { name: "Saved views" });
+    await expect(savedViews).toBeVisible();
+    const saveAs = await waitFor(() => {
+      const button = within(savedViews).getByRole("button", {
+        name: "Save as…",
+      });
+      expect(button).toBeEnabled();
+      return button;
+    });
+    // The button changes colour as it is enabled, and the accessibility check
+    // that follows the play reads the colours drawn by then.
+    await Promise.allSettled(
+      saveAs.getAnimations().map(({ finished }) => finished),
+    );
   },
 };
 
