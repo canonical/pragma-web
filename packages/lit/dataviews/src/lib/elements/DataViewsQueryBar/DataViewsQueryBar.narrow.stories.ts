@@ -9,6 +9,7 @@ import {
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   findFramedPage,
+  loadServerPage,
   queryDeep,
   renderWithoutScripts,
 } from "../../../storybook/index.js";
@@ -103,14 +104,21 @@ export const RowsSelected: Story = {
  * that runs no script. The summary button opens the sheet through its
  * invoker command; inside, each chip's remove control and Clear all are
  * links, and Apply submits the filters' GET form, which keeps the search.
+ * The page each leads to shows in the frame.
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
-  render: () =>
-    renderWithoutScripts(
-      serverPages.narrowHref ?? "",
-      "The narrow bar, with an address",
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "narrowHref",
+      () => import("./DataViewsQueryBar.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The narrow bar, with an address", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(

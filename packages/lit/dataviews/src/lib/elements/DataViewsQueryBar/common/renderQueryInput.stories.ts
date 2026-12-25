@@ -683,6 +683,8 @@ export const Density: Story = {
 /**
  * As the server sends it, for a host that can spell addresses: a plain
  * search input in its GET form, with no toolbar, combobox or suggestions.
+ * The field stands here without a page to draw, so the form and the clear
+ * link lead nowhere.
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
@@ -690,7 +692,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.queryInput ?? "",
       "The field, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
@@ -716,7 +718,7 @@ export const WithoutAddresses: Story = {
     renderWithoutScripts(
       serverBlocks.inertQueryInput ?? "",
       "The field with no address, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

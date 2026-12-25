@@ -1,4 +1,6 @@
 import { html, type TemplateResult } from "lit";
+import { guard } from "lit/directives/guard.js";
+import followWithinFrame from "./followWithinFrame.js";
 
 /**
  * The page's own stylesheets, for a document of its own: a linked sheet is
@@ -27,16 +29,44 @@ const spellText = (text: string): string =>
 type Scripting = "disabled" | "waiting";
 
 const SANDBOX: Readonly<Record<Scripting, string>> = {
-  disabled: "allow-same-origin",
+  // A frame that may send no form drops a submit before anything hears of it.
+  disabled: "allow-same-origin allow-forms",
   // The frame may run scripts, and holds none.
-  waiting: "allow-same-origin allow-scripts",
+  waiting: "allow-same-origin allow-forms allow-scripts",
 };
+
+/** How a story shows its server's page. */
+type FrameOptions = {
+  /** What the frame's browser says of scripting: off, by default. */
+  readonly scripting?: Scripting;
+  /**
+   * Draws the page at the query a link or a form leads to. Without it a link
+   * and a form lead nowhere.
+   */
+  readonly follow?: (query: string) => Promise<string>;
+};
+
+/** The framed page's body, as the page before scripts would hold it. */
+const spellBody = (markup: string): string =>
+  `<div class="app">${markup}</div>`;
+
+/**
+ * A whole page around a server's markup, with this page's sheets and scheme.
+ */
+const spellPage = (markup: string, title: string): string => `<!doctype html>
+<html class="${document.documentElement.className}" lang="en">
+  <head><title>${spellText(title)}</title>${spellPageStyles()}</head>
+  <body style="margin: 0; padding: 0">${spellBody(markup)}</body>
+</html>`;
 
 /**
  * Draw a server's markup before any script runs: in a frame whose document
  * holds no script, so no element in it is ever defined and each declarative
  * shadow root stays as the server sent it. The frame takes this page's
- * stylesheets and its colour scheme. Story-only.
+ * stylesheets and its colour scheme. A link
+ * followed or a form sent in it shows the page it leads to in the same frame.
+ * A browser that runs no script, for which the story was drawn elsewhere,
+ * finds the page itself in place of the frame. Story-only.
  *
  * Storybook's accessibility addon looks inside no frame, whatever its sandbox
  * allows, and passes the story. The `frames` project of
@@ -44,31 +74,36 @@ const SANDBOX: Readonly<Record<Scripting, string>> = {
  *
  * @param markup - What the server sent for the page.
  * @param title - The frame's name, and its document's.
- * @param scripting - What the frame's browser says of scripting: off, by
- * default, or on with nothing started yet.
+ * @param options - How the frame shows it.
  * @returns The frame.
  */
 export default function renderWithoutScripts(
   markup: string,
   title: string,
-  scripting: Scripting = "disabled",
+  { scripting = "disabled", follow }: FrameOptions = {},
 ): TemplateResult {
-  const page = `<!doctype html>
-<html class="${document.documentElement.className}" lang="en">
-  <head><title>${spellText(title)}</title>${spellPageStyles()}</head>
-  <body style="margin: 0; padding: 0"><div class="app">${markup}</div></body>
-</html>`;
-  return html`<iframe
-    title=${title}
-    sandbox=${SANDBOX[scripting]}
-    style="display: block; inline-size: 100%; border: 0"
-    srcdoc=${page}
-    @load=${({ target }: Event) => {
-      const frame = target as HTMLIFrameElement;
-      const height = frame.contentDocument?.documentElement.scrollHeight;
-      if (height !== undefined) {
-        frame.style.blockSize = `${height}px`;
+  const connect = ({ target }: Event): void => {
+    const frame = target as HTMLIFrameElement;
+    if (frame.contentDocument === null) {
+      return;
+    }
+    frame.style.blockSize = `${frame.contentDocument.documentElement.scrollHeight}px`;
+    followWithinFrame(frame.contentDocument, async (query) => {
+      if (follow !== undefined) {
+        frame.srcdoc = spellPage(await follow(query), title);
       }
-    }}
-  ></iframe>`;
+    });
+  };
+  // The page is spelled once for a markup: drawn again for a change of
+  // scheme, the frame keeps the page a reader has followed a link to.
+  return html`<noscript
+      .textContent=${`<style>iframe { display: none; }</style>${spellBody(markup)}`}
+    ></noscript
+    ><iframe
+      title=${title}
+      sandbox=${SANDBOX[scripting]}
+      style="display: block; inline-size: 100%; border: 0"
+      srcdoc=${guard([markup, title], () => spellPage(markup, title))}
+      @load=${connect}
+    ></iframe>`;
 }

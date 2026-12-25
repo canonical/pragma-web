@@ -289,7 +289,8 @@ export const RightToLeft: Story = {
 /**
  * The same markup before any script runs, for a host that can spell
  * addresses, as a server sends it: the button opens the native popover, and
- * the panel holds a GET form whose Apply submits.
+ * the panel holds a GET form whose Apply submits. The button stands here
+ * without a page to draw, so the form leads nowhere.
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
@@ -297,7 +298,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.filterButton ?? "",
       "The filter button, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

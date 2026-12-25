@@ -26,6 +26,7 @@ import { createColumns, type DeclaredColumns } from "../../../index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   findFramedPage,
+  loadServerPage,
   queryDeep,
   renderWithoutScripts,
   replaceText,
@@ -564,8 +565,17 @@ export const PresenceOutsideThePrimaryFilters: Story = {
  */
 export const NoJavaScriptMemoryFilters: Story = {
   name: "No JavaScript, memory",
-  render: () =>
-    renderWithoutScripts(serverPages.memory ?? "", "The filters, in memory"),
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "memory",
+      () => import("./DataViewsFilters.server.ts?draw"),
+    ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The filters, in memory", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(
@@ -599,15 +609,21 @@ export const NoJavaScriptMemoryFilters: Story = {
 /**
  * Before any script runs, at an address: the same controls in a GET form.
  * Each is named for its parameter, the further tag's Clear is a link, and
- * Apply filters submits the form.
+ * Apply filters submits the form: the page each leads to shows in the frame.
  */
 export const NoJavaScriptHrefFilters: Story = {
   name: "No JavaScript, with an address",
-  render: () =>
-    renderWithoutScripts(
-      serverPages.href ?? "",
-      "The filters, with an address",
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "href",
+      () => import("./DataViewsFilters.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The filters, with an address", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(

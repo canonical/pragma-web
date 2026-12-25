@@ -8,6 +8,7 @@
 export { default as createRefreshingSource } from "./createRefreshingSource.js";
 export { default as createStoryProvider } from "./createStoryProvider.js";
 export { default as findFramedPage } from "./findFramedPage.js";
+export { default as loadServerPage } from "./loadServerPage.js";
 export { default as queryDeep } from "./queryDeep.js";
 export { default as readFocus } from "./readFocus.js";
 export { default as renderLocation } from "./renderLocation.js";

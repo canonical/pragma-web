@@ -111,7 +111,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.queryChips ?? "",
       "The chips, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

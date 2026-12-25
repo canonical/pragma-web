@@ -535,7 +535,8 @@ export const RTL: Story = {
 /**
  * The markup a server sends before any script runs: plain-text segments, no
  * entry, a remove link where the host gives an address, and an inert remove
- * button where it does not.
+ * button where it does not. The chip stands here without a page to draw, so
+ * the link leads nowhere.
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
@@ -543,7 +544,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.queryChip ?? "",
       "The chips, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

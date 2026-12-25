@@ -15,6 +15,7 @@ import {
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   findFramedPage,
+  loadServerPage,
   queryDeep,
   readFocus,
   renderWithoutScripts,
@@ -457,12 +458,23 @@ const findFramedBar = async (canvasElement: HTMLElement) => {
  * No JavaScript, with an address: the server's markup, in a frame that runs
  * no script. The search is a GET form around a plain input that keeps the
  * filters in hidden fields; each chip's remove control and the clear control
- * are links; the filters form sits in a disclosure, "Filters (n)".
+ * are links; the filters form sits in a disclosure, "Filters (n)". A link
+ * followed or a form sent shows, in the frame, the page it leads to; the
+ * preview's `query` parameter sets the address the story opens on.
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
-  render: () =>
-    renderWithoutScripts(serverPages.href ?? "", "The bar, with an address"),
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "href",
+      () => import("./DataViewsQueryBar.server.ts?draw"),
+    ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The bar, with an address", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const { canvas, bar } = await findFramedBar(canvasElement);
     await expect(bar.querySelector("search > form")).toHaveAttribute(
@@ -482,8 +494,17 @@ export const NoJavaScriptHref: Story = {
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
-  render: () =>
-    renderWithoutScripts(serverPages.memory ?? "", "The bar, in memory"),
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "memory",
+      () => import("./DataViewsQueryBar.server.ts?draw"),
+    ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The bar, in memory", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const { canvas, bar } = await findFramedBar(canvasElement);
     await expect(bar.querySelector("search")).toBeNull();

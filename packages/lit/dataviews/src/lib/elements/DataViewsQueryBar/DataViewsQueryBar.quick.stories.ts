@@ -7,6 +7,7 @@ import {
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
   findFramedPage,
+  loadServerPage,
   queryDeep,
   renderWithoutScripts,
 } from "../../../storybook/index.js";
@@ -86,15 +87,23 @@ export const Exclusion: Story = {
  * No JavaScript, with an address: the quick filters in the server's markup,
  * in a frame that runs no script. Each status word is a link to the query
  * with its condition set or removed; the tags' and the owner's panels are
- * GET forms whose Apply keeps the search and every other clause.
+ * GET forms whose Apply keeps the search and every other clause. The page a
+ * word or a form leads to shows in the frame.
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
-  render: () =>
-    renderWithoutScripts(
-      serverPages.quickHref ?? "",
-      "The quick filters, with an address",
+  args: { quickFilters: ["status", "tags", "owner"] },
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "quickHref",
+      () => import("./DataViewsQueryBar.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The quick filters, with an address", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(
@@ -113,11 +122,18 @@ export const NoJavaScriptHref: Story = {
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
-  render: () =>
-    renderWithoutScripts(
-      serverPages.quickMemory ?? "",
-      "The quick filters, in memory",
+  args: { quickFilters: ["status", "tags"] },
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "quickMemory",
+      () => import("./DataViewsQueryBar.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The quick filters, in memory", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(canvas.queryAllByRole("link")).toHaveLength(0);
