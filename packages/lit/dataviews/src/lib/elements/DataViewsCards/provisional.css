@@ -7,8 +7,10 @@
    * Provisional, as the prototype is: no design exists for data cards, and no
    * shared stylesheet holds these rules, nor the design system's card and its
    * group, whose classes the cards draw. Until those sheets are shared, the
-   * rules below arrange the cards and stand in for the card's own frame and
-   * for the group's grid, which no class of the page reaches in a shadow root.
+   * rules below arrange the cards and restate, value for value, what the
+   * design system's sheets give a card, its header, its content and its
+   * group, and the group's columns, the intrinsic grid of
+   * `@canonical/styles`: no class of the page reaches a shadow root.
    */
   .ds.data-cards {
     --data-cards-gap: var(--space-200);
@@ -16,10 +18,17 @@
     --data-cards-select-all-gap: var(--space-050);
     --data-cards-field-row-gap: var(--space-050);
     --data-cards-field-column-gap: var(--space-200);
-    --data-cards-card-min-inline-size: 16rem;
-    --data-cards-card-padding: var(--space-200);
-    --data-cards-card-border-color: var(--color-border-muted);
-    --data-cards-card-border-width: var(--dimension-stroke-thickness-medium);
+    --data-cards-card-span: 4;
+    --card-color-border: var(--color-border-muted);
+    --card-border-width: var(--dimension-stroke-thickness-medium);
+    --card-border-radius: var(--dimension-radius-medium);
+    --card-header-gap: var(--dimension-200);
+    --card-header-padding-block: var(--dimension-200);
+    --card-header-padding-inline: var(--dimension-200);
+    --card-content-gap: var(--dimension-100);
+    --card-content-padding-block-start: var(--dimension-100);
+    --card-content-padding-block-end: var(--dimension-200);
+    --card-content-padding-inline: var(--dimension-200);
 
     display: flex;
     flex-direction: column;
@@ -39,30 +48,52 @@
       gap: var(--data-cards-select-all-gap);
     }
 
-    /* The group: as many columns of cards as fit, each card as tall as its
-       row's tallest. */
+    /* The group: the columns come from the page, which loads the tokens the
+       intrinsic grid states, and the rows are four for each band of cards,
+       so that the sections of the cards beside each other line up. */
     & > .cards {
       display: grid;
-      grid-template-columns: repeat(
-          auto-fill,
-          minmax(var(--data-cards-card-min-inline-size), 1fr)
-        );
-      gap: var(--data-cards-gap);
+      grid-template-columns: var(--grid-intrinsic);
+      grid-auto-rows: auto;
+      align-content: start;
+      gap: var(--grid-row-gap, var(--grid-gutter))
+        var(--grid-column-gap, var(--grid-gutter));
     }
 
-    & .data-card {
-      display: flex;
-      flex-direction: column;
-      gap: var(--data-cards-field-row-gap);
-      padding: var(--data-cards-card-padding);
-      border: var(--data-cards-card-border-width) solid
-        var(--data-cards-card-border-color);
+    & .card {
+      display: grid;
+      grid-row: span 4;
+      grid-column: span var(--data-cards-card-span);
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      overflow: hidden;
+      border: var(--card-border-width) solid var(--card-color-border);
+      border-radius: var(--card-border-radius);
     }
 
-    & .data-card .header {
+    & .card > .card-header {
       display: flex;
+      grid-row: 2;
       align-items: center;
-      gap: var(--data-cards-select-all-gap);
+      justify-content: space-between;
+      gap: var(--card-header-gap);
+      padding-block: var(--card-header-padding-block);
+      padding-inline: var(--card-header-padding-inline);
+
+      /* The title and what follows it read as one region. */
+      &:has(+ .card-content) {
+        padding-block-end: 0;
+      }
+    }
+
+    & .card > .card-content {
+      display: flex;
+      grid-row: 3;
+      flex-direction: column;
+      gap: var(--card-content-gap);
+      padding-block: var(--card-content-padding-block-start)
+        var(--card-content-padding-block-end);
+      padding-inline: var(--card-content-padding-inline);
     }
 
     /* The title takes the header's room, so it starts beside the checkbox. */
