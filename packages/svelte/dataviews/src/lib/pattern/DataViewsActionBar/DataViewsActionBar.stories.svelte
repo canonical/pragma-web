@@ -8,6 +8,7 @@
   } from "../../../storybook/actions/actionsCode.js";
   import ManagedMachines from "../../../storybook/actions/ManagedMachines.svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import DataViewsActionBar from "./DataViewsActionBar.svelte";
 
@@ -21,6 +22,9 @@
     tags: ["experimental"],
     component: DataViewsActionBar,
     decorators: [withAppScope],
+    // Each story places its own actions and indicator, which no control can
+    // edit.
+    argTypes: dropControls("indicator", "children"),
     parameters: { docs: { story: { inline: false, iframeHeight: "360px" } } },
   });
 

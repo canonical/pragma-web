@@ -9,7 +9,7 @@
   import { DataViewsPagination } from "../../lib/pattern/DataViewsPagination/index.js";
   import { DataViewsSortPanel } from "../../lib/pattern/DataViewsSortPanel/index.js";
   import createStoryProvider from "../createStoryProvider.js";
-  import type { MachineProviderConfig, StoryWords } from "../types.js";
+  import type { MachineProviderConfig, StoryNames } from "../types.js";
 
   const columns = createColumns({
     collection: machineCollection,
@@ -41,7 +41,8 @@
     beside,
     options,
     messages,
-  }: StoryWords & {
+    labels,
+  }: StoryNames & {
     /** The cards' accessible name. */
     label: string;
     /** The id of the column that heads each card. */
@@ -63,7 +64,7 @@
   const provider = createStoryProvider(options);
 </script>
 
-{#if beside !== undefined}<DataViews {provider} {messages}>{#if beside === "sort panel and pagination"}<DataViewsSortPanel />{/if}<DataViewsCards {columns} {title} {label} {selectable} getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10]} /></DataViews>{:else if shouted}<DataViewsCards {provider} columns={shoutedColumns} {title} {label} {selectable} getRowLabel={readHostName} {messages}><shoutedColumns.Content column="status">{#snippet cell({ value, record })}<span title={record.note}>{value.toUpperCase()}</span>{/snippet}</shoutedColumns.Content></DataViewsCards>{:else}<DataViewsCards {provider} {columns} {title} {label} {selectable} getRowLabel={readHostName} {messages} />{/if}
+{#if beside !== undefined}<DataViews {provider} {messages} {labels}>{#if beside === "sort panel and pagination"}<DataViewsSortPanel />{/if}<DataViewsCards {columns} {title} {label} {selectable} getRowLabel={readHostName} /><DataViewsPagination sizes={[5, 10]} /></DataViews>{:else if shouted}<DataViewsCards {provider} columns={shoutedColumns} {title} {label} {selectable} getRowLabel={readHostName} {messages} {labels}><shoutedColumns.Content column="status">{#snippet cell({ value, record })}<span title={record.note}>{value.toUpperCase()}</span>{/snippet}</shoutedColumns.Content></DataViewsCards>{:else}<DataViewsCards {provider} {columns} {title} {label} {selectable} getRowLabel={readHostName} {messages} {labels} />{/if}
 
 <!-- @component
 The cards over a provider bound to the story's own source, each named by its

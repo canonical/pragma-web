@@ -20,6 +20,7 @@
     withFrame,
     withGridTrack,
   } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import MachinesTable from "../../../storybook/MachinesTable.svelte";
   import RuledHeader from "../../../storybook/RuledHeader.svelte";
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
@@ -53,6 +54,13 @@
     // props a control can edit.
     component: DataViewsTable as unknown as Component<StoryArgs>,
     decorators: [withAppScope],
+    argTypes: dropControls(
+      "provider",
+      "columns",
+      "getRowLabel",
+      "status",
+      "virtualization",
+    ),
     args: { label: "Machines" },
   });
 
@@ -879,7 +887,7 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
 
 <!-- A bounded table, with its frame's borders, fits in the viewport. -->
 <Story name="Bounded In The Viewport" exportName="BoundedInTheViewport" tags={["!dev", "!autodocs"]} play={playBoundedInTheViewport}>
-  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} sizes={[5, 10]} pagination {virtualization} />{/snippet}
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} pagination {virtualization} />{/snippet}
 </Story>
 
 <!-- The root's border colour reaches every rule the table draws. -->
@@ -889,7 +897,7 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
 
 <!-- A bounded table whose caller asks for more than the screen: it gets it. -->
 <Story name="Caller Maximum Wins" exportName="CallerMaximumWins" tags={["!dev", "!autodocs"]} args={{ tableProps: { style: "max-block-size: 150svh" } }} play={playCallerMaximumWins}>
-  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} sizes={[5, 10]} pagination {virtualization} />{/snippet}
+  {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} pagination {virtualization} />{/snippet}
 </Story>
 
 <!-- A column marked `sortable` makes its heading a control that sorts by it, cycling ascending, descending, then back to the source's own order. Shift with a click, Enter or Space adds the column as a further term. Without scripting each sortable heading is a link to that next ordering. -->

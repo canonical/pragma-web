@@ -7,6 +7,7 @@
   import { expect, waitFor } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import PagedMachines from "../../../storybook/PagedMachines.svelte";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
@@ -27,6 +28,7 @@
     tags: ["experimental"],
     component: DataViewsPagination as unknown as Component<StoryArgs>,
     decorators: [withAppScope],
+    argTypes: dropControls("provider"),
     args: { sizes: [5, 10, 25] },
   });
 

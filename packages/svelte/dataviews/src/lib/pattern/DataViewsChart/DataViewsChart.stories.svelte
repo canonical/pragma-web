@@ -7,6 +7,7 @@
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import createRefreshingSource from "../../../storybook/renderers/createRefreshingSource.js";
   import MachineChart from "../../../storybook/renderers/MachineChart.svelte";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
@@ -40,6 +41,7 @@
     args: { type: "bar", field: "status", label: "Machines by status" },
     argTypes: {
       type: { control: "inline-radio", options: ["bar", "range"] },
+      ...dropControls("provider", "status"),
     },
     // The endpoint the REST backed stories reach, held by every story, since
     // the docs page draws them all together. Each answer waits a moment, so
@@ -59,9 +61,6 @@
     { field: "cores", header: "Cores" },
   ],
 });`;
-
-  /** The range every range story draws. */
-  const coresRange = { type: "range", field: "cores", label: "Cores" } as const;
 
   const playStatusCounts: Play = async ({ canvas }) => {
     await expect(
@@ -159,7 +158,7 @@
 </Story>
 
 <!-- The fewest and the most cores any machine the query matches holds, measured by the source, as a band on an axis that starts at the field's declared minimum. Both values are in the table that follows. -->
-<Story name="Cores range" exportName="CoresRange" args={coresRange} play={playCoresRange} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], columns, facets: ["cores"], markup: `<DataViewsChart {provider} type="range" field="cores" label="Cores" />` })}>
+<Story name="Cores range" exportName="CoresRange" args={{ type: "range", field: "cores", label: "Cores" }} play={playCoresRange} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], columns, facets: ["cores"], markup: `<DataViewsChart {provider} type="range" field="cores" label="Cores" />` })}>
   {#snippet template(args)}<MachineChart {...args} />{/snippet}
 </Story>
 
@@ -174,7 +173,7 @@
 </Story>
 
 <!-- Keeping only the failed machines narrows the range to the cores those machines hold, since the source measures it over every machine the query matches. -->
-<Story name="Range beside filters" exportName="RangeBesideFilters" args={coresRange} play={playRangeBesideFilters} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], columns, facets: ["status", "cores"], markup: `<DataViews {provider}>
+<Story name="Range beside filters" exportName="RangeBesideFilters" args={{ type: "range", field: "cores", label: "Cores" }} play={playRangeBesideFilters} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], columns, facets: ["status", "cores"], markup: `<DataViews {provider}>
   <DataViewsFilters />
   <DataViewsChart type="range" field="cores" label="Cores" />
 </DataViews>` })}>
@@ -197,6 +196,6 @@
 </Story>
 
 <!-- The endpoint measures the cores over every machine it matches, and the chart draws the range it answers. -->
-<Story name="Range REST backed" exportName="RangeRestBacked" args={coresRange} play={playRangeRestBacked}>
+<Story name="Range REST backed" exportName="RangeRestBacked" args={{ type: "range", field: "cores", label: "Cores" }} play={playRangeRestBacked}>
   {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="nothing" options={{ source: createRestBackedSource }} />{/snippet}
 </Story>

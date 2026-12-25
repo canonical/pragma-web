@@ -8,6 +8,7 @@
     FIELDS,
     MANY,
   } from "../../../storybook/blocks/constants.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import QueryBuilder from "../../../storybook/QueryBuilder.svelte";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import TextHost from "../../../storybook/TextHost.svelte";
@@ -25,6 +26,22 @@
     title: "components/QueryInput",
     tags: ["experimental"],
     component: QueryInput,
+    // Each story's host holds the field's state, which no input reaches.
+    argTypes: dropControls(
+      "clearHref",
+      "clearLabel",
+      "loading",
+      "loadingLabel",
+      "label",
+      "description",
+      "value",
+      "activeItem",
+      "options",
+      "open",
+      "highlighted",
+      "emptyText",
+      "footer",
+    ),
     // The suggestions are a popover in the top layer, which escapes every
     // container, so each docs preview gets its own iframe.
     parameters: {

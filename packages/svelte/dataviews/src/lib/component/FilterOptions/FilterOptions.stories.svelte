@@ -9,6 +9,7 @@
     withAppScope,
     withRightToLeft,
   } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import FilterOptionsRoot from "./FilterOptions.svelte";
   import { FilterOptions } from "./index.js";
@@ -23,6 +24,14 @@
     tags: ["experimental"],
     component: FilterOptionsRoot,
     decorators: [withAppScope],
+    // Each story's host holds the words' state, which no input reaches.
+    argTypes: dropControls(
+      "label",
+      "options",
+      "multiple",
+      "condition",
+      "appliedLabel",
+    ),
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;

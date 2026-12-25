@@ -24,7 +24,7 @@
   import { DataViewsSearch } from "../../../lib/pattern/DataViewsSearch/index.js";
   import { DataViewsTable } from "../../../lib/pattern/DataViewsTable/index.js";
   import createStoryProvider from "../../../storybook/createStoryProvider.js";
-  import type { StoryWords } from "../../../storybook/types.js";
+  import type { StoryNames } from "../../../storybook/types.js";
   import ConnectedRecordList from "./ConnectedRecordList.svelte";
   import PlainList from "./PlainList.svelte";
   import RecordList from "./RecordList.svelte";
@@ -35,7 +35,8 @@
     source,
     query = "page=1&size=5",
     messages,
-  }: StoryWords & {
+    labels,
+  }: StoryNames & {
     /** Which of the guide's lists shows the machines. */
     list: "plain" | "status" | "standalone" | "connected";
     /** Builds the story's own source: the default answers at once. */
@@ -49,7 +50,7 @@
   const provider = createStoryProvider({ source, query });
 </script>
 
-{#if list === "plain"}<PlainList {provider} label="Machines" nameRecord={nameMachine} />{:else if list === "status"}<StatusList {provider} label="Machines" nameRecord={nameMachine} {messages} />{:else if list === "standalone"}<RecordList {provider} label="Machines" nameRecord={nameMachine} selectable sortBy={{ field: "name", label: "Sort by host" }} {messages} />{:else}<DataViews {provider} {messages}><DataViewsSearch label="Search machines" /><ConnectedRecordList collection={machineCollection} label="Machines" nameRecord={nameMachine} selectable {messages} /><DataViewsTable {columns} label="Machine table" selectable getRowLabel={nameMachine} /><DataViewsPagination sizes={[5, 10]} /></DataViews>{/if}
+{#if list === "plain"}<PlainList {provider} label="Machines" nameRecord={nameMachine} />{:else if list === "status"}<StatusList {provider} label="Machines" nameRecord={nameMachine} {messages} {labels} />{:else if list === "standalone"}<RecordList {provider} label="Machines" nameRecord={nameMachine} selectable sortBy={{ field: "name", label: "Sort by host" }} {messages} {labels} />{:else}<DataViews {provider} {messages} {labels}><DataViewsSearch label="Search machines" /><ConnectedRecordList collection={machineCollection} label="Machines" nameRecord={nameMachine} selectable {messages} {labels} /><DataViewsTable {columns} label="Machine table" selectable getRowLabel={nameMachine} /><DataViewsPagination sizes={[5, 10]} /></DataViews>{/if}
 
 <!-- @component
 One of the guide's lists over the example machines, each step's own: the plain

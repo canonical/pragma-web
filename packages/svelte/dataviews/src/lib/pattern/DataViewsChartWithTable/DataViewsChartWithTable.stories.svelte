@@ -4,6 +4,7 @@
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import MachineChartWithTable from "../../../storybook/renderers/MachineChartWithTable.svelte";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
   import readPaginationSummary from "../../../storybook/sources/readPaginationSummary.js";
@@ -22,6 +23,7 @@
     // left for a control to edit.
     component: DataViewsChartWithTable as unknown as Component<StoryWords>,
     decorators: [withAppScope],
+    argTypes: dropControls("provider", "chartProps", "tableProps", "messages"),
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
@@ -125,7 +127,7 @@
   />
   <DataViewsPagination sizes={[5, 10]} />
 </DataViews>` })}>
-  {#snippet template()}<MachineChartWithTable rooted options={{ query: "page=1&size=5" }} />{/snippet}
+  {#snippet template(args)}<MachineChartWithTable {...args} rooted options={{ query: "page=1&size=5" }} />{/snippet}
 </Story>
 
 <!-- The source has not answered, so the chart shows the status. -->

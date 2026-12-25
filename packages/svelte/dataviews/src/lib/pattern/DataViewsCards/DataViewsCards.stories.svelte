@@ -9,6 +9,7 @@
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import type { Component, ComponentProps } from "svelte";
   import { withAppScope } from "../../../storybook/decorators.js";
+  import dropControls from "../../../storybook/dropControls.js";
   import MachineCards from "../../../storybook/renderers/MachineCards.svelte";
   import showPrototypeCode from "../../../storybook/renderers/showPrototypeCode.js";
   import TableOrCards from "../../../storybook/renderers/TableOrCards.svelte";
@@ -37,6 +38,7 @@
     // props a control can edit.
     component: DataViewsCards as unknown as Component<StoryArgs>,
     decorators: [withAppScope],
+    argTypes: dropControls("provider", "columns", "getRowLabel", "status"),
     args: { label: "Machines", title: "name" },
     // The endpoint the REST backed story reaches, held by every story, since
     // the docs page draws them all together. Each answer waits a moment, so
@@ -189,7 +191,7 @@
   <DataViewsCards {columns} title="name" label="Machines" selectable />
   <DataViewsPagination sizes={[5, 10]} />
 </DataViews>` })}>
-  {#snippet template(args)}<MachineCards {...args} selectable beside="sort panel and pagination" options={{ query: "page=1&size=5" }} />{/snippet}
+  {#snippet template(args)}<MachineCards selectable {...args} beside="sort panel and pagination" options={{ query: "page=1&size=5" }} />{/snippet}
 </Story>
 
 <!-- One query, one page and one selection, shown as a table or as cards. A machine selected in the table is selected on its card, and the page stays where it was. Before scripts run the table, the first, is drawn alone. -->

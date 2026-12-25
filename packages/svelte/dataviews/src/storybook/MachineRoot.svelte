@@ -2,13 +2,14 @@
   import type { Snippet } from "svelte";
   import { DataViews } from "../lib/pattern/DataViews/index.js";
   import createStoryProvider from "./createStoryProvider.js";
-  import type { MachineProviderConfig, StoryWords } from "./types.js";
+  import type { MachineProviderConfig, StoryNames } from "./types.js";
 
   const {
     options,
     messages,
+    labels,
     children,
-  }: StoryWords & {
+  }: StoryNames & {
     /** How the story sets its provider up. */
     options?: MachineProviderConfig | undefined;
     /** The parts, and whatever stands between them. */
@@ -20,7 +21,7 @@
   const provider = createStoryProvider(options);
 </script>
 
-<DataViews {provider} {messages}>{@render children()}</DataViews>
+<DataViews {provider} {messages} {labels}>{@render children()}</DataViews>
 
 <!-- @component
 A root over one story's machine provider, built once, speaking the story's

@@ -9,7 +9,7 @@
   import { DataViewsPagination } from "../../lib/pattern/DataViewsPagination/index.js";
   import { DataViewsTable } from "../../lib/pattern/DataViewsTable/index.js";
   import MachineRoot from "../MachineRoot.svelte";
-  import type { MachineProviderConfig, StoryWords } from "../types.js";
+  import type { MachineProviderConfig, StoryNames } from "../types.js";
 
   const columns = createColumns({
     collection: machineCollection,
@@ -27,23 +27,27 @@
   const {
     label,
     title,
+    selectable = true,
     options,
     messages,
-  }: StoryWords & {
+    labels,
+  }: StoryNames & {
     /** The name of the table and of the cards. */
     label: string;
     /** The id of the column that heads each card. */
     title: string;
+    /** Whether a machine can be selected, in either. */
+    selectable?: boolean | undefined;
     /** How the story sets its provider up. */
     options?: MachineProviderConfig | undefined;
   } = $props();
 </script>
 
-{#snippet table()}<DataViewsTable {columns} {label} selectable getRowLabel={readHostName} />{/snippet}
+{#snippet table()}<DataViewsTable {columns} {label} {selectable} getRowLabel={readHostName} />{/snippet}
 
-{#snippet cards()}<DataViewsCards {columns} {title} {label} selectable getRowLabel={readHostName} />{/snippet}
+{#snippet cards()}<DataViewsCards {columns} {title} {label} {selectable} getRowLabel={readHostName} />{/snippet}
 
-<MachineRoot {options}><RendererSwitch {messages} label="Show machines as" renderers={[{ id: "table", label: "Table", content: table }, { id: "cards", label: "Cards", content: cards }]} /><DataViewsPagination sizes={[5, 10]} /></MachineRoot>
+<MachineRoot {options} {messages} {labels}><RendererSwitch {messages} label="Show machines as" renderers={[{ id: "table", label: "Table", content: table }, { id: "cards", label: "Cards", content: cards }]} /><DataViewsPagination sizes={[5, 10]} /></MachineRoot>
 
 <!-- @component
 A table and cards over one root, through the renderer switch, which takes

@@ -6,6 +6,7 @@
   import { DataViews } from "../../lib/pattern/DataViews/index.js";
   import ConnectedMachines from "../../storybook/composition/ConnectedMachines.svelte";
   import { withAppScope } from "../../storybook/decorators.js";
+  import dropControls from "../../storybook/dropControls.js";
   import showConsumerCode from "../../storybook/showConsumerCode.js";
   import type { StoryWords } from "../../storybook/types.js";
 
@@ -18,6 +19,7 @@
     tags: ["experimental"],
     component: DataViews as unknown as Component<StoryWords>,
     decorators: [withAppScope],
+    argTypes: dropControls("provider"),
   });
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
