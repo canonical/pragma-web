@@ -34,6 +34,7 @@ import {
   type StoryWords,
   showCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import {
   type DataTableVirtualization,
@@ -61,13 +62,17 @@ const meta = {
   // Each story supplies its own provider, columns and callbacks: they stay in the
   // reference, but none of them is a value a control can edit.
   argTypes: {
-    label: { control: "text" },
+    label: { control: "text", type: { name: "string", required: true } },
     selectable: { control: "boolean" },
     provider: { control: false },
-    columns: { control: false },
+    columns: {
+      control: false,
+      type: { name: "other", value: "DeclaredColumns", required: true },
+    },
     getRowLabel: { control: false },
     renderStatus: { control: false },
     virtualization: { control: false },
+    ...withoutControls("labels", "settings", "id", "table-part"),
   },
 } satisfies Meta<StoryTableProps & DataViewsTableProps & ProvidedProps>;
 

@@ -21,6 +21,8 @@ import {
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
+  withoutControls,
+  withoutRows,
 } from "../../../storybook/index.js";
 import {
   createExampleHandlers,
@@ -53,21 +55,20 @@ const meta = {
   // Each story supplies its own provider, columns and callbacks: they stay in the
   // reference, but none of them is a value a control can edit.
   argTypes: {
-    label: { control: "text" },
-    titleColumn: { control: "text" },
+    label: { control: "text", type: { name: "string", required: true } },
+    titleColumn: { control: "text", type: { name: "string", required: true } },
     selectable: { control: "boolean" },
     provider: { control: false },
-    columns: { control: false },
+    columns: {
+      control: false,
+      type: { name: "other", value: "DeclaredColumns", required: true },
+    },
     getRowLabel: { control: false },
     renderStatus: { control: false },
+    ...withoutControls("labels"),
+    ...withoutRows("title-column"),
   },
   parameters: {
-    docs: {
-      description: {
-        component:
-          "A prototype, experimental: no entry of the package exports `ds-data-views-cards`, and it may change or be withdrawn. A story imports it from its folder.",
-      },
-    },
     // The endpoint the REST backed story reaches, held by every story, since
     // the docs page draws them all together. Each answer waits a moment, so
     // the pending state is seen before it. The Storybook MSW addon installs

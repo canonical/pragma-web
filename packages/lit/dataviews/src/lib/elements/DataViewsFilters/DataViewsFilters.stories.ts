@@ -52,7 +52,6 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     primary: { control: "object" },
-    messages: { control: false },
   },
 } satisfies Meta<StoryArgs>;
 

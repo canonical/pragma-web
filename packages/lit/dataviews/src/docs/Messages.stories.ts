@@ -29,7 +29,11 @@ import "../lib/elements/DataViewsPagination/index.js";
 import "../lib/elements/DataViewsSearch/index.js";
 import "../lib/elements/DataViewsTable/index.js";
 import { withAppScope } from "../storybook/decorators/index.js";
-import { queryDeep, useStoryProvider } from "../storybook/index.js";
+import {
+  queryDeep,
+  useStoryProvider,
+  withoutControls,
+} from "../storybook/index.js";
 
 const meta = {
   title: "Documentation/Messages and internationalization",
@@ -38,7 +42,11 @@ const meta = {
   // The page on messages is this entry's documentation.
   tags: ["!autodocs", "experimental"],
   argTypes: {
-    provider: { control: false },
+    provider: {
+      control: false,
+      type: { name: "other", value: "DataViewsProvider", required: true },
+    },
+    ...withoutControls("labels", "default-slot"),
     messages: { control: false },
   },
 } satisfies Meta<DataViewsProps>;

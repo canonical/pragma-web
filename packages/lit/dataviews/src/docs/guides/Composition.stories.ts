@@ -30,6 +30,7 @@ import {
   showCode,
   useStoryProvider,
   useStoryViewStore,
+  withoutControls,
 } from "../../storybook/index.js";
 import StartOver from "./common/StartOver.js";
 
@@ -39,7 +40,11 @@ const meta = {
   component: "ds-data-views",
   decorators: [withAppScope],
   argTypes: {
-    provider: { control: false },
+    provider: {
+      control: false,
+      type: { name: "other", value: "DataViewsProvider", required: true },
+    },
+    ...withoutControls("labels", "default-slot"),
   },
 } satisfies Meta<DataViewsProps>;
 

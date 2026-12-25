@@ -24,3 +24,5 @@ export type {
 } from "./types.js";
 export { default as useStoryProvider } from "./useStoryProvider.js";
 export { default as useStoryViewStore } from "./useStoryViewStore.js";
+export { default as withoutControls } from "./withoutControls.js";
+export { default as withoutRows } from "./withoutRows.js";

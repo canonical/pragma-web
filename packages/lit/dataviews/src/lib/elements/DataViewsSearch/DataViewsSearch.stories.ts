@@ -35,7 +35,6 @@ const meta = {
     placeholder: { control: "text" },
     autocomplete: { control: "text" },
     description: { control: "text" },
-    messages: { control: false },
   },
 } satisfies Meta<StoryArgs>;
 

@@ -16,7 +16,11 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../storybook/decorators/index.js";
-import { queryDeep, type StoryWords } from "../../../storybook/index.js";
+import {
+  queryDeep,
+  type StoryWords,
+  withoutControls,
+} from "../../../storybook/index.js";
 import "../DataViewsPagination/index.js";
 import "../DataViewsTable/index.js";
 import "./index.js";
@@ -27,7 +31,11 @@ const meta = {
   component: "ds-data-views",
   decorators: [withAppScope],
   argTypes: {
-    provider: { control: false },
+    provider: {
+      control: false,
+      type: { name: "other", value: "DataViewsProvider", required: true },
+    },
+    ...withoutControls("labels", "default-slot"),
     messages: { control: false },
   },
 } satisfies Meta<DataViewsProps>;

@@ -17,6 +17,7 @@ import {
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import { readPaginationSummary } from "../../../storybook/machines/index.js";
 import "../DataViewsFilters/index.js";
@@ -35,17 +36,16 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     provider: { control: false },
-    chartProps: { control: false },
-    tableProps: { control: false },
-    messages: { control: false },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "A prototype, experimental: no entry of the package exports `ds-data-views-chart-with-table`, and it may change or be withdrawn. A story imports it from its folder.",
-      },
+    chartProps: {
+      control: false,
+      type: { name: "other", value: "DataViewsChartProps", required: true },
     },
+    tableProps: {
+      control: false,
+      type: { name: "other", value: "DataViewsTableProps", required: true },
+    },
+    messages: { control: false },
+    ...withoutControls("labels"),
   },
 } satisfies Meta<DataViewsChartWithTableProps>;
 

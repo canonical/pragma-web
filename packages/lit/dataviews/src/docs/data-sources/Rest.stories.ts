@@ -8,6 +8,7 @@ import {
   readFocus,
   type StoryWords,
   showCode,
+  withoutControls,
 } from "../../storybook/index.js";
 import {
   createExampleHandlers,
@@ -25,7 +26,11 @@ const meta = {
   component: "ds-data-views",
   decorators: [withAppScope],
   argTypes: {
-    provider: { control: false },
+    provider: {
+      control: false,
+      type: { name: "other", value: "DataViewsProvider", required: true },
+    },
+    ...withoutControls("labels", "default-slot"),
   },
   // Every scenario at once, each under its own path: a story reaches the one
   // its source addresses, and the docs page draws them all together. Each

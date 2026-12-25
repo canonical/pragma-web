@@ -27,7 +27,6 @@ const meta = {
   decorators: [withAppScope],
   argTypes: {
     label: { control: "text" },
-    messages: { control: false },
   },
 } satisfies Meta<StoryArgs>;
 

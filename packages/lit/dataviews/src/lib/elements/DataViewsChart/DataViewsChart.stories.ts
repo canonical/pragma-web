@@ -19,6 +19,7 @@ import {
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import {
   createExampleHandlers,
@@ -47,19 +48,18 @@ const meta = {
     label: "Machines by status",
   },
   argTypes: {
-    type: { control: "inline-radio", options: ["bar", "range"] },
-    field: { control: "text" },
+    type: {
+      control: "inline-radio",
+      options: ["bar", "range"],
+      type: { name: "enum", value: ["bar", "range"], required: true },
+    },
+    field: { control: "text", type: { name: "string", required: true } },
     label: { control: "text" },
     provider: { control: false },
     renderStatus: { control: false },
+    ...withoutControls("labels"),
   },
   parameters: {
-    docs: {
-      description: {
-        component:
-          "A prototype, experimental: no entry of the package exports `ds-data-views-chart`, and it may change or be withdrawn. A story imports it from its folder.",
-      },
-    },
     // The endpoint the REST backed stories reach, held by every story, since
     // the docs page draws them all together. Each answer waits a moment, so
     // the pending state is seen before it. The Storybook MSW addon installs

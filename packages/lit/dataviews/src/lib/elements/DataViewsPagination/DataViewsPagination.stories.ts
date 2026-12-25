@@ -14,6 +14,7 @@ import {
   renderWithoutScripts,
   type StoryWords,
   showCode,
+  withoutControls,
 } from "../../../storybook/index.js";
 import "../DataViewsTable/index.js";
 import serverPages from "./DataViewsPagination.server.ts?server";
@@ -35,6 +36,7 @@ const meta = {
   },
   argTypes: {
     label: { control: "text" },
+    ...withoutControls("provider", "labels"),
   },
 } satisfies Meta<StoryPaginationProps>;
 

@@ -20,6 +20,7 @@ import {
   type StoryWords,
   showCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import type { ProvidedProps } from "../../types.js";
 import "../DataViewsTable/index.js";
@@ -42,6 +43,7 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     provider: { control: false },
+    ...withoutControls("labels"),
   },
 } satisfies Meta<StoryPaginationProps & ProvidedProps>;
 

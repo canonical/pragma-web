@@ -16,6 +16,8 @@ import {
   type StoryWords,
   showCode,
   useStoryProvider,
+  withoutControls,
+  withoutRows,
 } from "../../../storybook/index.js";
 import "../DataViews/index.js";
 import "../DataViewsPagination/index.js";
@@ -34,7 +36,9 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     hideCount: { control: "boolean" },
-    messages: { control: false },
+    // The page's own markup, which no control can write.
+    ...withoutControls("actions-slot", "indicator-slot"),
+    ...withoutRows("hide-count"),
   },
   // The deselect's tooltip stands over the page, so docs preview each story
   // in its own frame.
