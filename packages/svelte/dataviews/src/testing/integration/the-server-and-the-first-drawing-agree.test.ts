@@ -611,6 +611,55 @@ describe("the server and the first drawing agree", () => {
     );
 
     it.each([
+      { typed: "1", from: "" },
+      { typed: "16 GiB", from: "" },
+      { typed: "16 GiB", from: "memory__gte=8192&" },
+    ])(
+      "empties '$typed' typed over '$from' before scripts took over once it is removed elsewhere, though the reader is still in it",
+      async ({ typed, from }) => {
+        const id = "memory:gte";
+        const { driver, provider, writes } = await openQuickFilter(
+          "memory",
+          from,
+        );
+        try {
+          typeIn(findInput(id), typed);
+          driver.hydrate();
+          expect(findInput(id).value).toBe(typed);
+          expect(writes).toHaveLength(1);
+
+          provider.store.query.clear(["filter"]);
+          flushSync();
+          expect(document.activeElement).toBe(findInput(id));
+          expect(readInput(id).value).toBe("");
+
+          driver.leave();
+          expect(readInput(id).value).toBe("");
+          expect(listApplied(provider)).toEqual([]);
+          expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it("shows text as it is written where the reader left it before scripts took over", async () => {
+      const id = "memory:gte";
+      const { driver, writes } = await openQuickFilter("memory", "");
+      try {
+        typeIn(findInput(id), "1");
+        findInput(id).blur();
+
+        driver.hydrate();
+
+        expect(readInput(id).value).toBe("1 MiB");
+        expect(writes).toHaveLength(1);
+      } finally {
+        driver.dispose();
+      }
+    });
+
+    it.each([
       { id: "memory:gte", text: "abc", from: "" },
       { id: "memory:gte", text: "abc", from: "8192" },
       // Half typed, a date reads as empty, and only the input says it does

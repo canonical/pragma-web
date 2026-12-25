@@ -4,7 +4,6 @@
     readKeyPress,
   } from "@canonical/dataviews-core/bindings";
   import { DateInput, TextInput } from "@canonical/svelte-ds-global-form";
-  import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { adoptEdit } from "../../../../../../reactivity/index.js";
   import type { PanelFilter, QuickFilterCommands } from "../../types.js";
@@ -53,6 +52,15 @@
       .get()
       .filters.flatMap((filter) => ("inputs" in filter ? filter.inputs : []))
       .find((one) => one.id === id)?.value;
+  /**
+   * What the reader typed before scripts started, and the value as it is
+   * written that it applied as. It is shown in that value's place while the
+   * reader, who may be typing on, stays in the input.
+   */
+  let early = $state.raw<{
+    readonly text: string;
+    readonly written: string | undefined;
+  } | null>(null);
   /** Whether the reader is typing, as an input event under way says. */
   let isTyping = false;
   /**
@@ -62,21 +70,16 @@
    * always reads, though the input may still hold what does not.
    */
   const typed = adoptEdit<string, HTMLInputElement>(
-    () => value,
+    () => (early !== null && early.written === value ? early.text : value),
     (control, text) => {
+      early = null;
       if (isTyping) filters.type(id, text, !control.validity.badInput);
       else commit(text, true);
       isTyping = false;
     },
     (control, text) => {
       commit(text, !control.validity.badInput);
-      if (!control.matches(":focus") || readShown() === text) return;
-      // A reader still in the input may be typing on: what they typed stays,
-      // and gives way to the value as it is written once they leave. The
-      // machine takes focus to be nowhere as it starts to follow its
-      // provider, after this, so it is told again.
-      filters.type(id, text);
-      $effect(() => untrack(() => filters.type(id, text)));
+      if (control.matches(":focus")) early = { text, written: readShown() };
     },
   );
   /**
@@ -87,9 +90,17 @@
     if (control.validity.badInput) typed.set(control.value);
     return typed.attach(control);
   };
+  /** Enter applies what is typed, which then shows as it is written. */
+  const handleKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLInputElement },
+  ): void => {
+    if (!filters.press(id, readKeyPress(event, event.currentTarget))) return;
+    event.preventDefault();
+    early = null;
+  };
 </script>
 
-<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={typed.get, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninputcapture={() => { isTyping = true; }} onkeydown={(event: KeyboardEvent & { currentTarget: HTMLInputElement }) => { if (filters.press(id, readKeyPress(event, event.currentTarget))) event.preventDefault(); }} {@attach attach} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
+<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={typed.get, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninputcapture={() => { isTyping = true; }} onkeydown={handleKeyDown} onblur={() => { early = null; }} {@attach attach} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
 
 <!-- @component
 One typed value of a quick filter's panel: a labelled input showing the value
@@ -98,5 +109,5 @@ commits what was typed; emptied, it removes the value. A value that does not
 read keeps the one that applied: the input is marked invalid and described by
 why. A date with a part cleared or half typed reads as empty, and is told so.
 What was typed before scripts ran is committed once they do, and stays as it
-was typed until the reader leaves the input.
+was typed until the reader leaves the input or the value changes.
 -->
