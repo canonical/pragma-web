@@ -219,21 +219,31 @@ export const SaveAsANewView: Story = {
   },
 };
 
-/** Change a view as another tab would, from beside the collection. */
+/**
+ * Change a view as another tab would, from beside the collection. The button
+ * is busy until the change is stored.
+ */
 function AnotherTab({
   openAnotherTab,
 }: {
   readonly openAnotherTab: () => ViewStore;
 }): ReactElement {
   const [other] = useState(openAnotherTab);
+  const [busy, setBusy] = useState(false);
   return (
     <Button
       type="button"
       importance="secondary"
+      aria-busy={busy}
       onClick={async () => {
-        const found = await other.get(failedMachines.id);
-        if (found.status === "found") {
-          await other.update(found.view, { query: "status=pending" });
+        setBusy(true);
+        try {
+          const found = await other.get(failedMachines.id);
+          if (found.status === "found") {
+            await other.update(found.view, { query: "status=pending" });
+          }
+        } finally {
+          setBusy(false);
         }
       }}
     >
@@ -268,9 +278,11 @@ export const AConflictBetweenTabs: Story = {
   },
   play: async ({ canvas }) => {
     await open(canvas, "Failed machines");
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Change it in another tab" }),
-    );
+    const change = canvas.getByRole("button", {
+      name: "Change it in another tab",
+    });
+    await userEvent.click(change);
+    await waitFor(() => expect(change).toHaveAttribute("aria-busy", "false"));
     await userEvent.click(canvas.getByRole("checkbox", { name: "running" }));
     await userEvent.click(
       getViews(canvas).getByRole("button", { name: "Save" }),
