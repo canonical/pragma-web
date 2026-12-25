@@ -11,8 +11,11 @@ export type PanelFilter<
   { readonly arrangement: "button"; readonly kind: TKind }
 >;
 
-/** The commands of the quick filters' machine that their controls call. */
+/**
+ * The commands of the quick filters' machine that their controls call, and
+ * its state, for what a command did before the control is drawn with it.
+ */
 export type QuickFilterCommands = Pick<
   QuickFilters,
-  "choose" | "type" | "press"
+  "state" | "choose" | "type" | "press"
 >;

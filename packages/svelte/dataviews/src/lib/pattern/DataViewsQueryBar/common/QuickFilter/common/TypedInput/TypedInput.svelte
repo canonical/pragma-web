@@ -4,6 +4,7 @@
     readKeyPress,
   } from "@canonical/dataviews-core/bindings";
   import { DateInput, TextInput } from "@canonical/svelte-ds-global-form";
+  import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { adoptEdit } from "../../../../../../reactivity/index.js";
   import type { PanelFilter, QuickFilterCommands } from "../../types.js";
@@ -46,6 +47,12 @@
     filters.type(id, text, isReadable);
     filters.press(id, ENTER);
   };
+  /** What the machine has the input show now, before it is drawn. */
+  const readShown = (): string | undefined =>
+    filters.state
+      .get()
+      .filters.flatMap((filter) => ("inputs" in filter ? filter.inputs : []))
+      .find((one) => one.id === id)?.value;
   /** Whether the reader is typing, as an input event under way says. */
   let isTyping = false;
   /**
@@ -63,6 +70,13 @@
     },
     (control, text) => {
       commit(text, !control.validity.badInput);
+      if (!control.matches(":focus") || readShown() === text) return;
+      // A reader still in the input may be typing on: what they typed stays,
+      // and gives way to the value as it is written once they leave. The
+      // machine takes focus to be nowhere as it starts to follow its
+      // provider, after this, so it is told again.
+      filters.type(id, text);
+      $effect(() => untrack(() => filters.type(id, text)));
     },
   );
   /**
@@ -83,5 +97,6 @@ that applies, a date in a native date input. Enter, or leaving the input,
 commits what was typed; emptied, it removes the value. A value that does not
 read keeps the one that applied: the input is marked invalid and described by
 why. A date with a part cleared or half typed reads as empty, and is told so.
-What was typed before scripts ran is committed once they do.
+What was typed before scripts ran is committed once they do, and stays as it
+was typed until the reader leaves the input.
 -->

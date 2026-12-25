@@ -575,6 +575,42 @@ describe("the server and the first drawing agree", () => {
     );
 
     it.each([
+      { did: "typed on", more: "6 GiB", shown: "16 GiB", applies: "16384" },
+      { did: "left", more: "", shown: "1 MiB", applies: "1" },
+    ])(
+      "keeps text as typed while the reader is in it as scripts take over, then $did",
+      async ({ more, shown, applies }) => {
+        const id = "memory:gte";
+        const { driver, provider, writes } = await openQuickFilter(
+          "memory",
+          "",
+        );
+        try {
+          typeIn(findInput(id), "1");
+
+          driver.hydrate();
+
+          expect(readInput(id)).toMatchObject({ value: "1", invalid: null });
+          expect(listApplied(provider)).toEqual(["memory gte 1"]);
+          expect(writes).toHaveLength(1);
+
+          if (more !== "") {
+            const input = findInput(id);
+            typeIn(input, `${input.value}${more}`);
+            driver.pressKey(null, { key: "Enter" });
+          }
+          driver.leave();
+
+          expect(readInput(id)).toMatchObject({ value: shown, invalid: null });
+          expect(listApplied(provider)).toEqual([`memory gte ${applies}`]);
+          expect(writes).toHaveLength(more === "" ? 1 : 2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
       { id: "memory:gte", text: "abc", from: "" },
       { id: "memory:gte", text: "abc", from: "8192" },
       // Half typed, a date reads as empty, and only the input says it does
