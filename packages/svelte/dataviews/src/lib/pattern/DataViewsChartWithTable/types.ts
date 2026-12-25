@@ -17,15 +17,21 @@ type OwnProps<
   TRow extends object,
   TValues extends object,
 > = {
-  /** The chart's own props, less the provider and the words. */
+  /**
+   * The chart's own props, less the provider and the words, which it takes
+   * from here.
+   */
   chartProps: Own<DataViewsChartProps<TFields, TRow>>;
   /**
-   * The table's own props, less the provider and the words. What its columns
-   * draw goes in its `children`, as a snippet of the list's own
-   * `<columns.Content>` parts.
+   * The table's own props, less the provider and the words, which it takes
+   * from here. What its columns draw goes in its `children`, as a snippet of
+   * the list's own `<columns.Content>` parts.
    */
   tableProps: Own<DataViewsTableProps<TFields, TRow, TValues>>;
-  /** The switch's accessible name, and its choice's; the messages' `renderer` when left out. */
+  /**
+   * The switch's accessible name, which names its choice too; the messages'
+   * `renderer` by default.
+   */
   label?: string | undefined;
 };
 

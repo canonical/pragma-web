@@ -11,16 +11,17 @@ import type { NativeProps, Part } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsQueryBarProps = {
-  /** Its name; the messages' `queryBar` by default. */
+  /** The field's accessible name; the messages' `queryBar` by default. */
   label?: string | undefined;
   /**
-   * The fields shown as quick filters beside the bar, in order; each must be in
-   * the schema.
+   * The fields shown as quick filters beside the field, in order; each must be
+   * in the schema. A name takes the arrangement its field suits; an entry with
+   * an `arrangement` takes that one.
    */
   quickFilters?: QuickFiltersConfig["fields"] | undefined;
   /**
-   * Named values per field, offered first and resolved when committed; each
-   * field must be in the schema.
+   * Named values for each field's name, offered first among its value options
+   * and resolved when committed; each field must be in the schema.
    */
   presets?: QueryBarConfig["presets"] | undefined;
 } & NativeProps<"div", "label" | "role">;

@@ -16,8 +16,15 @@ export type DataViewsPaginationProps<
     readonly SchemaFieldDefinition[] = readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = ProviderProps<TFields, TRow> & {
-  /** The landmark's name; the messages' `pagination` by default. */
+  /**
+   * The navigation landmark's accessible name; the messages' `pagination` by
+   * default.
+   */
   label?: string | undefined;
-  /** The page sizes offered; 50, 75 and 100 by default. */
+  /**
+   * The page sizes offered; 50, 75 and 100 by default. The applied size is
+   * always among them, so the control can never misreport the window it is
+   * describing.
+   */
   sizes?: readonly number[] | undefined;
 } & NativeProps<"nav", Naming | "role">;

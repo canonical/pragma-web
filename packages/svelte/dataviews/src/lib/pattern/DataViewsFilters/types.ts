@@ -7,11 +7,16 @@ import type { Naming, NativeProps, Part } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsFiltersProps = {
-  /** Its name; the messages' `filters` by default. */
+  /** The group's legend, which names it; the messages' `filters` by default. */
   label?: string | undefined;
   /**
-   * The fields shown by default, in order; all of them when left out. Naming a
-   * field the collection lacks throws.
+   * The fields whose controls show by default, in the order given. Every other
+   * field the source declares filterable stays reachable in the disclosure the
+   * messages' `moreFilters` names, and a field carrying a restriction always
+   * shows its control, so an applied restriction is never hidden. Left out or
+   * empty, every field shows. It is the application's choice of presentation:
+   * the source never declares it and the collection's schema never carries it.
+   * Naming a field the collection lacks throws.
    */
   primary?: readonly string[] | undefined;
 } & NativeProps<"form", Naming | "method" | "onsubmit">;
