@@ -15,26 +15,26 @@ export const spellHosted = (
 ): string =>
   `${query === undefined ? "" : `<!-- The provider starts on ${query}. -->\n`}${spell(hosted)}`;
 
-export const beforeAButton = (bar: string): string =>
+export const placeBeforeAButton = (bar: string): string =>
   `${bar}\n<button type="button">Elsewhere</button>`;
 
-export const inANarrowBox = (bar: string): string =>
+export const placeInANarrowBox = (bar: string): string =>
   `<div style="inline-size: 38rem">
 ${indent(bar)}
 </div>
 <p>Content after the field, which the focused field overlays.</p>`;
 
-export const atTheBottom = (bar: string): string =>
+export const placeAtTheBottom = (bar: string): string =>
   `<div style="display: grid; align-content: end; min-block-size: calc(100dvh - 2 * var(--dimension-300))">
 ${indent(bar)}
 </div>`;
 
-export const onASurface = (bar: string): string =>
+export const placeOnASurface = (bar: string): string =>
   `<div class="surface" style="padding: var(--dimension-300); background: var(--surface-color-background)">
 ${indent(bar)}
 </div>`;
 
-export const inADenseScope = (bar: string): string =>
+export const placeInADenseScope = (bar: string): string =>
   `<!-- The scope's own class sets the density: comfortable, or dense. -->
 <div class="dense">
 ${indent(bar)}

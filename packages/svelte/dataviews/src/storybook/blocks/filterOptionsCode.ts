@@ -2,7 +2,7 @@ import indent from "../indent.js";
 
 /** The filter options' stories, as the query bar would draw them. */
 
-const statusState = (initial: string | null): string =>
+const spellStatusState = (initial: string | null): string =>
   `  const statuses = [
     { value: "deployed", count: "12" },
     { value: "ready", count: "4" },
@@ -50,7 +50,7 @@ ${markup}`;
 
 /** One status at a time after "All", from the one current at the start. */
 export const spellStatusWords = (initial: string | null): string =>
-  spell([statusState(initial)], statusWords);
+  spell([spellStatusState(initial)], statusWords);
 
 export const tagWordsCode = spell([tagState], tagWords);
 
@@ -95,7 +95,7 @@ export const excludedCode = `<!-- A word given an \`excludedLabel\` is excluded,
 />`;
 
 export const rightToLeftCode = spell(
-  [statusState("deployed"), tagState],
+  [spellStatusState("deployed"), tagState],
   `<div dir="rtl">
   <FilterOptions.Grid>
 ${indent(indent(statusWords))}
@@ -105,7 +105,7 @@ ${indent(indent(tagWords))}
 );
 
 export const gridCode = spell(
-  [statusState("deployed"), tagState],
+  [spellStatusState("deployed"), tagState],
   `<FilterOptions.Grid>
 ${indent(statusWords)}
 ${indent(tagWords)}

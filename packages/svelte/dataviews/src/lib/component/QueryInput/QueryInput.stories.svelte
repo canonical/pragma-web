@@ -9,14 +9,14 @@
     MANY,
   } from "../../../storybook/blocks/constants.js";
   import {
-    atTheBottom,
-    beforeAButton,
     disabledCode,
     emptyCode,
-    inADenseScope,
-    inANarrowBox,
     loadingCode,
-    onASurface,
+    placeAtTheBottom,
+    placeBeforeAButton,
+    placeInADenseScope,
+    placeInANarrowBox,
+    placeOnASurface,
     spellHosted,
     suggestionsCode,
     withoutAddressesCode,
@@ -490,7 +490,7 @@
 </Story>
 
 <!-- Focus leaving the field commits an edit, with a value typed exactly in place of the one it held, and leaves focus where it went. -->
-<Story name="End edit on blur" exportName="EndEditOnBlur" play={playEndEditOnBlur} parameters={showBlockCode(spellHosted(DEPLOYED, beforeAButton))}>
+<Story name="End edit on blur" exportName="EndEditOnBlur" play={playEndEditOnBlur} parameters={showBlockCode(spellHosted(DEPLOYED, placeBeforeAButton))}>
   {#snippet template()}<div style="display: grid; gap: var(--dimension-200)"><QueryBuilder initial={DEPLOYED} /><button type="button">Elsewhere</button></div>{/snippet}
 </Story>
 
@@ -520,22 +520,22 @@
 </Story>
 
 <!-- Unfocused, the field holds one line, fades its end and shows the words for the chips that do not fit; focused, it wraps over what follows. The field is just wider than the query bar's narrow form, which hides the chips. -->
-<Story name="Hidden chips" exportName="HiddenChips" play={playHiddenChips} parameters={showBlockCode(spellHosted(MANY, inANarrowBox))}>
+<Story name="Hidden chips" exportName="HiddenChips" play={playHiddenChips} parameters={showBlockCode(spellHosted(MANY, placeInANarrowBox))}>
   {#snippet template()}<div><QueryBuilder inlineSize="38rem" initial={MANY} /><p>Content after the field, which the focused field overlays.</p></div>{/snippet}
 </Story>
 
 <!-- At the bottom of the viewport the suggestions open above the entry, where there is room. -->
-<Story name="At the bottom" exportName="AtTheBottom" play={playAtTheBottom} parameters={showBlockCode(spellHosted(undefined, atTheBottom))}>
+<Story name="At the bottom" exportName="AtTheBottom" play={playAtTheBottom} parameters={showBlockCode(spellHosted(undefined, placeAtTheBottom))}>
   {#snippet template()}<div style="display: grid; align-content: end; min-block-size: calc(100dvh - 2 * var(--dimension-300))"><QueryBuilder /></div>{/snippet}
 </Story>
 
 <!-- On a page one surface up, the suggestions sit one surface above it. -->
-<Story name="On a surface" exportName="OnASurface" parameters={showBlockCode(spellHosted(undefined, onASurface))}>
+<Story name="On a surface" exportName="OnASurface" parameters={showBlockCode(spellHosted(undefined, placeOnASurface))}>
   {#snippet template()}<div class="surface" style="padding: var(--dimension-300); background: var(--surface-color-background)"><QueryBuilder /></div>{/snippet}
 </Story>
 
 <!-- Density comes from the scope. -->
-<Story name="Density" parameters={showBlockCode(spellHosted(DEPLOYED, inADenseScope))}>
+<Story name="Density" parameters={showBlockCode(spellHosted(DEPLOYED, placeInADenseScope))}>
   {#snippet template()}<div style="display: grid; gap: var(--dimension-300)">{#each ["comfortable", "dense"] as density (density)}<div class={density}><QueryBuilder initial={DEPLOYED} /></div>{/each}</div>{/snippet}
 </Story>
 
