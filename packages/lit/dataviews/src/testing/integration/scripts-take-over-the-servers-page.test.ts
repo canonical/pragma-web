@@ -1,3 +1,9 @@
+/*
+ * Past the size a file usually keeps: the elements of a server's page take it
+ * over together, so each part is tried here on one page beside the others,
+ * mounted by the same function, for the same things: the focus, what was
+ * entered, and what the first drawing may not change.
+ */
 import {
   createDataViewsProvider,
   createMemoryNavigation,

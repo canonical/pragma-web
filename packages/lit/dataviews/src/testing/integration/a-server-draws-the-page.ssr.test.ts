@@ -1,3 +1,10 @@
+/*
+ * Past the size a file usually keeps: what a server sends is one page, and each
+ * part of it is held here to the same three things, what it links to, what it
+ * submits and what waits for scripts, read out of the markup by the same
+ * readers. A part held in another file would no longer be held beside the
+ * others.
+ */
 import {
   createAddressedNavigation,
   createStandInViewStore,

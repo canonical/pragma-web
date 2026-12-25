@@ -1,3 +1,9 @@
+/*
+ * Past the size a file usually keeps: the stories of the messages are the twins
+ * of those React keeps in one file under the same title, in the same order, so
+ * the two are read side by side, and they share this file's words, labels and
+ * columns in each language.
+ */
 import type {
   DataViewsLabels,
   DataViewsMessages,
