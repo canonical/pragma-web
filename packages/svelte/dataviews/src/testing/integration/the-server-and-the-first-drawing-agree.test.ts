@@ -3,15 +3,18 @@ import {
   createArraySource,
   createDataViewsProvider,
   createRequestNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import {
   barMachineCollection,
   barMachines,
   createRecordingNavigation,
+  installPopoverStandIn,
+  type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
-import { flushSync, hydrate, mount, unmount } from "svelte";
-import { afterEach, describe, expect, it } from "vitest";
+import { flushSync, hydrate, mount, tick, unmount } from "svelte";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ControlsPage,
   createFixtureProvider,
@@ -286,27 +289,29 @@ describe("the server and the first drawing agree", () => {
     },
   );
 
-  it.each([
-    { at: "an address", from: "Any", to: "Has a value" },
-    { at: "an address", from: "Has a value", to: "Any" },
-    { at: "an address", from: "Has a value", to: "Has no value" },
-    { at: "no address", from: "Any", to: "Has a value" },
-    { at: "no address", from: "Has a value", to: "Any" },
-    { at: "no address", from: "Has a value", to: "Has no value" },
-  ])(
-    "applies a presence chosen before scripts took over once, at $at, from $from to $to",
-    async ({ at, from, to }) => {
-      /** What each of the three radios asks of the owner. */
-      const asked: Record<string, readonly string[]> = {
-        Any: [],
-        "Has a value": ["owner isSet true"],
-        "Has no value": ["owner isSet false"],
-      };
-      const { navigation, writes } = createRecordingNavigation({
+  describe.each(["an address", "no address"])("at %s", (at) => {
+    /** The navigation of a page whose address can, or cannot, be said. */
+    const createNavigation = (params: string) =>
+      createRecordingNavigation({
         ...(at === "an address" ? { href: "/machines" } : {}),
-        params: `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
+        params,
       });
-      const provider = createDataViewsProvider({
+
+    /** A server's page of one part, a reader about to use it. */
+    const mountServed = (
+      provider: object,
+      part: ScenarioSetup["parts"][number],
+    ) =>
+      mountScenario({
+        provider: provider as ScenarioSetup["provider"],
+        parts: [part],
+        messages: {},
+        scripts: false,
+      });
+
+    /** A provider over the bar's machines, of every kind of field. */
+    const createBarProvider = (navigation: NavigationAdapter) =>
+      createDataViewsProvider({
         collection: barMachineCollection,
         source: createArraySource({
           collection: barMachineCollection,
@@ -314,43 +319,453 @@ describe("the server and the first drawing agree", () => {
         }),
         navigation,
       });
+
+    /** Say each filter that applies. */
+    const listApplied = ({
+      store,
+    }: ReturnType<typeof createBarProvider>): readonly string[] =>
+      store.query.state
+        .get()
+        .slice.filter.map(
+          ({ field, operator, operands }) => `${field} ${operator} ${operands}`,
+        );
+
+    /** Name the controls of a role that are checked. */
+    const listChecked = (driver: ScenarioDriver, role: string) =>
+      driver
+        .list(role)
+        .filter(({ checked }) => checked === true)
+        .map(({ name }) => name);
+
+    /** Open the quick filter's panel, as its button does without scripts. */
+    const openPanel = (driver: ScenarioDriver, field: string): void => {
+      // The chip of a filter that applies has a part of that name before it.
+      const button = driver
+        .list("button")
+        .findLast(({ name }) => name?.toLowerCase().startsWith(field));
+      if (button === undefined) throw new Error("no quick filter to open");
+      driver.press(button);
+    };
+
+    /** The input of a quick filter's panel, by the control it is. */
+    const findInput = (id: string): HTMLInputElement => {
+      const input = document.querySelector<HTMLInputElement>(
+        `.ds.filter-button-panel input[data-control="${id}"]`,
+      );
+      if (input === null) throw new Error(`no input "${id}"`);
+      return input;
+    };
+
+    /** Type over what an input holds, as a reader who stays in it does. */
+    const typeIn = (input: HTMLInputElement, text: string): void => {
+      input.focus();
+      input.value = text;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      flushSync();
+    };
+
+    /** What an input shows, and why what it holds does not apply. */
+    const readInput = (id: string) => {
+      const input = findInput(id);
+      return {
+        // A unit stands off its number by a space that does not break.
+        value: input.value.replaceAll("\u00a0", " "),
+        invalid: input.getAttribute("aria-invalid"),
+        fault: (input.getAttribute("aria-describedby") ?? "")
+          .split(" ")
+          .map((one) => document.getElementById(one)?.textContent)
+          .join(" "),
+      };
+    };
+
+    /** A bar with one quick filter, whose panel is open. */
+    const openQuickFilter = async (
+      field: string,
+      params: string,
+      scripts = false,
+    ) => {
+      const { navigation, writes } = createNavigation(
+        `${params}page=1&size=50`,
+      );
+      const provider = createBarProvider(navigation);
       const driver = await mountScenario({
-        provider: provider as unknown as ScenarioSetup["provider"],
-        parts: [{ part: "Filters", primary: ["owner"] }],
+        provider: provider as object as ScenarioSetup["provider"],
+        parts: [
+          {
+            part: "QueryBar",
+            quickFilters: [{ field, arrangement: "button" }],
+          },
+        ],
         messages: {},
-        scripts: false,
+        scripts,
       });
-      const listChecked = () =>
-        driver
-          .list("radio")
-          .filter(({ checked }) => checked === true)
-          .map(({ name }) => name);
-      const readApplied = () =>
-        provider.store.query.state
-          .get()
-          .slice.filter.map(
-            ({ field, operator, operands }) =>
-              `${field} ${operator} ${operands}`,
+      openPanel(driver, field);
+      return { driver, provider, writes };
+    };
+
+    let uninstallPopovers: () => void;
+    beforeEach(() => {
+      uninstallPopovers = installPopoverStandIn();
+    });
+    afterEach(() => uninstallPopovers());
+
+    it.each(
+      ["the filters", "a quick filter"].flatMap((where) => [
+        { where, from: "Any", to: "Has a value" },
+        { where, from: "Has a value", to: "Any" },
+        { where, from: "Has a value", to: "Has no value" },
+      ]),
+    )(
+      "applies a presence chosen in $where before scripts took over once, from $from to $to",
+      async ({ where, from, to }) => {
+        /** What each of the three radios asks of the owner. */
+        const asked: Record<string, readonly string[]> = {
+          Any: [],
+          "Has a value": ["owner isSet true"],
+          "Has no value": ["owner isSet false"],
+        };
+        const { navigation, writes } = createNavigation(
+          `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
+        );
+        const provider = createBarProvider(navigation);
+        const isQuick = where === "a quick filter";
+        const driver = await mountServed(
+          provider,
+          isQuick
+            ? {
+                part: "QueryBar",
+                quickFilters: [{ field: "owner", arrangement: "button" }],
+              }
+            : { part: "Filters", primary: ["owner"] },
+        );
+        try {
+          if (isQuick) openPanel(driver, "owner");
+          expect(listChecked(driver, "radio")).toEqual([from]);
+          driver.press({ role: "radio", name: to });
+
+          driver.hydrate();
+
+          expect(listChecked(driver, "radio")).toEqual([to]);
+          expect(listApplied(provider)).toEqual(asked[to]);
+          expect(writes).toHaveLength(1);
+
+          driver.press({ role: "radio", name: from });
+          expect(listChecked(driver, "radio")).toEqual([from]);
+          expect(listApplied(provider)).toEqual(asked[from]);
+          expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
+      { did: "ticked", from: [], early: "failed", to: ["failed"] },
+      { did: "unticked", from: ["failed"], early: "failed", to: [] },
+      {
+        did: "ticked beside another",
+        from: ["failed"],
+        early: "running",
+        to: ["running", "failed"],
+      },
+    ])(
+      "applies an option $did in a quick filter before scripts took over once",
+      async ({ from, early, to }) => {
+        const { navigation, writes } = createNavigation(
+          `${from.map((value) => `status=${value}&`).join("")}page=1&size=5`,
+        );
+        const provider = createFixtureProvider(navigation);
+        const driver = await mountServed(provider, {
+          part: "QueryBar",
+          quickFilters: [{ field: "status", arrangement: "button" }],
+        });
+        const readApplied = () =>
+          provider.store.query.state
+            .get()
+            .slice.filter.flatMap(({ operands }) => operands)
+            .sort();
+        try {
+          openPanel(driver, "status");
+          expect(listChecked(driver, "checkbox")).toEqual(from);
+          driver.press({ role: "checkbox", name: early });
+
+          driver.hydrate();
+
+          expect(listChecked(driver, "checkbox")).toEqual(to);
+          expect(readApplied()).toEqual([...to].sort());
+          expect(writes).toHaveLength(1);
+
+          driver.press({ role: "checkbox", name: early });
+          expect(listChecked(driver, "checkbox")).toEqual(from);
+          expect(readApplied()).toEqual(from);
+          expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    /** A value of each kind of field: as it is typed, and as it applies. */
+    const VALUES = {
+      "memory:gte": [
+        { typed: "8 GiB", applies: "8192" },
+        { typed: "16 GiB", applies: "16384" },
+        { typed: "32 GiB", applies: "32768" },
+      ],
+      "hostname:contains": [
+        { typed: "alder", applies: "alder" },
+        { typed: "birch", applies: "birch" },
+        { typed: "cedar", applies: "cedar" },
+      ],
+      "deployed:gte": [
+        { typed: "2025-01-01", applies: "2025-01-01" },
+        { typed: "2025-02-01", applies: "2025-02-01" },
+        { typed: "2025-03-01", applies: "2025-03-01" },
+      ],
+    } as const;
+
+    it.each(
+      (["memory:gte", "hostname:contains", "deployed:gte"] as const).flatMap(
+        (id) => [
+          { id, did: "typed", from: null, early: VALUES[id][1] },
+          { id, did: "replaced", from: VALUES[id][0], early: VALUES[id][1] },
+          { id, did: "cleared", from: VALUES[id][0], early: null },
+        ],
+      ),
+    )(
+      "applies a value $did in $id before scripts took over once, and a later one once more",
+      async ({ id, from, early }) => {
+        const [field = "", operator] = id.split(":");
+        const { driver, provider, writes } = await openQuickFilter(
+          field,
+          from === null ? "" : `${field}__${operator}=${from.applies}&`,
+        );
+        const later = VALUES[id][2];
+        try {
+          expect(readInput(id).value).toBe(from?.typed ?? "");
+          typeIn(findInput(id), early?.typed ?? "");
+
+          driver.hydrate();
+
+          expect(readInput(id)).toMatchObject({
+            value: early?.typed ?? "",
+            invalid: null,
+          });
+          expect(listApplied(provider)).toEqual(
+            early === null ? [] : [`${field} ${operator} ${early.applies}`],
           );
+          expect(writes).toHaveLength(1);
+
+          typeIn(findInput(id), later.typed);
+          expect(writes).toHaveLength(1);
+          driver.leave();
+          expect(readInput(id).value).toBe(later.typed);
+          expect(listApplied(provider)).toEqual([
+            `${field} ${operator} ${later.applies}`,
+          ]);
+          expect(writes).toHaveLength(2);
+
+          provider.store.query.clear(["filter"]);
+          flushSync();
+          expect(readInput(id).value).toBe("");
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
+      { did: "typed on", more: "6 GiB", shown: "16 GiB", applies: "16384" },
+      { did: "left", more: "", shown: "1 MiB", applies: "1" },
+    ])(
+      "keeps text as typed while the reader is in it as scripts take over, then $did",
+      async ({ more, shown, applies }) => {
+        const id = "memory:gte";
+        const { driver, provider, writes } = await openQuickFilter(
+          "memory",
+          "",
+        );
+        try {
+          typeIn(findInput(id), "1");
+
+          driver.hydrate();
+
+          expect(readInput(id)).toMatchObject({ value: "1", invalid: null });
+          expect(listApplied(provider)).toEqual(["memory gte 1"]);
+          expect(writes).toHaveLength(1);
+
+          if (more !== "") {
+            const input = findInput(id);
+            typeIn(input, `${input.value}${more}`);
+            driver.pressKey(null, { key: "Enter" });
+          }
+          driver.leave();
+
+          expect(readInput(id)).toMatchObject({ value: shown, invalid: null });
+          expect(listApplied(provider)).toEqual([`memory gte ${applies}`]);
+          expect(writes).toHaveLength(more === "" ? 1 : 2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
+      { typed: "1", from: "" },
+      { typed: "16 GiB", from: "" },
+      { typed: "16 GiB", from: "memory__gte=8192&" },
+    ])(
+      "empties '$typed' typed over '$from' before scripts took over once it is removed elsewhere, though the reader is still in it",
+      async ({ typed, from }) => {
+        const id = "memory:gte";
+        const { driver, provider, writes } = await openQuickFilter(
+          "memory",
+          from,
+        );
+        try {
+          typeIn(findInput(id), typed);
+          driver.hydrate();
+          expect(findInput(id).value).toBe(typed);
+          expect(writes).toHaveLength(1);
+
+          provider.store.query.clear(["filter"]);
+          flushSync();
+          expect(document.activeElement).toBe(findInput(id));
+          expect(readInput(id).value).toBe("");
+
+          driver.leave();
+          expect(readInput(id).value).toBe("");
+          expect(listApplied(provider)).toEqual([]);
+          expect(writes).toHaveLength(2);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it("shows text as it is written where the reader left it before scripts took over", async () => {
+      const id = "memory:gte";
+      const { driver, writes } = await openQuickFilter("memory", "");
       try {
-        expect(listChecked()).toEqual([from]);
-        driver.press({ role: "radio", name: to });
+        typeIn(findInput(id), "1");
+        findInput(id).blur();
 
         driver.hydrate();
 
-        expect(listChecked()).toEqual([to]);
-        expect(readApplied()).toEqual(asked[to]);
+        expect(readInput(id).value).toBe("1 MiB");
         expect(writes).toHaveLength(1);
-
-        driver.press({ role: "radio", name: from });
-        expect(listChecked()).toEqual([from]);
-        expect(readApplied()).toEqual(asked[from]);
-        expect(writes).toHaveLength(2);
       } finally {
         driver.dispose();
       }
-    },
-  );
+    });
+
+    it.each(["", "deployed__gte=2025-01-01&"])(
+      "keeps the parts of a date half typed over '%s' before scripts took over",
+      async (params) => {
+        const id = "deployed:gte";
+        const { driver } = await openQuickFilter("deployed", params);
+        try {
+          // jsdom cannot half type a date. A browser drops the parts typed as
+          // anything is written to the input, even the nothing it reads as.
+          // Chromium drops them too as an empty value drawn is taken off.
+          const input = findInput(id);
+          expect(input.getAttribute("value")).toBe(
+            params === "" ? null : "2025-01-01",
+          );
+          typeIn(input, "");
+          const written: string[] = [];
+          Object.defineProperties(input, {
+            validity: { value: { badInput: true } },
+            value: { get: () => "", set: (value) => written.push(value) },
+          });
+
+          driver.hydrate();
+          await tick();
+
+          expect(readInput(id).invalid).toBe("true");
+          expect(written).toEqual([]);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it.each([
+      { id: "memory:gte", text: "abc", from: "" },
+      { id: "memory:gte", text: "abc", from: "8192" },
+      // Half typed, a date reads as empty, and only the input says it does
+      // not. Live, a browser tells of that where a value stood before it.
+      { id: "deployed:gte", text: "", from: "" },
+      { id: "deployed:gte", text: "", from: "2025-01-01" },
+    ])(
+      "says why '$text' in $id over '$from' does not apply, as where it is typed live",
+      async ({ id, text, from }) => {
+        const [field = "", operator] = id.split(":");
+        const params = from === "" ? "" : `${field}__${operator}=${from}&`;
+        /** Type the text, which jsdom cannot half type into a date. */
+        const enter = (): void => {
+          const input = findInput(id);
+          if (field === "deployed") {
+            Object.defineProperty(input, "validity", {
+              value: { badInput: true },
+            });
+          }
+          typeIn(input, text);
+        };
+        const live = await openQuickFilter(field, params, true);
+        enter();
+        live.driver.pressKey(null, { key: "Enter" });
+        const told = readInput(id);
+        live.driver.dispose();
+        expect(told).toMatchObject({ value: text, invalid: "true" });
+
+        const { driver, provider, writes } = await openQuickFilter(
+          field,
+          params,
+        );
+        try {
+          enter();
+
+          driver.hydrate();
+
+          expect(readInput(id)).toEqual(told);
+          expect(listApplied(provider)).toEqual(
+            from === "" ? [] : [`${field} ${operator} ${from}`],
+          );
+          expect(writes).toEqual([]);
+          expect(live.writes).toEqual([]);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
+
+    it("empties a filter edited before scripts took over once it is removed elsewhere", async () => {
+      const provider = createBarProvider(createNavigation("").navigation);
+      const driver = await mountServed(provider, {
+        part: "Filters",
+        primary: ["hostname", "status"],
+      });
+      const readText = () => driver.list("textbox").at(0)?.value;
+      try {
+        driver.type({ role: "textbox", name: "hostname contains" }, "alder");
+        driver.press({ role: "checkbox", name: "deployed" });
+        driver.hydrate();
+        expect(readText()).toBe("alder");
+        expect(listChecked(driver, "checkbox")).toEqual(["deployed"]);
+        expect(listApplied(provider)).toHaveLength(2);
+
+        driver.leave();
+        provider.store.query.clear(["filter"]);
+        flushSync();
+
+        expect(readText()).toBe("");
+        expect(listChecked(driver, "checkbox")).toEqual([]);
+      } finally {
+        driver.dispose();
+      }
+    });
+  });
 
   it("breaks no accessibility rule, before scripts run and after", async () => {
     const render = await loadServerPage("renderMachinesPage");

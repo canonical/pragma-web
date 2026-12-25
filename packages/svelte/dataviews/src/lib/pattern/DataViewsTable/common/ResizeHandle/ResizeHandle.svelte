@@ -6,7 +6,7 @@
     type SizingBounds,
   } from "@canonical/dataviews-core/bindings";
   import { untrack } from "svelte";
-  import { readChannel } from "../../../../reactivity/index.js";
+  import { readChannel, requestFrame } from "../../../../reactivity/index.js";
   import tableContext from "../tableContext.js";
 
   const {
@@ -44,12 +44,6 @@
    */
   const findCell = (control: HTMLElement): HTMLElement =>
     control.closest("th") ?? control;
-
-  /** Run something as the browser next draws; the answer calls it off. */
-  const requestFrame = (run: () => void): (() => void) => {
-    const frame = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(frame);
-  };
 
   /** Whether a press is the primary pointer's main button. */
   const isPrimaryPress = (event: PointerEvent): boolean =>
