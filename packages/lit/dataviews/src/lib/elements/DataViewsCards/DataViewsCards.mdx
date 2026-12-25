@@ -102,11 +102,44 @@ No image on a card, since no field kind names one; no menu on a card; no hiding 
 
 These notes are provisional, recorded for a prototype and judged again when data cards are designed.
 
-| Surface | Principal criteria | Behaviour today |
-|---|---|---|
-| List of cards | 1.3.1, 1.3.2, 2.4.3, 4.1.2 | A region named by `label` holding a list; one list item per record in result order; no grid role and no roving focus, so Tab moves through each card's controls in order |
-| Card | 1.3.1, 2.4.6, 4.1.2 | A list item named by its title column, or by `getRowLabel`; the other columns as a description list, each value under its heading |
-| Card checkbox | 1.3.1, 2.1.1, 4.1.2 | A native checkbox named "Select" and the card's name; its state agrees with the provider's selection, shared with every table on the provider |
-| Select all displayed machines | 1.3.1, 2.1.1, 4.1.2 | A native labelled checkbox; checked only when every card on the page is selected, mixed when some are; acts on the page's records alone |
-| Status of the cards | 1.3.1, 4.1.3 | The core's status above the cards: a settled outcome announced once, politely; a passing state silent; never an empty list claimed as no results while the source has not answered |
-| Custom cells on a card | 1.1.1, 2.4.4, 4.1.2 | A column's own cell is handed what a table cell hands it; its content is the cell's own to make accessible |
+<table>
+  <thead>
+    <tr>
+      <th>Surface</th>
+      <th>Principal criteria</th>
+      <th>Behaviour today</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>List of cards</td>
+      <td>1.3.1, 1.3.2, 2.4.3, 4.1.2</td>
+      <td>A region named by `label` holding a list; one list item per record in result order; no grid role and no roving focus, so Tab moves through each card's controls in order</td>
+    </tr>
+    <tr>
+      <td>Card</td>
+      <td>1.3.1, 2.4.6, 4.1.2</td>
+      <td>A list item named by its title column, or by `getRowLabel`; the other columns as a description list, each value under its heading</td>
+    </tr>
+    <tr>
+      <td>Card checkbox</td>
+      <td>1.3.1, 2.1.1, 4.1.2</td>
+      <td>A native checkbox named "Select" and the card's name; its state agrees with the provider's selection, shared with every table on the provider</td>
+    </tr>
+    <tr>
+      <td>Select all displayed machines</td>
+      <td>1.3.1, 2.1.1, 4.1.2</td>
+      <td>A native labelled checkbox; checked only when every card on the page is selected, mixed when some are; acts on the page's records alone</td>
+    </tr>
+    <tr>
+      <td>Status of the cards</td>
+      <td>1.3.1, 4.1.3</td>
+      <td>The core's status above the cards: a settled outcome announced once, politely; a passing state silent; never an empty list claimed as no results while the source has not answered</td>
+    </tr>
+    <tr>
+      <td>Custom cells on a card</td>
+      <td>1.1.1, 2.4.4, 4.1.2</td>
+      <td>A column's own cell is handed what a table cell hands it; its content is the cell's own to make accessible</td>
+    </tr>
+  </tbody>
+</table>
