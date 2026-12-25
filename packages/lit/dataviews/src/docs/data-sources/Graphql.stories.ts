@@ -19,6 +19,7 @@ import {
   renderServerBacked,
   SERVER_BACKED_COLUMNS_CODE,
   SERVER_BACKED_ELEMENTS,
+  SERVER_BACKED_FACETS,
   SERVER_BACKED_RENDER_CODE,
 } from "../../storybook/machines/index.js";
 
@@ -50,8 +51,9 @@ const code = showCode({
   core: ["createRelaySource", "declareCapabilities", "readSlice"],
   imports: [
     `import { createOperationDescriptor } from "relay-runtime";`,
-    `import MachinesQuery from "./__generated__/MachinesQuery.graphql.js";`,
-    `import type { Machine } from "./machines.js";`,
+    `import MachinesQuery, {
+  type MachinesQuery as MachinesOperation,
+} from "./__generated__/MachinesQuery.graphql.js";`,
     `import { environment } from "./relay.js";`,
   ],
   declarations: `${SERVER_BACKED_COLUMNS_CODE}
@@ -77,10 +79,10 @@ const capabilities = declareCapabilities(machineCollection, {
   facets: ["status", "cores"],
 });
 
-const source = createRelaySource({
+const source = createRelaySource<MachinesOperation, Machine>({
   capabilities,
   environment,
-  operation: ({ slice, first, after, facets }) => {
+  buildOperation: ({ slice, first, after, facets }) => {
     const { filters, search, sort } = readSlice(machineCollection, slice);
     return createOperationDescriptor(MachinesQuery, {
       first,
@@ -112,10 +114,10 @@ const source = createRelaySource({
       facets: [...facets],
     });
   },
-  connection: (data) => data.machines,
+  readConnection: (data) => data.machines,
 });`,
-  provider: `source,
-  facets: ["status", "cores"],`,
+  provider: "source,",
+  facets: SERVER_BACKED_FACETS,
   query: "page=1&size=5",
   render: SERVER_BACKED_RENDER_CODE,
 });
