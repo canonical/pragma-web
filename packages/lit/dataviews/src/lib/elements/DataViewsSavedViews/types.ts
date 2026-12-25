@@ -5,6 +5,9 @@
  * name may change or move.
  */
 export type DataViewsSavedViewsProps = {
-  /** Its name; the messages' `savedViews` by default. Attribute `label`. */
+  /**
+   * The group's accessible name; the messages' `savedViews` by default.
+   * Attribute `label`.
+   */
   label?: string | undefined;
 };

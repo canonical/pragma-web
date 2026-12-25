@@ -50,7 +50,21 @@ const TAG = "ds-data-views-cards";
  * cell. They neither sort nor page: the sort panel and the pagination stand
  * beside them.
  *
- * No entry of the package exports them: a story or a test imports them from
+ * With `selectable`, each card carries its checkbox, and one above the cards
+ * selects or clears every card on the page, leaving a selection made elsewhere
+ * alone. The core's status shows above the cards, as the table's does: in place
+ * of them when there is nothing to show, and over them when they no longer
+ * answer the query.
+ *
+ * Every word they say comes from `messages`, over English; the columns and the
+ * records are the application's own. Inside a root they take the root's words
+ * instead.
+ *
+ * Before scripts run the cards are a plain list a server draws, with the rows
+ * of the address's query and native checkboxes that wait for scripts.
+ *
+ * A prototype: no entry of the package exports them, and they may change or be
+ * withdrawn. A story or a test imports them from
  * `src/lib/elements/DataViewsCards`.
  *
  * @experimental A prototype that no entry of the package exports: its shape
@@ -69,21 +83,47 @@ export default class DataViewsCards
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * What each card shows, in order: the list `createColumns` returned, itself
+   * and no copy of it. The column `titleColumn` names heads the card; the rest
+   * are listed beneath it, each under its heading. Undefined until the page has
+   * them: the cards wait, and leave a server's markup as it is. Property only.
+   */
   @property({ attribute: false })
   columns: DeclaredColumns<never> | undefined;
 
+  /**
+   * The id of the column that heads each card and names it: the card, and its
+   * checkbox, are named for this column's value. The element's own `title` is
+   * the platform's tooltip, so the column is named by another property.
+   * Attribute `title-column`.
+   */
   @property({ attribute: "title-column" })
   titleColumn = "";
 
+  /**
+   * The cards' accessible name: without one they throw when they draw.
+   * Attribute `label`.
+   */
   @property()
   label = "";
 
+  /**
+   * Draws a checkbox on each card, and one that selects every card on the page,
+   * over the provider's selection. Attribute `selectable`, reflected.
+   */
   @property({ type: Boolean, reflect: true })
   selectable = false;
 
+  /**
+   * Names a record's card and checkbox, over its title's text; a blank name
+   * counts as none. Compared by identity, so define it once. An element knows
+   * no record type, so annotate the parameter. Property only.
+   */
   @property({ attribute: false })
   getRowLabel: ((record: never, rowId: string) => string) | undefined;
 
+  /** What a status says, in place of its message. Property only. */
   @property({ attribute: false })
   renderStatus: ((status: DisplayStatus) => Renderable) | undefined;
 

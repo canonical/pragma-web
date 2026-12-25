@@ -5,6 +5,9 @@
  * name may change or move.
  */
 export type DataViewsSortPanelProps = {
-  /** Its name; the messages' `sortPanel` by default. Attribute `label`. */
+  /**
+   * The panel's accessible name; the messages' `sortPanel` by default.
+   * Attribute `label`.
+   */
   label?: string | undefined;
 };

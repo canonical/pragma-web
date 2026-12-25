@@ -31,26 +31,29 @@ export type Renderable =
  * which wins and brings the part its own words, or the enclosing root's.
  *
  * With neither, it draws nothing and says so once in the browser's console; on
- * the server it throws. A template checks none of these properties.
+ * the server it throws. There is no way to say that a provider comes later but
+ * to leave a table's `columns` undefined. A template checks none of these
+ * properties.
  */
 export type ProvidedProps = {
   /**
    * Made by `createDataViewsProvider`, over any collection: anything else
-   * throws when it draws. Undefined reads the enclosing root: there is no way
-   * to say "later" but to leave the table's `columns` undefined. Property only.
+   * throws when it draws. It wins over the enclosing root's; left undefined,
+   * the root's is read. Property only.
    */
   provider?: AnyDataViewsProvider | undefined;
   /**
-   * Any of the messages, over the English record. Read only with `provider`:
-   * given without one they are ignored, and the part says so once. Property
-   * only.
+   * The words the part says: any of them, over the English record. Read only
+   * with `provider`: given without one they are ignored, and the part says so
+   * once. Hold the record at module scope: one written inline is new at every
+   * drawing, and draws the part again. Property only.
    */
   messages?: Partial<DataViewsMessages> | undefined;
   /**
-   * The names of the collection's data, in the reader's language. Read only
-   * with `provider`, as `messages`. An element knows no collection, so a field
-   * it lacks is not refused here: annotate the object with `DataViewsLabels`.
-   * Property only.
+   * The names of the collection's data, in the reader's language: the records'
+   * noun, each field's label and each option's. Read only with `provider`, as
+   * `messages`. An element knows no collection, so a field it lacks is not
+   * refused here: annotate the object with `DataViewsLabels`. Property only.
    */
   labels?: DataViewsLabels | undefined;
 };

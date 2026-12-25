@@ -56,6 +56,8 @@ const readDestination = ({ slice, window }: QueryState): QueryDestination => ({
  * the server it throws. Over a source that declares no search it throws when it
  * draws.
  *
+ * `import "@canonical/dataviews-lit/DataViewsSearch";`
+ *
  * @implements ds:global.subcomponent.search_input
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -74,15 +76,31 @@ export default class DataViewsSearch
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The input's visible label, which names the search; the messages' `search`
+   * by default. Attribute `label`.
+   */
   @property()
   label: string | undefined;
 
+  /**
+   * What the empty input shows: its own `placeholder`, which the page cannot
+   * reach. Attribute `placeholder`.
+   */
   @property()
   placeholder: string | undefined;
 
+  /**
+   * What the browser may fill in: the input's own `autocomplete`, which the
+   * page cannot reach. Attribute `autocomplete`.
+   */
   @property()
   autocomplete: string | undefined;
 
+  /**
+   * A hint tied to the input for assistive technology, which an id of the
+   * page's does not reach. Attribute `description`.
+   */
   @property()
   description: string | undefined;
 

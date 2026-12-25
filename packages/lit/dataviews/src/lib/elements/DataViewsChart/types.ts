@@ -24,10 +24,10 @@ export type DataViewsChartType = "bar" | "range";
 export type DataViewsChartProps = ProvidedProps & {
   /**
    * What the chart draws, and so what it needs of the field. "bar" needs a
-   * field the source facets as values; "range" needs a number field the
-   * source facets as a range, and its axis reaches the bounds the schema
-   * declares. Undefined until the page says which: the chart waits, so that
-   * no field is drawn as bars by accident. Attribute `type`.
+   * field the source facets as values, a choices or a presence field; "range"
+   * needs a number field the source facets as a range, and its axis reaches the
+   * bounds the schema declares. Undefined until the page says which: the chart
+   * waits, so that no field is drawn as bars by accident. Attribute `type`.
    */
   type: DataViewsChartType | undefined;
   /**
@@ -36,8 +36,8 @@ export type DataViewsChartProps = ProvidedProps & {
    */
   field: string;
   /**
-   * The chart's caption, and the stem of its drawing's name; the field's
-   * label when left out. Attribute `label`.
+   * The chart's caption, and the stem of its drawing's name; the field's label
+   * when left out. Attribute `label`.
    */
   label?: string | undefined;
   /** What the chart's status says, in place of its message. Property only. */

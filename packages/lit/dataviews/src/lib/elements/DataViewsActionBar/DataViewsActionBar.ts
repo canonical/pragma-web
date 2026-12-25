@@ -26,7 +26,10 @@ import type { DataViewsActionBarProps } from "./types.js";
  */
 const componentCssClassName = "ds data-table-action-bar contrasted";
 
-/** The slot whose content stands in for the count. */
+/**
+ * The slot whose content stands in for the count. The template spells the name
+ * itself, where the docs data reads it.
+ */
 const INDICATOR = "indicator";
 
 /** The id of the tooltip that describes the deselect button. */
@@ -49,6 +52,15 @@ const countSelected = ({ ids }: SelectionState): number => ids.size;
  * Outside a root it draws nothing and says so once in the browser's console; on
  * the server it throws.
  *
+ * `import "@canonical/dataviews-lit/DataViewsActionBar";`
+ *
+ * @slot indicator - The selection indicator, in place of the count of selected
+ * rows: a menu that opens the selection, say. It announces itself. The
+ * attribute `hide-count` shows none.
+ * @slot actions - The actions that apply to the selection. Each reads the
+ * selection from the provider when it is pressed, so the bar takes no second
+ * copy of it.
+ *
  * @implements ds:apps.subcomponent.data_table-action_bar
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -69,9 +81,14 @@ export default class DataViewsActionBar
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The group's accessible name; the messages' `actionBar` by default.
+   * Attribute `label`.
+   */
   @property()
   label: string | undefined;
 
+  /** Shows no count of the selected rows. Attribute `hide-count`, reflected. */
   @property({ type: Boolean, attribute: "hide-count", reflect: true })
   hideCount = false;
 
@@ -120,7 +137,7 @@ export default class DataViewsActionBar
           : html`<span role="status" class="indicator"
               >${messages.rowsSelected(facts)}</span
             >`
-      }<slot name=${INDICATOR} @slotchange=${this.redraw}></slot
+      }<slot name="indicator" @slotchange=${this.redraw}></slot
         ><slot name="actions"></slot>${tooltip?.area ?? button}</fieldset
       >${tooltip?.message ?? nothing}`;
   }

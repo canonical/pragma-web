@@ -42,9 +42,9 @@ export type RendererSwitchProps = {
    */
   renderers: readonly RendererChoice[] | undefined;
   /**
-   * Any of the messages, over the English record: with them the switch
-   * speaks for itself, and needs no root around it. Left out, it speaks the
-   * words of the enclosing root, and waits outside one. Property only.
+   * Any of the messages, over the English record: with them the switch speaks
+   * for itself, and needs no root around it. Left out, it speaks the words of
+   * the enclosing root, and waits outside one. Property only.
    */
   messages?: Partial<DataViewsMessages> | undefined;
 };

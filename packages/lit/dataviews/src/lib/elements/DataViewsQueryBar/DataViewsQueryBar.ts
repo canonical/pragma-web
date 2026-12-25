@@ -134,6 +134,8 @@ const readFormat = ({
  * Outside a root it draws nothing and says so once in the browser's console; on
  * the server it throws.
  *
+ * `import "@canonical/dataviews-lit/DataViewsQueryBar";`
+ *
  * @implements ds:global_dataviews.component.query_bar
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -168,12 +170,25 @@ export default class DataViewsQueryBar
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The field's name; the messages' `queryBar` by default. Attribute `label`.
+   */
   @property()
   label: string | undefined;
 
+  /**
+   * The fields shown as quick filters beside the field, in order. A name takes
+   * the arrangement its field suits; an entry with an `arrangement` takes that
+   * one. A name the collection lacks throws when it draws. Property only.
+   */
   @property({ attribute: false })
   quickFilters: QuickFiltersConfig["fields"] | undefined;
 
+  /**
+   * Named values for each field, offered first among its value options and
+   * resolved when committed. A name the collection lacks throws when it draws.
+   * Property only.
+   */
   @property({ attribute: false })
   presets: QueryBarConfig["presets"] | undefined;
 

@@ -19,6 +19,8 @@ import type { DataViewsFiltersProps } from "./types.js";
  * Outside a root it draws nothing and says so once in the browser's console; on
  * the server it throws.
  *
+ * `import "@canonical/dataviews-lit/DataViewsFilters";`
+ *
  * @implements ds:apps.subcomponent.data_views-filters
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -36,9 +38,21 @@ export default class DataViewsFilters
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The group's legend, which names it; the messages' `filters` by default.
+   * Attribute `label`.
+   */
   @property()
   label: string | undefined;
 
+  /**
+   * The fields whose controls show by default, in the order given. Every other
+   * field the source can filter waits in the disclosure the messages'
+   * `moreFilters` names, and a restricted field always shows, so an applied
+   * restriction is never hidden. Left out or empty, every field shows. A
+   * template does not check the names: one the collection lacks throws when it
+   * draws. Property only.
+   */
   @property({ attribute: false })
   primary: readonly string[] | undefined;
 

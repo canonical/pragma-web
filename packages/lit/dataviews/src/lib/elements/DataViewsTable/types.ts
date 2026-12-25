@@ -17,11 +17,11 @@ import type { DataTableVirtualization } from "../../virtualization/index.js";
  */
 export type DataViewsTableProps = ProvidedProps & {
   /**
-   * The list `createColumns` returned, itself: anything else, a copy included,
-   * throws when the table draws, and so does a list declared over another
-   * collection than the provider's, which names its fields. Undefined until
-   * the page has them: the table waits, and leaves a server's markup as it is.
-   * Property only.
+   * The columns, in declared order: the list `createColumns` returned, itself.
+   * Anything else, a copy included, throws when the table draws, and so does a
+   * list declared over another collection than the provider's, which names its
+   * fields. Undefined until the page has them: the table waits, and leaves a
+   * server's markup as it is. Property only.
    */
   columns: DeclaredColumns<never> | undefined;
   /**
@@ -35,8 +35,9 @@ export type DataViewsTableProps = ProvidedProps & {
    */
   selectable?: boolean;
   /**
-   * Names a row and its checkbox, over the row header's text; a blank name
-   * counts as none. An element knows no record type, so annotate the parameter:
+   * Names a record's checkbox, and its row where a column heads it, over the
+   * row header's text; a blank name counts as none. Compared by identity, so
+   * define it once. An element knows no record type, so annotate the parameter:
    * a wrong one is not refused, and reads undefined. Property only.
    */
   getRowLabel?: ((record: never, rowId: string) => string) | undefined;
@@ -49,9 +50,9 @@ export type DataViewsTableProps = ProvidedProps & {
   virtualization?: DataTableVirtualization | undefined;
   /**
    * Draws the settings cell, and `ds-data-table-settings-menu` in it: the page
-   * imports the menu's entry, or the cell stays empty. The settings are kept
-   * under the element's own `id`, as `table.<id>.*`: with `settings` and no
-   * `id` the table throws when it draws. Attribute `settings`, reflected.
+   * imports the menu's entry, or the cell stays empty. With `settings` and no
+   * `id` on the element the table throws when it draws. Attribute `settings`,
+   * reflected.
    */
   settings?: boolean;
 };

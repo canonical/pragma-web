@@ -95,9 +95,18 @@ const canAnchorPopover = (node: HTMLElement): boolean =>
  * its parts is documented as a separate subcomponent.
  *
  * The table: the records of the page in columns, inside a root or over a
- * provider of its own. Part `table`, and any part a cell names. To cap its
- * height, the page sets `max-block-size` on it, and the rows scroll inside.
- * No inline editing or grouping yet.
+ * provider of its own. A cell's own parts are the page's to style too. To cap
+ * the table's height, the page sets `max-block-size` on the element, and the
+ * rows scroll inside. No inline editing or grouping yet.
+ *
+ * `import "@canonical/dataviews-lit/DataViewsTable";`
+ *
+ * @csspart table - The `<table>` itself, which scrolls its rows:
+ * `ds-data-views-table::part(table)` gives it a greatest height of its own.
+ * @attr {string} id - What the table's settings are kept under, as
+ * `table.<id>.*`, the id URI-encoded: `a.b` gives `table.a%2Eb.order`, and
+ * `order` gives `table.%6Frder.order`. Required with `settings`; an empty id
+ * counts as none.
  *
  * @implements ds:apps.pattern.datatable
  *
@@ -130,24 +139,56 @@ export default class DataViewsTable
     return [...super.observedAttributes, "id"];
   }
 
+  /**
+   * The columns, in declared order: the list `createColumns` returned, itself.
+   * Anything else, a copy included, throws when the table draws, and so does a
+   * list declared over another collection than the provider's, which names its
+   * fields. Undefined until the page has them: the table waits, and leaves a
+   * server's markup as it is. Property only.
+   */
   @property({ attribute: false })
   columns: DeclaredColumns<never> | undefined;
 
+  /**
+   * The table's accessible name: without one the table throws when it draws.
+   * Attribute `label`.
+   */
   @property()
   label = "";
 
+  /**
+   * Draws a leading column of checkboxes over the provider's selection.
+   * Attribute `selectable`, reflected.
+   */
   @property({ type: Boolean, reflect: true })
   selectable = false;
 
+  /**
+   * Names a record's checkbox, and its row where a column heads it, over the
+   * row header's text; a blank name counts as none. Compared by identity, so
+   * define it once. An element knows no record type, so annotate the parameter:
+   * a wrong one is not refused, and reads undefined. Property only.
+   */
   @property({ attribute: false })
   getRowLabel: ((record: never, rowId: string) => string) | undefined;
 
+  /** What a status says, in place of its message. Property only. */
   @property({ attribute: false })
   renderStatus: ((status: DisplayStatus) => Renderable) | undefined;
 
+  /**
+   * Mounts only the rows near the viewport, from `virtualizeRows`. Property
+   * only.
+   */
   @property({ attribute: false })
   virtualization: DataTableVirtualization | undefined;
 
+  /**
+   * Draws the settings cell, and `ds-data-table-settings-menu` in it: the page
+   * imports the menu's entry, or the cell stays empty. With `settings` and no
+   * `id` on the element the table throws when it draws. Attribute `settings`,
+   * reflected.
+   */
   @property({ type: Boolean, reflect: true })
   settings = false;
 

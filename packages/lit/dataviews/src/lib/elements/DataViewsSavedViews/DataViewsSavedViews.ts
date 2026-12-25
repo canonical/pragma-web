@@ -60,6 +60,8 @@ const escapeText = (text: string): string =>
  * the server it throws. Over a provider given no `views` it throws when it
  * draws.
  *
+ * `import "@canonical/dataviews-lit/DataViewsSavedViews";`
+ *
  * @implements ds:apps.subcomponent.data_views-saved_views
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -81,6 +83,10 @@ export default class DataViewsSavedViews
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The group's accessible name; the messages' `savedViews` by default.
+   * Attribute `label`.
+   */
   @property()
   label: string | undefined;
 

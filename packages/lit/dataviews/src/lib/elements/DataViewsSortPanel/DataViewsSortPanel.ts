@@ -30,6 +30,8 @@ const NO_CONFIG = {};
  * Outside a root it draws nothing and says so once in the browser's console; on
  * the server it throws.
  *
+ * `import "@canonical/dataviews-lit/DataViewsSortPanel";`
+ *
  * @implements ds:apps.subcomponent.data_views-sort_panel
  *
  * @experimental Pre-release: the whole surface is still settling, and this
@@ -46,6 +48,10 @@ export default class DataViewsSortPanel
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The panel's accessible name; the messages' `sortPanel` by default.
+   * Attribute `label`.
+   */
   @property()
   label: string | undefined;
 

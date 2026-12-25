@@ -7,11 +7,15 @@ import type { ProvidedProps } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsPaginationProps = ProvidedProps & {
-  /** Its name; the messages' `pagination` by default. Attribute `label`. */
+  /**
+   * The navigation's accessible name; the messages' `pagination` by default.
+   * Attribute `label`.
+   */
   label?: string | undefined;
   /**
-   * The page sizes offered, and always the applied one; 50, 75 and 100 by
-   * default. Property only.
+   * The page sizes offered; 50, 75 and 100 by default. The applied size is
+   * always among them, so the select never misreports the window it describes.
+   * Property only.
    */
   sizes?: readonly number[] | undefined;
 };

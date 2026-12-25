@@ -5,8 +5,11 @@
  * name may change or move.
  */
 export type DataViewsActionBarProps = {
-  /** Its name; the messages' `actionBar` by default. Attribute `label`. */
+  /**
+   * The group's accessible name; the messages' `actionBar` by default.
+   * Attribute `label`.
+   */
   label?: string | undefined;
-  /** Shows no count of the selected rows. Attribute `hide-count`. */
+  /** Shows no count of the selected rows. Attribute `hide-count`, reflected. */
   hideCount?: boolean;
 };

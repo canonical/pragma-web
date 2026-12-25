@@ -5,15 +5,24 @@
  * name may change or move.
  */
 export type DataViewsSearchProps = {
-  /** Its name; the messages' `search` by default. Attribute `label`. */
+  /**
+   * The input's visible label, which names the search; the messages' `search`
+   * by default. Attribute `label`.
+   */
   label?: string | undefined;
-  /** The input's own `placeholder`. Attribute `placeholder`. */
+  /**
+   * What the empty input shows: its own `placeholder`, which the page cannot
+   * reach. Attribute `placeholder`.
+   */
   placeholder?: string | undefined;
-  /** The input's own `autocomplete`. Attribute `autocomplete`. */
+  /**
+   * What the browser may fill in: the input's own `autocomplete`, which the
+   * page cannot reach. Attribute `autocomplete`.
+   */
   autocomplete?: string | undefined;
   /**
-   * A hint tied to the input: the ids of the page do not reach it. Attribute
-   * `description`.
+   * A hint tied to the input for assistive technology, which an id of the
+   * page's does not reach. Attribute `description`.
    */
   description?: string | undefined;
 };
