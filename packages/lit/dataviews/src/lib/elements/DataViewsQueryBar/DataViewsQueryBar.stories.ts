@@ -82,7 +82,9 @@ export const SuggestionsOpen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
     await userEvent.click(findEntry(canvas));
-    await expect(findEntry(canvas)).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() =>
+      expect(findEntry(canvas)).toHaveAttribute("aria-expanded", "true"),
+    );
   },
 };
 
