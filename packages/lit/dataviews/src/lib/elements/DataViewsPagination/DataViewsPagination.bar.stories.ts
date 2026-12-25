@@ -21,6 +21,7 @@ import {
   showCode,
   useStoryProvider,
 } from "../../../storybook/index.js";
+import type { ProvidedProps } from "../../types.js";
 import "../DataViewsTable/index.js";
 import "./index.js";
 
@@ -40,9 +41,9 @@ const meta = {
   },
   argTypes: {
     label: { control: "text" },
-    messages: { control: false },
+    provider: { control: false },
   },
-} satisfies Meta<StoryPaginationProps>;
+} satisfies Meta<StoryPaginationProps & ProvidedProps>;
 
 export default meta;
 type Story = StoryObj<StoryPaginationProps>;

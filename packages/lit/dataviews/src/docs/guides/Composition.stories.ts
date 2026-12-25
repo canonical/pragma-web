@@ -11,6 +11,7 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, type TemplateResult } from "lit";
 import { useMemo } from "storybook/preview-api";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import type { DataViewsProps } from "../../index.js";
 import { createColumns } from "../../index.js";
 import "../../lib/elements/DataViews/index.js";
 import "../../lib/elements/DataViewsActionBar/index.js";
@@ -38,9 +39,9 @@ const meta = {
   component: "ds-data-views",
   decorators: [withAppScope],
   argTypes: {
-    messages: { control: false },
+    provider: { control: false },
   },
-} satisfies Meta<StoryWords>;
+} satisfies Meta<DataViewsProps>;
 
 export default meta;
 type Story = StoryObj<StoryWords>;

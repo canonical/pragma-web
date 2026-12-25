@@ -35,7 +35,6 @@ const meta = {
   },
   argTypes: {
     label: { control: "text" },
-    messages: { control: false },
   },
 } satisfies Meta<StoryPaginationProps>;
 

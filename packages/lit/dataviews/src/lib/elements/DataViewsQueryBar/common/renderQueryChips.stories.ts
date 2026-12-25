@@ -4,6 +4,7 @@ import { expect, fn } from "storybook/test";
 import { renderBlock } from "../../../../storybook/blocks/index.js";
 import {
   findFramedPage,
+  loadServerPage,
   queryDeep,
   renderWithoutScripts,
 } from "../../../../storybook/index.js";
@@ -107,12 +108,17 @@ export const NamedByHeading: Story = {
 /** The markup a server sends before any script runs. */
 export const WithoutScripts: Story = {
   name: "Without scripts",
-  render: () =>
-    renderWithoutScripts(
-      serverBlocks.queryChips ?? "",
-      "The chips, before scripts run",
-      { scripting: "waiting" },
+  loaders: [
+    loadServerPage(
+      serverBlocks,
+      "queryChips",
+      () => import("./blocks.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The chips, before scripts run", {
+      scripting: "waiting",
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(

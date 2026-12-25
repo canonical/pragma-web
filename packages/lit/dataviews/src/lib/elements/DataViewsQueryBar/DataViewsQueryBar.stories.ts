@@ -35,8 +35,6 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     quickFilters: { control: "object" },
-    presets: { control: false },
-    messages: { control: false },
   },
   // The suggestions are a popover in the top layer, which escapes every
   // container, so each docs preview gets its own frame.

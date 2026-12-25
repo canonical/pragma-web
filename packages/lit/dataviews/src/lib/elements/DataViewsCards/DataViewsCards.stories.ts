@@ -50,11 +50,16 @@ const meta = {
     label: "Machines",
     titleColumn: "name",
   },
+  // Each story supplies its own provider, columns and callbacks: they stay in the
+  // reference, but none of them is a value a control can edit.
   argTypes: {
     label: { control: "text" },
     titleColumn: { control: "text" },
     selectable: { control: "boolean" },
-    messages: { control: false },
+    provider: { control: false },
+    columns: { control: false },
+    getRowLabel: { control: false },
+    renderStatus: { control: false },
   },
   parameters: {
     docs: {
@@ -69,7 +74,7 @@ const meta = {
     // the handlers before a story first renders.
     msw: { handlers: createExampleHandlers({ latency: 300 }) },
   },
-} satisfies Meta<StoryArgs>;
+} satisfies Meta<DataViewsCardsProps>;
 
 export default meta;
 type Story = StoryObj<StoryArgs>;
@@ -261,15 +266,15 @@ export const NoData: Story = {
 
 /**
  * The cards inside the story's root, before its pagination, and after the
- * sort panel where the story orders them.
+ * sort panel, and with a checkbox each, where the story orders them.
  */
 const renderBesidePagination =
   (sorted = false): NonNullable<Story["render"]> =>
-  ({ label, titleColumn, selectable }) =>
+  ({ label, titleColumn }) =>
     html`${sorted ? html`<ds-data-views-sort-panel></ds-data-views-sort-panel>` : nothing}<ds-data-views-cards
         label=${label}
         title-column=${titleColumn}
-        ?selectable=${selectable === true}
+        ?selectable=${sorted}
         .columns=${columns}
         .getRowLabel=${readHostName}
       ></ds-data-views-cards
@@ -293,7 +298,6 @@ const playFirstPage: NonNullable<Story["play"]> = async ({ canvasElement }) => {
  */
 export const SortedAndPaged: Story = {
   name: "Sorted and paged",
-  args: { selectable: true },
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   parameters: showPrototypeCode(["DataViewsCards"], {
     elements: ["DataViews", "DataViewsPagination", "DataViewsSortPanel"],

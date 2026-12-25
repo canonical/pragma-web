@@ -3,6 +3,7 @@ import { answerBehind } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { useMemo } from "storybook/preview-api";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import type { DataViewsProps } from "../../index.js";
 import { withAppScope } from "../../storybook/decorators/index.js";
 import {
   queryDeep,
@@ -26,14 +27,14 @@ const meta = {
   component: "ds-data-views",
   decorators: [withAppScope],
   argTypes: {
-    messages: { control: false },
+    provider: { control: false },
   },
   // Every scenario at once, each under its own path: a story reaches the one
   // its source addresses, and the docs page draws them all together. Each
   // answer waits a moment, so the pending state is seen between them. The
   // Storybook MSW addon installs them before a story first renders.
   parameters: { msw: { handlers: createExampleHandlers({ latency: 300 }) } },
-} satisfies Meta<StoryWords>;
+} satisfies Meta<DataViewsProps>;
 
 export default meta;
 type Story = StoryObj<StoryWords>;

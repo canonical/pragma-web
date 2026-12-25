@@ -20,6 +20,7 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
 import { useMemo, useState } from "storybook/preview-api";
 import { expect, userEvent } from "storybook/test";
+import type { DataViewsProps } from "../index.js";
 import { createColumns } from "../index.js";
 import "../lib/elements/DataViews/index.js";
 import "../lib/elements/DataViewsActionBar/index.js";
@@ -36,7 +37,11 @@ const meta = {
   decorators: [withAppScope],
   // The page on messages is this entry's documentation.
   tags: ["!autodocs", "experimental"],
-} satisfies Meta;
+  argTypes: {
+    provider: { control: false },
+    messages: { control: false },
+  },
+} satisfies Meta<DataViewsProps>;
 
 export default meta;
 type Story = StoryObj;

@@ -40,7 +40,9 @@ import {
   virtualizeRows,
 } from "../../virtualization/index.js";
 import "../DataViewsPagination/index.js";
+import type { ProvidedProps } from "../../types.js";
 import "./index.js";
+import type { DataViewsTableProps } from "./types.js";
 
 /** The table's own attributes, and the words its story speaks: its args. */
 type StoryTableProps = StoryWords & {
@@ -56,12 +58,18 @@ const meta = {
   args: {
     label: "Machines",
   },
+  // Each story supplies its own provider, columns and callbacks: they stay in the
+  // reference, but none of them is a value a control can edit.
   argTypes: {
     label: { control: "text" },
     selectable: { control: "boolean" },
-    messages: { control: false },
+    provider: { control: false },
+    columns: { control: false },
+    getRowLabel: { control: false },
+    renderStatus: { control: false },
+    virtualization: { control: false },
   },
-} satisfies Meta<StoryTableProps>;
+} satisfies Meta<StoryTableProps & DataViewsTableProps & ProvidedProps>;
 
 export default meta;
 type Story = StoryObj<StoryTableProps>;
