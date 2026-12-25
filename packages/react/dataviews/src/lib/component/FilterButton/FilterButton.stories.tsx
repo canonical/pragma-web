@@ -338,7 +338,11 @@ export const PanelRef: StoryFn = () => {
       <Component label="Status" panelRef={panelRef}>
         Options
       </Component>
-      <Button importance="secondary" onClick={() => panelRef.current?.show()}>
+      <Button
+        type="button"
+        importance="secondary"
+        onClick={() => panelRef.current?.show()}
+      >
         Open the status filter
       </Button>
     </div>
