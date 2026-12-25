@@ -17,7 +17,7 @@ import * as Stories from "./DataViewsQueryBar.stories.svelte";
 
 `quickFilters` names the fields shown as filters of their own beside the bar, and `presets` gives a field named values, offered first among its suggestions. A field the schema lacks throws, in either.
 
-<Canvas of={Stories.Default} sourceState="none" />
+<Canvas of={Stories.Default} />
 
 ## Building a clause
 
@@ -25,22 +25,28 @@ Type a field's name, or pick it from the suggestions, and the field becomes a ch
 
 A typed `>` or `<` reads as at least or at most, since bounds are never strict, and the bar says so. A number is typed in any of its field's display units, `64 GiB`, and read in its base unit.
 
-<Canvas of={Stories.BuildAChip} sourceState="none" />
+<Canvas of={Stories.BuildAChip} />
 
 ## Editing and removing
 
 Press a chip's part, or move onto the chip with Left and Right and press Enter, and that part takes an entry. Tab and Shift+Tab move across the parts, and past either end the chip applies. Escape closes the suggestions first, then leaves the edit as it was. Backspace on the empty entry selects the last chip, and Backspace or Delete removes a selected chip; the clear control clears every chip and the search.
 
-<Canvas of={Stories.SeveralValues} sourceState="none" />
+<Canvas of={Stories.SeveralValues} />
 
 ## Two clauses on one field
 
 Each chip is one conjunct, so two chips on the same field both hold: a machine tagged both ex-gpu and ex-nvme. One chip holding several values holds either.
 
-<Canvas of={Stories.SameFieldAnd} sourceState="none" />
+<Canvas of={Stories.SameFieldAnd} />
 
 ## On a narrow screen
 
 Below a container width of 37.5rem the chips give way: the entry searches only, and a summary button beside it, "Filters, 2 applied", opens the sheet, a full-screen dialog. It lists the applied chips, each removable, offers "Add filter", which walks field, operator and value one list at a time, and holds the filters form. Every change applies at once, and the rows behind it update; "Show 12 results" closes it, as Escape and the back gesture do, and closing changes nothing. Clear all clears the filters and keeps the search.
 
-<Canvas of={NarrowStories.Narrow} sourceState="none" />
+<Canvas of={NarrowStories.Narrow} />
+
+## Before any script runs
+
+Where the navigation adapter spells addresses, a server draws the bar as links and forms. The search is a GET form around a plain input, with the filters in hidden fields; each chip's remove control and the clear control are links; and the filters form sits in a disclosure, "Filters (2)". In memory the same controls show the query and wait for scripts.
+
+<Canvas of={Stories.NoJavaScriptHref} />
