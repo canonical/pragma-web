@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import {
+  createArraySource,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import {
+  barMachineCollection,
+  barMachines,
+  createRecordingNavigation,
+  installPopoverStandIn,
+  type ScenarioDriver,
+} from "@canonical/dataviews-core/testing";
+import { flushSync, tick } from "svelte";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { mountScenario, type ScenarioSetup } from "../../../testing/index.js";
+
+/** The two parts that edit a field, each over one field. */
+const PARTS: Readonly<
+  Record<string, (field: string) => ScenarioSetup["parts"][number]>
+> = {
+  "the quick filters": (field) => ({
+    part: "QueryBar",
+    quickFilters: [{ field, arrangement: "button" }],
+  }),
+  "the filters": (field) => ({ part: "Filters", primary: [field] }),
+};
+
+describe("a form's reset shows what applies", () => {
+  let uninstallPopovers: () => void;
+  let driver: ScenarioDriver | null = null;
+  /** The form of the application's own that holds the part. */
+  const form = document.createElement("form");
+  beforeEach(() => {
+    uninstallPopovers = installPopoverStandIn();
+    document.body.append(form);
+  });
+  afterEach(() => {
+    driver?.dispose();
+    driver = null;
+    form.remove();
+    uninstallPopovers();
+  });
+
+  /** A part in a form, hydrated from a server's page with no address. */
+  const mountInForm = async (
+    where: string,
+    field: string,
+    params: string,
+  ): Promise<{
+    readonly page: ScenarioDriver;
+    readonly writes: readonly unknown[];
+    readonly listApplied: () => readonly string[];
+  }> => {
+    const { navigation, writes } = createRecordingNavigation({
+      params: `${params}page=1&size=50`,
+    });
+    const provider = createDataViewsProvider({
+      collection: barMachineCollection,
+      source: createArraySource({
+        collection: barMachineCollection,
+        rows: barMachines,
+      }),
+      navigation,
+    });
+    const page = await mountScenario({
+      provider: provider as object as ScenarioSetup["provider"],
+      parts: [PARTS[where]?.(field) ?? { part: "Filters" }],
+      messages: {},
+      scripts: false,
+    });
+    driver = page;
+    const drawn = document.querySelector("body > div");
+    if (drawn === null) throw new Error("the server drew no page");
+    form.append(drawn);
+    page.hydrate();
+    // The chip of a filter that applies has a part of that name before it.
+    const button = page
+      .list("button")
+      .findLast(({ name }) => name?.startsWith(field));
+    if (where === "the quick filters" && button !== undefined) {
+      page.press(button);
+    }
+    return {
+      page,
+      writes,
+      listApplied: () =>
+        provider.store.query.state
+          .get()
+          .slice.filter.flatMap(({ operands }) => operands.map(String)),
+    };
+  };
+
+  /**
+   * Reset the form that owns the part's controls, which is one of its own
+   * for the filters, and let each control hear of it. A script's reset
+   * empties the controls before what its event calls for runs; a reader's
+   * press on a reset button empties them only after.
+   */
+  const reset = async (by: string): Promise<void> => {
+    const owner = form.querySelector("input")?.form;
+    if (by === "a press") {
+      owner?.dispatchEvent(new Event("reset", { bubbles: true }));
+      await tick();
+      // The controls change now, and nothing hears of it again.
+      window.addEventListener(
+        "reset",
+        (event) => event.stopImmediatePropagation(),
+        { capture: true, once: true },
+      );
+    }
+    owner?.reset();
+    await tick();
+    flushSync();
+  };
+
+  it.each(
+    Object.keys(PARTS).flatMap((where) =>
+      ["a press", "a script"].flatMap((by) => [
+        { where, by, applied: [], wrote: 0 },
+        { where, by, applied: ["deployed"], wrote: 1 },
+      ]),
+    ),
+  )(
+    "ticks the options that apply in $where after $by, where $applied did",
+    async ({ where, by, applied, wrote }) => {
+      const { page, writes, listApplied } = await mountInForm(
+        where,
+        "status",
+        applied.map((option) => `status=${option}&`).join(""),
+      );
+      const listTicked = () =>
+        page
+          .list("checkbox")
+          .filter(({ checked }) => checked === true)
+          .map(({ name }) => name);
+      expect(listTicked()).toEqual(applied);
+      expect(page.list("checkbox")).toHaveLength(5);
+
+      await reset(by);
+
+      expect(listTicked()).toEqual([]);
+      expect(listApplied()).toEqual([]);
+      expect(writes).toHaveLength(wrote);
+
+      page.press({ role: "checkbox", name: "ready" });
+      expect(listTicked()).toEqual(["ready"]);
+      expect(listApplied()).toEqual(["ready"]);
+      expect(writes).toHaveLength(wrote + 1);
+    },
+  );
+});
