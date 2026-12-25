@@ -5,7 +5,7 @@ import type {
 import type { Snippet } from "svelte";
 import type { DataTableHeaderProps } from "../../columns/index.js";
 import type { HeldMachine, MachineScope } from "../../reactivity/index.js";
-import type { NativeProps, Part } from "../../types.js";
+import type { NativeProps } from "../../types.js";
 
 /** A column as the menu names it: by its heading's text. */
 type SettingsMenuColumn = ColumnBase & { readonly header: string };
@@ -54,6 +54,3 @@ type OwnProps = {
  */
 export type DataTableSettingsMenuProps = OwnProps &
   Omit<MenuButton, keyof OwnProps>;
-
-/** The component, which reads everything else from the enclosing root. */
-export type DataTableSettingsMenuComponent = Part<DataTableSettingsMenuProps>;

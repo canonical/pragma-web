@@ -1,5 +1,5 @@
 import type { Snippet } from "svelte";
-import type { Naming, NativeProps, Part } from "../../types.js";
+import type { Naming, NativeProps } from "../../types.js";
 
 /**
  * Props of the action bar; the rest reach its `fieldset`.
@@ -23,6 +23,3 @@ export type DataViewsActionBarProps = {
    */
   children?: Snippet | undefined;
 } & NativeProps<"fieldset", Naming | "role">;
-
-/** The component, which reads everything else from the enclosing root. */
-export type DataViewsActionBarComponent = Part<DataViewsActionBarProps>;

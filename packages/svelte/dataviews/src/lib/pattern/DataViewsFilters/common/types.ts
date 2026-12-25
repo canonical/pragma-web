@@ -12,9 +12,6 @@ export type ControlOf<TKind extends FiltersControl["kind"]> = Extract<
   { readonly kind: TKind }
 >;
 
-/** One checkbox of a set, or one radio of a presence field. */
-export type FilterOption = ControlOf<"choices">["options"][number];
-
 /** A control that is a link until scripts run, and a button after. */
 export type FilterActionData = {
   readonly id: string;
