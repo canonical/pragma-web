@@ -28,6 +28,7 @@ describe("createTypeAhead", () => {
   });
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   /** Types letters in one menu, each from the item the one before found. */
@@ -98,5 +99,12 @@ describe("createTypeAhead", () => {
 
     expect(vi.getTimerCount()).toBe(0);
     expect(type("h")).toBe("hide");
+  });
+
+  it("needs no bundler to give the page a `process`", () => {
+    const { type } = start();
+    vi.stubGlobal("process", undefined);
+
+    expect(type("m")).toBe("right");
   });
 });

@@ -1,8 +1,8 @@
 import {
   annotateTree,
   createNavigationReducer,
+  getItemId,
   NavigationActionType,
-  prepareIndex,
 } from "@canonical/ds-utils";
 import type { MenuEntry } from "./types.js";
 
@@ -58,12 +58,17 @@ export default function createTypeAhead(): TypeAhead {
             : { key: entry.key, label: "", presentational: true },
         ),
       });
-      const search = createNavigationReducer(prepareIndex(root), {
+      const items = root.items ?? [];
+      // By hand: the design system's own index reads `process`, which only a
+      // bundler gives a page.
+      const index = Object.fromEntries(
+        [root, ...items].map((item) => [getItemId(item), item]),
+      );
+      const search = createNavigationReducer(index, {
         rootItem: root,
         orientation: "vertical",
         wrap: true,
       });
-      const items = root.items ?? [];
       const { keysSoFar, highlightedItems } = search(
         {
           selectedItems: [],
