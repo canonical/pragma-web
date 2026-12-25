@@ -251,6 +251,13 @@ const tableCode = `<ds-data-views-table
   label="Machines"
 ></ds-data-views-table>`;
 
+/** The table with the pagination beside it, over the same provider. */
+const paginatedTableCode = `${tableCode}
+<ds-data-views-pagination
+  .provider=\${provider}
+  .sizes=\${[5, 10, 25]}
+></ds-data-views-pagination>`;
+
 /** The table with its selection column, named by host. */
 const selectableTableCode = `<ds-data-views-table
   .provider=\${provider}
@@ -360,11 +367,7 @@ export const WithPagination: Story = {
     elements: ["DataViewsPagination", "DataViewsTable"],
     declarations: plainColumnsCode,
     query: "page=1&size=5",
-    render: `${tableCode}
-<ds-data-views-pagination
-  .provider=\${provider}
-  .sizes=\${[5, 10, 25]}
-></ds-data-views-pagination>`,
+    render: paginatedTableCode,
   }),
   render: (args) =>
     renderWithPagination(args, useStoryProvider({ query: "page=1&size=5" })),
@@ -381,6 +384,13 @@ export const WithPagination: Story = {
 /** A grid track narrower than the columns: the table, not the page, scrolls. */
 export const InANarrowGrid: Story = {
   tags: ["!dev", "!autodocs"],
+  parameters: showCode({
+    elements: TABLE,
+    declarations: sizedColumnsCode,
+    render: `<div style="display: grid; grid-template-columns: 1fr; width: 20rem">
+  ${tableCode.replaceAll("\n", "\n  ")}
+</div>`,
+  }),
   decorators: [withGridTrack("20rem")],
   render: renderMachines(sizedColumns),
   play: async ({ canvasElement }) => {
@@ -405,6 +415,14 @@ export const InANarrowGrid: Story = {
 /** A column flex box shorter than the rows: the table, not the page, scrolls. */
 export const InAShortFlexColumn: Story = {
   tags: ["!dev", "!autodocs"],
+  parameters: showCode({
+    elements: TABLE,
+    declarations: plainColumnsCode,
+    query: "page=1&size=25",
+    render: `<div style="display: flex; flex-direction: column; height: 16rem">
+  ${tableCode.replaceAll("\n", "\n  ")}
+</div>`,
+  }),
   decorators: [withFlexColumn("16rem")],
   render: renderMachines(plainColumns, { query: "page=1&size=25" }),
   play: async ({ canvasElement }) => {
@@ -442,6 +460,28 @@ const tenThousand: StoryProviderConfig = {
 /** A bounded table, with its frame's borders, fits in the viewport. */
 export const BoundedInTheViewport: Story = {
   tags: ["!dev", "!autodocs"],
+  parameters: showCode({
+    elements: ["DataViewsPagination", "DataViewsTable"],
+    imports: [
+      'import { virtualizeRows } from "@canonical/dataviews-lit/virtualization";',
+    ],
+    declarations: `// One descriptor serves any number of tables: each keeps its own
+// viewport, measurements and focus.
+const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+
+${plainColumnsCode}`,
+    query: "page=1&size=10000",
+    render: `<ds-data-views-table
+  .provider=\${provider}
+  .columns=\${columns}
+  .virtualization=\${virtualization}
+  label="Machines"
+></ds-data-views-table>
+<ds-data-views-pagination
+  .provider=\${provider}
+  .sizes=\${[5, 10, 25]}
+></ds-data-views-pagination>`,
+  }),
   render: (args) =>
     renderWithPagination(args, useStoryProvider(tenThousand), {
       virtualization,
@@ -466,6 +506,15 @@ export const BoundedInTheViewport: Story = {
  */
 export const BorderColourFromTheRoot: Story = {
   tags: ["!dev", "!autodocs"],
+  parameters: showCode({
+    elements: ["DataViewsPagination", "DataViewsTable"],
+    declarations: plainColumnsCode,
+    query: "page=1&size=5",
+    render: paginatedTableCode.replace(
+      'label="Machines"',
+      'label="Machines"\n  style="--color-border-muted: rgb(255, 0, 0)"',
+    ),
+  }),
   render: (args) =>
     renderWithPagination(args, useStoryProvider({ query: "page=1&size=5" }), {
       style: "--color-border-muted: rgb(255, 0, 0)",
@@ -491,6 +540,33 @@ export const BorderColourFromTheRoot: Story = {
  */
 export const CallerMaximumWins: Story = {
   tags: ["!dev", "!autodocs"],
+  parameters: showCode({
+    elements: ["DataViewsPagination", "DataViewsTable"],
+    imports: [
+      'import { virtualizeRows } from "@canonical/dataviews-lit/virtualization";',
+    ],
+    declarations: `// One descriptor serves any number of tables: each keeps its own
+// viewport, measurements and focus.
+const virtualization = virtualizeRows({ estimatedRowHeight: 24 });
+
+${plainColumnsCode}`,
+    query: "page=1&size=10000",
+    render: `<style>
+  ds-data-views-table::part(table) {
+    max-block-size: 150svh;
+  }
+</style>
+<ds-data-views-table
+  .provider=\${provider}
+  .columns=\${columns}
+  .virtualization=\${virtualization}
+  label="Machines"
+></ds-data-views-table>
+<ds-data-views-pagination
+  .provider=\${provider}
+  .sizes=\${[5, 10, 25]}
+></ds-data-views-pagination>`,
+  }),
   render: (args) =>
     renderWithPagination(args, useStoryProvider(tenThousand), {
       virtualization,

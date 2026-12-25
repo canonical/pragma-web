@@ -192,6 +192,16 @@ export const BoundApplied: Story = {
  */
 export const ScriptedWithAnAddress: Story = {
   name: "Scripted, with an address",
+  parameters: showCode({
+    core: ["createWindowNavigation"],
+    imports: ['import { platform } from "./router.js";'],
+    elements: ELEMENTS,
+    declarations: `${columnsCode}
+
+// The page was opened at /machines?${atLeastSixteenCores}.`,
+    navigation: "createWindowNavigation({ platform })",
+    render: composition,
+  }),
   render: (args) => {
     // A platform standing at the address, so the story never moves the
     // page's own.
@@ -294,13 +304,14 @@ export const InvalidEditKeepsTheRestriction: Story = {
 export const UndeclaredField: Story = {
   name: "Undeclared field",
   parameters: showCode({
+    core: ["type Source"],
     elements: ELEMENTS,
     declarations: `${columnsCode}
 
 // What a source declares is what the filters offer. An endpoint that cannot
 // filter or order by cores leaves the field out of its declaration; this
 // takes it out of the local source's, which declares every schema field.
-const withoutCores = (source) => {
+const withoutCores = (source: Source<Machine>): Source<Machine> => {
   const { cores: _cores, ...filter } = source.capabilities.filter;
   return {
     ...source,
@@ -334,13 +345,6 @@ const withoutCores = (source) => {
 /** The fields whose facets the faceted stories ask the source for. */
 const facets = ["status", "cores"] as const;
 
-const facetedSource = `source: createArraySource({
-    rows: machines,
-    collection: machineCollection,
-    searchFields: ["name", "owner"],
-  }),
-  facets: ["status", "cores"],`;
-
 /**
  * Counts beside the options and the range beside the bounds: the provider
  * asks its source for the status and cores facets, which the source computes
@@ -352,7 +356,7 @@ export const CountsBesideOptions: Story = {
   parameters: showCode({
     elements: ELEMENTS,
     declarations: columnsCode,
-    provider: facetedSource,
+    facets,
     render: composition,
   }),
   render: renderWith({ facets }),
@@ -385,7 +389,7 @@ export const NoneOfApplied: Story = {
     elements: ELEMENTS,
     declarations: columnsCode,
     query: noneFailed,
-    provider: facetedSource,
+    facets,
     render: composition,
   }),
   render: renderWith({ query: noneFailed, facets }),
@@ -449,6 +453,88 @@ const spareColumns = createColumns({
   ],
 });
 
+/** What the spare machines' stories show alike: their collection and source. */
+const SPARE = {
+  core: ["createCollection"],
+  provider:
+    "source: createArraySource({ rows: machines, collection: machineCollection }),",
+};
+
+/** The spare machines' collection, as an application declares it. */
+const spareCollectionCode = `const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  noun: { singular: "machine", plural: "machines" },
+  fields: [
+    { field: "name", kind: "text", label: "Host" },
+    {
+      field: "memory",
+      kind: "number",
+      label: "Memory",
+      min: 0,
+      // Stored in MiB, typed in either unit.
+      units: {
+        base: "MiB",
+        display: [
+          { symbol: "MiB", factor: 1 },
+          { symbol: "GiB", factor: 1024 },
+        ],
+      },
+    },
+    { field: "owner", kind: "presence", label: "Owner" },
+    {
+      field: "tags",
+      kind: "choices",
+      label: "Tags",
+      options: ["ex-gpu", "ex-nvme"],
+      multiple: true,
+    },
+  ],
+});`;
+
+/** What the stories over the spare machines' table show alike. */
+const showSpareCode = (
+  query: string,
+  filters = "<ds-data-views-filters></ds-data-views-filters>",
+): ReturnType<typeof showCode> =>
+  showCode({
+    ...SPARE,
+    elements: ELEMENTS,
+    declarations: `${spareCollectionCode}
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host" },
+    { field: "memory", header: "Memory" },
+    { field: "owner", header: "Owner" },
+  ],
+});`,
+    query,
+    render: `<ds-data-views .provider=\${provider}>
+  ${filters}
+  <ds-data-views-table .columns=\${columns} label="Spare machines"></ds-data-views-table>
+</ds-data-views>`,
+  });
+
+/** What the stories a server draws show alike: the filters alone. */
+const showServedCode = (
+  page: Pick<Parameters<typeof showCode>[0], "query" | "request">,
+): ReturnType<typeof showCode> =>
+  showCode({
+    ...SPARE,
+    names: [],
+    elements: ["DataViews", "DataViewsFilters"],
+    declarations: spareCollectionCode,
+    render: `<ds-data-views .provider=\${provider}>
+  <ds-data-views-filters></ds-data-views-filters>
+</ds-data-views>`,
+    ...page,
+  });
+
+/** The query the stories a server draws start on: a clause on each operator. */
+const SERVED_QUERY =
+  "name__notContains=db&owner__isSet=false&memory__gte=8+GiB&tags=ex-gpu&tags__isAny__1=ex-nvme";
+
 /** A root over the spare machines, starting on one query, in its words. */
 const renderSpare = (args: StoryArgs, query: string): TemplateResult =>
   renderOver(
@@ -486,6 +572,7 @@ const newOperators =
  */
 export const NewOperators: Story = {
   name: "New operators",
+  parameters: showSpareCode(newOperators),
   render: (args) => renderSpare(args, newOperators),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -542,6 +629,10 @@ export const PresenceOutsideThePrimaryFilters: Story = {
   args: {
     primary: ["name"],
   },
+  parameters: showSpareCode(
+    "owner__isSet=true",
+    `<ds-data-views-filters .primary=\${["name"]}></ds-data-views-filters>`,
+  ),
   render: (args) => renderSpare(args, "owner__isSet=true"),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -564,6 +655,7 @@ export const PresenceOutsideThePrimaryFilters: Story = {
  */
 export const NoJavaScriptMemoryFilters: Story = {
   name: "No JavaScript, memory",
+  parameters: showServedCode({ query: SERVED_QUERY }),
   loaders: [
     loadServerPage(
       serverPages,
@@ -612,6 +704,7 @@ export const NoJavaScriptMemoryFilters: Story = {
  */
 export const NoJavaScriptHrefFilters: Story = {
   name: "No JavaScript, with an address",
+  parameters: showServedCode({ request: `/machines?${SERVED_QUERY}` }),
   loaders: [
     loadServerPage(
       serverPages,
@@ -666,10 +759,11 @@ const regionColumns = createColumns({
  */
 export const ServerOptionsKept: Story = {
   parameters: showCode({
+    core: ["createCollection"],
     elements: ELEMENTS,
     declarations: `// Regions are a choice whose options the server lists.
 const machineCollection = createCollection({
-  identify: (machine) => machine.id,
+  identify: (machine: Machine) => machine.id,
   fields: [
     { field: "status", kind: "choices", label: "Status", options: ["running", "failed", "pending"] },
     { field: "region", kind: "choices", label: "Region" },
@@ -683,8 +777,9 @@ const columns = createColumns({
     { field: "region" },
   ],
 });`,
-    provider: `source: createArraySource({ rows: machines, collection: machineCollection }),
-  facets: ["status", "region"],`,
+    provider:
+      "source: createArraySource({ rows: machines, collection: machineCollection }),",
+    facets: ["status", "region"],
     render: composition,
   }),
   render: (args) =>

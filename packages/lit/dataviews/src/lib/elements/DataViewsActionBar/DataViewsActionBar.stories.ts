@@ -207,6 +207,7 @@ const spellActionsCode = ({
 } = {}) =>
   showCode({
     names: indicator ? ["createColumns", "observe"] : ["createColumns"],
+    core: ["createActionRunner"],
     elements: [
       "DataViews",
       "DataViewsActionBar",
@@ -237,11 +238,26 @@ const spellActionsCode = ({
   ></ds-data-views-table>
   <ds-data-views-pagination .sizes=\${[5, 10]}></ds-data-views-pagination>
   <ds-data-views-action-bar>${indicator ? indicatorCode : ""}
-    <button slot="actions" class="ds button tertiary" @click=\${run("archive")}>
-      Archive
+    <button
+      type="button"
+      slot="actions"
+      class="ds button tertiary"
+      @click=\${run("archive")}
+    >
+      <span class="label">Archive</span>
     </button>
-    <button slot="actions" class="ds button tertiary destructive" @click=\${run("delete")}>
-      Delete
+    <button
+      type="button"
+      slot="actions"
+      class="ds button tertiary destructive"
+      @click=\${run("delete")}
+    >
+      <span class="icon">
+        <svg viewBox="0 0 16 16" class="ds icon" aria-hidden="true">
+          <use href="/icons/delete.svg#delete"></use>
+        </svg>
+      </span>
+      <span class="label">Delete</span>
     </button>
   </ds-data-views-action-bar>
 </ds-data-views>`,

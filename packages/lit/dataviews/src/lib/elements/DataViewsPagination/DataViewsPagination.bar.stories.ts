@@ -231,10 +231,11 @@ export const RealDestinations: Story = {
   name: "Real destinations",
   parameters: showCode({
     elements: ELEMENTS,
-    declarations: `// \`platform\` is the application's router, as \`createWindowNavigation\` takes it.
-${columnsCode}`,
-    provider: `source: createArraySource({ rows: machines, collection: machineCollection }),
-  navigation: createWindowNavigation({ platform }),`,
+    core: ["createWindowNavigation"],
+    // The application's router, as `createWindowNavigation` takes it.
+    imports: ['import { platform } from "./router.js";'],
+    declarations: columnsCode,
+    navigation: "createWindowNavigation({ platform })",
     query: "page=1&size=5",
     render: pageCode,
   }),

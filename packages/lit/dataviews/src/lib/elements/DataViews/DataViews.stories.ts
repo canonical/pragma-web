@@ -19,6 +19,7 @@ import {
 import {
   queryDeep,
   type StoryWords,
+  showCode,
   withoutControls,
 } from "../../../storybook/index.js";
 import "../DataViewsPagination/index.js";
@@ -62,23 +63,15 @@ const columnsCode = `const columns = createColumns({
  * a table and its pagination. Neither takes a provider; both read the root.
  */
 export const Default: Story = {
-  parameters: {
-    docs: {
-      source: {
-        code: `import { createColumns } from "@canonical/dataviews-lit";
-import "@canonical/dataviews-lit/DataViews";
-import "@canonical/dataviews-lit/DataViewsPagination";
-import "@canonical/dataviews-lit/DataViewsTable";
-
-${columnsCode}
-
-html\`<ds-data-views .provider=\${provider}>
+  parameters: showCode({
+    elements: ["DataViews", "DataViewsPagination", "DataViewsTable"],
+    declarations: columnsCode,
+    query: "page=1&size=5",
+    render: `<ds-data-views .provider=\${provider}>
   <ds-data-views-table .columns=\${columns} label="Machines"></ds-data-views-table>
   <ds-data-views-pagination label="Machines pagination"></ds-data-views-pagination>
-</ds-data-views>\`;`,
-      },
-    },
-  },
+</ds-data-views>`,
+  }),
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: () =>
     html`<ds-data-views-table
@@ -139,22 +132,17 @@ if (customElements.get("story-machine-count") === undefined) {
  */
 export const OwnChild: Story = {
   name: "Own child",
-  parameters: {
-    docs: {
-      source: {
-        code: `import {
-  createColumns,
-  DataViewsController,
-  DataViewsValueController,
-} from "@canonical/dataviews-lit";
-import "@canonical/dataviews-lit/DataViews";
-import "@canonical/dataviews-lit/DataViewsTable";
+  parameters: showCode({
+    names: ["createColumns", "DataViewsController", "DataViewsValueController"],
+    core: ["type ResultGroupState"],
+    lit: ["LitElement"],
+    elements: ["DataViews", "DataViewsTable"],
+    declarations: `${columnsCode}
 
-${columnsCode}
+const countShown = (result: ResultGroupState<Machine>): number =>
+  result.rows.entries.length;
 
-const countShown = (result) => result.rows.entries.length;
-
-@customElement("app-machine-count")
+// Any element inside the root reads it.
 class MachineCount extends LitElement {
   private readonly dataViews = new DataViewsController(this, machineCollection);
   private readonly shown = new DataViewsValueController(
@@ -164,11 +152,11 @@ class MachineCount extends LitElement {
   );
 
   // In the page's own tree, so the page's styles reach its paragraph.
-  protected override createRenderRoot() {
+  protected override createRenderRoot(): HTMLElement {
     return this;
   }
 
-  protected override shouldUpdate() {
+  protected override shouldUpdate(): boolean {
     return this.dataViews.scope !== undefined;
   }
 
@@ -177,13 +165,13 @@ class MachineCount extends LitElement {
   }
 }
 
-html\`<ds-data-views .provider=\${provider}>
+customElements.define("app-machine-count", MachineCount);`,
+    query: "page=1&size=5",
+    render: `<ds-data-views .provider=\${provider}>
   <app-machine-count></app-machine-count>
   <ds-data-views-table .columns=\${columns} label="Machines"></ds-data-views-table>
-</ds-data-views>\`;`,
-      },
-    },
-  },
+</ds-data-views>`,
+  }),
   decorators: [withMachineRoot({ query: "page=1&size=5" })],
   render: () =>
     html`<story-machine-count></story-machine-count>

@@ -79,6 +79,9 @@ const renderComposed = (args: StoryPaginationProps): TemplateResult =>
       .sizes=${args.sizes}
     ></ds-data-views-pagination>`;
 
+/** The query the stories without scripts start on: the second page. */
+const pageTwo = "page=2&size=5";
+
 /** The query the filtered story starts on: failed machines only. */
 const onlyFailed = "status=failed&page=1&size=5";
 
@@ -143,6 +146,12 @@ export const AFilteredTotal: Story = {
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
+  parameters: showCode({
+    elements: ELEMENTS,
+    declarations: columnsCode,
+    request: `/machines?${pageTwo}`,
+    render: composition,
+  }),
   loaders: [
     loadServerPage(
       serverPages,
@@ -173,6 +182,12 @@ export const NoJavaScriptHref: Story = {
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
+  parameters: showCode({
+    elements: ELEMENTS,
+    declarations: columnsCode,
+    query: pageTwo,
+    render: composition,
+  }),
   loaders: [
     loadServerPage(
       serverPages,

@@ -158,14 +158,11 @@ export const SearchApplied: Story = {
 export const SearchInTheUrl: Story = {
   name: "Search in the URL",
   parameters: showCode({
+    core: ["createWindowNavigation"],
+    imports: ['import { platform } from "./router.js";'],
     elements: ELEMENTS,
     declarations: columnsCode,
-    provider: `source: createArraySource({
-    rows: machines,
-    collection: machineCollection,
-    searchFields: ["name", "owner"],
-  }),
-  navigation: createWindowNavigation({ platform }),`,
+    navigation: "createWindowNavigation({ platform })",
     render: composition,
   }),
   render: (args) =>
