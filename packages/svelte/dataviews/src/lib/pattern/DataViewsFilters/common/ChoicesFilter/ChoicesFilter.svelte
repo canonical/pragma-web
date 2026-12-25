@@ -14,8 +14,8 @@
   const baseId = $props.id();
 </script>
 
-<!-- Choosing an option turns it over, and a checkbox tells of its form's reset as well, which clears what applies by itself. -->
-<fieldset class="ds data-views-filters-choices"><legend class="legend">{control.label}</legend>{#each control.options as { id, label, value, checked, disabled, count }, place (id)}{@const ticked = adoptEdit<boolean, HTMLInputElement>(() => checked, (_, isTicked, isReset) => { if (!isReset && isTicked !== checked) filters.choose(id); })}<div class="option"><label><input type="checkbox" name={control.name ?? undefined} {value} bind:checked={ticked.get, ticked.set} {disabled} aria-describedby={count === null ? undefined : `${baseId}-count-${place}`} data-control={id} {@attach ticked.attach} />{label}</label>{#if count !== null}<span id="{baseId}-count-{place}" class="count">{count}</span>{/if}</div>{/each}{#if control.switch !== null}<FilterAction action={control.switch} onchoose={filters.choose} class="switch" />{/if}</fieldset>
+<!-- Choosing an option turns it over: only a checkbox that no longer shows what applies chooses. -->
+<fieldset class="ds data-views-filters-choices"><legend class="legend">{control.label}</legend>{#each control.options as { id, label, value, checked, disabled, count }, place (id)}{@const ticked = adoptEdit<boolean, HTMLInputElement>(() => checked, (_, isTicked) => { if (isTicked !== checked) filters.choose(id); })}<div class="option"><label><input type="checkbox" name={control.name ?? undefined} {value} bind:checked={ticked.get, ticked.set} {disabled} aria-describedby={count === null ? undefined : `${baseId}-count-${place}`} data-control={id} {@attach ticked.attach} />{label}</label>{#if count !== null}<span id="{baseId}-count-{place}" class="count">{count}</span>{/if}</div>{/each}{#if control.switch !== null}<FilterAction action={control.switch} onchoose={filters.choose} class="switch" />{/if}</fieldset>
 
 <!-- @component
 One closed-set filter: a checkbox for each option with its count, and the

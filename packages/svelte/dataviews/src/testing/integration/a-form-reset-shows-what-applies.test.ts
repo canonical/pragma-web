@@ -22,6 +22,9 @@ import {
 const RESETS = ["a press", "a script"] as const;
 type ResetBy = (typeof RESETS)[number];
 
+/** The form that holds a part, and when or where it does. */
+type Place = "a form" | "a form in a shadow root" | "a form given once drawn";
+
 /** The two parts that edit a field, each over one field. */
 const PARTS: Readonly<
   Record<string, (field: string) => ScenarioSetup["parts"][number]>
@@ -38,26 +41,27 @@ describe("a form's reset shows what applies", () => {
   let driver: ScenarioDriver | null = null;
   /** The form of the application's own that holds the part. */
   const form = document.createElement("form");
+  /** What holds the shadow root the form may be in. */
+  let host: HTMLElement;
   beforeEach(() => {
     uninstallPopovers = installPopoverStandIn();
-    document.body.append(form);
+    host = document.createElement("section");
+    document.body.append(form, host);
   });
   afterEach(() => {
     driver?.dispose();
     driver = null;
     form.remove();
+    host.remove();
     uninstallPopovers();
   });
 
-  /**
-   * A part in a form, hydrated from a server's page with no address. The form
-   * may be given to it only once it is drawn.
-   */
+  /** A part in a form, hydrated from a server's page with no address. */
   const mountInForm = async (
     where: string,
     field: string,
     params: string,
-    isGivenLater = false,
+    place: Place = "a form",
   ): Promise<{
     readonly page: ScenarioDriver;
     readonly writes: readonly unknown[];
@@ -83,9 +87,12 @@ describe("a form's reset shows what applies", () => {
     driver = page;
     const drawn = document.querySelector("body > div");
     if (drawn === null) throw new Error("the server drew no page");
-    if (!isGivenLater) form.append(drawn);
+    if (place === "a form in a shadow root") {
+      host.attachShadow({ mode: "open" }).append(form);
+    }
+    if (place !== "a form given once drawn") form.append(drawn);
     page.hydrate();
-    if (isGivenLater) form.append(drawn);
+    if (place === "a form given once drawn") form.append(drawn);
     // The chip of a filter that applies has a part of that name before it.
     const button = page
       .list("button")
@@ -243,15 +250,47 @@ describe("a form's reset shows what applies", () => {
     },
   );
 
-  it.each(RESETS)(
-    "clears a quick filter whose form was given to it once drawn after %s that goes no further than the form",
-    async (by) => {
-      const { writes, listApplied } = await mountInForm(
+  it.each(
+    RESETS.flatMap((by) =>
+      (
+        [
+          {
+            place: "a form in a shadow root",
+            field: "status",
+            params: "status=deployed&status=ready",
+            wrote: 2,
+          },
+          {
+            place: "a form in a shadow root",
+            field: "memory",
+            params: "memory__gte=8192",
+            wrote: 1,
+          },
+          {
+            place: "a form given once drawn",
+            field: "owner",
+            params: "owner__isSet=true",
+            wrote: 1,
+          },
+          {
+            place: "a form given once drawn",
+            field: "hostname",
+            params: "hostname__contains=alder",
+            wrote: 1,
+          },
+        ] as const
+      ).map((example) => ({ by, ...example })),
+    ),
+  )(
+    "clears the quick filter $params in $place after $by whose event goes no further than the form",
+    async ({ by, place, field, params, wrote }) => {
+      const { page, writes, listApplied } = await mountInForm(
         "the quick filters",
-        "owner",
-        "owner__isSet=true&",
-        true,
+        field,
+        `${params}&`,
+        place,
       );
+      expect(listApplied()).toHaveLength(wrote);
       form.addEventListener("reset", (event) => event.stopPropagation(), {
         once: true,
       });
@@ -259,28 +298,45 @@ describe("a form's reset shows what applies", () => {
       await reset(by);
 
       expect(listApplied()).toEqual([]);
-      expect(writes).toHaveLength(1);
+      expect(writes).toHaveLength(wrote);
+      expect(page.list("checkbox").filter(({ checked }) => checked)).toEqual(
+        [],
+      );
+      expect(page.list("textbox").filter(({ value }) => value)).toEqual([]);
     },
   );
 
-  it("keeps the presence that applies where the application prevents the reset", async () => {
-    const { page, writes, listApplied } = await mountInForm(
-      "the quick filters",
-      "owner",
-      "owner__isSet=true&",
-    );
-    form.addEventListener("reset", (event) => event.preventDefault(), {
-      once: true,
-    });
+  it.each(
+    RESETS.flatMap((by) => [
+      { by, field: "owner", params: "owner__isSet=true" },
+      { by, field: "status", params: "status=deployed" },
+      { by, field: "memory", params: "memory__gte=8192" },
+    ]),
+  )(
+    "keeps the quick filter $params where the application prevents the reset of $by",
+    async ({ by, field, params }) => {
+      const { writes, listApplied } = await mountInForm(
+        "the quick filters",
+        field,
+        `${params}&`,
+      );
+      const drawn = (): readonly unknown[] =>
+        [...form.querySelectorAll("input")].map(({ value, checked }) => [
+          value,
+          checked,
+        ]);
+      const before = { drawn: drawn(), applied: listApplied() };
+      expect(before.applied).toHaveLength(1);
+      form.addEventListener("reset", (event) => event.preventDefault(), {
+        once: true,
+      });
 
-    await reset("a script");
+      await reset(by);
 
-    expect(
-      page.list("radio").find(({ checked }) => checked === true)?.name,
-    ).toBe("Has a value");
-    expect(listApplied()).toEqual(["true"]);
-    expect(writes).toEqual([]);
-  });
+      expect({ drawn: drawn(), applied: listApplied() }).toEqual(before);
+      expect(writes).toEqual([]);
+    },
+  );
 
   it.each(RESETS)(
     "lists every option again after %s empties the search of a quick filter",

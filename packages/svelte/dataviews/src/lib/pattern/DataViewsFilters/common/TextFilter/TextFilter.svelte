@@ -17,13 +17,9 @@
   const feedbackId = `${inputId}-feedback`;
   const { id, match, message, clear } = $derived(control);
 
-  // The form clears what applies as it is reset, so the field tells only of
-  // what is typed.
   const text = adoptEdit<string, HTMLInputElement>(
     () => control.value,
-    (input, _, isReset) => {
-      if (!isReset) filters.type(id, input.value);
-    },
+    (input) => filters.type(id, input.value),
   );
   /** A select tells of its form's reset as well, holding what it did. */
   const chooseMatch = (operator: TextFilterOperator): void => {

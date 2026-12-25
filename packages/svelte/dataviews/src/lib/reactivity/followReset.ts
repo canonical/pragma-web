@@ -1,10 +1,13 @@
 import type { Attachment } from "svelte/attachments";
 import { on } from "svelte/events";
 
+/** What a form owns: a group of controls, or one of them. */
+type Owned = HTMLElement & { readonly form: HTMLFormElement | null };
+
 /**
- * Follow the reset of the form that holds a group of controls, wherever that
- * form is drawn and whenever it is given. One the application prevents is not
- * followed.
+ * Follow the reset of the form that holds a group of controls, or a control
+ * alone, wherever that form is drawn and whenever it is given. One the
+ * application prevents is not followed.
  *
  * The event is heard on its way down to the form, so an application that
  * stops it there hides nothing; and in the group's own tree, since none
@@ -16,9 +19,9 @@ import { on } from "svelte/events";
  * the group.
  * @returns The attachment of the group.
  */
-export default function followReset(
-  clear: (group: HTMLFieldSetElement) => void,
-): Attachment<HTMLFieldSetElement> {
+export default function followReset<TGroup extends Owned>(
+  clear: (group: TGroup) => void,
+): Attachment<TGroup> {
   return (group) => {
     const waiting = new Set<ReturnType<typeof setTimeout>>();
     const follow = (event: Event): void => {
