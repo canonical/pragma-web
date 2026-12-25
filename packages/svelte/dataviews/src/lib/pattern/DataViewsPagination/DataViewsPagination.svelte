@@ -76,6 +76,12 @@
   );
   /** The control last focused among the ways to another page. */
   let focused: HTMLElement | null = null;
+  /** Notes a way focused since before scripts ran, which no event tells of. */
+  const noteFocused = (navigation: HTMLElement): void => {
+    const tree = navigation.getRootNode() as Partial<DocumentOrShadowRoot>;
+    const control = tree.activeElement ?? null;
+    if (navigation.contains(control)) focused = control as HTMLElement;
+  };
   // Forgets the control once the focus left it for good. A browser reports
   // the loss while it removes the element holding the focus, before the
   // element is gone: where the focus went to nothing, the control is forgotten
@@ -117,7 +123,7 @@
   <div class="paging">
     <form method={linked ? "get" : undefined} class={linked ? "page" : "page scripted"} onsubmit={(event) => event.preventDefault()}><SelectInput name={linked ? QUERY_KEYS.page : undefined} aria-label={scope.messages.page} aria-describedby={view.pageCountLabel === null ? undefined : totalId} bind:value={() => String(view.page), (page) => { group.navigateWindow({ page: Number(page), cursor: null }); }} options={listOptions(view.pageOptions)} />{#if view.pageCountLabel !== null}<span id={totalId} class="total">{view.pageCountLabel}</span>{/if}{@render hidden(view.forms?.page)}{#if linked}<Button type="submit" importance="secondary" class="submit">{scope.messages.submitPage}</Button>{/if}</form>
     <span class="divider"></span>
-    <div class="navigation" onfocusin={(event) => { focused = event.target as HTMLElement; }} onfocusout={release}>{#each MOVES as { name, icon } (name)}<PageControl {icon} class={name} label={view.moves[name].label} destination={view.moves[name].href} reachable={view.moves[name].reachable} onnavigate={() => group.navigateWindow(view.moves[name].window)} />{/each}</div>
+    <div class="navigation" onfocusin={(event) => { focused = event.target as HTMLElement; }} onfocusout={release} {@attach noteFocused}>{#each MOVES as { name, icon } (name)}<PageControl {icon} class={name} label={view.moves[name].label} destination={view.moves[name].href} reachable={view.moves[name].reachable} onnavigate={() => group.navigateWindow(view.moves[name].window)} />{/each}</div>
   </div>
 </nav>
 

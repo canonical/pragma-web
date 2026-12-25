@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
-import { createDataViewsProvider } from "@canonical/dataviews-core";
+import {
+  createArraySource,
+  createDataViewsProvider,
+  type Source,
+} from "@canonical/dataviews-core";
 import {
   createMachineSource,
   createRecordingNavigation,
   installPopoverStandIn,
+  type Machine,
   machineCollection,
   type ScenarioDriver,
+  storyMachines,
 } from "@canonical/dataviews-core/testing";
 import { flushSync, hydrate, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -33,10 +39,13 @@ describe("scripts take over and keep the focus", () => {
   });
 
   /** A provider over an address, which can say a page and a filter. */
-  const createAddressed = (params: string): ScenarioSetup["provider"] =>
+  const createAddressed = (
+    params: string,
+    source: Source<Machine> = createMachineSource(),
+  ): ScenarioSetup["provider"] =>
     createDataViewsProvider({
       collection: machineCollection,
-      source: createMachineSource(),
+      source,
       navigation: createRecordingNavigation({ href: "/machines", params })
         .navigation,
     }) as object as ScenarioSetup["provider"];
@@ -92,6 +101,29 @@ describe("scripts take over and keep the focus", () => {
       });
     },
   );
+
+  it("hands the focus on a page link, had since before scripts ran, to the page select once an answer takes the link away", async () => {
+    const source = createArraySource({
+      collection: machineCollection,
+      rows: storyMachines.slice(0, 6),
+    });
+    const page = await serve(createAddressed("page=2&size=2", source), [
+      { part: "Pagination", sizes: [2, 5] },
+    ]);
+    page.focus({ role: "link", name: "Next page" });
+    page.hydrate();
+    expect(page.readFocus()).toMatchObject({ role: "link", name: "Next page" });
+
+    source.setRows(storyMachines.slice(0, 4));
+
+    await vi.waitFor(() => {
+      flushSync();
+      expect(page.list("link").map(({ name }) => name)).not.toContain(
+        "Next page",
+      );
+    });
+    expect(page.readFocus()).toMatchObject({ role: "combobox", name: "Page" });
+  });
 
   it("follows a field typed in under 'More filters', drawn elsewhere as its filter applies", async () => {
     const page = await serve(createAddressed("page=1&size=2"), [
