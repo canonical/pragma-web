@@ -1,8 +1,8 @@
 import waitForFrames from "./waitForFrames.js";
 
 /**
- * Waits for an element to take focus, as a menu's focus return does a
- * moment after it closes.
+ * Waits for an element to take focus, as a menu's trigger does once the
+ * choice that closed the menu is drawn.
  *
  * @param element The element awaited to hold focus.
  * @note Impure: waits on the animation frames.

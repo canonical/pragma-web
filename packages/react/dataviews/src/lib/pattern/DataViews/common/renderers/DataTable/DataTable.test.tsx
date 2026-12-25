@@ -1187,9 +1187,9 @@ describe("DataViewsTable", () => {
     expect(findStatusReason()).toBeEmptyDOMElement();
     fireEvent.keyDown(document, { key: "Escape" });
     // Refused again, then focus going nowhere at all: it goes.
+    status.focus();
     fireEvent.click(status, { shiftKey: true });
     expect(findStatusReason()).not.toBeEmptyDOMElement();
-    status.focus();
     fireEvent.blur(status);
     expect(findStatusReason()).toBeEmptyDOMElement();
     // Leaving again with nothing refused changes nothing.
@@ -1755,6 +1755,49 @@ describe("DataViewsTable", () => {
     ).toHaveFocus();
     expect(provider.store.query.state.get().slice).toBe(slice);
     expect(source.calls).toHaveLength(requests);
+  });
+
+  it("keeps focus on the trigger of a column moved from its header menu inside a shadow root", async () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    onTestFinished(() => host.remove());
+    const root = host.attachShadow({ mode: "open" });
+    const container = document.createElement("div");
+    root.append(container);
+    const { provider } = createMachineProvider({
+      rows: [buildMachine("m-1", "alpha")],
+    });
+    render(
+      <DataViewsTable
+        id="t"
+        provider={provider}
+        columns={createColumns({
+          collection: machines,
+          columns: [
+            { field: "name", header: "Name" },
+            { field: "status", header: "Status" },
+          ],
+        })}
+        label="Machines"
+      />,
+      { container },
+    );
+    const trigger = within(container).getByRole("button", {
+      name: "Column options for Name",
+    });
+    fireEvent.click(trigger);
+    const item = await within(container).findByRole("menuitem", {
+      name: "Move column right",
+    });
+    item.focus();
+    fireEvent.click(item);
+    await act(async () => {});
+    expect(
+      within(container)
+        .getAllByRole("button", { name: /^Column options for/ })
+        .indexOf(trigger),
+    ).toBe(1);
+    expect(root.activeElement).toBe(trigger);
   });
 
   it("has no axe violation with a header menu open", async () => {

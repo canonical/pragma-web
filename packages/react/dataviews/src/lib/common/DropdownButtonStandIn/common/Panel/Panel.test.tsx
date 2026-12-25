@@ -118,6 +118,18 @@ describe("Panel", () => {
       expect(hide).toHaveFocus();
     });
 
+    it("returns to the trigger, not to the control in focus before a press that focused no button", async () => {
+      const { panel, trigger } = renderPanel({ content: item });
+      act(() => screen.getByText("Hide").focus());
+      // As in Safari, a click here leaves the focus where it was.
+      fireEvent.click(trigger);
+      await flushToggles();
+      act(() => screen.getByText("Inside").focus());
+      act(() => panel.hidePopover());
+      await flushToggles();
+      expect(trigger).toHaveFocus();
+    });
+
     it("moves back out inside a shadow root", async () => {
       const host = document.createElement("div");
       document.body.append(host);
@@ -223,6 +235,22 @@ describe("Panel", () => {
       await waitFor(() =>
         expect(screen.getByRole("menuitem", { name: "Blog" })).toHaveFocus(),
       );
+      act(() => root.unmount());
+      container.remove();
+    });
+
+    it("returns focus to the trigger as a popover opened before hydration closes", async () => {
+      const { container, root } = await hydrateOpen(
+        <Harness content={item} />,
+        () => screen.getByText("Inside"),
+      );
+      act(() =>
+        assertInvariant(
+          document.getElementById("panel"),
+          "the element renders",
+        ).hidePopover(),
+      );
+      expect(screen.getByText("Trigger")).toHaveFocus();
       act(() => root.unmount());
       container.remove();
     });

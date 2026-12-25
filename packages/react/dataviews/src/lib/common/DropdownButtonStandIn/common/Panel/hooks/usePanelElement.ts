@@ -67,30 +67,39 @@ export default function usePanelElement(
     return () => window.removeEventListener("pageshow", handlePageShow);
   }, [element, isOpen, setOpen]);
 
-  // Safari does not focus a button on click, so the browser's own focus
-  // return can land on <body>. Record whether focus was inside before the
-  // menu closes, and return it to the trigger after.
-  const handleBeforeToggle = (event: ToggleEvent<HTMLDivElement>): void => {
-    if (event.newState === "closed") {
-      hadFocusRef.current = event.currentTarget.contains(
-        findActiveElement(event.currentTarget),
-      );
-    }
+  // The trigger sits in the same tree as the popover, a document or a shadow
+  // root.
+  const focusTrigger = (node: Node): void => {
+    const root = node.getRootNode() as Document | ShadowRoot;
+    root.getElementById(triggerId)?.focus();
   };
 
+  // Focus goes back before the menu closes, since a fast reader can be on
+  // another control by the time the browser reports it closed. The browser's
+  // own return is not enough: Chromium makes none in a shadow root, and in
+  // Safari, which does not focus a button on click, it goes to whatever had
+  // focus before.
   // @note Impure: returns focus to the trigger when the menu closes with
   // focus inside. The menu moves its own focus when it opens.
-  const handleToggle = (event: ToggleEvent<HTMLDivElement>): void => {
+  const handleBeforeToggle = (event: ToggleEvent<HTMLDivElement>): void => {
+    if (event.newState !== "closed") return;
     const target = event.currentTarget;
+    hadFocusRef.current = target.contains(findActiveElement(target));
+    if (hadFocusRef.current) focusTrigger(target);
+  };
+
+  // A choice that moves the trigger's column drops its focus. React restores
+  // it in a document, but not in a shadow root.
+  // @note Impure: returns focus to the trigger again where nothing has it.
+  const handleToggle = (event: ToggleEvent<HTMLDivElement>): void => {
     setOpen(event.newState === "open");
     if (event.newState === "open") return;
     setFocusIntent("first");
-    if (hadFocusRef.current) {
-      hadFocusRef.current = false;
-      // The trigger sits in the same tree as the popover, a document or a
-      // shadow root.
-      const root = target.getRootNode() as Document | ShadowRoot;
-      root.getElementById(triggerId)?.focus();
+    if (!hadFocusRef.current) return;
+    hadFocusRef.current = false;
+    const { activeElement, body } = event.currentTarget.ownerDocument;
+    if (activeElement === null || activeElement === body) {
+      focusTrigger(event.currentTarget);
     }
   };
 
