@@ -22,9 +22,13 @@
   import FilteredRecords from "../../../storybook/FilteredRecords.svelte";
   import {
     columns,
+    filtersAloneMarkup,
     markup,
     primaryMarkup,
     regionCollectionCode,
+    spareCode,
+    spareColumns as spareColumnsCode,
+    spellSpareMarkup,
     withoutCoresCode,
   } from "../../../storybook/filtersCode.js";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
@@ -404,7 +408,8 @@
 </Story>
 
 <!-- Scripted, at an address: the GET form's Apply filters is drawn and hidden, since every edit applies as it is made. -->
-<Story name="Scripted, with an address" exportName="ScriptedWithAnAddress" play={playScriptedWithAnAddress}>
+<Story name="Scripted, with an address" exportName="ScriptedWithAnAddress" play={playScriptedWithAnAddress} parameters={showConsumerCode({ parts, columns, core: ["createWindowNavigation"], imports: 'import { platform } from "./router.js";', navigation: "createWindowNavigation({ platform })", declarations: `
+// The page was opened at /machines?${atLeastSixteenCores}.`, markup })}>
   {#snippet template(args)}<FilteredRecords {...args} create={over({ navigation: standAt(`https://example.test/machines?${atLeastSixteenCores}`) })} columns={machineColumns} />{/snippet}
 </Story>
 
@@ -439,22 +444,22 @@
 </Story>
 
 <!-- The operators beyond containing and starting with: a text field matches by the operator chosen beside its input, memory is typed in MiB or GiB, two any-of restrictions on a list ask for both, and presence is filtered either way. -->
-<Story name="New operators" exportName="NewOperators" play={playNewOperators}>
+<Story name="New operators" exportName="NewOperators" play={playNewOperators} parameters={showConsumerCode({ ...spareCode, parts, columns: spareColumnsCode, query: newOperators, markup: spellSpareMarkup("<DataViewsFilters />") })}>
   {#snippet template(args)}<FilteredRecords {...args} create={overSpares({ query: newOperators })} columns={spareColumns} tableLabel="Spare machines" />{/snippet}
 </Story>
 
 <!-- The host is marked primary, so the owner's control shows only because the link restricts it. It stays where it stands while focus is inside it, and moves under More filters once focus leaves. -->
-<Story name="Presence outside the primary filters" exportName="PresenceOutsideThePrimaryFilters" args={{ primary: ["name"] }} play={playPresenceOutsideThePrimaryFilters}>
+<Story name="Presence outside the primary filters" exportName="PresenceOutsideThePrimaryFilters" args={{ primary: ["name"] }} play={playPresenceOutsideThePrimaryFilters} parameters={showConsumerCode({ ...spareCode, parts, columns: spareColumnsCode, query: "owner__isSet=true", markup: spellSpareMarkup(`<DataViewsFilters primary={["name"]} />`) })}>
   {#snippet template(args)}<FilteredRecords {...args} create={overSpares({ query: "owner__isSet=true" })} columns={spareColumns} tableLabel="Spare machines" />{/snippet}
 </Story>
 
 <!-- Before any script runs, in memory: each control shows the state the provider started on, and none offers what needs a script. With no address to lead to, the form has no method, no names and no Apply filters. -->
-<Story name="No JavaScript, memory" exportName="NoJavaScriptMemoryFilters" play={playNoJavaScriptMemoryFilters}>
+<Story name="No JavaScript, memory" exportName="NoJavaScriptMemoryFilters" play={playNoJavaScriptMemoryFilters} parameters={showConsumerCode({ ...spareCode, parts, query: newOperatorsWithoutScripts, markup: filtersAloneMarkup })}>
   {#snippet template(args)}<ServerDrawing page={SpareFilters} props={{ ...args, create: overSpares({ query: newOperatorsWithoutScripts }) }} />{/snippet}
 </Story>
 
 <!-- Before any script runs, at an address: the same controls in a GET form. Each is named for its parameter, the further tag's Clear is a link, and Apply filters submits the form. -->
-<Story name="No JavaScript, with an address" exportName="NoJavaScriptHrefFilters" play={playNoJavaScriptHrefFilters}>
+<Story name="No JavaScript, with an address" exportName="NoJavaScriptHrefFilters" play={playNoJavaScriptHrefFilters} parameters={showConsumerCode({ ...spareCode, parts, request: `/machines?${newOperatorsWithoutScripts}`, markup: filtersAloneMarkup })}>
   {#snippet template(args)}<ServerDrawing page={SpareFilters} props={{ ...args, create: overSpares({ href: `https://example.test/machines?${newOperatorsWithoutScripts}` }) }} />{/snippet}
 </Story>
 

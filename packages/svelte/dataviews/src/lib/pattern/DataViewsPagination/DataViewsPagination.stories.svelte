@@ -34,7 +34,8 @@
 
   type Play = NonNullable<ComponentProps<typeof Story>["play"]>;
 
-  const code = showConsumerCode({
+  /** The table and the pagination in one root. */
+  const page = {
     parts: ["DataViews"],
     columns: `export const columns = createColumns({
   collection: machineCollection,
@@ -44,12 +45,11 @@
     { field: "owner", header: "Owner" },
   ],
 });`,
-    query: "page=1&size=5",
     markup: `<DataViews {provider}>
   <DataViewsTable {columns} label="Machines" />
   <DataViewsPagination sizes={[5, 10, 25]} />
 </DataViews>`,
-  });
+  };
 
   /** The failed machines alone, five to a page. */
   const onlyFailed = "status=failed&page=1&size=5";
@@ -95,21 +95,21 @@
 </script>
 
 <!-- Inside a root the pagination takes no provider: it reads the root's, as the table beside it does. -->
-<Story name="In a composition" exportName="InAComposition" play={playInAComposition} parameters={code}>
+<Story name="In a composition" exportName="InAComposition" play={playInAComposition} parameters={showConsumerCode({ ...page, query: "page=1&size=5" })}>
   {#snippet template(args)}<PagedMachines {...args} options={{ query: "page=1&size=5" }} />{/snippet}
 </Story>
 
 <!-- The total counts what the query matches: three failed machines make one page. -->
-<Story name="A filtered total" exportName="AFilteredTotal" play={playAFilteredTotal}>
+<Story name="A filtered total" exportName="AFilteredTotal" play={playAFilteredTotal} parameters={showConsumerCode({ ...page, query: onlyFailed })}>
   {#snippet template(args)}<PagedMachines {...args} options={{ query: onlyFailed }} />{/snippet}
 </Story>
 
 <!-- What a server sends over an address: each way to a page is a link, and each select sits in a GET form with a submit button, so paging works before any script runs. -->
-<Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref}>
+<Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref} parameters={showConsumerCode({ ...page, request: `/machines?${pageTwo}` })}>
   {#snippet template(args)}<ServerDrawing page={PagedMachines} props={{ ...args, options: { navigation: () => createRequestNavigation({ url: `https://example.test/machines?${pageTwo}` }) } }} />{/snippet}
 </Story>
 
 <!-- What a server sends where no address can say a page: plain controls, no link and no form to submit, which wait for scripts. -->
-<Story name="No JavaScript, memory" exportName="NoJavaScriptMemory" play={playNoJavaScriptMemory}>
+<Story name="No JavaScript, memory" exportName="NoJavaScriptMemory" play={playNoJavaScriptMemory} parameters={showConsumerCode({ ...page, query: pageTwo })}>
   {#snippet template(args)}<ServerDrawing page={PagedMachines} props={{ ...args, options: { navigation: () => createMemoryNavigation({ params: pageTwo }) } }} />{/snippet}
 </Story>

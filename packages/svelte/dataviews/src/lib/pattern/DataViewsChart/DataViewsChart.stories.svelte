@@ -153,12 +153,12 @@
 </script>
 
 <!-- A bar for each status, as long as the number of machines that hold it, counted by the source over every machine the query matches. The numbers are in the table that follows the drawing. -->
-<Story name="Status counts" exportName="StatusCounts" play={playStatusCounts} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], columns, facets: ["status"], markup: `<DataViewsChart {provider} type="bar" field="status" label="Machines by status" />` })}>
+<Story name="Status counts" exportName="StatusCounts" play={playStatusCounts} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], facets: ["status"], markup: `<DataViewsChart {provider} type="bar" field="status" label="Machines by status" />` })}>
   {#snippet template(args)}<MachineChart {...args} />{/snippet}
 </Story>
 
 <!-- The fewest and the most cores any machine the query matches holds, measured by the source, as a band on an axis that starts at the field's declared minimum. Both values are in the table that follows. -->
-<Story name="Cores range" exportName="CoresRange" args={{ type: "range", field: "cores", label: "Cores" }} play={playCoresRange} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], columns, facets: ["cores"], markup: `<DataViewsChart {provider} type="range" field="cores" label="Cores" />` })}>
+<Story name="Cores range" exportName="CoresRange" args={{ type: "range", field: "cores", label: "Cores" }} play={playCoresRange} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], facets: ["cores"], markup: `<DataViewsChart {provider} type="range" field="cores" label="Cores" />` })}>
   {#snippet template(args)}<MachineChart {...args} />{/snippet}
 </Story>
 
@@ -173,7 +173,7 @@
 </Story>
 
 <!-- Keeping only the failed machines narrows the range to the cores those machines hold, since the source measures it over every machine the query matches. -->
-<Story name="Range beside filters" exportName="RangeBesideFilters" args={{ type: "range", field: "cores", label: "Cores" }} play={playRangeBesideFilters} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], columns, facets: ["status", "cores"], markup: `<DataViews {provider}>
+<Story name="Range beside filters" exportName="RangeBesideFilters" args={{ type: "range", field: "cores", label: "Cores" }} play={playRangeBesideFilters} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], facets: ["status", "cores"], markup: `<DataViews {provider}>
   <DataViewsFilters />
   <DataViewsChart type="range" field="cores" label="Cores" />
 </DataViews>` })}>
@@ -181,21 +181,28 @@
 </Story>
 
 <!-- The source has not answered, so the chart says so and draws nothing. -->
-<Story name="Loading" play={playLoading}>
+<Story name="Loading" play={playLoading} parameters={showPrototypeCode(["DataViewsChart"], { parts: [], facets: ["status"], source: "machinesApi", declarations: "\n// Shown while the source has not answered its first request.", markup: `<DataViewsChart {provider} type="bar" field="status" label="Machines by status" />` })}>
   {#snippet template(args)}<MachineChart {...args} options={{ source: createPendingSource }} />{/snippet}
 </Story>
 
 <!-- A filter asks the source again, which holds the answer, so the chart says that it is loading above its last drawing, kept in view and hidden from assistive technology. -->
-<Story name="Refreshing" play={playRefreshing}>
+<Story name="Refreshing" play={playRefreshing} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], query: "page=1&size=5", facets: ["status", "cores"], source: "machinesApi", declarations: "\n// Shown while the source has not answered a filter chosen after its first\n// answer.", markup: `<DataViews {provider}>
+  <DataViewsFilters />
+  <DataViewsChart type="bar" field="status" label="Machines by status" />
+</DataViews>` })}>
   {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="filters" options={{ query: "page=1&size=5", source: createRefreshingSource }} />{/snippet}
 </Story>
 
 <!-- The same chart over a REST endpoint reached through TanStack Query. The endpoint counts each status over every machine it matches, and the chart draws what it answers. -->
-<Story name="Counts REST backed" exportName="CountsRestBacked" play={playCountsRestBacked}>
+<Story name="Counts REST backed" exportName="CountsRestBacked" play={playCountsRestBacked} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], imports: '// The REST source, built as Documentation / Data sources / REST API shows.\nimport { source } from "./source.js";', source: "source", query: "page=1&size=5", facets: ["status", "cores"], markup: `<DataViews {provider}>
+  <DataViewsChart type="bar" field="status" label="Machines by status" />
+</DataViews>` })}>
   {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="nothing" options={{ source: createRestBackedSource, query: "page=1&size=5" }} />{/snippet}
 </Story>
 
 <!-- The endpoint measures the cores over every machine it matches, and the chart draws the range it answers. -->
-<Story name="Range REST backed" exportName="RangeRestBacked" args={{ type: "range", field: "cores", label: "Cores" }} play={playRangeRestBacked}>
+<Story name="Range REST backed" exportName="RangeRestBacked" args={{ type: "range", field: "cores", label: "Cores" }} play={playRangeRestBacked} parameters={showPrototypeCode(["DataViewsChart"], { parts: ["DataViews"], imports: '// The REST source, built as Documentation / Data sources / REST API shows.\nimport { source } from "./source.js";', source: "source", facets: ["status", "cores"], markup: `<DataViews {provider}>
+  <DataViewsChart type="range" field="cores" label="Cores" />
+</DataViews>` })}>
   {#snippet template({ type, field, label })}<MachineChart {type} {field} {label} beside="nothing" options={{ source: createRestBackedSource }} />{/snippet}
 </Story>

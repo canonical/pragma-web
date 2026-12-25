@@ -2,8 +2,11 @@
 type ConsumerCode = {
   /** What the sample imports from the package, beside the parts it places. */
   readonly parts: readonly string[];
-  /** The columns' module, as the application declares them. */
-  readonly columns: string;
+  /**
+   * The columns' module, as the application declares them; left out where the
+   * markup draws none, as a chart's.
+   */
+  readonly columns?: string | undefined;
   /**
    * The collection's own declaration, where the story is not over the
    * machines' module's: it then stands in the columns' module.
@@ -21,6 +24,11 @@ type ConsumerCode = {
   readonly navigation?: string | undefined;
   /** The script's own declarations, after the provider. */
   readonly declarations?: string | undefined;
+  /**
+   * The address of the request a server draws the component for: the
+   * component is given the request's URL, and its provider stands on it.
+   */
+  readonly request?: string | undefined;
   /** The query the provider starts from, as the URL spells it. */
   readonly query?: string | undefined;
   /** Commands issued once the provider is built. */
@@ -45,14 +53,29 @@ const store = createIndexedDBViewStore({
   partition: null,
 });`;
 
+/** What a sample may take from the module that holds its records. */
+const RECORDS = [
+  "archiveMachines",
+  "machineCollection",
+  "machines",
+  "machinesApi",
+] as const;
+
+/** What a script takes nothing from: its comments and its quoted texts. */
+const UNREAD = /\/\*[\s\S]*?\*\/|\/\/.*$|"[^"\n]*"/gm;
+
 /** The parts a sample's markup places, which its script imports. */
-const PLACED_PART = /<(DataViews[A-Z]\w*|DataTableSettingsMenu)\b/g;
+const PLACED_PART = /<(DataViews(?:[A-Z]\w*)?|DataTableSettingsMenu)\b/g;
 
 const indent = (text: string): string =>
   text
     .split("\n")
     .map((line) => (line === "" ? line : `  ${line}`))
     .join("\n");
+
+/** One import line, or none where nothing is taken from the module. */
+const spellImport = (names: readonly string[], from: string): string[] =>
+  names.length === 0 ? [] : [`import { ${names.join(", ")} } from "${from}";`];
 
 /**
  * Spell one story's code as an application would write it in Svelte: the
@@ -80,6 +103,7 @@ export default function showConsumerCode({
   imports,
   navigation,
   declarations,
+  request,
   query,
   prepare,
   store = false,
@@ -92,11 +116,29 @@ export default function showConsumerCode({
     .sort();
   // A provider runs its source's actions only through a runner.
   const acts = source.includes("runAction:");
-  const provider = `const provider = createDataViewsProvider({
-  collection: machineCollection,
-  source: ${source},${acts ? "\n  actions: createActionRunner," : ""}${navigation === undefined ? "" : `\n  navigation: ${navigation},`}${query === undefined ? "" : `\n  initialState: { query: ${JSON.stringify(query)} },`}${facets === undefined ? "" : `\n  facets: ${JSON.stringify(facets)},`}${store ? "\n  views: createSavedViews(store),\n  persistor: store," : ""}
-});`;
-  const script = [
+  const provider = [
+    "const provider = createDataViewsProvider({",
+    "  collection: machineCollection,",
+    `  source: ${source},`,
+    ...(acts ? ["  actions: createActionRunner,"] : []),
+    ...(navigation === undefined ? [] : [`  navigation: ${navigation},`]),
+    ...(request === undefined
+      ? []
+      : ["  navigation: createRequestNavigation({ url }),"]),
+    ...(query === undefined
+      ? []
+      : [`  initialState: { query: ${JSON.stringify(query)} },`]),
+    ...(facets === undefined
+      ? []
+      : [
+          `  facets: [${facets.map((field) => JSON.stringify(field)).join(", ")}],`,
+        ]),
+    ...(store
+      ? ["  views: createSavedViews(store),", "  persistor: store,"]
+      : []),
+    "});",
+  ].join("\n");
+  const built = [
     store ? VIEW_STORE : undefined,
     provider,
     prepare,
@@ -106,27 +148,89 @@ export default function showConsumerCode({
     .join("\n");
   // The script imports what it names: a source of its own needs neither the
   // local rows nor what reads them.
-  const local = /\bmachines\b/.test(script);
-  return {
-    consumerCode: `// columns.ts
-import { createColumns } from "@canonical/dataviews-svelte";
-${collection === undefined ? 'import { machineCollection } from "./machines.js";' : `import { createCollection } from "@canonical/dataviews-core";\nimport type { Machine } from "./machines.js";\n\n${collection}`}
-
-${columns}
-${files === undefined ? "" : `\n${files}\n`}
-<!-- Machines.svelte -->
-<script lang="ts">
-  import {
-${[...(script.includes("createArraySource(") ? ["createArraySource"] : []), "createDataViewsProvider", ...(store ? ["createSavedViews"] : []), ...(acts ? ["createActionRunner"] : []), ...core].map((name) => `    ${name},`).join("\n")}
-  } from "@canonical/dataviews-core";${store ? '\n  import { createIndexedDBViewStore } from "@canonical/dataviews-core/indexeddb";' : ""}
-  import { ${imported.join(", ")} } from "@canonical/dataviews-svelte";
-  import { columns${collection === undefined ? "" : ", machineCollection"} } from "./columns.js";${collection !== undefined && !local ? "" : `\n  import { ${[...(collection === undefined ? ["machineCollection"] : []), ...(local ? ["machines"] : [])].join(", ")} } from "./machines.js";`}${imports === undefined ? "" : `\n${indent(imports)}`}
-
-  // Built once, and kept out of $state: the parts observe it, which starts
-  // its source and ports.
+  const read = built.replace(UNREAD, "");
+  const taken = RECORDS.filter(
+    (name) =>
+      new RegExp(`(?<![\\w.])${name}\\b`).test(read) &&
+      !(name === "machineCollection" && collection !== undefined),
+  );
+  const script = [
+    "import {",
+    ...[
+      ...(built.includes("createArraySource(") ? ["createArraySource"] : []),
+      "createDataViewsProvider",
+      ...(request === undefined ? [] : ["createRequestNavigation"]),
+      ...(store ? ["createSavedViews"] : []),
+      ...(acts ? ["createActionRunner"] : []),
+      ...core,
+    ].map((name) => `  ${name},`),
+    '} from "@canonical/dataviews-core";',
+    ...(store
+      ? spellImport(
+          ["createIndexedDBViewStore"],
+          "@canonical/dataviews-core/indexeddb",
+        )
+      : []),
+    ...spellImport(imported, "@canonical/dataviews-svelte"),
+    ...spellImport(
+      [
+        ...(columns === undefined ? [] : ["columns"]),
+        ...(collection === undefined ? [] : ["machineCollection"]),
+      ],
+      "./columns.js",
+    ),
+    ...spellImport(taken, "./machines.js"),
+    ...(imports === undefined ? [] : [imports]),
+    "",
+    ...(request === undefined
+      ? [
+          "// Built once, and kept out of $state: the parts observe it, which starts",
+          "// its source and ports.",
+        ]
+      : [
+          "const { url }: { url: string } = $props();",
+          "",
+          "// Built over the request, whose query it reads: a server runs no effect,",
+          "// so nothing is observed.",
+          "// svelte-ignore state_referenced_locally",
+        ]),
+    built,
+  ].join("\n");
+  const columnsModule = [
+    "// columns.ts",
+    ...(collection === undefined
+      ? []
+      : spellImport(["createCollection"], "@canonical/dataviews-core")),
+    ...(columns === undefined
+      ? []
+      : spellImport(["createColumns"], "@canonical/dataviews-svelte")),
+    collection === undefined
+      ? 'import { machineCollection } from "./machines.js";'
+      : `import type { Machine } from "./machines.js";\n\n${collection}`,
+    ...(columns === undefined ? [] : ["", columns]),
+  ].join("\n");
+  const component = [
+    "<!-- Machines.svelte -->",
+    ...(request === undefined
+      ? []
+      : [
+          `<!-- A server draws it for each request, as
+render(Machines, { props: { url: request.url } }), here for
+${request} -->`,
+        ]),
+    `<script lang="ts">
 ${indent(script)}
 </script>
 
 ${markup}`,
+  ].join("\n");
+  return {
+    consumerCode: [
+      ...(columns === undefined && collection === undefined
+        ? []
+        : [columnsModule]),
+      ...(files === undefined ? [] : [files]),
+      component,
+    ].join("\n\n"),
   };
 }

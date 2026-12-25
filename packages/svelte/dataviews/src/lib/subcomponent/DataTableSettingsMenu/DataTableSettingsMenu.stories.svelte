@@ -65,7 +65,7 @@
 
   const markup = `<DataViews {provider}>
   <DataViewsTable id="machines" {columns} label="Machines">
-    {#snippet settings()}<DataTableSettingsMenu {...menu} />{/snippet}
+    {#snippet settings()}<DataTableSettingsMenu />{/snippet}
   </DataViewsTable>
 </DataViews>`;
 
