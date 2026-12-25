@@ -117,6 +117,7 @@ export default class DataViewsActionBar
       icon: "close",
       className: "deselect",
       label: deselect,
+      control: "deselect",
       // A tooltip needs scripts: a server's page has the button alone.
       describedBy: this.scripted ? DESELECT_TOOLTIP : undefined,
       onClick: () => provider.store.selection.clear(),

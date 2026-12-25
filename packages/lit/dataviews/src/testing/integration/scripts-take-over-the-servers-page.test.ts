@@ -44,11 +44,15 @@ const createAddress = (params: string): NavigationAdapter => {
   };
 };
 
-/** A server's page over a source that already holds its first page. */
+/**
+ * A server's page over a source that already holds its first page, with the
+ * rows an application selected before it was drawn.
+ */
 const mount = (
   parts: PageSetup["parts"] = PARTS,
   query = "page=1&size=5",
   navigation = createAddressedNavigation(),
+  selected: readonly string[] = [],
 ) => {
   const source = createMachineSource();
   const execute = vi.fn(source.execute);
@@ -59,6 +63,7 @@ const mount = (
     views: createSavedViews(createStandInViewStore()),
     initialState: { query },
   });
+  provider.store.selection.set(selected);
   const driver = mountScenario({
     // A scenario's page takes a provider over any records: this one's are
     // machines, which the page reads through the provider alone.
@@ -449,6 +454,24 @@ describe("scripts take over the server's page", () => {
       role: "checkbox",
       name: first.name,
     });
+    driver.dispose();
+  });
+
+  it("keeps the focus on the button that deselects in an action bar the server drew", async () => {
+    installFakeClock("every");
+    const { driver } = mount(
+      [...PARTS, { part: "ActionBar", actions: [] }],
+      undefined,
+      undefined,
+      ["m-1", "m-2"],
+    );
+    const deselect = { role: "button", name: "Deselect 2 machines" };
+    driver.focus(deselect);
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject(deselect);
     driver.dispose();
   });
 
