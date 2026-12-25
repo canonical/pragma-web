@@ -7,8 +7,8 @@
  * The journeys are the core's, shared by every binding whose stories carry
  * the same ids. The `frames` project is this package's: it checks the
  * accessibility of the pages the stories draw in a frame, that the
- * pagination hides no focused control in a short window, and the letters
- * typed in a menu.
+ * pagination hides no focused control in a short window, the letters typed in
+ * a menu, and the reset of a form.
  *
  * `bun run build:storybook && bun run test:keyboard`. A Chromium other than
  * Playwright's own is used when `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` names
@@ -52,7 +52,8 @@ export default defineConfig({
     },
     {
       // The package's own: the pages its stories draw in a frame, the
-      // pagination in a short window, and the letters typed in a menu.
+      // pagination in a short window, the letters typed in a menu, and the
+      // reset of a form.
       name: "frames",
       testDir: resolve(import.meta.dirname, "frames"),
       testMatch: "**/*.a11y.ts",
