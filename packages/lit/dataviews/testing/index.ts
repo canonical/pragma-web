@@ -12,17 +12,20 @@ export { default as drawPage } from "./drawPage.js";
 export { default as drawTable } from "./drawTable.js";
 export { default as drawTemplate } from "./drawTemplate.js";
 export { default as expectNoAxeViolations } from "./expectNoAxeViolations.js";
+export { argDifferences } from "./fixtures.storyParity.js";
 export { default as flushUpdates } from "./flushUpdates.js";
 export { default as listEntryExports } from "./listEntryExports.js";
 export { default as listModules } from "./listModules.js";
 export { default as listReachableFiles } from "./listReachableFiles.js";
-export { default as listStoryIds } from "./listStoryIds.js";
 export {
   attachServerPage,
   default as mountScenario,
   startScripts,
 } from "./mountScenario.js";
+export { default as readArgNames } from "./readArgNames.js";
 export { default as readMarkup } from "./readMarkup.js";
+export type { StoryIndexEntry } from "./readStoryIndex.js";
+export { default as readStoryIndex } from "./readStoryIndex.js";
 export { default as renderGuidePage } from "./renderGuidePage.js";
 export { default as renderOnServer } from "./renderOnServer.js";
 export type { PageSetup } from "./renderPage.js";
