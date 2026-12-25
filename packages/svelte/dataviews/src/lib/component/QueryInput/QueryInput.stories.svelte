@@ -8,6 +8,21 @@
     FIELDS,
     MANY,
   } from "../../../storybook/blocks/constants.js";
+  import {
+    atTheBottom,
+    beforeAButton,
+    disabledCode,
+    emptyCode,
+    inADenseScope,
+    inANarrowBox,
+    loadingCode,
+    onASurface,
+    spellHosted,
+    suggestionsCode,
+    withoutAddressesCode,
+    withoutScriptsCode,
+  } from "../../../storybook/blocks/queryInputCode.js";
+  import showBlockCode from "../../../storybook/blocks/showBlockCode.js";
   import dropControls from "../../../storybook/dropControls.js";
   import QueryBuilder from "../../../storybook/QueryBuilder.svelte";
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
@@ -424,116 +439,116 @@
 </script>
 
 <!-- Type a field's name and choose it: the field becomes a chip, and the chip's own entry takes its operator. -->
-<Story name="Default" play={playDefault}>
+<Story name="Default" play={playDefault} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
 <!-- Choose a field, an operator and a value, and the chip is complete. -->
-<Story name="Build a chip" exportName="BuildAChip" play={playBuildAChip}>
+<Story name="Build a chip" exportName="BuildAChip" play={playBuildAChip} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
 <!-- Activate a part of a chip to edit it: the entry takes its place, a pick replaces it, and Enter applies it. -->
-<Story name="Edit a chip" exportName="EditAChip" play={playEditAChip}>
+<Story name="Edit a chip" exportName="EditAChip" play={playEditAChip} parameters={showBlockCode(spellHosted(DEPLOYED))}>
   {#snippet template()}<QueryBuilder initial={DEPLOYED} />{/snippet}
 </Story>
 
 <!-- Remove a chip with its remove control. -->
-<Story name="Remove a chip" exportName="RemoveAChip" play={playRemoveAChip}>
+<Story name="Remove a chip" exportName="RemoveAChip" play={playRemoveAChip} parameters={showBlockCode(spellHosted(DEPLOYED_AND_GPU))}>
   {#snippet template()}<QueryBuilder initial={DEPLOYED_AND_GPU} />{/snippet}
 </Story>
 
 <!-- Removing another chip while one is being edited ends that edit: the edited chip gets its clause back and takes the stop. -->
-<Story name="Remove another chip mid-edit" exportName="RemoveAnotherChipMidEdit" play={playRemoveAnotherChipMidEdit}>
+<Story name="Remove another chip mid-edit" exportName="RemoveAnotherChipMidEdit" play={playRemoveAnotherChipMidEdit} parameters={showBlockCode(spellHosted(DEPLOYED_AND_GPU))}>
   {#snippet template()}<QueryBuilder initial={DEPLOYED_AND_GPU} />{/snippet}
 </Story>
 
 <!-- Clear every chip and the text at once. -->
-<Story name="Clear" play={playClear}>
+<Story name="Clear" play={playClear} parameters={showBlockCode(spellHosted(DEPLOYED_AND_GPU))}>
   {#snippet template()}<QueryBuilder initial={DEPLOYED_AND_GPU} />{/snippet}
 </Story>
 
 <!-- Everything by keyboard: Tab into the field, build a chip with the arrows and Enter, move onto it with the left arrow, edit its value with Enter and Tab, and remove it with Delete. -->
-<Story name="Keyboard only" exportName="KeyboardOnly" play={playKeyboardOnly}>
+<Story name="Keyboard only" exportName="KeyboardOnly" play={playKeyboardOnly} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
 <!-- Escape, once the list is closed, drops a draft, and focus returns to the entry. -->
-<Story name="Abandon a draft" exportName="AbandonADraft" play={playAbandonADraft}>
+<Story name="Abandon a draft" exportName="AbandonADraft" play={playAbandonADraft} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
 <!-- Escape cancels an edit: a chip whose field was changed gets its clause back, and focus returns to the part the entry was on. -->
-<Story name="Cancel an edit" exportName="CancelAnEdit" play={playCancelAnEdit}>
+<Story name="Cancel an edit" exportName="CancelAnEdit" play={playCancelAnEdit} parameters={showBlockCode(spellHosted(DEPLOYED))}>
   {#snippet template()}<QueryBuilder initial={DEPLOYED} />{/snippet}
 </Story>
 
 <!-- Moving to the free-text entry mid-draft drops the draft, and the entry offers fields again. -->
-<Story name="Leave a draft" exportName="LeaveADraft" play={playLeaveADraft}>
+<Story name="Leave a draft" exportName="LeaveADraft" play={playLeaveADraft} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
 <!-- Tab writes what is typed into each part, and past a draft's last part commits the chip: focus returns to the entry, and the next Tab leaves the field. Shift+Tab from a draft's operator returns its field to the entry, as text. -->
-<Story name="Tab out of a draft" exportName="TabOutOfADraft" play={playTabOutOfADraft}>
+<Story name="Tab out of a draft" exportName="TabOutOfADraft" play={playTabOutOfADraft} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
 <!-- Focus leaving the field commits an edit, with a value typed exactly in place of the one it held, and leaves focus where it went. -->
-<Story name="End edit on blur" exportName="EndEditOnBlur" play={playEndEditOnBlur}>
+<Story name="End edit on blur" exportName="EndEditOnBlur" play={playEndEditOnBlur} parameters={showBlockCode(spellHosted(DEPLOYED, beforeAButton))}>
   {#snippet template()}<div style="display: grid; gap: var(--dimension-200)"><QueryBuilder initial={DEPLOYED} /><button type="button">Elsewhere</button></div>{/snippet}
 </Story>
 
 <!-- Focus leaving for the page itself, as a press on its background does, commits an edit, or drops a draft still incomplete, and focus stays on the page. -->
-<Story name="Leave to the page" exportName="LeaveToThePage" play={playLeaveToThePage}>
+<Story name="Leave to the page" exportName="LeaveToThePage" play={playLeaveToThePage} parameters={showBlockCode(spellHosted(DEPLOYED))}>
   {#snippet template()}<QueryBuilder initial={DEPLOYED} />{/snippet}
 </Story>
 
 <!-- Grouped suggestions with hints, a disabled option and the current one. -->
-<Story name="Suggestions" play={playSuggestions}>
+<Story name="Suggestions" play={playSuggestions} parameters={showBlockCode(suggestionsCode)}>
   {#snippet template()}<TextHost options={FIELDS} />{/snippet}
 </Story>
 
 <!-- While suggestions load, a spinner shows, and the status region says so once. -->
-<Story name="Loading" play={playOpenSuggestions}>
+<Story name="Loading" play={playOpenSuggestions} parameters={showBlockCode(loadingCode)}>
   {#snippet template()}<TextHost loading loadingLabel="Loading suggestions" />{/snippet}
 </Story>
 
 <!-- With nothing to suggest, the empty text and a footer hint. -->
-<Story name="Empty" play={playOpenSuggestions}>
+<Story name="Empty" play={playOpenSuggestions} parameters={showBlockCode(emptyCode)}>
   {#snippet template()}<TextHost emptyText="No matching fields" footer="Separate multiple values with commas" />{/snippet}
 </Story>
 
 <!-- The field and its clear control disabled. -->
-<Story name="Disabled" play={playDisabled}>
+<Story name="Disabled" play={playDisabled} parameters={showBlockCode(disabledCode)}>
   {#snippet template()}<QueryInput label="Filter machines" value="" hiddenLabel={(count) => `+${count} more`} onclear={() => {}} clearLabel="Clear filters and search" disabled><QueryChips label="Filters"><QueryChip id="clause-1" label="status is deployed" disabled onremove={() => {}} removeLabel="Remove status is deployed"><QueryChip.Segment onactivate={() => {}}>status</QueryChip.Segment><QueryChip.Segment onactivate={() => {}} condition="inclusion">is</QueryChip.Segment><QueryChip.Segment onactivate={() => {}}>deployed</QueryChip.Segment></QueryChip></QueryChips></QueryInput>{/snippet}
 </Story>
 
 <!-- Unfocused, the field holds one line, fades its end and shows the words for the chips that do not fit; focused, it wraps over what follows. The field is just wider than the query bar's narrow form, which hides the chips. -->
-<Story name="Hidden chips" exportName="HiddenChips" play={playHiddenChips}>
+<Story name="Hidden chips" exportName="HiddenChips" play={playHiddenChips} parameters={showBlockCode(spellHosted(MANY, inANarrowBox))}>
   {#snippet template()}<div><QueryBuilder inlineSize="38rem" initial={MANY} /><p>Content after the field, which the focused field overlays.</p></div>{/snippet}
 </Story>
 
 <!-- At the bottom of the viewport the suggestions open above the entry, where there is room. -->
-<Story name="At the bottom" exportName="AtTheBottom" play={playAtTheBottom}>
+<Story name="At the bottom" exportName="AtTheBottom" play={playAtTheBottom} parameters={showBlockCode(spellHosted(undefined, atTheBottom))}>
   {#snippet template()}<div style="display: grid; align-content: end; min-block-size: calc(100dvh - 2 * var(--dimension-300))"><QueryBuilder /></div>{/snippet}
 </Story>
 
 <!-- On a page one surface up, the suggestions sit one surface above it. -->
-<Story name="On a surface" exportName="OnASurface">
+<Story name="On a surface" exportName="OnASurface" parameters={showBlockCode(spellHosted(undefined, onASurface))}>
   {#snippet template()}<div class="surface" style="padding: var(--dimension-300); background: var(--surface-color-background)"><QueryBuilder /></div>{/snippet}
 </Story>
 
 <!-- Density comes from the scope. -->
-<Story name="Density">
+<Story name="Density" parameters={showBlockCode(spellHosted(DEPLOYED, inADenseScope))}>
   {#snippet template()}<div style="display: grid; gap: var(--dimension-300)">{#each ["comfortable", "dense"] as density (density)}<div class={density}><QueryBuilder initial={DEPLOYED} /></div>{/each}</div>{/snippet}
 </Story>
 
 <!-- As the server sends it, for a host that can spell addresses: a plain search input in its GET form, with no toolbar, combobox or suggestions. -->
-<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts}>
+<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts} parameters={showBlockCode(withoutScriptsCode)}>
   {#snippet template()}<ServerDrawing page={TextHost} props={{ method: "get", name: "q", clearHref: "?", clearLabel: "Clear filters and search" }} />{/snippet}
 </Story>
 
 <!-- As the server sends it, without a `name` or an address to clear to, as under a query kept in memory: the entry and the clear button are inert until scripts run. -->
-<Story name="Without addresses" exportName="WithoutAddresses" play={playWithoutAddresses}>
+<Story name="Without addresses" exportName="WithoutAddresses" play={playWithoutAddresses} parameters={showBlockCode(withoutAddressesCode)}>
   {#snippet template()}<ServerDrawing page={TextHost} props={{ onclear: () => {}, clearLabel: "Clear filters and search" }} />{/snippet}
 </Story>

@@ -1,6 +1,8 @@
 <script lang="ts" module>
   import { defineMeta } from "@storybook/svelte-vite";
+  import { gridCode } from "../../../../../storybook/blocks/filterOptionsCode.js";
   import StatusWords from "../../../../../storybook/blocks/StatusWords.svelte";
+  import showBlockCode from "../../../../../storybook/blocks/showBlockCode.js";
   import TagWords from "../../../../../storybook/blocks/TagWords.svelte";
   import { withAppScope } from "../../../../../storybook/decorators.js";
   import { FilterOptions } from "../../index.js";
@@ -35,6 +37,6 @@
 </script>
 
 <!-- Several filters, one per line: the names in a fixed column, the words of each starting on one edge. Narrow the frame to stack them. -->
-<Story name="Default">
+<Story name="Default" parameters={showBlockCode(gridCode)}>
   {#snippet template()}<Grid><StatusWords initial="deployed" /><TagWords /><FilterOptions label="Owner" options={owners} /></Grid>{/snippet}
 </Story>

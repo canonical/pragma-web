@@ -4,9 +4,21 @@
   import type { ComponentProps } from "svelte";
   import { TOP_ROW } from "../../../storybook/blocks/constants.js";
   import FormFilter from "../../../storybook/blocks/FormFilter.svelte";
+  import {
+    conditionsCode,
+    densityCode,
+    disabledCode,
+    longListCode,
+    onToggleCode,
+    openedCode,
+    rightToLeftCode,
+    spellStatusFilter,
+    withoutScriptsCode,
+  } from "../../../storybook/blocks/filterButtonCode.js";
   import OpenedFilter from "../../../storybook/blocks/OpenedFilter.svelte";
   import PoolFilter from "../../../storybook/blocks/PoolFilter.svelte";
   import StatusFilter from "../../../storybook/blocks/StatusFilter.svelte";
+  import showBlockCode from "../../../storybook/blocks/showBlockCode.js";
   import ToggledFilter from "../../../storybook/blocks/ToggledFilter.svelte";
   import { withRightToLeft } from "../../../storybook/decorators.js";
   import dropControls from "../../../storybook/dropControls.js";
@@ -139,56 +151,56 @@
 </script>
 
 <!-- Nothing applies: the tertiary face, with the chevron. -->
-<Story name="Default" argTypes={ownState}>
+<Story name="Default" argTypes={ownState} parameters={showBlockCode(spellStatusFilter())}>
   {#snippet template()}<StatusFilter />{/snippet}
 </Story>
 
 <!-- While the filter applies, a badge shows the count, and the trigger's name carries the host's words: "Status, 2 applied". -->
-<Story name="Applied" argTypes={ownState}>
+<Story name="Applied" argTypes={ownState} parameters={showBlockCode(spellStatusFilter(["deployed", "ready"]))}>
   {#snippet template()}<StatusFilter initial={["deployed", "ready"]} />{/snippet}
 </Story>
 
 <!-- The applied clause's condition mark comes before the count, such as `≠` for an exclusion, whose words say "none of 2". -->
-<Story name="Conditions" argTypes={ownState}>
+<Story name="Conditions" argTypes={ownState} parameters={showBlockCode(conditionsCode)}>
   {#snippet template()}<div style={TOP_ROW}>{#each CONDITIONS as condition (condition)}<StatusFilter {condition} initial={["deployed", "ready"]} />{/each}</div>{/snippet}
 </Story>
 
 <!-- The panel stays open while its checkboxes change. -->
-<Story name="Checkbox list" exportName="CheckboxList" play={playCheckboxList} argTypes={ownState}>
+<Story name="Checkbox list" exportName="CheckboxList" play={playCheckboxList} argTypes={ownState} parameters={showBlockCode(spellStatusFilter())}>
   {#snippet template()}<StatusFilter />{/snippet}
 </Story>
 
 <!-- A long list, with a search field the host adds to narrow it. -->
-<Story name="Long list" exportName="LongList" play={playLongList} argTypes={ownState}>
+<Story name="Long list" exportName="LongList" play={playLongList} argTypes={ownState} parameters={showBlockCode(longListCode)}>
   {#snippet template()}<PoolFilter />{/snippet}
 </Story>
 
 <!-- The button's disabled face; the panel does not open. -->
-<Story name="Disabled" args={{ label: "Status", disabled: true, applied: 2, appliedLabel: "2 applied", condition: "exclusion" }} argTypes={{ label: { control: "text" } }} play={playDisabled}>
+<Story name="Disabled" args={{ label: "Status", disabled: true, applied: 2, appliedLabel: "2 applied", condition: "exclusion" }} argTypes={{ label: { control: "text" } }} play={playDisabled} parameters={showBlockCode(disabledCode)}>
   {#snippet template({ children: _own, ...args })}<FilterButton {...args}>Options</FilterButton>{/snippet}
 </Story>
 
 <!-- Density comes from the scope. -->
-<Story name="Density" parameters={{ baseline: true }} argTypes={ownState}>
+<Story name="Density" parameters={{ baseline: true, ...showBlockCode(densityCode) }} argTypes={ownState}>
   {#snippet template()}<div style={TOP_ROW}>{#each ["comfortable", "dense"] as density (density)}<div class={density}><StatusFilter initial={["ready"]} /></div>{/each}</div>{/snippet}
 </Story>
 
 <!-- In right-to-left text the mark and the count follow the label. -->
-<Story name="Right to left" exportName="RightToLeft" decorators={[withRightToLeft]} argTypes={ownState}>
+<Story name="Right to left" exportName="RightToLeft" decorators={[withRightToLeft]} argTypes={ownState} parameters={showBlockCode(rightToLeftCode)}>
   {#snippet template()}<StatusFilter condition="exclusion" initial={["deployed", "ready"]} />{/snippet}
 </Story>
 
 <!-- The same markup before any script runs, for a host that can spell addresses, drawn as the server sends it: the trigger opens the native popover, and the panel holds a GET form whose submit button commits. -->
-<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts} argTypes={ownState}>
+<Story name="Without scripts" exportName="WithoutScripts" play={playWithoutScripts} argTypes={ownState} parameters={showBlockCode(withoutScriptsCode)}>
   {#snippet template()}<ServerDrawing page={FormFilter} props={{}} />{/snippet}
 </Story>
 
 <!-- `ontoggle` hears the panel open and close, however it happens. -->
-<Story name="On toggle" exportName="OnToggle" play={playOnToggle} argTypes={ownState}>
+<Story name="On toggle" exportName="OnToggle" play={playOnToggle} argTypes={ownState} parameters={showBlockCode(onToggleCode)}>
   {#snippet template()}<ToggledFilter />{/snippet}
 </Story>
 
 <!-- A host opens the panel from outside, by binding `open`. -->
-<Story name="Panel ref" exportName="PanelRef" play={playPanelRef} argTypes={ownState}>
+<Story name="Panel ref" exportName="PanelRef" play={playPanelRef} argTypes={ownState} parameters={showBlockCode(openedCode)}>
   {#snippet template()}<OpenedFilter />{/snippet}
 </Story>
