@@ -83,7 +83,10 @@ export default class TooltipController implements ReactiveController {
       ...this.host.renderRoot.querySelectorAll<HTMLElement>(
         ".ds.tooltip-area > .target",
       ),
-    ].find((one) => one.getAttribute("aria-describedby") === open);
+    ].find(
+      ({ firstElementChild: control }) =>
+        control?.getAttribute("aria-describedby") === open,
+    );
     if (tooltip === undefined || target === undefined) {
       this.set(null);
       return;

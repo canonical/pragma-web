@@ -41,7 +41,7 @@ export default function renderTooltip(
       @pointerdown=${tooltips.press}
       @pointerenter=${enter}
       @pointerleave=${tooltips.leave}
-      ><span class="target" aria-describedby=${id}>${target}</span></span
+      ><span class="target">${target}</span></span
     >`,
     message: html`<div
       id=${id}

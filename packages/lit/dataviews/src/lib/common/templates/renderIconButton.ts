@@ -16,6 +16,7 @@ export default function renderIconButton({
   icon,
   label,
   labelledBy,
+  describedBy,
   className,
   disabled = false,
   control,
@@ -31,6 +32,7 @@ export default function renderIconButton({
   readonly icon: string;
   readonly label?: string | undefined;
   readonly labelledBy?: string | undefined;
+  readonly describedBy?: string | undefined;
   readonly className?: string | undefined;
   readonly disabled?: boolean | undefined;
   readonly control?: string | undefined;
@@ -52,6 +54,7 @@ export default function renderIconButton({
     popovertarget=${popoverTarget ?? nothing}
     aria-label=${label ?? nothing}
     aria-labelledby=${labelledBy ?? nothing}
+    aria-describedby=${describedBy ?? nothing}
     aria-haspopup=${hasPopup ?? nothing}
     aria-expanded=${expanded === undefined ? nothing : String(expanded)}
     aria-controls=${controls ?? nothing}
