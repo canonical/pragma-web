@@ -1,19 +1,32 @@
 import { moveFocus } from "@canonical/dataviews-core/focus";
 import { untrack } from "svelte";
 
+/** What held the focus as scripts took over. */
+type Handed = {
+  readonly control: Element;
+  /** The selector of the control that takes over from it, where one is given. */
+  readonly successor: string | undefined;
+  /** The `data-control` around it, which its successor carries too. */
+  readonly id: string | null;
+};
+
 /**
- * Keep the focus of a reader who reached a link before scripts took over:
- * the link gives way to a button, and that button takes the focus.
+ * Keep the focus of a reader who reached a control before scripts took over:
+ * a link gives way to a button, a submit is hidden, and the control that takes
+ * over from it takes the focus.
  *
  * @param getPart - Reads the element the part's controls are drawn in.
  * @param getScripted - Reads whether scripts have taken over.
+ * @param successors - The controls that carry no `data-control` of their own
+ * and go as scripts take over: the selector of each, with the selector, within
+ * the part, of the one that takes over from it.
  */
 export default function useFocusHandoff(
   getPart: () => Element | undefined,
   getScripted: () => boolean,
+  successors: Readonly<Record<string, string>> = {},
 ): void {
-  /** The `data-control` around the control that held the focus, if one did. */
-  let handed = $state<string | null>(null);
+  let handed = $state.raw<Handed | null>(null);
   // Notes which control of the part holds the focus, once, after the first
   // drawing and before the next: the first shows a server's links, and the
   // next takes them away, and the focus with them.
@@ -22,11 +35,18 @@ export default function useFocusHandoff(
       const part = getPart();
       if (part === undefined) return;
       const tree = part.getRootNode() as Document | ShadowRoot;
-      const focused = tree.activeElement;
-      if (focused === null || !part.contains(focused)) return;
-      const control = focused.closest("[data-control]");
+      const control = tree.activeElement;
       if (control === null || !part.contains(control)) return;
-      handed = control.getAttribute("data-control");
+      const named = control.closest("[data-control]");
+      handed = {
+        control,
+        successor: Object.entries(successors).find(([outgoing]) =>
+          control.matches(outgoing),
+        )?.[1],
+        id: part.contains(named)
+          ? (named?.getAttribute("data-control") ?? null)
+          : null,
+      };
     });
   });
   // Puts the focus back where it was noted, once scripts have taken over and
@@ -35,12 +55,23 @@ export default function useFocusHandoff(
   // link's.
   $effect(() => {
     if (handed === null || !getScripted()) return;
-    const id = handed;
+    const { control, successor, id } = handed;
     const part = untrack(getPart);
     untrack(() => {
       handed = null;
       if (part === undefined) return;
-      moveFocus(part, { kind: "control", id }, { onlyIfLost: true });
+      if (successor === undefined) {
+        if (id === null) return;
+        moveFocus(part, { kind: "control", id }, { onlyIfLost: true });
+        return;
+      }
+      // A control the stylesheet hides has the focus until the browser next
+      // draws.
+      const tree = part.getRootNode() as Document | ShadowRoot;
+      const { activeElement, body } = part.ownerDocument;
+      const isLost = activeElement === null || activeElement === body;
+      if (!isLost && tree.activeElement !== control) return;
+      part.querySelector<HTMLElement>(successor)?.focus();
     });
   });
 }

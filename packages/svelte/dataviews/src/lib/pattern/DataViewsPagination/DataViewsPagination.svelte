@@ -13,6 +13,7 @@
   } from "@canonical/dataviews-core/bindings";
   import { SelectInput } from "@canonical/svelte-ds-global-form";
   import { Button } from "../../common/Button/index.js";
+  import { useFocusHandoff } from "../../focus/index.js";
   import { readChannel } from "../../reactivity/index.js";
   import usePartScope from "../../scope/usePartScope.svelte.js";
   import { PageControl } from "./common/PageControl/index.js";
@@ -63,6 +64,16 @@
   const linked = $derived(view.forms !== null);
 
   let navRef = $state<HTMLElement>();
+  // The stylesheet hides each form's submit once scripts run: its focus goes
+  // to the select it submits.
+  useFocusHandoff(
+    () => navRef,
+    () => scope.scripted,
+    {
+      ".page-size > .submit": ".page-size select",
+      ".page > .submit": ".page select",
+    },
+  );
   /** The control last focused among the ways to another page. */
   let focused: HTMLElement | null = null;
   // Forgets the control once the focus left it for good. A browser reports
@@ -121,7 +132,8 @@ It reads the enclosing root, or the `provider` it is given, with its own
 words then. It shows the page size, which rows are on screen out of how many,
 and the way to every page the collection can reach: a link or a GET form
 before scripts run, moving the window in place after. A focused control that
-becomes unavailable hands the focus to the page select. The design system's
+becomes unavailable hands the focus to the page select, and a form's submit,
+hidden once scripts run, to the select it submits. The design system's
 keyset variant is the core's `cursor` pagination kind. The rest of the props
 reach its `nav`.
 
