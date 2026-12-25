@@ -24,7 +24,7 @@ const type = (letters: string): string => {
 };
 const readFocused = (): string => document.activeElement?.textContent ?? "";
 
-describe("a letter moves in a header menu", () => {
+describe("a key moves in a header menu", () => {
   const container = document.createElement("div");
   document.body.append(container);
   let page: ReturnType<typeof mount>;
@@ -134,7 +134,7 @@ describe("a letter moves in a header menu", () => {
     expect(type("m")).toBe("Move column right");
   });
 
-  it("moves nothing in the settings menu", async () => {
+  it("moves nothing by a letter in the settings menu", async () => {
     await openMenu("Table settings");
     const first = readFocused();
     expect(first).not.toBe("");
@@ -144,5 +144,50 @@ describe("a letter moves in a header menu", () => {
       // Each letter is looked for alone.
       vi.advanceTimersByTime(700);
     }
+  });
+
+  /** The settings': each column's three, some disabled, and the reset. */
+  const SETTINGS = "Table settings";
+
+  // Ten places on or back among all a menu draws, its lines and disabled
+  // items too, round the ends, then on to the next item that can be chosen:
+  // where React's menus over the same columns land.
+  it.each([
+    { menu: HOST, key: "PageDown", from: 0, to: 0 },
+    { menu: HOST, key: "PageUp", from: 1, to: 1 },
+    { menu: HOST, key: "PageDown", from: 3, to: 3 },
+    { menu: STATUS, key: "PageDown", from: 0, to: 1 },
+    { menu: STATUS, key: "PageUp", from: 0, to: 2 },
+    { menu: STATUS, key: "PageDown", from: 1, to: 2 },
+    { menu: STATUS, key: "PageUp", from: 1, to: 0 },
+    { menu: STATUS, key: "PageDown", from: 2, to: 0 },
+    { menu: STATUS, key: "PageUp", from: 2, to: 1 },
+    { menu: SETTINGS, key: "PageDown", from: 0, to: 0 },
+    { menu: SETTINGS, key: "PageUp", from: 0, to: 2 },
+    { menu: SETTINGS, key: "PageDown", from: 4, to: 2 },
+    { menu: SETTINGS, key: "PageUp", from: 4, to: 6 },
+    { menu: SETTINGS, key: "PageDown", from: 7, to: 5 },
+    { menu: SETTINGS, key: "PageUp", from: 7, to: 7 },
+  ])(
+    "moves by $key in '$menu' from item $from to item $to",
+    async ({ menu, key, from, to }) => {
+      await openMenu(menu);
+      const items = [
+        ...container.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+      ];
+      items.at(from)?.focus();
+
+      expect(press(key)).toBe(true);
+
+      expect(items.indexOf(document.activeElement as HTMLElement)).toBe(to);
+    },
+  );
+
+  it("keeps the letters as a page key moves", async () => {
+    await openMenu(STATUS);
+    type("m");
+    press("PageDown");
+    expect(readFocused()).toBe("Move column right");
+    expect(type("o")).toBe("Move column left");
   });
 });

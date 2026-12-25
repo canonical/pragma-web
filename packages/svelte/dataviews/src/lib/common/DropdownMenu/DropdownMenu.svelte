@@ -2,7 +2,9 @@
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { IconButton } from "../IconButton/index.js";
-  import createTypeAhead, { type TypeAheadEntry } from "./createTypeAhead.js";
+  import createMenuNavigation, {
+    type NavigationEntry,
+  } from "./createMenuNavigation.js";
   import type { DropdownMenuEntry, DropdownMenuItem } from "./types.js";
   import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Menu/styles.css";
   import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/MenuItem/styles.css";
@@ -121,10 +123,10 @@
     return enabled.at((place + offset + enabled.length) % enabled.length);
   };
 
-  const typeAhead = createTypeAhead();
-  /** The entries as a letter finds them: a line is passed over. */
-  const searched = $derived(
-    items.map((entry): TypeAheadEntry => {
+  const navigation = createMenuNavigation();
+  /** The entries as a letter or a page finds them: a line is passed over. */
+  const navigated = $derived(
+    items.map((entry): NavigationEntry => {
       const { key } = entry;
       if (!isItem(entry)) return { key, presentational: true };
       const { label, disabled = false } = entry;
@@ -134,7 +136,7 @@
     }),
   );
   /** Drops the letters typed as the open menu leaves the page. */
-  const forgetTyped = (): (() => void) => typeAhead.forget;
+  const forgetTyped = (): (() => void) => navigation.forget;
 
   // Says that the button now opens a menu: before scripts run it only shows
   // a popover, and the server's drawing says nothing of a menu. It runs once,
@@ -211,6 +213,8 @@
       hide();
       return;
     }
+    const isPage = event.key === "PageUp" || event.key === "PageDown";
+    const isLetter = event.key.length === 1 && !event.ctrlKey && !event.metaKey;
     const target =
       event.key === "ArrowDown"
         ? step(1)
@@ -220,11 +224,14 @@
             ? enabled.at(0)
             : event.key === "End"
               ? enabled.at(-1)
-              : undefined;
-    const isLetter = event.key.length === 1 && !event.ctrlKey && !event.metaKey;
-    if (target === undefined && !isLetter) return;
+              : isPage
+                ? navigation.page(event.key, navigated, current)
+                : isLetter
+                  ? navigation.type(event.key, navigated, current)
+                  : undefined;
+    if (target === undefined && !isLetter && !isPage) return;
     event.preventDefault();
-    moveTo(isLetter ? typeAhead.type(event.key, searched, current) : target);
+    moveTo(target);
   };
 
   const choose = (event: MouseEvent, item: DropdownMenuItem): void => {
@@ -252,10 +259,11 @@
 
 <!-- @component
 An icon button and the menu of actions it opens, following the menu button
-pattern: the arrow keys, Home, End and typing the first letters of an item's
-words move between the items, Enter and Space choose one, and Escape, Tab, a choice or a press outside close the menu. The
-menu is a native popover, the very next element after its button, as the
-shared sheets expect. The rest of the props reach the button, which needs a
+pattern: the arrow keys, Home, End, PageUp, PageDown and typing the first
+letters of an item's words move between the items, Enter and Space choose one,
+and Escape, Tab, a choice or a press outside close the menu. The menu is a
+native popover, the very next element after its button, as the shared sheets
+expect. The rest of the props reach the button, which needs a
 name. Before scripts run, an item that leads somewhere is a link, and the
 others wait.
 -->
