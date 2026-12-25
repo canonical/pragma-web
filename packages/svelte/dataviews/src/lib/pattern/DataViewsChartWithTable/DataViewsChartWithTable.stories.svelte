@@ -11,11 +11,6 @@
   import type { StoryWords } from "../../../storybook/types.js";
   import DataViewsChartWithTable from "./DataViewsChartWithTable.svelte";
 
-  /**
-   * A chart and the table of its records behind one switch: the chart first,
-   * the table a press away. A prototype: no entry of the package exports it,
-   * and its shape may change or it may be withdrawn.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataChartWithTable",
     tags: ["experimental"],
@@ -131,6 +126,10 @@
 </Story>
 
 <!-- The source has not answered, so the chart shows the status. -->
-<Story name="Loading" play={playLoading}>
+<Story name="Loading" play={playLoading} parameters={showPrototypeCode(["DataViewsChartWithTable"], { parts: [], columns, facets: ["status", "cores"], source: "machinesApi", declarations: "\n// Shown while the source has not answered its first request.", markup: `<DataViewsChartWithTable
+  {provider}
+  chartProps={{ type: "bar", field: "status", label: "Machines by status" }}
+  tableProps={{ columns, label: "Machines" }}
+/>` })}>
   {#snippet template(args)}<MachineChartWithTable {...args} options={{ source: createPendingSource }} />{/snippet}
 </Story>

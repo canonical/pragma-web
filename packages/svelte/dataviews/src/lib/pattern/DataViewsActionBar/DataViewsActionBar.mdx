@@ -23,8 +23,15 @@ The actions are your own components, placed as children. Each runs through the p
   const {
     action,
     destructive = false,
+    icon,
     children,
-  }: { action: string; destructive?: boolean; children: Snippet } = $props();
+  }: {
+    action: string;
+    destructive?: boolean;
+    /** The name of an icon the page serves at /icons. */
+    icon?: string;
+    children: Snippet;
+  } = $props();
 
   const dv = getDataViews(machineCollection);
 </script>
@@ -34,13 +41,20 @@ The actions are your own components, placed as children. Each runs through the p
 <button
   type="button"
   class={["ds button tertiary", { destructive }]}
-  onclick={() => void dv.runAction?.({ action })}
+  onclick={() => { void dv.runAction?.({ action }); }}
 >
-  {@render children()}
+  {#if icon}
+    <span class="icon">
+      <svg class="ds icon" viewBox="0 0 16 16" aria-hidden="true">
+        <use href="/icons/{icon}.svg#{icon}"></use>
+      </svg>
+    </span>
+  {/if}
+  <span class="label">{@render children()}</span>
 </button>
 ```
 
-The classes are the design system's button, a destructive action with `destructive`. The bar draws its own controls with them, so their stylesheet is loaded already.
+The classes are the design system's button, a destructive action with `destructive`. The bar draws its own controls with them, so their stylesheet is loaded already. The icon is one of `@canonical/ds-assets`, which the page serves at `/icons`, as for every other design-system icon.
 
 ```svelte
 <!-- Machines.svelte -->
@@ -98,7 +112,7 @@ The classes are the design system's button, a destructive action with `destructi
   <DataViewsPagination sizes={[5, 10]} />
   <DataViewsActionBar>
     <SelectionAction action="archive">Archive</SelectionAction>
-    <SelectionAction action="delete" destructive>Delete</SelectionAction>
+    <SelectionAction action="delete" destructive icon="delete">Delete</SelectionAction>
   </DataViewsActionBar>
 </DataViews>
 ```

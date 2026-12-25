@@ -14,7 +14,10 @@ type OwnProps<TRow extends object, TValues extends object> = {
    * are listed beneath it, each under its heading.
    */
   columns: DeclaredColumns<TRow, TValues>;
-  /** The id of the column that heads each card and names it. */
+  /**
+   * The id of the column that heads each card and names it: the card, and its
+   * checkbox, are named for this column's value. It must be one of `columns`.
+   */
   title: string;
   /** The cards' accessible name. */
   label: string;
@@ -24,11 +27,16 @@ type OwnProps<TRow extends object, TValues extends object> = {
    */
   selectable?: boolean | undefined;
   /**
-   * Names a record's card and checkbox, over its title's text; a blank name
-   * counts as none.
+   * Names a record's card and checkbox, over its title's text. A blank name,
+   * or a blank title or one that does not apply, falls back to the record's
+   * identity.
    */
   getRowLabel?: ((row: NoInfer<TRow>, rowId: string) => string) | undefined;
-  /** What a status says, in place of its message. */
+  /**
+   * What a status says, in place of its message: no cards to draw, or cards
+   * that no longer answer the current query. The status is the core's, decided
+   * once from the collection's state, as the table's is.
+   */
   status?: Snippet<[DisplayStatus]> | undefined;
   /** What columns draw: the list's own `<columns.Content>` parts only. */
   children?: Snippet | undefined;

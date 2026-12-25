@@ -32,11 +32,16 @@
 A chart and the table of its records behind one switch, inside a root or over
 a provider of their own: the chart shows first, and the table is a press
 away. Both read one provider, so choosing asks the source for nothing, and a
-selection made in the table holds while the chart shows.
+selection made in the table holds when the chart is shown and the table comes
+back.
 
-The switch is the renderer switch: a "Chart" and a "Table" button after the
-drawing, the chosen one pressed. Before scripts run the chart is drawn alone,
-with no choice to make.
+The switch is the renderer switch, after the drawing at the inline end: a
+"Chart" and a "Table" button, the chosen one pressed, in a group named by
+`label` or the words' own `renderer`. Each is a region named for it, and the
+chart keeps its caption and its own table of numbers as its text alternative.
+The choice is held while the part is on the page, and written to neither the
+address nor a saved view. Before scripts run the chart is drawn alone in its
+named region, with no choice to make.
 
 No entry of the package exports it: a story or a test imports it from
 `src/lib/pattern/DataViewsChartWithTable`.

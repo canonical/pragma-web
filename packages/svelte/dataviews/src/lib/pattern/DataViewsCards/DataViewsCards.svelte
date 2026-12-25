@@ -154,13 +154,30 @@
 <!-- @component
 The records of the page as cards, inside a root or over a provider of their
 own: one card for each record, headed and named by its title column, with the
-other columns listed beneath it. The cards are a list, read in order.
+other columns listed beneath it. The cards are a list, and each card an item
+of it, so a reader moves through them in order with no key of their own to
+learn.
 
-They read what the table reads, the rows, the core's status and the
-selection, so a record selected on a card is selected in every table over the
-provider, and a column's `<columns.Content>` draws on a card as it does in a
-cell. They neither sort nor page: the sort panel and the pagination stand
-beside them.
+They draw records and nothing else: they do not fetch, sort or page. The sort
+panel and the pagination stand beside them. They read what the table reads,
+the rows, the core's status and the selection, so a record selected on a card
+is selected in every table over the provider, and a column's
+`<columns.Content>` draws on a card as it does in a cell.
+
+With `selectable`, each card carries its checkbox, and one checkbox above the
+cards selects or clears every card on the page, leaving a selection made
+elsewhere alone. The core's status shows above the cards, as the table's
+does: in place of them when nothing can be shown, and over them when they no
+longer answer the query.
+
+Every word they draw comes from the messages, over English; the fields and
+the records are the application's own. Inside a root they take the root's
+words, and over a provider of their own the `messages` and `labels` they are
+given.
+
+Without scripts the cards are plain list markup, drawn on the server with the
+rows of the address's query, and their checkboxes are native, and disabled
+until scripts run.
 
 No entry of the package exports them: a story or a test imports them from
 `src/lib/pattern/DataViewsCards`.

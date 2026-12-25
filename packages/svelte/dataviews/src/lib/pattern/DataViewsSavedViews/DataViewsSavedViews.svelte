@@ -41,11 +41,16 @@
 <fieldset {...rest} bind:this={groupRef} aria-label={label ?? root.messages.savedViews} class={["ds data-views-saved-views", className]} {@attach reportFocus(() => views.machine)}>{#if idle}<noscript><p class="unavailable">{root.messages.viewsUnscripted}</p></noscript>{:else}<div class="controls" aria-busy={busy}><div class="picker"><label for={pickerId} class="label">{root.messages.view}</label><SelectInput id={pickerId} data-control={picker.id} options={picker.options} value={picker.value} disabled={picker.disabled} aria-describedby={picker.note === null ? undefined : noteId} onchange={({ currentTarget }) => views.machine.open(currentTarget.value)} />{#if picker.note !== null}<span id={noteId} class="modified">{picker.note}</span>{/if}</div><div class="commands">{#each actions as { id, label: text, disabled, opensDialog } (id)}<Button type="button" data-control={id} {disabled} commandfor={opensDialog ? `${baseId}-${id}` : undefined} command={opensDialog ? "show-modal" : undefined} onclick={(event) => { views.machine.choose(id); if (opensDialog) runInvokerFallback(event); }}>{text}</Button>{/each}</div></div><NameForm id={`${baseId}-${dialogs.saveAs.id}`} dialog={dialogs.saveAs} nameLabel={root.messages.viewName} cancel={root.messages.cancel} {pending} onrename={views.machine.type} onanswer={views.machine.submit} onclose={() => views.machine.close(dialogs.saveAs.id)} />{#if dialogs.rename !== null}{@const rename = dialogs.rename}<NameForm id={`${baseId}-${rename.id}`} dialog={rename} nameLabel={root.messages.viewName} cancel={root.messages.cancel} {pending} onrename={views.machine.type} onanswer={views.machine.submit} onclose={() => views.machine.close(rename.id)} />{/if}{#if dialogs.remove !== null}{@const remove = dialogs.remove}<DeleteConfirm id={`${baseId}-${remove.id}`} dialog={remove} cancel={root.messages.cancel} {pending} onanswer={views.machine.submit} onclose={() => views.machine.close(remove.id)} />{/if}<p role="status" class="status">{status}</p><div role="status" class="notices">{#each notices as notice (notice)}<p>{notice}</p>{/each}</div>{/if}</fieldset>
 
 <!-- @component
-The saved views: a select of the ones kept, and saving the query in force,
-saving it as a new view, renaming, deleting, reverting and refreshing. What
-happened to a command is said in the part's own status regions. Before
-scripts run it shows only that saved views need them. The rest of the props
-reach its `fieldset`.
+The collection's saved views: which view is open, whether the query has moved
+from it, and the way to switch, save, save as, rename and delete. It reads
+the root provider's view store, and throws without one.
+
+Without JavaScript it says only that the views are unavailable; a link to a
+query still works. After a conflict the stored view is the open one: Save
+overwrites it, and Revert discards the changes. A name that is empty, only
+spaces or another view's is refused beside its input, before anything is
+written, and Delete asks first. It also says when the arrangement is not
+being saved. The rest of the props reach its `fieldset`.
 
 `import { DataViewsSavedViews } from "@canonical/dataviews-svelte";`
 

@@ -215,13 +215,19 @@
 <Sheet id={sheetId} bar={bar.machine} scope={speaking} {region} {linked} bind:open={isSheetOpen} />
 
 <!-- @component
-The query bar: the search and the filters as one line of editable clauses.
-Each clause is a query chip, built from the suggestions the bar fills as the
-reader types, and committed to the root's query. Quick filters stand beside
-the field; in a narrow container the chips give way to a button that opens
-them in a sheet. Before scripts run it is a GET search form with links, and
-the filters form in a disclosure. The rest of the props reach its outer
-`div`.
+A query bar narrows a collection with typed clauses and free text in one
+field. Each clause is a query chip: a field, an operator and a value. It
+places them in a **QueryInput**, whose suggestions it fills with fields,
+operators and values as the person types. It commits each clause to the
+store's query state, and it reads the chips, the counts and the current marks
+from that state. Unlike **SearchInput**, which takes one piece of text, a
+query bar builds structured clauses. Unlike Landscape's **Search Query
+Editor**, it needs no grammar: every clause is built from suggestions.
+
+Quick filters stand beside the field. In a narrow container the chips give
+way to a button that opens them in a sheet. Before scripts run it is a GET
+search form with links, and the filters form in a disclosure. The rest of the
+props reach its outer `div`.
 
 `import { DataViewsQueryBar } from "@canonical/dataviews-svelte";`
 

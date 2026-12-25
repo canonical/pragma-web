@@ -21,10 +21,14 @@
 <ul {...rest} role="list" aria-label={label} class={["ds query-chips", className]}>{@render children()}</ul>
 
 <!-- @component
-The set of clauses that narrow a collection, each shown as one query chip. It
-lays the chips out in a wrapping row and gives the set one accessible name.
-It holds query chips and nothing else: each chip inside draws itself as one
-item of the list.
+QueryChips is the set of clauses that narrow a collection, each shown as one
+query chip. It lays the chips out in a wrapping row and gives the set one
+accessible name. It serves the filters and search of a query bar, the
+conditions of a saved view and the matchers of a rule. It holds query chips
+and nothing else: each chip inside draws itself as one item of the list.
+
+It is private to the package: the query bar draws it, and no entry exports
+it.
 
 @implements ds:global_dataviews.group.query_chips
 -->

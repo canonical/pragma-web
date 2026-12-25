@@ -8,10 +8,6 @@
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import DataViewsSearch from "./DataViewsSearch.svelte";
 
-  /**
-   * The search reads the enclosing root. Each edit applies as it is typed;
-   * before scripts run it is a GET form, where an address can say a search.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/Search",
     tags: ["experimental"],
@@ -87,7 +83,7 @@
   {#snippet template(args)}<SearchedMachines {...args} options={{ query: searchingAna }} />{/snippet}
 </Story>
 
-<!-- With a location, every keystroke applies at once and is written to the query string, each write replacing the entry rather than pushing one. A memory location stands in for the browser's here, so the writes show and the page's own address never moves. -->
+<!-- With a location, every keystroke applies at once and is written to the query string, each write replacing the entry rather than pushing one. A memory location stands in for the browser's here, so the writes show and the page's own address never moves. Back restores the applied search into the input, because the input shows the applied search and nothing else. -->
 <Story name="Search in the URL" exportName="SearchInTheUrl" play={playSearchInTheUrl} parameters={showConsumerCode({ parts: ["DataViews"], core: ["createWindowNavigation"], imports: 'import { platform } from "./router.js";', columns, navigation: "createWindowNavigation({ platform })", markup })}>
   {#snippet template(args)}<SearchedMachines {...args} navigation={createMemoryNavigation()} />{/snippet}
 </Story>

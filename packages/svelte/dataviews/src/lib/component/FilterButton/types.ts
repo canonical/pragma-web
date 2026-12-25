@@ -8,7 +8,10 @@ type AppliedProps =
   | {
       /** How many values the filter applies; 0 means none. */
       applied: number;
-      /** The words for the count, such as "2 applied" or "none of 2". */
+      /**
+       * The words for the count, such as "2 applied" or "none of 2", from the
+       * host's messages: the trigger's name carries them, and the badge's title.
+       */
       appliedLabel: string;
     };
 
@@ -16,7 +19,10 @@ type AppliedProps =
 export type FilterButtonProps = AppliedProps & {
   /** The filter's name. */
   label: string | Snippet;
-  /** What the applied clause asserts; its mark shows before the count. */
+  /**
+   * The Condition of the applied clause, which is what it asserts. While the
+   * filter applies, the trigger shows its mark before the count.
+   */
   condition?: Condition | undefined;
   /** The panel's content: a checkbox list, or any control. */
   children: Snippet;

@@ -26,11 +26,6 @@
     selectable?: boolean;
   };
 
-  /**
-   * The cards draw the records of the page as a list of cards, each headed
-   * and named by its title column. A prototype: no entry of the package
-   * exports it, and its shape may change or it may be withdrawn.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataCards",
     tags: ["experimental"],
@@ -68,6 +63,19 @@
     { field: "cores", header: "Cores" },
   ],
 });`;
+
+  /** The cards over a provider of their own. */
+  const cardsCode = `<DataViewsCards {provider} {columns} title="name" label="Machines" />`;
+
+  /** The cards in one state of the application's own source, which a note names. */
+  const showStateCode = (note: string) =>
+    showPrototypeCode(["DataViewsCards"], {
+      parts: [],
+      columns,
+      source: "machinesApi",
+      declarations: `\n// ${note}`,
+      markup: cardsCode,
+    });
 
   const playDefault: Play = async ({ canvas }) => {
     await expect(
@@ -144,8 +152,8 @@
   };
 </script>
 
-<!-- One card for each machine, headed and named by its host, with the other columns listed beneath it. The cards are a list, read in order. -->
-<Story name="Default" play={playDefault} parameters={showPrototypeCode(["DataViewsCards"], { parts: [], columns, markup: `<DataViewsCards {provider} {columns} title="name" label="Machines" />` })}>
+<!-- One card for each machine, headed and named by its host, with the other columns listed beneath it. The cards take the class names of the design system's own, laid out as its Cards group lays them out; they are a list, read in order. -->
+<Story name="Default" play={playDefault} parameters={showPrototypeCode(["DataViewsCards"], { parts: [], columns, markup: cardsCode })}>
   {#snippet template(args)}<MachineCards {...args} />{/snippet}
 </Story>
 
@@ -171,17 +179,17 @@
 </Story>
 
 <!-- The source has not answered, so the cards say so and draw none. -->
-<Story name="Loading" play={playLoading}>
+<Story name="Loading" play={playLoading} parameters={showStateCode("Shown while the source has not answered its first request.")}>
   {#snippet template(args)}<MachineCards {...args} options={{ source: createPendingSource }} />{/snippet}
 </Story>
 
 <!-- The request failed, and the cards say why, politely. -->
-<Story name="Failed" play={playFailed}>
+<Story name="Failed" play={playFailed} parameters={showStateCode("Shown once the source has failed its first request.")}>
   {#snippet template(args)}<MachineCards {...args} options={{ source: createFailingSource }} />{/snippet}
 </Story>
 
 <!-- The collection is empty, which the cards say rather than draw nothing. -->
-<Story name="No data" exportName="NoData" play={playNoData}>
+<Story name="No data" exportName="NoData" play={playNoData} parameters={showStateCode("Shown once the source has answered with no records.")}>
   {#snippet template(args)}<MachineCards {...args} options={{ source: createEmptySource }} />{/snippet}
 </Story>
 
@@ -213,6 +221,9 @@
 </Story>
 
 <!-- The same cards over a REST endpoint reached through TanStack Query. The endpoint pages and counts; the cards draw the page it answers, and say that they are loading until it does. -->
-<Story name="REST backed" exportName="RestBacked" play={playRestBacked}>
+<Story name="REST backed" exportName="RestBacked" play={playRestBacked} parameters={showPrototypeCode(["DataViewsCards"], { parts: ["DataViews"], columns, imports: '// The REST source, built as Documentation / Data sources / REST API shows.\nimport { source } from "./source.js";', source: "source", query: "page=1&size=5", markup: `<DataViews {provider}>
+  <DataViewsCards {columns} title="name" label="Machines" />
+  <DataViewsPagination sizes={[5, 10]} />
+</DataViews>` })}>
   {#snippet template(args)}<MachineCards {...args} beside="pagination" options={{ source: () => createRestStorySource("live"), query: "page=1&size=5" }} />{/snippet}
 </Story>

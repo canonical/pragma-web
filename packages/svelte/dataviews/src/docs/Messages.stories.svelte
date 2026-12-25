@@ -3,12 +3,17 @@
   import { expect, userEvent, within } from "storybook/test";
   import type { ComponentProps } from "svelte";
   import { withAppScope } from "../storybook/decorators.js";
+  import {
+    arabicCode,
+    frenchCode,
+    ownWordsCode,
+    standaloneCode,
+    switchedCode,
+  } from "../storybook/messages/messagesCode.js";
   import WordedMachines from "../storybook/messages/WordedMachines.svelte";
 
-  /**
-   * Every word a part says comes from the messages its root was given, over
-   * the English record; the names of the data come from the labels.
-   */
+  // Every word a part says comes from the messages its root was given, over
+  // the English record; the names of the data come from the labels.
   const { Story } = defineMeta({
     title: "Documentation/Messages and internationalization",
     tags: ["!autodocs", "experimental"],
@@ -112,26 +117,26 @@
 </script>
 
 <!-- A partial set: three messages reworded, every other one in English. -->
-<Story name="Partial override" exportName="PartialOverride" play={playPartialOverride}>
+<Story name="Partial override" exportName="PartialOverride" play={playPartialOverride} parameters={ownWordsCode}>
   {#snippet template()}<WordedMachines words="own" />{/snippet}
 </Story>
 
 <!-- A whole French record. The region is marked `lang="fr"`, the field labels and the column headings are the application's own French, and every word the parts say comes from the record. -->
-<Story name="French locale" exportName="FrenchLocale" play={playFrenchLocale}>
+<Story name="French locale" exportName="FrenchLocale" play={playFrenchLocale} parameters={frenchCode}>
   {#snippet template()}<WordedMachines words="french" />{/snippet}
 </Story>
 
 <!-- A part given a provider is its own root, so each takes `messages` itself. -->
-<Story name="Standalone parts" exportName="StandaloneParts" play={playStandaloneParts}>
+<Story name="Standalone parts" exportName="StandaloneParts" play={playStandaloneParts} parameters={standaloneCode}>
   {#snippet template()}<WordedMachines words="standalone" />{/snippet}
 </Story>
 
 <!-- A whole Arabic record, right to left. The region is marked `lang="ar"` and `dir="rtl"`, so the layout mirrors: the row header, the host, is the first column at the inline start, on the right. Counts take the noun's form for each of Arabic's six plural categories, and numbers are written as Arabic writes them. Illustrative: no Arabic speaker has reviewed the words yet. -->
-<Story name="Arabic locale" exportName="ArabicLocale" play={playArabicLocale}>
+<Story name="Arabic locale" exportName="ArabicLocale" play={playArabicLocale} parameters={arabicCode}>
   {#snippet template()}<WordedMachines words="arabic" />{/snippet}
 </Story>
 
 <!-- One composition, three locales: the story picks the messages and the labels for the active locale, and the region takes its direction from it. The locale is held by the story, not written to the page's `<html>`. -->
-<Story name="Switching locale" exportName="SwitchingLocale" play={playSwitchingLocale}>
+<Story name="Switching locale" exportName="SwitchingLocale" play={playSwitchingLocale} parameters={switchedCode}>
   {#snippet template()}<WordedMachines words="switched" />{/snippet}
 </Story>

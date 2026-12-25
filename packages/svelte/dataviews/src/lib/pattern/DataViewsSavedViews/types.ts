@@ -7,7 +7,7 @@ import type { Naming, NativeProps, Part } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsSavedViewsProps = {
-  /** Its name; the messages' `savedViews` by default. */
+  /** The group's accessible name; the messages' `savedViews` by default. */
   label?: string | undefined;
 } & NativeProps<"fieldset", Naming | "role" | "aria-busy">;
 

@@ -12,11 +12,6 @@
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import DataViewsActionBar from "./DataViewsActionBar.svelte";
 
-  /**
-   * The action bar reads the enclosing root. It is drawn only while rows are
-   * selected: their count, the actions placed in it, and a control that
-   * clears the selection.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/ActionBar",
     tags: ["experimental"],
@@ -49,8 +44,7 @@
   } = {}) =>
     showConsumerCode({
       parts: ["DataViews", "createColumns"],
-      imports: `import { archiveMachines } from "./machines.js";
-import SelectionAction from "./SelectionAction.svelte";${indicator ? '\nimport MachinesSelected from "./MachinesSelected.svelte";' : ""}`,
+      imports: `import SelectionAction from "./SelectionAction.svelte";${indicator ? '\nimport MachinesSelected from "./MachinesSelected.svelte";' : ""}`,
       columns: columnsCode,
       files: `${selectionActionCode}${indicator ? `\n\n${machinesSelectedCode}` : ""}`,
       source: `createArraySource({
@@ -69,7 +63,7 @@ import SelectionAction from "./SelectionAction.svelte";${indicator ? '\nimport M
   <DataViewsPagination sizes={[5, 10]} />
   <DataViewsActionBar>${indicator ? "\n    {#snippet indicator()}<MachinesSelected />{/snippet}" : ""}
     <SelectionAction action="archive">Archive</SelectionAction>
-    <SelectionAction action="delete">Delete</SelectionAction>
+    <SelectionAction action="delete" destructive icon="delete">Delete</SelectionAction>
   </DataViewsActionBar>
 </DataViews>`,
     });

@@ -121,12 +121,21 @@
 <Button {...rest} type={type ?? "button"} id={triggerId} importance="tertiary" class={["ds filter-button", className]} popovertarget={panelId} style={[style, `anchor-name: ${anchorName}`].filter(Boolean).join("; ")} aria-haspopup={scope.scripted ? "dialog" : undefined} aria-expanded={scope.scripted ? open : undefined} aria-controls={scope.scripted ? panelId : undefined}><!-- While applied, one hidden span carries the whole name, so no browser spaces its comma apart. -->{#if isApplied}<span aria-hidden="true">{@render name()}</span>{#if condition}<ConditionMark class="mark" {condition} />{/if}<AssistiveText>{@render name()}, {appliedLabel}</AssistiveText><Badge value={applied} title={appliedLabel ?? ""} />{:else}{@render name()}{/if}<span class="chevron"><Icon icon="chevron-down" /></span></Button><div bind:this={panelRef} id={panelId} data-control={panelControl} popover="auto" tabindex="-1" class="ds filter-button-panel surface" style="position-anchor: {anchorName}" role={scope.scripted ? "dialog" : undefined} aria-labelledby={scope.scripted ? triggerId : undefined} onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{@render children()}</div>
 
 <!-- @component
-A button that opens the controls of one filter, and shows whether that filter
-applies and how many values it holds. Its panel is a native popover, the very
-next element after the button, one surface above its host's: tethered to the
-trigger and, once scripts run, a dialog named by it. Opening it moves focus to
-its first control; closing it with focus inside gives focus back to the
-trigger. Bind `open` to open or close it from outside.
+A filter button opens the controls of one filter and shows whether that
+filter applies, and how many values it holds. Unlike **DropdownButton**, its
+purpose is filtering, and it carries an applied state. Unlike **Chip**, it
+opens a filter's controls rather than standing for an applied value. It
+serves the few filters people use most beside a search or a query bar, such
+as status, tags or pool.
+
+Its panel is a native popover, the very next element after the button, one
+surface above its host's: tethered to the trigger and, once scripts run, a
+dialog named by it. Opening it moves focus to its first control; closing it
+with focus inside gives focus back to the trigger. Bind `open` to open or
+close it from outside.
+
+It is private to the package: the query bar draws it, and no entry exports
+it.
 
 @throws While `applied` is above 0 with no `appliedLabel`.
 

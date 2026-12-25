@@ -60,6 +60,8 @@ export const FRENCH: DataViewsMessages = {
 };
 ```
 
+The package's tests check that a whole replacement leaves no English, both in the server's markup and once scripts run: `src/testing/integration/a-whole-replacement-leaves-no-english.test.ts`.
+
 Three rules about the record you pass:
 
 - A message given as `undefined` is left out, so it keeps its English. A catalog that has not loaded yet, or a lookup that missed, does not blank a control's name.

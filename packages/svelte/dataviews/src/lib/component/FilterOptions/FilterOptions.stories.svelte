@@ -3,7 +3,16 @@
   import { expect, userEvent, within } from "storybook/test";
   import type { ComponentProps } from "svelte";
   import { STATUSES } from "../../../storybook/blocks/constants.js";
+  import {
+    excludedCode,
+    inertCode,
+    linksCode,
+    rightToLeftCode,
+    spellStatusWords,
+    tagWordsCode,
+  } from "../../../storybook/blocks/filterOptionsCode.js";
   import StatusWords from "../../../storybook/blocks/StatusWords.svelte";
+  import showBlockCode from "../../../storybook/blocks/showBlockCode.js";
   import TagWords from "../../../storybook/blocks/TagWords.svelte";
   import {
     withAppScope,
@@ -14,11 +23,6 @@
   import FilterOptionsRoot from "./FilterOptions.svelte";
   import { FilterOptions } from "./index.js";
 
-  /**
-   * One filter's values as words, beside its name, for a filter of few
-   * values. Each word is a link where it has an address, so it works before
-   * scripts run; the word that applies is marked current.
-   */
   const { Story } = defineMeta({
     title: "components/FilterOptions",
     tags: ["experimental"],
@@ -96,36 +100,36 @@
 </script>
 
 <!-- One value at a time: choosing a word makes it current, and "All" clears the filter. Each count follows its word. -->
-<Story name="Single" play={playSingle}>
+<Story name="Single" play={playSingle} parameters={showBlockCode(spellStatusWords(null))}>
   {#snippet template()}<StatusWords />{/snippet}
 </Story>
 
 <!-- Several values at once: each word toggles, and says it is pressed. -->
-<Story name="Multiple" play={playMultiple}>
+<Story name="Multiple" play={playMultiple} parameters={showBlockCode(tagWordsCode)}>
   {#snippet template()}<TagWords />{/snippet}
 </Story>
 
 <!-- The current word stands out by weight as well as colour. -->
-<Story name="Current">
+<Story name="Current" parameters={showBlockCode(spellStatusWords("deployed"))}>
   {#snippet template()}<StatusWords initial="deployed" />{/snippet}
 </Story>
 
 <!-- With an address, each word is a link to the query with its condition set or removed, so it works before scripts run. -->
-<Story name="Links">
+<Story name="Links" parameters={showBlockCode(linksCode)}>
   {#snippet template()}<FilterOptions label="Status" options={links} />{/snippet}
 </Story>
 
 <!-- Before scripts run, with no address to lead to: the words are text, the current one still marked, and they work once scripts run. -->
-<Story name="Inert" play={playInert}>
+<Story name="Inert" play={playInert} parameters={showBlockCode(inertCode)}>
   {#snippet template()}<ServerDrawing page={StatusWords} props={{ initial: "ready" }} />{/snippet}
 </Story>
 
 <!-- While an exclusion applies, the name carries its words, "none of 1", and the exclusion mark, and the excluded value shows the mark too. -->
-<Story name="Excluded" play={playExcluded}>
+<Story name="Excluded" play={playExcluded} parameters={showBlockCode(excludedCode)}>
   {#snippet template()}<FilterOptions label="Status" condition="exclusion" appliedLabel="none of 1" options={excluded} />{/snippet}
 </Story>
 
 <!-- Right to left, the names stand on the right and the words wrap leftward. -->
-<Story name="Right to left" exportName="RightToLeft" decorators={[withRightToLeft]}>
+<Story name="Right to left" exportName="RightToLeft" decorators={[withRightToLeft]} parameters={showBlockCode(rightToLeftCode)}>
   {#snippet template()}<FilterOptions.Grid><StatusWords initial="deployed" /><TagWords /></FilterOptions.Grid>{/snippet}
 </Story>

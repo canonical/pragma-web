@@ -224,10 +224,18 @@
 
 <!-- @component
 The field a host places where people type text beside a set of structured
-values: a leading search icon, a chips' list, the free-text entry, a clear
-control and a list of suggestions. It knows nothing about queries: its host
-gives it the chips, the text and the suggestions, takes its keys, and hears
-what is typed and chosen. Bind `value`, the typed text.
+values: a leading search icon, a **QueryChips** group, the free-text entry, a
+clear control and a list of suggestions. The free-text entry takes search
+text and the first field of a clause; a chip's own **QueryChip.Entry** takes
+the rest. Unlike **SearchInput**, which takes one piece of text, it holds
+chips beside the text. Unlike **ComboboxInput**, whose chosen values are
+tokens taken from one option set, its chips are clauses its host builds. It
+knows nothing about queries: its host gives it the chips, the text and the
+suggestions, takes its keys, and hears what is typed and chosen. Bind
+`value`, the typed text.
+
+It is private to the package: the query bar draws it, and no entry exports
+it.
 
 @throws With chips and no `hiddenLabel`.
 

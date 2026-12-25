@@ -7,7 +7,7 @@ import type { Naming, NativeProps, Part } from "../../types.js";
  * name may change or move.
  */
 export type DataViewsSortPanelProps = {
-  /** Its name; the messages' `sortPanel` by default. */
+  /** The panel's accessible name; the messages' `sortPanel` by default. */
   label?: string | undefined;
 } & NativeProps<"section", Naming | "tabindex">;
 

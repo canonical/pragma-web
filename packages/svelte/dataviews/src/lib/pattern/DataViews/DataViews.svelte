@@ -73,8 +73,16 @@
 {@render children?.()}{#if scope.region}<Announcer announcer={scope.region} />{/if}
 
 <!-- @component
-The root: it puts one provider, and the words its parts speak, in their
-reach. It draws its children and one live region.
+DataViews presents one collection of records with search, filters, sorting,
+pagination and saved views around a renderer, such as a table or cards. Every
+part reads and edits the same view, so each renderer shows the same query and
+the same selection. Use it for machine inventories, order lists and audit
+logs, where users narrow a large collection and act on what they find.
+
+It puts one provider, and the words its parts speak, in their reach, and says
+their outcomes through one polite live region, drawn after its children. A
+second root over the same provider has its own region, and says nothing of
+this one's commands. No element wraps the children.
 
 `import { DataViews } from "@canonical/dataviews-svelte";`
 

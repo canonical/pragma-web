@@ -16,8 +16,11 @@ export type DataViewsProps<
   TFields extends readonly SchemaFieldDefinition[],
   TRow extends object = RowRecord,
 > = WordsProps<TFields> & {
-  /** Made by `createDataViewsProvider`, and kept out of `$state`. */
+  /**
+   * The provider made by `createDataViewsProvider` for this collection, kept
+   * out of `$state`.
+   */
   provider: DataViewsProvider<TFields, TRow>;
-  /** The parts, and whatever stands between them. */
+  /** The parts, and whatever stands between them; optional. */
   children?: Snippet | undefined;
 };

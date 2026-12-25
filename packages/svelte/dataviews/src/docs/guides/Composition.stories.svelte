@@ -5,15 +5,13 @@
   import type { Component, ComponentProps } from "svelte";
   import { DataViews } from "../../lib/pattern/DataViews/index.js";
   import ConnectedMachines from "../../storybook/composition/ConnectedMachines.svelte";
+  import startOverSource from "../../storybook/composition/StartOver.svelte?raw";
   import { withAppScope } from "../../storybook/decorators.js";
   import dropControls from "../../storybook/dropControls.js";
   import showConsumerCode from "../../storybook/showConsumerCode.js";
+  import spellPublicImports from "../../storybook/spellPublicImports.js";
   import type { StoryWords } from "../../storybook/types.js";
 
-  /**
-   * One provider, and every part reading it: none of them takes a copy of the
-   * query, the window or the selection.
-   */
   const { Story } = defineMeta({
     title: "Documentation/Guides/Composition",
     tags: ["experimental"],
@@ -167,7 +165,11 @@ ${partsCode}
 </Story>
 
 <!-- The location arrived carrying `status=failed`, and the control puts back the state the provider was built with, in the location too. -->
-<Story name="Start over" exportName="StartingOver" play={playStartingOver}>
+<Story name="Start over" exportName="StartingOver" play={playStartingOver} parameters={showConsumerCode({ parts: ["DataViews", "createColumns"], core: ["createWindowNavigation"], imports: `import { platform } from "./router.js";
+import StartOver from "./StartOver.svelte";`, columns: columnsCode, files: `<!-- StartOver.svelte -->
+${spellPublicImports(startOverSource).trimEnd()}`, navigation: "createWindowNavigation({ platform })", query: "page=1&size=5", markup: `<DataViews {provider}>
+${partsCode.replace("  <DataViewsTable", "  <StartOver store={provider.store} />\n  <DataViewsTable")}
+</DataViews>` })}>
   {#snippet template(args)}<ConnectedMachines {...args} params="status=failed&page=1&size=5" between="start-over" />{/snippet}
 </Story>
 

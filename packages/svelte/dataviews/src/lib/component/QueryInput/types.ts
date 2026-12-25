@@ -27,14 +27,18 @@ type PressHandler = MouseEventHandler<HTMLAnchorElement | HTMLButtonElement>;
 type ClearProps =
   | { onclear?: undefined; clearHref?: undefined; clearLabel?: undefined }
   | {
-      /** Called by the clear control. Passing it shows the control. */
+      /**
+       * Called with the clear control's click. Passing it, or `clearHref`,
+       * shows the control. With `clearHref`, `preventDefault()` keeps the link
+       * from navigating.
+       */
       onclear: PressHandler;
       /**
        * Makes the clear control a link to this address, so that clearing
-       * works before scripts run; a click still calls `onclear`.
+       * works before scripts run; a click still calls `onclear`, when given.
        */
       clearHref?: string | undefined;
-      /** The clear control's accessible name. */
+      /** The clear control's accessible name, such as "Clear filters and search". */
       clearLabel: string;
     }
   | {
@@ -47,26 +51,34 @@ type ClearProps =
 type LoadingProps =
   | { loading?: false | undefined; loadingLabel?: string | undefined }
   | {
-      /** Whether the suggestions are on their way. */
+      /** Shows the spinner in the suggestions. */
       loading: true;
-      /** The words announced meanwhile, such as "Loading suggestions". */
+      /** The words announced while the suggestions load, such as "Loading suggestions". */
       loadingLabel: string;
     };
 
 /**
- * Props of the query input; the rest reach its own entry, an `input`. Chips
- * need `hiddenLabel`, the words for the ones an unfocused field hides.
+ * Props of the query input: `id`, `class` and `style` reach its root, and the
+ * rest reach its own entry, an `input`. Chips need `hiddenLabel`, the words
+ * for the ones an unfocused field hides.
  */
 export type QueryInputProps = ClearProps &
   LoadingProps & {
-    /** The name of the entry and of its toolbar. */
+    /** The accessible name of the entry and of the toolbar. */
     label: string;
-    /** The toolbar's description: the keys its host handles, in words. */
+    /** The toolbar's accessible description: the keys its host handles. */
     description?: string | undefined;
-    /** One chips' list, shown before the entry. */
+    /** One `QueryChips` group, shown before the entry. */
     children?: Snippet | undefined;
     /** The typed text; bindable. */
     value: string;
+    /** Shown while nothing is typed and no chip is held. */
+    placeholder?: NativeProps<"input">["placeholder"];
+    /**
+     * Disables the field, its clear control included; the suggestions stay
+     * closed.
+     */
+    disabled?: NativeProps<"input">["disabled"];
     /**
      * The control that holds the toolbar's tab stop, by its `data-control`;
      * bindable. The entry's own is `entry`, which holds it by default.
@@ -91,13 +103,16 @@ export type QueryInputProps = ClearProps &
     footer?: string | undefined;
     /**
      * Called with the number of chips the unfocused field hides; answers
-     * their words, such as "+3 more". Required with chips.
+     * their words, such as "+3 more", from the host's messages. Required with
+     * chips.
      */
     hiddenLabel?: ((count: number) => string) | undefined;
   } & NativeProps<
     "input",
     | "label"
     | "value"
+    | "placeholder"
+    | "disabled"
     | "type"
     | "role"
     | "tabindex"
