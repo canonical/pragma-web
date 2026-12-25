@@ -1826,7 +1826,9 @@ export const VirtualizedKeepsFocus: Story = {
     const checkbox = await canvas.findByRole("checkbox", {
       name: "Select node-00000.example.com",
     });
-    checkbox.focus();
+    // The row is already in view. WebKit scrolls to a focused control only
+    // after this task, which would undo the scroll below.
+    checkbox.focus({ preventScroll: true });
     const table = canvas.getByRole("table");
     table.scrollTop = table.scrollHeight / 2;
     await waitFor(() =>
