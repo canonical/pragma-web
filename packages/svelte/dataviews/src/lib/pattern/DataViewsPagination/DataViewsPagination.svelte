@@ -112,10 +112,19 @@
 </nav>
 
 <!-- @component
-The pagination: the page shown, the pages beside it and the page sizes. It
-shows the way to every page the collection can reach: a link or a GET form
+The pagination bar is anchored to the bottom of the view and lets users move
+between pages of records. It supports offset and keyset pagination, chosen by
+the backend's pagination model, with shared controls that differ in what they
+expose. Use it for machine inventories, order lists and logs too large to
+load at once.
+
+It reads the enclosing root, or the `provider` it is given, with its own
+words then. It shows the page size, which rows are on screen out of how many,
+and the way to every page the collection can reach: a link or a GET form
 before scripts run, moving the window in place after. A focused control that
-becomes unavailable hands the focus to the page select.
+becomes unavailable hands the focus to the page select. The design system's
+keyset variant is the core's `cursor` pagination kind. The rest of the props
+reach its `nav`.
 
 `import { DataViewsPagination } from "@canonical/dataviews-svelte";`
 

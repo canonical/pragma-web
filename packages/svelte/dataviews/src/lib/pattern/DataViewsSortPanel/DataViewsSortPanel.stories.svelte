@@ -11,11 +11,6 @@
   import { DataViewsTable } from "../DataViewsTable/index.js";
   import DataViewsSortPanel from "./DataViewsSortPanel.svelte";
 
-  /**
-   * The collection's ordering as a list: each of the reader's terms in
-   * precedence order, moved up, moved down or removed. It reads the enclosing
-   * root.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/SortPanel",
     tags: ["experimental"],

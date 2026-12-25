@@ -12,10 +12,8 @@
   } from "../storybook/messages/messagesCode.js";
   import WordedMachines from "../storybook/messages/WordedMachines.svelte";
 
-  /**
-   * Every word a part says comes from the messages its root was given, over
-   * the English record; the names of the data come from the labels.
-   */
+  // Every word a part says comes from the messages its root was given, over
+  // the English record; the names of the data come from the labels.
   const { Story } = defineMeta({
     title: "Documentation/Messages and internationalization",
     tags: ["!autodocs", "experimental"],

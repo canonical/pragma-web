@@ -28,11 +28,6 @@
   import { QueryChip } from "./index.js";
   import QueryChipRoot from "./QueryChip.svelte";
 
-  /**
-   * One clause as a row of parts that are read together and changed one at a
-   * time. Its host composes the parts, a segment for each settled one and at
-   * most one entry, and hears which one was activated.
-   */
   const { Story } = defineMeta({
     title: "components/QueryChip",
     tags: ["experimental"],

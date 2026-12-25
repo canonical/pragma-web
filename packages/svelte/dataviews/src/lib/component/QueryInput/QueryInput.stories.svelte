@@ -31,12 +31,6 @@
   import { QueryChip } from "../QueryChip/index.js";
   import QueryInput from "./QueryInput.svelte";
 
-  /**
-   * The field a host places where people type text beside a set of
-   * structured values. Its host gives it the chips, the text and the
-   * suggestions, takes its keys, and hears what is typed and chosen: most
-   * stories show it hosted by the query bar.
-   */
   const { Story } = defineMeta({
     title: "components/QueryInput",
     tags: ["experimental"],

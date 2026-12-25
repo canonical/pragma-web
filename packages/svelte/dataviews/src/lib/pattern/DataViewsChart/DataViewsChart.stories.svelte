@@ -25,12 +25,6 @@
     label?: string;
   };
 
-  /**
-   * The chart draws one field's facet: its values as bars, or a number
-   * field's range as a band, with the same numbers in a table. A prototype:
-   * no entry of the package exports it, and its shape may change or it may
-   * be withdrawn.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataChart",
     tags: ["experimental"],

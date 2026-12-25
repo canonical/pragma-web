@@ -8,11 +8,6 @@
   import mixedRecordsCode from "../../../storybook/mixedRecordsCode.js";
   import DataViewsTable from "./DataViewsTable.svelte";
 
-  /**
-   * A collection of records of several types in one table: a field that
-   * applies to some types alone is a dash on the others, read as "Not
-   * applicable", and its heading says which types it applies to.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataTable/Mixed records",
     tags: ["experimental"],

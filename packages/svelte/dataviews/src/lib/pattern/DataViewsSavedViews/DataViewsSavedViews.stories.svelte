@@ -14,10 +14,6 @@
   /** The part's props, and the words the story's root speaks. */
   type StoryArgs = DataViewsSavedViewsProps & StoryWords;
 
-  /**
-   * The saved views read the enclosing root, whose provider was given a
-   * store: a select of the views kept, and the commands over the open one.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/SavedViews",
     tags: ["experimental"],

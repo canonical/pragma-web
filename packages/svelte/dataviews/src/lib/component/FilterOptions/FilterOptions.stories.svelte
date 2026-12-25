@@ -23,11 +23,6 @@
   import FilterOptionsRoot from "./FilterOptions.svelte";
   import { FilterOptions } from "./index.js";
 
-  /**
-   * One filter's values as words, beside its name, for a filter of few
-   * values. Each word is a link where it has an address, so it works before
-   * scripts run; the word that applies is marked current.
-   */
   const { Story } = defineMeta({
     title: "components/FilterOptions",
     tags: ["experimental"],

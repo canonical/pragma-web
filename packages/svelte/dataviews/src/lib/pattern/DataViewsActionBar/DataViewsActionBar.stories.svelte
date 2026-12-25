@@ -12,11 +12,6 @@
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import DataViewsActionBar from "./DataViewsActionBar.svelte";
 
-  /**
-   * The action bar reads the enclosing root. It is drawn only while rows are
-   * selected: their count, the actions placed in it, and a control that
-   * clears the selection.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/ActionBar",
     tags: ["experimental"],

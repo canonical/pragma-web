@@ -11,11 +11,6 @@
   import type { StoryWords } from "../../../storybook/types.js";
   import DataViewsChartWithTable from "./DataViewsChartWithTable.svelte";
 
-  /**
-   * A chart and the table of its records behind one switch: the chart first,
-   * the table a press away. A prototype: no entry of the package exports it,
-   * and its shape may change or it may be withdrawn.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataChartWithTable",
     tags: ["experimental"],

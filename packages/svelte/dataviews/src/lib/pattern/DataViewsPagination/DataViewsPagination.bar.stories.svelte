@@ -29,11 +29,6 @@
     sizes?: readonly number[];
   };
 
-  /**
-   * The pagination bar lets users move between pages of records: the page
-   * size, which rows are on screen out of how many, and the way to every
-   * page the collection can reach.
-   */
   const { Story } = defineMeta({
     title: "subcomponents/PaginationBar",
     tags: ["experimental"],

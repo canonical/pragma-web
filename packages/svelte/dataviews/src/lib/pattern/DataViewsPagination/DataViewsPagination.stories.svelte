@@ -17,12 +17,6 @@
   /** The part's own args: the root gives the provider. */
   type StoryArgs = StoryWords & { sizes?: readonly number[] };
 
-  /**
-   * The pagination reads the enclosing root, or the provider it is given. It
-   * shows the page size, which rows are on screen out of how many, and the
-   * way to every page: a link or a GET form before scripts run, moving the
-   * window in place after.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/Pagination",
     tags: ["experimental"],

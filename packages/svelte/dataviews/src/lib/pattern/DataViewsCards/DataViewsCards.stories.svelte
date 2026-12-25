@@ -26,11 +26,6 @@
     selectable?: boolean;
   };
 
-  /**
-   * The cards draw the records of the page as a list of cards, each headed
-   * and named by its title column. A prototype: no entry of the package
-   * exports it, and its shape may change or it may be withdrawn.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataCards",
     tags: ["experimental"],

@@ -185,12 +185,19 @@
 {#if holder?.listed}<li>{@render chip()}</li>{:else}{@render chip()}{/if}
 
 <!-- @component
-One clause as a row of parts that are read together and changed one at a
-time, such as a field, an operator and a value. Its parts are its children: a
-`QueryChip.Segment` for each settled part, and at most one `QueryChip.Entry`
-for the part being typed. It knows nothing about queries: its host composes
-the parts and hears which one was activated. Inside a chips' list it draws
-itself as one of the list's items.
+A query chip shows one clause as a row of parts that are read together and
+changed one at a time, such as a field, an operator and a value. Its parts
+are its children: a **QueryChip.Segment** for each settled part, and at most
+one **QueryChip.Entry** for the part being typed. Unlike **Chip**, whose
+value is one piece of text and whose action is filtering or dismissal, each
+part of a query chip can be chosen and changed on its own. It serves the
+clauses of a query bar, the conditions of a saved view and the matchers of a
+rule. It knows nothing about queries: its host composes the parts and hears
+which one was activated. Inside a chips' list it draws itself as one of the
+list's items.
+
+It is private to the package: the query bar draws it, and no entry exports
+it.
 
 @throws Where an interactive chip stands outside a roving toolbar, or has no
 `id` or `label`, and where its first segment cannot be activated while

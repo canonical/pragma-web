@@ -19,10 +19,6 @@
   import ServerBackedMachines from "../../storybook/sources/ServerBackedMachines.svelte";
   import type { StoryWords } from "../../storybook/types.js";
 
-  /**
-   * A REST endpoint through TanStack Query: every search, filter, ordering and
-   * page is a request the endpoint answers, one page at a time.
-   */
   const { Story } = defineMeta({
     title: "Documentation/Data sources/REST API",
     tags: ["experimental"],

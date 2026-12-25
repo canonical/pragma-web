@@ -27,10 +27,14 @@
 {#if count > 0}<fieldset {...rest} aria-label={label ?? root.messages.actionBar} class={["ds data-table-action-bar contrasted", className]} {@attach returnFocus()}>{#if indicator === undefined}<span role="status" class="indicator">{root.messages.rowsSelected({ count, noun })}</span>{:else if indicator !== null}{@render indicator()}{/if}{@render children?.()}<Tooltip message={clearSelection}>{#snippet children(id)}<IconButton type="button" importance="tertiary" icon="close" class="deselect" aria-label={clearSelection} aria-describedby={id} onclick={() => selection.clear()} />{/snippet}</Tooltip></fieldset>{/if}
 
 <!-- @component
-The action bar: how many rows are selected, the actions over them, and a
-control that clears the selection. It is drawn only while rows are selected.
-When it leaves with the focus inside it, the focus returns to where it came
-from. The rest of the props reach its `fieldset`.
+When one or more records are selected, the action bar appears at the bottom
+of the view, with the bulk actions defined for that view and a deselect
+button on the far right. It also shows the number of selected items, such as
+"5 items selected". Use it to delete, export or tag several records at once.
+
+It reads the root's selection across pages, and is drawn only while something
+is selected. When it leaves with the focus inside it, the focus returns to
+where it came from. The rest of the props reach its `fieldset`.
 
 `import { DataViewsActionBar } from "@canonical/dataviews-svelte";`
 

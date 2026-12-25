@@ -37,11 +37,6 @@
   import { createColumns } from "../../columns/index.js";
   import DataViewsFilters from "./DataViewsFilters.svelte";
 
-  /**
-   * The filters read the enclosing root: one control per field and operator
-   * the source can filter by. A GET form before scripts run, each edit
-   * applied after.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/Filters",
     tags: ["experimental"],

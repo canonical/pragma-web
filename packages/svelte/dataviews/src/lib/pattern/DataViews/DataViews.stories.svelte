@@ -15,12 +15,6 @@
   import { DataViewsTable } from "../DataViewsTable/index.js";
   import DataViews from "./DataViews.svelte";
 
-  /**
-   * DataViews presents one collection of records with search, filters,
-   * sorting, pagination and saved views around a renderer, such as a table.
-   * Every part reads and edits the same view. The root puts the provider in
-   * their reach, and says their outcomes through one polite live region.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews",
     tags: ["experimental"],

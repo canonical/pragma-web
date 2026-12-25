@@ -25,10 +25,6 @@
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import FilterButton from "./FilterButton.svelte";
 
-  /**
-   * A button that opens the controls of one filter, and shows whether that
-   * filter applies and how many values it holds.
-   */
   const { Story } = defineMeta({
     title: "components/FilterButton",
     tags: ["experimental"],

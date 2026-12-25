@@ -41,12 +41,6 @@
     tableProps?: { style?: string };
   };
 
-  /**
-   * The data table presents structured data in rows and columns, with sorting,
-   * row selection and column management. Use it for machine inventories, user
-   * lists and job histories, where users compare records attribute by
-   * attribute.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Renderers/DataTable",
     tags: ["experimental"],

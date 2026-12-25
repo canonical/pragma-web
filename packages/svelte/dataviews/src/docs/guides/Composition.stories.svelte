@@ -12,10 +12,6 @@
   import spellPublicImports from "../../storybook/spellPublicImports.js";
   import type { StoryWords } from "../../storybook/types.js";
 
-  /**
-   * One provider, and every part reading it: none of them takes a copy of the
-   * query, the window or the selection.
-   */
   const { Story } = defineMeta({
     title: "Documentation/Guides/Composition",
     tags: ["experimental"],

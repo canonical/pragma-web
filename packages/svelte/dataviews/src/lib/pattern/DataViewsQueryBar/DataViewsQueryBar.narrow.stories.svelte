@@ -17,11 +17,6 @@
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import DataViewsQueryBar from "./DataViewsQueryBar.svelte";
 
-  /**
-   * Below a container width of 37.5rem the chips give way to the search-only
-   * entry and a summary button, which opens the sheet: the applied chips,
-   * "Add filter" and the filters form.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/QueryBar/Narrow",
     tags: ["experimental"],

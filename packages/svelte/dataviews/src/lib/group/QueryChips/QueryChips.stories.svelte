@@ -17,10 +17,6 @@
   /** The names a list may take: its own chips are drawn by the story. */
   type StoryArgs = { label?: string; "aria-labelledby"?: string };
 
-  /**
-   * The set of clauses that narrow a collection, each shown as one query
-   * chip, in a wrapping row with one accessible name.
-   */
   const { Story } = defineMeta({
     title: "groups/QueryChips",
     tags: ["experimental"],

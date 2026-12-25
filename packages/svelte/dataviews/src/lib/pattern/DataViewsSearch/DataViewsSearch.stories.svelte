@@ -8,10 +8,6 @@
   import showConsumerCode from "../../../storybook/showConsumerCode.js";
   import DataViewsSearch from "./DataViewsSearch.svelte";
 
-  /**
-   * The search reads the enclosing root. Each edit applies as it is typed;
-   * before scripts run it is a GET form, where an address can say a search.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/Search",
     tags: ["experimental"],

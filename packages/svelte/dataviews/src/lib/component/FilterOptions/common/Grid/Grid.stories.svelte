@@ -8,10 +8,6 @@
   import { FilterOptions } from "../../index.js";
   import Grid from "./Grid.svelte";
 
-  /**
-   * Several filters, one per line: each filter's name in a fixed column, its
-   * words beside it.
-   */
   const { Story } = defineMeta({
     title: "components/FilterOptions/Grid",
     tags: ["experimental"],

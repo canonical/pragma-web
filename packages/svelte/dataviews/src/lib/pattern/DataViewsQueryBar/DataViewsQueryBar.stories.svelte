@@ -20,11 +20,6 @@
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import DataViewsQueryBar from "./DataViewsQueryBar.svelte";
 
-  /**
-   * The query bar reads the enclosing root: the search and the filters as one
-   * line of editable clauses. Focus the field to see the fields; type to
-   * narrow them, and Enter or a press to start a clause.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/QueryBar",
     tags: ["experimental"],

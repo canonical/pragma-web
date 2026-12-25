@@ -17,11 +17,6 @@
   import ServerDrawing from "../../../storybook/ServerDrawing.svelte";
   import DataViewsQueryBar from "./DataViewsQueryBar.svelte";
 
-  /**
-   * Quick filters stand beside the field: a field's values as words, or a
-   * filter button opening a panel. The chips and the quick filters show one
-   * query.
-   */
   const { Story } = defineMeta({
     title: "patterns/DataViews/Controls/QueryBar/Quick filters",
     tags: ["experimental"],
