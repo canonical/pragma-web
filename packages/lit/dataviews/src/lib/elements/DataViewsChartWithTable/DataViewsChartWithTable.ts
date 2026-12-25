@@ -30,7 +30,8 @@ import type { DataViewsChartWithTableProps } from "./types.js";
  * alone, with no choice to make. Over a provider of its own the part is the
  * root of the three: one provider, one set of words and one live region.
  *
- * No entry of the package exports it: a story or a test imports it from
+ * A prototype: no entry of the package exports it, and it may change or be
+ * withdrawn. A story or a test imports it from
  * `src/lib/elements/DataViewsChartWithTable`.
  *
  * @experimental A prototype that no entry of the package exports: its shape
@@ -42,12 +43,26 @@ export default class DataViewsChartWithTable
 {
   static override readonly styles = [LAYERS, ANNOUNCER, unsafeCSS(hostSheet)];
 
+  /**
+   * The chart's own properties, less the provider and the words, which it takes
+   * from here. Undefined until the page has them: the part waits, and leaves a
+   * server's markup as it is. Property only.
+   */
   @property({ attribute: false })
   chartProps: DataViewsChartWithTableProps["chartProps"];
 
+  /**
+   * The table's own properties, less the provider and the words, which it takes
+   * from here, and the `id` its settings are kept under, where it has settings.
+   * Undefined until the page has them, as `chartProps`. Property only.
+   */
   @property({ attribute: false })
   tableProps: DataViewsChartWithTableProps["tableProps"];
 
+  /**
+   * The switch's accessible name, and its choice's; the messages' `renderer`
+   * when left out. Attribute `label`.
+   */
   @property()
   label: string | undefined;
 

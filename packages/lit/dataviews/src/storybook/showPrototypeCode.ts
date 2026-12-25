@@ -8,7 +8,7 @@ type Prototype =
   | "RendererSwitch";
 
 /** The line of a page's code that the prototypes' imports stand before. */
-const AFTER_THE_ENTRIES = `import { html } from "lit";`;
+const AFTER_THE_ENTRIES = `import { html`;
 
 /**
  * Spell the consumer code of a story that places a prototype: as `showCode`

@@ -20,6 +20,7 @@ import {
   type StoryWords,
   showCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import type { ProvidedProps } from "../../types.js";
 import "../DataViewsTable/index.js";
@@ -42,6 +43,7 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     provider: { control: false },
+    ...withoutControls("labels"),
   },
 } satisfies Meta<StoryPaginationProps & ProvidedProps>;
 
@@ -229,10 +231,11 @@ export const RealDestinations: Story = {
   name: "Real destinations",
   parameters: showCode({
     elements: ELEMENTS,
-    declarations: `// \`platform\` is the application's router, as \`createWindowNavigation\` takes it.
-${columnsCode}`,
-    provider: `source: createArraySource({ rows: machines, collection: machineCollection }),
-  navigation: createWindowNavigation({ platform }),`,
+    core: ["createWindowNavigation"],
+    // The application's router, as `createWindowNavigation` takes it.
+    imports: ['import { platform } from "./router.js";'],
+    declarations: columnsCode,
+    navigation: "createWindowNavigation({ platform })",
     query: "page=1&size=5",
     render: pageCode,
   }),

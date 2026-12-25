@@ -4,6 +4,7 @@ import {
   type BarStoryArgs,
   PANEL_SIZE,
   renderBarMachines,
+  showBarCode,
 } from "../../../storybook/bar/index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
@@ -49,6 +50,23 @@ export const QuickFilters: Story = {
       "owner",
     ],
   },
+  parameters: showBarCode({
+    names: ["type DataViewsQueryBarProps"],
+    core: ["createWindowNavigation"],
+    navigation: "createWindowNavigation()",
+    facets: ["status", "tags", "pool"],
+    declarations: `// These machines' collection has a pool too: a choice of twelve.
+const quickFilters: DataViewsQueryBarProps["quickFilters"] = [
+  "status",
+  { field: "tags", arrangement: "words" },
+  "pool",
+  "memory",
+  "owner",
+];`,
+    bar: `<ds-data-views-query-bar
+  .quickFilters=\${quickFilters}
+></ds-data-views-query-bar>`,
+  }),
   render: (args) =>
     renderBarMachines(args, { withPools: true, withHistory: true }),
   play: async ({ canvasElement }) => {
@@ -71,6 +89,16 @@ export const QuickFilters: Story = {
  */
 export const Exclusion: Story = {
   args: { quickFilters: [{ field: "status", arrangement: "button" }] },
+  parameters: showBarCode({
+    names: ["type DataViewsQueryBarProps"],
+    query: "status__isNone=broken&status__isNone=ready",
+    declarations: `const quickFilters: DataViewsQueryBarProps["quickFilters"] = [
+  { field: "status", arrangement: "button" },
+];`,
+    bar: `<ds-data-views-query-bar
+  .quickFilters=\${quickFilters}
+></ds-data-views-query-bar>`,
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: "status__isNone=broken&status__isNone=ready",
@@ -94,6 +122,13 @@ export const Exclusion: Story = {
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
   args: { quickFilters: ["status", "tags", "owner"] },
+  parameters: showBarCode({
+    request: "/machines?status=deployed&memory__gte=8192&q=web",
+    bar: `<ds-data-views-query-bar
+  .quickFilters=\${["status", "tags", "owner"]}
+></ds-data-views-query-bar>`,
+    withTable: false,
+  }),
   loaders: [
     loadServerPage(
       serverPages,
@@ -125,6 +160,13 @@ export const NoJavaScriptHref: Story = {
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
   args: { quickFilters: ["status", "tags"] },
+  parameters: showBarCode({
+    query: "status=deployed&q=web",
+    bar: `<ds-data-views-query-bar
+  .quickFilters=\${["status", "tags"]}
+></ds-data-views-query-bar>`,
+    withTable: false,
+  }),
   loaders: [
     loadServerPage(
       serverPages,

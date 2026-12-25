@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import type { ArgTypes, Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, type TemplateResult } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -7,9 +7,11 @@ import {
 } from "../../../../storybook/blocks/index.js";
 import { withRightToLeft } from "../../../../storybook/decorators/index.js";
 import {
+  describeOption,
   findFramedPage,
   queryDeep,
   renderWithoutScripts,
+  showBlockCode,
 } from "../../../../storybook/index.js";
 import renderButton from "../../../common/templates/renderButton.js";
 import renderFlag from "../../../common/templates/renderFlag.js";
@@ -17,13 +19,75 @@ import serverBlocks from "./blocks.server.ts?server";
 import renderFilterButton from "./renderFilterButton.js";
 import type { Condition } from "./types.js";
 
+/** What the block is: a function has no docs data of its own to read. */
+const INTRODUCTION = `A filter button opens the controls of one filter and shows whether that filter applies, and how many values it holds. Unlike a dropdown button, its purpose is filtering, and it carries an applied state. Unlike a chip, it opens a filter's controls rather than standing for an applied value. It serves the few filters people use most beside a search or a query bar, such as status, tags or pool.
+
+The panel is a native popover, so it opens before scripts run.
+
+Private: \`ds-data-views-query-bar\` draws it from the template function \`renderFilterButton\`, and no entry of the package exports it. Its options below are what the bar gives it.`;
+
+/** The button's options, with no control: one story states some as its args. */
+const OPTIONS = {
+  id: describeOption(
+    "string",
+    "The panel's id, its own in its shadow root; the button's is spelled from it.",
+    { required: true },
+  ),
+  label: describeOption("string", "The filter's name.", { required: true }),
+  condition: describeOption(
+    '"inclusion" | "exclusion" | "match" | "range" | "presence"',
+    "The condition of the applied clause. While the filter applies, the button shows its mark before the count.",
+  ),
+  applied: describeOption(
+    "number",
+    "How many values the filter applies; 0 means none.",
+    { initial: "0" },
+  ),
+  appliedLabel: describeOption(
+    "string",
+    `The words for the count in the button's name, such as "2 applied" or "none of 2", from the host's messages. Needed while \`applied\` is above 0.`,
+  ),
+  content: describeOption(
+    "unknown",
+    "The panel's content, as a template draws it: a checkbox list, or any control.",
+    { required: true },
+  ),
+  isOpen: describeOption(
+    "boolean",
+    "Whether the panel shows, as its host last heard from `onToggle`.",
+    { initial: "false" },
+  ),
+  onToggle: describeOption(
+    "(open: boolean) => void",
+    "Called with whether the panel shows, however it opens or closes: Escape, a click outside or the button.",
+  ),
+  panelControl: describeOption(
+    "string",
+    "The id a host that moves focus knows the panel by, which the panel carries as `data-control`.",
+  ),
+  disabled: describeOption(
+    "boolean",
+    "The button's disabled face: the panel does not open.",
+    { initial: "false" },
+  ),
+  scripted: describeOption(
+    "boolean",
+    "Whether scripts run the host: false where a server draws it, and in the drawing that takes over its page.",
+    { required: true },
+  ),
+} satisfies Required<ArgTypes<Parameters<typeof renderFilterButton>[0]>>;
+
 const meta = {
   title: "components/FilterButton",
   tags: ["experimental"],
+  argTypes: OPTIONS,
   // The panel is a popover in the top layer, which escapes every container,
   // so each docs preview gets its own frame.
   parameters: {
-    docs: { story: { inline: false, iframeHeight: "360px" } },
+    docs: {
+      description: { component: INTRODUCTION },
+      story: { inline: false, iframeHeight: "360px" },
+    },
   },
 } satisfies Meta;
 
@@ -116,8 +180,45 @@ const renderStatusFilter = (
   });
 };
 
+/** The checkboxes in the panel, as the stories' code spells them. */
+const CHECKBOXES = `const options = html\`\${statuses.map(
+  ({ value, count }) =>
+    html\`<label>
+      <input
+        type="checkbox"
+        name="status"
+        value=\${value}
+        .checked=\${selected.includes(value)}
+        @change=\${() => toggle(value)}
+      />
+      \${value} \${count}
+    </label>\`,
+)}\`;`;
+
+/** The status filter over its checkboxes, as a story's code calls it. */
+const spellStatusFilter = (
+  state = `applied: selected.length,
+  appliedLabel: \`\${selected.length} applied\`,`,
+): string => `renderFilterButton({
+  id: "status",
+  label: "Status",
+  ${state}
+  isOpen,
+  scripted: true,
+  onToggle,
+  content: options,
+})`;
+
+/** What a story of the status filter shows: its checkboxes, then the block. */
+const showStatusFilter = (state?: string): ReturnType<typeof showBlockCode> =>
+  showBlockCode(`// selected and isOpen are what the host keeps for it.
+${CHECKBOXES}
+
+${spellStatusFilter(state)}`);
+
 /** Nothing applies: the tertiary face, with the chevron. */
 export const Default: Story = {
+  parameters: showStatusFilter(),
   render: () => renderBlock((context) => renderStatusFilter(context)),
 };
 
@@ -126,6 +227,8 @@ export const Default: Story = {
  * carries the host's words: "Status, 2 applied".
  */
 export const Applied: Story = {
+  parameters: showStatusFilter(`applied: 2,
+  appliedLabel: "2 applied",`),
   render: () =>
     renderBlock((context) =>
       renderStatusFilter(context, { initial: ["deployed", "ready"] }),
@@ -137,6 +240,11 @@ export const Applied: Story = {
  * for an exclusion clause, whose words say "none of 2".
  */
 export const Conditions: Story = {
+  parameters:
+    showStatusFilter(`// "inclusion", "exclusion", "match", "range" or "presence".
+  condition: "exclusion",
+  applied: 2,
+  appliedLabel: "none of 2",`),
   render: () =>
     renderBlock(
       (context) =>
@@ -157,6 +265,7 @@ export const Conditions: Story = {
 /** The panel stays open while its checkboxes change. */
 export const CheckboxList: Story = {
   name: "Checkbox list",
+  parameters: showStatusFilter(),
   render: () => renderBlock((context) => renderStatusFilter(context)),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -188,6 +297,29 @@ const POOLS: readonly Counted[] = Array.from({ length: 24 }, (_, index) => ({
 /** A long list, with a search field the host adds to narrow it. */
 export const LongList: Story = {
   name: "Long list",
+  parameters:
+    showBlockCode(`// selected, search and isOpen are what the host keeps for it.
+renderFilterButton({
+  id: "pool",
+  label: "Pool",
+  applied: selected.length,
+  appliedLabel: \`\${selected.length} applied\`,
+  isOpen,
+  scripted: true,
+  onToggle,
+  content: html\`<input
+      type="search"
+      aria-label="Search pools"
+      .value=\${search}
+      @input=\${onSearch}
+    />
+    \${pools
+      .filter((pool) => pool.includes(search))
+      .map(
+        (pool) =>
+          html\`<label><input type="checkbox" value=\${pool} /> \${pool}</label>\`,
+      )}\`,
+})`),
   render: () =>
     renderBlock(({ scripted, state, set }) => {
       const selected = readList(state, "pools");
@@ -251,6 +383,16 @@ export const Disabled: StoryObj<DisabledArgs> = {
       options: ["inclusion", "exclusion", "match", "range", "presence"],
     },
   },
+  parameters: showBlockCode(`renderFilterButton({
+  id: "status",
+  label: "Status",
+  disabled: true,
+  condition: "exclusion",
+  applied: 2,
+  appliedLabel: "2 applied",
+  scripted: true,
+  content: "Options",
+})`),
   render: (args) =>
     renderBlock(({ scripted }) =>
       renderFilterButton({
@@ -274,7 +416,15 @@ export const Disabled: StoryObj<DisabledArgs> = {
 
 /** Density comes from the scope. */
 export const Density: Story = {
-  parameters: { baseline: true },
+  parameters: {
+    baseline: true,
+    ...showBlockCode(`${CHECKBOXES}
+
+html\`<div class="dense">
+  \${${spellStatusFilter(`applied: 1,
+  appliedLabel: "1 applied",`).replaceAll("\n", "\n  ")}}
+</div>\``),
+  },
   render: () =>
     renderBlock(
       (context) =>
@@ -295,6 +445,9 @@ export const Density: Story = {
 /** In right-to-left text the mark and the count follow the label. */
 export const RightToLeft: Story = {
   name: "Right to left",
+  parameters: showStatusFilter(`condition: "exclusion",
+  applied: 2,
+  appliedLabel: "none of 2",`),
   decorators: [withRightToLeft],
   render: () =>
     renderBlock((context) =>
@@ -313,6 +466,17 @@ export const RightToLeft: Story = {
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
+  parameters: showBlockCode(`renderFilterButton({
+  id: "status",
+  label: "Status",
+  applied: 1,
+  appliedLabel: "1 applied",
+  scripted: false,
+  content: html\`<form method="get">
+    <label><input type="checkbox" name="status" value="ready" checked /> ready</label>
+    <button type="submit" class="ds button secondary">Apply</button>
+  </form>\`,
+})`),
   render: () =>
     renderWithoutScripts(
       serverBlocks.filterButton ?? "",
@@ -334,6 +498,16 @@ export const WithoutScripts: Story = {
  */
 export const OnToggle: Story = {
   name: "On toggle",
+  parameters: showBlockCode(`html\`\${renderFilterButton({
+    id: "status",
+    label: "Status",
+    isOpen,
+    scripted: true,
+    // Keep what the panel says, and draw again.
+    onToggle,
+    content: "Options",
+  })}
+  <output>\${isOpen ? "open" : "closed"}</output>\``),
   render: () =>
     renderBlock(
       ({ scripted, state, set }) =>
@@ -370,6 +544,24 @@ export const OnToggle: Story = {
  */
 export const PanelRef: Story = {
   name: "Panel ref",
+  parameters:
+    showBlockCode(`// The panel is a native popover of the host's own tree, under the id given.
+const showPanel = (event: Event) =>
+  ((event.currentTarget as Element).getRootNode() as ShadowRoot)
+    .getElementById("status")
+    ?.showPopover();
+
+html\`\${renderFilterButton({
+    id: "status",
+    label: "Status",
+    isOpen,
+    scripted: true,
+    onToggle,
+    content: "Options",
+  })}
+  <button type="button" class="ds button secondary" @click=\${showPanel}>
+    Open the status filter
+  </button>\``),
   render: () =>
     renderBlock(
       ({ scripted, state, set }) =>

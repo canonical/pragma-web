@@ -13,7 +13,7 @@ It is drawn on the design system's contrasted surface (its inner root carries `.
 
 The actions are your own buttons, placed in the slot `actions`. Each runs through the provider when it is pressed, once the provider is given `actions: createActionRunner`: `provider.runAction({ action })` captures the selection as its targets (or the `targets` you name), calls the source's own `runAction`, and removes the targets that succeed from the selection. A failed target stays selected, for review and retry. An action the source did not declare, one addressing nothing, or one addressing more rows than it declared it can take at once, is rejected before anything runs.
 
-What stands in a slot is the page's own markup, styled by the page's sheets: here the design system's Button classes, a destructive action with `destructive`.
+What stands in a slot is the page's own markup, styled by the page's sheets: here the design system's Button classes, and for the destructive action `destructive` and an icon, which the page serves at `/icons`.
 
 ```ts
 import {
@@ -74,15 +74,26 @@ export const page = html`<ds-data-views .provider=${provider}>
   ></ds-data-views-table>
   <ds-data-views-pagination .sizes=${[5, 10]}></ds-data-views-pagination>
   <ds-data-views-action-bar>
-    <button slot="actions" class="ds button tertiary" @click=${run("archive")}>
-      Archive
+    <button
+      type="button"
+      slot="actions"
+      class="ds button tertiary"
+      @click=${run("archive")}
+    >
+      <span class="label">Archive</span>
     </button>
     <button
+      type="button"
       slot="actions"
       class="ds button tertiary destructive"
       @click=${run("delete")}
     >
-      Delete
+      <span class="icon">
+        <svg viewBox="0 0 16 16" class="ds icon" aria-hidden="true">
+          <use href="/icons/delete.svg#delete"></use>
+        </svg>
+      </span>
+      <span class="label">Delete</span>
     </button>
   </ds-data-views-action-bar>
 </ds-data-views>`;

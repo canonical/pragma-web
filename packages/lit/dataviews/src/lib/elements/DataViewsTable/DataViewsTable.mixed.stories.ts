@@ -13,7 +13,7 @@ import { useMemo } from "storybook/preview-api";
 import { expect } from "storybook/test";
 import { createColumns } from "../../../index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
-import { queryDeep } from "../../../storybook/index.js";
+import { queryDeep, withoutControls } from "../../../storybook/index.js";
 import "./index.js";
 import type { DataViewsTableProps } from "./types.js";
 
@@ -25,7 +25,29 @@ const meta = {
   component: "ds-data-views-table",
   tags: ["experimental"],
   decorators: [withAppScope],
-} satisfies Meta<StoryArgs>;
+  // The story supplies everything but the name itself, over records of its own:
+  // the rest stays in the reference, and none of it is a value a control can
+  // edit.
+  argTypes: {
+    label: { control: "text", type: { name: "string", required: true } },
+    ...withoutControls(
+      "provider",
+      "getRowLabel",
+      "renderStatus",
+      "virtualization",
+      "selectable",
+      "settings",
+      "messages",
+      "labels",
+      "id",
+      "table-part",
+    ),
+    columns: {
+      control: false,
+      type: { name: "other", value: "DeclaredColumns", required: true },
+    },
+  },
+} satisfies Meta<DataViewsTableProps>;
 
 export default meta;
 type Story = StoryObj<StoryArgs>;

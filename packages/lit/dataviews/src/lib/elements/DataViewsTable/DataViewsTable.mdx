@@ -123,7 +123,7 @@ To open on an order, issue it once the provider is built, before anything observ
 
 ## Pagination
 
-Place the pagination beside the table, over the same provider. It sits beneath the rows and sticks to the bottom of whatever scrolls the two.
+Place the pagination beside the table, over the same provider. It sits beneath the rows and sticks to the bottom of whatever scrolls the two. A control focused in the table stops clear of it; for a taller sticky bar of your own, set `--data-table-focus-clearance` on the table's part, `ds-data-views-table::part(table)`, to the bar's height.
 
 ```ts
 import "@canonical/dataviews-lit/DataViewsPagination";
@@ -147,7 +147,7 @@ export const page = html`<ds-data-views-table
 `selectable` adds a leading 32px column of the design system's checkboxes, backed by the provider's selection; the column's width is the stylesheet's, and the data columns share what it leaves. Name each record with `getRowLabel`, so a checkbox says which machine it selects rather than which position it holds. An element knows no record type, so annotate the function's parameter: a wrong one is not refused, and reads undefined. The header checkbox acts on the rows the reader can see, and leaves a selection made on another page alone.
 
 ```ts
-import { type Machine, machineCollection } from "./machines.js";
+import type { Machine } from "./machines.js";
 
 const nameMachine = (machine: Machine) => machine.name;
 

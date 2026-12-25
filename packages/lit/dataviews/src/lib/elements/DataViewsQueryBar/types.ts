@@ -10,16 +10,20 @@ import type {
  * name may change or move.
  */
 export type DataViewsQueryBarProps = {
-  /** Its name; the messages' `queryBar` by default. Attribute `label`. */
+  /**
+   * The field's name; the messages' `queryBar` by default. Attribute `label`.
+   */
   label?: string | undefined;
   /**
-   * The fields shown as quick filters beside the bar, in order. A name the
-   * collection lacks throws when it draws. Property only.
+   * The fields shown as quick filters beside the field, in order. A name takes
+   * the arrangement its field suits; an entry with an `arrangement` takes that
+   * one. A name the collection lacks throws when it draws. Property only.
    */
   quickFilters?: QuickFiltersConfig["fields"] | undefined;
   /**
-   * Named values per field, offered first and resolved when committed. A name
-   * the collection lacks throws when it draws. Property only.
+   * Named values for each field, offered first among its value options and
+   * resolved when committed. A name the collection lacks throws when it draws.
+   * Property only.
    */
   presets?: QueryBarConfig["presets"] | undefined;
 };

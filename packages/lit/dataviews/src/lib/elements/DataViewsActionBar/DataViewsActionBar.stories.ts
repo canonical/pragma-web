@@ -16,6 +16,8 @@ import {
   type StoryWords,
   showCode,
   useStoryProvider,
+  withoutControls,
+  withoutRows,
 } from "../../../storybook/index.js";
 import "../DataViews/index.js";
 import "../DataViewsPagination/index.js";
@@ -34,7 +36,9 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     hideCount: { control: "boolean" },
-    messages: { control: false },
+    // The page's own markup, which no control can write.
+    ...withoutControls("actions-slot", "indicator-slot"),
+    ...withoutRows("hide-count"),
   },
   // The deselect's tooltip stands over the page, so docs preview each story
   // in its own frame.
@@ -203,6 +207,7 @@ const spellActionsCode = ({
 } = {}) =>
   showCode({
     names: indicator ? ["createColumns", "observe"] : ["createColumns"],
+    core: ["createActionRunner"],
     elements: [
       "DataViews",
       "DataViewsActionBar",
@@ -233,11 +238,26 @@ const spellActionsCode = ({
   ></ds-data-views-table>
   <ds-data-views-pagination .sizes=\${[5, 10]}></ds-data-views-pagination>
   <ds-data-views-action-bar>${indicator ? indicatorCode : ""}
-    <button slot="actions" class="ds button tertiary" @click=\${run("archive")}>
-      Archive
+    <button
+      type="button"
+      slot="actions"
+      class="ds button tertiary"
+      @click=\${run("archive")}
+    >
+      <span class="label">Archive</span>
     </button>
-    <button slot="actions" class="ds button tertiary destructive" @click=\${run("delete")}>
-      Delete
+    <button
+      type="button"
+      slot="actions"
+      class="ds button tertiary destructive"
+      @click=\${run("delete")}
+    >
+      <span class="icon">
+        <svg viewBox="0 0 16 16" class="ds icon" aria-hidden="true">
+          <use href="/icons/delete.svg#delete"></use>
+        </svg>
+      </span>
+      <span class="label">Delete</span>
     </button>
   </ds-data-views-action-bar>
 </ds-data-views>`,

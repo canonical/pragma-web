@@ -15,17 +15,17 @@ import type { ProvidedProps, Renderable } from "../../types.js";
  */
 export type DataViewsCardsProps = ProvidedProps & {
   /**
-   * The list `createColumns` returned, itself and no copy of it: what each
-   * card shows, in order. The column `titleColumn` names heads the card; the
-   * rest are listed beneath it, each under its heading. Undefined until the
-   * page has them: the cards wait, and leave a server's markup as it is.
-   * Property only.
+   * What each card shows, in order: the list `createColumns` returned, itself
+   * and no copy of it. The column `titleColumn` names heads the card; the rest
+   * are listed beneath it, each under its heading. Undefined until the page has
+   * them: the cards wait, and leave a server's markup as it is. Property only.
    */
   columns: DeclaredColumns<never> | undefined;
   /**
-   * The id of the column that heads each card and names it. The element's own
-   * `title` is the platform's tooltip, so the column is named by another
-   * property. Attribute `title-column`.
+   * The id of the column that heads each card and names it: the card, and its
+   * checkbox, are named for this column's value. The element's own `title` is
+   * the platform's tooltip, so the column is named by another property.
+   * Attribute `title-column`.
    */
   titleColumn: string;
   /**
@@ -34,14 +34,14 @@ export type DataViewsCardsProps = ProvidedProps & {
    */
   label: string;
   /**
-   * Draws a checkbox on each card, and one that selects every card on the
-   * page, over the provider's selection. Attribute `selectable`, reflected.
+   * Draws a checkbox on each card, and one that selects every card on the page,
+   * over the provider's selection. Attribute `selectable`, reflected.
    */
   selectable?: boolean;
   /**
    * Names a record's card and checkbox, over its title's text; a blank name
-   * counts as none. An element knows no record type, so annotate the
-   * parameter. Property only.
+   * counts as none. Compared by identity, so define it once. An element knows
+   * no record type, so annotate the parameter. Property only.
    */
   getRowLabel?: ((record: never, rowId: string) => string) | undefined;
   /** What a status says, in place of its message. Property only. */

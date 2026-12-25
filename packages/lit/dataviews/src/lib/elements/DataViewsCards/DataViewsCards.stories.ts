@@ -21,6 +21,8 @@ import {
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
+  withoutControls,
+  withoutRows,
 } from "../../../storybook/index.js";
 import {
   createExampleHandlers,
@@ -53,21 +55,20 @@ const meta = {
   // Each story supplies its own provider, columns and callbacks: they stay in the
   // reference, but none of them is a value a control can edit.
   argTypes: {
-    label: { control: "text" },
-    titleColumn: { control: "text" },
+    label: { control: "text", type: { name: "string", required: true } },
+    titleColumn: { control: "text", type: { name: "string", required: true } },
     selectable: { control: "boolean" },
     provider: { control: false },
-    columns: { control: false },
+    columns: {
+      control: false,
+      type: { name: "other", value: "DeclaredColumns", required: true },
+    },
     getRowLabel: { control: false },
     renderStatus: { control: false },
+    ...withoutControls("labels"),
+    ...withoutRows("title-column"),
   },
   parameters: {
-    docs: {
-      description: {
-        component:
-          "A prototype, experimental: no entry of the package exports `ds-data-views-cards`, and it may change or be withdrawn. A story imports it from its folder.",
-      },
-    },
     // The endpoint the REST backed story reaches, held by every story, since
     // the docs page draws them all together. Each answer waits a moment, so
     // the pending state is seen before it. The Storybook MSW addon installs
@@ -101,6 +102,24 @@ const columnsCode = `const columns = createColumns({
   ],
 });`;
 
+/** The cards over a provider of their own, as a story's code draws them. */
+const cardsCode = `<ds-data-views-cards
+  .provider=\${provider}
+  .columns=\${columns}
+  title-column="name"
+  label="Machines"
+></ds-data-views-cards>`;
+
+/** The code of the cards in one state of their source, which a note names. */
+const showStateCode = (note: string): ReturnType<typeof showPrototypeCode> =>
+  showPrototypeCode(["DataViewsCards"], {
+    elements: [],
+    declarations: `${columnsCode}
+
+// ${note}`,
+    render: cardsCode,
+  });
+
 /** The cards over a provider bound to the story's own source. */
 const renderOver =
   (
@@ -126,12 +145,7 @@ export const Default: Story = {
   parameters: showPrototypeCode(["DataViewsCards"], {
     elements: [],
     declarations: columnsCode,
-    render: `<ds-data-views-cards
-  .provider=\${provider}
-  .columns=\${columns}
-  title-column="name"
-  label="Machines"
-></ds-data-views-cards>`,
+    render: cardsCode,
   }),
   render: renderOver(),
   play: async ({ canvasElement }) => {
@@ -153,7 +167,7 @@ export const Selectable: Story = {
     declarations: `${columnsCode}
 
 // An element knows no record type: the parameter is annotated here.
-const nameMachine = (machine: { name: string }) => machine.name;`,
+const nameMachine = (machine: Machine) => machine.name;`,
     render: `<ds-data-views-cards
   .provider=\${provider}
   .columns=\${columns}
@@ -215,12 +229,7 @@ export const CustomCell: Story = {
     { field: "cores", header: "Cores" },
   ],
 });`,
-    render: `<ds-data-views-cards
-  .provider=\${provider}
-  .columns=\${columns}
-  title-column="name"
-  label="Machines"
-></ds-data-views-cards>`,
+    render: cardsCode,
   }),
   render: renderOver(undefined, customColumns),
   play: async ({ canvasElement }) => {
@@ -234,6 +243,9 @@ export const CustomCell: Story = {
 
 /** Loading: the source has not answered, so the cards say so and draw none. */
 export const Loading: Story = {
+  parameters: showStateCode(
+    "Shown while the source has not answered its first request.",
+  ),
   render: renderOver({ source: createPendingSource }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -243,6 +255,9 @@ export const Loading: Story = {
 
 /** Failed: the request failed, and the cards say why, politely. */
 export const Failed: Story = {
+  parameters: showStateCode(
+    "Shown once the source has failed its first request.",
+  ),
   render: renderOver({ source: createFailingSource }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -255,6 +270,9 @@ export const Failed: Story = {
 /** No data: the collection is empty, which the cards say rather than draw nothing. */
 export const NoData: Story = {
   name: "No data",
+  parameters: showStateCode(
+    "Shown once the source has answered with no records.",
+  ),
   render: renderOver({ source: createEmptySource }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -419,6 +437,24 @@ const renderers = [
  */
 export const RestBacked: Story = {
   name: "REST backed",
+  parameters: showPrototypeCode(["DataViewsCards"], {
+    imports: [
+      "// The REST source, built as Documentation / Data sources / REST API shows.",
+      'import { source } from "./source.js";',
+    ],
+    elements: ["DataViews", "DataViewsPagination"],
+    declarations: columnsCode,
+    provider: "source,",
+    query: "page=1&size=5",
+    render: `<ds-data-views .provider=\${provider}>
+  <ds-data-views-cards
+    .columns=\${columns}
+    title-column="name"
+    label="Machines"
+  ></ds-data-views-cards>
+  <ds-data-views-pagination .sizes=\${[5, 10]}></ds-data-views-pagination>
+</ds-data-views>`,
+  }),
   decorators: [
     withMachineRoot({
       source: () => createRestStorySource("live"),

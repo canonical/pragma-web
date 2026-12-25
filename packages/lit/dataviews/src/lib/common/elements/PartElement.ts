@@ -20,12 +20,29 @@ export default class PartElement
   extends RootedElement
   implements ProvidedProps
 {
+  /**
+   * Made by `createDataViewsProvider`, over any collection: anything else
+   * throws when it draws. It wins over the enclosing root's; left undefined,
+   * the root's is read. Property only.
+   */
   @property({ attribute: false })
   provider: AnyDataViewsProvider | undefined;
 
+  /**
+   * The words the part says: any of them, over the English record. Read only
+   * with `provider`: given without one they are ignored, and the part says so
+   * once. Hold the record at module scope: one written inline is new at every
+   * drawing, and draws the part again. Property only.
+   */
   @property({ attribute: false })
   messages: Partial<DataViewsMessages> | undefined;
 
+  /**
+   * The names of the collection's data, in the reader's language: the records'
+   * noun, each field's label and each option's. Read only with `provider`, as
+   * `messages`. An element knows no collection, so a field it lacks is not
+   * refused here: annotate the object with `DataViewsLabels`. Property only.
+   */
   @property({ attribute: false })
   labels: DataViewsLabels | undefined;
 

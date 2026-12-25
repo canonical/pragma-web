@@ -25,7 +25,6 @@ const meta = {
   component: "ds-data-table-settings-menu",
   tags: ["experimental"],
   decorators: [withAppScope],
-  argTypes: { messages: { control: false } },
   // The menu is a top-layer popover, so docs preview each story in its own
   // frame, tall enough for the open menu.
   parameters: { docs: { story: { inline: false, iframeHeight: "440px" } } },

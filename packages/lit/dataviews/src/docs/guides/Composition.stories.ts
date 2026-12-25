@@ -30,6 +30,7 @@ import {
   showCode,
   useStoryProvider,
   useStoryViewStore,
+  withoutControls,
 } from "../../storybook/index.js";
 import StartOver from "./common/StartOver.js";
 
@@ -39,7 +40,11 @@ const meta = {
   component: "ds-data-views",
   decorators: [withAppScope],
   argTypes: {
-    provider: { control: false },
+    provider: {
+      control: false,
+      type: { name: "other", value: "DataViewsProvider", required: true },
+    },
+    ...withoutControls("labels", "default-slot"),
   },
 } satisfies Meta<DataViewsProps>;
 
@@ -290,6 +295,50 @@ export const QueryInTheUrl: Story = {
  */
 export const StartingOver: Story = {
   name: "Start over",
+  parameters: showCode({
+    names: ["createColumns", "DataViewsController", "DataViewsResetController"],
+    core: ["createWindowNavigation"],
+    lit: ["LitElement"],
+    imports: ['import { platform } from "./router.js";'],
+    elements: PARTS,
+    declarations: `${columnsCode}
+
+${nameMachineCode}
+
+// A button that keeps its place, and the focus on it, while there is nothing
+// to reset.
+class StartOver extends LitElement {
+  private readonly dataViews = new DataViewsController(this, machineCollection);
+  private readonly whole = new DataViewsResetController(
+    this,
+    () => this.dataViews.scope?.store,
+  );
+
+  // In the page's own tree, so the page's styles reach its button.
+  protected override createRenderRoot(): HTMLElement {
+    return this;
+  }
+
+  protected override render() {
+    const { resettable, reset } = this.whole;
+    return html\`<button
+      type="button"
+      aria-disabled=\${String(!resettable)}
+      @click=\${resettable ? reset : undefined}
+    >
+      Start over
+    </button>\`;
+  }
+}
+
+customElements.define("app-start-over", StartOver);`,
+    provider: DEFAULT_SOURCE,
+    query: "page=1&size=5",
+    render: `<ds-data-views .provider=\${provider}>
+  <app-start-over></app-start-over>
+${partsCode}
+</ds-data-views>`,
+  }),
   render: renderArrivedAt(
     "status=failed&page=1&size=5",
     (_navigation, provider) =>

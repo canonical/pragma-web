@@ -5,6 +5,7 @@ import {
   NARROW_QUERY,
   PHONE_SIZE,
   renderBarMachines,
+  showBarCode,
 } from "../../../storybook/bar/index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
@@ -39,6 +40,7 @@ type Story = StoryObj<BarStoryArgs>;
  * stands at a phone's width.
  */
 export const Narrow: Story = {
+  parameters: showBarCode({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   render: (args) =>
     renderBarMachines(args, { query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   play: async ({ canvasElement }) => {
@@ -56,6 +58,7 @@ export const Narrow: Story = {
  */
 export const SheetOpen: Story = {
   name: "The sheet open",
+  parameters: showBarCode({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   render: (args) =>
     renderBarMachines(args, { query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   play: async ({ canvasElement }) => {
@@ -84,6 +87,15 @@ export const SheetOpen: Story = {
  */
 export const RowsSelected: Story = {
   name: "Rows selected",
+  parameters: showBarCode({
+    query: NARROW_QUERY,
+    inlineSize: PHONE_SIZE,
+    prepare: `provider.store.selection.add(["bm-01", "bm-02"]);`,
+    above: `<ds-data-views-action-bar>
+  <button slot="actions" type="button">Tag</button>
+</ds-data-views-action-bar>`,
+    selectable: true,
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: NARROW_QUERY,
@@ -108,6 +120,11 @@ export const RowsSelected: Story = {
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
+  parameters: showBarCode({
+    request: `/machines?${NARROW_QUERY}&q=web`,
+    inlineSize: "22.5rem",
+    withTable: false,
+  }),
   loaders: [
     loadServerPage(
       serverPages,

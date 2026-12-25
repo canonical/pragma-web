@@ -5,7 +5,7 @@ import * as Stories from "./DataTableSettingsMenu.stories";
 
 # ds-data-table-settings-menu recipes
 
-`ds-data-table-settings-menu` is a table's column settings: each column's visibility and place, and a reset. The page never writes the tag. A table with the `settings` attribute draws it in the cell that ends its header, and the page imports the menu's entry: until then the cell stays empty, and it fills as the entry is loaded. A table with settings needs an `id`. The menu takes no property: its words are the table's.
+`ds-data-table-settings-menu` is a table's column settings: each column's visibility and place, and a reset. The page never writes the tag. A table with the `settings` attribute draws it in the cell that ends its header, and the page imports the menu's entry: until then the cell stays empty, and it fills as the entry is loaded. A table with settings needs an `id`. The menu takes no property, no list of columns and no words: the columns and the words are the table's. The page cannot give its button a class, an id or a style either: the button is drawn in the menu's shadow root, inside the table's.
 
 Anywhere but in a table with settings it draws nothing and says so once in the console; on a server it throws.
 

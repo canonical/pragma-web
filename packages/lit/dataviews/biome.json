@@ -5,6 +5,7 @@
       "src",
       "testing",
       ".storybook",
+      "scripts",
       "*.json",
       "css.d.ts",
       "vite.config.ts",

@@ -17,6 +17,7 @@ import {
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import { readPaginationSummary } from "../../../storybook/machines/index.js";
 import "../DataViewsFilters/index.js";
@@ -35,17 +36,16 @@ const meta = {
   argTypes: {
     label: { control: "text" },
     provider: { control: false },
-    chartProps: { control: false },
-    tableProps: { control: false },
-    messages: { control: false },
-  },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "A prototype, experimental: no entry of the package exports `ds-data-views-chart-with-table`, and it may change or be withdrawn. A story imports it from its folder.",
-      },
+    chartProps: {
+      control: false,
+      type: { name: "other", value: "DataViewsChartProps", required: true },
     },
+    tableProps: {
+      control: false,
+      type: { name: "other", value: "DataViewsTableProps", required: true },
+    },
+    messages: { control: false },
+    ...withoutControls("labels"),
   },
 } satisfies Meta<DataViewsChartWithTableProps>;
 
@@ -88,13 +88,6 @@ const table: DataViewsChartWithTableProps["tableProps"] = {
 /** The fields whose facets every story asks the source for. */
 const facets = ["status", "cores"] as const;
 
-const facetedSource = `source: createArraySource({
-    rows: machines,
-    collection: machineCollection,
-    searchFields: ["name", "owner"],
-  }),
-  facets: ["status", "cores"],`;
-
 /** The columns, and the two parts' properties, as every story's code declares them. */
 const spellDeclarations = (chart: string): string =>
   `const columns = createColumns({
@@ -111,6 +104,13 @@ const chartProps = ${chart};
 const tableProps = { columns, label: "Machines" };`;
 
 const statusCountsCode = `{ type: "bar", field: "status", label: "Machines by status" }`;
+
+/** The part over a provider of its own, as a story's code draws it. */
+const standaloneCode = `<ds-data-views-chart-with-table
+  .provider=\${provider}
+  .chartProps=\${chartProps}
+  .tableProps=\${tableProps}
+></ds-data-views-chart-with-table>`;
 
 /**
  * The chart and its table over a provider bound to the story's own source,
@@ -139,12 +139,8 @@ export const Default: Story = {
   parameters: showPrototypeCode(["DataViewsChartWithTable"], {
     elements: [],
     declarations: spellDeclarations(statusCountsCode),
-    provider: facetedSource,
-    render: `<ds-data-views-chart-with-table
-  .provider=\${provider}
-  .chartProps=\${chartProps}
-  .tableProps=\${tableProps}
-></ds-data-views-chart-with-table>`,
+    facets,
+    render: standaloneCode,
   }),
   render: renderOver(statusCounts),
   play: async ({ canvasElement }) => {
@@ -179,12 +175,8 @@ export const RangeOrTable: Story = {
     declarations: spellDeclarations(
       `{ type: "range", field: "cores", label: "Machines by cores" }`,
     ),
-    provider: facetedSource,
-    render: `<ds-data-views-chart-with-table
-  .provider=\${provider}
-  .chartProps=\${chartProps}
-  .tableProps=\${tableProps}
-></ds-data-views-chart-with-table>`,
+    facets,
+    render: standaloneCode,
   }),
   render: renderOver(machinesByCores),
   play: async ({ canvasElement }) => {
@@ -209,7 +201,7 @@ export const BesideFilters: Story = {
     elements: ["DataViews", "DataViewsFilters", "DataViewsPagination"],
     declarations: spellDeclarations(statusCountsCode),
     query: "page=1&size=5",
-    provider: facetedSource,
+    facets,
     render: `<ds-data-views .provider=\${provider}>
   <ds-data-views-filters></ds-data-views-filters>
   <ds-data-views-chart-with-table
@@ -259,6 +251,14 @@ export const BesideFilters: Story = {
 
 /** Loading: the source has not answered, so the chart shows the status. */
 export const Loading: Story = {
+  parameters: showPrototypeCode(["DataViewsChartWithTable"], {
+    elements: [],
+    declarations: `${spellDeclarations(statusCountsCode)}
+
+// Shown while the source has not answered its first request.`,
+    facets,
+    render: standaloneCode,
+  }),
   render: renderOver(statusCounts, { source: createPendingSource }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);

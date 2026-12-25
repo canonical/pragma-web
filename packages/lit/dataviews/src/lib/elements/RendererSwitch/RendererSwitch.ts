@@ -55,12 +55,26 @@ export default class RendererSwitch
     unsafeCSS(hostSheet),
   ];
 
+  /**
+   * The switch's accessible name, and its choice's; the messages' `renderer`
+   * when left out. Attribute `label`.
+   */
   @property()
   label: string | undefined;
 
+  /**
+   * The renderers offered, in order; the first shows until another is chosen.
+   * Undefined until the page has them: the switch waits, and leaves a server's
+   * markup as it is. Property only.
+   */
   @property({ attribute: false })
   renderers: readonly RendererChoice[] | undefined;
 
+  /**
+   * Any of the messages, over the English record: with them the switch speaks
+   * for itself, and needs no root around it. Left out, it speaks the words of
+   * the enclosing root, and waits outside one. Property only.
+   */
   @property({ attribute: false })
   messages: Partial<DataViewsMessages> | undefined;
 

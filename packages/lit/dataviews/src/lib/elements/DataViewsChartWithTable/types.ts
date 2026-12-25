@@ -17,15 +17,15 @@ type Own<TProps> = Omit<TProps, keyof ProvidedProps>;
  */
 export type DataViewsChartWithTableProps = ProvidedProps & {
   /**
-   * The chart's own properties, less the provider and the words. Undefined
-   * until the page has them: the part waits, and leaves a server's markup as
-   * it is. Property only.
+   * The chart's own properties, less the provider and the words, which it takes
+   * from here. Undefined until the page has them: the part waits, and leaves a
+   * server's markup as it is. Property only.
    */
   chartProps: Own<DataViewsChartProps> | undefined;
   /**
-   * The table's own properties, less the provider and the words, and the
-   * `id` its settings are kept under, where it has settings. Undefined until
-   * the page has them, as `chartProps`. Property only.
+   * The table's own properties, less the provider and the words, which it takes
+   * from here, and the `id` its settings are kept under, where it has settings.
+   * Undefined until the page has them, as `chartProps`. Property only.
    */
   tableProps:
     | (Own<DataViewsTableProps> & { readonly id?: string | undefined })

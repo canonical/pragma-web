@@ -56,9 +56,13 @@ type Change = Parameters<Controls["change"]>[1];
  * The table's settings: which columns show, and in what order, with no
  * pinning and no link to a keyboard shortcuts reference. A table with
  * `settings` draws it; elsewhere it draws nothing and says so once in the
- * browser's console, and on the server it throws. Before scripts run its
+ * browser's console, and on the server it throws. It takes no property: the
+ * columns and the words are the table's, and the page never writes the tag, so
+ * it gives the menu no class, id or style either. Before scripts run its
  * items are links to the arrangement each names, where the navigation spells
  * an address.
+ *
+ * `import "@canonical/dataviews-lit/DataTableSettingsMenu";`
  *
  * @implements ds:apps.subcomponent.data_table-settings_menu
  *

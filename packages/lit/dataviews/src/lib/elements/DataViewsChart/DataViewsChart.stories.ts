@@ -19,6 +19,7 @@ import {
   type StoryWords,
   showPrototypeCode,
   useStoryProvider,
+  withoutControls,
 } from "../../../storybook/index.js";
 import {
   createExampleHandlers,
@@ -47,19 +48,18 @@ const meta = {
     label: "Machines by status",
   },
   argTypes: {
-    type: { control: "inline-radio", options: ["bar", "range"] },
-    field: { control: "text" },
+    type: {
+      control: "inline-radio",
+      options: ["bar", "range"],
+      type: { name: "enum", value: ["bar", "range"], required: true },
+    },
+    field: { control: "text", type: { name: "string", required: true } },
     label: { control: "text" },
     provider: { control: false },
     renderStatus: { control: false },
+    ...withoutControls("labels"),
   },
   parameters: {
-    docs: {
-      description: {
-        component:
-          "A prototype, experimental: no entry of the package exports `ds-data-views-chart`, and it may change or be withdrawn. A story imports it from its folder.",
-      },
-    },
     // The endpoint the REST backed stories reach, held by every story, since
     // the docs page draws them all together. Each answer waits a moment, so
     // the pending state is seen before it. The Storybook MSW addon installs
@@ -84,14 +84,11 @@ const columns = createColumns({
 /** The fields whose facets every story asks the source for. */
 const facets = ["status", "cores"] as const;
 
-/** A provider's configuration, as a story's code shows it, with its facets. */
-const spellFacetedSource = (fields: readonly string[]): string =>
-  `source: createArraySource({
-    rows: machines,
-    collection: machineCollection,
-    searchFields: ["name", "owner"],
-  }),
-  facets: ${JSON.stringify(fields)},`;
+/** The import of the REST source, as a story's code shows it. */
+const REST_IMPORTS = [
+  "// The REST source, built as Documentation / Data sources / REST API shows.",
+  'import { source } from "./source.js";',
+];
 
 /** The chart over a provider bound to the story's own source, in its words. */
 const renderOver =
@@ -125,7 +122,7 @@ export const StatusCounts: Story = {
   parameters: showPrototypeCode(["DataViewsChart"], {
     names: [],
     elements: [],
-    provider: spellFacetedSource(["status"]),
+    facets: ["status"],
     render: `<ds-data-views-chart
   .provider=\${provider}
   type="bar"
@@ -155,7 +152,7 @@ export const CoresRange: Story = {
   parameters: showPrototypeCode(["DataViewsChart"], {
     names: [],
     elements: [],
-    provider: spellFacetedSource(["cores"]),
+    facets: ["cores"],
     render: `<ds-data-views-chart
   .provider=\${provider}
   type="range"
@@ -199,7 +196,7 @@ export const CountsBesideFilters: Story = {
   ],
 });`,
     query: "page=1&size=5",
-    provider: spellFacetedSource(facets),
+    facets,
     render: `<ds-data-views .provider=\${provider}>
   <ds-data-views-filters></ds-data-views-filters>
   <ds-data-views-chart type="bar" field="status" label="Machines by status"></ds-data-views-chart>
@@ -253,7 +250,7 @@ export const RangeBesideFilters: Story = {
   parameters: showPrototypeCode(["DataViewsChart"], {
     names: [],
     elements: ["DataViews", "DataViewsFilters"],
-    provider: spellFacetedSource(facets),
+    facets,
     render: `<ds-data-views .provider=\${provider}>
   <ds-data-views-filters></ds-data-views-filters>
   <ds-data-views-chart type="range" field="cores" label="Cores"></ds-data-views-chart>
@@ -281,6 +278,19 @@ export const RangeBesideFilters: Story = {
 
 /** Loading: the source has not answered, so the chart says so and draws nothing. */
 export const Loading: Story = {
+  parameters: showPrototypeCode(["DataViewsChart"], {
+    names: [],
+    elements: [],
+    declarations:
+      "// Shown while the source has not answered its first request.",
+    facets: ["status"],
+    render: `<ds-data-views-chart
+  .provider=\${provider}
+  type="bar"
+  field="status"
+  label="Machines by status"
+></ds-data-views-chart>`,
+  }),
   render: renderOver({ source: createPendingSource }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -294,6 +304,18 @@ export const Loading: Story = {
  * assistive technology.
  */
 export const Refreshing: Story = {
+  parameters: showPrototypeCode(["DataViewsChart"], {
+    names: [],
+    elements: ["DataViews", "DataViewsFilters"],
+    declarations: `// Shown while the source has not answered a filter chosen after the first
+// answer.`,
+    query: "page=1&size=5",
+    facets,
+    render: `<ds-data-views .provider=\${provider}>
+  <ds-data-views-filters></ds-data-views-filters>
+  <ds-data-views-chart type="bar" field="status" label="Machines by status"></ds-data-views-chart>
+</ds-data-views>`,
+  }),
   decorators: [
     withMachineRoot({
       query: "page=1&size=5",
@@ -343,6 +365,17 @@ const withRestBackedRoot = (query?: string): Decorator =>
  */
 export const CountsRestBacked: Story = {
   name: "Counts REST backed",
+  parameters: showPrototypeCode(["DataViewsChart"], {
+    names: [],
+    imports: REST_IMPORTS,
+    elements: ["DataViews"],
+    provider: "source,",
+    query: "page=1&size=5",
+    facets: SERVER_BACKED_FACETS,
+    render: `<ds-data-views .provider=\${provider}>
+  <ds-data-views-chart type="bar" field="status" label="Machines by status"></ds-data-views-chart>
+</ds-data-views>`,
+  }),
   decorators: [withRestBackedRoot("page=1&size=5")],
   render: (args) => renderChart({ ...args, type: "bar", field: "status" }),
   play: async ({ canvasElement }) => {
@@ -366,6 +399,16 @@ export const CountsRestBacked: Story = {
 export const RangeRestBacked: Story = {
   name: "Range REST backed",
   args: { type: "range", field: "cores", label: "Cores" },
+  parameters: showPrototypeCode(["DataViewsChart"], {
+    names: [],
+    imports: REST_IMPORTS,
+    elements: ["DataViews"],
+    provider: "source,",
+    facets: SERVER_BACKED_FACETS,
+    render: `<ds-data-views .provider=\${provider}>
+  <ds-data-views-chart type="range" field="cores" label="Cores"></ds-data-views-chart>
+</ds-data-views>`,
+  }),
   decorators: [withRestBackedRoot()],
   render: (args) => renderChart({ ...args, type: "range", field: "cores" }),
   play: async ({ canvasElement }) => {
