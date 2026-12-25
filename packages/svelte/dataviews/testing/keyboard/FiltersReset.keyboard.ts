@@ -9,19 +9,23 @@ import openStory from "./openStory.js";
 
 const FILTERS = "patterns-dataviews-controls-filters";
 
-/** Give the filters' form a reset button, as an application might. */
+/**
+ * Give the filters' form a reset button, as an application might, and have
+ * the form call a method of the reset's event.
+ */
 const addResetButton = async (
   page: Page,
-  isPrevented = false,
+  called?: "preventDefault" | "stopPropagation",
 ): Promise<void> => {
-  await page.evaluate((prevents) => {
+  await page.evaluate((method) => {
     const form = document.querySelector("form.data-views-filters");
     const button = document.createElement("button");
     button.type = "reset";
     button.textContent = "Reset";
     form?.append(button);
-    if (prevents) form?.addEventListener("reset", (e) => e.preventDefault());
-  }, isPrevented);
+    if (method === undefined) return;
+    form?.addEventListener("reset", (event) => event[method]());
+  }, called);
 };
 
 /** What the form's controls show, and how many rows the table does. */
@@ -92,11 +96,26 @@ for (const by of ["Enter on a button", "a script"]) {
   });
 }
 
-test("New operators: a reset the application stops changes nothing", async ({
+test("Default: a reset that goes no further than the form clears the filters", async ({
+  page,
+}) => {
+  await openStory(page, `${FILTERS}--default`);
+  await addResetButton(page, "stopPropagation");
+  const empty = await readDrawn(page);
+  await page.getByRole("checkbox", { name: "running" }).check();
+  await expect
+    .poll(async () => (await readDrawn(page)).rows)
+    .toBeLessThan(empty.rows);
+  await page.getByRole("button", { name: "Reset", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => readDrawn(page)).toEqual(empty);
+});
+
+test("New operators: a reset the application prevents changes nothing", async ({
   page,
 }) => {
   await openStory(page, `${FILTERS}--new-operators`);
-  await addResetButton(page, true);
+  await addResetButton(page, "preventDefault");
   const before = await readDrawn(page);
   await page.getByRole("button", { name: "Reset", exact: true }).focus();
   await page.keyboard.press("Enter");

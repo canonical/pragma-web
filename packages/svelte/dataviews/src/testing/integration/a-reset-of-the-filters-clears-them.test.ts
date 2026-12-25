@@ -13,10 +13,13 @@ import {
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
 import { flushSync } from "svelte";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { mountScenario, resetForm } from "../../../testing/index.js";
 
 const RESETS = ["a press", "a script"] as const;
+
+/** Where the filters are drawn. */
+type Place = "the page" | "a shadow root" | "an element inserted later";
 
 /** The machines of each collection, by a field only one of them has. */
 const createProvider = (
@@ -40,13 +43,24 @@ const createProvider = (
 
 describe("a reset of the filters clears them", () => {
   let driver: ScenarioDriver | null = null;
+  /** What holds the shadow root some of the filters are drawn in. */
+  let host: HTMLElement;
+  beforeEach(() => {
+    host = document.createElement("div");
+    document.body.append(host);
+  });
   afterEach(() => {
     driver?.dispose();
     driver = null;
+    host.remove();
   });
 
   /** The filters over an address, hydrated from a server's page. */
-  const mountFilters = async (field: string, params: string) => {
+  const mountFilters = async (
+    field: string,
+    params: string,
+    place: Place = "the page",
+  ) => {
     const { navigation, writes } = createRecordingNavigation({
       params: `${params}page=1&size=50`,
     });
@@ -60,9 +74,17 @@ describe("a reset of the filters clears them", () => {
       scripts: false,
     });
     driver = page;
-    page.hydrate();
     const form = document.querySelector("form");
-    if (form === null) throw new Error("the filters drew no form");
+    const drawn = form?.closest("body > div");
+    if (form == null || drawn == null) {
+      throw new Error("the filters drew no form");
+    }
+    if (place === "a shadow root") {
+      host.attachShadow({ mode: "open" }).append(drawn);
+    }
+    if (place === "an element inserted later") drawn.remove();
+    page.hydrate();
+    if (place === "an element inserted later") document.body.append(drawn);
     const control = <TElement extends HTMLElement = HTMLInputElement>(
       id: string,
     ): TElement => {
@@ -232,14 +254,68 @@ describe("a reset of the filters clears them", () => {
     expect(listApplied()).toEqual([]);
   });
 
-  it.each([
-    { field: "hostname", params: "hostname__contains=example" },
-    { field: "status", params: "status=deployed" },
-    { field: "owner", params: "owner__isSet=true" },
-    { field: "deployed", params: "deployed__gte=2025-01-01" },
-  ])(
-    "keeps $params where the application stops the reset",
-    async ({ field, params }) => {
+  it.each(
+    RESETS.flatMap((by) =>
+      (
+        [
+          { place: "the page", field: "status", params: "status=deployed" },
+          { place: "the page", field: "owner", params: "owner__isSet=true" },
+          {
+            place: "a shadow root",
+            field: "status",
+            params: "status=deployed",
+          },
+          {
+            place: "a shadow root",
+            field: "hostname",
+            params: "hostname__contains=example",
+          },
+          {
+            place: "an element inserted later",
+            field: "status",
+            params: "status=deployed",
+          },
+        ] as const
+      ).map((example) => ({ by, ...example })),
+    ),
+  )(
+    "clears $params in $place after $by whose event goes no further than the form",
+    async ({ by, place, field, params }) => {
+      const { form, writes, listApplied } = await mountFilters(
+        field,
+        `${params}&`,
+        place,
+      );
+      expect(listApplied()).toHaveLength(1);
+      form.addEventListener("reset", (event) => event.stopPropagation());
+
+      await resetForm(form, by);
+
+      expect(listApplied()).toEqual([]);
+      expect(writes).toEqual([["page=1&size=50", "push"]]);
+      // Of the controls only "Any", which has no value, stays checked.
+      expect(
+        [...form.querySelectorAll("input")]
+          .filter(({ type, checked, value }) =>
+            ["checkbox", "radio"].includes(type) ? checked : value !== "",
+          )
+          .map(({ value }) => value),
+      ).toEqual([""]);
+    },
+  );
+
+  it.each(
+    RESETS.flatMap((by) =>
+      [
+        { field: "hostname", params: "hostname__contains=example" },
+        { field: "status", params: "status=deployed" },
+        { field: "owner", params: "owner__isSet=true" },
+        { field: "deployed", params: "deployed__gte=2025-01-01" },
+      ].map((example) => ({ by, ...example })),
+    ),
+  )(
+    "keeps $params where the application prevents the reset of $by",
+    async ({ by, field, params }) => {
       const { form, writes, listApplied } = await mountFilters(
         field,
         `${params}&`,
@@ -255,7 +331,7 @@ describe("a reset of the filters clears them", () => {
         once: true,
       });
 
-      await resetForm(form, "a script");
+      await resetForm(form, by);
 
       expect({ drawn: drawn(), applied: listApplied() }).toEqual(before);
       expect(writes).toEqual([]);

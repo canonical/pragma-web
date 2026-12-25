@@ -58,14 +58,15 @@
     };
   };
   /**
-   * Has the reset check "Any", which asks nothing. Marked in the markup, it
-   * would hide from Svelte a choice made before scripts started.
+   * Checks "Any", which asks nothing, once a reset has left no radio checked:
+   * where it stood already, the state tells of nothing new. Marked in the
+   * markup, it would hide from Svelte a choice made before scripts started.
    */
   const checkAny = (group: HTMLFieldSetElement): void => {
     const any = [...group.querySelectorAll("input")].find(
       ({ value }) => value === "",
     );
-    if (any !== undefined) any.defaultChecked = true;
+    if (any !== undefined) any.checked = true;
   };
 </script>
 

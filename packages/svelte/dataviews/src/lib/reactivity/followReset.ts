@@ -3,7 +3,14 @@ import { on } from "svelte/events";
 
 /**
  * Follow the reset of the form that holds a group of controls, wherever that
- * form is drawn. One the application prevents is not followed.
+ * form is drawn and whenever it is given. One the application prevents is not
+ * followed.
+ *
+ * The event is heard on its way down to the form, so an application that
+ * stops it there hides nothing; and in the group's own tree, since none
+ * leaves a shadow root. Whether it is prevented is known only once it has run
+ * its course, and a press lets what is queued run between two listeners: what
+ * follows it waits for a task of its own, with the controls emptied by then.
  *
  * @param clear - Has the state stand as the emptied controls show it; handed
  * the group.
@@ -12,8 +19,25 @@ import { on } from "svelte/events";
 export default function followReset(
   clear: (group: HTMLFieldSetElement) => void,
 ): Attachment<HTMLFieldSetElement> {
-  return (group) =>
-    on(group.ownerDocument, "reset", (event) => {
-      if (event.target === group.form && !event.defaultPrevented) clear(group);
-    });
+  return (group) => {
+    const waiting = new Set<ReturnType<typeof setTimeout>>();
+    const follow = (event: Event): void => {
+      if (event.target !== group.form) return;
+      // Heard twice where one tree was since put in the other: once counts.
+      if (event.currentTarget !== group.getRootNode()) return;
+      const task = setTimeout(() => {
+        waiting.delete(task);
+        if (!event.defaultPrevented) clear(group);
+      });
+      waiting.add(task);
+    };
+    // A group drawn in an element of its own is put in the document later.
+    const stops = [...new Set([group.ownerDocument, group.getRootNode()])].map(
+      (tree) => on(tree, "reset", follow, { capture: true }),
+    );
+    return () => {
+      for (const stop of stops) stop();
+      for (const task of waiting) clearTimeout(task);
+    };
+  };
 }
