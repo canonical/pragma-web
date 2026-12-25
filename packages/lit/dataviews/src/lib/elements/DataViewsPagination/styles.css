@@ -1,3 +1,15 @@
+/* The host sticks, since the bar cannot leave its host's box. The host has a
+   box because Firefox, tabbing backwards, skips an element with a shadow root
+   that stands directly before one without a box. */
 :host {
-  display: contents;
+  display: block;
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--stacking-sticky, 1);
+}
+
+/* One box alone sticks: a sticky bar in a sticky host has its text drawn a
+   pixel off in Chromium. */
+.data-table-pagination-bar {
+  position: static;
 }

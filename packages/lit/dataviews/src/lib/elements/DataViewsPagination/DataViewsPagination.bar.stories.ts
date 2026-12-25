@@ -347,7 +347,7 @@ export const StickyInAScrollingFrame: Story = {
       ),
     );
     const bar = canvas.getByRole("navigation", { name: "Pagination" });
-    // The bar's element takes no box of its own: the frame is around it.
+    // The bar's element sticks within its parent, the frame.
     const frame = (bar.getRootNode() as ShadowRoot).host.parentElement;
     if (frame === null) {
       throw new Error("expected the scrolling frame");
