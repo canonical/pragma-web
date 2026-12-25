@@ -100,9 +100,8 @@
   <div class="sizing">
     <!-- A new page size is a new window: the old page number counted rows of another size, so the page is left to default. -->
     <form method={linked ? "get" : undefined} class={linked ? "page-size" : "page-size scripted"} onsubmit={(event) => event.preventDefault()}><label for={sizeId}>{scope.messages.rowsPerPage({ noun: scope.names.noun })}</label><SelectInput id={sizeId} name={linked ? QUERY_KEYS.size : undefined} bind:value={() => String(view.size), (size) => { group.navigateWindow({ page: 1, size: Number(size), cursor: null }); }} options={listOptions(view.sizeOptions)} />{@render hidden(view.forms?.size)}{#if linked}<Button type="submit" importance="secondary" class="submit">{scope.messages.submitPageSize}</Button>{/if}</form>
-    <span class="divider"></span>
-    <!-- Empty, with no text at all, until there is something to say. -->
-    <span role="status" class="summary">{#if view.summary !== ""}{view.summary}{/if}</span>
+    <!-- The status is empty, with no text at all, until there is something to say. -->
+    <span class="divider"></span><span role="status" class="summary">{#if view.summary !== ""}{view.summary}{/if}</span>
   </div>
   <div class="paging">
     <form method={linked ? "get" : undefined} class={linked ? "page" : "page scripted"} onsubmit={(event) => event.preventDefault()}><SelectInput name={linked ? QUERY_KEYS.page : undefined} aria-label={scope.messages.page} aria-describedby={view.pageCountLabel === null ? undefined : totalId} bind:value={() => String(view.page), (page) => { group.navigateWindow({ page: Number(page), cursor: null }); }} options={listOptions(view.pageOptions)} />{#if view.pageCountLabel !== null}<span id={totalId} class="total">{view.pageCountLabel}</span>{/if}{@render hidden(view.forms?.page)}{#if linked}<Button type="submit" importance="secondary" class="submit">{scope.messages.submitPage}</Button>{/if}</form>

@@ -34,15 +34,37 @@ const spellAttribute = ({ name, value }: Attr): string => {
 
 const isElement = (node: Node): node is Element => node.nodeType === 1;
 
+/** The elements drawn within a line of text, where a space beside one shows. */
+const INLINE = new Set([
+  "a",
+  "button",
+  "input",
+  "label",
+  "select",
+  "span",
+  "svg",
+]);
+
+const isInline = (element: Element | null): boolean =>
+  element !== null && INLINE.has(element.localName);
+
 const spell = (nodes: readonly Node[]): readonly string[] => {
   const lines: string[] = [];
   let text = "";
-  const endText = (): void => {
-    const words = text.replaceAll(/\s+/g, " ").trim();
-    if (words !== "") {
-      lines.push(JSON.stringify(words));
-    }
+  let before: Element | null = null;
+  const endText = (after: Element | null): void => {
+    const spaced = text.replaceAll(/\s+/g, " ");
     text = "";
+    const words = spaced.trim();
+    if (words !== "") {
+      lines.push(
+        JSON.stringify(
+          `${before !== null && spaced.startsWith(" ") ? " " : ""}${words}${after !== null && spaced.endsWith(" ") ? " " : ""}`,
+        ),
+      );
+    } else if (spaced !== "" && isInline(before) && isInline(after)) {
+      lines.push('" "');
+    }
   };
   for (const node of nodes) {
     if (!isElement(node)) {
@@ -50,7 +72,8 @@ const spell = (nodes: readonly Node[]): readonly string[] => {
       text += node.nodeType === 3 ? node.textContent : "";
       continue;
     }
-    endText();
+    endText(node);
+    before = node;
     const attributes = [...node.attributes]
       .filter(({ name }) => !OWN.has(name))
       .map(spellAttribute)
@@ -60,15 +83,18 @@ const spell = (nodes: readonly Node[]): readonly string[] => {
       ...spell([...node.childNodes]).map((line) => `  ${line}`),
     );
   }
-  endText();
+  endText(null);
   return lines;
 };
 
 /**
  * Spell a server's markup one node a line, so that two frameworks' can be
  * compared: text cut in pieces is whole, and what one framework writes for
- * itself is left out: comments, ids, and the names of controls. Reads the
- * markup in a document of its own, so it needs a DOM. Pure.
+ * itself is left out: comments, ids, and the names of controls. White space is
+ * one space, held where a line of text shows it: beside words, and between two
+ * inline elements. At an element's edge, and beside an element that takes a
+ * line of its own, it draws nothing and is left out. Reads the markup in a
+ * document of its own, so it needs a DOM. Pure.
  *
  * @param markup - What the server sent.
  * @returns The spelling.
