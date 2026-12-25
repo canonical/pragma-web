@@ -23,6 +23,7 @@
     "src/**/*.ts",
     "testing/**/*.ts",
     ".storybook/*.ts",
+    "scripts/**/*.ts",
     "css.d.ts",
     "vite.config.ts",
     "vitest.config.ts"
