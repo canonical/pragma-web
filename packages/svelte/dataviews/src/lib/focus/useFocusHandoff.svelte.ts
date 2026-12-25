@@ -1,5 +1,6 @@
 import { moveFocus } from "@canonical/dataviews-core/focus";
 import { untrack } from "svelte";
+import readFocused from "./readFocused.js";
 
 /** What held the focus before scripts took over. */
 type Handed = {
@@ -8,14 +9,6 @@ type Handed = {
   /** The selector of the control that takes over from it, where one is given. */
   readonly successor: string | undefined;
 };
-
-/** The element with the focus, inside however many open shadow roots. */
-const readFocused = ({
-  activeElement,
-}: Document | ShadowRoot): Element | null =>
-  activeElement?.shadowRoot?.activeElement
-    ? readFocused(activeElement.shadowRoot)
-    : activeElement;
 
 /**
  * Keep the focus of a reader who reached a control before scripts took over:
