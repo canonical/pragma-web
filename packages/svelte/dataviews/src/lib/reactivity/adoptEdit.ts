@@ -33,7 +33,12 @@ export default function adoptEdit<TValue, TControl extends HTMLElement>(
   /** The control, once it is on the page. */
   let known: TControl | null = null;
   return {
-    get: () => (adopted === null ? read() : adopted.value),
+    get: () => {
+      // Read even while an edit is held: the control's binding follows only
+      // what its first reading read, and would not hear of the state again.
+      const standing = read();
+      return adopted === null ? standing : adopted.value;
+    },
     set: (value) => {
       if (known === null) adopted = { value };
       else tell(known);

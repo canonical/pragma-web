@@ -3,6 +3,7 @@ import {
   createArraySource,
   createDataViewsProvider,
   createRequestNavigation,
+  type NavigationAdapter,
 } from "@canonical/dataviews-core";
 import {
   barMachineCollection,
@@ -308,6 +309,27 @@ describe("the server and the first drawing agree", () => {
         scripts: false,
       });
 
+    /** A provider over the bar's machines, of every kind of field. */
+    const createBarProvider = (navigation: NavigationAdapter) =>
+      createDataViewsProvider({
+        collection: barMachineCollection,
+        source: createArraySource({
+          collection: barMachineCollection,
+          rows: barMachines,
+        }),
+        navigation,
+      });
+
+    /** Say each filter that applies. */
+    const listApplied = ({
+      store,
+    }: ReturnType<typeof createBarProvider>): readonly string[] =>
+      store.query.state
+        .get()
+        .slice.filter.map(
+          ({ field, operator, operands }) => `${field} ${operator} ${operands}`,
+        );
+
     /** Name the controls of a role that are checked. */
     const listChecked = (driver: ScenarioDriver, role: string) =>
       driver
@@ -348,14 +370,7 @@ describe("the server and the first drawing agree", () => {
         const { navigation, writes } = createNavigation(
           `${from === "Any" ? "" : "owner__isSet=true&"}page=1&size=50`,
         );
-        const provider = createDataViewsProvider({
-          collection: barMachineCollection,
-          source: createArraySource({
-            collection: barMachineCollection,
-            rows: barMachines,
-          }),
-          navigation,
-        });
+        const provider = createBarProvider(navigation);
         const isQuick = where === "a quick filter";
         const driver = await mountServed(
           provider,
@@ -366,13 +381,6 @@ describe("the server and the first drawing agree", () => {
               }
             : { part: "Filters", primary: ["owner"] },
         );
-        const readApplied = () =>
-          provider.store.query.state
-            .get()
-            .slice.filter.map(
-              ({ field, operator, operands }) =>
-                `${field} ${operator} ${operands}`,
-            );
         try {
           if (isQuick) openPanel(driver, "owner");
           expect(listChecked(driver, "radio")).toEqual([from]);
@@ -381,12 +389,12 @@ describe("the server and the first drawing agree", () => {
           driver.hydrate();
 
           expect(listChecked(driver, "radio")).toEqual([to]);
-          expect(readApplied()).toEqual(asked[to]);
+          expect(listApplied(provider)).toEqual(asked[to]);
           expect(writes).toHaveLength(1);
 
           driver.press({ role: "radio", name: from });
           expect(listChecked(driver, "radio")).toEqual([from]);
-          expect(readApplied()).toEqual(asked[from]);
+          expect(listApplied(provider)).toEqual(asked[from]);
           expect(writes).toHaveLength(2);
         } finally {
           driver.dispose();
@@ -439,6 +447,32 @@ describe("the server and the first drawing agree", () => {
         }
       },
     );
+
+    it("empties a filter edited before scripts took over once it is removed elsewhere", async () => {
+      const provider = createBarProvider(createNavigation("").navigation);
+      const driver = await mountServed(provider, {
+        part: "Filters",
+        primary: ["hostname", "status"],
+      });
+      const readText = () => driver.list("textbox").at(0)?.value;
+      try {
+        driver.type({ role: "textbox", name: "hostname contains" }, "alder");
+        driver.press({ role: "checkbox", name: "deployed" });
+        driver.hydrate();
+        expect(readText()).toBe("alder");
+        expect(listChecked(driver, "checkbox")).toEqual(["deployed"]);
+        expect(listApplied(provider)).toHaveLength(2);
+
+        driver.leave();
+        provider.store.query.clear(["filter"]);
+        flushSync();
+
+        expect(readText()).toBe("");
+        expect(listChecked(driver, "checkbox")).toEqual([]);
+      } finally {
+        driver.dispose();
+      }
+    });
   });
 
   it("breaks no accessibility rule, before scripts run and after", async () => {
