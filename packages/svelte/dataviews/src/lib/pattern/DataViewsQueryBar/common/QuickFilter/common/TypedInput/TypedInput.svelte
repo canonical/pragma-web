@@ -82,12 +82,28 @@
       if (control.matches(":focus")) early = { text, written: readShown() };
     },
   );
+  /** Whether the input is on the page, with scripts running. */
+  let isKnown = false;
+  /**
+   * What the input shows. A server draws an empty one with no value at all:
+   * where one is written out, Svelte takes it off as it takes the page over,
+   * which empties a date half typed before. The inputs draw no value for
+   * undefined, though their types do not let it be passed.
+   */
+  const readValue = (): string =>
+    typed.get() || ((isKnown ? "" : undefined) as string);
   /**
    * Make the input known. A date half typed before scripts started reads as
    * empty, as one nobody touched does, so only the input says it was edited.
+   * The value it was drawn with is taken off before Svelte does, for the
+   * same reason.
    */
   const attach: Attachment<HTMLInputElement> = (control) => {
-    if (control.validity.badInput) typed.set(control.value);
+    isKnown = true;
+    if (control.validity.badInput) {
+      control.removeAttribute("value");
+      typed.set(control.value);
+    }
     return typed.attach(control);
   };
   /** Enter applies what is typed, which then shows as it is written. */
@@ -100,7 +116,7 @@
   };
 </script>
 
-<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={typed.get, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninputcapture={() => { isTyping = true; }} onkeydown={handleKeyDown} onblur={() => { early = null; }} {@attach attach} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
+<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={readValue, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninputcapture={() => { isTyping = true; }} onkeydown={handleKeyDown} onblur={() => { early = null; }} {@attach attach} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
 
 <!-- @component
 One typed value of a quick filter's panel: a labelled input showing the value

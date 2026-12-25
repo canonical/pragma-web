@@ -13,7 +13,7 @@ import {
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
 import axe from "axe-core";
-import { flushSync, hydrate, mount, unmount } from "svelte";
+import { flushSync, hydrate, mount, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ControlsPage,
@@ -658,6 +658,37 @@ describe("the server and the first drawing agree", () => {
         driver.dispose();
       }
     });
+
+    it.each(["", "deployed__gte=2025-01-01&"])(
+      "keeps the parts of a date half typed over '%s' before scripts took over",
+      async (params) => {
+        const id = "deployed:gte";
+        const { driver } = await openQuickFilter("deployed", params);
+        try {
+          // jsdom cannot half type a date. A browser drops the parts typed as
+          // anything is written to the input, even the nothing it reads as.
+          // Chromium drops them too as an empty value drawn is taken off.
+          const input = findInput(id);
+          expect(input.getAttribute("value")).toBe(
+            params === "" ? null : "2025-01-01",
+          );
+          typeIn(input, "");
+          const written: string[] = [];
+          Object.defineProperties(input, {
+            validity: { value: { badInput: true } },
+            value: { get: () => "", set: (value) => written.push(value) },
+          });
+
+          driver.hydrate();
+          await tick();
+
+          expect(readInput(id).invalid).toBe("true");
+          expect(written).toEqual([]);
+        } finally {
+          driver.dispose();
+        }
+      },
+    );
 
     it.each([
       { id: "memory:gte", text: "abc", from: "" },
