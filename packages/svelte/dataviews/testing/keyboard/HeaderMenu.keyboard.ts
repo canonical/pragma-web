@@ -6,6 +6,9 @@
 import { expect, type Page, test } from "playwright/test";
 import openStory from "./openStory.js";
 
+/** How long the letters typed are kept, in milliseconds. */
+const KEPT_MS = 700;
+
 /** Open the menu of a button with the keyboard, on its first enabled item. */
 const openMenu = async (page: Page, button: string): Promise<void> => {
   await page.getByRole("button", { name: button, exact: true }).focus();
@@ -16,6 +19,7 @@ const openMenu = async (page: Page, button: string): Promise<void> => {
 test("Sortable: letters move in a header's menu, past a disabled item", async ({
   page,
 }) => {
+  await page.clock.install();
   await openStory(page, "patterns-dataviews-renderers-datatable--sortable");
   const item = (name: string) => page.getByRole("menuitem", { name });
   await openMenu(page, "Column options for Host");
@@ -32,7 +36,7 @@ test("Sortable: letters move in a header's menu, past a disabled item", async ({
   await page.keyboard.type("mo");
   await expect(item("Move column left")).toBeFocused();
   // The letters typed before are forgotten.
-  await page.waitForTimeout(800);
+  await page.clock.fastForward(KEPT_MS);
   await page.keyboard.type("s");
   await expect(item("Sort ascending")).toBeFocused();
   await page.keyboard.type("s");
@@ -46,6 +50,7 @@ test("Sortable: letters move in a header's menu, past a disabled item", async ({
 test("Default: a letter moves nothing in the settings menu", async ({
   page,
 }) => {
+  await page.clock.install();
   await openStory(page, "subcomponents-datatablesettingsmenu--default");
   await openMenu(page, "Table settings");
   const readFocused = () =>
@@ -54,5 +59,7 @@ test("Default: a letter moves nothing in the settings menu", async ({
   for (const letter of ["m", "s", "r", "h", "h"]) {
     await page.keyboard.press(letter);
     expect(await readFocused()).toBe(first);
+    // Each letter is looked for alone.
+    await page.clock.fastForward(KEPT_MS);
   }
 });

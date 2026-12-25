@@ -111,15 +111,21 @@ test("Default: a reset that goes no further than the form clears the filters", a
   await expect.poll(() => readDrawn(page)).toEqual(empty);
 });
 
-test("New operators: a reset the application prevents changes nothing", async ({
+test("New operators: a reset the application prevents keeps what applies", async ({
   page,
 }) => {
   await openStory(page, `${FILTERS}--new-operators`);
   await addResetButton(page, "preventDefault");
-  const before = await readDrawn(page);
+  await page.getByRole("radio", { name: "Has a value" }).check();
+  const applied = await readDrawn(page);
+  expect(applied.filled).toEqual(["db", ".com", "8 GiB", "true", "ex-gpu"]);
+
   await page.getByRole("button", { name: "Reset", exact: true }).focus();
   await page.keyboard.press("Enter");
-  // Nothing tells that nothing changed: the page is given a moment.
-  await page.waitForTimeout(200);
-  expect(await readDrawn(page)).toEqual(before);
+
+  // What the reset cleared would be gone before a later edit is drawn.
+  await page.getByRole("checkbox", { name: "ex-nvme" }).check();
+  await expect
+    .poll(() => readDrawn(page))
+    .toEqual({ ...applied, filled: [...applied.filled, "ex-nvme"] });
 });
