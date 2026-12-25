@@ -125,12 +125,13 @@ describe("a letter moves in a header menu", () => {
   });
 
   it("forgets the letters as the menu closes", async () => {
-    await openMenu(STATUS);
-    type("m");
+    await openMenu(HOST);
+    expect(type("s")).toBe("Sort ascending");
     press("Tab");
     await tick();
-    await openMenu(STATUS);
-    expect(type("h")).toBe("Hide column");
+    await openMenu(HOST);
+    // `sm`, were the first letter kept: nothing begins with it.
+    expect(type("m")).toBe("Move column right");
   });
 
   it("moves nothing in the settings menu", async () => {
@@ -140,6 +141,8 @@ describe("a letter moves in a header menu", () => {
     for (const letter of "hmsr") {
       expect(press(letter)).toBe(true);
       expect(readFocused()).toBe(first);
+      // Each letter is looked for alone.
+      vi.advanceTimersByTime(700);
     }
   });
 });
