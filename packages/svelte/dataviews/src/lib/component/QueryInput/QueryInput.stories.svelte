@@ -482,7 +482,7 @@
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>
 
-<!-- Tab writes what is typed into each part, and past a draft's last part commits the chip: focus returns to the entry, and the next Tab leaves the field. Shift+Tab from a draft's operator returns its field to the entry, as text. -->
+<!-- Tab writes what is typed into each part, and past a draft's last part commits the chip: focus returns to the entry, and the next Tab leaves the field. Shift+Tab from a draft's operator returns its field to the entry, as text: a chip keeps one Segment. -->
 <Story name="Tab out of a draft" exportName="TabOutOfADraft" play={playTabOutOfADraft} parameters={showBlockCode(spellHosted())}>
   {#snippet template()}<QueryBuilder />{/snippet}
 </Story>

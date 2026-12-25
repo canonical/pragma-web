@@ -163,7 +163,7 @@
   {#snippet template()}<EditedChip />{/snippet}
 </Story>
 
-<!-- The versions of the chip: `separated`, the default, where the surface shows between the parts; `joined`, where a line does and the chip is one target; and a flat form, which is `separated` with its component tokens remapped. -->
+<!-- The versions of the chip: `separated`, the default, where the surface shows between the parts; `joined`, where a 1 px line does and the chip is one target; and a flat form, which is `separated` with its component tokens remapped. -->
 <Story name="Versions" argTypes={ownChips} parameters={showBlockCode(versionsCode)}>
   {#snippet template()}<div style={COLUMN}><QueryChip unity="separated">{@render clause()}</QueryChip><QueryChip unity="joined">{@render clause()}</QueryChip><QueryChip style="--query-chip-radius: 0; --query-chip-segment-background: transparent">{@render clause()}</QueryChip></div>{/snippet}
 </Story>
