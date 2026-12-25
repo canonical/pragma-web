@@ -36,6 +36,7 @@ import { property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { RootValue } from "../../common/context/types.js";
 import FocusWatchController from "../../common/controllers/FocusWatchController.js";
+import FormResetController from "../../common/controllers/FormResetController.js";
 import followDestinations from "../../common/controllers/followDestinations.js";
 import MachineController from "../../common/controllers/MachineController.js";
 import RootedElement from "../../common/elements/RootedElement.js";
@@ -69,6 +70,7 @@ import {
 import renderAnnouncer from "../../common/templates/renderAnnouncer.js";
 import DataViewsValueController from "../../controllers/DataViewsValueController.js";
 import ChipLayoutController from "./common/ChipLayoutController.js";
+import clearQuickFilters from "./common/clearQuickFilters.js";
 import lockPageScroll from "./common/lockPageScroll.js";
 import NarrowController from "./common/NarrowController.js";
 import placeUnderFocus, { supportsAnchors } from "./common/placeUnderFocus.js";
@@ -305,6 +307,15 @@ export default class DataViewsQueryBar
         leave: () => this.quick.machine?.leave(),
       },
       { atOnce: true },
+    );
+    // Over an address each panel is a form, whose reset is its field's alone.
+    new FormResetController(
+      this,
+      (form) => this.isInQuickFilters(form),
+      (form) => {
+        const panel = form.closest<HTMLElement>("[data-control]");
+        this.clearQuickFilters(panel?.dataset.control);
+      },
     );
     new FocusWatchController(this, () => this.dialog, {
       arrive: (id) => this.sheet.machine?.arrive(id),
@@ -771,6 +782,22 @@ export default class DataViewsQueryBar
   private isInQuickFilters(element: EventTarget | null): boolean {
     return (
       element instanceof Node && this.quickPart?.contains(element) === true
+    );
+  }
+
+  /** Clear the quick filter a panel edits. */
+  private clearQuickFilters(panelId: string | undefined): void {
+    const query = this.scope?.provider.store.query;
+    const quick = this.quick.machine;
+    if (query === undefined || quick === undefined) return;
+    clearQuickFilters(
+      query,
+      quick,
+      quick.state
+        .get()
+        .filters.filter(
+          (filter) => "panelId" in filter && filter.panelId === panelId,
+        ),
     );
   }
 

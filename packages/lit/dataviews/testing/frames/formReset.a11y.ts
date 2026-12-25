@@ -9,6 +9,9 @@ import openStory from "./openStory.js";
 
 const FILTERS = "patterns-dataviews-controls-filters";
 
+const QUICK =
+  "patterns-dataviews-controls-querybar-quick-filters--quick-filters";
+
 const RESETS = ["Enter on a button", "a script"] as const;
 
 /** Give a form a reset button, as an application's script might. */
@@ -104,6 +107,42 @@ for (const by of RESETS) {
       " checked",
     ]);
     await expect.poll(() => countRows(page)).toBe(6);
+  });
+
+  test(`${by} clears the quick filter of its panel, and no other`, async ({
+    page,
+  }) => {
+    await openStory(page, QUICK);
+    const openPanel = async (name: string): Promise<Locator> => {
+      const trigger = page.getByRole("button", { name, exact: true });
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      // Its name says what applies: the panel is found by its field instead.
+      const id = await trigger.getAttribute("aria-controls");
+      return page.locator(`#${id} form`);
+    };
+    const pool = await openPanel("pool");
+    await pool.getByRole("searchbox").fill("pool-03");
+    await pool.getByRole("checkbox").check();
+    await expect.poll(() => countRows(page)).toBe(5);
+
+    const memory = await openPanel("memory");
+    const drawn = await readControls(memory);
+    await memory.getByRole("textbox").first().fill("8 GiB");
+    await memory.getByRole("textbox").last().fill("much");
+    const button = await addResetButton(memory);
+    await reset(memory, button, by);
+    expect(await readControls(memory)).toEqual(drawn);
+    await expect(memory.locator(".error")).toHaveCount(0);
+    await expect.poll(() => countRows(page)).toBe(5);
+
+    const again = await openPanel("pool, 1 applied");
+    await reset(again, await addResetButton(again), by);
+    expect((await readControls(again)).filter((shown) => shown !== "")).toEqual(
+      [],
+    );
+    await expect(again.getByRole("checkbox")).toHaveCount(12);
+    await expect.poll(() => countRows(page)).toBe(50);
   });
 }
 
