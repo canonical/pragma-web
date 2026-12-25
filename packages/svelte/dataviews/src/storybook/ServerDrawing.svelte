@@ -1,5 +1,6 @@
 <script lang="ts" generics="TProps extends Record<string, unknown>">
   import { type Component, mount, unmount } from "svelte";
+  import "./noScripts.css";
 
   const {
     page,

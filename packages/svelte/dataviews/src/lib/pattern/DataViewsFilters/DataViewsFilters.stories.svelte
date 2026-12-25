@@ -32,7 +32,6 @@
   import type { MachineProviderConfig } from "../../../storybook/types.js";
   import { createColumns } from "../../columns/index.js";
   import DataViewsFilters from "./DataViewsFilters.svelte";
-  import "../../../storybook/noScripts.css";
 
   /**
    * The filters read the enclosing root: one control per field and operator
