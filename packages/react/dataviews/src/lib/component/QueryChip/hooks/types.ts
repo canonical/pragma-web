@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { QueryChipPartContextValue } from "../common/types.js";
 import type { QueryChipRemoveEvent, QueryChipSeverity } from "../types.js";
 
@@ -65,6 +65,10 @@ export type UseQueryChipResult = {
     "data-control"?: string | undefined;
     onClick: (event: QueryChipRemoveEvent) => void;
   };
+  /** The remove control's ref in its link form. */
+  removeLink: RefObject<HTMLAnchorElement | null>;
+  /** The remove control's ref in its button form. */
+  removeButton: RefObject<HTMLButtonElement | null>;
   /** Whether the remove control is a link: an address, and enabled. */
   isRemoveLink: boolean;
   /** Whether the remove button is inert: disabled, or before scripts run. */
