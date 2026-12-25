@@ -1,6 +1,7 @@
 import { html, type TemplateResult } from "lit";
 import { guard } from "lit/directives/guard.js";
 import followWithinFrame from "./followWithinFrame.js";
+import keepFrameInStep from "./keepFrameInStep.js";
 
 /**
  * The page's own stylesheets, for a document of its own: a linked sheet is
@@ -44,6 +45,11 @@ type FrameOptions = {
    * and a form lead nowhere.
    */
   readonly follow?: (query: string) => Promise<string>;
+  /**
+   * The least height of the frame, for a page whose popover or dialog takes
+   * no room of its own.
+   */
+  readonly minBlockSize?: string;
 };
 
 /** The framed page's body, as the page before scripts would hold it. */
@@ -52,18 +58,20 @@ const spellBody = (markup: string): string =>
 
 /**
  * A whole page around a server's markup, with this page's sheets and scheme.
+ * It is as high as what it holds, where the sheets would fill the window:
+ * the frame reads its size from it.
  */
 const spellPage = (markup: string, title: string): string => `<!doctype html>
-<html class="${document.documentElement.className}" lang="en">
+<html class="${document.documentElement.className}" lang="en" style="block-size: auto">
   <head><title>${spellText(title)}</title>${spellPageStyles()}</head>
-  <body style="margin: 0; padding: 0">${spellBody(markup)}</body>
+  <body style="block-size: auto; margin: 0; padding: 0">${spellBody(markup)}</body>
 </html>`;
 
 /**
  * Draw a server's markup before any script runs: in a frame whose document
  * holds no script, so no element in it is ever defined and each declarative
  * shadow root stays as the server sent it. The frame takes this page's
- * stylesheets and its colour scheme. A link
+ * stylesheets and its colour scheme, and keeps in step with both. A link
  * followed or a form sent in it shows the page it leads to in the same frame.
  * A browser that runs no script, for which the story was drawn elsewhere,
  * finds the page itself in place of the frame. Story-only.
@@ -80,14 +88,14 @@ const spellPage = (markup: string, title: string): string => `<!doctype html>
 export default function renderWithoutScripts(
   markup: string,
   title: string,
-  { scripting = "disabled", follow }: FrameOptions = {},
+  { scripting = "disabled", follow, minBlockSize = "0" }: FrameOptions = {},
 ): TemplateResult {
   const connect = ({ target }: Event): void => {
     const frame = target as HTMLIFrameElement;
     if (frame.contentDocument === null) {
       return;
     }
-    frame.style.blockSize = `${frame.contentDocument.documentElement.scrollHeight}px`;
+    keepFrameInStep(frame);
     followWithinFrame(frame.contentDocument, async (query) => {
       if (follow !== undefined) {
         frame.srcdoc = spellPage(await follow(query), title);
@@ -102,7 +110,7 @@ export default function renderWithoutScripts(
     ><iframe
       title=${title}
       sandbox=${SANDBOX[scripting]}
-      style="display: block; inline-size: 100%; border: 0"
+      style="display: block; inline-size: 100%; min-block-size: ${minBlockSize}; border: 0"
       srcdoc=${guard([markup, title], () => spellPage(markup, title))}
       @load=${connect}
     ></iframe>`;

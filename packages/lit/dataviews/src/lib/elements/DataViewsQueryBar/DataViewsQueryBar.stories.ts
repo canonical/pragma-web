@@ -10,6 +10,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { createColumns, type DisplayFieldCellProps } from "../../../index.js";
 import {
   type BarStoryArgs,
+  PANEL_SIZE,
   renderBarMachines,
 } from "../../../storybook/bar/index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
@@ -474,6 +475,7 @@ export const NoJavaScriptHref: Story = {
   render: (_args, { loaded: { page } }) =>
     renderWithoutScripts(page.markup, "The bar, with an address", {
       follow: page.follow,
+      minBlockSize: PANEL_SIZE,
     }),
   play: async ({ canvasElement }) => {
     const { canvas, bar } = await findFramedBar(canvasElement);
@@ -504,6 +506,7 @@ export const NoJavaScriptMemory: Story = {
   render: (_args, { loaded: { page } }) =>
     renderWithoutScripts(page.markup, "The bar, in memory", {
       follow: page.follow,
+      minBlockSize: PANEL_SIZE,
     }),
   play: async ({ canvasElement }) => {
     const { canvas, bar } = await findFramedBar(canvasElement);

@@ -20,5 +20,8 @@ export const FRAME_KEYS: readonly string[] = [
 export const NARROW_QUERY =
   "status=deployed&memory__gte=8192&memory__lte=65536";
 
+/** The room a filter's panel takes under its button, in a frame of its own. */
+export const PANEL_SIZE = "420px";
+
 /** A phone's width, or the frame's where it is narrower still. */
 export const PHONE_SIZE = "min(22.5rem, 100%)";

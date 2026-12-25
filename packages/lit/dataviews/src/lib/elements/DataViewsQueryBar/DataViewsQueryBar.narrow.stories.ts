@@ -118,6 +118,8 @@ export const NoJavaScriptHref: Story = {
   render: (_args, { loaded: { page } }) =>
     renderWithoutScripts(page.markup, "The narrow bar, with an address", {
       follow: page.follow,
+      // The sheet fills its window, and the window here is the frame.
+      minBlockSize: "calc(100vh - 2rem)",
     }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

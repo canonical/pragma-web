@@ -5,6 +5,6 @@
  * @packageDocumentation
  */
 
-export { NARROW_QUERY, PHONE_SIZE } from "./constants.js";
+export { NARROW_QUERY, PANEL_SIZE, PHONE_SIZE } from "./constants.js";
 export { default as renderBarMachines } from "./renderBarMachines.js";
 export type { BarConfig, BarStoryArgs } from "./types.js";

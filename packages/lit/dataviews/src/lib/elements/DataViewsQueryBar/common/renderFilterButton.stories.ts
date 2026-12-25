@@ -298,7 +298,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.filterButton ?? "",
       "The filter button, before scripts run",
-      { scripting: "waiting" },
+      { scripting: "waiting", minBlockSize: "300px" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

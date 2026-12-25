@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 import {
   type BarStoryArgs,
+  PANEL_SIZE,
   renderBarMachines,
 } from "../../../storybook/bar/index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
@@ -103,6 +104,7 @@ export const NoJavaScriptHref: Story = {
   render: (_args, { loaded: { page } }) =>
     renderWithoutScripts(page.markup, "The quick filters, with an address", {
       follow: page.follow,
+      minBlockSize: PANEL_SIZE,
     }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
@@ -133,6 +135,7 @@ export const NoJavaScriptMemory: Story = {
   render: (_args, { loaded: { page } }) =>
     renderWithoutScripts(page.markup, "The quick filters, in memory", {
       follow: page.follow,
+      minBlockSize: PANEL_SIZE,
     }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
