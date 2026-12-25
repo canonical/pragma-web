@@ -146,10 +146,12 @@ const pageTwo = "page=2&size=5";
  */
 function ServerRenderedPagination({
   navigation,
+  identifierPrefix,
   messages,
   ...args
 }: StoryPaginationProps & {
   readonly navigation: () => NavigationAdapter;
+  readonly identifierPrefix: string;
 }): ReactElement {
   const [markup] = useState(() => {
     const provider = createDataViewsProvider({
@@ -164,6 +166,9 @@ function ServerRenderedPagination({
       <DataViews provider={provider} {...pickStoryWords({ messages })}>
         <ComposedMachines {...args} />
       </DataViews>,
+      // A page shows both stories in one document, and each render numbers its
+      // ids from the start.
+      { identifierPrefix },
     );
   });
   // The server's markup, placed as a browser parses it: React keeps no
@@ -196,6 +201,7 @@ export const NoJavaScriptHref: Story = {
   render: (args) => (
     <ServerRenderedPagination
       {...args}
+      identifierPrefix="href"
       navigation={() =>
         createRequestNavigation({
           url: `https://example.test/machines?${pageTwo}`,
@@ -229,6 +235,7 @@ export const NoJavaScriptMemory: Story = {
   render: (args) => (
     <ServerRenderedPagination
       {...args}
+      identifierPrefix="memory"
       navigation={() => createMemoryNavigation({ params: pageTwo })}
     />
   ),
