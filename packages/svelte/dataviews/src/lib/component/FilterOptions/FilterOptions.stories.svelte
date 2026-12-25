@@ -39,6 +39,9 @@
   const playSingle: Play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const ready = canvas.getByRole("button", { name: /^ready\s?,\s?4$/ });
+    // Engines space an unseen comma each their own way in a name; the text
+    // itself has one spelling.
+    await expect(ready.textContent).toBe("ready, 4");
     await userEvent.click(ready);
     await expect(ready).toHaveAttribute("aria-current", "true");
     await expect(
