@@ -7,32 +7,43 @@ import {
 } from "@canonical/dataviews-core/testing";
 import { Button, type ButtonProps } from "@canonical/react-ds-global";
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   withAppScope,
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
 import { showConsumerCode } from "../../../../../../storybook/machines/index.js";
+import type { StoryWords } from "../../../../../../storybook/types.js";
 import { useDataViewsValue } from "../../../../../hooks/index.js";
 import { useDataViews } from "../../../hooks/index.js";
 import { DataViewsTable } from "../../../index.js";
 import { createColumns } from "../../renderers/DataTable/index.js";
 import DataViewsPagination from "../DataViewsPagination/DataViewsPagination.js";
 import Component from "./DataViewsActionBar.js";
+import type { DataViewsActionBarProps } from "./types.js";
+
+/** The part's props, and the words the story's root speaks. */
+type StoryArgs = DataViewsActionBarProps & StoryWords;
 
 const meta = {
   title: "patterns/DataViews/Controls/ActionBar",
   tags: ["experimental"],
   component: Component,
   decorators: [withAppScope],
+  // Each story places its own actions and indicator, which no control can
+  // edit.
+  argTypes: {
+    indicator: { control: false },
+    children: { control: false },
+  },
   // The deselect's Tooltip portals to the page, so docs preview each story
   // in its own frame.
   parameters: { docs: { story: { inline: false, iframeHeight: "360px" } } },
-} satisfies Meta<typeof Component>;
+} satisfies Meta<StoryArgs>;
 
 export default meta;
-type Story = StoryObj<typeof Component>;
+type Story = StoryObj<StoryArgs>;
 
 const columns = createColumns({
   collection: machineCollection,
@@ -108,10 +119,9 @@ const withManagedMachines = (select: readonly string[] = []): Decorator =>
 
 /** The table, the action bar and the pagination bar, inside the story's root. */
 function ManagedMachines({
-  indicator,
-}: {
-  readonly indicator?: ReactNode;
-}): ReactElement {
+  messages: _words,
+  ...args
+}: StoryArgs): ReactElement {
   return (
     <>
       <DataViewsTable
@@ -121,7 +131,7 @@ function ManagedMachines({
         getRowLabel={(row) => row.name}
       />
       <DataViewsPagination sizes={[5, 10]} />
-      <Component indicator={indicator}>
+      <Component {...args}>
         <SelectionAction action="archive">Archive</SelectionAction>
         <SelectionAction
           action="delete"
@@ -231,7 +241,7 @@ export const NothingSelected: Story = {
   name: "Nothing selected",
   parameters: spellActionsCode(),
   decorators: [withManagedMachines()],
-  render: () => <ManagedMachines />,
+  render: (args) => <ManagedMachines {...args} />,
   play: async ({ canvas }) => {
     await waitFor(() =>
       expect(canvas.getByRole("status")).toHaveTextContent(
@@ -251,7 +261,7 @@ export const TwoSelected: Story = {
   name: "Two selected",
   parameters: spellActionsCode({ prepare: selectTwo }),
   decorators: [withManagedMachines(["m-02", "m-06"])],
-  render: () => <ManagedMachines />,
+  render: (args) => <ManagedMachines {...args} />,
   play: async ({ canvas }) => {
     const bar = await canvas.findByRole("group", { name: "Selection actions" });
     await expect(bar).toHaveTextContent("2 machines selected");
@@ -272,7 +282,7 @@ export const SelectedAcrossPages: Story = {
     prepare: `provider.store.selection.add(["m-02", "m-09"]);`,
   }),
   decorators: [withManagedMachines(["m-02", "m-09"])],
-  render: () => <ManagedMachines />,
+  render: (args) => <ManagedMachines {...args} />,
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByRole("checkbox", { name: "Select birch.example.com" }),
@@ -327,7 +337,9 @@ export const CustomIndicator: Story = {
     declarations: machinesSelectedCode,
   }),
   decorators: [withManagedMachines(["m-02", "m-06"])],
-  render: () => <ManagedMachines indicator={<MachinesSelected />} />,
+  render: (args) => (
+    <ManagedMachines {...args} indicator={<MachinesSelected />} />
+  ),
   play: async ({ canvas }) => {
     const bar = await canvas.findByRole("group", {
       name: "Selection actions",
@@ -346,7 +358,7 @@ export const CustomIndicator: Story = {
 export const Archived: Story = {
   parameters: spellActionsCode({ prepare: selectTwo }),
   decorators: [withManagedMachines(["m-02", "m-06"])],
-  render: () => <ManagedMachines />,
+  render: (args) => <ManagedMachines {...args} />,
   play: async ({ canvas }) => {
     const archive = await canvas.findByRole("button", { name: "Archive" });
     await userEvent.click(archive);

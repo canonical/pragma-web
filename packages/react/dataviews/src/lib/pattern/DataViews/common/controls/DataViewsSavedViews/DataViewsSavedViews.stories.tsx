@@ -88,20 +88,22 @@ const parameters = showConsumerCode({
 });
 
 /**
- * The root, its saved-views control and the parts the views act on,
- * speaking `messages` when given.
+ * The root, its saved-views control and the parts the views act on, the
+ * control taking the story's args and the root its words.
  */
 function Collection({
   provider,
   children,
-  ...words
-}: StoryWords & {
+  messages,
+  ...args
+}: StoryArgs & {
   readonly provider: MachineProvider;
   readonly children?: ReactNode | undefined;
 }): ReactElement {
+  const words = pickStoryWords({ messages });
   return (
     <DataViews provider={provider} {...words}>
-      <Component />
+      <Component {...args} />
       <DataViewsFilters />
       {children}
       <DataViewsTable
@@ -120,8 +122,8 @@ function Collection({
 function SavedMachines({
   seed,
   indexedDB,
-  ...words
-}: StoryWords & {
+  ...args
+}: StoryArgs & {
   readonly seed?: readonly ViewDraft[] | undefined;
   readonly indexedDB?: IndexedDBFactory | undefined;
 }): ReactElement {
@@ -131,7 +133,7 @@ function SavedMachines({
     views: store,
     persistor: store,
   });
-  return <Collection provider={provider} {...words} />;
+  return <Collection {...args} provider={provider} />;
 }
 
 type Canvas = ReturnType<typeof within>;
@@ -168,9 +170,7 @@ const open = async (canvas: Canvas, name: string): Promise<void> => {
 export const SavedViews: Story = {
   name: "Saved views",
   parameters,
-  render: (args) => (
-    <SavedMachines {...pickStoryWords(args)} seed={[failedMachines]} />
-  ),
+  render: (args) => <SavedMachines {...args} seed={[failedMachines]} />,
   play: async ({ canvas }) => {
     await open(canvas, "Failed machines");
     await waitFor(() =>
@@ -192,9 +192,7 @@ export const SavedViews: Story = {
 export const SaveAsANewView: Story = {
   name: "Save as a new view",
   parameters,
-  render: (args) => (
-    <SavedMachines {...pickStoryWords(args)} seed={[failedMachines]} />
-  ),
+  render: (args) => <SavedMachines {...args} seed={[failedMachines]} />,
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("checkbox", { name: "running" }));
     await waitFor(() =>
@@ -263,7 +261,7 @@ export const AConflictBetweenTabs: Story = {
       persistor: store,
     });
     return (
-      <Collection provider={provider} {...pickStoryWords(args)}>
+      <Collection provider={provider} {...args}>
         <AnotherTab openAnotherTab={openAnotherTab} />
       </Collection>
     );
@@ -298,9 +296,7 @@ export const AConflictBetweenTabs: Story = {
 export const DeletingAView: Story = {
   name: "Deleting a view",
   parameters,
-  render: (args) => (
-    <SavedMachines {...pickStoryWords(args)} seed={[failedMachines]} />
-  ),
+  render: (args) => <SavedMachines {...args} seed={[failedMachines]} />,
   play: async ({ canvas }) => {
     await open(canvas, "Failed machines");
     await userEvent.click(
@@ -335,9 +331,7 @@ const wideHosts: ViewDraft = {
 export const AViewsArrangement: Story = {
   name: "A view's arrangement",
   parameters,
-  render: (args) => (
-    <SavedMachines {...pickStoryWords(args)} seed={[wideHosts]} />
-  ),
+  render: (args) => <SavedMachines {...args} seed={[wideHosts]} />,
   play: async ({ canvas }) => {
     await open(canvas, "Wide hosts");
     await waitFor(() =>
@@ -376,9 +370,7 @@ const refusedStorage: IndexedDBFactory = {
 export const StorageUnavailable: Story = {
   name: "Storage unavailable",
   parameters,
-  render: (args) => (
-    <SavedMachines {...pickStoryWords(args)} indexedDB={refusedStorage} />
-  ),
+  render: (args) => <SavedMachines {...args} indexedDB={refusedStorage} />,
   play: async ({ canvas }) => {
     await getViews(canvas).findByText(
       "Saved views are unavailable: view storage is unavailable: the browser refused storage for this site.",
@@ -425,7 +417,7 @@ import { platform } from "./router.js";`,
       navigation,
     });
     return (
-      <Collection provider={provider} {...pickStoryWords(args)}>
+      <Collection provider={provider} {...args}>
         <QueryInTheLocation navigation={navigation} />
       </Collection>
     );
