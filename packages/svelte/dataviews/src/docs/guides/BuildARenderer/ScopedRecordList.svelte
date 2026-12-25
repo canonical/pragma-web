@@ -104,8 +104,7 @@
         onclick={() => sort(sortable, "asc")}
       >
         {words.sortAscending}
-      </button>
-      <button
+      </button><button
         type="button"
         aria-pressed={applied === "desc"}
         onclick={() => sort(sortable, "desc")}
