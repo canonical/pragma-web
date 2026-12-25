@@ -40,7 +40,9 @@ const code = showConsumerCode({
   parts: ["DataViews", "createColumns"],
   core: ["createRelaySource", "declareCapabilities", "readSlice"],
   imports: `import { createOperationDescriptor } from "relay-runtime";
-import MachinesQuery from "./__generated__/MachinesQuery.graphql.js";
+import MachinesQuery, {
+  type MachinesQuery as MachinesOperation,
+} from "./__generated__/MachinesQuery.graphql.js";
 import { type Machine, machineCollection } from "./machines.js";
 import { environment } from "./relay.js";`,
   declarations: `${SERVER_BACKED_COLUMNS_CODE}
@@ -66,10 +68,10 @@ const capabilities = declareCapabilities(machineCollection, {
   facets: ["status", "cores"],
 });
 
-const source = createRelaySource({
+const source = createRelaySource<MachinesOperation, Machine>({
   capabilities,
   environment,
-  operation: ({ slice, first, after, facets }) => {
+  buildOperation: ({ slice, first, after, facets }) => {
     const { filters, search, sort } = readSlice(machineCollection, slice);
     return createOperationDescriptor(MachinesQuery, {
       first,
@@ -101,7 +103,7 @@ const source = createRelaySource({
       facets: [...facets],
     });
   },
-  connection: (data) => data.machines,
+  readConnection: (data) => data.machines,
 });`,
   source: "source",
   query: "page=1&size=5",
