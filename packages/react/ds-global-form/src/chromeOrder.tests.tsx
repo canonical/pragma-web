@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { Choices } from "./lib/component/ChoicesField/Choices.js";
 import { RangeControl } from "./lib/component/RangeField/common/RangeControl/index.js";
+import { CheckboxInput } from "./lib/subcomponent/CheckboxInput/index.js";
 import { DateInput } from "./lib/subcomponent/DateInput/index.js";
 import { NumberInput } from "./lib/subcomponent/NumberInput/index.js";
 import { PasswordInput } from "./lib/subcomponent/PasswordInput/index.js";
@@ -23,6 +25,10 @@ const sharedChromeCss = readSharedCss("frame.css").replace(
   densityCss,
 );
 
+/** jsdom matches no forced colours, so their rules are made to apply. */
+const forceColours = (css: string): string =>
+  css.replaceAll("@media (forced-colors: active)", "@media all");
+
 const componentCss = [
   readSharedCss("subcomponent/TextInput/styles.css"),
   readSharedCss("subcomponent/NumberInput/styles.css"),
@@ -30,6 +36,8 @@ const componentCss = [
   readSharedCss("subcomponent/PhoneInput/styles.css"),
   readSharedCss("subcomponent/SelectInput/styles.css"),
   readSharedCss("subcomponent/DateInput/styles.css"),
+  forceColours(readSharedCss("subcomponent/CheckboxInput/styles.css")),
+  readSharedCss("component/ChoicesField/styles.css"),
   readSharedCss("component/RangeField/common/RangeControl/styles.css"),
 ].join("\n");
 
@@ -40,6 +48,7 @@ const tokenProbeCss = `
     --form-input-color-mask: rgb(110, 120, 130);
     --form-input-color-disabled: rgb(200, 210, 220);
     --form-range-number-width: 5rem;
+    --dimension-stroke-thickness-large: 2px;
   }
 `;
 
@@ -136,6 +145,30 @@ describe.each(["shared-first", "shared-last"] as const)(
         ".ds.range-control > .range-number",
       );
       expect(getComputedStyle(numberWrapper).width).toBe("80px");
+    });
+
+    it("draws a choice's checkbox as a checkbox alone, focused in forced colours too", () => {
+      mountStyles(order);
+
+      render(
+        <>
+          <CheckboxInput aria-label="Alone" />
+          <Choices
+            name="c"
+            isMultiple
+            options={[{ value: "a", label: "Choice" }]}
+          />
+        </>,
+      );
+      const readFocused = (name: string) => {
+        const box = screen.getByRole("checkbox", { name });
+        box.focus();
+        const { outlineStyle, outlineColor } = getComputedStyle(box);
+        return { outlineStyle, outlineColor };
+      };
+      const alone = readFocused("Alone");
+      expect(alone.outlineStyle).toBe("solid");
+      expect(readFocused("Choice")).toEqual(alone);
     });
   },
 );

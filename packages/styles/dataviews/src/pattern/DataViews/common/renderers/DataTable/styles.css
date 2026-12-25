@@ -13,10 +13,11 @@
     --data-table-border-color: var(--color-border-muted);
     /* shim: design-tokens stacking */
     --data-table-stacking-sticky: var(--stacking-sticky, 1);
-    /* How far above the bottom of what scrolls a focused control stops:
-       5rem plus the border, 81px at the default text size, more than the
-       pagination bar on two lines. A taller sticky bar sets its own
-       height. */
+    /* How far inside what scrolls a focused control stops, above its bottom
+       and, in the body, below its top: 5rem plus the border, 81px at the
+       default text size, more than the pagination bar on two lines and than
+       a header three 24px lines tall. A taller sticky bar or header is not
+       cleared until its height is set here. */
     --data-table-focus-clearance: calc(
       var(--dimension-1000) +
       var(--data-table-border-width)
@@ -67,6 +68,9 @@
     --data-table-stacking-overlay: var(--stacking-overlay, 1);
     /* Local stacking: the parts' steps order only among themselves. */
     isolation: isolate;
+    /* Text hidden by clipping is absolutely positioned: held here, it
+       scrolls with its cell instead of widening the page. */
+    position: relative;
     display: block;
     /* The columns are authoritative: when their total no longer fits, the
        table scrolls rather than compressing a column past its minimum.
@@ -91,7 +95,6 @@
      borders, whose width it inherits, no browser anchoring. A caller's own
      maximum wins. */
   .ds.data-table > .table.bounded {
-    position: relative;
     overflow-anchor: none;
     max-block-size: calc(100svh - 2 * var(--data-table-border-width, 0px));
   }
@@ -279,6 +282,24 @@
       );
       border: var(--data-table-border-width) solid
         var(--data-table-border-color);
+    }
+  }
+
+  /* Forced colours replace the hairline's fill with the page's own: it takes
+     the text colour, and the highlight while it is pointed at, focused or
+     placed. */
+  @media (forced-colors: active) {
+    .ds.data-table-resize-handle {
+      & > .strip::after {
+        forced-color-adjust: none;
+        background-color: CanvasText;
+      }
+
+      & > .strip:hover::after,
+      & > .strip:focus-visible::after,
+      &[data-mode="placing"] > .strip::after {
+        background-color: Highlight;
+      }
     }
   }
 
@@ -496,6 +517,13 @@
     & > .table,
     & > .table * {
       scroll-margin-block-end: var(--data-table-focus-clearance);
+    }
+
+    /* What takes focus in the body stops clear of the sticky header too. The
+       header's own controls never pass beneath it: with this margin,
+       focusing one would scroll the table. */
+    & > .table > .ds.data-table-body * {
+      scroll-margin-block-start: var(--data-table-focus-clearance);
     }
   }
 }

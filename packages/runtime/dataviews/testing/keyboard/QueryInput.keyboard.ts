@@ -298,19 +298,29 @@ test.describe("QueryInput, keyboard only", () => {
     expect(Number.parseFloat(ring.outlineOffset)).toBeLessThan(0);
   });
 
-  test("WithoutScripts: the search entry is 24 px tall and shows no native cancel button", async ({
+  test("WithoutScripts: the search entry is 24 px tall and offers no native clear, so a press at its end keeps the text", async ({
     page,
   }) => {
     await openStory(page, "without-scripts");
     const entry = page.locator("#storybook-root input[type=search]").first();
     const box = await entry.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+    if (box === null) {
+      throw new Error("expected the entry on the page");
+    }
+    expect(box.height).toBeGreaterThanOrEqual(24);
     await entry.fill("status");
-    const cancel = await entry.evaluate(
-      (element) =>
-        getComputedStyle(element, "::-webkit-search-cancel-button").appearance,
-    );
-    expect(cancel).toBe("none");
+    // Where a browser draws its own clear control in a search input.
+    const end = { x: box.width - 8, y: box.height / 2 };
+    await entry.click({ position: end });
+    await expect(entry).toHaveValue("status");
+    // WebKit draws the control whatever its appearance: made to do the same,
+    // any engine must still take no press there.
+    await page.addStyleTag({
+      content:
+        "input::-webkit-search-cancel-button { appearance: auto !important; }",
+    });
+    await entry.click({ position: end });
+    await expect(entry).toHaveValue("status");
   });
 
   test("AtTheBottom: the list opens above an entry at the viewport's bottom", async ({

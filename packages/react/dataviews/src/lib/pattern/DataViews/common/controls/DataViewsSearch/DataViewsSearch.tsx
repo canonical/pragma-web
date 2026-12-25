@@ -1,9 +1,17 @@
 import {
+  assertInvariant,
   hasDestinations,
   QUERY_KEYS,
 } from "@canonical/dataviews-core/bindings";
 import { Button } from "@canonical/react-ds-global";
-import { type ReactElement, useId } from "react";
+import {
+  type ReactElement,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import { useMergedRef } from "../../../../../hooks/index.js";
 import { interceptSubmit } from "../../../../../utils/index.js";
 import { useAppliedSearch, useDataViewsRoot } from "../../../hooks/index.js";
 import { HiddenQueryFields } from "../HiddenQueryFields/index.js";
@@ -23,8 +31,8 @@ const componentCssClassName = "ds data-views-search";
  * alternative to manually browsing and scrolling through content.
  *
  * Applies each edit as it is typed, replacing the history entry, and is a GET
- * form before scripts run; where the navigation adapter spells no address, the
- * form waits for scripts. Throws outside a root, and where the root's source
+ * form before scripts run, whose typed text is applied once they do; where the
+ * navigation adapter spells no address, the form waits for scripts. Throws outside a root, and where the root's source
  * declares no search.
  *
  * `import { DataViewsSearch } from "@canonical/dataviews-react";`
@@ -38,6 +46,7 @@ export default function DataViewsSearch({
   label,
   className,
   id,
+  ref,
   ...rest
 }: DataViewsSearchProps): ReactElement {
   const { provider, messages } = useDataViewsRoot("DataViewsSearch");
@@ -51,6 +60,28 @@ export default function DataViewsSearch({
   const inputId = id ?? generatedId;
   // The GET form needs a destination; without one, scripts alone search.
   const linked = hasDestinations(provider);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const attachInput = useCallback((input: HTMLInputElement) => {
+    inputRef.current = input;
+    return () => {
+      inputRef.current = null;
+    };
+  }, []);
+  const mergedRef = useMergedRef(attachInput, { ref });
+  // What was typed before scripts ran is applied. Compared with the search
+  // this render drew, not the store's: another search box on the page may
+  // just have applied its own, which this one's untouched text must not undo.
+  // An input holds no line break, so the search is compared without any.
+  // @note Impure: reads the input as the server drew it.
+  useLayoutEffect(() => {
+    const input = assertInvariant(
+      inputRef.current,
+      "the input renders before its effects run",
+    );
+    if (input.value !== applied.replace(/[\r\n]/g, "")) {
+      provider.store.query.setSearch(input.value);
+    }
+  }, [provider, applied]);
   return (
     <search>
       <form
@@ -65,6 +96,7 @@ export default function DataViewsSearch({
         </label>
         <input
           {...rest}
+          ref={mergedRef}
           id={inputId}
           // The props are the input's, the class name with them; the form
           // keeps the component's own.

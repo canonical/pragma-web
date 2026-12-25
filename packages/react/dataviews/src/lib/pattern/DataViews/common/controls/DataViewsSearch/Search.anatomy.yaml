@@ -46,6 +46,7 @@
 #   - editing: every change applies at once; the applied search is the
 #     value, so an external move — Back, a saved view — is what the input
 #     shows next.
+#   - typed before scripts run: the text is applied once they do.
 #
 # Accessibility (DataViews component coverage, "DataViewsSearch": 1.3.1,
 # 2.1.1, 2.4.6, 3.3.2, 4.1.2):

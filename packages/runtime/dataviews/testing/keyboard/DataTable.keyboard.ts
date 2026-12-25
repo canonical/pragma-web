@@ -829,6 +829,48 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     expect(await readGap()).toBeGreaterThanOrEqual(0);
   });
 
+  for (const header of ["one line tall", "three lines tall"] as const) {
+    test(`Virtualized: Shift+Tab up from the middle keeps each row's checkbox clear of a header ${header}`, async ({
+      page,
+    }) => {
+      await openStory(page, findStory(TABLE, "Virtualized").id);
+      const table = page.getByRole("table");
+      const headerRow = table.getByRole("row").first();
+      if (header === "three lines tall") {
+        await headerRow.evaluate((row) => {
+          row.style.minBlockSize = "72px";
+        });
+      }
+      const readScroll = (): Promise<number> =>
+        table.evaluate((element) => element.scrollTop);
+      const boxes = table.locator("tbody").getByRole("checkbox");
+      const top = await boxes.first().getAttribute("aria-label");
+      await table.evaluate((element) => {
+        element.scrollTop = element.scrollHeight / 2;
+      });
+      // The rows of the middle have taken the place of the first ones.
+      await expect(boxes.first()).not.toHaveAccessibleName(top ?? "");
+      const middle = await readScroll();
+      // The header's own controls stay in view, and focus moves nothing.
+      await headerRow.getByRole("checkbox").focus();
+      expect(await readScroll()).toBe(middle);
+      await boxes.nth(12).focus();
+      const covered: number[] = [];
+      for (let press = 1; press <= 24; press += 1) {
+        await page.keyboard.press("Shift+Tab");
+        const box = await table.locator("tbody :focus").boundingBox();
+        const over = await headerRow.boundingBox();
+        if (box === null || over === null) {
+          throw new Error("expected a focused checkbox and the header");
+        }
+        if (box.y < over.y + over.height) covered.push(press);
+      }
+      expect(covered).toEqual([]);
+      // The walk did scroll: a table that never moved would prove nothing.
+      expect(await readScroll()).toBeLessThan(middle);
+    });
+  }
+
   test("DataCards Selectable: Space checks a card's checkbox, and the page's, focus stays", async ({
     page,
   }) => {

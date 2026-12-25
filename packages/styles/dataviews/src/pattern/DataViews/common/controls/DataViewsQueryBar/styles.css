@@ -7,7 +7,8 @@
  * Parts  .search or .ds.query-input, a direct child: the field, or the
  *        search around it, with a `form` as its direct child.
  *        .line, a direct child in their place where there are quick
- *        filters, with .search and .quick-filters as direct children.
+ *        filters, with .search or .ds.query-input, and .quick-filters, as
+ *        direct children.
  *        .summary, .messages and .filters, direct children.
  *        .ds.query-input, with its .field, its .ds.query-chips and its
  *        .hidden-count, in the root.
@@ -79,9 +80,15 @@
     align-items: center;
     gap: var(--dimension-100) var(--dimension-200);
 
+    /* The field, or the search around it, asks for the same room, so the
+       quick filters wrap below before either is crushed. */
+    & > .search,
+    & > .ds.query-input {
+      flex: 1 1 20rem;
+    }
+
     & > .search {
       display: flex;
-      flex: 1 1 20rem;
       min-inline-size: 0;
     }
 
