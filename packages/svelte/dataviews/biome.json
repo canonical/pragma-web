@@ -4,6 +4,7 @@
     "includes": [
       "src",
       "testing",
+      "scripts",
       "!**/.svelte-kit",
       ".storybook",
       "*.json",

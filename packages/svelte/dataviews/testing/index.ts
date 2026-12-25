@@ -28,6 +28,8 @@ export {
   StatefulRoot,
   shout,
 } from "./fixtures/index.js";
+export { type GoldenPage, goldenPages } from "./fixtures.goldenPages.js";
+export { reactGolden } from "./fixtures.reactGolden.js";
 export { argDifferences } from "./fixtures.storyParity.js";
 export { default as listEntryExports } from "./listEntryExports.js";
 export { default as listReachableFiles } from "./listReachableFiles.js";
@@ -38,3 +40,4 @@ export { default as readSvelteArgNames } from "./readSvelteArgNames.js";
 export type { ScenarioSetup } from "./scenarios/index.js";
 export { mountScenario, readDrawing } from "./scenarios/index.js";
 export { loadServerPage } from "./server/index.js";
+export { default as spellMarkup } from "./spellMarkup.js";
