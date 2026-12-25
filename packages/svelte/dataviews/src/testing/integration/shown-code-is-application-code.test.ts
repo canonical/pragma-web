@@ -66,11 +66,30 @@ const IMPORT = /^ *import (type )?([^"]+?) from "([^"]+)";/gm;
 /** A path of the stories' own, or a module of tests. */
 const HELPERS = /storybook|testing|"\.\.\//;
 
+/** Where each file of a sample starts: the comment that names it. */
+const FILE_START = /^(?=\/\/ \S+\.ts$|<!-- \S+\.svelte -->$)/m;
+
+/** What uses no name: comments, though not the slashes of an address. */
+const COMMENTS = /<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm;
+
+/** The names each file of a sample imports and never uses. */
+const listUnused = (code: string): readonly string[] =>
+  code.split(FILE_START).flatMap((file) => {
+    const used = file.replace(COMMENTS, "").replace(IMPORT, "");
+    return [...file.matchAll(IMPORT)]
+      .flatMap(([, , clause = ""]) => clause.replace(/[{}\n]/g, "").split(","))
+      .map((spelled) => spelled.trim().replace(/^.* as |^type /, ""))
+      .filter((name) => name !== "" && !new RegExp(`\\b${name}\\b`).test(used));
+  });
+
 /** What is wrong with the code one story shows, in words. */
 const listFaults = (code: string): readonly string[] => {
   if (code === UNDECLARED) return ["declares no code"];
   const helper = HELPERS.exec(code);
-  const faults = helper === null ? [] : [`holds ${helper[0]}`];
+  const faults = [
+    ...(helper === null ? [] : [`holds ${helper[0]}`]),
+    ...listUnused(code).map((name) => `imports ${name}, which it never uses`),
+  ];
   for (const [, allTypes, clause = "", from = ""] of code.matchAll(IMPORT)) {
     if (!from.startsWith("@canonical/dataviews-")) continue;
     const offered = ENTRIES[from];
@@ -131,12 +150,34 @@ describe("shown code is application code", () => {
     DataViewsCards,
   } from "@canonical/dataviews-svelte";
   import type { Hidden } from "@canonical/dataviews-svelte";
-  import { machines } from "@canonical/dataviews-core/samples";`),
+  import { machines } from "@canonical/dataviews-core/samples";
+  <Host {machines}><DataViews /><DataViewsCards {...hidden as Hidden} /></Host>`),
     ).toEqual([
       'holds "../',
       "imports DataViewsCards, which @canonical/dataviews-svelte does not export",
       "imports type Hidden, which @canonical/dataviews-svelte does not export",
       "imports from @canonical/dataviews-core/samples, which is no entry",
+    ]);
+  });
+
+  it("finds a name imported and never used, in the file that imports it", () => {
+    expect(
+      listFaults(`// columns.ts
+import { type Machine, machineCollection } from "./machines.js";
+
+export const columns = createColumns({ collection: machineCollection });
+
+<!-- Machines.svelte -->
+<script lang="ts">
+  import { columns } from "./columns.js";
+  import { machines as rows } from "./machines.js";
+  // The columns stand in a module of their own.
+</script>
+
+<DataViews {rows} />`),
+    ).toEqual([
+      "imports Machine, which it never uses",
+      "imports columns, which it never uses",
     ]);
   });
 });

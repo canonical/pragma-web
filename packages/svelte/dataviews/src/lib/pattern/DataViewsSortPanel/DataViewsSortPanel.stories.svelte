@@ -92,7 +92,7 @@
 </Story>
 
 <!-- While the reader states no term, the panel says what orders the rows (here nothing, since this source documents no order) rather than showing an empty list. -->
-<Story name="Nothing stated" exportName="NothingStated" play={playNothingStated} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, markup: `<DataViews {provider}>
+<Story name="Nothing stated" exportName="NothingStated" play={playNothingStated} parameters={showConsumerCode({ parts: ["DataViews"], markup: `<DataViews {provider}>
   <DataViewsSortPanel />
 </DataViews>` })}>
   {#snippet template(args)}<MachineRoot><DataViewsSortPanel {...args} /><DataViewsTable {columns} label="Machines" /></MachineRoot>{/snippet}
