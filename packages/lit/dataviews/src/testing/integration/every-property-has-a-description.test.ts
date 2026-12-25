@@ -59,7 +59,14 @@ const readDeclared = (file: string): Readonly<Record<string, string>> =>
     ]),
   );
 
-/** Each `@slot` and `@csspart` of a file's class, by name, with its words. */
+/** The host's own attributes the file's class follows, beside its properties'. */
+const readObserved = (file: string): readonly string[] =>
+  findAll(parse(file), ts.isGetAccessor)
+    .filter(({ name }) => name.getText() === "observedAttributes")
+    .flatMap((getter) => findAll(getter, ts.isStringLiteral))
+    .map(({ text }) => text);
+
+/** Each tag of one kind on a file's class, such as `@slot`, with its words. */
 const readTagged = (file: string, tag: string): readonly string[] =>
   findAll(parse(file), ts.isClassDeclaration)
     .flatMap((declaration) => [...ts.getJSDocTags(declaration)])
@@ -108,6 +115,18 @@ describe("every property has a description", () => {
           );
         }
       }
+    }
+  });
+
+  it("and so has every attribute of the host's own an element follows", () => {
+    const followed = ELEMENTS.flatMap((file) =>
+      readObserved(file).map((name) => ({ file, name })),
+    );
+    expect(followed).not.toEqual([]);
+    for (const { file, name } of followed) {
+      expect(readTagged(file, "attr"), `${file} ${name}`).toContainEqual(
+        expect.stringMatching(new RegExp(`^\\{\\w+\\} ${name} - \\S`)),
+      );
     }
   });
 });
