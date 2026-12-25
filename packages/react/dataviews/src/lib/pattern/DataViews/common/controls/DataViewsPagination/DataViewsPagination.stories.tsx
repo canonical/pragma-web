@@ -187,6 +187,12 @@ function ServerRenderedPagination({
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    declarations: columnsCode,
+    request: `/machines?${pageTwo}`,
+    render: composition,
+  }),
   render: (args) => (
     <ServerRenderedPagination
       {...args}
@@ -214,6 +220,12 @@ export const NoJavaScriptHref: Story = {
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    declarations: columnsCode,
+    query: pageTwo,
+    render: composition,
+  }),
   render: (args) => (
     <ServerRenderedPagination
       {...args}

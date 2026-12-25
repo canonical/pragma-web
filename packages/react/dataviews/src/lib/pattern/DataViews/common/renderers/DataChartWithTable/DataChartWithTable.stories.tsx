@@ -267,6 +267,19 @@ export const Loading: Story = {
       options={{ source: createPendingSource }}
     />
   ),
+  parameters: showConsumerCode({
+    parts: ["createColumns"],
+    imports: prototypeImports,
+    facets: ["status", "cores"],
+    declarations: `${columnsCode}
+
+// Shown while the source has not answered its first request.`,
+    render: `<DataChartWithTable
+  provider={provider}
+  chartProps={{ type: "bar", field: "status", label: "Machines by status" }}
+  tableProps={{ columns, label: "Machines" }}
+/>`,
+  }),
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Loading…")).toBeVisible();
   },

@@ -182,6 +182,17 @@ export const BoundApplied: Story = {
  */
 export const ScriptedWithAnAddress: Story = {
   name: "Scripted, with an address",
+  parameters: showConsumerCode({
+    parts,
+    core: ["createWindowNavigation"],
+    imports: `import { machineCollection, machines } from "./machines.js";
+import { platform } from "./router.js";`,
+    declarations: `${columnsCode}
+
+// The page was opened at /machines?${atLeastSixteenCores}.`,
+    navigation: "createWindowNavigation({ platform })",
+    render: composition,
+  }),
   render: function RenderScriptedWithAnAddress(args) {
     // A platform standing at the address, so the story never moves the
     // page's own.
@@ -425,6 +436,79 @@ const spareColumns = createColumns({
   ],
 });
 
+/** The spare machines' collection, as an application declares it. */
+const spareCollectionCode = `const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+  noun: { singular: "machine", plural: "machines" },
+  fields: [
+    { field: "name", kind: "text", label: "Host" },
+    {
+      field: "memory",
+      kind: "number",
+      label: "Memory",
+      min: 0,
+      // Stored in MiB, typed in either unit.
+      units: {
+        base: "MiB",
+        display: [
+          { symbol: "MiB", factor: 1 },
+          { symbol: "GiB", factor: 1024 },
+        ],
+      },
+    },
+    { field: "owner", kind: "presence", label: "Owner" },
+    {
+      field: "tags",
+      kind: "choices",
+      label: "Tags",
+      options: ["ex-gpu", "ex-nvme"],
+      multiple: true,
+    },
+  ],
+});`;
+
+/** What the spare machines' stories show alike: their collection and source. */
+const spareSource = {
+  core: ["createCollection"],
+  imports: `import { type Machine, machines } from "./machines.js";`,
+  source:
+    "createArraySource({ rows: machines, collection: machineCollection })",
+};
+
+/** What the stories over the spare machines' table show alike. */
+const spareCode = {
+  ...spareSource,
+  parts: ["DataViews", "createColumns"],
+  declarations: `${spareCollectionCode}
+
+const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", header: "Host" },
+    { field: "memory", header: "Memory" },
+    { field: "owner", header: "Owner" },
+  ],
+});`,
+};
+
+/** The filters as given, over the spare machines' table. */
+const spellSpareComposition = (
+  filters: string,
+): string => `<DataViews provider={provider}>
+  ${filters}
+  <DataViewsTable columns={columns} label="Spare machines" />
+</DataViews>`;
+
+/** What the stories a server renders show alike: the filters alone. */
+const spareFiltersCode = {
+  ...spareSource,
+  parts: ["DataViews"],
+  declarations: spareCollectionCode,
+  render: `<DataViews provider={provider}>
+  <DataViewsFilters />
+</DataViews>`,
+};
+
 /** A root over the spare machines, starting on one query, in its words. */
 function FilteredSpareMachines({
   query,
@@ -472,6 +556,11 @@ const newOperators =
  */
 export const NewOperators: Story = {
   name: "New operators",
+  parameters: showConsumerCode({
+    ...spareCode,
+    query: newOperators,
+    render: spellSpareComposition("<DataViewsFilters />"),
+  }),
   render: (args) => <FilteredSpareMachines {...args} query={newOperators} />,
   play: async ({ canvas }) => {
     await expect(
@@ -527,6 +616,11 @@ export const PresenceOutsideThePrimaryFilters: Story = {
   args: {
     primary: ["name"],
   },
+  parameters: showConsumerCode({
+    ...spareCode,
+    query: "owner__isSet=true",
+    render: spellSpareComposition(`<DataViewsFilters primary={["name"]} />`),
+  }),
   render: (args) => (
     <FilteredSpareMachines {...args} query="owner__isSet=true" />
   ),
@@ -602,6 +696,10 @@ const newOperatorsWithoutScripts =
  */
 export const NoJavaScriptMemoryFilters: Story = {
   name: "No JavaScript, memory",
+  parameters: showConsumerCode({
+    ...spareFiltersCode,
+    query: newOperatorsWithoutScripts,
+  }),
   render: (args) => (
     <ServerRenderedSpareFilters {...args} query={newOperatorsWithoutScripts} />
   ),
@@ -641,6 +739,10 @@ export const NoJavaScriptMemoryFilters: Story = {
  */
 export const NoJavaScriptHrefFilters: Story = {
   name: "No JavaScript, with an address",
+  parameters: showConsumerCode({
+    ...spareFiltersCode,
+    request: `/machines?${newOperatorsWithoutScripts}`,
+  }),
   render: (args) => (
     <ServerRenderedSpareFilters
       {...args}

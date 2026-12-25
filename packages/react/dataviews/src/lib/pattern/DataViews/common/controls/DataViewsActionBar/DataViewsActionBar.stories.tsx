@@ -183,7 +183,7 @@ const spellActionsCode = ({
       "useDataViews",
       ...(declarations === "" ? [] : ["useDataViewsValue"]),
     ],
-    imports: `import { Button, type ButtonProps } from "@canonical/react-ds-global";
+    imports: `${declarations === "" ? "" : 'import type { SelectionState } from "@canonical/dataviews-core/bindings";\n'}import { Button, type ButtonProps } from "@canonical/react-ds-global";
 import { archiveMachines, type Machine, machineCollection, machines } from "./machines.js";`,
     declarations: `${selectionActionCode}
 
@@ -301,7 +301,7 @@ function MachinesSelected(): ReactElement {
 
 const machinesSelectedCode = `
 
-const countSelected = ({ ids }) => ids.size;
+const countSelected = ({ ids }: SelectionState): number => ids.size;
 
 // Follows the selection, and announces it as the default count does.
 function MachinesSelected() {

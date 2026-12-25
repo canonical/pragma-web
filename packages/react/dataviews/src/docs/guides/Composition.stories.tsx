@@ -261,6 +261,59 @@ export const QueryInTheUrl: Story = {
  */
 export const StartingOver: Story = {
   name: "Start over",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns", "useDataViews", "useReset"],
+    core: ["createWindowNavigation"],
+    hooks: ["useSyncExternalStore"],
+    imports: `import { type Machine, machineCollection, machines } from "./machines.js";
+import { platform } from "./router.js";`,
+    declarations: `${columnsCode}
+
+${nameMachineCode}
+
+const subscribeToNothing = () => () => {};
+
+// A link to where the reset lands until scripts run, then a button, which
+// keeps its place, and the focus on it, while there is nothing to reset.
+function StartOver() {
+  const { store } = useDataViews(machineCollection);
+  const { resettable, reset, href } = useReset(store);
+  // False on the server and in the first client render, which must match it.
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  if (!hydrated && resettable && href !== null) {
+    return <a href={href}>Start over</a>;
+  }
+  return (
+    <button
+      type="button"
+      disabled={!hydrated}
+      aria-disabled={!resettable}
+      onClick={resettable ? reset : undefined}
+    >
+      Start over
+    </button>
+  );
+}`,
+    navigation: "createWindowNavigation({ platform })",
+    query: "page=1&size=5",
+    render: `<DataViews provider={provider}>
+  <DataViewsSearch label="Search machines" />
+  <DataViewsFilters />
+  <StartOver />
+  <DataViewsTable
+    columns={columns}
+    label="Machines"
+    selectable
+    getRowLabel={nameMachine}
+  />
+  <DataViewsPagination sizes={[5, 10, 25]} />
+  <DataViewsActionBar />
+</DataViews>`,
+  }),
   render: function RenderStartingOver(args) {
     const [navigation] = useState(() =>
       createMemoryNavigation({ params: "status=failed&page=1&size=5" }),

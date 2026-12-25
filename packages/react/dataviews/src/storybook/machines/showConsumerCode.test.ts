@@ -83,6 +83,18 @@ export function Machines() {
     );
   });
 
+  it("takes no type argument for a part", () => {
+    const code = readCode({
+      parts: ["DataViews"],
+      coreTypes: ["DataViewsMessages"],
+      declarations: "const WORDS: Partial<DataViewsMessages> = {};",
+      render: "<DataViews provider={provider} messages={WORDS} />",
+    });
+    expect(code).toContain(
+      'import { DataViews } from "@canonical/dataviews-react";',
+    );
+  });
+
   it("names the core's functions and types the declarations use", () => {
     const code = readCode({
       parts: ["DataViewsTable"],
