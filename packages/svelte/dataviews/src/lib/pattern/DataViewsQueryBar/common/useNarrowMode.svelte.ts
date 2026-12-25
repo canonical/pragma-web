@@ -1,4 +1,5 @@
 import { untrack } from "svelte";
+import { requestFrame } from "../../../reactivity/index.js";
 import { NARROW_WIDTH_REM } from "./constants.js";
 
 /** An area of the bar one width hides: the chips, or the narrow form's. */
@@ -14,6 +15,20 @@ const AREAS: Readonly<Record<HiddenArea, string>> = {
 const readRemPx = (document: Document): number =>
   Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
 
+/** The width inside an element's padding, as a container query reads it. */
+const readContentWidth = (element: HTMLElement): number => {
+  const { paddingLeft, paddingRight } = getComputedStyle(element);
+  return (
+    element.clientWidth -
+    Number.parseFloat(paddingLeft) -
+    Number.parseFloat(paddingRight)
+  );
+};
+
+/** Whether a bar this wide, in pixels, takes its narrow form. */
+const isNarrowWidth = (width: number, document: Document): boolean =>
+  width < NARROW_WIDTH_REM * readRemPx(document);
+
 /**
  * Follow whether the bar's container is narrow, below the width its
  * container query hides the chips at, and make the moves the query cannot:
@@ -27,8 +42,8 @@ const readRemPx = (document: Document): number =>
  * @param getEntry - Reads the bar's own entry.
  * @param onNarrow - Called as the bar becomes narrow.
  * @param onWide - Called as it widens again, once it has been narrow.
- * @note Impure: observes the root's size, listens to the document's focus and
- * moves focus.
+ * @note Impure: observes the root's size, asks for frames, listens to the
+ * document's focus and moves focus.
  */
 export default function useNarrowMode(
   getRoot: () => HTMLElement | undefined,
@@ -76,20 +91,34 @@ export default function useNarrowMode(
       document.removeEventListener("pointerdown", handlePointerDown);
     };
   });
-  // Reads the bar's width as the page lays it out, and each time it changes,
-  // while the bar is on the page. Where the page has no resize observer, the
-  // bar stays wide.
+  // Follows the bar's width each time the page lays it out anew, while the bar
+  // is on the page. Where the page has no resize observer, the bar stays wide.
+  // It turns with the next frame: a change drawn while the browser still
+  // reports sizes can leave another observer's report undelivered, which the
+  // browser raises as an error of the page. The first width is read at once,
+  // so that a narrow bar is never painted in its wide form. A bar with no
+  // width is not laid out yet, and says nothing.
   $effect(() => {
     const root = getRoot();
     if (root === undefined || typeof ResizeObserver === "undefined") return;
+    if (root.clientWidth > 0) {
+      isNarrow = isNarrowWidth(readContentWidth(root), root.ownerDocument);
+    }
+    let callOff = (): void => {};
     const observer = new ResizeObserver((entries) => {
       for (const { contentRect } of entries) {
-        isNarrow =
-          contentRect.width < NARROW_WIDTH_REM * readRemPx(root.ownerDocument);
+        const narrow = isNarrowWidth(contentRect.width, root.ownerDocument);
+        callOff();
+        callOff = requestFrame(() => {
+          isNarrow = narrow;
+        });
       }
     });
     observer.observe(root);
-    return () => observer.disconnect();
+    return () => {
+      callOff();
+      observer.disconnect();
+    };
   });
   // Tells the bar each time it turns narrow or wide again, and moves focus
   // off what that width hides, onto the entry.
