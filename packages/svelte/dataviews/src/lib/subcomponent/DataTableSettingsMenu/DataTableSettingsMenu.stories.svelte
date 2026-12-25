@@ -14,8 +14,8 @@
   import { DataViewsTable } from "../../pattern/DataViewsTable/index.js";
   import DataTableSettingsMenu from "./DataTableSettingsMenu.svelte";
 
-  /** The class a caller gives the menu's button, and the root's words. */
-  type StoryArgs = StoryWords & { class?: string };
+  /** What a caller gives the menu's button, and the root's words. */
+  type StoryArgs = StoryWords & { class?: string; id?: string; style?: string };
 
   const { Story } = defineMeta({
     title: "subcomponents/DataTableSettingsMenu",
@@ -28,6 +28,8 @@
     // The columns come from the table and the words from the root.
     argTypes: {
       class: { control: "text" },
+      id: { control: "text" },
+      style: { control: "text" },
     },
   });
 

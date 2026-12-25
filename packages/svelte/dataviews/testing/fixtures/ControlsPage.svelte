@@ -4,11 +4,21 @@
   import { DataViewsSavedViews } from "../../src/lib/pattern/DataViewsSavedViews/index.js";
   import { DataViewsSortPanel } from "../../src/lib/pattern/DataViewsSortPanel/index.js";
   import { DataViewsTable } from "../../src/lib/pattern/DataViewsTable/index.js";
-  import { DataTableSettingsMenu } from "../../src/lib/subcomponent/DataTableSettingsMenu/index.js";
+  import {
+    DataTableSettingsMenu,
+    type DataTableSettingsMenuProps,
+  } from "../../src/lib/subcomponent/DataTableSettingsMenu/index.js";
   import { columns, markedHeading } from "./cells.fixtures.svelte";
   import type { FixtureProvider } from "./types.js";
 
-  const { provider }: { provider: FixtureProvider } = $props();
+  const {
+    provider,
+    menu = {},
+  }: {
+    provider: FixtureProvider;
+    /** What the application gives the settings menu. */
+    menu?: DataTableSettingsMenuProps;
+  } = $props();
 </script>
 
 <DataViews {provider}>
@@ -17,7 +27,7 @@
   <DataViewsActionBar><button type="button">Archive</button></DataViewsActionBar>
   <DataViewsTable {columns} id="machines" label="Machines" selectable>
     <columns.Content column="status" header={markedHeading} />
-    {#snippet settings()}<DataTableSettingsMenu />{/snippet}
+    {#snippet settings()}<DataTableSettingsMenu {...menu} />{/snippet}
   </DataViewsTable>
 </DataViews>
 
