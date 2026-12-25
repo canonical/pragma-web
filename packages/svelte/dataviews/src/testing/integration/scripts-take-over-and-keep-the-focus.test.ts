@@ -6,8 +6,15 @@ import {
   machineCollection,
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
+import { flushSync, hydrate, unmount } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
-import { mountScenario, type ScenarioSetup } from "../../../testing/index.js";
+import {
+  ControlsPage,
+  createFixtureProvider,
+  loadServerPage,
+  mountScenario,
+  type ScenarioSetup,
+} from "../../../testing/index.js";
 
 // jsdom leaves the focus on a control a stylesheet hides: each case asserts
 // where the focus is, never that it left.
@@ -78,6 +85,60 @@ describe("scripts take over and keep the focus", () => {
       });
     },
   );
+
+  it("follows a field typed in under 'More filters', drawn elsewhere as its filter applies", async () => {
+    const page = await serve(createAddressed("page=1&size=2"), [
+      { part: "Filters", primary: ["status"] },
+    ]);
+    const more = document.querySelector("details");
+    const field = document.querySelector<HTMLInputElement>(
+      'details input[name="name__contains"]',
+    );
+    if (more === null || field === null) {
+      throw new Error("the server drew no field under More filters");
+    }
+    more.open = true;
+    field.focus();
+    field.value = "web";
+
+    page.hydrate();
+
+    expect(field.isConnected).toBe(false);
+    expect(page.readFocus()).toMatchObject({
+      role: "textbox",
+      name: "Host contains",
+      value: "web",
+    });
+  });
+
+  it("keeps the focus on a link in a shadow root the document cannot see into", async () => {
+    const provider = createFixtureProvider(
+      createRecordingNavigation({
+        href: "/machines",
+        params: "sort=name__asc&sort=cores__desc",
+      }).navigation,
+    );
+    const host = document.createElement("div");
+    document.body.append(host);
+    const target = host.attachShadow({ mode: "closed" });
+    target.innerHTML = (await loadServerPage("renderControlsPage"))({
+      provider,
+    });
+    const link = target.querySelector<HTMLElement>(
+      'a[data-control="cores:remove"]',
+    );
+    link?.focus();
+    expect(target.activeElement).toBe(link);
+
+    const page = hydrate(ControlsPage, { target, props: { provider } });
+    flushSync();
+
+    expect(target.activeElement).toBe(
+      target.querySelector('button[data-control="cores:remove"]'),
+    );
+    unmount(page);
+    host.remove();
+  });
 
   describe("in the query bar's sheet, opened before scripts ran", () => {
     /** The open sheet's controls of a role and name, but for its filters'. */
