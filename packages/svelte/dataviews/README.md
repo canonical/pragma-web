@@ -126,7 +126,7 @@ Each of the three renderers has a written page of recipes beside its stories, th
 
 - A ruling that admits a renderer in React, Lit and Svelte at once, with its public name, its props and its entry. `DataViewsCards`, `DataViewsChart`, `DataViewsChartWithTable` and `RendererSwitch` are the names the prototypes go by here, not approved ones.
 - Rows in the design system's graph and an anatomy for each, and then `@implements` on each component, which the prototypes do not carry.
-- Shared stylesheets. The sheets of React's cards, chart and switch, and of the design system's Card and Cards group, exist only in React's packages. Until they are shared, the prototypes draw React's class names and keep provisional rules of their own, and the cards stand in for the frame of the design system's card instead of reading it.
+- Shared stylesheets. The sheets of React's cards, chart and switch, and of the design system's Card and Cards group, exist only in React's packages. Until they are shared, the prototypes draw React's class names and keep provisional rules of their own, and the cards' sheet restates the design system's card and its group, value for value, instead of reading them.
 - A design for cards, for charts and for the switch, and a segmented control from the design system in place of the switch's buttons.
 - The rules of the chart in the core: its ticks, its status, the facets that answer the applied filter and search, and when two facets say the same. They are copied here from React, in `src/lib/pattern/DataViewsChart/common`, and can drift from it.
 - Shared scenarios of the core for all four, which every binding passes. The prototypes are proven by this package's own tests and by their stories only.
