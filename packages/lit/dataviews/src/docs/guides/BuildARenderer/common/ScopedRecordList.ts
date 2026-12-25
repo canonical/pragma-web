@@ -214,8 +214,10 @@ export default abstract class ScopedRecordList
       >`;
     return html`<fieldset>
       <legend>${label}</legend>
-      ${renderButton("asc", words.sortAscending)}
-      ${renderButton("desc", words.sortDescending)}
+      ${renderButton("asc", words.sortAscending)}${renderButton(
+        "desc",
+        words.sortDescending,
+      )}
       <p role="status"
         >${refused.length === 0 ? nothing : words.sortRefused(refused)}</p
       >

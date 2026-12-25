@@ -24,7 +24,8 @@ describe("docs-connected-record-list on a server", () => {
       render(
         html`<ds-data-views .provider=${provider}>${list}</ds-data-views>`,
       ),
-    );
+      // The sheets' own words name the elements they are about.
+    ).replaceAll(/<style>[\s\S]*?<\/style>/g, "");
 
     expect(markup.match(/<li>/g)).toHaveLength(5);
     expect(markup).toContain("alder.example.com");

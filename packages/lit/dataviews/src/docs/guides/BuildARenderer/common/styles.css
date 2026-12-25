@@ -1,9 +1,3 @@
-/* A button takes no font from the page by itself, in a shadow root either. */
-button {
-  font: inherit;
-}
-
-/* Room between two checkboxes: one is pressed without touching the next. */
-li {
-  padding-block: 0.25rem;
-}
+/* The page's element rules stop at a shadow root, so a list starts from the
+   same ones: the reset, and the type of a paragraph, a control and a legend. */
+@import url("@canonical/styles/elements.css");
