@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import findFramedPage from "./findFramedPage.js";
 
 /** A document as a frame holds it, at one state of its loading. */
@@ -15,9 +15,16 @@ const frame = (first: Document) => {
   const canvas = document.createElement("div");
   const element = canvas.appendChild(document.createElement("iframe"));
   let held = first;
-  Object.defineProperty(element, "contentDocument", { get: () => held });
+  let reads = 0;
+  Object.defineProperty(element, "contentDocument", {
+    get: () => {
+      reads += 1;
+      return held;
+    },
+  });
   return {
     canvas,
+    countReads: () => reads,
     load: (next: Document) => {
       held = next;
     },
@@ -28,14 +35,17 @@ describe("findFramedPage", () => {
   afterEach(() => document.body.replaceChildren());
 
   it("waits for the whole page, not for the first of it", async () => {
-    const { canvas, load } = frame(parse("loading", "<main></main>"));
+    const { canvas, countReads, load } = frame(
+      parse("loading", "<main></main>"),
+    );
     let answered = false;
     const found = findFramedPage(canvas).then((page) => {
       answered = true;
       return page;
     });
 
-    await new Promise((resolve) => setTimeout(resolve, 120));
+    // It asks again only where the first answer would not do.
+    await vi.waitFor(() => expect(countReads()).toBeGreaterThan(1));
     expect(answered).toBe(false);
 
     load(parse("complete", '<main><a href="/next">Next page</a></main>'));
