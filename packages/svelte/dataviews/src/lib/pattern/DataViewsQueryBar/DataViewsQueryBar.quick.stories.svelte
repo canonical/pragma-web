@@ -70,7 +70,7 @@
   };
 </script>
 
-<!-- The status as words, one at a time after "All"; the tags as words too, several at once; the pool, the memory and the owner each as a filter button opening its panel. Each word and each tick commits at once, a step of the frame's history. The pool's panel narrows its twelve pools with a search. -->
+<!-- Quick filters beside the field: the status as words, one at a time after "All"; the tags as words too, several at once; the pool, the memory and the owner each as a filter button opening its panel. Each word and each tick commits at once, a step of the frame's history; the chips and the quick filters show one query. The pool's panel narrows its twelve pools with a search. -->
 <Story name="Quick filters" exportName="QuickFilters" args={{ quickFilters: ["status", { field: "tags", arrangement: "words" }, "pool", "memory", "owner"] }} play={playQuickFilters} parameters={showBarCode({ core: ["createWindowNavigation"], navigation: "createWindowNavigation()", facets: ["status", "tags", "pool"], bar: quickFiltersCode, declarations: "// These machines' collection has a pool too: a choice of twelve." })}>
   {#snippet template(args)}<BarMachines {...args} withPools withHistory />{/snippet}
 </Story>

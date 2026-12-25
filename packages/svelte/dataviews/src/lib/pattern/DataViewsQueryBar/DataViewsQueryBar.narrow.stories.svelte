@@ -76,7 +76,7 @@
   };
 </script>
 
-<!-- The chips give way to the search-only entry and a summary button, "Filters, 2 applied", which opens the sheet. Every change applies at once, and the rows behind update. The bar stands at a phone's width. -->
+<!-- Below a container width of 37.5rem the chips give way to the search-only entry and a summary button, "Filters, 2 applied", which opens the sheet: the applied chips, "Add filter" and the filters form, every change applying at once, behind which the rows update. The bar stands at a phone's width. -->
 <Story name="Narrow" play={playNarrow} parameters={showBarCode({ query: NARROW_QUERY, inlineSize: PHONE_SIZE })}>
   {#snippet template(args)}<BarMachines {...args} query={NARROW_QUERY} inlineSize={PHONE_SIZE} />{/snippet}
 </Story>

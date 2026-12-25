@@ -47,6 +47,7 @@
   };
 </script>
 
+<!-- Records of several types: containers and virtual machines in one table. Image applies to containers and Cores to virtual machines, so each draws a dash, read as "Not applicable", where it does not apply, and each heading is described by the types it applies to. Region reads a nested field by its dot path. The Runs cell narrows on the record's type and reads the field that type carries. -->
 <Story name="Mixed Records" exportName="MixedRecords" args={{ label: "Instances" }} play={playMixedRecords} parameters={{ consumerCode: mixedRecordsCode }}>
   {#snippet template(args)}<Instances {...args} />{/snippet}
 </Story>

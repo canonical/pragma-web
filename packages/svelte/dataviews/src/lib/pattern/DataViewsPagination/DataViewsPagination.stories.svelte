@@ -88,22 +88,22 @@
   };
 </script>
 
-<!-- Inside a root the pagination takes no provider: it reads the root's, as the table beside it does. -->
+<!-- The part pages the root's provider and speaks its words. It takes no provider of its own, as the table beside it takes none. -->
 <Story name="In a composition" exportName="InAComposition" play={playInAComposition} parameters={showConsumerCode({ ...page, query: "page=1&size=5" })}>
   {#snippet template(args)}<PagedMachines {...args} options={{ query: "page=1&size=5" }} />{/snippet}
 </Story>
 
-<!-- The total counts what the query matches: three failed machines make one page. -->
+<!-- The provider starts on a query keeping only failed machines, the source counts three, and the part offers the one page they fill. The total it shows is always the current query's. -->
 <Story name="A filtered total" exportName="AFilteredTotal" play={playAFilteredTotal} parameters={showConsumerCode({ ...page, query: onlyFailed })}>
   {#snippet template(args)}<PagedMachines {...args} options={{ query: onlyFailed }} />{/snippet}
 </Story>
 
-<!-- What a server sends over an address: each way to a page is a link, and each select sits in a GET form with a submit button, so paging works before any script runs. -->
+<!-- What a server sends when it stands on the request. Each reachable page is a link, and the page size and the page sit in GET forms with their submits, so paging works before any script runs. -->
 <Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref} parameters={showConsumerCode({ ...page, request: `/machines?${pageTwo}` })}>
   {#snippet template(args)}<ServerDrawing page={PagedMachines} props={{ ...args, options: { navigation: () => createRequestNavigation({ url: `https://example.test/machines?${pageTwo}` }) } }} />{/snippet}
 </Story>
 
-<!-- What a server sends where no address can say a page: plain controls, no link and no form to submit, which wait for scripts. -->
+<!-- What a server sends where no address can say a page: nothing to lead to. The selects show the page and the size with no name and no submit, and the page buttons wait for scripts. -->
 <Story name="No JavaScript, memory" exportName="NoJavaScriptMemory" play={playNoJavaScriptMemory} parameters={showConsumerCode({ ...page, query: pageTwo })}>
   {#snippet template(args)}<ServerDrawing page={PagedMachines} props={{ ...args, options: { navigation: () => createMemoryNavigation({ params: pageTwo }) } }} />{/snippet}
 </Story>

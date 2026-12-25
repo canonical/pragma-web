@@ -152,7 +152,7 @@
   };
 </script>
 
-<!-- One card for each machine, headed and named by its host, with the other columns listed beneath it. The cards are a list, read in order. -->
+<!-- One card for each machine, headed and named by its host, with the other columns listed beneath it. The cards take the class names of the design system's own, laid out as its Cards group lays them out; they are a list, read in order. -->
 <Story name="Default" play={playDefault} parameters={showPrototypeCode(["DataViewsCards"], { parts: [], columns, markup: cardsCode })}>
   {#snippet template(args)}<MachineCards {...args} />{/snippet}
 </Story>

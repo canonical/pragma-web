@@ -1006,7 +1006,7 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
   };
 </script>
 
-<!-- Every column shows the field it names, as text. The rows share one track list, so every column lines up without a width on any cell. -->
+<!-- Every column shows the field it names, as text. The rows share one track list, so every column lines up without a width on any cell. The header row sits on the second background layer, and a row takes the ghost fill under the pointer. -->
 <Story name="Default" parameters={showConsumerCode({ parts: tableParts, columns: plainColumnsCode, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} />{/snippet}
 </Story>
@@ -1041,27 +1041,27 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ ...tenThousand }} pagination {virtualization} />{/snippet}
 </Story>
 
-<!-- A column marked `sortable` makes its heading a control that sorts by it, cycling ascending, descending, then back to the source's own order. Shift with a click, Enter or Space adds the column as a further term. Without scripting each sortable heading is a link to that next ordering. -->
+<!-- A column marked `sortable` makes its heading a control that sorts by it. Nothing is sorted yet, so no heading claims a sort. Activating a heading sorts by that column alone and cycles ascending, then descending, then back to the source's own order, so enabling a sort never lands on descending by accident. Shift with a click, Enter or Space adds the column as a further term instead. Without scripts each sortable heading is a link to that next ordering, from the first page. Region and Owner are not sortable, so they offer nothing to activate. -->
 <Story name="Sortable" play={playSortable} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} />{/snippet}
 </Story>
 
-<!-- The Status heading reads `ascending`, and the rows fall into the order the collection declares the status options in. -->
+<!-- The Status heading reads `ascending`, and the rows fall into running, failed and pending order. That is the order the collection declares the status options in, its lifecycle rather than the alphabet, while machines of one status keep the source's order among themselves. -->
 <Story name="Sorted ascending" exportName="SortedAscending" play={playSortedAscending} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, prepare: `provider.store.query.setSort([{ field: "status", direction: "asc" }]);`, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ prepare: sortBy("status", "asc") }} />{/snippet}
 </Story>
 
-<!-- The Cores heading reads `descending`, largest machine first. Activating it once more clears the order. -->
+<!-- The Cores heading reads `descending`, largest machine first. Activating it once more clears the order rather than starting over at ascending. -->
 <Story name="Sorted descending" exportName="SortedDescending" play={playSortedDescending} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, prepare: `provider.store.query.setSort([{ field: "cores", direction: "desc" }]);`, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ prepare: sortBy("cores", "desc") }} />{/snippet}
 </Story>
 
-<!-- This source orders by a single term. Sort by a heading, then Shift-activate another: the ordering stays, and the second heading says why below it while focus is in that heading or its menu. -->
+<!-- This source orders by a single term. Sort by a heading, then Shift-activate another: the ordering stays as it was, and the second heading says why below it while focus is in that heading or its menu, and until the ordering changes. Activating a heading without Shift still sorts by that column alone. -->
 <Story name="Sort limited to one term" exportName="SortLimitedToOneTerm" play={playSortLimitedToOneTerm} parameters={showSourceCode("// The source's capabilities declare `sort.terms: 1`.", oneTermColumnsCode)}>
   {#snippet template(args)}<MachinesTable {...args} columns={oneTermColumns} options={{ source: createOneTermSource }} />{/snippet}
 </Story>
 
-<!-- Two terms: the first heading states the ordering, and each sorted heading describes its direction and its place. -->
+<!-- Running, failed and pending machines, and the largest first within each status. Each sorted heading shows its place as a numeral and states it: Cores reads "descending, 2nd of 2". Only Status, the first term, reports the sort through `aria-sort`, so exactly one heading ever claims it. -->
 <Story name="Sorted by two terms" exportName="SortedByTwoTerms" play={playSortedByTwoTerms} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, prepare: `provider.store.query.setSort([
   { field: "status", direction: "asc" },
   { field: "cores", direction: "desc" },
@@ -1069,7 +1069,7 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
   {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ prepare: sortByStatusThenCores }} />{/snippet}
 </Story>
 
-<!-- The source's own ordering shows on its heading while the reader has stated none. -->
+<!-- This source documents that its pages come by host when a query states no term, so the Host heading shows that order and reports it: rows a source orders are never shown as unsorted. The first activation of Host is still ascending, as a term of the reader's own; clearing it returns to this. -->
 <Story name="Default ordering" exportName="DefaultOrdering" play={playDefaultOrdering} parameters={showConsumerCode({ parts: tableParts, columns: sortableColumnsCode, source: `createArraySource({
     rows: machines,
     collection: machineCollection,
@@ -1078,102 +1078,102 @@ ${content === "" ? "/>" : `>\n${content}\n</DataViewsTable>`}`,
   {#snippet template(args)}<MachinesTable {...args} columns={sortableColumns} options={{ source: () => createMachineSource({ defaultSort: [{ field: "name", direction: "asc" }] }) }} />{/snippet}
 </Story>
 
-<!-- A leading column of checkboxes over the provider's selection, on a track of its own. -->
+<!-- A leading 32px column of the design system's checkboxes, backed by the provider's selection. The column's width is the stylesheet's, and the data columns share what it leaves. Each checkbox is named after its record (`Select alder.example.com`) rather than its position, and each row reports `aria-selected` from the same selection its checkbox reads, so the two cannot disagree. A selected row takes the information tint. -->
 <Story name="Selectable" args={{ selectable: true }} play={playSelectable} parameters={showConsumerCode({ parts: tableParts, columns: plainColumnsCode, markup: selectableTableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} />{/snippet}
 </Story>
 
-<!-- Select all acts on the rows displayed: a selection made on another page is left alone, and shows as partly checked. -->
+<!-- Select all governs the page, not the collection. The window shows five machines; two are selected: birch, which is on this page, and ironwood, which is not. The header checkbox is therefore mixed: one of the five rows it governs is selected. Checking it selects the five displayed machines and leaves ironwood selected; unchecking it then removes those five and still leaves ironwood alone. It never reaches a row the reader cannot see. -->
 <Story name="Select all acts on displayed rows" exportName="SelectAllActsOnDisplayedRows" args={{ selectable: true }} play={playSelectAll} parameters={showConsumerCode({ parts: tableParts, columns: plainColumnsCode, query: "page=1&size=5", prepare: `provider.store.selection.add(["m-02", "m-09"]);`, markup: selectableTableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ query: "page=1&size=5", prepare: selectOnAndOffThePage }} />{/snippet}
 </Story>
 
-<!-- The column marked `rowHeader` heads each row: its cell names the row, and the row's checkbox with it. -->
+<!-- The host's column is marked `rowHeader`, so its cell is a `th scope="row"` that names its row, and the row's checkbox is named by it. -->
 <Story name="Row header" exportName="RowHeader" args={{ selectable: true }} play={playRowHeader} parameters={showConsumerCode({ parts: tableParts, columns: headedColumnsCode, query: "page=1&size=5", markup: `<DataViewsTable {provider} {columns} label="Machines" selectable />` })}>
   {#snippet template(args)}<MachinesTable {...args} columns={headedColumns} options={{ query: "page=1&size=5" }} named={false} />{/snippet}
 </Story>
 
-<!-- Fixed columns keep their width, and flexible ones share what is left by weight, within their bounds. -->
+<!-- Each heading states its rule under its name, and the widths follow from those rules in two steps. First the reserved widths: Status and Cores keep their fixed 112 and 80, and the flexible columns take their minimums, 160, 96 and 96. That is 544 of the 766 pixels inside the frame. Then the 222 left over are shared by weight, two to one to one: Host would gain 111, Region and Owner 55.5 each. Region reaches its 144 maximum first and hands its extra 7.5 back, split the same two to one, so Host ends at 276, Region at 144 and Owner at 154. No column is ever squeezed below its minimum to make room. -->
 <Story name="Fixed and flexible columns" exportName="FixedAndFlexibleColumns" decorators={[withFrame("48rem")]} parameters={showConsumerCode({ parts: tableParts, columns: sizedColumnsCode, markup: spellFramedTableCode("48rem") })}>
   {#snippet template(args)}<MachinesTable {...args} columns={sizedColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedColumns.Content>{/each}</MachinesTable>{/snippet}
 </Story>
 
-<!-- Where the columns' minimums no longer fit, the table scrolls rather than squeezing a column. -->
+<!-- In a frame narrower than the columns' minimum widths added together, the table scrolls sideways rather than compressing, hiding or wrapping a column. Every column sits at its minimum or fixed width, and the row fills and the header's background still span every column when scrolled. -->
 <Story name="Horizontal scroll" exportName="HorizontalScroll" decorators={[withFrame("24rem")]} parameters={showConsumerCode({ parts: tableParts, columns: sizedColumnsCode, markup: spellFramedTableCode("24rem") })}>
   {#snippet template(args)}<MachinesTable {...args} columns={sizedColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedColumns.Content>{/each}</MachinesTable>{/snippet}
 </Story>
 
-<!-- A column marked `resizable` offers a handle on its trailing edge; never the last column, whose edge is the table's own. -->
+<!-- Host and Region carry a resize control at their trailing edge. Drag it to set the column's width; the preview is live and nothing is committed until the pointer is released. Resizing never needs a pointer. Tab to the control, a focusable separator named after its column that reports its width and bounds, and the left and right arrow keys step the edge. Escape abandons a drag in progress and restores the width it started from. A width the reader sets is kept: it is never quietly shrunk to suit the viewport afterwards. Owner is marked resizable too, but it is the last column: its trailing edge is the table's own edge, with nothing beyond it to resize against, so it has no control and takes whatever width the others leave. -->
 <Story name="Resizable" decorators={[withFrame("48rem")]} play={playResizable} parameters={resizableCode}>
   {#snippet template(args)}<MachinesTable {...args} columns={resizableColumns} />{/snippet}
 </Story>
 
-<!-- Only the columns that ask for it are resizable. -->
+<!-- Host and Region are marked `resizable` and offer a control; Status, Cores and Owner are not, so their edges carry none. A control appears exactly where a column may be resized, and nowhere else. -->
 <Story name="Mixed resizable columns" exportName="MixedResizableColumns" decorators={[withFrame("48rem")]} play={playMixedResizable} parameters={showConsumerCode({ parts: tableParts, columns: mixedResizableColumnsCode, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={mixedResizableColumns} />{/snippet}
 </Story>
 
-<!-- A press on a handle, then a press in the header row, places the column's edge without a drag. -->
+<!-- A press on a column's edge that does not travel starts placing it, and the next press in the header row says where the column should end. The edge takes the focus colour and a hint shows under the heading until then; a press on the edge again, a press outside the header row, Escape or leaving the column cancels with nothing changed. Host has been pressed once, then pressed again where it should end. -->
 <Story name="Resize without dragging" exportName="ResizeWithoutDragging" decorators={[withFrame("48rem")]} play={playResizeWithoutDragging} parameters={resizableCode}>
   {#snippet template(args)}<MachinesTable {...args} columns={resizableColumns} />{/snippet}
 </Story>
 
-<!-- While an edge is being placed, a hint under the heading says where to press next. -->
+<!-- The state between the two presses: the Host column's edge is being placed, so its hairline is a focused one and the hint below the heading says where to press and how to cancel. The story ends there. -->
 <Story name="Placing a column's edge" exportName="PlacingAColumnsEdge" decorators={[withFrame("48rem")]} play={playPlacingAColumnsEdge} parameters={resizableCode}>
   {#snippet template(args)}<MachinesTable {...args} columns={resizableColumns} />{/snippet}
 </Story>
 
-<!-- The arrow keys move an edge within the column's declared bounds, and no further. -->
+<!-- A resize stops at the column's declared minimum and maximum, by pointer or by keyboard, however many times the column has been resized before. Host starts between its bounds and has been stepped right twenty times, stopping at its 320 maximum; Region starts at its 160 maximum and has been stepped left ten times, stopping at its 96 minimum. Each control reports its bounds. Owner, the last column, takes whatever width is left. -->
 <Story name="Resize within bounds" exportName="ResizeWithinBounds" decorators={[withFrame("48rem")]} play={playResizeWithinBounds} parameters={showConsumerCode({ parts: tableParts, columns: boundedColumnsCode, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={boundedColumns}>{#each BOUNDED_RULES as [column, rule] (column)}<boundedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</boundedColumns.Content>{/each}</MachinesTable>{/snippet}
 </Story>
 
-<!-- A column widened past its container makes the table scroll, and the edge being moved stays in view. -->
+<!-- At first every column fits, with a little to spare. Host has then been stepped right twenty-five times, far past the room the frame has. Nothing is squeezed below its minimum: the flexible columns fall back to theirs, and the table scrolls sideways instead, keeping Host's edge in view so the control being moved never slips under the table's own edge. The last column keeps its minimum once the table scrolls. -->
 <Story name="Resize past the container" exportName="ResizePastTheContainer" decorators={[withFrame("36rem")]} play={playResizePastTheContainer} parameters={showConsumerCode({ parts: tableParts, columns: sizedResizableColumnsCode, markup: spellFramedTableCode("36rem") })}>
   {#snippet template(args)}<MachinesTable {...args} columns={sizedResizableColumns}>{#each SIZED_RULES as [column, rule] (column)}<sizedResizableColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</sizedResizableColumns.Content>{/each}</MachinesTable>{/snippet}
 </Story>
 
-<!-- Fixed columns alone leave the rest of the table's width empty after them. -->
+<!-- Every column here is fixed, and together they are narrower than the frame. Each keeps its declared width, Owner its 120, and the space past the last is the table's, left empty rather than stretching a column past its declaration. A flexible last column would take it, up to its own maximum. -->
 <Story name="Space after fixed columns" exportName="SpaceAfterFixedColumns" decorators={[withFrame("48rem")]} play={playSpaceAfterFixedColumns} parameters={showConsumerCode({ parts: tableParts, columns: fixedColumnsCode, markup: spellFramedTableCode("48rem") })}>
   {#snippet template(args)}<MachinesTable {...args} columns={fixedColumns}>{#each FIXED_RULES as [column, rule] (column)}<fixedColumns.Content {column}>{#snippet header({ text })}<RuledHeader {text} {rule} />{/snippet}</fixedColumns.Content>{/each}</MachinesTable>{/snippet}
 </Story>
 
-<!-- A column's cell is drawn in the markup, by the list's own `Content`, and is handed its field's value at its type. -->
+<!-- The Status column is given its own `cell` in the markup, by the list's own `<columns.Content>`. It is handed its typed value and record, and draws a marker in the status icon colours beside the label. Every other column keeps the default text. One column gets exceptional content without the caller writing any other header, row or cell. -->
 <Story name="Custom cell renderer" exportName="CustomCellRenderer" parameters={showConsumerCode({ parts: tableParts, columns: plainColumnsCode, declarations: statusDisplayCode, markup: statusCellCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns}><plainColumns.Content column="status">{#snippet cell({ value })}<span><span style="color: {statusDisplay[value].tone}"><Icon icon={statusDisplay[value].icon} />{" "}</span>{statusDisplay[value].label}</span>{/snippet}</plainColumns.Content></MachinesTable>{/snippet}
 </Story>
 
-<!-- A cell is handed its whole record, and whether its row is selected: selecting one row draws one cell again. -->
+<!-- The Host cell is handed its typed record, and shows the owner, a field no column displays. It is handed too whether its row is `selected`, to set the host in bold once it is. Selecting a row draws its checkbox and its Host cell again; the row's other cells, and every other row, stay as they are. -->
 <Story name="Cell handed its record" exportName="CellHandedItsRecord" args={{ selectable: true }} parameters={showConsumerCode({ parts: ["DataViews"], columns: scopedColumnsCode, markup: hostCellCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={scopedColumns} rooted><scopedColumns.Content column="name">{#snippet cell({ value, record, selected })}<span style:font-weight={selected ? "var(--typography-text-primary-bold-font-weight)" : undefined}>{value}<span style="color: var(--color-text-muted)">{" "}({record.owner})</span></span>{/snippet}</scopedColumns.Content></MachinesTable>{/snippet}
 </Story>
 
-<!-- While the first request is in flight the table says so, and is busy. -->
+<!-- The source has been asked and never answers, so the story stays in this state for good. The table says it is loading and reports `aria-busy`, and it does not claim the collection is empty: it does not know yet. -->
 <Story name="Loading" play={playLoading} parameters={showSourceCode("// Shown while the source has not answered its first request.")}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createPendingSource }} />{/snippet}
 </Story>
 
-<!-- A failed request says why in place of the rows. -->
+<!-- The first request failed, so there are no rows to keep. The table shows the source's own reason in the error text colour. A read that fails is never reported as an empty collection or as a query that matched nothing. -->
 <Story name="Failed" play={playFailed} parameters={showSourceCode("// Shown once the source has failed its first request, with its reason.")}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createFailingSource }} />{/snippet}
 </Story>
 
-<!-- A forbidden request withdraws every row, and says only that. -->
+<!-- The source answered that the reader may not see these rows. Every row, count and facet is withdrawn, the status says so without the server's words, and nothing is in the error colour, since nothing malfunctioned. A change of filter or search asks again. -->
 <Story name="No access" exportName="NoAccess" play={playNoAccess} parameters={showSourceCode("// Shown once the source answers that the request is forbidden.")}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createForbiddingSource }} />{/snippet}
 </Story>
 
-<!-- A collection with nothing in it is not a query that matched nothing. -->
+<!-- The source answered, with no filter or search applied, and has nothing in it. This is a different message from a query that matched nothing: there is nothing here to find. -->
 <Story name="Empty collection" exportName="EmptyCollection" play={playEmptyCollection} parameters={showSourceCode("// Shown once the source has answered with no records.")}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ source: createEmptySource }} />{/snippet}
 </Story>
 
-<!-- A query that matches nothing says so, by the collection's own noun. -->
+<!-- The collection has machines, but the search for `quartz` matches none of their hosts or owners. The table says the query matched nothing, which tells the reader to change the query rather than that the collection is empty. -->
 <Story name="No match" exportName="NoMatch" play={playNoMatch} parameters={showConsumerCode({ parts: tableParts, columns: plainColumnsCode, prepare: `provider.store.query.setSearch("quartz");`, markup: tableCode })}>
   {#snippet template(args)}<MachinesTable {...args} columns={plainColumns} options={{ prepare: searchForNothing }} />{/snippet}
 </Story>
 
-<!-- A value longer than its column is cut with an ellipsis; a column over no field draws its record. -->
+<!-- A note too long for its column is cut with an ellipsis on one line instead of wrapping the row taller or widening the track the solver sized. The full value is still the cell's text, so it is what assistive technology reads and what a copy selects. -->
 <Story name="Long values" exportName="LongValues" decorators={[withFrame("40rem")]} parameters={showConsumerCode({ parts: tableParts, columns: longColumnsCode, markup: spellFramedTableCode("40rem", noteCellCode) })}>
   {#snippet template(args)}<MachinesTable {...args} columns={longColumns}><longColumns.Content column="note">{#snippet cell({ record })}{record.note}{/snippet}</longColumns.Content></MachinesTable>{/snippet}
 </Story>

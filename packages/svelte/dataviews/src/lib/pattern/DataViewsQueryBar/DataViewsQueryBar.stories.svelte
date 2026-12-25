@@ -294,7 +294,7 @@
   {#snippet template(args)}<BarMachines {...args} query="status=deployed&status=ready" withHistory />{/snippet}
 </Story>
 
-<!-- A field's lower and upper bound as one chip. Each bound edits its own value; removing the chip removes both in one step, which one Back brings back. -->
+<!-- A field's lower and upper bound as one chip. Each bound edits its own value; removing the chip removes both in one step, which one Back brings back, the query being kept in the frame's address. -->
 <Story name="Range" play={playRange} parameters={showBarCode({ query: "memory__gte=8192&memory__lte=65536", core: ["createWindowNavigation"], navigation: "createWindowNavigation()" })}>
   {#snippet template(args)}<BarMachines {...args} query="memory__gte=8192&memory__lte=65536" withHistory />{/snippet}
 </Story>
@@ -319,7 +319,7 @@
   {#snippet template(args)}<BarMachines {...args} />{/snippet}
 </Story>
 
-<!-- What a server sends over an address. The search is a GET form around a plain input that keeps the filters in hidden fields; each chip's remove control and the clear control are links; the filters form sits in a disclosure. The frame's `query` parameter sets the address; a followed link or a submitted form draws the page it leads to. -->
+<!-- What a server sends over an address. The search is a GET form around a plain input that keeps the filters in hidden fields; each chip's remove control and the clear control are links; the filters form sits in a disclosure, "Filters (n)". The frame's `query` parameter sets the address, so its links and forms can be followed: a followed link or a submitted form draws the page it leads to. -->
 <Story name="No JavaScript, with an address" exportName="NoJavaScriptHref" play={playNoJavaScriptHref} parameters={showBarCode({ request: "/machines?status=deployed&memory__gte=8192&memory__lte=65536&q=web", withTable: false })}>
   {#snippet template(args)}<ServerDrawing page={ServedBar} props={{ ...args, href: `https://example.test/machines?${readFrameQuery("status=deployed&memory__gte=8192&memory__lte=65536&q=web")}` }} onfollow={followInFrame} />{/snippet}
 </Story>

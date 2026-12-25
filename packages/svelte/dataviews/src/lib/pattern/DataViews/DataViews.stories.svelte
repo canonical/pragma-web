@@ -65,12 +65,12 @@
   };
 </script>
 
-<!-- The root around a table and its pagination: both read the same provider, and neither is handed it. -->
+<!-- The root on its own: one provider put in the reach of the parts inside it, here a table and its pagination. Neither takes a provider; both read the root. -->
 <Story name="Default" play={playDefault} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, query: "page=1&size=5", markup: `<DataViews {provider}>\n  <DataViewsTable {columns} label="Machines" />\n  <DataViewsPagination label="Machines pagination" />\n</DataViews>` })}>
   {#snippet template(args)}<MachineRoot {...args} options={{ query: "page=1&size=5" }}><DataViewsTable {columns} label="Machines" /><DataViewsPagination label="Machines pagination" /></MachineRoot>{/snippet}
 </Story>
 
-<!-- A child of the application's own reads the root with `getDataViews`, and follows one value with `useDataViewsValue`. -->
+<!-- The application's own child: any component inside the root reads it through `getDataViews`, and follows one value with `useDataViewsValue`, here to count the rows on the page beside the table that shows them. -->
 <Story name="Own child" exportName="OwnChild" play={playOwnChild} parameters={showConsumerCode({ parts: ["DataViews"], columns: columnsCode, query: "page=1&size=5", imports: 'import MachineCount from "./MachineCount.svelte";', files: machineCountCode, markup: `<DataViews {provider}>\n  <MachineCount />\n  <DataViewsTable {columns} label="Machines" />\n</DataViews>` })}>
   {#snippet template(args)}<MachineRoot {...args} options={{ query: "page=1&size=5" }}><MachineCount /><DataViewsTable {columns} label="Machines" /></MachineRoot>{/snippet}
 </Story>
