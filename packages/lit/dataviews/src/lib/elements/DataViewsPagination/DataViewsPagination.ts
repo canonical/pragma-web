@@ -115,10 +115,12 @@ export default class DataViewsPagination
   }
 
   /**
-   * The way to another page that had the focus as a drawing started, which
-   * the drawing may disable, or replace as a link becomes a button.
+   * The control that had the focus as a drawing started, where the drawing
+   * may take it away, and the select that then takes the focus over.
    */
-  private followed: Element | null = null;
+  private followed:
+    | { readonly control: Element; readonly heir: HTMLElement | null }
+    | undefined;
 
   protected override render(): TemplateResult | typeof nothing {
     const { scope } = this;
@@ -203,27 +205,41 @@ export default class DataViewsPagination
 
   /**
    * Read before the drawing: some browsers take the focus from a control at
-   * once as it is disabled or removed.
+   * once as it is disabled or removed, and one removed has no form left.
    */
   protected override update(changed: PropertyValues): void {
-    const active = this.shadowRoot?.activeElement ?? null;
+    const control = this.shadowRoot?.activeElement ?? null;
     this.followed =
-      active !== null && active.closest(".navigation") !== null ? active : null;
+      control === null ? undefined : { control, heir: this.findHeir(control) };
     super.update(changed);
   }
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    const control = this.followed;
-    this.followed = null;
+    const { followed } = this;
+    this.followed = undefined;
     if (
-      control !== null &&
-      (!control.isConnected || control.matches(":disabled"))
+      followed !== undefined &&
+      (!followed.control.isConnected ||
+        followed.control.matches(":disabled, [data-hydrated] .submit"))
     ) {
-      // A way that became unavailable under the focus hands it to the page
-      // select.
-      this.renderRoot.querySelector<HTMLElement>("#page")?.focus();
+      followed.heir?.focus();
     }
+  }
+
+  /**
+   * What takes the focus over from a control a drawing takes away: the page
+   * select from a way to another page, which may become unavailable, and its
+   * form's select from a submit, which the shared stylesheet hides once
+   * scripts run. Any other control stays, and has none.
+   */
+  private findHeir(control: Element): HTMLElement | null {
+    if (control.closest(".navigation") !== null) {
+      return this.renderRoot.querySelector<HTMLElement>("#page");
+    }
+    return control.matches(".submit")
+      ? (control.closest("form")?.querySelector("select") ?? null)
+      : null;
   }
 
   /** One of the bar's forms: a GET form where it leads anywhere. */

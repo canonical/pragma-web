@@ -126,6 +126,28 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it.each([
+    { submit: "Apply page size", select: "size" },
+    { submit: "Go to page", select: "page" },
+  ])(
+    "hands the focus on '$submit', which goes, to the select it submits",
+    async ({ submit, select }) => {
+      installFakeClock("every");
+      const { driver } = mount();
+      driver.focus({ role: "button", name: submit });
+      const bar = document.querySelector(
+        "ds-data-views-pagination",
+      )?.shadowRoot;
+      expect(bar?.activeElement?.textContent).toBe(submit);
+
+      driver.hydrate();
+      await driver.settle();
+
+      expect(bar?.activeElement?.id).toBe(select);
+      driver.dispose();
+    },
+  );
+
   it("takes over the search's GET form, which then applies each edit as it is typed", async () => {
     installFakeClock("every");
     const { driver } = mount([{ part: "Search" }, ...PARTS]);
