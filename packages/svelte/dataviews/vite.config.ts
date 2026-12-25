@@ -21,7 +21,7 @@ export default defineConfig({
   // A test that mounts a component runs it as a browser does.
   resolve: process.env.VITEST ? { conditions: ["browser"] } : {},
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "testing/*.test.ts"],
     // Each test that needs a document says so in its first line.
     environment: "node",
     // Sweeping a whole page with axe, or hydrating every row of a long table,

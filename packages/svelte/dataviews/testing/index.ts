@@ -28,9 +28,13 @@ export {
   StatefulRoot,
   shout,
 } from "./fixtures/index.js";
+export { argDifferences } from "./fixtures.storyParity.js";
 export { default as listEntryExports } from "./listEntryExports.js";
 export { default as listReachableFiles } from "./listReachableFiles.js";
-export { default as listStoryIds } from "./listStoryIds.js";
+export { default as readArgNames } from "./readArgNames.js";
+export type { StoryIndexEntry } from "./readStoryIndex.js";
+export { default as readStoryIndex } from "./readStoryIndex.js";
+export { default as readSvelteArgNames } from "./readSvelteArgNames.js";
 export type { ScenarioSetup } from "./scenarios/index.js";
 export { mountScenario, readDrawing } from "./scenarios/index.js";
 export { loadServerPage } from "./server/index.js";
