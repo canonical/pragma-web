@@ -80,6 +80,18 @@ describe("ds-data-views-action-bar", () => {
     expect(element.hideCount).toBe(true);
   });
 
+  it("describes its deselect button by a tooltip that says what it clears, once scripts run", () => {
+    const { root, select } = draw();
+    select("m-01", "m-02");
+
+    const description = root
+      .querySelector("button.deselect")
+      ?.getAttribute("aria-describedby");
+    expect(root.getElementById(description ?? "")?.textContent?.trim()).toBe(
+      "Deselect 2 machines",
+    );
+  });
+
   it("clears the selection from its deselect button, and leaves", () => {
     const { page, root, provider, select } = draw();
     select("m-01");
