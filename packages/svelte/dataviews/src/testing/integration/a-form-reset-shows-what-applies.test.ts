@@ -10,13 +10,16 @@ import {
   pooledMachines,
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
-import { flushSync } from "svelte";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { flushSync, mount, unmount } from "svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createFixtureProvider,
   mountScenario,
+  QueryPage,
   resetForm,
   type ScenarioSetup,
 } from "../../../testing/index.js";
+import { followReset } from "../../lib/reactivity/index.js";
 
 /** Who resets a form. */
 const RESETS = ["a press", "a script"] as const;
@@ -357,6 +360,60 @@ describe("a form's reset shows what applies", () => {
       expect(page.list("searchbox").at(0)?.value).toBe("");
       expect(page.list("checkbox")).toHaveLength(all);
       expect(writes).toEqual([]);
+    },
+  );
+
+  it.each(RESETS)(
+    "clears the filters of a part drawn in no page and put in a shadow root after %s",
+    async (by) => {
+      const provider = createFixtureProvider(
+        createRecordingNavigation({ params: "status=failed" }).navigation,
+      );
+      const target = document.createElement("div");
+      const page = mount(QueryPage, { target, props: { provider } });
+      flushSync();
+      host.attachShadow({ mode: "open" }).append(target);
+      const filters = target.querySelector<HTMLFormElement>(
+        ":scope > .ds.data-views-filters",
+      );
+      if (filters === null) throw new Error("the page has no filters");
+      const listApplied = () => provider.store.query.state.get().slice.filter;
+      expect(listApplied()).toHaveLength(1);
+
+      await resetForm(filters, by);
+
+      expect(listApplied()).toEqual([]);
+      unmount(page);
+    },
+  );
+
+  it.each([
+    { where: "the document", prevented: false, times: 1 },
+    { where: "the document", prevented: true, times: 0 },
+    { where: "a shadow root", prevented: false, times: 1 },
+    { where: "a shadow root", prevented: true, times: 0 },
+  ])(
+    "is told $times time(s) of one reset in $where, prevented $prevented, where the controls were drawn before",
+    async ({ where, prevented, times }) => {
+      const target = document.createElement("div");
+      const drawn = document.createElement("form");
+      const group = document.createElement("fieldset");
+      drawn.append(group);
+      target.append(drawn);
+      const clear = vi.fn();
+      const stop = followReset(clear)(group);
+      (where === "the document"
+        ? host
+        : host.attachShadow({ mode: "open" })
+      ).append(target);
+      if (prevented) {
+        drawn.addEventListener("reset", (event) => event.preventDefault());
+      }
+
+      await resetForm(drawn, "a script");
+
+      expect(clear).toHaveBeenCalledTimes(times);
+      stop?.();
     },
   );
 });
