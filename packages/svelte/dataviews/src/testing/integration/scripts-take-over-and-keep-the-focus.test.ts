@@ -78,4 +78,57 @@ describe("scripts take over and keep the focus", () => {
       });
     },
   );
+
+  describe("in the query bar's sheet, opened before scripts ran", () => {
+    /** The open sheet's controls of a role and name, but for its filters'. */
+    const listInSheet = (selector: "a" | "button", name: string) =>
+      [
+        ...document.querySelectorAll<HTMLElement>(`dialog[open] ${selector}`),
+      ].filter(
+        (control) =>
+          (control.getAttribute("aria-label") ?? control.textContent) ===
+            name && control.closest("form") === null,
+      );
+
+    it.each([
+      { from: "Remove Status is running", at: 0, of: 1 },
+      { from: "Clear Cores", at: 0, of: 2 },
+      { from: "Clear Cores", at: 1, of: 2 },
+      { from: "Clear all", at: 0, of: 1 },
+    ])(
+      "keeps the focus on '$from', link $at of $of, as it becomes a button",
+      async ({ from, at, of }) => {
+        const page = await serve(
+          createAddressed("status=running&cores__gte=x&cores__lte=y"),
+          [{ part: "QueryBar" }],
+        );
+        document.querySelector("dialog")?.setAttribute("open", "");
+        const links = listInSheet("a", from);
+        expect(links).toHaveLength(of);
+        links.at(at)?.focus();
+
+        page.hydrate();
+
+        const buttons = listInSheet("button", from);
+        expect(buttons).toHaveLength(of);
+        expect(document.activeElement).toBe(buttons.at(at));
+      },
+    );
+
+    it("hands the focus on 'Apply filters' to the button that closes the sheet", async () => {
+      const page = await serve(createAddressed("status=running"), [
+        { part: "QueryBar" },
+      ]);
+      document.querySelector("dialog")?.setAttribute("open", "");
+      listInSheet("button", "Apply filters").at(0)?.focus();
+      expect(document.activeElement).toHaveProperty("type", "submit");
+
+      page.hydrate();
+
+      expect(document.activeElement).toHaveProperty("type", "button");
+      expect(document.activeElement).toBe(
+        document.querySelector("dialog[open] .footer > .results"),
+      );
+    });
+  });
 });

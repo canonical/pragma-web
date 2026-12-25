@@ -8,7 +8,11 @@
   import { Announcer } from "../../../../common/Announcer/index.js";
   import { Button } from "../../../../common/Button/index.js";
   import { runInvokerFallback } from "../../../../common/Invoker/index.js";
-  import { reportFocus, useFocusRequest } from "../../../../focus/index.js";
+  import {
+    reportFocus,
+    useFocusHandoff,
+    useFocusRequest,
+  } from "../../../../focus/index.js";
   import { QueryChips } from "../../../../group/QueryChips/index.js";
   import { useMachine } from "../../../../reactivity/index.js";
   import rootContext from "../../../../scope/rootContext.js";
@@ -49,11 +53,22 @@
   // svelte-ignore state_referenced_locally
   rootContext[1](scope);
   const { messages, names } = $derived(scope);
+  let dialogRef = $state<HTMLDialogElement>();
+  // Before the machine is held: observing it takes the links away, and the
+  // focus on one is noted first. The footer's controls, drawn anew once
+  // scripts run, carry no id of the machine's.
+  useFocusHandoff(
+    () => dialogRef,
+    () => scope.scripted,
+    {
+      ".footer > a": ".footer > .tertiary",
+      ".footer > .results": ".footer > .results",
+    },
+  );
   // svelte-ignore state_referenced_locally
   const sheet = useMachine(createQueryBarSheet, scope, () => ({ bar }));
   const { clauses, clearHref, resultsLabel, filtersId } = $derived(sheet.state);
 
-  let dialogRef = $state<HTMLDialogElement>();
   useFocusRequest(() => dialogRef, sheet);
 
   // Starts the sheet's region while the dialog is open, and stops it as it
@@ -100,6 +115,7 @@ region, since the page behind it is inert.
 
 Before scripts run, where an address can say a filter, each chip's remove
 control is a link, "Clear all" a link to the query without its filters, and
-the footer's button submits the filters' GET form. Without an address the
+the footer's button submits the filters' GET form. Once they run, the control
+that takes over from a focused one takes its focus. Without an address the
 chips are inert and no form is drawn; the dialog still opens and closes.
 -->
