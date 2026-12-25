@@ -92,14 +92,18 @@ export type UseSelectAllOnPageResult = PageSelection;
 export type UseHydrationFocusHandoffProps = readonly [hydrated: boolean];
 
 /**
- * What `useHydrationFocusHandoff` returns: the ref for the link a server
- * renders, and the ref for the button that replaces it once hydrated.
+ * What `useHydrationFocusHandoff` returns: the ref for the control that goes
+ * once hydrated, a link by default, and the ref for the one that takes its
+ * focus, a button by default.
  */
-export type UseHydrationFocusHandoffResult = {
-  /** The link a server renders, attached only before hydration. */
-  readonly link: RefObject<HTMLAnchorElement | null>;
-  /** The button that replaces the link once hydrated, and takes its focus. */
-  readonly button: RefObject<HTMLButtonElement | null>;
+export type UseHydrationFocusHandoffResult<
+  TOutgoing extends HTMLElement = HTMLAnchorElement,
+  TSuccessor extends HTMLElement = HTMLButtonElement,
+> = {
+  /** The control only the server's page offers: removed or hidden once hydrated. */
+  readonly outgoing: RefObject<TOutgoing | null>;
+  /** The control that stands once hydrated, and takes the outgoing one's focus. */
+  readonly successor: RefObject<TSuccessor | null>;
 };
 
 /** What `useFocusRescue` takes: the control stranded focus goes to. */

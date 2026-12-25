@@ -7,7 +7,10 @@ import {
   useId,
 } from "react";
 import { useRovingItem, useRovingStop } from "../../../common/index.js";
-import { useIsHydrated } from "../../../hooks/index.js";
+import {
+  useHydrationFocusHandoff,
+  useIsHydrated,
+} from "../../../hooks/index.js";
 import { Entry, Segment, type SegmentProps } from "../common/index.js";
 import type { QueryChipFault } from "../common/types.js";
 import type { UseQueryChipProps, UseQueryChipResult } from "./types.js";
@@ -42,8 +45,11 @@ const isEntry = (node: ReactNode): node is ReactElement<QueryChipFault> =>
  * composition, gives each part its role and description ids, and builds the
  * group and the remove control.
  *
+ * @note Impure: moves the remove link's focus to the button that replaces it
+ * as scripts take over.
+ *
  * @returns The parts with their context, the plain-text descriptions, and
- * the group's and the remove control's props.
+ * the group's and the remove control's props and refs.
  */
 export default function useQueryChip(
   ...[
@@ -60,6 +66,10 @@ export default function useQueryChip(
   ]: UseQueryChipProps
 ): UseQueryChipResult {
   const isMounted = useIsHydrated();
+  // A host drops the remove link's address once scripts run: the button that
+  // replaces it takes the link's focus, or a reader on it is left on nothing.
+  const { outgoing: removeLink, successor: removeButton } =
+    useHydrationFocusHandoff(isMounted);
   const baseId = useId();
   const parts = listParts(children);
   const isRoving = useRovingStop() !== undefined;
@@ -180,6 +190,8 @@ export default function useQueryChip(
       "aria-describedby": removeDescribedBy,
       onClick: (event) => onRemove?.(event),
     },
+    removeLink,
+    removeButton,
     isRemoveLink: removeHref !== undefined && !disabled,
     isRemoveInert: disabled || !isMounted,
   };

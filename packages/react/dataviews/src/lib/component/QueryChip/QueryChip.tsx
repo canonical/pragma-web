@@ -42,6 +42,8 @@ export default function QueryChip({
     descriptions,
     groupProps,
     removeProps,
+    removeLink,
+    removeButton,
     isRemoveLink,
     isRemoveInert,
   } = useQueryChip(children, {
@@ -87,13 +89,18 @@ export default function QueryChip({
       </span>
       {removeLabel !== undefined &&
         (isRemoveLink ? (
-          <a {...removeProps} href={removeHref}>
+          <a {...removeProps} ref={removeLink} href={removeHref}>
             {removeIcon}
           </a>
         ) : (
           // Inert until scripts run: without an address, only a script
           // removes.
-          <button type="button" {...removeProps} disabled={isRemoveInert}>
+          <button
+            type="button"
+            {...removeProps}
+            ref={removeButton}
+            disabled={isRemoveInert}
+          >
             {removeIcon}
           </button>
         ))}

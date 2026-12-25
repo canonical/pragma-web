@@ -17,6 +17,7 @@ import {
   useDataViewsValue,
   useFocusReport,
   useFocusRequest,
+  useHydrationFocusHandoff,
   useIsHydrated,
   useMachine,
   useMergedRef,
@@ -78,6 +79,10 @@ export default function Sheet({
   const root = useDataViewsRoot("DataViewsQueryBar");
   const { messages, names } = root;
   const hydrated = useIsHydrated();
+  // Clear all is a link until scripts run: the button that replaces it takes
+  // the link's focus, or a reader on it is left on nothing.
+  const { outgoing: clearLink, successor: clearButton } =
+    useHydrationFocusHandoff(hydrated);
   const titleId = useId();
   const formId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -174,6 +179,7 @@ export default function Sheet({
             <footer className="footer">
               {hydrated && (
                 <Button
+                  ref={clearButton}
                   type="button"
                   importance="tertiary"
                   onClick={sheet.clear}
@@ -183,7 +189,11 @@ export default function Sheet({
               )}
               {!hydrated && clearHref !== null && (
                 // Button's tertiary face, as the scripted route renders it.
-                <a className="ds button tertiary" href={clearHref}>
+                <a
+                  ref={clearLink}
+                  className="ds button tertiary"
+                  href={clearHref}
+                >
                   {messages.clearAllFilters}
                 </a>
               )}

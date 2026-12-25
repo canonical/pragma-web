@@ -16,7 +16,8 @@ export default function FilterAction({
   className,
 }: FilterActionProps): ReactElement | null {
   const hydrated = useIsHydrated();
-  const { link, button } = useHydrationFocusHandoff(hydrated);
+  const { outgoing: link, successor: button } =
+    useHydrationFocusHandoff(hydrated);
   if (hydrated) {
     return (
       <Button
