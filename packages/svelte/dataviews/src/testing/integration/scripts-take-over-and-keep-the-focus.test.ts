@@ -13,13 +13,15 @@ import {
   type ScenarioDriver,
   storyMachines,
 } from "@canonical/dataviews-core/testing";
-import { flushSync, hydrate, unmount } from "svelte";
+import { flushSync, hydrate, tick, unmount } from "svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ControlsPage,
   createFixtureProvider,
+  type FixtureProvider,
   loadServerPage,
   mountScenario,
+  QueryPage,
   type ScenarioSetup,
 } from "../../../testing/index.js";
 
@@ -62,6 +64,32 @@ describe("scripts take over and keep the focus", () => {
       scripts: false,
     });
     return driver;
+  };
+
+  /** A server's page in a shadow root of its own, before scripts run. */
+  const serveInShadowRoot = async (
+    mode: ShadowRootMode,
+    name: "renderControlsPage" | "renderQueryPage",
+    provider: FixtureProvider,
+  ): Promise<ShadowRoot> => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const target = host.attachShadow({ mode });
+    target.innerHTML = (await loadServerPage(name))({ provider });
+    return target;
+  };
+
+  /**
+   * Refuse the focus to what a wide bar does not show, as a browser does and
+   * jsdom does not: a closed panel's button, and the one that opens the sheet.
+   */
+  const refuseHiddenFocus = (): void => {
+    const focus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.closest("[popover], .summary") === null) focus.call(this);
+    });
   };
 
   describe.each(["the root's provider", "a provider of its own"])(
@@ -157,12 +185,11 @@ describe("scripts take over and keep the focus", () => {
         params: "sort=name__asc&sort=cores__desc",
       }).navigation,
     );
-    const host = document.createElement("div");
-    document.body.append(host);
-    const target = host.attachShadow({ mode: "closed" });
-    target.innerHTML = (await loadServerPage("renderControlsPage"))({
+    const target = await serveInShadowRoot(
+      "closed",
+      "renderControlsPage",
       provider,
-    });
+    );
     const link = target.querySelector<HTMLElement>(
       'a[data-control="cores:remove"]',
     );
@@ -176,8 +203,69 @@ describe("scripts take over and keep the focus", () => {
       target.querySelector('button[data-control="cores:remove"]'),
     );
     unmount(page);
-    host.remove();
+    target.host.remove();
   });
+
+  it.each([
+    {
+      from: "a chip's Remove link",
+      control: 'a[aria-label="Remove Host contains web"]',
+      to: "its button",
+      successor: 'button[aria-label="Remove Host contains web"]',
+    },
+    {
+      from: "the link that clears the bar",
+      control: 'a[aria-label="Clear filters and search"]',
+      to: "its button",
+      successor: 'button[aria-label="Clear filters and search"]',
+    },
+    {
+      from: "the summary of the filters' disclosure",
+      control: "details > summary",
+      to: "the entry",
+      successor: '[data-control="entry"]',
+    },
+    {
+      from: "the submit button of a quick filter's open panel",
+      control: '.ds.filter-button-panel [type="submit"]',
+      to: "the panel's first field",
+      successor: '.ds.filter-button-panel [data-control="cores:gte"]',
+    },
+  ])(
+    "hands the focus on $from, in a query bar in an open shadow root, to $to",
+    async ({ control, successor }) => {
+      const provider = createFixtureProvider(
+        createRecordingNavigation({
+          href: "/machines",
+          params: "name__contains=web&q=db",
+        }).navigation,
+      );
+      const target = await serveInShadowRoot(
+        "open",
+        "renderQueryPage",
+        provider,
+      );
+      const find = (selector: string): HTMLElement | null =>
+        target.querySelector(`.ds.data-views-query-bar ${selector}`);
+      const focused = find(control);
+      const panel = focused?.closest<HTMLElement>("[popover]");
+      panel?.showPopover();
+      // The panel tells of its opening before scripts run.
+      await tick();
+      focused?.focus();
+      expect(target.activeElement).toBe(focused);
+      if (panel === null) refuseHiddenFocus();
+
+      const page = hydrate(QueryPage, { target, props: { provider } });
+      flushSync();
+
+      const taken = find(successor);
+      expect(taken).not.toBeNull();
+      expect(target.activeElement).toBe(taken);
+      unmount(page);
+      target.host.remove();
+    },
+  );
 
   it.each([
     {
@@ -202,14 +290,7 @@ describe("scripts take over and keep the focus", () => {
       ].find(({ textContent }) => textContent === control);
       if (focused === undefined) throw new Error("the disclosure lacks it");
       focused.focus();
-      // A browser focuses nothing it does not show: a closed panel's button,
-      // or, in a wide bar, the one that opens the sheet. jsdom does.
-      const focus = HTMLElement.prototype.focus;
-      vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (
-        this: HTMLElement,
-      ) {
-        if (this.closest("[popover], .summary") === null) focus.call(this);
-      });
+      refuseHiddenFocus();
 
       page.hydrate();
 

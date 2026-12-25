@@ -1,4 +1,5 @@
 import { untrack } from "svelte";
+import { readFocused } from "../../../focus/index.js";
 
 /** What held focus as scripts took over. */
 type Handed = {
@@ -49,7 +50,7 @@ export default function useLinkFocusHandoff(
   $effect.pre(() => {
     untrack(() => {
       if (getScripted()) return;
-      const active = document.activeElement;
+      const active = readFocused(document);
       const bar = active?.closest(".ds.data-views-query-bar");
       if (active == null || bar == null) return;
       const isInDisclosure =
@@ -96,7 +97,7 @@ export default function useLinkFocusHandoff(
           button.focus();
           // One of that name that does not show takes no focus: in a closed
           // panel, or the narrow bar's in a wide one.
-          if (document.activeElement === button) return;
+          if (readFocused(document) === button) return;
         }
       }
       // A control of the disclosure with no match that shows hands focus to the
@@ -108,7 +109,8 @@ export default function useLinkFocusHandoff(
       // A panel's submit button hands focus to the panel's first control, or
       // to the panel itself.
       if (held.panelId !== null) {
-        const panel = root.ownerDocument.getElementById(held.panelId);
+        const tree = root.getRootNode() as Document | ShadowRoot;
+        const panel = tree.getElementById(held.panelId);
         (
           panel?.querySelector<HTMLElement>(
             'input:not([type="hidden"]):not([disabled]):not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"])',
