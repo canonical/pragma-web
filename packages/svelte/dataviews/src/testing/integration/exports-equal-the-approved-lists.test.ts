@@ -1,24 +1,5 @@
-import * as files from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { findEntrySource, listEntryExports } from "../../../testing/index.js";
-
-/**
- * What `package.json` offers, by entry: the names of the source barrel that
- * the entry is built from.
- */
-function readEntries(): Readonly<Record<string, readonly string[]>> {
-  // Resolved from the package root, where the suite runs.
-  const manifest: {
-    readonly exports: Readonly<Record<string, { readonly types: string }>>;
-  } = JSON.parse(files.readFileSync(path.resolve("package.json"), "utf8"));
-  return Object.fromEntries(
-    Object.entries(manifest.exports).map(([entry, { types }]) => [
-      entry,
-      listEntryExports(path.resolve(findEntrySource(types))),
-    ]),
-  );
-}
+import { readEntryExports } from "../../../testing/index.js";
 
 /** The approved names of every entry, sorted as the reader sorts them. */
 const APPROVED: Readonly<Record<string, readonly string[]>> = {
@@ -63,6 +44,6 @@ const APPROVED: Readonly<Record<string, readonly string[]>> = {
 
 describe("exports equal the approved lists", () => {
   it("offers the approved entries, and in each the approved names", () => {
-    expect(readEntries()).toEqual(APPROVED);
+    expect(readEntryExports()).toEqual(APPROVED);
   });
 });
