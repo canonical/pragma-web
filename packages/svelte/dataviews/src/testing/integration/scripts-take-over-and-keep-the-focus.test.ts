@@ -3,11 +3,12 @@ import { createDataViewsProvider } from "@canonical/dataviews-core";
 import {
   createMachineSource,
   createRecordingNavigation,
+  installPopoverStandIn,
   machineCollection,
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
 import { flushSync, hydrate, unmount } from "svelte";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ControlsPage,
   createFixtureProvider,
@@ -20,9 +21,15 @@ import {
 // where the focus is, never that it left.
 describe("scripts take over and keep the focus", () => {
   let driver: ScenarioDriver | null = null;
+  let uninstallPopovers: () => void;
+  beforeEach(() => {
+    uninstallPopovers = installPopoverStandIn();
+  });
   afterEach(() => {
+    vi.restoreAllMocks();
     driver?.dispose();
     driver = null;
+    uninstallPopovers();
   });
 
   /** A provider over an address, which can say a page and a filter. */
@@ -139,6 +146,47 @@ describe("scripts take over and keep the focus", () => {
     unmount(page);
     host.remove();
   });
+
+  it.each([
+    {
+      of: "a quick filter",
+      control: "Match none of these instead",
+      params: "status=running",
+    },
+    { of: "the narrow bar", control: "Filters", params: "" },
+  ])(
+    "hands the focus on '$control' in the bar's disclosure to the entry, past $of's own",
+    async ({ control, params }) => {
+      const page = await serve(createAddressed(params), [
+        {
+          part: "QueryBar",
+          quickFilters: [{ field: "status", arrangement: "button" }],
+        },
+      ]);
+      const disclosure = document.querySelector("details");
+      disclosure?.setAttribute("open", "");
+      const focused = [
+        ...(disclosure?.querySelectorAll<HTMLElement>("summary, a") ?? []),
+      ].find(({ textContent }) => textContent === control);
+      if (focused === undefined) throw new Error("the disclosure lacks it");
+      focused.focus();
+      // A browser focuses nothing it does not show: a closed panel's button,
+      // or, in a wide bar, the one that opens the sheet. jsdom does.
+      const focus = HTMLElement.prototype.focus;
+      vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.closest("[popover], .summary") === null) focus.call(this);
+      });
+
+      page.hydrate();
+
+      expect(page.readFocus()).toMatchObject({
+        role: "combobox",
+        name: "Filter machines",
+      });
+    },
+  );
 
   describe("in the query bar's sheet, opened before scripts ran", () => {
     /** The open sheet's controls of a role and name, but for its filters'. */

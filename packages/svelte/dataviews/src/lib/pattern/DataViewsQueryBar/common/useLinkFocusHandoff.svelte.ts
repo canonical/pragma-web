@@ -30,8 +30,8 @@ const readChipId = (control: Element): string | null =>
  * its control, and one on a quick filter panel's submit button, which goes,
  * stays in the panel. The bar's links carry no id of the machine's, so they
  * are matched by name and chip within the bar. Focus in the filters'
- * disclosure, which goes once scripts run, goes to its match, or else to the
- * entry.
+ * disclosure, which goes once scripts run, goes to its match where that shows,
+ * or else to the entry.
  *
  * @param getRoot - Reads the bar's outer element.
  * @param getScripted - Reads whether scripts have taken over.
@@ -94,10 +94,13 @@ export default function useLinkFocusHandoff(
           readChipId(button) === held.chipId
         ) {
           button.focus();
-          return;
+          // One of that name that does not show takes no focus: in a closed
+          // panel, or the narrow bar's in a wide one.
+          if (document.activeElement === button) return;
         }
       }
-      // A control of the disclosure with no match hands focus to the entry.
+      // A control of the disclosure with no match that shows hands focus to the
+      // entry.
       if (held.isInDisclosure) {
         root.querySelector<HTMLElement>('[data-control="entry"]')?.focus();
         return;
