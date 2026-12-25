@@ -19,15 +19,13 @@
   type Choice = (typeof filter.choices)[number];
   /**
    * What binds one radio. A radio that lost its check to another tells of it
-   * too, and a choice may be told again: only a checked radio that is not the
-   * one standing chooses.
+   * too: only a checked one chooses, and choosing what stands changes nothing.
    */
   const bindChoice = (readChoice: () => Choice) =>
     adoptEdit<boolean, HTMLInputElement>(
       () => readChoice().current,
-      (radio) => {
-        const { id, current } = readChoice();
-        if (radio.checked && !current) filters.choose(id);
+      (_, isChosen) => {
+        if (isChosen) filters.choose(readChoice().id);
       },
     );
 </script>
