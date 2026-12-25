@@ -4,10 +4,10 @@ import {
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
 import {
-  barMachineCollection,
-  barMachines,
   createRecordingNavigation,
   installPopoverStandIn,
+  pooledMachineCollection,
+  pooledMachines,
   type ScenarioDriver,
 } from "@canonical/dataviews-core/testing";
 import { flushSync, tick } from "svelte";
@@ -55,10 +55,10 @@ describe("a form's reset shows what applies", () => {
       params: `${params}page=1&size=50`,
     });
     const provider = createDataViewsProvider({
-      collection: barMachineCollection,
+      collection: pooledMachineCollection,
       source: createArraySource({
-        collection: barMachineCollection,
-        rows: barMachines,
+        collection: pooledMachineCollection,
+        rows: pooledMachines,
       }),
       navigation,
     });
@@ -261,4 +261,26 @@ describe("a form's reset shows what applies", () => {
     expect(listApplied()).toEqual(["true"]);
     expect(writes).toEqual([]);
   });
+
+  it.each(["a press", "a script"])(
+    "lists every option again after %s empties the search of a quick filter",
+    async (by) => {
+      const { page, writes } = await mountInForm(
+        "the quick filters",
+        "pool",
+        "",
+      );
+      const search = page.list("searchbox").at(0);
+      if (search === undefined) throw new Error("the panel has no search");
+      const all = page.list("checkbox").length;
+      page.type(search, "pool-03");
+      expect(page.list("checkbox")).toHaveLength(1);
+
+      await reset(by);
+
+      expect(page.list("searchbox").at(0)?.value).toBe("");
+      expect(page.list("checkbox")).toHaveLength(all);
+      expect(writes).toEqual([]);
+    },
+  );
 });
