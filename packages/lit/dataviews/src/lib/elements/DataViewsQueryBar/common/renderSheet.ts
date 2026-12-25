@@ -13,6 +13,12 @@ import runInvokerFallback from "./runInvokerFallback.js";
 const componentCssClassName = "ds data-views-query-bar-sheet";
 
 /**
+ * The control's id of "Clear all", for the focus to find the button that
+ * takes its link's place.
+ */
+const CLEAR_ALL = "clear-all";
+
+/**
  * One applied clause in the sheet, read-only: its parts are plain text, so
  * the chip's one tab stop is its remove control, or, before scripts run, a
  * link to where removing it leads. It carries its remove control's id, for
@@ -156,12 +162,16 @@ export default function renderSheet({
                     ? renderButton({
                         importance: "tertiary",
                         label: messages.clearAllFilters,
+                        control: CLEAR_ALL,
                         onClick: sheet.clear,
                       })
                     : clearHref === null
                       ? nothing
                       : // Button's tertiary face, as the scripted route draws it.
-                        html`<a class="ds button tertiary" href=${clearHref}
+                        html`<a
+                          class="ds button tertiary"
+                          data-control=${CLEAR_ALL}
+                          href=${clearHref}
                           >${messages.clearAllFilters}</a
                         >`
                 }${

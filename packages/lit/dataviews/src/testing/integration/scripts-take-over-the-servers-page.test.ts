@@ -289,6 +289,49 @@ describe("scripts take over the server's page", () => {
     },
   );
 
+  it.each([
+    { name: "Remove Status is running", at: 0, of: 1 },
+    { name: "Clear Cores", at: 0, of: 2 },
+    { name: "Clear Cores", at: 1, of: 2 },
+    { name: "Match none of these instead", at: 0, of: 1 },
+    { name: "Clear all", at: 0, of: 1 },
+  ])(
+    "keeps the focus on '$name' in the bar's open sheet, link $at of $of, as it becomes a button",
+    async ({ name, at, of }) => {
+      installFakeClock("every");
+      standInDialogs();
+      // Two refused filters on one field have links of one name.
+      const { driver } = mount(
+        [{ part: "QueryBar" }],
+        "status=running&cores__gte=x&cores__lte=y",
+      );
+      const bar = document.querySelector("ds-data-views-query-bar")?.shadowRoot;
+      const dialog = bar?.querySelector("dialog");
+      if (bar == null || dialog == null) throw new Error("expected the sheet");
+      dialog.open = true;
+      // The bar behind the sheet has controls of the same names, and the
+      // filters form below the chips has clear links of its own.
+      const listInSheet = (selector: string): HTMLElement[] =>
+        [...dialog.querySelectorAll<HTMLElement>(selector)].filter(
+          (control) =>
+            (control.getAttribute("aria-label") ??
+              control.textContent.trim()) === name,
+        );
+      const links = listInSheet("a");
+      expect(links).toHaveLength(of);
+      links[at]?.focus();
+      expect(bar.activeElement).toBe(links[at]);
+
+      driver.hydrate();
+      await driver.settle();
+
+      const buttons = listInSheet("button");
+      expect(buttons).toHaveLength(of);
+      expect(bar.activeElement).toBe(buttons[at]);
+      driver.dispose();
+    },
+  );
+
   it("drops what was typed in the bar's Filters disclosure and not sent, where the filters part applies the same text", async () => {
     installFakeClock("every");
     const type = (form: ParentNode | null | undefined): void => {
