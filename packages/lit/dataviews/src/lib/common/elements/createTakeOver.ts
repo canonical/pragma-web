@@ -1,5 +1,5 @@
 /** The server's drawings a page's scripts have still to take over. */
-export type TakeOver = {
+type TakeOver = {
   /**
    * Count one drawing that is about to be taken over.
    *

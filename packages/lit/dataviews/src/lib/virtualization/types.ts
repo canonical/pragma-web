@@ -34,7 +34,7 @@ export type VirtualDrawing = {
 };
 
 /** The rows a table draws, and the space of the ones it leaves out. */
-export type VirtualRowsDrawn = {
+type VirtualRowsDrawn = {
   /** In display order, each with the space left out right before it. */
   readonly rows: readonly {
     readonly entry: DisplayEntry;
