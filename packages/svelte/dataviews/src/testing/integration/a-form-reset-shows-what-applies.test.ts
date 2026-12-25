@@ -177,4 +177,35 @@ describe("a form's reset shows what applies", () => {
       expect(writes).toHaveLength(wrote);
     },
   );
+
+  it.each([
+    { applied: "", wrote: 0 },
+    { applied: "deployed__gte=2025-01-01&", wrote: 1 },
+  ])(
+    "empties a date half typed over '$applied' after a press, and says nothing is wrong",
+    async ({ applied, wrote }) => {
+      const { writes, listApplied } = await mountInForm(
+        "the quick filters",
+        "deployed",
+        applied,
+      );
+      const input = form.querySelector<HTMLInputElement>(
+        'input[data-control="deployed:gte"]',
+      );
+      if (input === null) throw new Error("the panel has no date input");
+      // jsdom cannot half type a date. A press on a reset button is told of
+      // while the input still holds one.
+      Object.defineProperty(input, "validity", { value: { badInput: true } });
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      flushSync();
+
+      await reset("a press");
+
+      expect(input.value).toBe("");
+      expect(input.getAttribute("aria-invalid")).toBeNull();
+      expect(listApplied()).toEqual([]);
+      expect(writes).toHaveLength(wrote);
+    },
+  );
 });

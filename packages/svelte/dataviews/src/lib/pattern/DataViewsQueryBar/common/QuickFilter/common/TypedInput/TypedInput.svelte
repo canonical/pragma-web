@@ -41,13 +41,9 @@
     composing: false,
     caret: null,
   };
-  /** Tell the machine what the input holds, and whether it reads at all. */
-  const report = (control: HTMLInputElement, text: string): void => {
-    filters.type(id, text, !control.validity.badInput);
-  };
-  /** Tell it, and have it applied. */
-  const commit = (control: HTMLInputElement, text: string): void => {
-    report(control, text);
+  /** Tell the machine what the input holds, and have it applied. */
+  const commit = (text: string, isReadable: boolean): void => {
+    filters.type(id, text, isReadable);
     filters.press(id, ENTER);
   };
   /** Whether the reader is typing, as an input event under way says. */
@@ -55,16 +51,19 @@
   /**
    * What binds the input. What is typed waits for Enter, or for the focus to
    * leave. The reset of a form that holds the input is told of too, and
-   * applies at once: nobody types it, so nothing would come to commit it.
+   * applies at once: nobody types it, so nothing would come to commit it. It
+   * always reads, though the input may still hold what does not.
    */
   const typed = adoptEdit<string, HTMLInputElement>(
     () => value,
     (control, text) => {
-      if (isTyping) report(control, text);
-      else commit(control, text);
+      if (isTyping) filters.type(id, text, !control.validity.badInput);
+      else commit(text, true);
       isTyping = false;
     },
-    commit,
+    (control, text) => {
+      commit(text, !control.validity.badInput);
+    },
   );
   /**
    * Make the input known. A date half typed before scripts started reads as
