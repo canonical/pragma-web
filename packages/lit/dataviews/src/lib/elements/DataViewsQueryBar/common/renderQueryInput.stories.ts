@@ -645,6 +645,13 @@ export const AtTheBottom: Story = {
     const canvas = queryDeep(canvasElement);
     const entry = findEntry(canvas);
     await userEvent.click(entry);
+    // Where the bar is narrow its summary shows, and the entry searches only:
+    // it suggests nothing, so there is no list to place.
+    if (
+      findInBar(canvasElement, ".ds.button.summary")?.checkVisibility() === true
+    ) {
+      return;
+    }
     const list = await canvas.findByRole("listbox", { hidden: true });
     await waitFor(() =>
       expect(list.getBoundingClientRect().height).toBeGreaterThan(0),
@@ -683,6 +690,8 @@ export const Density: Story = {
 /**
  * As the server sends it, for a host that can spell addresses: a plain
  * search input in its GET form, with no toolbar, combobox or suggestions.
+ * The field stands here without a page to draw, so the form and the clear
+ * link lead nowhere.
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
@@ -690,7 +699,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.queryInput ?? "",
       "The field, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
@@ -716,7 +725,7 @@ export const WithoutAddresses: Story = {
     renderWithoutScripts(
       serverBlocks.inertQueryInput ?? "",
       "The field with no address, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

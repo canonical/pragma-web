@@ -103,7 +103,7 @@ export const Inert: Story = {
     renderWithoutScripts(
       serverBlocks.inertWords ?? "",
       "The words, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

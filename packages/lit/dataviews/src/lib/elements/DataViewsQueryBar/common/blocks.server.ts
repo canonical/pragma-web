@@ -1,7 +1,7 @@
 /**
  * What a server sends for the stories of the query bar's blocks before any
  * script runs. Run in Node, as Storybook is built, and imported by the
- * stories as text.
+ * stories as text; and in a Worker, for a changed control.
  */
 import { render } from "@lit-labs/ssr";
 import { collectResultSync } from "@lit-labs/ssr/lib/render-result.js";
@@ -49,14 +49,24 @@ const drawField = (
     ...props,
   });
 
-const draw = (block: Parameters<typeof renderBlock>[0]): string =>
+const drawBlock = (block: Parameters<typeof renderBlock>[0]): string =>
   collectResultSync(render(renderBlock(block)));
 
-export default {
-  /** The chips' group, as one named list. */
-  queryChips: draw(() =>
+/**
+ * Draw the chips' group, as one named list: the one of these blocks a story's
+ * control changes, so the one a Worker is asked for.
+ *
+ * @param _name - The block's name.
+ * @param asked - The list's name.
+ * @returns The block's markup.
+ */
+export const draw = (
+  _name: "queryChips",
+  { label = "Filters" }: { readonly label?: string } = {},
+): string =>
+  drawBlock(() =>
     renderQueryChips({
-      label: "Filters",
+      label,
       chips: [
         drawChip("status", "Remove status is any of deployed, ready", [
           { text: "status" },
@@ -71,9 +81,12 @@ export default {
         drawChip("search", "Remove search web", [{ text: "web" }]),
       ],
     }),
-  ),
+  );
+
+export default {
+  queryChips: draw("queryChips"),
   /** A chip with a remove link, and a draft one whose entry waits for scripts. */
-  queryChip: draw(
+  queryChip: drawBlock(
     () =>
       html`<div
         style="display: flex; flex-direction: column; align-items: flex-start; gap: var(--dimension-200)"
@@ -123,7 +136,7 @@ export default {
       </div>`,
   ),
   /** A filter button whose panel is a GET form, for a host with an address. */
-  filterButton: draw(({ scripted }) =>
+  filterButton: drawBlock(({ scripted }) =>
     renderFilterButton({
       id: "status",
       label: "Status",
@@ -154,7 +167,7 @@ export default {
     }),
   ),
   /** The field in a GET form, for a host with an address. */
-  queryInput: draw(
+  queryInput: drawBlock(
     ({ scripted }) =>
       html`<form method="get">
         ${drawField(scripted, {
@@ -164,9 +177,9 @@ export default {
       </form>`,
   ),
   /** The field with no name and no address to clear to. */
-  inertQueryInput: draw(({ scripted }) =>
+  inertQueryInput: drawBlock(({ scripted }) =>
     drawField(scripted, { clear: { label: "Clear filters and search" } }),
   ),
   /** One filter's words, with no address to lead to. */
-  inertWords: draw((context) => renderStatusWords(context, "ready")),
+  inertWords: drawBlock((context) => renderStatusWords(context, "ready")),
 };

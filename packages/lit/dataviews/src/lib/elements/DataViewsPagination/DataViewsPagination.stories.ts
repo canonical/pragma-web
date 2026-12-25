@@ -9,6 +9,7 @@ import {
 } from "../../../storybook/decorators/index.js";
 import {
   findFramedPage,
+  loadServerPage,
   queryDeep,
   renderWithoutScripts,
   type StoryWords,
@@ -34,7 +35,6 @@ const meta = {
   },
   argTypes: {
     label: { control: "text" },
-    messages: { control: false },
   },
 } satisfies Meta<StoryPaginationProps>;
 
@@ -137,15 +137,21 @@ export const AFilteredTotal: Story = {
  * No JavaScript, with an address: the server stands on the request. Each
  * reachable page is a link, and the page size and the page sit in GET forms
  * with their submits. The story shows the server's markup in a frame that
- * runs no script.
+ * runs no script, and there the page each of them leads to.
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
-  render: () =>
-    renderWithoutScripts(
-      serverPages.href ?? "",
-      "The pagination, with an address",
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "href",
+      () => import("./DataViewsPagination.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The pagination, with an address", {
+      follow: page.follow,
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(
@@ -165,12 +171,18 @@ export const NoJavaScriptHref: Story = {
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
-  render: () =>
-    renderWithoutScripts(
-      serverPages.memory ?? "",
-      "The pagination, in memory",
-      "waiting",
+  loaders: [
+    loadServerPage(
+      serverPages,
+      "memory",
+      () => import("./DataViewsPagination.server.ts?draw"),
     ),
+  ],
+  render: (_args, { loaded: { page } }) =>
+    renderWithoutScripts(page.markup, "The pagination, in memory", {
+      follow: page.follow,
+      scripting: "waiting",
+    }),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);
     await expect(canvas.queryAllByRole("link")).toHaveLength(0);

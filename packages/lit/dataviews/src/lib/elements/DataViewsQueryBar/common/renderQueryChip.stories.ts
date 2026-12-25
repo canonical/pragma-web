@@ -22,7 +22,10 @@ import renderQueryChip from "./renderQueryChip.js";
 import type { ChipEntry, ChipSegment, QueryChipProps } from "./types.js";
 
 /** The chip's own options, as a story's controls set them. */
-type StoryArgs = Pick<QueryChipProps, "severity" | "unity" | "disabled">;
+type StoryArgs = Pick<QueryChipProps, "severity" | "unity" | "disabled"> & {
+  /** The name of the remove control, on a story whose chip has one to name. */
+  readonly removeLabel?: string;
+};
 
 const meta = {
   title: "components/QueryChip",
@@ -516,7 +519,8 @@ export const InRovingContext: Story = {
 export const RTL: Story = {
   name: "Right to left",
   decorators: [withRightToLeft],
-  render: (args) =>
+  args: { removeLabel: "إزالة" },
+  render: ({ removeLabel = "", ...args }) =>
     renderBlock(({ scripted }) =>
       renderQueryChip({
         ...args,
@@ -527,7 +531,7 @@ export const RTL: Story = {
           segment("هي", { condition: "inclusion" }),
           segment("منشور"),
         ],
-        remove: { label: "إزالة", onRemove },
+        remove: { label: removeLabel, onRemove },
       }),
     ),
 };
@@ -535,7 +539,8 @@ export const RTL: Story = {
 /**
  * The markup a server sends before any script runs: plain-text segments, no
  * entry, a remove link where the host gives an address, and an inert remove
- * button where it does not.
+ * button where it does not. The chip stands here without a page to draw, so
+ * the link leads nowhere.
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
@@ -543,7 +548,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.queryChip ?? "",
       "The chips, before scripts run",
-      "waiting",
+      { scripting: "waiting" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

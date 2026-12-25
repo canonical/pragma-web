@@ -29,6 +29,9 @@ const componentCssClassName = "ds data-table-action-bar contrasted";
 /** The slot whose content stands in for the count. */
 const INDICATOR = "indicator";
 
+/** The id of the tooltip that describes the deselect button. */
+const DESELECT_TOOLTIP = "deselect";
+
 /** How many rows are selected, across pages. */
 const countSelected = ({ ids }: SelectionState): number => ids.size;
 
@@ -97,12 +100,13 @@ export default class DataViewsActionBar
       icon: "close",
       className: "deselect",
       label: deselect,
+      // A tooltip needs scripts: a server's page has the button alone.
+      describedBy: this.scripted ? DESELECT_TOOLTIP : undefined,
       onClick: () => provider.store.selection.clear(),
     });
-    // A tooltip needs scripts: a server's page has the button alone.
     const tooltip = this.scripted
       ? renderTooltip(this.tooltips, {
-          id: "deselect",
+          id: DESELECT_TOOLTIP,
           message: deselect,
           target: button,
         })

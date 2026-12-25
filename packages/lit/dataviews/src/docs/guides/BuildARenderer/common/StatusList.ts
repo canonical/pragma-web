@@ -15,12 +15,14 @@ import {
   nothing,
   type PropertyValues,
   type TemplateResult,
+  unsafeCSS,
 } from "lit";
 import { property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { DataViewsValueController } from "../../../../index.js";
 import ObserveController from "./ObserveController.js";
 import renderListStatus from "./renderListStatus.js";
+import sheet from "./styles.css?inline";
 import type { StatusListProps } from "./types.js";
 
 /**
@@ -34,6 +36,8 @@ import type { StatusListProps } from "./types.js";
  * package.
  */
 export default class StatusList extends LitElement implements StatusListProps {
+  static override readonly styles = unsafeCSS(sheet);
+
   @property({ attribute: false })
   provider: AnyDataViewsProvider | undefined;
 

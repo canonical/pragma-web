@@ -10,3 +10,9 @@ declare module "*?server" {
   const markup: Readonly<Record<string, string>>;
   export default markup;
 }
+
+declare module "*?draw" {
+  /** The text of a Worker that draws the module's pages. */
+  const worker: string;
+  export default worker;
+}

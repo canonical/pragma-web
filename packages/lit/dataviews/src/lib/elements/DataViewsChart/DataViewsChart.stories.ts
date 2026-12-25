@@ -50,7 +50,8 @@ const meta = {
     type: { control: "inline-radio", options: ["bar", "range"] },
     field: { control: "text" },
     label: { control: "text" },
-    messages: { control: false },
+    provider: { control: false },
+    renderStatus: { control: false },
   },
   parameters: {
     docs: {
@@ -65,7 +66,7 @@ const meta = {
     // the handlers before a story first renders.
     msw: { handlers: createExampleHandlers({ latency: 300 }) },
   },
-} satisfies Meta<StoryArgs>;
+} satisfies Meta<DataViewsChartProps>;
 
 export default meta;
 type Story = StoryObj<StoryArgs>;

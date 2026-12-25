@@ -14,14 +14,17 @@ describe("renderTooltip", () => {
       {
         id: "hint",
         message: "Deselect",
-        target: html`<button type="button">x</button>`,
+        target: html`<button type="button" aria-describedby="hint">x</button>`,
       },
     );
 
     render(html`<p>${area}</p>${message}`, container);
 
+    // The button is described, not what stands around it, which has no role.
+    const target = container.querySelector("p > .ds.tooltip-area > .target");
+    expect(target?.hasAttribute("aria-describedby")).toBe(false);
     expect(
-      container.querySelector("p > .ds.tooltip-area > .target > button"),
+      target?.querySelector(":scope > button[aria-describedby='hint']"),
     ).not.toBeNull();
     const tooltip = container.querySelector(":scope > [role='tooltip']");
     expect(tooltip?.className).toBe("ds tooltip contrasted");

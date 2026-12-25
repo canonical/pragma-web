@@ -15,7 +15,7 @@ class WithTooltip extends LitElement {
     const { area, message } = renderTooltip(this.tooltips, {
       id: "hint",
       message: "Deselect 2 machines",
-      target: html`<button type="button">x</button>`,
+      target: html`<button type="button" aria-describedby="hint">x</button>`,
     });
     return html`${area}${message}`;
   }
@@ -49,9 +49,9 @@ describe("TooltipController", () => {
 
   it("describes its target, and stays hidden until the pointer has rested on it", () => {
     const { area, tooltip, rest } = draw();
-    expect(
-      area.querySelector(".target")?.getAttribute("aria-describedby"),
-    ).toBe(tooltip.id);
+    expect(area.querySelector("button")?.getAttribute("aria-describedby")).toBe(
+      tooltip.id,
+    );
     expect(tooltip.getAttribute("aria-hidden")).toBe("true");
 
     area.dispatchEvent(pointer("pointerenter"));

@@ -30,6 +30,12 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
+/** What the disabled button is drawn from, each with a control of its own. */
+type DisabledArgs = Pick<
+  Parameters<typeof renderFilterButton>[0],
+  "label" | "disabled" | "applied" | "appliedLabel" | "condition"
+>;
+
 /** One value a list offers, with how many records hold it. */
 type Counted = { readonly value: string; readonly count: number };
 
@@ -227,16 +233,29 @@ export const LongList: Story = {
 };
 
 /** Button's disabled face; the panel does not open. */
-export const Disabled: Story = {
-  render: () =>
+export const Disabled: StoryObj<DisabledArgs> = {
+  args: {
+    label: "Status",
+    disabled: true,
+    applied: 2,
+    appliedLabel: "2 applied",
+    condition: "exclusion",
+  },
+  argTypes: {
+    label: { control: "text" },
+    disabled: { control: "boolean" },
+    applied: { control: "number" },
+    appliedLabel: { control: "text" },
+    condition: {
+      control: "select",
+      options: ["inclusion", "exclusion", "match", "range", "presence"],
+    },
+  },
+  render: (args) =>
     renderBlock(({ scripted }) =>
       renderFilterButton({
+        ...args,
         id: "status",
-        label: "Status",
-        disabled: true,
-        applied: 2,
-        appliedLabel: "2 applied",
-        condition: "exclusion",
         scripted,
         content: "Options",
       }),
@@ -289,7 +308,8 @@ export const RightToLeft: Story = {
 /**
  * The same markup before any script runs, for a host that can spell
  * addresses, as a server sends it: the button opens the native popover, and
- * the panel holds a GET form whose Apply submits.
+ * the panel holds a GET form whose Apply submits. The button stands here
+ * without a page to draw, so the form leads nowhere.
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
@@ -297,7 +317,7 @@ export const WithoutScripts: Story = {
     renderWithoutScripts(
       serverBlocks.filterButton ?? "",
       "The filter button, before scripts run",
-      "waiting",
+      { scripting: "waiting", minBlockSize: "300px" },
     ),
   play: async ({ canvasElement }) => {
     const canvas = await findFramedPage(canvasElement);

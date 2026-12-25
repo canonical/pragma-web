@@ -34,6 +34,9 @@ const meta = {
   decorators: [withAppScope],
   argTypes: {
     label: { control: "text" },
+    provider: { control: false },
+    chartProps: { control: false },
+    tableProps: { control: false },
     messages: { control: false },
   },
   parameters: {
@@ -44,7 +47,7 @@ const meta = {
       },
     },
   },
-} satisfies Meta<StoryArgs>;
+} satisfies Meta<DataViewsChartWithTableProps>;
 
 export default meta;
 type Story = StoryObj<StoryArgs>;

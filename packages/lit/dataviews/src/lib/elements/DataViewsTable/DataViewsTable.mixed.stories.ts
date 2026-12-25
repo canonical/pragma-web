@@ -15,16 +15,20 @@ import { createColumns } from "../../../index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import { queryDeep } from "../../../storybook/index.js";
 import "./index.js";
+import type { DataViewsTableProps } from "./types.js";
+
+/** The table's own name, which the story states. */
+type StoryArgs = Pick<DataViewsTableProps, "label">;
 
 const meta = {
   title: "patterns/DataViews/Renderers/DataTable/Mixed records",
   component: "ds-data-views-table",
   tags: ["experimental"],
   decorators: [withAppScope],
-} satisfies Meta;
+} satisfies Meta<StoryArgs>;
 
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<StoryArgs>;
 
 /**
  * The instance columns: one over a nested field, one narrowing on the
@@ -132,9 +136,10 @@ export const page = html\`<ds-data-views-table
       },
     },
   },
-  render: () =>
+  args: { label: "Instances" },
+  render: ({ label }) =>
     html`<ds-data-views-table
-      label="Instances"
+      label=${label}
       selectable
       .provider=${useMemo(createInstances, [])}
       .columns=${columns}
