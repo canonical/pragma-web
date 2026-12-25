@@ -3,7 +3,7 @@
  * those React keeps in one file under the same title, in the same order, so
  * the two are read side by side, and they share this file's fixtures.
  */
-import type { Meta, StoryObj } from "@storybook/web-components-vite";
+import type { ArgTypes, Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, type TemplateResult } from "lit";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import {
@@ -12,10 +12,12 @@ import {
 } from "../../../../storybook/blocks/index.js";
 import { withRightToLeft } from "../../../../storybook/decorators/index.js";
 import {
+  describeOption,
   findFramedPage,
   queryDeep,
   readFocus,
   renderWithoutScripts,
+  showBlockCode,
 } from "../../../../storybook/index.js";
 import serverBlocks from "./blocks.server.ts?server";
 import renderQueryChip from "./renderQueryChip.js";
@@ -27,19 +29,80 @@ type StoryArgs = Pick<QueryChipProps, "severity" | "unity" | "disabled"> & {
   readonly removeLabel?: string;
 };
 
+/** What the block is: a function has no docs data of its own to read. */
+const INTRODUCTION = `A query chip shows one clause as a row of parts that are read together and changed one at a time, such as a field, an operator and a value: a segment for each settled part, and at most one entry for the part being typed. Unlike a plain chip, whose value is one piece of text and whose action is filtering or dismissal, each part of a query chip can be chosen and changed on its own. It knows nothing about queries: its host composes the parts and hears which one was activated.
+
+Before scripts run no part takes focus or text: the segments are plain text, and the remove control is a link where the host gives an address.
+
+Private: \`ds-data-views-query-bar\` draws it from the template function \`renderQueryChip\`, and no entry of the package exports it. Its options below are what the bar gives it.`;
+
+/** The chip's options. A story reads three of them from its controls. */
+const OPTIONS = {
+  parts: describeOption(
+    "readonly (ChipSegment | ChipEntry)[]",
+    "The chip's settled parts and at most one entry, in order. A segment is a piece of text, which may be activated; the entry is the part being typed.",
+    { required: true },
+  ),
+  id: describeOption(
+    "string",
+    "The chip's own id in its shadow root; a chip in a toolbar has one.",
+  ),
+  label: describeOption(
+    "string",
+    "The whole clause in words, which names the group of the chip's parts.",
+  ),
+  severity: {
+    ...describeOption(
+      '"information" | "warning" | "error"',
+      `The chip's tone, read by every part. Only \`error\` carries behaviour: the clause is refused, and the first segment shows the error's glyph and gives the reason in its \`description\`.`,
+    ),
+    options: [undefined, "information", "warning", "error"],
+    control: { type: "radio" },
+  },
+  unity: {
+    ...describeOption(
+      '"separated" | "joined"',
+      "How the parts hold together: `separated` makes each part its own target, `joined` makes the chip one target.",
+      { initial: '"separated"' },
+    ),
+    options: ["separated", "joined"],
+    control: { type: "radio" },
+  },
+  disabled: {
+    ...describeOption(
+      "boolean",
+      "Disables the chip's parts and its remove control.",
+      { initial: "false" },
+    ),
+    control: "boolean",
+  },
+  remove: describeOption(
+    "{ label: string; href?: string; control?: string; onRemove?: () => void }",
+    'The control that removes the chip, shown when given. `label` names it, such as "Remove status is deployed"; with an `href` it is a link, so that removal works before scripts run; `control` is its id in a toolbar.',
+  ),
+  control: describeOption(
+    "string",
+    "The id a host that moves focus finds the chip itself by.",
+  ),
+  tabStop: describeOption(
+    "string",
+    "The id of the control that holds the toolbar's one tab stop; undefined for a chip in no toolbar, whose controls are tab stops of their own.",
+  ),
+  prefix: describeOption("string", "What the ids inside the chip start with.", {
+    required: true,
+  }),
+  scripted: describeOption(
+    "boolean",
+    "Whether scripts run the host: false where a server draws it, and in the drawing that takes over its page.",
+    { required: true },
+  ),
+} satisfies Required<ArgTypes<QueryChipProps>>;
+
 const meta = {
   title: "components/QueryChip",
   tags: ["experimental"],
-  argTypes: {
-    severity: {
-      options: [undefined, "information", "warning", "error"],
-      control: { type: "radio" },
-    },
-    unity: {
-      options: ["separated", "joined"],
-      control: { type: "radio" },
-    },
-  },
+  argTypes: OPTIONS,
+  parameters: { docs: { description: { component: INTRODUCTION } } },
 } satisfies Meta<StoryArgs>;
 
 export default meta;
@@ -72,6 +135,22 @@ const activeClause = (first: string): ChipSegment[] => [
   segment("is any of", { condition: "inclusion", onActivate }),
   segment("deployed, ready", { onActivate }),
 ];
+
+/** One clause of field, operator and value, as a story's code spells it. */
+const CLAUSE_CODE = `const parts = [
+  { kind: "segment", key: "field", text: "status" },
+  { kind: "segment", key: "operator", text: "is any of", condition: "inclusion" },
+  { kind: "segment", key: "value", text: "deployed, ready" },
+] as const;`;
+
+/** The same clause, each part of which can be activated. */
+const ACTIVE_CLAUSE_CODE = CLAUSE_CODE.replaceAll(" },", ", onActivate },");
+
+/** A chip a host keeps in its toolbar, which holds the one tab stop. */
+const spellToolbar = (chip: string): string =>
+  `html\`<div role="toolbar" aria-label="Query">
+  \${${chip.replaceAll("\n", "\n  ")}}
+</div>\``;
 
 /** Whether an arrow key should move the caret of an input, not the stop. */
 const isCaretMove = (event: KeyboardEvent): boolean => {
@@ -146,6 +225,9 @@ const renderDraftChip = (
 
 /** A clause of field, operator and value, read-only. */
 export const Default: Story = {
+  parameters: showBlockCode(`${CLAUSE_CODE}
+
+renderQueryChip({ prefix: "chip", scripted: true, parts })`),
   render: (args) =>
     renderBlock(({ scripted }) =>
       renderQueryChip({ ...args, prefix: "chip", scripted, parts: CLAUSE }),
@@ -158,6 +240,16 @@ export const Default: Story = {
  * and from every severity's.
  */
 export const Operators: Story = {
+  parameters: showBlockCode(`renderQueryChip({
+  prefix: "chip",
+  scripted: true,
+  parts: [
+    { kind: "segment", key: "field", text: "status" },
+    // "inclusion", "exclusion", "match", "range" or "presence".
+    { kind: "segment", key: "operator", text: "is not", condition: "exclusion" },
+    { kind: "segment", key: "value", text: "failed" },
+  ],
+})`),
   render: () =>
     renderBlock(
       ({ scripted }) =>
@@ -191,6 +283,27 @@ export const Operators: Story = {
 
 /** A draft chip: its field is chosen, and its entry takes the rest. */
 export const Draft: Story = {
+  parameters: showBlockCode(
+    spellToolbar(`renderQueryChip({
+  id: "draft",
+  prefix: "draft",
+  label: "status",
+  tabStop: "draft:entry",
+  scripted: true,
+  parts: [
+    { kind: "segment", key: "field", text: "status", onActivate },
+    {
+      kind: "entry",
+      key: "entry",
+      control: "draft:entry",
+      label: "Operator and value for status",
+      placeholder: "is, is not, contains…",
+      value,
+      onInput,
+    },
+  ],
+})`),
+  ),
   render: () =>
     renderBlock((context) =>
       renderToolbar(context, "stop", "draft:entry", (tabStop) =>
@@ -205,6 +318,30 @@ export const Draft: Story = {
  * cut off.
  */
 export const Formatted: Story = {
+  parameters: showBlockCode(
+    spellToolbar(`renderQueryChip({
+  id: "formatted",
+  prefix: "formatted",
+  label: "created after",
+  tabStop: "formatted:entry",
+  scripted: true,
+  parts: [
+    { kind: "segment", key: "field", text: "created", onActivate },
+    { kind: "segment", key: "operator", text: "after", condition: "range", onActivate },
+    {
+      kind: "entry",
+      key: "entry",
+      control: "formatted:entry",
+      label: "Date for created after",
+      template: "YYYY-MM-DD",
+      formatDescription: "Date, format YYYY-MM-DD",
+      suffix: "UTC",
+      value,
+      onInput,
+    },
+  ],
+})`),
+  ),
   render: () =>
     renderBlock((context) =>
       renderToolbar(context, "stop", "formatted:entry", (tabStop) =>
@@ -259,6 +396,30 @@ export const Formatted: Story = {
  * which takes focus, and Enter swaps it back.
  */
 export const Edited: Story = {
+  parameters: showBlockCode(
+    spellToolbar(`renderQueryChip({
+  id: "edited",
+  prefix: "edited",
+  label: \`status is any of \${value}\`,
+  tabStop: isEditing ? "edited:entry" : "edited:field",
+  scripted: true,
+  parts: [
+    { kind: "segment", key: "field", text: "status", control: "edited:field", onActivate },
+    { kind: "segment", key: "operator", text: "is any of", condition: "inclusion", onActivate },
+    // Activating the value swaps its segment for an entry, and Enter back.
+    isEditing
+      ? {
+          kind: "entry",
+          key: "entry",
+          control: "edited:entry",
+          label: "Value for status is any of",
+          value,
+          onInput,
+        }
+      : { kind: "segment", key: "value", text: value, onActivate },
+  ],
+})`),
+  ),
   render: () =>
     renderBlock(({ scripted, state, set }) => {
       const value = (state.value as string | undefined) ?? "deployed, ready";
@@ -333,6 +494,15 @@ export const Edited: Story = {
  * tokens set on a container around it, not a value.
  */
 export const Versions: Story = {
+  parameters: showBlockCode(`${CLAUSE_CODE}
+
+html\`\${renderQueryChip({ prefix: "separated", unity: "separated", scripted: true, parts })}
+  \${renderQueryChip({ prefix: "joined", unity: "joined", scripted: true, parts })}
+  <!-- Flat: separated, with its component tokens set around it. -->
+  <span
+    style="display: contents; --query-chip-radius: 0; --query-chip-segment-background: transparent"
+    >\${renderQueryChip({ prefix: "flat", scripted: true, parts })}</span
+  >\``),
   render: () =>
     renderBlock(
       ({ scripted }) =>
@@ -357,6 +527,46 @@ export const Versions: Story = {
 
 /** Selected, invalid, refused and disabled, in a toolbar, for each unity. */
 export const States: Story = {
+  parameters: showBlockCode(`${ACTIVE_CLAUSE_CODE}
+
+const chip = { tabStop: "selected:field", scripted: true, parts };
+
+// The same chips again with unity: "joined".
+html\`<div role="toolbar" aria-label="Query">
+  \${renderQueryChip({ ...chip, id: "selected", prefix: "selected" })}
+  \${renderQueryChip({
+    ...chip,
+    id: "invalid",
+    prefix: "invalid",
+    parts: [
+      { kind: "segment", key: "field", text: "status", onActivate },
+      {
+        kind: "segment",
+        key: "value",
+        text: "deploying",
+        invalid: true,
+        description: "Invalid: no such status",
+        onActivate,
+      },
+    ],
+  })}
+  \${renderQueryChip({
+    ...chip,
+    id: "refused",
+    prefix: "refused",
+    severity: "error",
+    parts: [
+      {
+        kind: "segment",
+        key: "field",
+        text: "cpu",
+        description: "Refused: the source cannot filter on cpu",
+        onActivate,
+      },
+    ],
+  })}
+  \${renderQueryChip({ ...chip, id: "disabled", prefix: "disabled", disabled: true })}
+</div>\``),
   render: () =>
     renderBlock(
       (context) =>
@@ -435,6 +645,11 @@ export const States: Story = {
 
 /** A remove control: a button, or a link that works before scripts run. */
 export const Removable: Story = {
+  parameters: showBlockCode(`${CLAUSE_CODE}
+const label = "Remove status is any of deployed, ready";
+
+html\`\${renderQueryChip({ prefix: "button", scripted: true, parts, remove: { label, onRemove } })}
+  \${renderQueryChip({ prefix: "link", scripted: true, parts, remove: { label, href: "?" } })}\``),
   render: () =>
     renderBlock(
       ({ scripted }) =>
@@ -468,6 +683,24 @@ export const Removable: Story = {
  */
 export const InRovingContext: Story = {
   name: "In roving context",
+  parameters: showBlockCode(
+    `${ACTIVE_CLAUSE_CODE.replace('text: "status"', 'text: "status", control: "status:field"')}
+
+${spellToolbar(`renderQueryChip({
+  id: "status",
+  prefix: "status",
+  label: "status is any of deployed, ready",
+  // The control the host's arrow keys moved the one tab stop to.
+  tabStop,
+  scripted: true,
+  parts,
+  remove: {
+    label: "Remove status is any of deployed, ready",
+    control: "status:remove",
+    onRemove,
+  },
+})`)}`,
+  ),
   render: () =>
     renderBlock((context) =>
       renderToolbar(
@@ -518,6 +751,16 @@ export const InRovingContext: Story = {
 /** In a right-to-left context, the parts and the remove control mirror. */
 export const RTL: Story = {
   name: "Right to left",
+  parameters: showBlockCode(`renderQueryChip({
+  prefix: "chip",
+  scripted: true,
+  parts: [
+    { kind: "segment", key: "field", text: "الحالة" },
+    { kind: "segment", key: "operator", text: "هي", condition: "inclusion" },
+    { kind: "segment", key: "value", text: "منشور" },
+  ],
+  remove: { label: "إزالة", onRemove },
+})`),
   decorators: [withRightToLeft],
   args: { removeLabel: "إزالة" },
   render: ({ removeLabel = "", ...args }) =>
@@ -544,6 +787,14 @@ export const RTL: Story = {
  */
 export const WithoutScripts: Story = {
   name: "Without scripts",
+  parameters: showBlockCode(`${CLAUSE_CODE}
+
+renderQueryChip({
+  prefix: "clause",
+  scripted: false,
+  parts,
+  remove: { label: "Remove status is any of deployed, ready", href: "?" },
+})`),
   render: () =>
     renderWithoutScripts(
       serverBlocks.queryChip ?? "",
