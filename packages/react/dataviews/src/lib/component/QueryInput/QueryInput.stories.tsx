@@ -433,9 +433,11 @@ export const Suggestions: StoryFn = () => <TextHost options={FIELDS} />;
 Suggestions.play = async ({ canvasElement }) => {
   await userEvent.click(findEntry(canvasElement));
   await userEvent.hover(await findOption(canvasElement, /^pool/));
-  await expect(findEntry(canvasElement)).toHaveAttribute(
-    "aria-activedescendant",
-    expect.stringMatching(/./),
+  await waitFor(() =>
+    expect(findEntry(canvasElement)).toHaveAttribute(
+      "aria-activedescendant",
+      expect.stringMatching(/./),
+    ),
   );
 };
 
