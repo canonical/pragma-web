@@ -13,11 +13,13 @@
     label,
     icon,
     content,
+    id,
+    style,
+    onkeydown,
     ...rest
   }: Omit<
     HTMLButtonAttributes,
     | "children"
-    | "id"
     | "type"
     | "popovertarget"
     | "popovertargetaction"
@@ -39,7 +41,7 @@
   } = $props();
 
   const uid = $props.id();
-  const triggerId = `${uid}-trigger`;
+  const triggerId = $derived(id ?? `${uid}-trigger`);
   const panelId = `${uid}-panel`;
   // An anchor name is a dashed identifier, which a generated id need not be.
   const anchorName = `--${panelId.replace(/[^\w-]/g, "_")}`;
@@ -145,7 +147,11 @@
     else moveTo(at);
   };
 
-  const handleTriggerKeydown = (event: KeyboardEvent): void => {
+  const handleTriggerKeydown = (
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
+  ): void => {
+    onkeydown?.(event);
+    if (event.defaultPrevented) return;
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     const last = event.key === "ArrowUp";
@@ -222,7 +228,7 @@
 
 {#snippet words(entry: DropdownMenuItem)}<span class="label">{#if content}{@render content(entry)}{:else}{entry.label}{/if}</span>{/snippet}
 
-<IconButton {...rest} id={triggerId} type="button" importance="tertiary" {icon} popovertarget={panelId} style="anchor-name: {anchorName}" aria-haspopup={isMounted ? "menu" : undefined} aria-expanded={isMounted ? isOpen : undefined} aria-controls={isMounted ? panelId : undefined} onkeydown={handleTriggerKeydown} /><div bind:this={panelRef} id={panelId} popover="auto" tabindex="-1" class="ds dropdown-button-panel surface" style="position-anchor: {anchorName}" onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{#if isOpen}<div class="ds dropdown-button-menu" role="menu" aria-orientation="vertical" aria-label={label} aria-labelledby={label === undefined ? triggerId : undefined} tabindex="-1" onkeydown={handleMenuKeydown} {@attach focusStartingItem}>{#each items as entry, at (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} role="menuitem" tabindex={at === current ? 0 : -1} aria-disabled={entry.disabled ? true : undefined} data-requires-script="" onclick={(event) => choose(event, entry)} onkeydown={handleItemKeydown} onfocus={() => { current = at; }} onmousemove={() => { if (entry.disabled !== true && current !== at) moveTo(at); }}>{@render words(entry)}</div>{:else}<hr class="separator" />{/if}{/each}</div>{:else}<div class="ds dropdown-button-menu" data-requires-script={hasLink ? undefined : ""}>{#each items as entry (entry.key)}{#if !isItem(entry)}<hr class="separator" data-requires-script={waitingSeparators.has(entry.key) ? "" : undefined} />{:else if isLink(entry)}<a class="ds dropdown-button-menu-item" href={entry.href}>{@render words(entry)}</a>{:else}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} data-requires-script="">{@render words(entry)}</div>{/if}{/each}</div>{/if}</div>
+<IconButton {...rest} id={triggerId} type="button" importance="tertiary" {icon} popovertarget={panelId} style={[style, `anchor-name: ${anchorName}`].filter(Boolean).join("; ")} aria-haspopup={isMounted ? "menu" : undefined} aria-expanded={isMounted ? isOpen : undefined} aria-controls={isMounted ? panelId : undefined} onkeydown={handleTriggerKeydown} /><div bind:this={panelRef} id={panelId} popover="auto" tabindex="-1" class="ds dropdown-button-panel surface" style="position-anchor: {anchorName}" onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{#if isOpen}<div class="ds dropdown-button-menu" role="menu" aria-orientation="vertical" aria-label={label} aria-labelledby={label === undefined ? triggerId : undefined} tabindex="-1" onkeydown={handleMenuKeydown} {@attach focusStartingItem}>{#each items as entry, at (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} role="menuitem" tabindex={at === current ? 0 : -1} aria-disabled={entry.disabled ? true : undefined} data-requires-script="" onclick={(event) => choose(event, entry)} onkeydown={handleItemKeydown} onfocus={() => { current = at; }} onmousemove={() => { if (entry.disabled !== true && current !== at) moveTo(at); }}>{@render words(entry)}</div>{:else}<hr class="separator" />{/if}{/each}</div>{:else}<div class="ds dropdown-button-menu" data-requires-script={hasLink ? undefined : ""}>{#each items as entry (entry.key)}{#if !isItem(entry)}<hr class="separator" data-requires-script={waitingSeparators.has(entry.key) ? "" : undefined} />{:else if isLink(entry)}<a class="ds dropdown-button-menu-item" href={entry.href}>{@render words(entry)}</a>{:else}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} data-requires-script="">{@render words(entry)}</div>{/if}{/each}</div>{/if}</div>
 
 <!-- @component
 An icon button and the menu of actions it opens, following the menu button
