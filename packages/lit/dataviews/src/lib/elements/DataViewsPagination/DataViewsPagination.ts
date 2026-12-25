@@ -103,8 +103,11 @@ export default class DataViewsPagination
     followDestinations(this, () => this.scope?.provider);
   }
 
-  /** The way to another page that has the focus, which a drawing may disable. */
-  private followed: HTMLElement | null = null;
+  /**
+   * The way to another page that had the focus as a drawing started, which
+   * the drawing may disable, or replace as a link becomes a button.
+   */
+  private followed: Element | null = null;
 
   protected override render(): TemplateResult | typeof nothing {
     const { scope } = this;
@@ -170,11 +173,7 @@ export default class DataViewsPagination
           submit: messages.submitPage,
         })}
         <span class="divider"></span>
-        <div
-          class="navigation"
-          @focusin=${this.follow}
-          @focusout=${this.unfollow}
-        >
+        <div class="navigation">
           ${MOVES.map(({ name, icon }) => {
             const { label, reachable, window, href } = moves[name];
             return renderPageControl({
@@ -191,27 +190,30 @@ export default class DataViewsPagination
     </nav>`;
   }
 
+  /**
+   * Read before the drawing: some browsers take the focus from a control at
+   * once as it is disabled or removed.
+   */
+  protected override update(changed: PropertyValues): void {
+    const active = this.shadowRoot?.activeElement ?? null;
+    this.followed =
+      active !== null && active.closest(".navigation") !== null ? active : null;
+    super.update(changed);
+  }
+
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     const control = this.followed;
+    this.followed = null;
     if (
       control !== null &&
       (!control.isConnected || control.matches(":disabled"))
     ) {
       // A way that became unavailable under the focus hands it to the page
       // select.
-      this.followed = null;
       this.renderRoot.querySelector<HTMLElement>("#page")?.focus();
     }
   }
-
-  private readonly follow = (event: FocusEvent): void => {
-    this.followed = event.target as HTMLElement;
-  };
-
-  private readonly unfollow = (): void => {
-    this.followed = null;
-  };
 
   /** One of the bar's forms: a GET form where it leads anywhere. */
   private renderForm({

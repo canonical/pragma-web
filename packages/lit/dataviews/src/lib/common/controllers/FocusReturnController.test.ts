@@ -26,9 +26,19 @@ class Leaving extends LitElement {
 }
 customElements.define("test-leaving-part", Leaving);
 
+/** Two controls in one shadow root, as a table's checkboxes are. */
+class Neighbours extends LitElement {
+  protected override render() {
+    return html`<button id="first">first</button
+      ><button id="second">second</button>`;
+  }
+}
+customElements.define("test-neighbour-controls", Neighbours);
+
 const draw = () => {
   const page = drawPage(
     html`<button id="before">before</button
+      ><test-neighbour-controls></test-neighbour-controls
       ><test-leaving-part><button id="slotted">slotted</button></test-leaving-part
       ><button id="other">other</button>`,
   );
@@ -53,6 +63,20 @@ describe("FocusReturnController", () => {
     leave();
 
     expect(document.activeElement).toBe(page.querySelector("#before"));
+  });
+
+  it("hands it back to the last of the controls used in another shadow root", () => {
+    const { page, host, leave } = draw();
+    const neighbours = page.querySelector("test-neighbour-controls");
+    const find = (id: string) =>
+      neighbours?.shadowRoot?.querySelector<HTMLElement>(`#${id}`);
+    find("first")?.focus();
+    find("second")?.focus();
+    host.shadowRoot?.querySelector("button")?.focus();
+
+    leave();
+
+    expect(neighbours?.shadowRoot?.activeElement).toBe(find("second"));
   });
 
   it("counts what stands in the host's slot as inside", () => {

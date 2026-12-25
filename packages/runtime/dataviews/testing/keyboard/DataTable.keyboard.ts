@@ -7,9 +7,10 @@
  * Every story is walked both ways, asserting that each interactive control
  * is reached and that focus is visible on it when it is. Then the controls
  * a key operates are operated: a sort heading cycles and keeps focus, a row
- * checkbox checks. No journey presses an arrow key: the table offers no
- * arrow navigation, and a resize handle's arrow keys are its own
- * enhancement, so the handle is only reached.
+ * checkbox checks, a page control or an action bar that goes hands its focus
+ * on. No journey presses an arrow key: the table offers no arrow navigation,
+ * and a resize handle's arrow keys are its own enhancement, so the handle is
+ * only reached.
  *
  * Necessary evidence, not a conformance claim: it proves what a keyboard
  * reaches, not what a screen reader announces.
@@ -47,6 +48,12 @@ const DATA_CHART = "patterns/DataViews/Renderers/DataChart";
 
 /** The chart-with-table stories, a chart and its table behind one switch. */
 const DATA_CHART_WITH_TABLE = "patterns/DataViews/Renderers/DataChartWithTable";
+
+/** The pagination bar's stories, its page controls as buttons and as links. */
+const PAGINATION_BAR = "subcomponents/PaginationBar";
+
+/** The action bar's stories, what is done to the selected rows. */
+const ACTION_BAR = "patterns/DataViews/Controls/ActionBar";
 
 /** The whole composition's stories, links with a refused clause among them. */
 const COMPOSITION = "Documentation/Guides/Composition";
@@ -852,6 +859,38 @@ test.describe("DataTable, sort panel, filters, settings, cards, chart prototypes
     await expect(table.locator(":focus")).toHaveCount(1);
     await page.keyboard.press("Tab");
     await expect(first).toBeFocused();
+  });
+
+  for (const { title, name, role } of [
+    { title: COMPOSITION, name: "Connected parts", role: "button" },
+    { title: PAGINATION_BAR, name: "Real destinations", role: "link" },
+  ] as const) {
+    test(`${title} ${name}: Enter on Last page and on First page, each a ${role}, hands focus to the page select`, async ({
+      page,
+    }) => {
+      await openStory(page, findStory(title, name).id);
+      const bar = page.getByRole("navigation", { name: "Pagination" });
+      for (const label of ["Last page", "First page"]) {
+        await tabTo(page, bar.getByRole(role, { name: label }));
+        await page.keyboard.press("Enter");
+        // There is nowhere further that way: the control is unavailable.
+        await expect(bar.getByRole("button", { name: label })).toBeDisabled();
+        await expect(
+          bar.getByRole("combobox", { name: "Page", exact: true }),
+        ).toBeFocused();
+      }
+    });
+  }
+
+  test("ActionBar TwoSelected: Enter on Deselect returns focus to the last control before the bar", async ({
+    page,
+  }) => {
+    await openStory(page, findStory(ACTION_BAR, "Two selected").id);
+    const deselect = page.getByRole("button", { name: "Deselect 2 machines" });
+    await tabTo(page, deselect);
+    await page.keyboard.press("Enter");
+    await expect(deselect).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Last page" })).toBeFocused();
   });
 
   test("Composition ConnectedParts: Tab to a row's checkbox behind the stuck pagination bar brings it clear of the bar", async ({

@@ -24,7 +24,7 @@ const isWithin = (element: Node, host: Element): boolean => {
  * shows in its slots counts as inside.
  */
 export default class FocusReturnController implements ReactiveController {
-  /** Where the focus last was outside the host. */
+  /** What the focus last left outside the host. */
   private origin: HTMLElement | null = null;
   /** Whether the focus was inside the host as a drawing started. */
   private held = false;
@@ -41,11 +41,11 @@ export default class FocusReturnController implements ReactiveController {
   }
 
   hostConnected(): void {
-    this.host.ownerDocument.addEventListener("focusin", this.note, true);
+    this.host.ownerDocument.addEventListener("focusout", this.note, true);
   }
 
   hostDisconnected(): void {
-    this.host.ownerDocument.removeEventListener("focusin", this.note, true);
+    this.host.ownerDocument.removeEventListener("focusout", this.note, true);
     this.origin = null;
   }
 
@@ -62,10 +62,15 @@ export default class FocusReturnController implements ReactiveController {
     }
   }
 
-  private readonly note = (): void => {
-    const active = readActive(this.host.ownerDocument);
-    if (active !== null && !isWithin(active, this.host)) {
-      this.origin = active;
+  /**
+   * Heard as the focus leaves an element, not as it arrives: a move between
+   * two controls of one shadow root is told to nothing outside that root,
+   * while the move that leaves the root is, and names the last of them.
+   */
+  private readonly note = (event: FocusEvent): void => {
+    const [left] = event.composedPath();
+    if (left instanceof HTMLElement && !isWithin(left, this.host)) {
+      this.origin = left;
     }
   };
 }
