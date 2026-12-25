@@ -12,6 +12,7 @@ import {
   type BarStoryArgs,
   PANEL_SIZE,
   renderBarMachines,
+  showBarCode,
 } from "../../../storybook/bar/index.js";
 import { withAppScope } from "../../../storybook/decorators/index.js";
 import {
@@ -61,6 +62,7 @@ const countRows = (canvas: Canvas): number =>
  * fields; type to narrow them, and Enter or a click to start a clause.
  */
 export const Default: Story = {
+  parameters: showBarCode(),
   render: (args) => renderBarMachines(args),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -75,6 +77,7 @@ export const Default: Story = {
  */
 export const SuggestionsOpen: Story = {
   name: "Suggestions open",
+  parameters: showBarCode({ query: "status=deployed" }),
   render: (args) => renderBarMachines(args, { query: "status=deployed" }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -89,6 +92,7 @@ export const SuggestionsOpen: Story = {
  */
 export const BuildAChip: Story = {
   name: "Build a chip",
+  parameters: showBarCode(),
   render: (args) => renderBarMachines(args),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -121,6 +125,10 @@ export const BuildAChip: Story = {
  */
 export const EachFieldKind: Story = {
   name: "Each field kind",
+  parameters: showBarCode({
+    query:
+      "status=deployed&tags=ex-gpu&memory__gte=65536&owner__isSet=true&hostname__contains=node-1&deployed__lte=2026-06-30",
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query:
@@ -140,6 +148,9 @@ export const EachFieldKind: Story = {
 /** Several values: one chip holding any of three statuses, in canonical order. */
 export const SeveralValues: Story = {
   name: "Several values",
+  parameters: showBarCode({
+    query: "status=deployed&status=ready&status=allocated",
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: "status=deployed&status=ready&status=allocated",
@@ -159,6 +170,9 @@ export const SeveralValues: Story = {
  */
 export const SameFieldAnd: Story = {
   name: "Two clauses on one field",
+  parameters: showBarCode({
+    query: "tags=ex-gpu&tags__isAny__1=ex-nvme&status=deployed&status=ready",
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: "tags=ex-gpu&tags__isAny__1=ex-nvme&status=deployed&status=ready",
@@ -180,6 +194,24 @@ export const SameFieldAnd: Story = {
  */
 export const OutsideChange: Story = {
   name: "Outside change",
+  parameters: showBarCode({
+    query: "status=deployed",
+    declarations: `// A press that takes no focus, so an edit in the bar keeps it.
+const keepFocus = (event: Event) => event.preventDefault();`,
+    above: `<button
+  type="button"
+  @pointerdown=\${keepFocus}
+  @mousedown=\${keepFocus}
+  @click=\${() =>
+    provider.store.query.setPredicate({
+      field: "tags",
+      operator: "isAny",
+      operands: ["ex-ssd"],
+    })}
+>
+  Show only machines tagged ex-ssd
+</button>`,
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: "status=deployed",
@@ -214,6 +246,11 @@ export const OutsideChange: Story = {
  * focusing it wraps them.
  */
 export const Overflow: Story = {
+  parameters: showBarCode({
+    inlineSize: "38rem",
+    query:
+      "status=deployed&tags=ex-gpu&tags__isAny__1=ex-nvme&memory__gte=8192&memory__lte=65536&owner__isSet=true&hostname__contains=node&deployed__gte=2026-01-01",
+  }),
   render: (args) =>
     renderBarMachines(args, {
       inlineSize: "38rem",
@@ -263,6 +300,56 @@ const instanceColumns = createColumns({
   ],
 });
 
+/** The bar over the instances, as an application writes it. */
+const INSTANCES_CODE = `import {
+  createArraySource,
+  createCollection,
+  createDataViewsProvider,
+} from "@canonical/dataviews-core";
+import { createColumns } from "@canonical/dataviews-lit";
+import "@canonical/dataviews-lit/DataViews";
+import "@canonical/dataviews-lit/DataViewsQueryBar";
+import "@canonical/dataviews-lit/DataViewsTable";
+import { html } from "lit";
+import { type Instance, instances } from "./instances.js";
+
+// The source reads a starting instance as Running, while its phase says
+// Starting.
+const instanceCollection = createCollection({
+  identify: (instance: Instance) => instance.id,
+  fields: [
+    { field: "status", kind: "choices", options: ["Running", "Stopped"] },
+    { field: "name", kind: "text", label: "Instance" },
+  ],
+});
+
+const columns = createColumns({
+  collection: instanceCollection,
+  columns: [
+    { field: "name" },
+    // An instance's phase, which no field of the collection carries.
+    { id: "phase", header: "Phase", cell: ({ record }) => record.phase },
+  ],
+});
+
+// Built once: the elements observe it, which starts its source.
+const provider = createDataViewsProvider({
+  collection: instanceCollection,
+  source: createArraySource({
+    rows: instances,
+    collection: instanceCollection,
+  }),
+  initialState: { query: "status=Running" },
+});
+
+export const page = html\`<ds-data-views .provider=\${provider}>
+  <ds-data-views-query-bar></ds-data-views-query-bar>
+  <ds-data-views-table
+    label="Instances"
+    .columns=\${columns}
+  ></ds-data-views-table>
+</ds-data-views>\`;`;
+
 /**
  * Status alias: the chip says what was asked, "status is Running", and the
  * rows say what they are: a starting instance counts as running, so it
@@ -270,6 +357,7 @@ const instanceColumns = createColumns({
  */
 export const StatusAlias: Story = {
   name: "Status alias",
+  parameters: { docs: { source: { code: INSTANCES_CODE } } },
   render: (args) => {
     const provider = useMemo(
       () =>
@@ -309,6 +397,11 @@ export const StatusAlias: Story = {
  */
 export const WithHistory: Story = {
   name: "With history",
+  parameters: showBarCode({
+    query: "status=deployed&status=ready",
+    core: ["createWindowNavigation"],
+    navigation: "createWindowNavigation()",
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: "status=deployed&status=ready",
@@ -322,6 +415,11 @@ export const WithHistory: Story = {
  * Back brings back, the query being kept in the frame's address.
  */
 export const Range: Story = {
+  parameters: showBarCode({
+    query: "memory__gte=8192&memory__lte=65536",
+    core: ["createWindowNavigation"],
+    navigation: "createWindowNavigation()",
+  }),
   render: (args) =>
     renderBarMachines(args, {
       query: "memory__gte=8192&memory__lte=65536",
@@ -341,6 +439,7 @@ export const Range: Story = {
  * warns that nothing matches, and Merge swaps the bounds into one range.
  */
 export const Contradiction: Story = {
+  parameters: showBarCode({ query: "memory__gte=131072&memory__lte=65536" }),
   render: (args) =>
     renderBarMachines(args, { query: "memory__gte=131072&memory__lte=65536" }),
   play: async ({ canvasElement }) => {
@@ -363,6 +462,7 @@ export const Contradiction: Story = {
  */
 export const InvalidInput: Story = {
   name: "Invalid input",
+  parameters: showBarCode({ query: "memory__gte=65536" }),
   render: (args) => renderBarMachines(args, { query: "memory__gte=65536" }),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -384,6 +484,12 @@ export const InvalidInput: Story = {
  */
 export const RefusedLink: Story = {
   name: "Refused link",
+  parameters: showBarCode({
+    declarations: `// The page was opened at ?status=melted&tags=ex-gpu, a link asking for a
+// status the machines lack.`,
+    core: ["createWindowNavigation"],
+    navigation: "createWindowNavigation()",
+  }),
   render: (args) =>
     renderBarMachines(args, { params: "status=melted&tags=ex-gpu" }),
   play: async ({ canvasElement }) => {
@@ -423,6 +529,28 @@ export const Presets: Story = {
       ],
     },
   },
+  parameters: showBarCode({
+    names: ["type DataViewsQueryBarProps"],
+    declarations: `// Named values, by field; each resolves when it is chosen.
+const presets: DataViewsQueryBarProps["presets"] = {
+  deployed: [
+    {
+      label: "Deployed this year",
+      resolve: () => ({
+        operator: "gte",
+        operands: [\`\${new Date().getFullYear()}-01-01\`],
+      }),
+    },
+  ],
+  status: [
+    {
+      label: "Not deployed",
+      resolve: () => ({ operator: "isNone", operands: ["deployed"] }),
+    },
+  ],
+};`,
+    bar: `<ds-data-views-query-bar .presets=\${presets}></ds-data-views-query-bar>`,
+  }),
   render: (args) => renderBarMachines(args),
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
@@ -463,6 +591,11 @@ const findFramedBar = async (canvasElement: HTMLElement) => {
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
+  parameters: showBarCode({
+    request:
+      "/machines?status=deployed&memory__gte=8192&memory__lte=65536&q=web",
+    withTable: false,
+  }),
   loaders: [
     loadServerPage(
       serverPages,
@@ -494,6 +627,7 @@ export const NoJavaScriptHref: Story = {
  */
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
+  parameters: showBarCode({ query: "status=deployed&q=web", withTable: false }),
   loaders: [
     loadServerPage(
       serverPages,

@@ -29,15 +29,67 @@ describe("showCode", () => {
 
   it("names what else the page takes from the core, and its own import lines", () => {
     const { code } = showCode({
-      core: ["createSavedViews"],
+      core: ["createSavedViews", "type ViewStore"],
       imports: ['import { platform } from "./router.js";'],
       elements: [],
       render: "",
     }).docs.source;
 
     expect(code).toContain(
-      'import { createArraySource, createDataViewsProvider, createSavedViews } from "@canonical/dataviews-core";',
+      'import { createArraySource, createDataViewsProvider, createSavedViews, type ViewStore } from "@canonical/dataviews-core";',
     );
     expect(code).toContain('import { platform } from "./router.js";');
+  });
+
+  it("takes from the records' module what the page reads, and nothing it declares itself", () => {
+    const { code } = showCode({
+      elements: [],
+      declarations: `// The machines of one Machine type.
+const machineCollection = createCollection({
+  identify: (machine: Machine) => machine.id,
+});`,
+      provider: "source: machinesApi,",
+      render: "",
+    }).docs.source;
+
+    expect(code).toContain(
+      'import { type Machine, machinesApi } from "./machines.js";',
+    );
+    expect(code).not.toContain("createArraySource");
+  });
+
+  it("gives the provider its navigation and its facets", () => {
+    const { code } = showCode({
+      elements: [],
+      navigation: "createWindowNavigation({ platform })",
+      facets: ["status", "cores"],
+      render: "",
+    }).docs.source;
+
+    expect(code).toContain(`
+  navigation: createWindowNavigation({ platform }),
+  facets: ["status", "cores"],
+});`);
+  });
+
+  it("builds the provider for each request, where a server draws the page", () => {
+    const { code } = showCode({
+      names: [],
+      elements: ["DataViews"],
+      request: "/machines?status=failed",
+      render: "<ds-data-views></ds-data-views>",
+    }).docs.source;
+
+    expect(code).toContain(
+      'import { connectDataViews } from "@canonical/dataviews-lit/server";',
+    );
+    expect(code).toContain(`connectDataViews();
+
+// The page's markup for one request, by its URL, here for
+// /machines?status=failed
+export function drawMachines(url: string): string {
+  const provider = createDataViewsProvider({`);
+    expect(code).toContain("    navigation: createRequestNavigation({ url }),");
+    expect(code).not.toContain("export const page");
   });
 });
