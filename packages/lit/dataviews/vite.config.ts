@@ -45,6 +45,7 @@ export default defineConfig({
         /^@lit\//,
         /^@lit-labs\//,
         /^@canonical\/dataviews-core($|\/)/,
+        /^@canonical\/ds-utils($|\/)/,
       ],
       output: {
         // One file for each module, as the sources lie: an element's entry

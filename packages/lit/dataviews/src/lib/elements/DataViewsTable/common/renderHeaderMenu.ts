@@ -25,14 +25,14 @@ const listEntries = (
       ] as const)),
   ...sort.map(
     ({ id, label, disabled }) =>
-      ({ kind: "item", key: id, label, disabled }) as const,
+      ({ kind: "item", key: id, label, words: label, disabled }) as const,
   ),
   ...(sort.length === 0
     ? []
     : ([{ kind: "separator", key: "separator" }] as const)),
   ...column.map(
     ({ id, label, disabled }) =>
-      ({ kind: "item", key: id, label, disabled }) as const,
+      ({ kind: "item", key: id, label, words: label, disabled }) as const,
   ),
 ];
 

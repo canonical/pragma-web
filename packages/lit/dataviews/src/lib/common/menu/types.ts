@@ -7,6 +7,8 @@ export type MenuEntry =
       /** Its own among the menu's entries. */
       readonly key: string;
       readonly label: string | TemplateResult;
+      /** The words a typed letter finds the item by; without them none does. */
+      readonly words?: string | undefined;
       /** It stays in its place, and cannot be chosen now. */
       readonly disabled: boolean;
       /**

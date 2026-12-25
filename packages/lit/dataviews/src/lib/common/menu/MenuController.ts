@@ -1,4 +1,6 @@
 import type { ReactiveController, ReactiveElement } from "lit";
+import createTypeAhead from "./createTypeAhead.js";
+import type { MenuEntry } from "./types.js";
 
 /** Where focus goes as a menu opens. */
 type FocusIntent = "first" | "last";
@@ -16,6 +18,8 @@ export default class MenuController implements ReactiveController {
   /** Where the next menu to open puts the focus. */
   intent: FocusIntent = "first";
   private waiting = false;
+  /** The letters typed in the open menu: another menu starts with none. */
+  private readonly typeAhead = createTypeAhead();
 
   constructor(private readonly host: ReactiveElement) {
     host.addController(this);
@@ -26,6 +30,7 @@ export default class MenuController implements ReactiveController {
     this.open = open;
     this.active = active;
     this.intent = "first";
+    this.typeAhead.forget();
     this.host.requestUpdate();
   }
 
@@ -35,6 +40,14 @@ export default class MenuController implements ReactiveController {
       this.active = key;
       this.waiting = true;
       this.host.requestUpdate();
+    }
+  }
+
+  /** A letter was typed in the open menu: the item it finds is the tab stop. */
+  typeLetter(letter: string, entries: readonly MenuEntry[]): void {
+    const found = this.typeAhead.type(letter, entries, this.active);
+    if (found !== undefined) {
+      this.activate(found);
     }
   }
 
@@ -70,6 +83,10 @@ export default class MenuController implements ReactiveController {
   }
 
   hostConnected(): void {}
+
+  hostDisconnected(): void {
+    this.typeAhead.forget();
+  }
 
   hostUpdated(): void {
     if (!this.waiting) {
