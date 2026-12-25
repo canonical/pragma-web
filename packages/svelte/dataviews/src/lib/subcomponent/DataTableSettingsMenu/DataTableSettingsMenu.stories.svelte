@@ -14,8 +14,8 @@
   import { DataViewsTable } from "../../pattern/DataViewsTable/index.js";
   import DataTableSettingsMenu from "./DataTableSettingsMenu.svelte";
 
-  /** The class a caller gives the menu's button, and the root's words. */
-  type StoryArgs = StoryWords & { class?: string };
+  /** What a caller gives the menu's button, and the root's words. */
+  type StoryArgs = StoryWords & { class?: string; id?: string; style?: string };
 
   /**
    * The table's settings: a button that ends the header, and a menu of each
@@ -35,6 +35,16 @@
       class: {
         control: "text",
         description: "Classes for the menu's button, merged with its own.",
+        table: { type: { summary: "string" } },
+      },
+      id: {
+        control: "text",
+        description: "The button's id.",
+        table: { type: { summary: "string" } },
+      },
+      style: {
+        control: "text",
+        description: "Inline styles for the menu's button.",
         table: { type: { summary: "string" } },
       },
     },
