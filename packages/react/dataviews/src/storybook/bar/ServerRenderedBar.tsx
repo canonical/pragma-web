@@ -11,6 +11,7 @@ import { type ReactElement, useCallback, useState } from "react";
 import { renderToString } from "react-dom/server";
 import DataViewsQueryBar from "../../lib/pattern/DataViews/common/controls/DataViewsQueryBar/DataViewsQueryBar.js";
 import DataViews from "../../lib/pattern/DataViews/Provider.js";
+import "../noScripts.css";
 import pickStoryWords from "../pickStoryWords.js";
 import followInFrame from "./followInFrame.js";
 import type { ServerRenderedBarProps } from "./types.js";

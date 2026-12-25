@@ -11,7 +11,7 @@ The stories on this page are answered by a mock endpoint, served by Mock Service
 
 ## Declare what the endpoint runs
 
-The declaration is the whole offer. Every part reads it: Filters offers a control only for what is declared, a header sorts only a declared field, and anything else is refused before a request is sent. This endpoint filters the statuses a machine is any or none of, bounds cores, looks for text the host name, the region and the owner contain and text the host name and the owner start with, searches, orders by one term, and pages forward by cursor with no counts at all. An endpoint that counts nothing leaves `counts` out: the pagination bar then says which rows are on screen and never out of how many.
+The declaration is the whole offer. Every part reads it: Filters offers a control only for what is declared, a header sorts only a declared field, and anything else is refused before a request is sent. This endpoint filters the statuses a machine is any or none of, bounds cores, compares the host name with a text in every way a text field offers, looks for text the region and the owner contain and the owner starts with, searches, orders by one term, and pages forward by cursor with no counts at all. An endpoint that counts nothing leaves `counts` out: the pagination bar then says which rows are on screen and never out of how many.
 
 ```tsx
 import {
@@ -20,15 +20,17 @@ import {
   readSlice,
 } from "@canonical/dataviews-core";
 import { createOperationDescriptor } from "relay-runtime";
-import MachinesQuery from "./__generated__/MachinesQuery.graphql.js";
-import { machineCollection } from "./machines.js";
+import MachinesQuery, {
+  type MachinesQuery as MachinesOperation,
+} from "./__generated__/MachinesQuery.graphql.js";
+import { type Machine, machineCollection } from "./machines.js";
 import { environment } from "./relay.js";
 
 const capabilities = declareCapabilities(machineCollection, {
   filter: {
     status: ["isAny", "isNone"],
     cores: ["gte", "lte"],
-    name: ["contains", "startsWith"],
+    name: ["is", "isNot", "contains", "notContains", "startsWith", "endsWith"],
     region: ["contains"],
     owner: ["contains", "startsWith"],
   },
@@ -48,10 +50,10 @@ const capabilities = declareCapabilities(machineCollection, {
 The query pages by its own `first` and `after` arguments, not through `@connection`, which would merge its pages. `readSlice` reads the request by field, so the variables are built by name: a field whose kind accepts several operators reads as a record of them — a status filter as the sets it is any and none of, a text filter as the text it contains and starts with.
 
 ```tsx
-const source = createRelaySource({
+const source = createRelaySource<MachinesOperation, Machine>({
   capabilities,
   environment,
-  operation: ({ slice, first, after, facets }) => {
+  buildOperation: ({ slice, first, after, facets }) => {
     const { filters, search, sort } = readSlice(machineCollection, slice);
     return createOperationDescriptor(MachinesQuery, {
       first,
@@ -65,8 +67,12 @@ const source = createRelaySource({
             : [...filters.status.isNone],
         coresGte: filters.cores?.gte ?? null,
         coresLte: filters.cores?.lte ?? null,
+        nameIs: filters.name?.is ?? null,
+        nameIsNot: filters.name?.isNot ?? null,
         nameContains: filters.name?.contains ?? null,
+        nameNotContains: filters.name?.notContains ?? null,
         nameStartsWith: filters.name?.startsWith ?? null,
+        nameEndsWith: filters.name?.endsWith ?? null,
         regionContains: filters.region?.contains ?? null,
         ownerContains: filters.owner?.contains ?? null,
         ownerStartsWith: filters.owner?.startsWith ?? null,
@@ -79,7 +85,7 @@ const source = createRelaySource({
       facets: [...facets],
     });
   },
-  connection: (data) => data.machines,
+  readConnection: (data) => data.machines,
 });
 ```
 

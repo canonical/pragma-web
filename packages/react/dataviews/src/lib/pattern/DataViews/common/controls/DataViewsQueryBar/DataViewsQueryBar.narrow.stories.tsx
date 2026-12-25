@@ -7,6 +7,7 @@ import {
   readFrameQuery,
   renderBarWith,
   ServerRenderedBar,
+  showBarCode,
 } from "../../../../../../storybook/bar/index.js";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
 import Component from "./DataViewsQueryBar.js";
@@ -34,6 +35,7 @@ type Story = StoryObj<BarStoryArgs>;
  * stands at a phone's width.
  */
 export const Narrow: Story = {
+  parameters: showBarCode({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   render: renderBarWith({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -51,6 +53,7 @@ export const Narrow: Story = {
  */
 export const SheetOpen: Story = {
   name: "The sheet open",
+  parameters: showBarCode({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   render: renderBarWith({ query: NARROW_QUERY, inlineSize: PHONE_SIZE }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -80,6 +83,15 @@ export const SheetOpen: Story = {
  */
 export const RowsSelected: Story = {
   name: "Rows selected",
+  parameters: showBarCode({
+    query: NARROW_QUERY,
+    inlineSize: PHONE_SIZE,
+    prepare: `provider.store.selection.add(["bm-01", "bm-02"]);`,
+    above: `<DataViewsActionBar>
+  <button type="button">Tag</button>
+</DataViewsActionBar>`,
+    selectable: true,
+  }),
   render: renderBarWith({
     query: NARROW_QUERY,
     inlineSize: PHONE_SIZE,
@@ -102,6 +114,11 @@ export const RowsSelected: Story = {
  */
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
+  parameters: showBarCode({
+    request: `/machines?${NARROW_QUERY}&q=web`,
+    inlineSize: "22.5rem",
+    withTable: false,
+  }),
   render: (args) => (
     <ServerRenderedBar
       {...args}

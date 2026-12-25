@@ -78,6 +78,13 @@ const connectedImports = `import { machineCollection, machines } from "./machine
 // A work-in-progress prototype: not yet exported from the package root.
 import { DataChart } from "./DataViews/DataChart.js";`;
 
+/** The imports a chart over the REST source shows. */
+const restImports = `import { machineCollection } from "./machines.js";
+// The REST source, built as Documentation / Data sources / REST API shows.
+import { source } from "./source.js";
+// A work-in-progress prototype: not yet exported from the package root.
+import { DataChart } from "./DataViews/DataChart.js";`;
+
 /** The chart over a provider bound to the story's own source, in its words. */
 function MachineChart({
   type,
@@ -290,6 +297,14 @@ export const RangeBesideFilters: Story = {
 
 /** Loading: the source has not answered, so the chart says so and draws nothing. */
 export const Loading: Story = {
+  parameters: showConsumerCode({
+    parts: [],
+    imports: prototypeImports,
+    facets: ["status"],
+    declarations:
+      "// Shown while the source has not answered its first request.",
+    render: `<DataChart provider={provider} type="bar" field="status" label="Machines by status" />`,
+  }),
   render: ({ type, field, label, messages }) => (
     <MachineChart
       type={type}
@@ -332,6 +347,18 @@ export const Refreshing: Story = {
       source: createRefreshingSource,
     }),
   ],
+  parameters: showConsumerCode({
+    parts: ["DataViews"],
+    imports: connectedImports,
+    query: "page=1&size=5",
+    facets: ["status", "cores"],
+    declarations:
+      "// Shown while the source has not answered a filter chosen after the first\n// answer.",
+    render: `<DataViews provider={provider}>
+  <DataViewsFilters />
+  <DataChart type="bar" field="status" label="Machines by status" />
+</DataViews>`,
+  }),
   render: ({ label }) => (
     <>
       <DataViewsFilters />
@@ -374,6 +401,16 @@ const wrapInRestBackedRoot = (query?: string): Decorator =>
 export const CountsRestBacked: Story = {
   name: "Counts REST backed",
   decorators: [wrapInRestBackedRoot("page=1&size=5")],
+  parameters: showConsumerCode({
+    parts: ["DataViews"],
+    imports: restImports,
+    source: "source",
+    query: "page=1&size=5",
+    facets: SERVER_BACKED_FACETS,
+    render: `<DataViews provider={provider}>
+  <DataChart type="bar" field="status" label="Machines by status" />
+</DataViews>`,
+  }),
   render: ({ label }) => (
     <ConnectedChart type="bar" field="status" label={label} />
   ),
@@ -398,6 +435,15 @@ export const RangeRestBacked: Story = {
   name: "Range REST backed",
   args: { type: "range", field: "cores", label: "Cores" },
   decorators: [wrapInRestBackedRoot()],
+  parameters: showConsumerCode({
+    parts: ["DataViews"],
+    imports: restImports,
+    source: "source",
+    facets: SERVER_BACKED_FACETS,
+    render: `<DataViews provider={provider}>
+  <DataChart type="range" field="cores" label="Cores" />
+</DataViews>`,
+  }),
   render: ({ label }) => (
     <ConnectedChart type="range" field="cores" label={label} />
   ),

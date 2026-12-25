@@ -60,6 +60,12 @@ const PLAYED_FILTER_STORIES: ReadonlySet<string> = new Set([
 
 const filters = Object.entries(composeStories(filtersStories));
 
+const { WithoutScripts: ChipWithoutScripts, ...queryChips } =
+  composeStories(queryChipStories);
+
+const { WithoutScripts: ChipsWithoutScripts, ...queryChipGroups } =
+  composeStories(queryChipsStories);
+
 /** The stories checked as first rendered, by the part they show. */
 const rendered = {
   DataViews: composeStories(rootStories),
@@ -69,8 +75,8 @@ const rendered = {
   Filters: Object.fromEntries(
     filters.filter(([name]) => !PLAYED_FILTER_STORIES.has(name)),
   ),
-  QueryChip: composeStories(queryChipStories),
-  QueryChips: composeStories(queryChipsStories),
+  QueryChip: queryChips,
+  QueryChips: queryChipGroups,
 };
 
 /** The stories checked once their play function has run, by part. */
@@ -82,6 +88,9 @@ const played = {
   DataChartWithTable: composeStories(dataChartWithTableStories),
   FilterOptions: composeStories(filterOptionsStories),
   "FilterOptions Grid": composeStories(filterOptionsGridStories),
+  // The server's markup, whose plays check what waits for scripts.
+  QueryChip: { WithoutScripts: ChipWithoutScripts },
+  QueryChips: { WithoutScripts: ChipsWithoutScripts },
   // The links with a refused clause, on a memory location and no mock API.
   Composition: Object.fromEntries(
     Object.entries(composeStories(compositionStories)).filter(([name]) =>

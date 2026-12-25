@@ -99,10 +99,12 @@ export const OwnChild: Story = {
   name: "Own child",
   parameters: showConsumerCode({
     parts: ["DataViews", "createColumns", "useDataViews", "useDataViewsValue"],
-    imports: `import { machineCollection, machines } from "./machines.js";`,
+    coreTypes: ["ResultGroupState"],
+    imports: `import { type Machine, machineCollection, machines } from "./machines.js";`,
     declarations: `${columnsCode}
 
-const countShown = (result) => result.rows.entries.length;
+const countShown = (result: ResultGroupState<Machine>): number =>
+  result.rows.entries.length;
 
 function MachineCount() {
   const { store } = useDataViews(machineCollection);

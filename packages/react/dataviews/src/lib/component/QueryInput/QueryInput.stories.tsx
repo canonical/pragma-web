@@ -433,9 +433,11 @@ export const Suggestions: StoryFn = () => <TextHost options={FIELDS} />;
 Suggestions.play = async ({ canvasElement }) => {
   await userEvent.click(findEntry(canvasElement));
   await userEvent.hover(await findOption(canvasElement, /^pool/));
-  await expect(findEntry(canvasElement)).toHaveAttribute(
-    "aria-activedescendant",
-    expect.stringMatching(/./),
+  await waitFor(() =>
+    expect(findEntry(canvasElement)).toHaveAttribute(
+      "aria-activedescendant",
+      expect.stringMatching(/./),
+    ),
   );
 };
 
@@ -596,6 +598,17 @@ export const WithoutScripts: StoryFn = () => (
 );
 WithoutScripts.storyName = "Without scripts";
 WithoutScripts.decorators = [withServerMarkup];
+WithoutScripts.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  const entry = canvas.getByRole("searchbox", { name: "Filter machines" });
+  await expect(entry).toBeEnabled();
+  await expect(entry).toHaveAttribute("name", "q");
+  await expect(
+    canvas.getByRole("link", { name: "Clear filters and search" }),
+  ).toHaveAttribute("href", "?");
+  await expect(canvas.queryByRole("toolbar")).toBeNull();
+  await expect(canvas.queryByRole("listbox", { hidden: true })).toBeNull();
+};
 
 /**
  * As the server sends it, without a `name` or `clearHref`, as under an
@@ -607,3 +620,12 @@ export const WithoutAddresses: StoryFn = () => (
 );
 WithoutAddresses.storyName = "Without addresses";
 WithoutAddresses.decorators = [withServerMarkup];
+WithoutAddresses.play = async ({ canvasElement }) => {
+  const canvas = within(canvasElement);
+  await expect(
+    canvas.getByRole("searchbox", { name: "Filter machines" }),
+  ).toBeDisabled();
+  await expect(
+    canvas.getByRole("button", { name: "Clear filters and search" }),
+  ).toBeDisabled();
+};

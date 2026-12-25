@@ -6,6 +6,7 @@ import {
   readFrameQuery,
   renderBarWith,
   ServerRenderedBar,
+  showBarCode,
 } from "../../../../../../storybook/bar/index.js";
 import { withAppScope } from "../../../../../../storybook/decorators/index.js";
 import Component from "./DataViewsQueryBar.js";
@@ -44,6 +45,22 @@ export const QuickFilters: Story = {
       "owner",
     ],
   },
+  parameters: showBarCode({
+    core: ["createWindowNavigation"],
+    declarations:
+      "// These machines' collection has a pool too: a choice of twelve.",
+    navigation: "createWindowNavigation()",
+    facets: ["status", "tags", "pool"],
+    bar: `<DataViewsQueryBar
+  quickFilters={[
+    "status",
+    { field: "tags", arrangement: "words" },
+    "pool",
+    "memory",
+    "owner",
+  ]}
+/>`,
+  }),
   render: renderBarWith({ withPools: true, withHistory: true }),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -65,6 +82,12 @@ export const QuickFilters: Story = {
  */
 export const Exclusion: Story = {
   args: { quickFilters: [{ field: "status", arrangement: "button" }] },
+  parameters: showBarCode({
+    query: "status__isNone=broken&status__isNone=ready",
+    bar: `<DataViewsQueryBar
+  quickFilters={[{ field: "status", arrangement: "button" }]}
+/>`,
+  }),
   render: renderBarWith({
     query: "status__isNone=broken&status__isNone=ready",
   }),
@@ -87,6 +110,11 @@ export const Exclusion: Story = {
 export const NoJavaScriptHref: Story = {
   name: "No JavaScript, with an address",
   args: { quickFilters: ["status", "tags", "owner"] },
+  parameters: showBarCode({
+    request: "/machines?status=deployed&memory__gte=8192&q=web",
+    bar: `<DataViewsQueryBar quickFilters={["status", "tags", "owner"]} />`,
+    withTable: false,
+  }),
   render: (args) => (
     <ServerRenderedBar
       {...args}
@@ -112,6 +140,11 @@ export const NoJavaScriptHref: Story = {
 export const NoJavaScriptMemory: Story = {
   name: "No JavaScript, memory",
   args: { quickFilters: ["status", "tags"] },
+  parameters: showBarCode({
+    query: "status=deployed&q=web",
+    bar: `<DataViewsQueryBar quickFilters={["status", "tags"]} />`,
+    withTable: false,
+  }),
   render: (args) => <ServerRenderedBar {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

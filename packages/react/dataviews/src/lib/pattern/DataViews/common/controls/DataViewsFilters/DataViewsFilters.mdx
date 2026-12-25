@@ -111,6 +111,10 @@ A presence field restricts to records that hold a value or to those that hold no
 
 <Canvas of={Stories.NewOperators} sourceState="none" />
 
+Here only the host is marked primary, and the link restricts the owner to machines that have one, so the owner's radios show beside the host. Moving onto Any removes the restriction, and the radios stay in place until focus leaves them.
+
+<Canvas of={Stories.PresenceOutsideThePrimaryFilters} sourceState="none" />
+
 ## An invalid edit keeps the restriction
 
 A bound outside the schema's bounds is refused, not applied — by the schema, and natively by the browser, since a number bound is a native number input carrying the schema's `min` and `max`. The restriction already in force stays in force, and the message beside the input says so, because the value on screen is no longer what filters the rows. A valid edit the source refuses is kept out the same way, with the source's reason beside the input. Emptying a bound is incomplete rather than a removal; the clear button removes it.
@@ -124,6 +128,18 @@ A followed link can carry a clause the grammar, the collection or the source ref
 ## Before any script runs
 
 The filters are a GET form. Each control is named as the URL spells its clause — `status` repeated once per chosen option, `owner__isSet` with `true` or `false`, `cores__gte`, `name__contains` — and the rest of the applied query rides hidden beside them, so a submission lands on the destination the provider would have written, from the first page. Once scripting is enabled every edit applies as it is made, a submission is intercepted, the submit control is hidden and the clear buttons appear.
+
+The two stories below are a server's markup, which no script runs over. Over an address each control carries its name, Apply filters submits them, and the further tag's Clear is a link:
+
+<Canvas of={Stories.NoJavaScriptHrefFilters} sourceState="none" />
+
+In memory there is nowhere to submit to, so the controls show what applies with no name and no submit:
+
+<Canvas of={Stories.NoJavaScriptMemoryFilters} sourceState="none" />
+
+Once scripts run over an address, the same form applies each edit as it is made, and Apply filters is hidden:
+
+<Canvas of={Stories.ScriptedWithAnAddress} sourceState="none" />
 
 ## Primary filters
 

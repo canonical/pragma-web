@@ -8,19 +8,24 @@ import {
 } from "../../../../../../storybook/decorators/index.js";
 import type { MachineProvider } from "../../../../../../storybook/machines/index.js";
 import { showConsumerCode } from "../../../../../../storybook/machines/index.js";
+import type { StoryWords } from "../../../../../../storybook/types.js";
 import { DataViewsTable } from "../../../index.js";
 import { createColumns } from "../../renderers/DataTable/index.js";
 import Component from "./DataViewsSortPanel.js";
+import type { DataViewsSortPanelProps } from "./types.js";
+
+/** The part's props, and the words the story's root speaks. */
+type StoryArgs = DataViewsSortPanelProps & StoryWords;
 
 const meta = {
   title: "patterns/DataViews/Controls/SortPanel",
   tags: ["experimental"],
   component: Component,
   decorators: [withAppScope],
-} satisfies Meta<typeof Component>;
+} satisfies Meta<StoryArgs>;
 
 export default meta;
-type Story = StoryObj<typeof Component>;
+type Story = StoryObj<StoryArgs>;
 
 const columns = createColumns({
   collection: machineCollection,
@@ -56,10 +61,13 @@ const sortByThree = (provider: MachineProvider): void => {
 };
 
 /** The panel beside the table it orders, inside the story's root. */
-function SortedCollection(): ReactElement {
+function SortedCollection({
+  messages: _words,
+  ...args
+}: StoryArgs): ReactElement {
   return (
     <>
-      <Component />
+      <Component {...args} />
       <DataViewsTable columns={columns} label="Machines" />
     </>
   );
@@ -88,7 +96,7 @@ export const Default: Story = {
 </DataViews>`,
   }),
   decorators: [withMachineRoot({ prepare: sortByThree })],
-  render: () => <SortedCollection />,
+  render: (args) => <SortedCollection {...args} />,
   play: async ({ canvas }) => {
     const panel = canvas.getByRole("region", { name: "Sort" });
     const hostTerm = within(panel)
@@ -127,7 +135,7 @@ export const NothingStated: Story = {
 </DataViews>`,
   }),
   decorators: [withMachineRoot()],
-  render: () => <SortedCollection />,
+  render: (args) => <SortedCollection {...args} />,
   play: async ({ canvas }) => {
     await expect(
       await canvas.findByText("Not sorted: the source documents no order."),

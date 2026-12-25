@@ -25,6 +25,30 @@ const meta = {
   // The menu is a top-layer popover, so docs preview each story in its own
   // frame, tall enough for the open menu.
   parameters: { docs: { story: { inline: false, iframeHeight: "440px" } } },
+  // What a table's caller gives its menu. The columns come from the table and
+  // the words from the root, and Button's own props are no use to a menu.
+  argTypes: {
+    className: {
+      control: "text",
+      description: "Classes for the menu's button, merged with its own.",
+      table: { type: { summary: "string" } },
+    },
+    id: {
+      control: "text",
+      description: "The button's id.",
+      table: { type: { summary: "string" } },
+    },
+    style: {
+      control: "object",
+      description: "Inline styles for the menu's button.",
+      table: { type: { summary: "CSSProperties" } },
+    },
+    commandfor: { table: { disable: true } },
+    command: { table: { disable: true } },
+    anticipation: { table: { disable: true } },
+    loading: { table: { disable: true } },
+    loadingLabel: { table: { disable: true } },
+  },
 } satisfies Meta<StoryArgs>;
 
 export default meta;
@@ -80,21 +104,22 @@ const arrangeForTheViewer = (provider: MachineProvider): void => {
   });
 };
 
-/** The table with its settings, over one root speaking `messages` when given. */
+/** The table with its settings, which take the args, over one root speaking its words. */
 function Collection({
   prepare,
-  ...words
-}: StoryWords & {
+  messages,
+  ...args
+}: StoryArgs & {
   readonly prepare?: (provider: MachineProvider) => void;
 }): ReactElement {
   const provider = useMachineProvider({ prepare });
   return (
-    <DataViews provider={provider} {...words}>
+    <DataViews provider={provider} {...pickStoryWords({ messages })}>
       <DataViewsTable
         id="machines"
         columns={columns}
         label="Machines"
-        settings={<Component />}
+        settings={<Component {...args} />}
       />
     </DataViews>
   );
@@ -112,7 +137,7 @@ export const Default: Story = {
     declarations: columnsCode,
     render: renderCode,
   }),
-  render: (args) => <Collection {...pickStoryWords(args)} />,
+  render: (args) => <Collection {...args} />,
   play: async ({ canvas }) => {
     await userEvent.click(
       await canvas.findByRole("button", { name: "Table settings" }),
@@ -137,7 +162,7 @@ export const WithoutALocation: Story = {
     declarations: columnsCode,
     render: renderCode,
   }),
-  render: (args) => <Collection {...pickStoryWords(args)} />,
+  render: (args) => <Collection {...args} />,
   play: async ({ canvas }) => {
     const trigger = await canvas.findByRole("button", {
       name: "Table settings",
@@ -158,7 +183,7 @@ export const HideAColumn: Story = {
     declarations: columnsCode,
     render: renderCode,
   }),
-  render: (args) => <Collection {...pickStoryWords(args)} />,
+  render: (args) => <Collection {...args} />,
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole("button", { name: "Table settings" });
     await userEvent.click(trigger);
@@ -194,9 +219,7 @@ export const ArrangedByTheViewer: Story = {
 });`,
     render: renderCode,
   }),
-  render: (args) => (
-    <Collection {...pickStoryWords(args)} prepare={arrangeForTheViewer} />
-  ),
+  render: (args) => <Collection {...args} prepare={arrangeForTheViewer} />,
   play: async ({ canvas }) => {
     await userEvent.click(
       await canvas.findByRole("button", { name: "Table settings" }),

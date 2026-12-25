@@ -83,6 +83,18 @@ export function Machines() {
     );
   });
 
+  it("takes no type argument for a part", () => {
+    const code = readCode({
+      parts: ["DataViews"],
+      coreTypes: ["DataViewsMessages"],
+      declarations: "const WORDS: Partial<DataViewsMessages> = {};",
+      render: "<DataViews provider={provider} messages={WORDS} />",
+    });
+    expect(code).toContain(
+      'import { DataViews } from "@canonical/dataviews-react";',
+    );
+  });
+
   it("names the core's functions and types the declarations use", () => {
     const code = readCode({
       parts: ["DataViewsTable"],
@@ -131,6 +143,24 @@ export function Machines() {
     expect(code).toContain("      navigation: createWindowNavigation(),");
     expect(code).toContain('      initialState: { query: "status=failed" },');
     expect(code).toContain('      facets: ["status", "cores"],');
+  });
+
+  it("takes the request's URL where a server renders the component", () => {
+    const code = readCode({
+      parts: ["DataViewsTable"],
+      request: "/machines?status=failed",
+      render: "<DataViewsTable />",
+    });
+    expect(code).toContain("  createRequestNavigation,\n");
+    expect(code).toContain(`// A server renders it for each request, as
+// renderToString(<Machines url={request.url} />), here for
+// /machines?status=failed
+export function Machines({ url }: { readonly url: string }) {
+  // Built over the request, whose query it reads; a server subscribes to nothing.
+`);
+    expect(code).toContain(
+      "      navigation: createRequestNavigation({ url }),\n",
+    );
   });
 
   it("issues the commands once the provider is built", () => {

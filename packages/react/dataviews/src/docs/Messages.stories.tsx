@@ -30,7 +30,10 @@ import {
 } from "../lib/pattern/DataViews/index.js";
 import Component from "../lib/pattern/DataViews/Provider.js";
 import { withAppScope } from "../storybook/decorators/index.js";
-import { useMachineProvider } from "../storybook/machines/index.js";
+import {
+  showConsumerCode,
+  useMachineProvider,
+} from "../storybook/machines/index.js";
 
 const meta = {
   title: "Documentation/Messages and internationalization",
@@ -131,9 +134,84 @@ const headedColumns = createColumns({
   ],
 });
 
+/** The columns, as the stories' code declares them. */
+const columnsCode = `const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", sortable: true },
+    { field: "status" },
+    { field: "cores" },
+  ],
+});`;
+
+/** The columns of the locale stories, as their code declares them. */
+const headedColumnsCode = `const columns = createColumns({
+  collection: machineCollection,
+  columns: [
+    { field: "name", sortable: true, rowHeader: true },
+    { field: "status" },
+    { field: "cores" },
+  ],
+});`;
+
+/** The machines' names in French, as the stories' code declares them. */
+const frenchLabelsCode = `// The machines' names in French: data, not messages.
+const FRENCH_LABELS: DataViewsLabels<typeof machineCollection.schema.fields> = {
+  noun: { singular: "machine", plural: "machines", gender: "feminine" },
+  fields: { name: "Hôte", status: "État", cores: "Cœurs" },
+  options: {
+    status: { running: "En marche", failed: "En panne", pending: "En attente" },
+  },
+};`;
+
+/** The machines' names in Arabic, as the story's code declares them. */
+const arabicLabelsCode = `// The forms "machine" takes in Arabic, one per plural category.
+const ARABIC_FORMS: Readonly<Record<Intl.LDMLPluralRule, string>> = {
+  zero: "جهاز",
+  one: "جهاز واحد",
+  two: "جهازان",
+  few: "أجهزة",
+  many: "جهازًا",
+  other: "جهاز",
+};
+
+const ARABIC_PLURALS = new Intl.PluralRules("ar");
+
+// The machines' names in Arabic: data, not messages.
+const ARABIC_LABELS: DataViewsLabels<typeof machineCollection.schema.fields> = {
+  noun: {
+    singular: "جهاز",
+    plural: "أجهزة",
+    gender: "masculine",
+    counted: (value) => ARABIC_FORMS[ARABIC_PLURALS.select(value)],
+  },
+  fields: { name: "المضيف", status: "الحالة", cores: "الأنوية" },
+  options: {
+    status: { running: "قيد التشغيل", failed: "معطّل", pending: "قيد الانتظار" },
+  },
+};`;
+
 /** A partial set: three messages reworded, every other one in English. */
 export const PartialOverride: Story = {
   name: "Partial override",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    coreTypes: ["DataViewsMessages"],
+    declarations: `// At module scope, so the record keeps one identity. The rest stay English.
+const OWN_WORDS: Partial<DataViewsMessages> = {
+  search: "Find a machine",
+  statusNoResults: () => "No machine matches this search.",
+  pageCount: (pages) => \`of \${pages} \${pages === 1 ? "screen" : "screens"}\`,
+};
+
+${columnsCode}`,
+    query: "q=nothing&page=1&size=5",
+    render: `<DataViews provider={provider} messages={OWN_WORDS}>
+  <DataViewsSearch />
+  <DataViewsTable columns={columns} label="Machines" />
+  <DataViewsPagination sizes={[5, 10]} />
+</DataViews>`,
+  }),
   render: function RenderPartialOverride(): ReactElement {
     const provider = useMachineProvider({ query: "q=nothing&page=1&size=5" });
     return (
@@ -162,6 +240,33 @@ export const PartialOverride: Story = {
  */
 export const FrenchLocale: Story = {
   name: "French locale",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    coreTypes: ["DataViewsLabels"],
+    imports: `// A whole record: every message in French.
+import { FRENCH } from "./messages.fr.js";
+import { type Machine, machineCollection, machines } from "./machines.js";`,
+    declarations: `${frenchLabelsCode}
+
+${columnsCode}
+
+const nameMachine = (machine: Machine) => machine.name;`,
+    query: "page=1&size=5",
+    render: `<div lang="fr">
+  <DataViews provider={provider} messages={FRENCH} labels={FRENCH_LABELS}>
+    <DataViewsSearch />
+    <DataViewsFilters />
+    <DataViewsTable
+      columns={columns}
+      label="Machines"
+      selectable
+      getRowLabel={nameMachine}
+    />
+    <DataViewsPagination sizes={[5, 10]} />
+    <DataViewsActionBar />
+  </DataViews>
+</div>`,
+  }),
   render: function RenderFrenchLocale(): ReactElement {
     const provider = useMachineProvider({ query: "page=1&size=5" });
     return (
@@ -197,6 +302,32 @@ export const FrenchLocale: Story = {
 /** A part given a provider is its own root, so each takes `messages` itself. */
 export const StandaloneParts: Story = {
   name: "Standalone parts",
+  parameters: showConsumerCode({
+    parts: ["createColumns"],
+    coreTypes: ["DataViewsLabels"],
+    imports: `// A whole record: every message in French.
+import { FRENCH } from "./messages.fr.js";
+import { machineCollection, machines } from "./machines.js";`,
+    declarations: `${frenchLabelsCode}
+
+${columnsCode}`,
+    query: "page=1&size=5",
+    render: `<div lang="fr">
+  <DataViewsTable
+    provider={provider}
+    columns={columns}
+    label="Machines"
+    messages={FRENCH}
+    labels={FRENCH_LABELS}
+  />
+  <DataViewsPagination
+    provider={provider}
+    sizes={[5, 10]}
+    messages={FRENCH}
+    labels={FRENCH_LABELS}
+  />
+</div>`,
+  }),
   render: function RenderStandaloneParts(): ReactElement {
     const provider = useMachineProvider({ query: "page=1&size=5" });
     return (
@@ -238,6 +369,25 @@ export const StandaloneParts: Story = {
  */
 export const ArabicLocale: Story = {
   name: "Arabic locale",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    coreTypes: ["DataViewsLabels"],
+    imports: `// A whole record: every message in Arabic.
+import { ARABIC } from "./messages.ar.js";
+import { machineCollection, machines } from "./machines.js";`,
+    declarations: `${arabicLabelsCode}
+
+${headedColumnsCode}`,
+    query: "page=1&size=100",
+    render: `<div lang="ar" dir="rtl">
+  <DataViews provider={provider} messages={ARABIC} labels={ARABIC_LABELS}>
+    <DataViewsSearch />
+    <DataViewsTable columns={columns} label="الأجهزة" selectable />
+    <DataViewsPagination sizes={[5, 100]} />
+    <DataViewsActionBar />
+  </DataViews>
+</div>`,
+  }),
   render: function RenderArabicLocale(): ReactElement {
     const provider = useMachineProvider({
       source: createHundredMachines,
@@ -367,6 +517,69 @@ function LocalizedMachines(): ReactElement {
  */
 export const SwitchingLocale: Story = {
   name: "Switching locale",
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    coreTypes: ["DataViewsProvider"],
+    imports: `import { I18nProvider, useLocale, useLocalized } from "@canonical/i18n-react";
+// One record of messages, and one set of labels and names, per locale.
+import { LABELS, MESSAGES, NAMES } from "./locales.js";
+import { type Machine, machineCollection, machines } from "./machines.js";`,
+    declarations: `const LOCALE_CONFIG = {
+  locales: ["en", "fr", "ar"],
+  defaultLocale: "en",
+  rtlLocales: ["ar"],
+} as const;
+
+// Each locale, named in its own language.
+const LOCALES = [
+  { locale: "en", name: "English" },
+  { locale: "fr", name: "Français" },
+  { locale: "ar", name: "العربية" },
+] as const;
+
+${headedColumnsCode}
+
+// The collection in the active locale, with a switch between locales.
+function LocalizedMachines({
+  provider,
+}: {
+  readonly provider: DataViewsProvider<
+    typeof machineCollection.schema.fields,
+    Machine
+  >;
+}) {
+  const { locale, direction, setLocale } = useLocale();
+  const messages = useLocalized(MESSAGES);
+  const labels = useLocalized(LABELS);
+  const names = useLocalized(NAMES);
+  return (
+    <div lang={locale} dir={direction}>
+      <fieldset aria-label={names.language}>
+        {LOCALES.map((option) => (
+          <button
+            key={option.locale}
+            type="button"
+            lang={option.locale}
+            aria-pressed={locale === option.locale}
+            onClick={() => setLocale(option.locale)}
+          >
+            {option.name}
+          </button>
+        ))}
+      </fieldset>
+      <DataViews provider={provider} messages={messages} labels={labels}>
+        <DataViewsSearch />
+        <DataViewsTable columns={columns} label={names.table} selectable />
+        <DataViewsPagination sizes={[5, 10]} />
+      </DataViews>
+    </div>
+  );
+}`,
+    query: "page=1&size=5",
+    render: `<I18nProvider config={LOCALE_CONFIG}>
+  <LocalizedMachines provider={provider} />
+</I18nProvider>`,
+  }),
   render: function RenderSwitchingLocale(): ReactElement {
     const [source] = useState(() =>
       createLocaleSource(LOCALE_CONFIG, { persist: false, reflect: false }),

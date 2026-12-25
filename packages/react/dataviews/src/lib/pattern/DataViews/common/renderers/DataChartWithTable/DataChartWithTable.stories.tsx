@@ -1,6 +1,7 @@
 import type { SchemaFieldDefinition } from "@canonical/dataviews-core";
 import {
   createPendingSource,
+  type Machine,
   machineCollection,
 } from "@canonical/dataviews-core/testing";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -10,19 +11,21 @@ import {
   withAppScope,
   withMachineRoot,
 } from "../../../../../../storybook/decorators/index.js";
-import type { MachineProviderConfig } from "../../../../../../storybook/machines/index.js";
+import type {
+  MachineFields,
+  MachineProviderConfig,
+} from "../../../../../../storybook/machines/index.js";
 import {
   readPaginationSummary,
   showConsumerCode,
   useMachineProvider,
 } from "../../../../../../storybook/machines/index.js";
-import pickStoryWords from "../../../../../../storybook/pickStoryWords.js";
-import type { StoryWords } from "../../../../../../storybook/types.js";
 import { DataViewsFilters, DataViewsPagination } from "../../../index.js";
 import type { DataChartProps } from "../DataChart/index.js";
 import { createColumns } from "../DataTable/index.js";
 import Component from "./DataChartWithTable.js";
 import { ConnectedDataChartWithTable as ConnectedChartWithTable } from "./index.js";
+import type { DataChartWithTableProps } from "./types.js";
 
 const meta = {
   title: "patterns/DataViews/Renderers/DataChartWithTable",
@@ -38,7 +41,13 @@ const meta = {
 } satisfies Meta<typeof Component>;
 
 export default meta;
-type Story = StoryObj<typeof Component>;
+/** The part's own props, less the ones a story's collection supplies: its args. */
+type StoryArgs = Omit<
+  DataChartWithTableProps<MachineFields, Machine>,
+  "provider" | "chartProps" | "tableProps"
+>;
+
+type Story = StoryObj<StoryArgs>;
 
 /** The table's columns, in every story. */
 const columns = createColumns({
@@ -80,13 +89,13 @@ const columnsCode = `const columns = createColumns({
 
 /**
  * The chart and its table over a provider bound to the story's own source,
- * in its words.
+ * with the story's args.
  */
 function MachineChartWithTable({
   chart,
   options,
-  ...words
-}: StoryWords & {
+  ...args
+}: StoryArgs & {
   readonly chart: ChartProps;
   readonly options?: MachineProviderConfig | undefined;
 }): ReactElement {
@@ -96,7 +105,7 @@ function MachineChartWithTable({
   });
   return (
     <Component
-      {...words}
+      {...args}
       provider={provider}
       chartProps={chart}
       tableProps={{
@@ -114,9 +123,7 @@ function MachineChartWithTable({
  * provider, so choosing asks the source for nothing.
  */
 export const Default: Story = {
-  render: (args) => (
-    <MachineChartWithTable {...pickStoryWords(args)} chart={statusCounts} />
-  ),
+  render: (args) => <MachineChartWithTable {...args} chart={statusCounts} />,
   parameters: showConsumerCode({
     parts: ["createColumns"],
     imports: prototypeImports,
@@ -156,7 +163,7 @@ export const RangeOrTable: Story = {
   name: "Range or table",
   render: (args) => (
     <MachineChartWithTable
-      {...pickStoryWords(args)}
+      {...args}
       chart={{ type: "range", field: "cores", label: "Machines by cores" }}
     />
   ),
@@ -181,11 +188,16 @@ export const RangeOrTable: Story = {
 };
 
 /** The connected chart with its table, beside the filters and the pagination. */
-function BesideFiltersMachines(): ReactElement {
+function BesideFiltersMachines({
+  messages: _words,
+  labels: _names,
+  ...args
+}: StoryArgs): ReactElement {
   return (
     <>
       <DataViewsFilters />
       <ConnectedChartWithTable
+        {...args}
         chartProps={statusCounts}
         tableProps={{
           columns,
@@ -211,7 +223,7 @@ export const BesideFilters: Story = {
       facets: ["status", "cores"],
     }),
   ],
-  render: () => <BesideFiltersMachines />,
+  render: (args) => <BesideFiltersMachines {...args} />,
   parameters: showConsumerCode({
     parts: ["DataViews", "createColumns"],
     imports: `import { machineCollection, machines } from "./machines.js";
@@ -260,9 +272,22 @@ import { DataChartWithTable } from "./DataViews/DataChartWithTable.js";`,
 
 /** Loading: the source has not answered, so the chart shows the status. */
 export const Loading: Story = {
+  parameters: showConsumerCode({
+    parts: ["createColumns"],
+    imports: prototypeImports,
+    facets: ["status", "cores"],
+    declarations: `${columnsCode}
+
+// Shown while the source has not answered its first request.`,
+    render: `<DataChartWithTable
+  provider={provider}
+  chartProps={{ type: "bar", field: "status", label: "Machines by status" }}
+  tableProps={{ columns, label: "Machines" }}
+/>`,
+  }),
   render: (args) => (
     <MachineChartWithTable
-      {...pickStoryWords(args)}
+      {...args}
       chart={statusCounts}
       options={{ source: createPendingSource }}
     />

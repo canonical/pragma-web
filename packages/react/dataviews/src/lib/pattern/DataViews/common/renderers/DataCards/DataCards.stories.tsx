@@ -236,6 +236,14 @@ const fields = createColumns({
 
 /** Loading: the source has not answered, so the cards say so and draw none. */
 export const Loading: Story = {
+  parameters: showConsumerCode({
+    parts: ["createColumns"],
+    imports: spikeImports,
+    declarations: `${fieldsCode}
+
+// Shown while the source has not answered its first request.`,
+    render: `<DataCards provider={provider} fields={fields} title="name" label="Machines" />`,
+  }),
   render: (args) => (
     <MachineCards {...args} options={{ source: createPendingSource }} />
   ),
@@ -246,6 +254,14 @@ export const Loading: Story = {
 
 /** Failed: the request failed, and the cards say why, politely. */
 export const Failed: Story = {
+  parameters: showConsumerCode({
+    parts: ["createColumns"],
+    imports: spikeImports,
+    declarations: `${fieldsCode}
+
+// Shown once the source has failed its first request.`,
+    render: `<DataCards provider={provider} fields={fields} title="name" label="Machines" />`,
+  }),
   render: (args) => (
     <MachineCards {...args} options={{ source: createFailingSource }} />
   ),
@@ -259,6 +275,14 @@ export const Failed: Story = {
 /** No data: the collection is empty, which the cards say rather than draw nothing. */
 export const NoData: Story = {
   name: "No data",
+  parameters: showConsumerCode({
+    parts: ["createColumns"],
+    imports: spikeImports,
+    declarations: `${fieldsCode}
+
+// Shown once the source has answered with no records.`,
+    render: `<DataCards provider={provider} fields={fields} title="name" label="Machines" />`,
+  }),
   render: (args) => (
     <MachineCards {...args} options={{ source: createEmptySource }} />
   ),
@@ -461,6 +485,21 @@ export const RestBacked: Story = {
       query: "page=1&size=5",
     }),
   ],
+  parameters: showConsumerCode({
+    parts: ["DataViews", "createColumns"],
+    imports: `import { machineCollection } from "./machines.js";
+// The REST source, built as Documentation / Data sources / REST API shows.
+import { source } from "./source.js";
+// A work-in-progress spike: not yet exported from the package root.
+import { DataCards } from "./DataViews/DataCards.js";`,
+    source: "source",
+    query: "page=1&size=5",
+    declarations: fieldsCode,
+    render: `<DataViews provider={provider}>
+  <DataCards fields={fields} title="name" label="Machines" />
+  <DataViewsPagination sizes={[5, 10]} />
+</DataViews>`,
+  }),
   render: ({ label }) => <RestBackedMachines label={label} />,
   play: async ({ canvas }) => {
     await answerBehind("rest");

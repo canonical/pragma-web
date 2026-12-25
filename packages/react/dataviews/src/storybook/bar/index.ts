@@ -15,6 +15,7 @@ export { default as followInFrame } from "./followInFrame.js";
 export { default as readFrameQuery } from "./readFrameQuery.js";
 export { default as renderBarWith } from "./renderBarWith.js";
 export { default as ServerRenderedBar } from "./ServerRenderedBar.js";
+export { default as showBarCode } from "./showBarCode.js";
 export { default as spellFrameAddress } from "./spellFrameAddress.js";
 export { default as startFrameAt } from "./startFrameAt.js";
 export type * from "./types.js";

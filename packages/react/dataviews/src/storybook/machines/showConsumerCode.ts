@@ -31,6 +31,11 @@ type ConsumerCode = {
   readonly store?: boolean | undefined;
   /** Give the provider a navigation adapter, as source text. */
   readonly navigation?: string | undefined;
+  /**
+   * The address of the request a server renders the component for: the
+   * component takes the request's URL, and its provider stands on it.
+   */
+  readonly request?: string | undefined;
   /** The fields whose facets the provider asks for. */
   readonly facets?: readonly string[] | undefined;
   /** React hooks the declarations use beyond `useState`. */
@@ -72,10 +77,11 @@ const spellProviderState = ({
   prepare,
   store,
   navigation,
+  request,
   facets,
 }: Pick<
   ConsumerCode,
-  "query" | "prepare" | "store" | "navigation" | "facets"
+  "query" | "prepare" | "store" | "navigation" | "request" | "facets"
 > & { readonly source: string }): string => {
   // A source that runs actions is named, so the runner can be built over it.
   const acts = source.includes("runAction:");
@@ -91,6 +97,9 @@ const spellProviderState = ({
       ? ["source,", "actions: createActionRunner,"]
       : [`source: ${source},`]),
     ...(navigation === undefined ? [] : [`navigation: ${navigation},`]),
+    ...(request === undefined
+      ? []
+      : ["navigation: createRequestNavigation({ url }),"]),
     ...(store === true
       ? ["views: createSavedViews(store),", "persistor: store,"]
       : []),
@@ -104,20 +113,27 @@ const spellProviderState = ({
   const built = `createDataViewsProvider({
 ${config.map((line) => indent(line, 6)).join("\n")}
     })`;
+  const note =
+    request === undefined
+      ? "// Built once: the parts observe it, which starts its source and ports."
+      : "// Built over the request, whose query it reads; a server subscribes to nothing.";
   return prepare === undefined && !acts
-    ? `  // Built once: the parts observe it, which starts its source and ports.
+    ? `  ${note}
   const [provider] = useState(() =>
     ${built},
   );`
-    : `  // Built once: the parts observe it, which starts its source and ports.
+    : `  ${note}
   const [provider] = useState(() => {${lead}
     const provider = ${built};${commands}
     return provider;
   });`;
 };
 
-/** A connected part placed as an element, by the name it is imported under. */
-const PLACED_PART = /<(DataViews[A-Z]\w*|DataTableSettingsMenu)\b/g;
+/**
+ * A connected part placed as an element, by the name it is imported under.
+ * A type argument, as in `Partial<DataViewsMessages>`, follows a name.
+ */
+const PLACED_PART = /(?<!\w)<(DataViews[A-Z]\w*|DataTableSettingsMenu)\b/g;
 
 /** The parts, then each part the text places that they do not name. */
 const listImports = (parts: readonly string[], text: string): string[] => [
@@ -139,6 +155,7 @@ export default function showConsumerCode({
   prepare,
   store = false,
   navigation,
+  request,
   facets,
   hooks = [],
   render,
@@ -146,6 +163,7 @@ export default function showConsumerCode({
   const core = [
     ...(source.includes("createArraySource(") ? ["createArraySource"] : []),
     "createDataViewsProvider",
+    ...(request === undefined ? [] : ["createRequestNavigation"]),
     ...(store ? ["createSavedViews"] : []),
     ...(source.includes("runAction:") ? ["createActionRunner"] : []),
     ...coreFunctions,
@@ -164,8 +182,15 @@ import { ${["useState", ...hooks].join(", ")} } from "react";
 ${imports ?? `import { machineCollection, machines } from "./machines.js";`}`,
           store ? viewStore : undefined,
           declarations,
-          `export function Machines() {
-${spellProviderState({ source, query, prepare, store, navigation, facets })}
+          `${
+            request === undefined
+              ? ""
+              : `// A server renders it for each request, as
+// renderToString(<Machines url={request.url} />), here for
+// ${request}
+`
+          }export function Machines(${request === undefined ? "" : "{ url }: { readonly url: string }"}) {
+${spellProviderState({ source, query, prepare, store, navigation, request, facets })}
   return (
 ${indent(render, 4)}
   );

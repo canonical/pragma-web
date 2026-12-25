@@ -1,6 +1,20 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import ServerRenderedBar from "./ServerRenderedBar.js";
+
+// Vitest empties a stylesheet it imports, so the import of this one puts the
+// sheet's own text in the document.
+vi.mock("../noScripts.css", () => {
+  const sheet = document.createElement("style");
+  sheet.textContent = readFileSync(
+    createRequire(import.meta.url).resolve("../noScripts.css"),
+    "utf8",
+  );
+  document.head.append(sheet);
+  return {};
+});
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");
@@ -36,6 +50,18 @@ describe("ServerRenderedBar", () => {
     expect((container.firstElementChild as HTMLElement).style.inlineSize).toBe(
       "22.5rem",
     );
+  });
+
+  it("hides the controls that need scripts", () => {
+    render(<ServerRenderedBar href="/machines?memory__gte=8+GiB" />);
+    // Two: in the disclosure and in the narrow form's sheet, both closed.
+    const clears = screen.getAllByText("Clear memory from (MiB)", {
+      selector: ".clear > *",
+    });
+    expect(clears).toHaveLength(2);
+    for (const clear of clears) {
+      expect(clear.parentElement).toHaveStyle({ display: "none" });
+    }
   });
 
   it("speaks the story's words", () => {
