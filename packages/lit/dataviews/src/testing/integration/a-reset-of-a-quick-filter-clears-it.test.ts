@@ -2,6 +2,7 @@ import {
   createArraySource,
   createDataViewsProvider,
 } from "@canonical/dataviews-core";
+import type { QuickFiltersConfig } from "@canonical/dataviews-core/bindings";
 import {
   createRecordingNavigation,
   installPopoverStandIn,
@@ -26,8 +27,12 @@ import {
 
 const WINDOW = "page=1&size=50";
 
-/** The bar with one field's quick filter, open, on a server's page. */
-const mountQuickFilter = (field: string, params = "") => {
+/** The bar with some quick filters, the first open, on a server's page. */
+const mountQuickFilter = (
+  field: string,
+  params = "",
+  others: QuickFiltersConfig["fields"] = [],
+) => {
   const { navigation, writes } = createRecordingNavigation({
     href: `/machines?${[params, WINDOW].filter(Boolean).join("&")}`,
   });
@@ -44,7 +49,7 @@ const mountQuickFilter = (field: string, params = "") => {
     parts: [
       {
         part: "QueryBar",
-        quickFilters: [{ field, arrangement: "button" }],
+        quickFilters: [{ field, arrangement: "button" }, ...others],
       },
     ],
     messages: {},
@@ -215,4 +220,81 @@ describe("a reset of a quick filter clears it", () => {
       expect(writes).toEqual([]);
     },
   );
+
+  describe("with the reset of an application's form around the bar", () => {
+    /** The bar in a form, in the page or in an element of the page's own. */
+    const mountInForm = (where: string, params: string) => {
+      const mounted = mountQuickFilter("memory", params, [
+        "owner",
+        { field: "status", arrangement: "words" },
+      ]);
+      const drawn = mounted.root.host.closest("body > *");
+      const host = document.createElement("div");
+      const outer = document.createElement("form");
+      onTestFinished(() => host.remove());
+      const tree =
+        where === "a shadow root" ? host.attachShadow({ mode: "open" }) : host;
+      tree.append(outer);
+      document.body.append(host);
+      if (drawn === null) throw new Error("expected the page");
+      outer.append(drawn);
+      flushUpdates(document);
+      return { ...mounted, outer };
+    };
+
+    it.each(
+      ["the page", "a shadow root"].flatMap((where) =>
+        RESETS.map((by) => ({ where, by })),
+      ),
+    )(
+      "clears every panel in one step after $by, in $where, and nothing else",
+      async ({ where, by }) => {
+        const { outer, writes, listApplied, listShown } = mountInForm(
+          where,
+          "memory__gte=8192&memory__lte=65536&owner__isSet=true&status=ready&tags=ex-gpu&q=a",
+        );
+        outer.addEventListener("reset", (event) => event.stopPropagation());
+
+        await resetForm(outer, by);
+
+        expect(listShown()).toEqual([]);
+        // The status is words, which no form holds; no quick filter has tags.
+        expect(listApplied()).toEqual([
+          "status isAny ready",
+          "tags isAny ex-gpu",
+        ]);
+        expect(writes).toEqual([
+          [`q=a&status=ready&tags=ex-gpu&${WINDOW}`, "push"],
+        ]);
+      },
+    );
+
+    it("changes nothing where the application prevents it", async () => {
+      const { outer, writes, listShown } = mountInForm(
+        "the page",
+        "memory__gte=8192",
+      );
+      const shown = listShown();
+      outer.addEventListener("reset", (event) => event.preventDefault());
+
+      await resetForm(outer, "a press");
+
+      expect(listShown()).toEqual(shown);
+      expect(writes).toEqual([]);
+    });
+
+    it("changes nothing where the form is beside the bar", async () => {
+      const { outer, root, writes, listShown } = mountInForm(
+        "the page",
+        "memory__gte=8192",
+      );
+      const shown = listShown();
+      outer.before(root.host);
+
+      await resetForm(outer, "a script");
+
+      expect(listShown()).toEqual(shown);
+      expect(writes).toEqual([]);
+    });
+  });
 });

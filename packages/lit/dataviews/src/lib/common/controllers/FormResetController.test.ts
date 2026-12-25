@@ -98,4 +98,21 @@ describe("FormResetController", () => {
 
     expect(clear).toHaveBeenCalledOnce();
   });
+
+  it("follows a form around its host, in the tree the host was last put in", async () => {
+    const { host, page } = draw();
+    const around = document.createElement("form");
+    around.id = "followed";
+    page.append(around);
+    around.append(host);
+
+    await resetForm(around, "a script");
+    expect(clear).toHaveBeenCalledExactlyOnceWith(around);
+
+    const other = document.createElement("div");
+    page.append(other);
+    other.attachShadow({ mode: "open" }).append(host);
+    await resetForm(around, "a script");
+    expect(clear).toHaveBeenCalledOnce();
+  });
 });

@@ -308,14 +308,12 @@ export default class DataViewsQueryBar
       },
       { atOnce: true },
     );
-    // Over an address each panel is a form, whose reset is its field's alone.
+    // A panel's own form, over an address, holds its field alone; one of the
+    // application's around the bar holds every panel.
     new FormResetController(
       this,
-      (form) => this.isInQuickFilters(form),
-      (form) => {
-        const panel = form.closest<HTMLElement>("[data-control]");
-        this.clearQuickFilters(panel?.dataset.control);
-      },
+      (form) => this.isInQuickFilters(form) || form === this.closest("form"),
+      (form) => this.clearPanels(form),
     );
     new FocusWatchController(this, () => this.dialog, {
       arrive: (id) => this.sheet.machine?.arrive(id),
@@ -785,18 +783,26 @@ export default class DataViewsQueryBar
     );
   }
 
-  /** Clear the quick filter a panel edits. */
-  private clearQuickFilters(panelId: string | undefined): void {
+  /**
+   * Clear the quick filters whose panels a form holds. Those shown as words
+   * are buttons, which the reset of a form leaves alone.
+   */
+  private clearPanels(form: HTMLFormElement): void {
     const query = this.scope?.provider.store.query;
     const quick = this.quick.machine;
     if (query === undefined || quick === undefined) return;
+    const panel = this.isInQuickFilters(form)
+      ? form.closest<HTMLElement>("[data-control]")
+      : null;
     clearQuickFilters(
       query,
       quick,
       quick.state
         .get()
         .filters.filter(
-          (filter) => "panelId" in filter && filter.panelId === panelId,
+          (filter) =>
+            filter.arrangement === "button" &&
+            (panel === null || filter.panelId === panel.dataset.control),
         ),
     );
   }
