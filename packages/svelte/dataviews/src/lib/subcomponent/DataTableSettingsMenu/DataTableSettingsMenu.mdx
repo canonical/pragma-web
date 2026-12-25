@@ -5,7 +5,7 @@ import * as Stories from "./DataTableSettingsMenu.stories.svelte";
 
 # DataTableSettingsMenu recipes
 
-`DataTableSettingsMenu` is a table's column settings, given in its `settings` snippet: each column's visibility and place, and a reset. A table with settings needs an `id`, and the types refuse one without. The menu's props are its button's own attributes. Outside a table's settings it throws.
+`DataTableSettingsMenu` is a table's column settings, given in its `settings` snippet: each column's visibility and place, and a reset. A table with settings needs an `id`, and the types refuse one without. It takes no list of columns and no words: the columns come from the table and the words from the root. Its props are its button's own attributes, such as `id`, `class` and `style`, which reach that button. Outside a table's settings it throws.
 
 ## Settings in a table
 
