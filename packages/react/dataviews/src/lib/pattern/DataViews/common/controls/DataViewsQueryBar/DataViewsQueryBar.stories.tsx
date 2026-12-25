@@ -523,7 +523,7 @@ export const Presets: Story = {
   parameters: showBarCode({
     parts: ["type DataViewsQueryBarProps"],
     declarations: `// Named values, by field; each resolves when it is chosen.
-const presets: DataViewsQueryBarProps["presets"] = {
+const presets: NonNullable<DataViewsQueryBarProps["presets"]> = {
   deployed: [
     {
       label: "Deployed this year",
