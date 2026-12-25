@@ -208,4 +208,57 @@ describe("a form's reset shows what applies", () => {
       expect(writes).toHaveLength(wrote);
     },
   );
+
+  it.each(
+    ["a press", "a script"].flatMap((by) => [
+      { by, from: "Any", params: "", wrote: 0 },
+      { by, from: "Has a value", params: "owner__isSet=true&", wrote: 1 },
+      { by, from: "Has no value", params: "owner__isSet=false&", wrote: 1 },
+    ]),
+  )(
+    "checks Any in the presence quick filter after $by, where '$from' was",
+    async ({ by, from, params, wrote }) => {
+      const { page, writes, listApplied } = await mountInForm(
+        "the quick filters",
+        "owner",
+        params,
+      );
+      const listChosen = () =>
+        page
+          .list("radio")
+          .filter(({ checked }) => checked === true)
+          .map(({ name }) => name);
+      expect(listChosen()).toEqual([from]);
+
+      await reset(by);
+
+      expect(listChosen()).toEqual(["Any"]);
+      expect(listApplied()).toEqual([]);
+      expect(writes).toHaveLength(wrote);
+
+      page.press({ role: "radio", name: "Has a value" });
+      expect(listChosen()).toEqual(["Has a value"]);
+      expect(listApplied()).toEqual(["true"]);
+      expect(writes).toHaveLength(wrote + 1);
+    },
+  );
+
+  it("keeps the presence that applies where the application stops the reset", async () => {
+    const { page, writes, listApplied } = await mountInForm(
+      "the quick filters",
+      "owner",
+      "owner__isSet=true&",
+    );
+    form.addEventListener("reset", (event) => event.preventDefault(), {
+      once: true,
+    });
+
+    await reset("a script");
+
+    expect(
+      page.list("radio").find(({ checked }) => checked === true)?.name,
+    ).toBe("Has a value");
+    expect(listApplied()).toEqual(["true"]);
+    expect(writes).toEqual([]);
+  });
 });
