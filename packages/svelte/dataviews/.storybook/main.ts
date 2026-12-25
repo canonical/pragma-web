@@ -35,6 +35,7 @@ export default createConfig("svelte", {
           "Messages and internationalization",
         ],
         "subcomponents",
+        ["DataTableSettingsMenu", "PaginationBar"],
         "components",
         ["QueryInput", "QueryChip", "FilterButton", "FilterOptions"],
         "groups",
