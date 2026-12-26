@@ -136,7 +136,7 @@ Each of the three renderers has a written page of recipes beside its stories, th
 - The words of a refusal. The list's own `Content` used outside the cards or the table of its list says "table", whichever refuses it.
 - The chart with its table over a provider of its own is a root of its own, so a provider that is no provider is refused in the root's name, `DataViews`.
 - The package's build. `svelte-package` builds every file under `src/lib`, so the prototypes are built although no entry reaches them; one test walks the imports of every entry to show that none does.
-- Keyboard journeys of their own for most of the stories, and a run of the package's own in Firefox and WebKit. The core holds four journeys over these parts: the cards' "Selectable" and "Table or cards", the chart's "Counts beside filters" and the chart with its table's "Default". Every other story has only the walk that reaches each of its controls forwards and backwards and sees its focus. All of them pass in Chromium, the only browser the package's own run covers; outside that run, all 25 walks passed in Firefox 151 and WebKit 26.5 too.
+- Keyboard journeys of their own for most of the stories, and a run of the package's own in Firefox and WebKit. The core holds four journeys over these parts: the cards' "Selectable" and "Table or cards", the chart's "Counts beside filters" and the chart with its table's "Default". Every other story has only the walk that reaches each of its controls forwards and backwards and sees its focus. All of them pass in Chromium, the only browser the package's own run covers; outside that run, all 25 walks passed in WebKit 26.5 too, and in Firefox 151 once adapted to headless Firefox, where a Tab past the last control moves nowhere.
 
 ## Layout
 
