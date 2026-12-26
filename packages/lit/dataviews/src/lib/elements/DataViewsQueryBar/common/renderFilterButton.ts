@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from "lit";
 import renderIcon from "../../../common/templates/renderIcon.js";
+import focusFirstControl from "./focusFirstControl.js";
 import renderAssistiveText from "./renderAssistiveText.js";
 import renderBadge from "./renderBadge.js";
 import renderConditionMark from "./renderConditionMark.js";
@@ -8,35 +9,9 @@ import type { Condition } from "./types.js";
 const componentCssClassName = "ds filter-button";
 const panelCssClassName = "ds filter-button-panel";
 
-/** What Tab reaches inside a panel, in document order. */
-const TABBABLE = [
-  "a[href]",
-  "button:not([disabled])",
-  'input:not([disabled]):not([type="hidden"])',
-  "select:not([disabled])",
-  "textarea:not([disabled])",
-  "[tabindex]",
-]
-  .map((selector) => `${selector}:not([tabindex="-1"])`)
-  .join(", ");
-
 /** The element with the focus in the tree a panel is drawn in. */
 const readActive = (panel: Element): Element | null =>
   (panel.getRootNode() as Document | ShadowRoot).activeElement;
-
-/**
- * Move focus to the first control in the panel that takes it, skipping
- * those inside a hidden or inert subtree and those the browser refuses. With
- * none, the panel takes focus.
- */
-const focusFirstControl = (panel: HTMLElement): void => {
-  for (const control of panel.querySelectorAll<HTMLElement>(TABBABLE)) {
-    if (control.closest("[hidden], [inert]") !== null) continue;
-    control.focus();
-    if (readActive(panel) === control) return;
-  }
-  panel.focus();
-};
 
 /** The panels that had the focus as they began to close. */
 const hadFocus = new WeakSet<Element>();
