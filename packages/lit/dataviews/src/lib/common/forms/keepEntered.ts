@@ -1,6 +1,10 @@
 /** A form control whose value the reader changes. */
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+/** Whether a control has the focus of the tree it is drawn in. */
+const isFocused = (control: Control): boolean =>
+  (control.getRootNode() as Document | ShadowRoot).activeElement === control;
+
 /** What a control holds, where it is no longer what the markup gave it. */
 const readEntered = (control: Control): (() => void) | undefined => {
   if (control instanceof HTMLSelectElement) {
@@ -31,16 +35,23 @@ const readEntered = (control: Control): (() => void) | undefined => {
       return undefined;
     }
   }
-  return value === control.defaultValue
-    ? undefined
-    : () => {
-        control.value = value;
-      };
+  if (value === control.defaultValue) {
+    return undefined;
+  }
+  const { selectionStart, selectionEnd, selectionDirection } = control;
+  return () => {
+    control.value = value;
+    // Written, a text has its caret at the end. A number and a date have
+    // none, and refuse one; and one set elsewhere can take the focus.
+    if (selectionStart !== null && isFocused(control)) {
+      control.setSelectionRange(
+        selectionStart,
+        selectionEnd,
+        selectionDirection ?? undefined,
+      );
+    }
+  };
 };
-
-/** Whether a control has the focus of the tree it is drawn in. */
-const isFocused = (control: Control): boolean =>
-  (control.getRootNode() as Document | ShadowRoot).activeElement === control;
 
 /**
  * Keep what a reader entered in a server's form before scripts ran: a first
@@ -54,7 +65,7 @@ const isFocused = (control: Control): boolean =>
  * the next control's `input`.
  * @returns What gives each control still on the page its entry back and
  * tells of it as the browser tells of an edit, with `input` and `change`, the
- * one the reader is in last; undefined where the reader entered nothing.
+ * one the reader is in last, with its caret where they had it; undefined where the reader entered nothing.
  * @note Impure: reads the controls now; the answer writes them and
  * dispatches events.
  */

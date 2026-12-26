@@ -191,6 +191,80 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it.each([
+    {
+      field: "the search",
+      part: "Search",
+      selector: "input[type=search]",
+      at: [2, 2, "none"],
+    },
+    {
+      field: "the bar's entry",
+      part: "QueryBar",
+      selector: ".ds.query-input-entry",
+      at: [2, 2, "none"],
+    },
+    {
+      field: "a text filter",
+      part: "Filters",
+      selector: "input[name=name__contains]",
+      at: [1, 4, "backward"],
+    },
+  ] as const)(
+    "keeps the caret, or what is selected, in what the reader is typing in $field",
+    async ({ part, selector, at: [start, end, direction] }) => {
+      installFakeClock("every");
+      // The bar's entry offers its suggestions as it takes the focus.
+      const uninstall = installPopoverStandIn();
+      const { driver } = mount([{ part }, ...PARTS]);
+      const tag = `ds-data-views-${part === "QueryBar" ? "query-bar" : part.toLowerCase()}`;
+      const root = document.querySelector(tag)?.shadowRoot;
+      const input = root?.querySelector<HTMLInputElement>(selector);
+      if (root == null || input == null) throw new Error("expected the field");
+      input.value = "birch";
+      input.focus();
+      input.setSelectionRange(start, end, direction);
+
+      driver.hydrate();
+      await driver.settle();
+
+      expect(root.activeElement).toBe(input);
+      expect(input.value).toBe("birch");
+      expect([
+        input.selectionStart,
+        input.selectionEnd,
+        input.selectionDirection,
+      ]).toEqual([start, end, direction]);
+      driver.dispose();
+      uninstall();
+    },
+  );
+
+  it("keeps the focus and the number typed in a field that has no caret to read", async () => {
+    installFakeClock("every");
+    const address = createAddress("page=1&size=5");
+    const { driver } = mount(
+      [{ part: "Filters", primary: ["cores"] }, ...PARTS],
+      "page=1&size=5",
+      address,
+    );
+    const filters = document.querySelector("ds-data-views-filters")?.shadowRoot;
+    const from = filters?.querySelector<HTMLInputElement>(
+      "input[name=cores__gte]",
+    );
+    if (from == null) throw new Error("expected the field of the cores");
+    from.value = "16";
+    from.focus();
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(filters?.activeElement).toBe(from);
+    expect(from.value).toBe("16");
+    expect(address.read().get("cores__gte")).toBe("16");
+    driver.dispose();
+  });
+
   it("takes over the filters: Clear links become buttons under the focus, and More filters stays open", async () => {
     installFakeClock("every");
     const { driver } = mount(
