@@ -53,6 +53,19 @@ describe("keepEntered", () => {
     page.remove();
   });
 
+  it("keeps nothing of a half-typed date, which reads as emptied and is not", () => {
+    const page = attachMarkup(`<input type="date" value="2026-03-01" />`);
+    const date = page.querySelector("input");
+    if (date === null) throw new Error("expected the date");
+    date.value = "";
+    expect(keepEntered(page)).toBeDefined();
+
+    Object.defineProperty(date, "validity", { value: { badInput: true } });
+
+    expect(keepEntered(page)).toBeUndefined();
+    page.remove();
+  });
+
   it("leaves a control that left the page alone", () => {
     const page = attachMarkup(FORM);
     const text = page.querySelector("input");

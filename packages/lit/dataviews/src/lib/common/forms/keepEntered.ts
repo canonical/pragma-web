@@ -25,6 +25,11 @@ const readEntered = (control: Control): (() => void) | undefined => {
             control.checked = checked;
           };
     }
+    if (control.validity.badInput) {
+      // A date or a number half typed reads as empty, and written back it
+      // would be: an applied value would pass for one the reader cleared.
+      return undefined;
+    }
   }
   return value === control.defaultValue
     ? undefined
@@ -36,7 +41,8 @@ const readEntered = (control: Control): (() => void) | undefined => {
 /**
  * Keep what a reader entered in a server's form before scripts ran: a first
  * drawing writes each control's applied value over it. Every control that
- * no longer holds what its markup gave it is read, to be given it back.
+ * no longer holds what its markup gave it is read, to be given it back; one
+ * that holds a part of a value has nothing to give, and shows what applies.
  *
  * @param root - What holds the controls: one shadow root, and none inside it.
  * @returns What gives each control still on the page its entry back and
