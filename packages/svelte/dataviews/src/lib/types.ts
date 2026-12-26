@@ -6,11 +6,7 @@ import type {
   DataViewsProvider,
   SchemaFieldDefinition,
 } from "@canonical/dataviews-core";
-import type {
-  Component,
-  ComponentConstructorOptions,
-  SvelteComponent,
-} from "svelte";
+import type { ComponentConstructorOptions, SvelteComponent } from "svelte";
 import type { SvelteHTMLElements } from "svelte/elements";
 
 /** An element's own attributes, less the ones the component keeps. */
@@ -34,9 +30,6 @@ export type Mounted<TProps extends AnyProps> = SvelteComponent<
 
 /** What calling a component returns. */
 export type Rendered = Record<string, never>;
-
-/** A component that takes no type parameter and lets no prop be bound. */
-export type Part<TProps extends AnyProps> = Component<TProps, Rendered, "">;
 
 /** What names a part comes from its `label`, so no attribute contradicts it. */
 export type Naming = "label" | "aria-label" | "aria-labelledby";

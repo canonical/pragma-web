@@ -1,4 +1,4 @@
-import type { Naming, NativeProps, Part } from "../../types.js";
+import type { Naming, NativeProps } from "../../types.js";
 
 /**
  * Props of the filters; the rest reach the `form` around them.
@@ -20,6 +20,3 @@ export type DataViewsFiltersProps = {
    */
   primary?: readonly string[] | undefined;
 } & NativeProps<"form", Naming | "method" | "onsubmit">;
-
-/** The component, which reads everything else from the enclosing root. */
-export type DataViewsFiltersComponent = Part<DataViewsFiltersProps>;

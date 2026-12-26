@@ -17,6 +17,5 @@ left, its words beside it, so the words of every filter start on one edge. In
 a narrow container each name stacks above its words. It is reached as
 **FilterOptions.Grid**.
 
-It is private to the package: the query bar draws it, and no entry exports
-it.
+It is private to the package: no entry exports it, and only stories draw it.
 -->

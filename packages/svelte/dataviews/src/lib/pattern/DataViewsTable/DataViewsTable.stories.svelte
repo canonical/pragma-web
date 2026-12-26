@@ -1,4 +1,8 @@
 <script lang="ts" module>
+  // Longer than a sitting, and one file: Storybook makes one page of the
+  // stories of one file, in their order there, and a story moved to another
+  // leaves the table's page. Its columns, its code and its play are its own.
+
   import {
     buildMachines,
     createEmptySource,

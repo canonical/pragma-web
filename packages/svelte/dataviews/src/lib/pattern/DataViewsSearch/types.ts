@@ -1,4 +1,4 @@
-import type { Naming, NativeProps, Part } from "../../types.js";
+import type { Naming, NativeProps } from "../../types.js";
 
 /**
  * Props of the search. The rest reach the `input`, not the form around it;
@@ -17,6 +17,3 @@ export type DataViewsSearchProps = {
   "input",
   Naming | "type" | "name" | "value" | "defaultValue" | "oninput" | "form"
 >;
-
-/** The component, which reads everything else from the enclosing root. */
-export type DataViewsSearchComponent = Part<DataViewsSearchProps>;

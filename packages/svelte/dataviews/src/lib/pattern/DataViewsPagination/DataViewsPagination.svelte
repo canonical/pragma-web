@@ -13,6 +13,7 @@
   } from "@canonical/dataviews-core/bindings";
   import { SelectInput } from "@canonical/svelte-ds-global-form";
   import { Button } from "../../common/Button/index.js";
+  import { useFocusHandoff } from "../../focus/index.js";
   import { readChannel } from "../../reactivity/index.js";
   import usePartScope from "../../scope/usePartScope.svelte.js";
   import { PageControl } from "./common/PageControl/index.js";
@@ -63,8 +64,24 @@
   const linked = $derived(view.forms !== null);
 
   let navRef = $state<HTMLElement>();
+  // The stylesheet hides each form's submit once scripts run: its focus goes
+  // to the select it submits.
+  useFocusHandoff(
+    () => navRef,
+    () => scope.scripted,
+    {
+      ".page-size > .submit": ".page-size select",
+      ".page > .submit": ".page select",
+    },
+  );
   /** The control last focused among the ways to another page. */
   let focused: HTMLElement | null = null;
+  /** Notes a way focused since before scripts ran, which no event tells of. */
+  const noteFocused = (navigation: HTMLElement): void => {
+    const tree = navigation.getRootNode() as Partial<DocumentOrShadowRoot>;
+    const control = tree.activeElement ?? null;
+    if (navigation.contains(control)) focused = control as HTMLElement;
+  };
   // Forgets the control once the focus left it for good. A browser reports
   // the loss while it removes the element holding the focus, before the
   // element is gone: where the focus went to nothing, the control is forgotten
@@ -106,7 +123,7 @@
   <div class="paging">
     <form method={linked ? "get" : undefined} class={linked ? "page" : "page scripted"} onsubmit={(event) => event.preventDefault()}><SelectInput name={linked ? QUERY_KEYS.page : undefined} aria-label={scope.messages.page} aria-describedby={view.pageCountLabel === null ? undefined : totalId} bind:value={() => String(view.page), (page) => { group.navigateWindow({ page: Number(page), cursor: null }); }} options={listOptions(view.pageOptions)} />{#if view.pageCountLabel !== null}<span id={totalId} class="total">{view.pageCountLabel}</span>{/if}{@render hidden(view.forms?.page)}{#if linked}<Button type="submit" importance="secondary" class="submit">{scope.messages.submitPage}</Button>{/if}</form>
     <span class="divider"></span>
-    <div class="navigation" onfocusin={(event) => { focused = event.target as HTMLElement; }} onfocusout={release}>{#each MOVES as { name, icon } (name)}<PageControl {icon} class={name} label={view.moves[name].label} destination={view.moves[name].href} reachable={view.moves[name].reachable} onnavigate={() => group.navigateWindow(view.moves[name].window)} />{/each}</div>
+    <div class="navigation" onfocusin={(event) => { focused = event.target as HTMLElement; }} onfocusout={release} {@attach noteFocused}>{#each MOVES as { name, icon } (name)}<PageControl {icon} class={name} label={view.moves[name].label} destination={view.moves[name].href} reachable={view.moves[name].reachable} onnavigate={() => group.navigateWindow(view.moves[name].window)} />{/each}</div>
   </div>
 </nav>
 
@@ -121,7 +138,8 @@ It reads the enclosing root, or the `provider` it is given, with its own
 words then. It shows the page size, which rows are on screen out of how many,
 and the way to every page the collection can reach: a link or a GET form
 before scripts run, moving the window in place after. A focused control that
-becomes unavailable hands the focus to the page select. The design system's
+becomes unavailable hands the focus to the page select, and a form's submit,
+hidden once scripts run, to the select it submits. The design system's
 keyset variant is the core's `cursor` pagination kind. The rest of the props
 reach its `nav`.
 

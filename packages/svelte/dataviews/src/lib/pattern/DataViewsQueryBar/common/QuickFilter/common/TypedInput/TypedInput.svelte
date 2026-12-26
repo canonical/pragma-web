@@ -5,7 +5,10 @@
   } from "@canonical/dataviews-core/bindings";
   import { DateInput, TextInput } from "@canonical/svelte-ds-global-form";
   import type { Attachment } from "svelte/attachments";
-  import { adoptEdit } from "../../../../../../reactivity/index.js";
+  import {
+    adoptEdit,
+    followReset,
+  } from "../../../../../../reactivity/index.js";
   import type { PanelFilter, QuickFilterCommands } from "../../types.js";
   import "@canonical/styles-dataviews/pattern/DataViews/common/controls/DataViewsQueryBar/common/QuickFilter/common/TypedInput/styles.css";
 
@@ -61,27 +64,29 @@
     readonly text: string;
     readonly written: string | undefined;
   } | null>(null);
-  /** Whether the reader is typing, as an input event under way says. */
-  let isTyping = false;
   /**
    * What binds the input. What is typed waits for Enter, or for the focus to
-   * leave. The reset of a form that holds the input is told of too, and
-   * applies at once: nobody types it, so nothing would come to commit it. It
-   * always reads, though the input may still hold what does not.
+   * leave.
    */
   const typed = adoptEdit<string, HTMLInputElement>(
     () => (early !== null && early.written === value ? early.text : value),
     (control, text) => {
       early = null;
-      if (isTyping) filters.type(id, text, !control.validity.badInput);
-      else commit(text, true);
-      isTyping = false;
+      filters.type(id, text, !control.validity.badInput);
     },
     (control, text) => {
       commit(text, !control.validity.badInput);
       if (control.matches(":focus")) early = { text, written: readShown() };
     },
   );
+  /**
+   * Has the reset of a form that holds the input applied at once: nobody
+   * types it, so nothing would come to commit it.
+   */
+  const clear = (): void => {
+    early = null;
+    commit("", true);
+  };
   /** Whether the input is on the page, with scripts running. */
   let isKnown = false;
   /**
@@ -116,7 +121,7 @@
   };
 </script>
 
-<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={readValue, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} oninputcapture={() => { isTyping = true; }} onkeydown={handleKeyDown} onblur={() => { early = null; }} {@attach attach} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
+<div class="ds data-views-quick-filter-typed"><div class="field"><span id={labelId} class="label">{label}</span><Input name={name ?? undefined} bind:value={readValue, typed.set} inputmode={kind === "number" ? "decimal" : undefined} data-control={id} aria-labelledby={labelId} aria-invalid={fault === null ? undefined : true} aria-describedby={describedBy} onkeydown={handleKeyDown} onblur={() => { early = null; }} {@attach attach} {@attach followReset(clear)} /></div>{#if fault !== null}<p id={errorId} class="error">{fault}</p>{/if}</div>
 
 <!-- @component
 One typed value of a quick filter's panel: a labelled input showing the value

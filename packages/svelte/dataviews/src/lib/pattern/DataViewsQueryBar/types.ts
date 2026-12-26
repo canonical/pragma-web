@@ -2,7 +2,7 @@ import type {
   QueryBarConfig,
   QuickFiltersConfig,
 } from "@canonical/dataviews-core/bindings";
-import type { NativeProps, Part } from "../../types.js";
+import type { NativeProps } from "../../types.js";
 
 /**
  * Props of the query bar; the rest reach its outer `div`.
@@ -25,6 +25,3 @@ export type DataViewsQueryBarProps = {
    */
   presets?: QueryBarConfig["presets"] | undefined;
 } & NativeProps<"div", "label" | "role">;
-
-/** The component, which reads everything else from the enclosing root. */
-export type DataViewsQueryBarComponent = Part<DataViewsQueryBarProps>;

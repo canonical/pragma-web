@@ -364,7 +364,16 @@ The story below arrives on a URL carrying `status=failed`. The URL wins when it 
 
 ### In SvelteKit
 
-SvelteKit 3 renders on the server, hands the rows to the browser and moves the address, so none of the wiring above is yours to write. `#lib`, in the samples, is SvelteKit 3's name for `src/lib`. The entry `@canonical/dataviews-svelte/kit` holds two functions for it. It is the only entry that needs `@sveltejs/kit`, an optional peer of the package, at version 3.
+SvelteKit 3 renders on the server, hands the rows to the browser and moves the address, so none of the wiring above is yours to write. `#lib`, in the samples, is SvelteKit 3's name for `src/lib`, which the application's `package.json` must declare under `imports`. The entry `@canonical/dataviews-svelte/kit` holds two functions for it. It is the only entry that needs `@sveltejs/kit`, an optional peer of the package, at version 3.
+
+```json
+{
+  "imports": {
+    "#lib": "./src/lib",
+    "#lib/*": "./src/lib/*"
+  }
+}
+```
 
 The page's `load` reads the query from the address, and answers it with its page:
 

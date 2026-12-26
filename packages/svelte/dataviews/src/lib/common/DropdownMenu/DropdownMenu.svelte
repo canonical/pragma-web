@@ -2,6 +2,9 @@
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { IconButton } from "../IconButton/index.js";
+  import createMenuNavigation, {
+    type NavigationEntry,
+  } from "./createMenuNavigation.js";
   import type { DropdownMenuEntry, DropdownMenuItem } from "./types.js";
   import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/Menu/styles.css";
   import "@canonical/styles-dataviews/common/DropdownButtonStandIn/common/MenuItem/styles.css";
@@ -36,7 +39,10 @@
     label?: string | undefined;
     /** The name of the button's icon. */
     icon: string;
-    /** What an item says in place of its label, which still names it. */
+    /**
+     * What an item says in place of its label, which still names it. Typing
+     * a letter then finds no item: only words the menu writes are looked in.
+     */
     content?: Snippet<[DropdownMenuItem]> | undefined;
   } = $props();
 
@@ -117,6 +123,21 @@
     return enabled.at((place + offset + enabled.length) % enabled.length);
   };
 
+  const navigation = createMenuNavigation();
+  /** The entries as a letter or a page finds them: a line is passed over. */
+  const navigated = $derived(
+    items.map((entry): NavigationEntry => {
+      const { key } = entry;
+      if (!isItem(entry)) return { key, presentational: true };
+      const { label, disabled = false } = entry;
+      return content === undefined
+        ? { key, label, disabled }
+        : { key, disabled };
+    }),
+  );
+  /** Drops the letters typed as the open menu leaves the page. */
+  const forgetTyped = (): (() => void) => navigation.forget;
+
   // Says that the button now opens a menu: before scripts run it only shows
   // a popover, and the server's drawing says nothing of a menu. It runs once,
   // after the first drawing.
@@ -163,12 +184,21 @@
     panelRef?.showPopover();
   };
 
+  const focusTrigger = (panel: HTMLElement): void =>
+    readTree(panel)?.getElementById(triggerId)?.focus();
+
+  // The focus goes back before the panel closes, not once it has: by the time
+  // a browser tells of a closed panel, a fast reader can be on another
+  // control. The browser's own return is not enough: Chromium makes none in a
+  // shadow root, and one in Safari, where a press focuses no button, goes to
+  // what had the focus before the press.
   const handleBeforeToggle = (
     event: ToggleEvent & { currentTarget: HTMLElement },
   ): void => {
     if (event.newState !== "closed") return;
     const panel = event.currentTarget;
     hadFocus = panel.contains(readTree(panel)?.activeElement ?? null);
+    if (hadFocus) focusTrigger(panel);
   };
 
   const handleToggle = (
@@ -180,7 +210,11 @@
     current = -1;
     if (!hadFocus) return;
     hadFocus = false;
-    readTree(event.currentTarget)?.getElementById(triggerId)?.focus();
+    // A choice that moves the button's column takes the button off the page
+    // for a moment, and the focus with it.
+    const panel = event.currentTarget;
+    const { activeElement, body } = panel.ownerDocument;
+    if (activeElement === null || activeElement === body) focusTrigger(panel);
   };
 
   const handleMenuKeydown = (event: KeyboardEvent): void => {
@@ -192,6 +226,8 @@
       hide();
       return;
     }
+    const isPage = event.key === "PageUp" || event.key === "PageDown";
+    const isLetter = event.key.length === 1 && !event.ctrlKey && !event.metaKey;
     const target =
       event.key === "ArrowDown"
         ? step(1)
@@ -201,8 +237,12 @@
             ? enabled.at(0)
             : event.key === "End"
               ? enabled.at(-1)
-              : undefined;
-    if (target === undefined) return;
+              : isPage
+                ? navigation.page(event.key, navigated, current)
+                : isLetter
+                  ? navigation.type(event.key, navigated, current)
+                  : undefined;
+    if (target === undefined && !isLetter && !isPage) return;
     event.preventDefault();
     moveTo(target);
   };
@@ -228,14 +268,15 @@
 
 {#snippet words(entry: DropdownMenuItem)}<span class="label">{#if content}{@render content(entry)}{:else}{entry.label}{/if}</span>{/snippet}
 
-<IconButton {...rest} id={triggerId} type="button" importance="tertiary" {icon} popovertarget={panelId} style={[style, `anchor-name: ${anchorName}`].filter(Boolean).join("; ")} aria-haspopup={isMounted ? "menu" : undefined} aria-expanded={isMounted ? isOpen : undefined} aria-controls={isMounted ? panelId : undefined} onkeydown={handleTriggerKeydown} /><div bind:this={panelRef} id={panelId} popover="auto" tabindex="-1" class="ds dropdown-button-panel surface" style="position-anchor: {anchorName}" onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{#if isOpen}<div class="ds dropdown-button-menu" role="menu" aria-orientation="vertical" aria-label={label} aria-labelledby={label === undefined ? triggerId : undefined} tabindex="-1" onkeydown={handleMenuKeydown} {@attach focusStartingItem}>{#each items as entry, at (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} role="menuitem" tabindex={at === current ? 0 : -1} aria-disabled={entry.disabled ? true : undefined} data-requires-script="" onclick={(event) => choose(event, entry)} onkeydown={handleItemKeydown} onfocus={() => { current = at; }} onmousemove={() => { if (entry.disabled !== true && current !== at) moveTo(at); }}>{@render words(entry)}</div>{:else}<hr class="separator" />{/if}{/each}</div>{:else}<div class="ds dropdown-button-menu" data-requires-script={hasLink ? undefined : ""}>{#each items as entry (entry.key)}{#if !isItem(entry)}<hr class="separator" data-requires-script={waitingSeparators.has(entry.key) ? "" : undefined} />{:else if isLink(entry)}<a class="ds dropdown-button-menu-item" href={entry.href}>{@render words(entry)}</a>{:else}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} data-requires-script="">{@render words(entry)}</div>{/if}{/each}</div>{/if}</div>
+<IconButton {...rest} id={triggerId} type="button" importance="tertiary" {icon} popovertarget={panelId} style={[style, `anchor-name: ${anchorName}`].filter(Boolean).join("; ")} aria-haspopup={isMounted ? "menu" : undefined} aria-expanded={isMounted ? isOpen : undefined} aria-controls={isMounted ? panelId : undefined} onkeydown={handleTriggerKeydown} /><div bind:this={panelRef} id={panelId} popover="auto" tabindex="-1" class="ds dropdown-button-panel surface" style="position-anchor: {anchorName}" onbeforetoggle={handleBeforeToggle} ontoggle={handleToggle}>{#if isOpen}<div class="ds dropdown-button-menu" role="menu" aria-orientation="vertical" aria-label={label} aria-labelledby={label === undefined ? triggerId : undefined} tabindex="-1" onkeydown={handleMenuKeydown} {@attach focusStartingItem} {@attach forgetTyped}>{#each items as entry, at (entry.key)}{#if isItem(entry)}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} role="menuitem" tabindex={at === current ? 0 : -1} aria-disabled={entry.disabled ? true : undefined} data-requires-script="" onclick={(event) => choose(event, entry)} onkeydown={handleItemKeydown} onfocus={() => { current = at; }} onmousemove={() => { if (entry.disabled !== true && current !== at) moveTo(at); }}>{@render words(entry)}</div>{:else}<hr class="separator" />{/if}{/each}</div>{:else}<div class="ds dropdown-button-menu" data-requires-script={hasLink ? undefined : ""}>{#each items as entry (entry.key)}{#if !isItem(entry)}<hr class="separator" data-requires-script={waitingSeparators.has(entry.key) ? "" : undefined} />{:else if isLink(entry)}<a class="ds dropdown-button-menu-item" href={entry.href}>{@render words(entry)}</a>{:else}<div class={["ds dropdown-button-menu-item", { disabled: entry.disabled }]} data-requires-script="">{@render words(entry)}</div>{/if}{/each}</div>{/if}</div>
 
 <!-- @component
 An icon button and the menu of actions it opens, following the menu button
-pattern: the arrow keys, Home and End move between the items, Enter and Space
-choose one, and Escape, Tab, a choice or a press outside close the menu. The
-menu is a native popover, the very next element after its button, as the
-shared sheets expect. The rest of the props reach the button, which needs a
+pattern: the arrow keys, Home, End, PageUp, PageDown and typing the first
+letters of an item's words move between the items, Enter and Space choose one,
+and Escape, Tab, a choice or a press outside close the menu. The menu is a
+native popover, the very next element after its button, as the shared sheets
+expect. The rest of the props reach the button, which needs a
 name. Before scripts run, an item that leads somewhere is a link, and the
 others wait.
 -->

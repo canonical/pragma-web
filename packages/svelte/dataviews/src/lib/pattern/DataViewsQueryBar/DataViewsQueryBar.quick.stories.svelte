@@ -49,7 +49,9 @@
       name: "status, none of 2",
     });
     await userEvent.click(trigger);
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() =>
+      expect(trigger).toHaveAttribute("aria-expanded", "true"),
+    );
   };
 
   const playNoJavaScriptHref: Play = async ({ canvasElement }) => {

@@ -1,5 +1,6 @@
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
+import { on } from "svelte/events";
 
 /** What binds a control so that an edit made before scripts started is kept. */
 type Adoption<TValue, TControl extends HTMLElement> = {
@@ -21,9 +22,13 @@ type Adoption<TValue, TControl extends HTMLElement> = {
  * control holds then, and the machine is told once the page stands as the
  * server drew it.
  *
+ * A binding tells of its form's reset as it does of an edit, even of one the
+ * application goes on to prevent. The machine is told of an edit alone:
+ * `followReset` is what follows a reset.
+ *
  * @param read - Reads what the state says the control shows.
  * @param tell - Tells the machine what the control holds, handed as a value
- * too: where its form is reset, the control may still hold what it did.
+ * too.
  * @param tellEarly - Tells it of an edit made before scripts started, where
  * the machine waits for more than `tell` to apply one.
  * @returns The getter and setter of the control's binding, and its attachment.
@@ -31,12 +36,14 @@ type Adoption<TValue, TControl extends HTMLElement> = {
 export default function adoptEdit<TValue, TControl extends HTMLElement>(
   read: () => TValue,
   tell: (control: TControl, value: TValue) => void,
-  tellEarly = tell,
+  tellEarly: (control: TControl, value: TValue) => void = tell,
 ): Adoption<TValue, TControl> {
   /** What the control held as scripts started, until the machine is told. */
   let adopted: { readonly value: TValue } | null = null;
   /** The control, once it is on the page. */
   let known: TControl | null = null;
+  /** The last event of the control's own: an edit, as long as it runs. */
+  let edited: Event | null = null;
   return {
     get: () => {
       // Read even while an edit is held: the control's binding follows only
@@ -46,7 +53,9 @@ export default function adoptEdit<TValue, TControl extends HTMLElement>(
     },
     set: (value) => {
       if (known === null) adopted = { value };
-      else tell(known, value);
+      else if (edited !== null && edited.eventPhase !== Event.NONE) {
+        tell(known, value);
+      }
     },
     attach: (control) => {
       known = control;
@@ -56,7 +65,12 @@ export default function adoptEdit<TValue, TControl extends HTMLElement>(
         // Untracked: what the telling reads must not attach the control anew.
         untrack(() => tellEarly(control, value));
       }
+      // Heard before the control's binding tells of it, wherever that listens.
+      const stops = ["input", "change"].map((type) =>
+        on(control, type, (event) => (edited = event), { capture: true }),
+      );
       return () => {
+        for (const stop of stops) stop();
         known = null;
       };
     },

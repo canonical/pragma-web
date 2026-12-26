@@ -12,7 +12,7 @@
     useFocusHandoff,
     useFocusRequest,
   } from "../../focus/index.js";
-  import { useMachine } from "../../reactivity/index.js";
+  import { followReset, useMachine } from "../../reactivity/index.js";
   import getRoot from "../../scope/getRoot.js";
   import { FilterControl } from "./common/FilterControl/index.js";
   import { LinkRefusals } from "./common/LinkRefusals/index.js";
@@ -60,6 +60,19 @@
   });
 
   /**
+   * Clear every filter in one step, and what is typed and does not apply, as
+   * the form's reset empties its controls. Focus stays where it is.
+   */
+  const clear = (): void => {
+    root.provider.store.query.clear(["filter"]);
+    for (const { state, clear } of Object.values(root.inputs.handles).flatMap(
+      (operators) => Object.values(operators),
+    )) {
+      if (state.get().feedback.status !== "none") clear();
+    }
+  };
+
+  /**
    * Keep the disclosure as the machine says. The machine never opens it on a
    * server, so the markup says nothing of it, and one a reader opened before
    * scripts ran is told to the machine in place of being closed.
@@ -75,7 +88,7 @@
 
 <form {...rest} bind:this={formRef} method={hidden === null ? undefined : "get"} class={["ds data-views-filters", hidden === null && "scripted", className]} onsubmit={(event) => { event.preventDefault(); filters.machine.submit(); }}>
   <!-- Focusable from code, never by Tab: where focus goes when a control that had it leaves, or is disabled. -->
-  <fieldset class="group" tabindex="-1" data-control={groupId} {@attach reportFocus(() => filters.machine, { atOnce: true })}><legend class="legend">{label ?? root.messages.filters}</legend>{#each controls as control (control.id)}<FilterControl {control} filters={filters.machine} />{/each}{#if more !== null}<details class="more" ontoggle={({ currentTarget }) => filters.machine.setMoreOpen(currentTarget.open)} {@attach followOpen}>
+  <fieldset class="group" tabindex="-1" data-control={groupId} {@attach reportFocus(() => filters.machine, { atOnce: true })} {@attach followReset(clear)}><legend class="legend">{label ?? root.messages.filters}</legend>{#each controls as control (control.id)}<FilterControl {control} filters={filters.machine} />{/each}{#if more !== null}<details class="more" ontoggle={({ currentTarget }) => filters.machine.setMoreOpen(currentTarget.open)} {@attach followOpen}>
       <!-- The machine opens it, and places the controls at once: the platform tells of a toggle only in a later task. -->
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <summary class="summary" onclick={(event) => { event.preventDefault(); filters.machine.setMoreOpen(!more.open); }}>{root.messages.moreFilters}</summary>{#each more.controls as control (control.id)}<FilterControl {control} filters={filters.machine} />{/each}</details>{/if}</fieldset>{#if refusals.length > 0}<LinkRefusals {refusals} filters={filters.machine} />{/if}{#if hidden !== null}<HiddenFields fields={hidden} /><Button type="submit" importance="secondary" class="submit">{root.messages.submitFilters}</Button>{/if}</form>
@@ -84,8 +97,8 @@
 The collection's query-editing controls, offered as the provider's schema and
 source allow: one for each field and operator the source can filter by. They
 are a GET form before scripts run, and apply each edit after; where no
-address can say a filter, the form waits for scripts. The rest of the props
-reach the form.
+address can say a filter, the form waits for scripts. Its reset clears every
+filter in one step. The rest of the props reach the form.
 
 `import { DataViewsFilters } from "@canonical/dataviews-svelte";`
 
