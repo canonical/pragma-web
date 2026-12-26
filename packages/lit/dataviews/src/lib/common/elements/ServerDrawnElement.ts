@@ -75,10 +75,18 @@ export default class ServerDrawnElement extends DataViewsElement {
    */
   protected override update(changed: PropertyValues): void {
     if (!isServer && !this.scripted && !this.hasUpdated) {
-      this.giveBack = keepEntered(this.shadowRoot);
+      this.giveBack = keepEntered(this.shadowRoot, (control) =>
+        this.applyLeft(control),
+      );
     }
     super.update(changed);
   }
+
+  /**
+   * Apply what a control the reader had left was given back, where the edit
+   * alone does not: what applies on leaving would wait for the next time.
+   */
+  protected applyLeft(_control: Element): void {}
 
   protected override updated(_changed: PropertyValues): void {
     if (!this.scripted) {

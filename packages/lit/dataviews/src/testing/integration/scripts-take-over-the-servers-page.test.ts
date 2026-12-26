@@ -1,3 +1,9 @@
+/*
+ * Past the size a file usually keeps: the elements of a server's page take it
+ * over together, so each part is tried here on one page beside the others,
+ * mounted by the same function, for the same things: the focus, what was
+ * entered, and what the first drawing may not change.
+ */
 import {
   createDataViewsProvider,
   createMemoryNavigation,
@@ -38,11 +44,15 @@ const createAddress = (params: string): NavigationAdapter => {
   };
 };
 
-/** A server's page over a source that already holds its first page. */
+/**
+ * A server's page over a source that already holds its first page, with the
+ * rows an application selected before it was drawn.
+ */
 const mount = (
   parts: PageSetup["parts"] = PARTS,
   query = "page=1&size=5",
   navigation = createAddressedNavigation(),
+  selected: readonly string[] = [],
 ) => {
   const source = createMachineSource();
   const execute = vi.fn(source.execute);
@@ -53,6 +63,7 @@ const mount = (
     views: createSavedViews(createStandInViewStore()),
     initialState: { query },
   });
+  provider.store.selection.set(selected);
   const driver = mountScenario({
     // A scenario's page takes a provider over any records: this one's are
     // machines, which the page reads through the provider alone.
@@ -126,6 +137,28 @@ describe("scripts take over the server's page", () => {
     driver.dispose();
   });
 
+  it.each([
+    { submit: "Apply page size", select: "size" },
+    { submit: "Go to page", select: "page" },
+  ])(
+    "hands the focus on '$submit', which goes, to the select it submits",
+    async ({ submit, select }) => {
+      installFakeClock("every");
+      const { driver } = mount();
+      driver.focus({ role: "button", name: submit });
+      const bar = document.querySelector(
+        "ds-data-views-pagination",
+      )?.shadowRoot;
+      expect(bar?.activeElement?.textContent).toBe(submit);
+
+      driver.hydrate();
+      await driver.settle();
+
+      expect(bar?.activeElement?.id).toBe(select);
+      driver.dispose();
+    },
+  );
+
   it("takes over the search's GET form, which then applies each edit as it is typed", async () => {
     installFakeClock("every");
     const { driver } = mount([{ part: "Search" }, ...PARTS]);
@@ -155,6 +188,80 @@ describe("scripts take over the server's page", () => {
     expect(input.isConnected).toBe(true);
     expect(input.value).toBe("birch");
     expect(driver.list("row")).toHaveLength(2);
+    driver.dispose();
+  });
+
+  it.each([
+    {
+      field: "the search",
+      part: "Search",
+      selector: "input[type=search]",
+      at: [2, 2, "none"],
+    },
+    {
+      field: "the bar's entry",
+      part: "QueryBar",
+      selector: ".ds.query-input-entry",
+      at: [2, 2, "none"],
+    },
+    {
+      field: "a text filter",
+      part: "Filters",
+      selector: "input[name=name__contains]",
+      at: [1, 4, "backward"],
+    },
+  ] as const)(
+    "keeps the caret, or what is selected, in what the reader is typing in $field",
+    async ({ part, selector, at: [start, end, direction] }) => {
+      installFakeClock("every");
+      // The bar's entry offers its suggestions as it takes the focus.
+      const uninstall = installPopoverStandIn();
+      const { driver } = mount([{ part }, ...PARTS]);
+      const tag = `ds-data-views-${part === "QueryBar" ? "query-bar" : part.toLowerCase()}`;
+      const root = document.querySelector(tag)?.shadowRoot;
+      const input = root?.querySelector<HTMLInputElement>(selector);
+      if (root == null || input == null) throw new Error("expected the field");
+      input.value = "birch";
+      input.focus();
+      input.setSelectionRange(start, end, direction);
+
+      driver.hydrate();
+      await driver.settle();
+
+      expect(root.activeElement).toBe(input);
+      expect(input.value).toBe("birch");
+      expect([
+        input.selectionStart,
+        input.selectionEnd,
+        input.selectionDirection,
+      ]).toEqual([start, end, direction]);
+      driver.dispose();
+      uninstall();
+    },
+  );
+
+  it("keeps the focus and the number typed in a field that has no caret to read", async () => {
+    installFakeClock("every");
+    const address = createAddress("page=1&size=5");
+    const { driver } = mount(
+      [{ part: "Filters", primary: ["cores"] }, ...PARTS],
+      "page=1&size=5",
+      address,
+    );
+    const filters = document.querySelector("ds-data-views-filters")?.shadowRoot;
+    const from = filters?.querySelector<HTMLInputElement>(
+      "input[name=cores__gte]",
+    );
+    if (from == null) throw new Error("expected the field of the cores");
+    from.value = "16";
+    from.focus();
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(filters?.activeElement).toBe(from);
+    expect(from.value).toBe("16");
+    expect(address.read().get("cores__gte")).toBe("16");
     driver.dispose();
   });
 
@@ -258,6 +365,49 @@ describe("scripts take over the server's page", () => {
       expect(bar.activeElement?.getAttribute("data-control")).toBe("entry");
       driver.dispose();
       uninstall();
+    },
+  );
+
+  it.each([
+    { name: "Remove Status is running", at: 0, of: 1 },
+    { name: "Clear Cores", at: 0, of: 2 },
+    { name: "Clear Cores", at: 1, of: 2 },
+    { name: "Match none of these instead", at: 0, of: 1 },
+    { name: "Clear all", at: 0, of: 1 },
+  ])(
+    "keeps the focus on '$name' in the bar's open sheet, link $at of $of, as it becomes a button",
+    async ({ name, at, of }) => {
+      installFakeClock("every");
+      standInDialogs();
+      // Two refused filters on one field have links of one name.
+      const { driver } = mount(
+        [{ part: "QueryBar" }],
+        "status=running&cores__gte=x&cores__lte=y",
+      );
+      const bar = document.querySelector("ds-data-views-query-bar")?.shadowRoot;
+      const dialog = bar?.querySelector("dialog");
+      if (bar == null || dialog == null) throw new Error("expected the sheet");
+      dialog.open = true;
+      // The bar behind the sheet has controls of the same names, and the
+      // filters form below the chips has clear links of its own.
+      const listInSheet = (selector: string): HTMLElement[] =>
+        [...dialog.querySelectorAll<HTMLElement>(selector)].filter(
+          (control) =>
+            (control.getAttribute("aria-label") ??
+              control.textContent.trim()) === name,
+        );
+      const links = listInSheet("a");
+      expect(links).toHaveLength(of);
+      links[at]?.focus();
+      expect(bar.activeElement).toBe(links[at]);
+
+      driver.hydrate();
+      await driver.settle();
+
+      const buttons = listInSheet("button");
+      expect(buttons).toHaveLength(of);
+      expect(bar.activeElement).toBe(buttons[at]);
+      driver.dispose();
     },
   );
 
@@ -378,6 +528,24 @@ describe("scripts take over the server's page", () => {
       role: "checkbox",
       name: first.name,
     });
+    driver.dispose();
+  });
+
+  it("keeps the focus on the button that deselects in an action bar the server drew", async () => {
+    installFakeClock("every");
+    const { driver } = mount(
+      [...PARTS, { part: "ActionBar", actions: [] }],
+      undefined,
+      undefined,
+      ["m-1", "m-2"],
+    );
+    const deselect = { role: "button", name: "Deselect 2 machines" };
+    driver.focus(deselect);
+
+    driver.hydrate();
+    await driver.settle();
+
+    expect(driver.readFocus()).toMatchObject(deselect);
     driver.dispose();
   });
 

@@ -1,3 +1,8 @@
+/*
+ * Past the size a file usually keeps: the stories of the query bar are the
+ * twins of those React keeps in one file under the same title, in the same
+ * order, so the two are read side by side, and they share this file's fixtures.
+ */
 import {
   createArraySource,
   createCollection,
@@ -82,7 +87,9 @@ export const SuggestionsOpen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = queryDeep(canvasElement);
     await userEvent.click(findEntry(canvas));
-    await expect(findEntry(canvas)).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() =>
+      expect(findEntry(canvas)).toHaveAttribute("aria-expanded", "true"),
+    );
   },
 };
 

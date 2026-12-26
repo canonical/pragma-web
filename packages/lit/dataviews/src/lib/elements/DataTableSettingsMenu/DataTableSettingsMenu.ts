@@ -150,7 +150,8 @@ export default class DataTableSettingsMenu
   /**
    * The menu's entries: why nothing can change yet, above; each column's
    * changes, worded around its heading; then the reset. Before scripts run
-   * each carries the address it leads to, where there is one.
+   * each carries the address it leads to, where there is one. None gives
+   * words: a heading need not be text, so no typed letter finds an item.
    */
   private listEntries(): readonly MenuEntry[] {
     const { value } = this.table;

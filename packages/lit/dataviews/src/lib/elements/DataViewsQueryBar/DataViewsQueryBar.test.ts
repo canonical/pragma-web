@@ -10,6 +10,7 @@ import {
   createStoryProvider,
   drawPage,
   flushUpdates,
+  resetForm,
 } from "../../../../testing/index.js";
 import "../DataViews/index.js";
 import "./index.js";
@@ -180,5 +181,21 @@ describe("ds-data-views-query-bar", () => {
     expect(() =>
       draw(createStoryProvider(), { quickFilters: ["nope"] }),
     ).toThrow("nope");
+  });
+
+  it("clears every filter as the form in its sheet is reset", async () => {
+    const provider = createStoryProvider({ query: "status=failed" });
+    const { page, root } = draw(provider);
+    root.querySelector<HTMLElement>(".summary")?.click();
+    flushUpdates(page);
+    const form = root.querySelector<HTMLFormElement>("#sheet-filters");
+    if (form === null) throw new Error("expected the sheet's form");
+    expect(form.querySelector(":checked")).not.toBeNull();
+
+    await resetForm(form, "a press");
+
+    expect(provider.store.query.state.get().slice.filter).toEqual([]);
+    expect(form.querySelector('input[type="checkbox"]:checked')).toBeNull();
+    expect(root.querySelector("dialog")?.open).toBe(true);
   });
 });

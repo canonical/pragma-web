@@ -53,6 +53,48 @@ describe("keepEntered", () => {
     page.remove();
   });
 
+  it("keeps nothing of a half-typed date, which reads as emptied and is not", () => {
+    const page = attachMarkup(`<input type="date" value="2026-03-01" />`);
+    const date = page.querySelector("input");
+    if (date === null) throw new Error("expected the date");
+    date.value = "";
+    expect(keepEntered(page)).toBeDefined();
+
+    Object.defineProperty(date, "validity", { value: { badInput: true } });
+
+    expect(keepEntered(page)).toBeUndefined();
+    page.remove();
+  });
+
+  it("tells which controls the reader had left, the one they are in last", () => {
+    const page = attachMarkup(FORM);
+    const [text, box] = page.querySelectorAll("input");
+    const select = page.querySelector("select");
+    if (text === undefined || box === undefined || select === null) {
+      throw new Error("expected the form's controls");
+    }
+    text.value = "birch";
+    text.focus();
+    box.checked = true;
+    select.value = "10";
+    const told = vi.fn();
+    page.addEventListener("change", ({ target }) => told("change", target));
+
+    const giveBack = keepEntered(page, (control) => told("left", control));
+    // Where the focus went since says nothing of who typed where.
+    box.focus();
+    giveBack?.();
+
+    expect(told.mock.calls).toEqual([
+      ["change", box],
+      ["left", box],
+      ["change", select],
+      ["left", select],
+      ["change", text],
+    ]);
+    page.remove();
+  });
+
   it("leaves a control that left the page alone", () => {
     const page = attachMarkup(FORM);
     const text = page.querySelector("input");

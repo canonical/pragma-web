@@ -37,10 +37,13 @@ describe("readMarkup", () => {
     );
   });
 
-  it("leaves out whether a disclosure is open, which its reader decides", () => {
-    expect(
-      readMarkup(parse("<details open><summary>More</summary></details>")),
-    ).toBe(readMarkup(parse("<details><summary>More</summary></details>")));
+  it.each([
+    "<details><summary>More</summary></details>",
+    "<dialog>More</dialog>",
+  ])("leaves out whether %s is open, which its reader decides", (markup) => {
+    expect(readMarkup(parse(markup.replace(">", " open>")))).toBe(
+      readMarkup(parse(markup)),
+    );
   });
 
   it("reads through a shadow root, and tells two pages apart by one attribute", () => {

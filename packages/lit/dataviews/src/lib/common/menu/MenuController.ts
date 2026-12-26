@@ -1,4 +1,6 @@
 import type { ReactiveController, ReactiveElement } from "lit";
+import createMenuNavigation from "./createMenuNavigation.js";
+import type { MenuEntry } from "./types.js";
 
 /** Where focus goes as a menu opens. */
 type FocusIntent = "first" | "last";
@@ -16,6 +18,8 @@ export default class MenuController implements ReactiveController {
   /** Where the next menu to open puts the focus. */
   intent: FocusIntent = "first";
   private waiting = false;
+  /** Its letters are the open menu's: another menu starts with none. */
+  private readonly navigation = createMenuNavigation();
 
   constructor(private readonly host: ReactiveElement) {
     host.addController(this);
@@ -26,6 +30,7 @@ export default class MenuController implements ReactiveController {
     this.open = open;
     this.active = active;
     this.intent = "first";
+    this.navigation.forget();
     this.host.requestUpdate();
   }
 
@@ -36,6 +41,19 @@ export default class MenuController implements ReactiveController {
       this.waiting = true;
       this.host.requestUpdate();
     }
+  }
+
+  /** A letter was typed in the open menu: the item it finds is the tab stop. */
+  typeLetter(letter: string, entries: readonly MenuEntry[]): void {
+    this.moveTo(this.navigation.type(letter, entries, this.active));
+  }
+
+  /** Page Up or Page Down was pressed in the open menu: ten entries on. */
+  jump(
+    key: Parameters<typeof this.navigation.jump>[0],
+    entries: readonly MenuEntry[],
+  ): void {
+    this.moveTo(this.navigation.jump(key, entries, this.active));
   }
 
   /** Focus goes to the item that is the tab stop, once it is drawn as one. */
@@ -69,7 +87,17 @@ export default class MenuController implements ReactiveController {
     this.host.requestUpdate();
   }
 
+  private moveTo(key: string | undefined): void {
+    if (key !== undefined) {
+      this.activate(key);
+    }
+  }
+
   hostConnected(): void {}
+
+  hostDisconnected(): void {
+    this.navigation.forget();
+  }
 
   hostUpdated(): void {
     if (!this.waiting) {

@@ -36,6 +36,7 @@ import { property } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { RootValue } from "../../common/context/types.js";
 import FocusWatchController from "../../common/controllers/FocusWatchController.js";
+import FormResetController from "../../common/controllers/FormResetController.js";
 import followDestinations from "../../common/controllers/followDestinations.js";
 import MachineController from "../../common/controllers/MachineController.js";
 import RootedElement from "../../common/elements/RootedElement.js";
@@ -69,6 +70,8 @@ import {
 import renderAnnouncer from "../../common/templates/renderAnnouncer.js";
 import DataViewsValueController from "../../controllers/DataViewsValueController.js";
 import ChipLayoutController from "./common/ChipLayoutController.js";
+import clearQuickFilters from "./common/clearQuickFilters.js";
+import focusFirstControl from "./common/focusFirstControl.js";
 import lockPageScroll from "./common/lockPageScroll.js";
 import NarrowController from "./common/NarrowController.js";
 import placeUnderFocus, { supportsAnchors } from "./common/placeUnderFocus.js";
@@ -200,6 +203,8 @@ export default class DataViewsQueryBar
   private typed: string | undefined;
   /** Whether a drawing starts with the focus in the filters' disclosure. */
   private wasInDisclosure = false;
+  /** The quick filter's panel whose submit has the focus as a drawing starts. */
+  private panelOfSubmit: HTMLElement | undefined;
   private releaseScroll: (() => void) | undefined;
   private stopSheetVoice: (() => void) | undefined;
   private fieldObserver: ResizeObserver | undefined;
@@ -305,6 +310,13 @@ export default class DataViewsQueryBar
         leave: () => this.quick.machine?.leave(),
       },
       { atOnce: true },
+    );
+    // A panel's own form, over an address, holds its field alone; one of the
+    // application's around the bar holds every panel.
+    new FormResetController(
+      this,
+      (form) => this.isInQuickFilters(form) || form === this.closest("form"),
+      (form) => this.clearPanels(form),
     );
     new FocusWatchController(this, () => this.dialog, {
       arrive: (id) => this.sheet.machine?.arrive(id),
@@ -474,8 +486,12 @@ export default class DataViewsQueryBar
   }
 
   protected override update(changed: PropertyValues): void {
-    this.wasInDisclosure =
-      this.shadowRoot?.activeElement?.closest("details.filters") != null;
+    const active = this.shadowRoot?.activeElement;
+    this.wasInDisclosure = active?.closest("details.filters") != null;
+    this.panelOfSubmit =
+      active
+        ?.closest(".quick-filters .apply")
+        ?.closest<HTMLElement>(".ds.filter-button-panel") ?? undefined;
     super.update(changed);
   }
 
@@ -499,11 +515,27 @@ export default class DataViewsQueryBar
       this.showSuggestions(bar.state.get());
       this.measureField();
     }
+    if (
+      this.panelOfSubmit !== undefined &&
+      this.shadowRoot?.activeElement === null
+    ) {
+      // The submit goes once scripts run: a reader on it goes on where the
+      // panel takes the focus as it opens, before the base class would put
+      // them on the panel, the nearest control around it.
+      focusFirstControl(this.panelOfSubmit);
+    }
     super.updated(changed);
     if (this.wasInDisclosure && this.shadowRoot?.activeElement === null) {
       // The disclosure goes once scripts run, and its fields have no match in
       // the bar: a reader in one of them goes on in the bar's entry.
       this.entry?.focus();
+    }
+  }
+
+  /** What is typed in a quick filter applies as its reader leaves the field. */
+  protected override applyLeft(control: Element): void {
+    if (this.isInQuickFilters(control)) {
+      this.quick.machine?.leave();
     }
   }
 
@@ -771,6 +803,30 @@ export default class DataViewsQueryBar
   private isInQuickFilters(element: EventTarget | null): boolean {
     return (
       element instanceof Node && this.quickPart?.contains(element) === true
+    );
+  }
+
+  /**
+   * Clear the quick filters whose panels a form holds. Those shown as words
+   * are buttons, which the reset of a form leaves alone.
+   */
+  private clearPanels(form: HTMLFormElement): void {
+    const query = this.scope?.provider.store.query;
+    const quick = this.quick.machine;
+    if (query === undefined || quick === undefined) return;
+    const panel = this.isInQuickFilters(form)
+      ? form.closest<HTMLElement>("[data-control]")
+      : null;
+    clearQuickFilters(
+      query,
+      quick,
+      quick.state
+        .get()
+        .filters.filter(
+          (filter) =>
+            filter.arrangement === "button" &&
+            (panel === null || filter.panelId === panel.dataset.control),
+        ),
     );
   }
 

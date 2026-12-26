@@ -33,5 +33,6 @@ export { default as renderOnServer } from "./renderOnServer.js";
 export type { PageSetup } from "./renderPage.js";
 export { default as renderPage } from "./renderPage.js";
 export { default as renderPrototypesPage } from "./renderPrototypesPage.js";
+export { default as resetForm, RESETS } from "./resetForm.js";
 export { default as settlePage } from "./settlePage.js";
 export { default as spellFlatMarkup } from "./spellFlatMarkup.js";

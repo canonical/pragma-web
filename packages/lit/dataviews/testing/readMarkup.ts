@@ -6,11 +6,13 @@ const FIXED_VALUES = ["hidden", "checkbox", "radio", "submit", "button"];
 
 /**
  * Whether an attribute only starts what the element then holds itself: a
- * box's check, an option's choice, the text of a field, and a disclosure a
- * reader may have opened before scripts ran.
+ * box's check, an option's choice, the text of a field, and a disclosure or a
+ * dialog a reader may have opened before scripts ran.
  */
 const isHeldByProperty = (element: Element, name: string): boolean =>
-  (element instanceof HTMLDetailsElement && name === "open") ||
+  ((element instanceof HTMLDetailsElement ||
+    element instanceof HTMLDialogElement) &&
+    name === "open") ||
   (element instanceof HTMLInputElement &&
     (name === "checked" ||
       (name === "value" && !FIXED_VALUES.includes(element.type)))) ||

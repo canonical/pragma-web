@@ -12,7 +12,7 @@ import renderFilterOptionsGrid from "./renderFilterOptionsGrid.js";
 /** What the block is: a function has no docs data of its own to read. */
 const INTRODUCTION = `A grid of filters, one per line: each filter's name in a fixed column on the left, its words beside it, so the words of every filter start on one edge. In a narrow container each name stacks above its words.
 
-Private: \`ds-data-views-query-bar\` draws it from the template function \`renderFilterOptionsGrid\`, and no entry of the package exports it. It takes one argument, below.`;
+Private: the template function \`renderFilterOptionsGrid\` draws it, for its stories and tests alone, and no entry of the package exports it. It takes one argument, below.`;
 
 /** The grid's one argument, with no control: its host gives it. */
 const OPTIONS = {

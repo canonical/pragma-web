@@ -19,9 +19,16 @@ export default class RootedElement extends ServerDrawnElement {
   private releases: readonly (() => void)[] = [];
   /** Gives up the wait for the page's take-over, while the part waits. */
   private stopWaiting: (() => void) | undefined;
-  /** What has the focus as a drawing starts, which may move or replace it. */
+  /**
+   * What has the focus as a drawing starts, which may move or replace it: the
+   * element, its control's id, and the shadow root's own child that holds it.
+   */
   private focused:
-    | { readonly element: HTMLElement; readonly control: string | undefined }
+    | {
+        readonly element: HTMLElement;
+        readonly control: string | undefined;
+        readonly holder: Element | undefined;
+      }
     | undefined;
 
   /** What the part draws from: the nearest root's value; undefined in none. */
@@ -74,6 +81,9 @@ export default class RootedElement extends ServerDrawnElement {
             element: active,
             control:
               active.closest<HTMLElement>("[data-control]")?.dataset.control,
+            holder: [...this.renderRoot.children].find((child) =>
+              child.contains(active),
+            ),
           }
         : undefined;
     super.update(changed);
@@ -92,10 +102,12 @@ export default class RootedElement extends ServerDrawnElement {
   /**
    * Give the focus back where a drawing took it: an element moved among its
    * siblings loses it, and so does one drawn again as another element, as a
-   * link that becomes a button is. That one is found by its control's id.
+   * link that becomes a button is. That one is found by its control's id, in
+   * what held the first while that stands: a dialog beside the inner root has
+   * controls of the same ids.
    */
   private keepFocus(): void {
-    const { focused, innerRoot } = this;
+    const { focused } = this;
     this.focused = undefined;
     const active = this.ownerDocument.activeElement;
     const isLost =
@@ -108,8 +120,12 @@ export default class RootedElement extends ServerDrawnElement {
     }
     if (focused.element.isConnected) {
       focused.element.focus();
-    } else if (focused.control !== undefined && innerRoot !== null) {
-      moveFocus(innerRoot, { kind: "control", id: focused.control });
+      return;
+    }
+    const part =
+      focused.holder?.isConnected === true ? focused.holder : this.innerRoot;
+    if (focused.control !== undefined && part !== null) {
+      moveFocus(part, { kind: "control", id: focused.control });
     }
   }
 

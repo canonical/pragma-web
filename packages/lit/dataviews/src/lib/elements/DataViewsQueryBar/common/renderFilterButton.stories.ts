@@ -1,3 +1,9 @@
+/*
+ * Past the size a file usually keeps: the stories of the filter button are the
+ * twins of those React keeps in one file under the same title, in the same
+ * order, so the two are read side by side, and they share this file's options
+ * and the code shown for them.
+ */
 import type { ArgTypes, Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, type TemplateResult } from "lit";
 import { expect, userEvent, waitFor, within } from "storybook/test";
