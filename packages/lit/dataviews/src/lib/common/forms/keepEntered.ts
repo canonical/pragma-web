@@ -38,6 +38,10 @@ const readEntered = (control: Control): (() => void) | undefined => {
       };
 };
 
+/** Whether a control has the focus of the tree it is drawn in. */
+const isFocused = (control: Control): boolean =>
+  (control.getRootNode() as Document | ShadowRoot).activeElement === control;
+
 /**
  * Keep what a reader entered in a server's form before scripts ran: a first
  * drawing writes each control's applied value over it. Every control that
@@ -45,32 +49,44 @@ const readEntered = (control: Control): (() => void) | undefined => {
  * that holds a part of a value has nothing to give, and shows what applies.
  *
  * @param root - What holds the controls: one shadow root, and none inside it.
+ * @param onLeft - Told of each control given its entry back that the reader
+ * had left, since no `focusout` tells of it: after its `change`, and before
+ * the next control's `input`.
  * @returns What gives each control still on the page its entry back and
- * tells of it as the browser tells of an edit, with `input` and `change`;
- * undefined where the reader entered nothing.
+ * tells of it as the browser tells of an edit, with `input` and `change`, the
+ * one the reader is in last; undefined where the reader entered nothing.
  * @note Impure: reads the controls now; the answer writes them and
  * dispatches events.
  */
 export default function keepEntered(
   root: ParentNode | null,
+  onLeft?: (control: Element) => void,
 ): (() => void) | undefined {
   const entered = [
     ...(root?.querySelectorAll<Control>("input, select, textarea") ?? []),
-  ].flatMap((control) => {
-    const restore = readEntered(control);
-    return restore === undefined ? [] : [{ control, restore }];
-  });
+  ]
+    .flatMap((control) => {
+      const restore = readEntered(control);
+      // Read now: a drawing may hand the focus back to a control that was left.
+      return restore === undefined
+        ? []
+        : [{ control, restore, isLeft: !isFocused(control) }];
+    })
+    .sort((one, other) => Number(other.isLeft) - Number(one.isLeft));
   if (entered.length === 0) {
     return undefined;
   }
   return () => {
-    for (const { control, restore } of entered) {
+    for (const { control, restore, isLeft } of entered) {
       if (control.isConnected) {
         restore();
         control.dispatchEvent(
           new Event("input", { bubbles: true, composed: true }),
         );
         control.dispatchEvent(new Event("change", { bubbles: true }));
+        if (isLeft) {
+          onLeft?.(control);
+        }
       }
     }
   };

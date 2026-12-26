@@ -516,6 +516,13 @@ export default class DataViewsQueryBar
     }
   }
 
+  /** What is typed in a quick filter applies as its reader leaves the field. */
+  protected override applyLeft(control: Element): void {
+    if (this.isInQuickFilters(control)) {
+      this.quick.machine?.leave();
+    }
+  }
+
   /** Whether the navigation spells addresses, as links and GET forms need. */
   private get isLinked(): boolean {
     const provider = this.scope?.provider;
