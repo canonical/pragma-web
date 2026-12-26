@@ -195,4 +195,36 @@ describe("scripts take over an open quick filter", () => {
       page.readAnnouncements().filter((said) => said === reason),
     ).toHaveLength(1);
   });
+
+  it.each([
+    { field: "memory", first: "[name=memory__gte]" },
+    { field: "hostname", first: "[name=hostname__is]" },
+    { field: "owner", first: "input:checked" },
+    { field: "pool", first: "[role=searchbox]" },
+  ])(
+    "hands the focus on the submit of $field, which goes, to the panel's first control",
+    async ({ field, first }) => {
+      const { root, reach, takeOver } = await openPanel(field);
+      const submit = reach(".apply");
+      submit.focus();
+      expect(root.activeElement).toBe(submit);
+
+      await takeOver();
+
+      expect(submit.isConnected).toBe(false);
+      expect(root.activeElement).toBe(reach(first));
+    },
+  );
+
+  it("applies a text left for the submit, and hands the focus back to it", async () => {
+    const { root, field, reach, takeOver, readAddress } =
+      await openPanel("hostname");
+    field("hostname__is").value = "alder.example.com";
+    reach(".apply").focus();
+
+    await takeOver();
+
+    expect(readAddress()).toEqual({ hostname__is: "alder.example.com" });
+    expect(root.activeElement).toBe(field("hostname__is"));
+  });
 });

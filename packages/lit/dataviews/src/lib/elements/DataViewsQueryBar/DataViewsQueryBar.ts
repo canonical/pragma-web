@@ -71,6 +71,7 @@ import renderAnnouncer from "../../common/templates/renderAnnouncer.js";
 import DataViewsValueController from "../../controllers/DataViewsValueController.js";
 import ChipLayoutController from "./common/ChipLayoutController.js";
 import clearQuickFilters from "./common/clearQuickFilters.js";
+import focusFirstControl from "./common/focusFirstControl.js";
 import lockPageScroll from "./common/lockPageScroll.js";
 import NarrowController from "./common/NarrowController.js";
 import placeUnderFocus, { supportsAnchors } from "./common/placeUnderFocus.js";
@@ -202,6 +203,8 @@ export default class DataViewsQueryBar
   private typed: string | undefined;
   /** Whether a drawing starts with the focus in the filters' disclosure. */
   private wasInDisclosure = false;
+  /** The quick filter's panel whose submit has the focus as a drawing starts. */
+  private panelOfSubmit: HTMLElement | undefined;
   private releaseScroll: (() => void) | undefined;
   private stopSheetVoice: (() => void) | undefined;
   private fieldObserver: ResizeObserver | undefined;
@@ -483,8 +486,12 @@ export default class DataViewsQueryBar
   }
 
   protected override update(changed: PropertyValues): void {
-    this.wasInDisclosure =
-      this.shadowRoot?.activeElement?.closest("details.filters") != null;
+    const active = this.shadowRoot?.activeElement;
+    this.wasInDisclosure = active?.closest("details.filters") != null;
+    this.panelOfSubmit =
+      active
+        ?.closest(".quick-filters .apply")
+        ?.closest<HTMLElement>(".ds.filter-button-panel") ?? undefined;
     super.update(changed);
   }
 
@@ -507,6 +514,15 @@ export default class DataViewsQueryBar
       }
       this.showSuggestions(bar.state.get());
       this.measureField();
+    }
+    if (
+      this.panelOfSubmit !== undefined &&
+      this.shadowRoot?.activeElement === null
+    ) {
+      // The submit goes once scripts run: a reader on it goes on where the
+      // panel takes the focus as it opens, before the base class would put
+      // them on the panel, the nearest control around it.
+      focusFirstControl(this.panelOfSubmit);
     }
     super.updated(changed);
     if (this.wasInDisclosure && this.shadowRoot?.activeElement === null) {
