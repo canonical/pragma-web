@@ -34,8 +34,8 @@
     "@canonical/svelte-ds-global-form": "^0.54.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@canonical/biome-config": "^0.51.0",
+    "@biomejs/biome": "2.6.12",
+    "@canonical/biome-config": "^0.53.0",
     "@canonical/storybook-config": "^0.54.0",
     "@storybook/sveltekit": "^11.0.7",
     "@sveltejs/adapter-node": "5.5.8",

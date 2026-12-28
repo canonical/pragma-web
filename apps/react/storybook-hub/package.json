@@ -33,8 +33,8 @@
     "@canonical/styles-debug": "^0.54.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@canonical/biome-config": "^0.51.0",
+    "@biomejs/biome": "2.6.12",
+    "@canonical/biome-config": "^0.53.0",
     "@canonical/typescript-config-react": "^0.54.0",
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",

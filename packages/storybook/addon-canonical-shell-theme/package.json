@@ -59,8 +59,8 @@
     "check:webarchitect": "webarchitect library"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@canonical/biome-config": "^0.51.0",
+    "@biomejs/biome": "2.6.12",
+    "@canonical/biome-config": "^0.53.0",
     "@canonical/design-tokens": "^0.51.0",
     "@canonical/typescript-config": "^0.51.0",
     "@canonical/webarchitect": "^0.51.0",

@@ -122,9 +122,9 @@
     "check:anatomy": "node check-anatomy.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.12",
     "@canonical/anatomy-dsl": "^0.51.0",
-    "@canonical/biome-config": "^0.51.0",
+    "@canonical/biome-config": "^0.53.0",
     "@canonical/storybook-config": "^0.54.0",
     "@canonical/styles": "^0.54.0",
     "@canonical/typescript-config-lit": "^0.54.0",
