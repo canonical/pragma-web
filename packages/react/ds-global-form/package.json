@@ -58,8 +58,8 @@
     "react-hook-form": "^7.71.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@canonical/biome-config": "^0.51.0",
+    "@biomejs/biome": "2.6.12",
+    "@canonical/biome-config": "^0.53.0",
     "@canonical/design-tokens": "^0.51.0",
     "@canonical/storybook-addon-form-state": "^0.54.0",
     "@canonical/storybook-addon-msw": "^0.54.0",
