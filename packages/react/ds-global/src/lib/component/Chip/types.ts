@@ -21,9 +21,12 @@ type OwnProps = {
   badge?: ReactNode;
 
   /**
-   * Criticality modifier for status indication.
+   * Severity modifier, for a condition.
+   * - "information": Informative
+   * - "warning": Cautionary
+   * - "error": Negative
    */
-  criticality?: ModifierFamily<"criticality">;
+  severity?: ModifierFamily<"severity">;
 };
 
 /**

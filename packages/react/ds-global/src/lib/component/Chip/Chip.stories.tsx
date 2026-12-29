@@ -15,13 +15,13 @@ const pickSharedArgs = ({
   lead,
   icon,
   badge,
-  criticality,
-}: Pick<ChipProps, "value" | "lead" | "icon" | "badge" | "criticality">) => ({
+  severity,
+}: Pick<ChipProps, "value" | "lead" | "icon" | "badge" | "severity">) => ({
   value,
   lead,
   icon,
   badge,
-  criticality,
+  severity,
 });
 
 const meta = {
@@ -32,8 +32,8 @@ const meta = {
     onClick: fn(),
   },
   argTypes: {
-    criticality: {
-      options: [undefined, ...MODIFIER_FAMILIES.criticality],
+    severity: {
+      options: [undefined, ...MODIFIER_FAMILIES.severity],
       control: { type: "radio" },
     },
     icon: {
@@ -51,7 +51,7 @@ const meta = {
     dismissProps: {
       control: false,
       description:
-        "Props forwarded to the dismiss button, for example `{ disabled: true }` or a custom `aria-label`. By default the button is named after the chip's text: \"Dismiss Owner: Bob\".",
+        'Props forwarded to the dismiss button, for example `{ disabled: true }` or a custom `aria-label`. By default the button is named after the chip\'s text: "Dismiss Owner: Bob".',
     },
   },
 } satisfies Meta<typeof Component>;
@@ -133,11 +133,11 @@ export const WithBadge: Story = {
 };
 
 /**
- * Criticality modifiers reflect the status of the chip's subject. The first
+ * Severity modifiers reflect a condition of the chip's subject. The first
  * row shows the action chips at full strength; the second row shows the same
- * chips **disabled**, each criticality in its disabled tint.
+ * chips **disabled**, each severity in its disabled tint.
  */
-export const Criticality: Story = {
+export const Severity: Story = {
   parameters: { controls: { disable: true } },
   render: (args) => (
     <div
@@ -154,13 +154,13 @@ export const Criticality: Story = {
           value="neutral"
           onClick={args.onClick ?? fn()}
         />
-        {MODIFIER_FAMILIES.criticality.map((criticality) => (
+        {MODIFIER_FAMILIES.severity.map((severity) => (
           <Component
             {...pickSharedArgs(args)}
-            key={criticality}
+            key={severity}
             lead="Status"
-            value={criticality}
-            criticality={criticality}
+            value={severity}
+            severity={severity}
             onClick={args.onClick ?? fn()}
           />
         ))}
@@ -173,14 +173,14 @@ export const Criticality: Story = {
           value="neutral"
           onClick={args.onClick ?? fn()}
         />
-        {MODIFIER_FAMILIES.criticality.map((criticality) => (
+        {MODIFIER_FAMILIES.severity.map((severity) => (
           <Component
             {...pickSharedArgs(args)}
-            key={criticality}
+            key={severity}
             disabled
             lead="Status"
-            value={criticality}
-            criticality={criticality}
+            value={severity}
+            severity={severity}
             onClick={args.onClick ?? fn()}
           />
         ))}

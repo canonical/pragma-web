@@ -36,7 +36,7 @@ const Chip = ({
   lead,
   icon,
   badge,
-  criticality,
+  severity,
   className,
   onDismiss,
   dismissProps,
@@ -88,7 +88,7 @@ const Chip = ({
         type="button"
         title={text}
         {...rest}
-        className={[componentCssClassName, criticality, className]
+        className={[componentCssClassName, severity, className]
           .filter(Boolean)
           .join(" ")}
       >
@@ -101,7 +101,7 @@ const Chip = ({
     <span
       title={text}
       {...rest}
-      className={[componentCssClassName, criticality, className]
+      className={[componentCssClassName, severity, className]
         .filter(Boolean)
         .join(" ")}
     >
