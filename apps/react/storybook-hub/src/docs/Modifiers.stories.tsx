@@ -1,6 +1,7 @@
 import { MODIFIER_FAMILIES } from "@canonical/ds-types";
-import { Badge, Button, Label } from "@canonical/react-ds-global";
+import { Badge, Button, Chip, Label } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 
 const meta = {
   title: "Docs/Modifiers/Examples",
@@ -44,6 +45,23 @@ export const LifecycleOnLabel: Story = {
         <Label key={value} lifecycle={value}>
           {value}
         </Label>
+      ))}
+    </div>
+  ),
+};
+
+export const ReleaseOnChip: Story = {
+  name: "Release",
+  render: () => (
+    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+      {MODIFIER_FAMILIES.release.map((value) => (
+        <Chip
+          key={value}
+          lead="Stage"
+          value={value}
+          release={value}
+          onClick={fn()}
+        />
       ))}
     </div>
   ),
