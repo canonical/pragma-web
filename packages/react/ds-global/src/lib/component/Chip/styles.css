@@ -3,20 +3,20 @@
 @layer ds.components.global {
   .ds.chip {
     /* Component tokens — sourced from @canonical/design-tokens. Declared on the
-       chip, not on :root, so the criticality modifier set on the same element
-       re-points them. */
+       chip, not on :root, so a severity or release modifier set on the same
+       element re-points them. */
     --chip-color-background: var(
       --modifier-color-foreground-secondary,
       var(--color-foreground-secondary)
     );
     --chip-color-border: var(--modifier-color-border, var(--color-border));
     --chip-color-text: var(
-      --modifier-color-text-onForegroundSecondary,
-      var(--color-text-onForegroundSecondary)
+      --modifier-color-text-on-foreground-secondary,
+      var(--color-text-on-foreground-secondary)
     );
     --chip-color-icon: var(
       --modifier-color-icon-on-foreground-secondary,
-      var(--color-icon-onForegroundSecondary)
+      var(--color-icon-on-foreground-secondary)
     );
 
     --chip-border-width: var(--dimension-stroke-thickness-medium);
@@ -95,12 +95,12 @@
        state disables the whole chip. */
     &:disabled,
     &:has(> .chip-dismiss:disabled) {
-      /* Every part reads its role's modifier
-         channel, like the button, which the criticality shim re-points at the AUTHORED
-         per-criticality disabled tokens, and the neutral fallback is the
+      /* Every part reads its role's modifier channel, like the button, which
+         the states shim re-points at the AUTHORED disabled tokens of each
+         severity and release modifier, and the neutral fallback is the
          authored neutral token. The states layer's derived mixes are not read:
          they interpolate the hue toward the background's authored hue 0
-         (CSS Color 4 keeps a manually specified hue, turning a green success
+         (CSS Color 4 keeps a manually specified hue, turning a green
          surface orange), and in dark mode they land barely above the page,
          while the authored family pairs surface, border and on-surface
          text/icon by design in both themes. */
@@ -113,12 +113,12 @@
         var(--color-border-disabled)
       );
       --chip-color-text: var(
-        --modifier-color-text-onForegroundSecondary-disabled,
-        var(--color-text-onForegroundSecondary-disabled)
+        --modifier-color-text-on-foreground-secondary-disabled,
+        var(--color-text-on-foreground-secondary-disabled)
       );
       --chip-color-icon: var(
         --modifier-color-icon-on-foreground-secondary-disabled,
-        var(--color-icon-onForegroundSecondary-disabled)
+        var(--color-icon-on-foreground-secondary-disabled)
       );
 
       cursor: not-allowed;
@@ -161,7 +161,7 @@
     --icon-size: var(--chip-dismiss-icon-size);
 
     /* The radius, icon colour and transition are the enclosing chip's tokens,
-       so the control follows the chip's criticality and disabled state. */
+       so the control follows the chip's modifiers and disabled state. */
 
     display: inline-flex;
     align-items: center;
