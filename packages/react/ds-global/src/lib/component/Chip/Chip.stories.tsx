@@ -16,12 +16,17 @@ const pickSharedArgs = ({
   icon,
   badge,
   severity,
-}: Pick<ChipProps, "value" | "lead" | "icon" | "badge" | "severity">) => ({
+  release,
+}: Pick<
+  ChipProps,
+  "value" | "lead" | "icon" | "badge" | "severity" | "release"
+>) => ({
   value,
   lead,
   icon,
   badge,
   severity,
+  release,
 });
 
 const meta = {
@@ -34,6 +39,10 @@ const meta = {
   argTypes: {
     severity: {
       options: [undefined, ...MODIFIER_FAMILIES.severity],
+      control: { type: "radio" },
+    },
+    release: {
+      options: [undefined, ...MODIFIER_FAMILIES.release],
       control: { type: "radio" },
     },
     icon: {
@@ -181,6 +190,50 @@ export const Severity: Story = {
             lead="Status"
             value={severity}
             severity={severity}
+            onClick={args.onClick ?? fn()}
+          />
+        ))}
+      </div>
+    </div>
+  ),
+};
+
+/**
+ * Release modifiers indicate the maturity stage of the chip's subject. The
+ * first row shows the action chips at full strength; the second row shows the
+ * same chips **disabled**.
+ */
+export const Release: Story = {
+  parameters: { controls: { disable: true } },
+  render: (args) => (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--dimension-100)",
+      }}
+    >
+      <div style={{ display: "flex", gap: "var(--dimension-050)" }}>
+        {MODIFIER_FAMILIES.release.map((release) => (
+          <Component
+            {...pickSharedArgs(args)}
+            key={release}
+            lead="Stage"
+            value={release}
+            release={release}
+            onClick={args.onClick ?? fn()}
+          />
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: "var(--dimension-050)" }}>
+        {MODIFIER_FAMILIES.release.map((release) => (
+          <Component
+            {...pickSharedArgs(args)}
+            key={release}
+            disabled
+            lead="Stage"
+            value={release}
+            release={release}
             onClick={args.onClick ?? fn()}
           />
         ))}

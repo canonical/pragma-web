@@ -27,6 +27,15 @@ type OwnProps = {
    * - "error": Negative
    */
   severity?: ModifierFamily<"severity">;
+
+  /**
+   * Release stage modifier.
+   * - "experimental": Early exploration
+   * - "alpha": Functionally incomplete
+   * - "beta": Feature-complete, not hardened
+   * - "stable": Production-ready
+   */
+  release?: ModifierFamily<"release">;
 };
 
 /**
