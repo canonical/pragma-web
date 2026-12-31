@@ -41,6 +41,9 @@
     align-items: center;
     gap: var(--chip-gap);
     box-sizing: border-box;
+    /* As a flex item, the chip would not shrink below its text width, so the
+       value's ellipsis would never show in a flex row. */
+    min-inline-size: 0;
     max-inline-size: 100%;
     margin: 0;
     padding-block: var(--chip-padding-block);
