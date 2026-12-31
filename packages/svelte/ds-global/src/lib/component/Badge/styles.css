@@ -20,6 +20,9 @@
 
   :is(.disabled, :disabled, [aria-disabled="true"]) .ds.badge {
     --badge-color-text: var(--color-text-onForegroundPrimary-disabled);
-    background-color: var(--modifier-color-foreground-primary-disabled);
+    background-color: var(
+      --modifier-color-foreground-primary-disabled,
+      var(--color-foreground-primary-disabled)
+    );
   }
 }

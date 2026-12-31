@@ -41,16 +41,24 @@
 @layer ds.modifiers {
   /* Primary — filled: the primary foreground fills the background, no border,
      and the label reads as contrast on the fill. The surface state variants
-     point at the primary-foreground state deltas from states.css. */
+     read the states shim's channels, which only a modifier class sets, and
+     fall back to the neutral state tokens. */
   .primary {
     --modifier-surface: var(
       --modifier-color-foreground-primary,
       var(--color-foreground-primary)
     );
-    --modifier-surface-hover: var(--modifier-color-foreground-primary-hover);
-    --modifier-surface-active: var(--modifier-color-foreground-primary-active);
+    --modifier-surface-hover: var(
+      --modifier-color-foreground-primary-hover,
+      var(--color-foreground-primary-hover)
+    );
+    --modifier-surface-active: var(
+      --modifier-color-foreground-primary-active,
+      var(--color-foreground-primary-active)
+    );
     --modifier-surface-disabled: var(
-      --modifier-color-foreground-primary-disabled
+      --modifier-color-foreground-primary-disabled,
+      var(--color-foreground-primary-disabled)
     );
     --modifier-outline: 0;
     --modifier-color-text: var(--color-text-onForegroundPrimary);
@@ -76,10 +84,17 @@
       --modifier-color-foreground-ghost,
       var(--surface-color-foreground-ghost, var(--color-foreground-ghost))
     );
-    --modifier-surface-hover: var(--modifier-color-foreground-ghost-hover);
-    --modifier-surface-active: var(--modifier-color-foreground-ghost-active);
+    --modifier-surface-hover: var(
+      --modifier-color-foreground-ghost-hover,
+      var(--color-foreground-ghost-hover)
+    );
+    --modifier-surface-active: var(
+      --modifier-color-foreground-ghost-active,
+      var(--color-foreground-ghost-active)
+    );
     --modifier-surface-disabled: var(
-      --modifier-color-foreground-ghost-disabled
+      --modifier-color-foreground-ghost-disabled,
+      var(--color-foreground-ghost-disabled)
     );
     --modifier-outline: 1;
     /* `color/text/root` compiles to the bare `--color-text` var; re-point at a
@@ -95,10 +110,17 @@
       --modifier-color-foreground-ghost,
       var(--surface-color-foreground-ghost, var(--color-foreground-ghost))
     );
-    --modifier-surface-hover: var(--modifier-color-foreground-ghost-hover);
-    --modifier-surface-active: var(--modifier-color-foreground-ghost-active);
+    --modifier-surface-hover: var(
+      --modifier-color-foreground-ghost-hover,
+      var(--color-foreground-ghost-hover)
+    );
+    --modifier-surface-active: var(
+      --modifier-color-foreground-ghost-active,
+      var(--color-foreground-ghost-active)
+    );
     --modifier-surface-disabled: var(
-      --modifier-color-foreground-ghost-disabled
+      --modifier-color-foreground-ghost-disabled,
+      var(--color-foreground-ghost-disabled)
     );
     --modifier-outline: 0;
   }

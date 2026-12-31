@@ -15,9 +15,9 @@
  *
  * so a consumer reads the channel uniformly and the states compose with the
  * anticipation modifier (each anticipation class re-points the channel at its
- * own `-{anticipation}-{state}` tokens). Neutral defaults live on `:root`; the
- * anticipation classes override in the `ds.modifiers` layer, imported after the
- * generated modifiers so they win.
+ * own `-{anticipation}-{state}` tokens). Nothing is set on `:root`: with no
+ * modifier the channel is unset and each reader uses its own fallback. The
+ * shim is imported after the generated modifiers, so it wins where both set one.
  *
  * Remove once the generated modifiers expose state channels upstream.
  *
@@ -53,34 +53,6 @@
       var(--color-palette-white),
       oklch(12% 0 0)
     );
-  }
-
-  /* Neutral defaults — the plain (non-anticipation) state tokens. */
-  :root {
-    --modifier-color-foreground-primary-hover: var(
-      --color-foreground-primary-hover
-    );
-    --modifier-color-foreground-primary-active: var(
-      --color-foreground-primary-active
-    );
-    --modifier-color-foreground-primary-disabled: var(
-      --color-foreground-primary-disabled
-    );
-    --modifier-color-foreground-ghost-hover: var(
-      --color-foreground-ghost-hover
-    );
-    --modifier-color-foreground-ghost-active: var(
-      --color-foreground-ghost-active
-    );
-    --modifier-color-foreground-ghost-disabled: var(
-      --color-foreground-ghost-disabled
-    );
-    --modifier-color-text-disabled: var(--color-text-disabled);
-    --modifier-color-icon-disabled: var(--color-icon-disabled);
-    /* The disabled border tracks the highlighted ramp the enabled border uses
-       (it matches the disabled-text tone), not the much fainter plain
-       border-disabled ramp. */
-    --modifier-color-border-disabled: var(--color-border-highlighted-disabled);
   }
 
   .constructive {

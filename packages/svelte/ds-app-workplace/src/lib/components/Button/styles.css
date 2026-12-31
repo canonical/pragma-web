@@ -64,9 +64,12 @@
                            contrast tokens.
 
     Interaction states read the per-state surface/text/border channels supplied
-    by the states shim (`--modifier-surface-{hover,active,disabled}`,
+    by the importance and states shims
+    (`--modifier-surface-{hover,active,disabled}`,
     `--modifier-color-text-disabled`, `--modifier-color-border-disabled`), which
-    resolve to the explicit state tokens and recolour per anticipation.
+    resolve to the explicit state tokens and recolour per anticipation. Where no
+    importance or anticipation class sets a channel, the button falls back to
+    its own neutral state token.
   */
 
   .ds.button {
