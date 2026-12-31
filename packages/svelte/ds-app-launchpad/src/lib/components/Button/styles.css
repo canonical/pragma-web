@@ -51,14 +51,17 @@
 
   &:disabled,
   &[aria-disabled="true"] {
-    color: var(--modifier-color-text-disabled, var(--disabled--color-text));
+    color: var(--modifier-color-text-disabled, var(--color-text-disabled));
     background-color: var(
       --modifier-surface-disabled,
       var(--disabled--color-foreground-ghost)
     );
     border-color: color-mix(
       in srgb,
-      var(--modifier-color-border-disabled, var(--disabled--color-border))
+      var(
+          --modifier-color-border-disabled,
+          var(--color-border-highlighted-disabled)
+        )
         calc(var(--modifier-outline, 0) * 100%),
       transparent
     );
