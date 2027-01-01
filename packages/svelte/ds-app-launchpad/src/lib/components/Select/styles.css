@@ -13,7 +13,7 @@
   );
   --dimension-padding-inline-select-input: var(--dimension-100);
   --dimension-padding-block-select-input: var(
-    --density-padding-block,
+    --ds-input-padding-block,
     var(--dimension-050)
   );
   --color-border-select-input: var(
