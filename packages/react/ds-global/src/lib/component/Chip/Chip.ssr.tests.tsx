@@ -17,14 +17,17 @@ describe("Chip SSR", () => {
 
   it("renders a dismissible chip as a span holding its dismiss control", () => {
     const html = renderToString(
-      <Component value="Bob" criticality="warning" onDismiss={() => {}} />,
+      <Component value="Bob" severity="warning" onDismiss={() => {}} />,
     );
 
-    expect(html).toMatch(/^<span title="Bob" class="ds chip warning">/);
-    expect(html).toContain(
-      '<button type="button" aria-label="Dismiss Bob" class="ds chip-dismiss">',
+    expect(html).toBe(
+      '<span title="Bob" class="ds chip warning">' +
+        '<span class="value">Bob</span>' +
+        '<button type="button" aria-label="Dismiss Bob" class="ds chip-dismiss">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" class="ds icon" aria-hidden="true">' +
+        '<use href="/icons/close.svg#close"></use></svg>' +
+        "</button></span>",
     );
-    expect(html).toContain('<use href="/icons/close.svg#close"></use>');
   });
 
   it("renders the icon and badge slots in order", () => {

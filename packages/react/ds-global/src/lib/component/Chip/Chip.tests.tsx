@@ -287,19 +287,39 @@ describe("Chip component", () => {
   });
 
   describe("classes", () => {
-    it("orders the base, criticality and consumer classes", () => {
+    it("orders the base, severity, release and consumer classes", () => {
       render(
         <Component
           value="Running"
-          criticality="success"
+          severity="information"
+          release="beta"
           className="custom"
           onClick={vi.fn()}
         />,
       );
 
       expect(screen.getByRole("button").className).toBe(
-        "ds chip success custom",
+        "ds chip information beta custom",
       );
+    });
+  });
+
+  describe("action union", () => {
+    it("rejects a chip with both actions, with neither, or with stray dismissProps", () => {
+      const both = (
+        // @ts-expect-error - a chip cannot have both onClick and onDismiss
+        <Component value="Bob" onClick={vi.fn()} onDismiss={vi.fn()} />
+      );
+      const neither = (
+        // @ts-expect-error - a chip needs onClick or onDismiss; use a Tag for read-only metadata
+        <Component value="Bob" />
+      );
+      const strayDismissProps = (
+        // @ts-expect-error - dismissProps only exists on a dismissible chip
+        <Component value="Bob" onClick={vi.fn()} dismissProps={{}} />
+      );
+
+      expect([both, neither, strayDismissProps]).toHaveLength(3);
     });
   });
 
@@ -313,13 +333,21 @@ describe("Chip component", () => {
         value: "Bob",
         icon: "user",
         badge: <span>3</span>,
-        criticality: "success",
+        severity: "information",
+        release: "beta",
         ...action,
       } as ChipProps;
       render(<Component {...props} data-testid="chip" />);
       const chip = screen.getByTestId("chip");
 
-      for (const leaked of ["lead", "value", "icon", "badge", "criticality"]) {
+      for (const leaked of [
+        "lead",
+        "value",
+        "icon",
+        "badge",
+        "severity",
+        "release",
+      ]) {
         expect(chip).not.toHaveAttribute(leaked);
       }
     });
