@@ -77,13 +77,16 @@
     var(--typography-heading-6-font-family);
 }
 
+/* The inputs' own block padding channel. It does not re-declare the shared
+   --density-padding-block from @canonical/styles, so components that read the
+   shared channel get its values on a Launchpad page too. */
 @layer ds.modifiers {
   .dense {
-    --density-padding-block: 0;
+    --ds-input-padding-block: 0;
   }
 
   .comfortable {
-    --density-padding-block: var(--dimension-050);
+    --ds-input-padding-block: var(--dimension-050);
   }
 }
 

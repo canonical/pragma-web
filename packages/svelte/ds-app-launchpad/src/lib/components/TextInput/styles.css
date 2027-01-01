@@ -12,7 +12,7 @@
     var(--color-foreground-input)
   );
   --dimension-padding-block-input: var(
-    --density-padding-block,
+    --ds-input-padding-block,
     var(--dimension-050)
   );
   --color-border-input: var(--modifier-color-border, var(--color-border));
