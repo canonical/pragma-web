@@ -116,7 +116,10 @@ const CodeDiffViewer = (
                         key={`${diff.oldPath}-${line.type}-${oldLineNumber}-${newLineNumber}`}
                         newLineNumber={newLineNumber}
                         oldLineNumber={oldLineNumber}
-                        diffLineNumber={hunk.positions.diff.start + lineIndex}
+                        diffLineNumber={
+                          line.diffLineNumber ??
+                          hunk.positions.diff.start + lineIndex
+                        }
                         content={highlightedLines[hunkIndex][lineIndex]}
                         type={line.type}
                         onLineClick={onLineClick}

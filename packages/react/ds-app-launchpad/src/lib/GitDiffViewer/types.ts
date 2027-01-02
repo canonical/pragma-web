@@ -77,6 +77,12 @@ export type Hunk = {
   lines: {
     type: "add" | "remove" | "context";
     content: string;
+    /**
+     * Number of the line in the diff text, starting at 1.
+     *
+     * When it is not provided, the lines are assumed to follow each other from `positions.diff.start`.
+     */
+    diffLineNumber?: number;
   }[];
 };
 
