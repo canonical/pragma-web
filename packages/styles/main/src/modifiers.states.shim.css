@@ -21,10 +21,11 @@
  *
  * Remove once the generated modifiers expose state channels upstream.
  *
- * Layer: ds.modifiers. The files it extends are the anticipation, emphasis
- * and severity modifier families (`modifiers.anticipation.css`,
- * `modifiers.emphasis.css`, `modifiers.severity.css`), which open
- * `@layer ds.modifiers`, and this shim re-points the same
+ * Layer: ds.modifiers. The files it extends are the anticipation, emphasis,
+ * severity and release modifier families (`modifiers.anticipation.css`,
+ * `modifiers.emphasis.css`, `modifiers.severity.css`,
+ * `modifiers.release.css`), which open `@layer ds.modifiers`, and this shim
+ * re-points the same
  * modifier classes at more channels. It is not `ds.states`: that layer holds
  * the generated file that DERIVES a state from a channel, and this one supplies
  * the channel it derives from. Nothing here selects an element.
@@ -202,6 +203,39 @@
   .error {
     --modifier-color-foreground-primary-disabled: var(
       --color-foreground-primary-error-disabled
+    );
+  }
+
+  /* Release: the generated release modifier sets the secondary surface,
+     border, text and icon, but not the on-surface text and icon a component
+     on that surface reads. Each stage borrows the ramp its generated colours
+     use — experimental and alpha the warning ramp, beta the information ramp,
+     stable the success ramp — so a release Tag pairs like a severity Tag. */
+  .experimental,
+  .alpha {
+    --modifier-color-text-on-foreground-secondary: var(
+      --color-text-on-foreground-secondary-warning
+    );
+    --modifier-color-icon-on-foreground-secondary: var(
+      --color-icon-on-foreground-secondary-warning
+    );
+  }
+
+  .beta {
+    --modifier-color-text-on-foreground-secondary: var(
+      --color-text-on-foreground-secondary-information
+    );
+    --modifier-color-icon-on-foreground-secondary: var(
+      --color-icon-on-foreground-secondary-information
+    );
+  }
+
+  .stable {
+    --modifier-color-text-on-foreground-secondary: var(
+      --color-text-on-foreground-secondary-success
+    );
+    --modifier-color-icon-on-foreground-secondary: var(
+      --color-icon-on-foreground-secondary-success
     );
   }
 }
