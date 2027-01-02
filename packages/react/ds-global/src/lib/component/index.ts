@@ -11,5 +11,6 @@ export * from "./InlineCode/index.js";
 export * from "./KeyboardKey/index.js";
 export * from "./Popover/index.js";
 export * from "./Tabs/index.js";
+export * from "./Tag/index.js";
 export * from "./Tile/index.js";
 export * from "./Tooltip/index.js";
