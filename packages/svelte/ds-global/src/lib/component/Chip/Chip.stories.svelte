@@ -37,9 +37,28 @@
   // https://github.com/storybookjs/storybook/discussions/34104#discussioncomment-16084065
 
   /**
-   * A chip is a compact, interactive component that represents an attribute
-   * or entity. Unlike the `Tag`, a chip is always actionable: it has exactly
-   * one action, either `onclick` or `ondismiss`.
+   * A chip is a compact, interactive component used to represent an attribute,
+   * entity, while facilitating secondary actions. Chips elevate specific
+   * information in the visual hierarchy, such as categories or selected tags,
+   * allowing users to trigger contextual behaviors like filtering, triggering a
+   * Popover, selection, or dismissal. Unlike the Tag, chips are always
+   * actionable. Chips should complement, rather than replace, the primary page
+   * actions.
+   *
+   * A chip has exactly one action, and it decides which of two ways the chip is
+   * used:
+   *
+   * - **Action chip**: pass `onclick`. The whole chip is a `<button>` and takes
+   *   focus, for example to apply a filter or open a popover.
+   * - **Dismissible chip**: pass `ondismiss` instead. The chip is a `<span>` and
+   *   only its dismiss control takes focus, for example to remove an applied
+   *   filter. Native props for that control, such as `disabled` or a custom
+   *   `aria-label`, go through `dismissProps`.
+   *
+   * The full `lead: value` text is exposed as a native tooltip, so a truncated
+   * value stays readable.
+   *
+   * `import { Chip } from "@canonical/svelte-ds-global";`
    */
   const { Story } = defineMeta({
     title: "Components/Chip",
@@ -84,7 +103,7 @@
   // Controls for props a story hardcodes would have no effect, so they are
   // disabled in those stories.
   const dismissibleParameters = {
-    controls: { exclude: ["onclick", "disabled"] },
+    controls: { exclude: ["onclick", "disabled", "lead", "value"] },
   };
 </script>
 
@@ -289,8 +308,13 @@
   }}
 >
   {#snippet template(args)}
+    <!-- `disabled` exists only on the action chip's side of the props union. -->
     <div style="inline-size: 14rem;">
-      <Chip {...pickSharedArgs(args)} onclick={args.onclick ?? fn()} />
+      <Chip
+        {...pickSharedArgs(args)}
+        disabled={"disabled" in args ? args.disabled : undefined}
+        onclick={args.onclick ?? fn()}
+      />
     </div>
   {/snippet}
 </Story>
