@@ -109,7 +109,9 @@ export const ActionOrDismiss: Story = {
  * `dismissProps`.
  */
 export const Dismissible: Story = {
-  parameters: { controls: { exclude: ["onClick", "disabled"] } },
+  parameters: {
+    controls: { exclude: ["onClick", "disabled", "lead", "value"] },
+  },
   render: (args) => (
     <Component
       {...pickSharedArgs(args)}
@@ -255,7 +257,9 @@ export const Disabled: Story = {
  * removal is saving.
  */
 export const DismissibleDisabled: Story = {
-  parameters: { controls: { exclude: ["onClick", "disabled"] } },
+  parameters: {
+    controls: { exclude: ["onClick", "disabled", "lead", "value"] },
+  },
   render: (args) => (
     <Component
       {...pickSharedArgs(args)}
@@ -275,7 +279,9 @@ export const DismissibleDisabled: Story = {
  * default name is derived from the chip's own `lead: value` text.
  */
 export const DismissProps: Story = {
-  parameters: { controls: { exclude: ["onClick", "disabled"] } },
+  parameters: {
+    controls: { exclude: ["onClick", "disabled", "lead", "value"] },
+  },
   render: (args) => (
     <div style={{ display: "flex", gap: "var(--dimension-100)" }}>
       <Component
@@ -307,7 +313,12 @@ export const Truncated: Story = {
   },
   render: (args) => (
     <div style={{ inlineSize: "14rem" }}>
-      <Component {...pickSharedArgs(args)} onClick={args.onClick ?? fn()} />
+      <Component
+        {...pickSharedArgs(args)}
+        // `disabled` exists only on the action chip's side of the props union.
+        disabled={"disabled" in args ? args.disabled : undefined}
+        onClick={args.onClick ?? fn()}
+      />
     </div>
   ),
 };
