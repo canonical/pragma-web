@@ -107,7 +107,7 @@ export const OverflowChips: Story = {
   },
 };
 
-/** Read-only combobox input displaying the lock indicator and non-removable chips. */
+/** Read-only combobox input displaying the lock indicator and read-only tags. */
 export const ReadOnly: Story = {
   args: {
     "aria-label": "Locked selection",

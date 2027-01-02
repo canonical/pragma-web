@@ -1,5 +1,5 @@
 import { MODIFIER_FAMILIES } from "@canonical/ds-types";
-import { Badge, Button, Label } from "@canonical/react-ds-global";
+import { Badge, Button, Tag } from "@canonical/react-ds-global";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {
@@ -36,25 +36,12 @@ export const SeverityOnBadge: Story = {
   ),
 };
 
-export const LifecycleOnLabel: Story = {
-  name: "Lifecycle",
-  render: () => (
-    <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-      {MODIFIER_FAMILIES.lifecycle.map((value) => (
-        <Label key={value} lifecycle={value}>
-          {value}
-        </Label>
-      ))}
-    </div>
-  ),
-};
-
 export const NestingOverride: Story = {
   name: "Nesting override",
   render: () => (
     <div className="error" style={{ padding: "1rem" }}>
       <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-        <Label severity="error">Error context</Label>
+        <Tag severity="error" value="Error context" />
         <div className="information">
           <Badge value={1} severity="information" />
         </div>

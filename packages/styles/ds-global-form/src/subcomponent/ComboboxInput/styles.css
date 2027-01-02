@@ -127,6 +127,12 @@
         }
       }
 
+      /* A read-only selection is a Tag. It keeps its own look, and sizes
+         like the chips beside it so the row never squeezes it. */
+      & > .content > .ds.tag {
+        flex: 0 0 auto;
+      }
+
       /* Scoped Chip geometry and information-severity colors matching the
          combobox trigger's 24px row height and pill chips. Keep standalone
          base rules across frameworks until every package imports Chip directly
@@ -294,7 +300,10 @@
 
     /* While closed with selected chips and no typed query, let the empty text
        input shrink to remaining inline space so chips stay on one row. */
-    & > .trigger:has(> .content > .ds.chip) > .content > .entry.collapsed {
+    &
+      > .trigger:has(> .content > :is(.ds.chip, .ds.tag))
+      > .content
+      > .entry.collapsed {
       flex: 1 1 0;
       min-inline-size: 1px;
     }

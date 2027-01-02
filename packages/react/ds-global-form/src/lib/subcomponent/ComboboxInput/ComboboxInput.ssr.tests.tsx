@@ -49,7 +49,7 @@ describe("ComboboxInput (SSR)", () => {
     );
   });
 
-  it("renders locked icon suffix and static chips in readOnly mode", () => {
+  it("renders locked icon suffix and static tags in readOnly mode", () => {
     const html = renderToString(
       <ComboboxInput
         multiple
@@ -60,6 +60,8 @@ describe("ComboboxInput (SSR)", () => {
       />,
     );
     expect(html).toContain("/icons/locked.svg#locked");
-    expect(html).toContain('<span class="ds chip information selection-chip">');
+    expect(html).toContain(
+      '<span title="Apple" class="ds tag information selection-tag">',
+    );
   });
 });
