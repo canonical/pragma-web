@@ -1,6 +1,7 @@
 import type React from "react";
 import { Icon } from "../Icon/index.js";
 import type { TagProps } from "./types.js";
+import "./styles.css";
 
 const componentCssClassName = "ds tag";
 

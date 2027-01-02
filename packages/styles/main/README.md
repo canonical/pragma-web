@@ -404,6 +404,7 @@ The following token sets from `@canonical/design-tokens` are included:
 | `modifiers.anticipation` | Constructive/destructive/caution intents | `ds.modifiers` |
 | `modifiers.severity` | Information/warning/error severities | `ds.modifiers` |
 | `modifiers.lifecycle` | Planned/in progress/completed/failed operations | `ds.modifiers` |
+| `modifiers.release` | Experimental/alpha/beta/stable release stages | `ds.modifiers` |
 | `modifiers.emphasis` | Branded/highlighted/muted emphasis | `ds.modifiers` |
 | `modifiers.importance` | Primary/secondary importance levels — the generated file is empty today, so the shipped mapping is this package's own shim, and a stacked change drops the import until the generated file has content | none |
 | `modifiers.typography` | The typographic scale, through `@canonical/styles-typography` | `ds.modifiers` |
