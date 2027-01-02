@@ -1,4 +1,4 @@
-import { Chip as DsChip } from "@canonical/react-ds-global";
+import { Tag } from "@canonical/react-ds-global";
 import type { ReactElement } from "react";
 import { ThingLink } from "../ThingLink/index.js";
 import type { ChipViewProps } from "./types.js";
@@ -7,7 +7,7 @@ import "./styles.css";
 const componentCssClassName = "prism-chip";
 
 /**
- * The plain chip: the thing's own label, in the design system's chip, inline
+ * The plain chip: the thing's own label, in the design system's tag, inline
  * in a sentence or alone. It links to the thing's page when it has one. An
  * override for a class may render it with its own parts around it.
  */
@@ -18,7 +18,7 @@ export default function ChipView({
   className,
   ...props
 }: ChipViewProps): ReactElement {
-  const chip = <DsChip value={slots.label} />;
+  const chip = <Tag value={slots.label} />;
 
   return (
     <span

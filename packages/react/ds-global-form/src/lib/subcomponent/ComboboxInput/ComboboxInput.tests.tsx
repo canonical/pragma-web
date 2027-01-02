@@ -579,7 +579,7 @@ describe("ComboboxInput", () => {
       );
     });
 
-    it("renders a lock icon suffix and non-removable static chips when readOnly", () => {
+    it("renders a lock icon suffix and non-removable static tags when readOnly", () => {
       const onChange = vi.fn();
       const { container } = render(
         <Component
@@ -600,7 +600,7 @@ describe("ComboboxInput", () => {
         "/icons/locked.svg#locked",
       );
       expect(screen.queryByRole("button", { name: /Remove/ })).toBeNull();
-      expect(container.querySelectorAll("span.ds.chip")).toHaveLength(2);
+      expect(container.querySelectorAll("span.ds.tag")).toHaveLength(2);
 
       fireEvent.mouseDown(container.querySelector(".trigger") as HTMLElement);
       fireEvent.click(input);

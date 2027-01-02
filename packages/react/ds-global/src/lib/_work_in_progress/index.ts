@@ -5,7 +5,6 @@ export * from "./ChatSection/index.js";
 export * from "./DescriptionSection/index.js";
 export * from "./grid/index.js";
 export * from "./IconSection/index.js";
-export * from "./Label/index.js";
 export * from "./Link/index.js";
 export * from "./Rule/index.js";
 export * from "./Section/index.js";

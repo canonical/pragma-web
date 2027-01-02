@@ -1,4 +1,4 @@
-import { Badge, Chip, Icon } from "@canonical/react-ds-global";
+import { Badge, Chip, Icon, Tag } from "@canonical/react-ds-global";
 import type React from "react";
 import {
   useCallback,
@@ -396,11 +396,11 @@ export const ComboboxInput = <Value extends string = string>(
                 const label = getOptionLabel(val);
                 if (readOnly) {
                   return (
-                    <Chip
+                    <Tag
                       key={val}
                       severity="information"
                       value={label}
-                      className="selection-chip"
+                      className="selection-tag"
                     />
                   );
                 }
