@@ -1,0 +1,82 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  .ds.tag {
+    /* Component tokens — sourced from @canonical/design-tokens. Declared on the
+       tag, not on :root, so a severity or release modifier set on the same
+       element re-points them. */
+    --tag-color-background: var(
+      --modifier-color-foreground-secondary,
+      var(--color-foreground-secondary)
+    );
+    --tag-color-text: var(
+      --modifier-color-text-on-foreground-secondary,
+      var(--color-text-on-foreground-secondary)
+    );
+    --tag-color-icon: var(
+      --modifier-color-icon-on-foreground-secondary,
+      var(--color-icon-on-foreground-secondary)
+    );
+
+    --tag-border-radius: var(--dimension-radius-full);
+    --tag-padding-inline: var(--dimension-100);
+    /* Comfortable density gives 2px, dense density 0. */
+    --tag-padding-block: var(--density-padding-block, var(--dimension-025));
+    --tag-icon-size: var(--dimension-150);
+    --tag-icon-gap: var(--dimension-050);
+    --tag-lead-gap: var(--dimension-025);
+    --tag-badge-gap: var(--dimension-050);
+
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    /* As a flex item, the tag would not shrink below its text width, so the
+       value's ellipsis would never show in a flex row. */
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: var(--tag-padding-block);
+    padding-inline: var(--tag-padding-inline);
+    vertical-align: middle;
+
+    border-radius: var(--tag-border-radius);
+    background-color: var(--tag-color-background);
+    color: var(--tag-color-text);
+
+    font-family: var(--typography-text-secondary-font-family);
+    font-size: var(--typography-text-secondary-font-size);
+    font-weight: var(--typography-text-secondary-font-weight);
+    letter-spacing: var(--typography-text-secondary-letter-spacing);
+    line-height: var(--typography-text-secondary-line-height);
+    white-space: nowrap;
+
+    & > .icon {
+      /* Sizes the <Icon> glyph inside the slot. */
+      --icon-size: var(--tag-icon-size);
+
+      display: inline-flex;
+      flex: none;
+      padding-inline-end: var(--tag-icon-gap);
+      color: var(--tag-color-icon);
+    }
+
+    & > .lead {
+      flex: none;
+      padding-inline-end: var(--tag-lead-gap);
+    }
+
+    /* A flex item won't shrink below its text width by default; resetting the
+       minimum lets the value shrink so the ellipsis shows. */
+    & > .value {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & > .badge {
+      display: inline-flex;
+      flex: none;
+      padding-inline-start: var(--tag-badge-gap);
+    }
+  }
+}
