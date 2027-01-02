@@ -21,10 +21,11 @@
  *
  * Remove once the generated modifiers expose state channels upstream.
  *
- * Layer: ds.modifiers. The files it extends are the anticipation, emphasis
- * and severity modifier families (`modifiers.anticipation.css`,
- * `modifiers.emphasis.css`, `modifiers.severity.css`), which open
- * `@layer ds.modifiers`, and this shim re-points the same
+ * Layer: ds.modifiers. The files it extends are the anticipation, emphasis,
+ * severity and release modifier families (`modifiers.anticipation.css`,
+ * `modifiers.emphasis.css`, `modifiers.severity.css`,
+ * `modifiers.release.css`), which open `@layer ds.modifiers`, and this shim
+ * re-points the same
  * modifier classes at more channels. It is not `ds.states`: that layer holds
  * the generated file that DERIVES a state from a channel, and this one supplies
  * the channel it derives from. Nothing here selects an element.
@@ -185,11 +186,22 @@
     --modifier-color-border-disabled: var(--color-border-branded-disabled);
   }
 
-  /* Severity: only the primary disabled fill, which a disabled severity
-     component (the Badge) reads. */
+  /* Severity: the primary disabled fill, which a disabled severity Badge
+     reads, and the secondary-surface disabled family — surface, border and
+     on-surface text and icon — which a disabled severity Chip reads. */
   .information {
     --modifier-color-foreground-primary-disabled: var(
       --color-foreground-primary-information-disabled
+    );
+    --modifier-color-foreground-secondary-disabled: var(
+      --color-foreground-secondary-information-disabled
+    );
+    --modifier-color-border-disabled: var(--color-border-information-disabled);
+    --modifier-color-text-on-foreground-secondary-disabled: var(
+      --color-text-on-foreground-secondary-information-disabled
+    );
+    --modifier-color-icon-on-foreground-secondary-disabled: var(
+      --color-icon-on-foreground-secondary-information-disabled
     );
   }
 
@@ -197,11 +209,95 @@
     --modifier-color-foreground-primary-disabled: var(
       --color-foreground-primary-warning-disabled
     );
+    --modifier-color-foreground-secondary-disabled: var(
+      --color-foreground-secondary-warning-disabled
+    );
+    --modifier-color-border-disabled: var(--color-border-warning-disabled);
+    --modifier-color-text-on-foreground-secondary-disabled: var(
+      --color-text-on-foreground-secondary-warning-disabled
+    );
+    --modifier-color-icon-on-foreground-secondary-disabled: var(
+      --color-icon-on-foreground-secondary-warning-disabled
+    );
   }
 
   .error {
     --modifier-color-foreground-primary-disabled: var(
       --color-foreground-primary-error-disabled
+    );
+    --modifier-color-foreground-secondary-disabled: var(
+      --color-foreground-secondary-error-disabled
+    );
+    --modifier-color-border-disabled: var(--color-border-error-disabled);
+    --modifier-color-text-on-foreground-secondary-disabled: var(
+      --color-text-on-foreground-secondary-error-disabled
+    );
+    --modifier-color-icon-on-foreground-secondary-disabled: var(
+      --color-icon-on-foreground-secondary-error-disabled
+    );
+  }
+
+  /* Release: the generated release modifier sets the secondary surface,
+     border, text and icon, but not the on-surface text and icon a component
+     on that surface reads, nor any disabled colour. Each stage borrows the
+     ramp its generated colours use — experimental and alpha the warning ramp,
+     beta the information ramp, stable the success ramp — so a release Chip
+     pairs like a severity Chip, enabled and disabled. */
+  .experimental,
+  .alpha {
+    --modifier-color-text-on-foreground-secondary: var(
+      --color-text-on-foreground-secondary-warning
+    );
+    --modifier-color-icon-on-foreground-secondary: var(
+      --color-icon-on-foreground-secondary-warning
+    );
+    --modifier-color-foreground-secondary-disabled: var(
+      --color-foreground-secondary-warning-disabled
+    );
+    --modifier-color-border-disabled: var(--color-border-warning-disabled);
+    --modifier-color-text-on-foreground-secondary-disabled: var(
+      --color-text-on-foreground-secondary-warning-disabled
+    );
+    --modifier-color-icon-on-foreground-secondary-disabled: var(
+      --color-icon-on-foreground-secondary-warning-disabled
+    );
+  }
+
+  .beta {
+    --modifier-color-text-on-foreground-secondary: var(
+      --color-text-on-foreground-secondary-information
+    );
+    --modifier-color-icon-on-foreground-secondary: var(
+      --color-icon-on-foreground-secondary-information
+    );
+    --modifier-color-foreground-secondary-disabled: var(
+      --color-foreground-secondary-information-disabled
+    );
+    --modifier-color-border-disabled: var(--color-border-information-disabled);
+    --modifier-color-text-on-foreground-secondary-disabled: var(
+      --color-text-on-foreground-secondary-information-disabled
+    );
+    --modifier-color-icon-on-foreground-secondary-disabled: var(
+      --color-icon-on-foreground-secondary-information-disabled
+    );
+  }
+
+  .stable {
+    --modifier-color-text-on-foreground-secondary: var(
+      --color-text-on-foreground-secondary-success
+    );
+    --modifier-color-icon-on-foreground-secondary: var(
+      --color-icon-on-foreground-secondary-success
+    );
+    --modifier-color-foreground-secondary-disabled: var(
+      --color-foreground-secondary-success-disabled
+    );
+    --modifier-color-border-disabled: var(--color-border-success-disabled);
+    --modifier-color-text-on-foreground-secondary-disabled: var(
+      --color-text-on-foreground-secondary-success-disabled
+    );
+    --modifier-color-icon-on-foreground-secondary-disabled: var(
+      --color-icon-on-foreground-secondary-success-disabled
     );
   }
 }
