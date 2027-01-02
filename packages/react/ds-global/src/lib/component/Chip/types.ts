@@ -1,5 +1,6 @@
+import type { IconName } from "@canonical/ds-assets";
 import type { ModifierFamily } from "@canonical/ds-types";
-import type { ComponentProps, MouseEventHandler } from "react";
+import type { ComponentProps, MouseEventHandler, ReactNode } from "react";
 
 /**
  * The Chip's design-system props, shared by both of its possible roots.
@@ -7,6 +8,18 @@ import type { ComponentProps, MouseEventHandler } from "react";
  * imports is the one that describes what `<Chip>` accepts.
  */
 type OwnProps = {
+  /** The attribute or entity the chip represents. */
+  value: string;
+
+  /** Optional key shown before the value, followed by a colon. */
+  lead?: string;
+
+  /** Name of the design-system icon shown before the lead and value. */
+  icon?: IconName;
+
+  /** Badge shown after the value. Use the `Badge` component. */
+  badge?: ReactNode;
+
   /**
    * Severity modifier, for a condition.
    * - "information": Informative
@@ -23,38 +36,61 @@ type OwnProps = {
    * - "stable": Production-ready
    */
   release?: ModifierFamily<"release">;
-
-  /** Text shown before the value. */
-  lead?: string;
-
-  /** The chip’s value text. */
-  value?: string;
-
-  /** Called when the chip is dismissed. */
-  onDismiss?: () => void;
 };
 
 /**
- * Interactive chip — rendered as a `<button>` when an `onClick` handler is
- * supplied, so it extends native `<button>` props.
+ * Native props forwarded to the chip's dismiss control. `onClick` belongs to
+ * `onDismiss`, and the control has no children of its own.
  */
-type InteractiveChipProps = OwnProps & {
-  /** Called when the chip is clicked. Its presence makes the chip a button. */
+type ChipDismissProps = Omit<ComponentProps<"button">, "onClick" | "children">;
+
+/**
+ * Action chip — the whole chip is the action. Rendered as a `<button>`, so it
+ * extends native `<button>` props.
+ */
+type ActionChipProps = OwnProps & {
+  /** Called when the chip is activated. Its presence makes the chip a button. */
   onClick: MouseEventHandler<HTMLButtonElement>;
-} & Omit<ComponentProps<"button">, keyof OwnProps | "onClick" | "children">;
+
+  /** An action chip has no dismiss control. */
+  onDismiss?: never;
+
+  /** An action chip has no dismiss control to pass props to. */
+  dismissProps?: never;
+} & Omit<
+    ComponentProps<"button">,
+    keyof OwnProps | "onClick" | "onDismiss" | "dismissProps" | "children"
+  >;
 
 /**
- * Static chip — rendered as a `<span>` when no `onClick` is supplied, so it
- * extends native `<span>` props.
+ * Dismissible chip — only its dismiss control is an action. Rendered as a
+ * `<span>`, so it extends native `<span>` props.
  */
-type StaticChipProps = OwnProps & {
-  /** A static chip has no click handler and renders a `<span>`. */
-  onClick?: undefined;
-} & Omit<ComponentProps<"span">, keyof OwnProps | "onClick" | "children">;
+type DismissibleChipProps = OwnProps & {
+  /** A dismissible chip is not itself clickable. */
+  onClick?: never;
+
+  /**
+   * Called when the chip's dismiss control is activated. Its presence makes
+   * the chip dismissible, and the control its one action.
+   */
+  onDismiss: () => void;
+
+  /**
+   * Native props forwarded to the dismiss control, for example
+   * `{ disabled: true }` while the removal is saving, or a custom
+   * `aria-label` when the chip's text is not context enough.
+   */
+  dismissProps?: ChipDismissProps;
+} & Omit<
+    ComponentProps<"span">,
+    keyof OwnProps | "onClick" | "onDismiss" | "dismissProps" | "children"
+  >;
 
 /**
- * Chip props: a discriminated union on `onClick` (issue #628 precedent). A chip
- * with an `onClick` renders a `<button>` and extends button props; one without
- * renders a `<span>` and extends span props. No polymorphic `as` generic.
+ * Chip props: a discriminated union on the chip's one action. A chip with an
+ * `onClick` renders a `<button>` and extends button props; a chip with an
+ * `onDismiss` renders a `<span>` whose dismiss control is the only action. A
+ * chip always has exactly one of the two — use a tag for read-only metadata.
  */
-export type ChipProps = InteractiveChipProps | StaticChipProps;
+export type ChipProps = ActionChipProps | DismissibleChipProps;

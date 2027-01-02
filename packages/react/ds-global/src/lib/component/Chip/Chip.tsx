@@ -1,80 +1,111 @@
 import type React from "react";
-import "./styles.css";
+import { Icon } from "../Icon/index.js";
 import type { ChipProps } from "./types.js";
+import "./styles.css";
 
 const componentCssClassName = "ds chip";
 
 /**
  * A chip is a compact, interactive component used to represent an attribute,
- * entity, or filter while facilitating secondary actions.
+ * entity, while facilitating secondary actions. Chips elevate specific
+ * information in the visual hierarchy, such as categories or selected tags,
+ * allowing users to trigger contextual behaviors like filtering, triggering a
+ * Popover, selection, or dismissal. Unlike the Tag, chips are always
+ * actionable. Chips should complement, rather than replace, the primary page
+ * actions.
  *
- * The root element is variable: a chip with an `onClick` renders a `<button>`
- * (and extends button props), one without renders a `<span>` (and extends span
- * props). Each branch spreads only the native props of its own root — the
- * DS-owned props are destructured out first so none of them leak to the DOM.
+ * A chip has exactly one action, and it decides which of two ways the chip is
+ * used:
+ *
+ * - **Action chip**: pass `onClick`. The whole chip is a `<button>` and takes
+ *   focus, for example to apply a filter or open a popover.
+ * - **Dismissible chip**: pass `onDismiss` instead. The chip is a `<span>` and
+ *   only its dismiss control takes focus, for example to remove an applied
+ *   filter. Native props for that control, such as `disabled` or a custom
+ *   `aria-label`, go through `dismissProps`.
+ *
+ * The full `lead: value` text is exposed as a native tooltip, so a truncated
+ * value stays readable.
+ *
+ * `import { Chip } from "@canonical/react-ds-global";`
  *
  * @implements ds:global.component.chip
  */
-const Chip = (props: ChipProps): React.ReactElement => {
-  const className = [
-    componentCssClassName,
-    props.severity,
-    props.release,
-    props.className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+const Chip = ({
+  value,
+  lead,
+  icon,
+  badge,
+  severity,
+  release,
+  className,
+  onDismiss,
+  dismissProps,
+  ...rest
+}: ChipProps): React.ReactElement => {
+  const text = lead ? `${lead}: ${value}` : value;
 
   const content = (
     <>
-      {props.lead && <span className="lead">{props.lead}</span>}
-      {props.value && <span className="value">{props.value}</span>}
-      {props.onDismiss && (
+      {icon && (
+        <span className="icon">
+          <Icon icon={icon} />
+        </span>
+      )}
+      {lead && (
+        <>
+          {/* the fragment is necessary because it renders a span and an empty space after the span */}
+          <span className="lead">{`${lead}:`}</span>{" "}
+        </>
+      )}
+      <span className="value">{value}</span>
+      {badge && <span className="badge">{badge}</span>}
+      {onDismiss && (
+        // `type` and `aria-label` are defaults placed before the spread, so a
+        // caller can override either through `dismissProps`; `onClick` comes
+        // after it, so `onDismiss` stays the control's one handler.
         <button
           type="button"
-          className="dismiss"
-          aria-label="Dismiss"
-          onClick={() => props.onDismiss?.()}
-        />
+          aria-label={`Dismiss ${text}`}
+          {...dismissProps}
+          onClick={onDismiss}
+          className={["ds chip-dismiss", dismissProps?.className]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <Icon icon="close" />
+        </button>
       )}
     </>
   );
 
-  // Interactive chip → <button>. Its native button props (including onClick)
-  // are forwarded after the DS-owned props are stripped off.
-  if (props.onClick) {
-    const {
-      severity: _severity,
-      release: _release,
-      lead: _lead,
-      value: _value,
-      onDismiss: _onDismiss,
-      className: _className,
-      ...rest
-    } = props;
+  // An action chip renders a <button>: `rest` keeps every native prop, and
+  // checking `onClick` narrows it to the button props TypeScript expects.
+  if (rest.onClick) {
     return (
-      // Default type="button" so a Chip inside a <form> doesn't submit it on
-      // click (the native default is "submit"); placed before the spread so a
-      // caller can still override it via the native `type` prop.
-      <button type="button" className={className} {...rest}>
+      // `type` and `title` are defaults placed before the spread, so a caller
+      // can still override either through the native prop.
+      <button
+        type="button"
+        title={text}
+        {...rest}
+        className={[componentCssClassName, severity, release, className]
+          .filter(Boolean)
+          .join(" ")}
+      >
         {content}
       </button>
     );
   }
 
-  // Static chip → <span>.
-  const {
-    severity: _severity,
-    release: _release,
-    lead: _lead,
-    value: _value,
-    onDismiss: _onDismiss,
-    onClick: _onClick,
-    className: _className,
-    ...rest
-  } = props;
   return (
-    <span className={className} {...rest}>
+    <span
+      title={text}
+      {...rest}
+      className={[componentCssClassName, severity, release, className]
+        .filter(Boolean)
+        .join(" ")}
+    >
       {content}
     </span>
   );
