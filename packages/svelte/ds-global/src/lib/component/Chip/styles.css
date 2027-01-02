@@ -1,0 +1,206 @@
+/* Layer: ds.components.global (@canonical/styles README, "Cascade layers"). */
+
+@layer ds.components.global {
+  .ds.chip {
+    /* Component tokens — sourced from @canonical/design-tokens. Declared on the
+       chip, not on :root, so a severity or release modifier set on the same
+       element re-points them. */
+    --chip-color-background: var(
+      --modifier-color-foreground-secondary,
+      var(--color-foreground-secondary)
+    );
+    --chip-color-border: var(--modifier-color-border, var(--color-border));
+    --chip-color-text: var(
+      --modifier-color-text-on-foreground-secondary,
+      var(--color-text-on-foreground-secondary)
+    );
+    --chip-color-icon: var(
+      --modifier-color-icon-on-foreground-secondary,
+      var(--color-icon-on-foreground-secondary)
+    );
+
+    --chip-border-width: var(--dimension-stroke-thickness-medium);
+    --chip-border-radius: var(--dimension-radius-full);
+    --chip-gap: var(--dimension-050);
+    --chip-padding-inline: var(--dimension-100);
+    --chip-padding-inline-end-dismissible: var(--dimension-050);
+    /* The density's compact block padding includes the border, so the border
+       is taken out of it; dense density takes it to zero. */
+    --chip-padding-block: max(
+      0px,
+      calc(
+        var(--density-padding-block, var(--dimension-025)) -
+        var(--chip-border-width)
+      )
+    );
+
+    /* No motion token carries the chip's 0.1s colour transition. */
+    --chip-transition-duration: 0.1s;
+
+    display: inline-flex;
+    align-items: center;
+    gap: var(--chip-gap);
+    box-sizing: border-box;
+    /* As a flex item, the chip would not shrink below its text width, so the
+       value's ellipsis would never show in a flex row. */
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: var(--chip-padding-block);
+    padding-inline: var(--chip-padding-inline);
+    vertical-align: middle;
+
+    border: var(--chip-border-width) solid var(--chip-color-border);
+    border-radius: var(--chip-border-radius);
+    background-color: var(--chip-color-background);
+    color: var(--chip-color-text);
+
+    font-family: var(--typography-text-secondary-font-family);
+    font-size: var(--typography-text-secondary-font-size);
+    font-weight: var(--typography-text-secondary-font-weight);
+    letter-spacing: var(--typography-text-secondary-letter-spacing);
+    line-height: var(--typography-text-secondary-line-height);
+    white-space: nowrap;
+
+    transition:
+      background-color var(--chip-transition-duration)
+      var(--motion-easing-standard),
+      border-color var(--chip-transition-duration) var(--motion-easing-standard);
+
+    &:has(> .chip-dismiss) {
+      padding-inline-end: var(--chip-padding-inline-end-dismissible);
+    }
+
+    /* Only an action chip reacts to hover and press. On a dismissible chip,
+       only its dismiss control does. */
+    &:is(button) {
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background-color: var(--hover--color-foreground-secondary);
+      }
+
+      &:active:not(:disabled) {
+        background-color: var(--active--color-foreground-secondary);
+      }
+
+      &:focus-visible {
+        outline: var(--focus-outline-width, 2px) solid
+          var(
+            --modifier-color-focus-ring,
+            var(--color-focus-ring, currentColor)
+          );
+        outline-offset: var(--focus-outline-offset, 2px);
+      }
+    }
+
+    /* A disabled dismiss control is the dismissible chip's only action, so its
+       state disables the whole chip. */
+    &:disabled,
+    &:has(> .chip-dismiss:disabled) {
+      /* Every part reads its role's modifier channel, like the button, which
+         the states shim re-points at the AUTHORED disabled tokens of each
+         severity and release modifier, and the neutral fallback is the
+         authored neutral token. The states layer's derived mixes are not read:
+         they interpolate the hue toward the background's authored hue 0
+         (CSS Color 4 keeps a manually specified hue, turning a green
+         surface orange), and in dark mode they land barely above the page,
+         while the authored family pairs surface, border and on-surface
+         text/icon by design in both themes. */
+      --chip-color-background: var(
+        --modifier-color-foreground-secondary-disabled,
+        var(--color-foreground-secondary-disabled)
+      );
+      --chip-color-border: var(
+        --modifier-color-border-disabled,
+        var(--color-border-disabled)
+      );
+      --chip-color-text: var(
+        --modifier-color-text-on-foreground-secondary-disabled,
+        var(--color-text-on-foreground-secondary-disabled)
+      );
+      --chip-color-icon: var(
+        --modifier-color-icon-on-foreground-secondary-disabled,
+        var(--color-icon-on-foreground-secondary-disabled)
+      );
+
+      cursor: not-allowed;
+    }
+
+    & > .icon {
+      display: inline-flex;
+      flex: none;
+      color: var(--chip-color-icon);
+    }
+
+    & > .lead,
+    & > .badge {
+      flex: none;
+    }
+
+    /* A flex item won't shrink below its text width by default; resetting the
+       minimum lets the value shrink so the ellipsis shows. */
+    & > .value {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & > .badge {
+      display: inline-flex;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds.chip {
+      --chip-transition-duration: 0s;
+    }
+  }
+
+  .ds.chip-dismiss {
+    --chip-dismiss-size: var(--dimension-200);
+    --chip-dismiss-icon-size: var(--dimension-175);
+    /* Sizes the <Icon> glyph inside the control. */
+    --icon-size: var(--chip-dismiss-icon-size);
+
+    /* The radius, icon colour and transition are the enclosing chip's tokens,
+       so the control follows the chip's modifiers and disabled state. */
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--chip-dismiss-size);
+    block-size: var(--chip-dismiss-size);
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--chip-border-radius);
+    background-color: transparent;
+    color: var(--chip-color-icon);
+    cursor: pointer;
+
+    transition: background-color var(--chip-transition-duration)
+      var(--motion-easing-standard);
+
+    &:hover:not(:disabled) {
+      background-color: var(--hover--color-foreground-secondary);
+    }
+
+    &:active:not(:disabled) {
+      background-color: var(--active--color-foreground-secondary);
+    }
+
+    &:focus-visible {
+      outline: var(--focus-outline-width, 2px) solid
+        var(--modifier-color-focus-ring, var(--color-focus-ring, currentColor));
+      outline-offset: var(--focus-outline-offset, 2px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+}

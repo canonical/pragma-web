@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Icon } from "./common/index.js";
   import type { ChipProps } from "./types.js";
+  import "./styles.css";
 
   const componentCssClassName = "ds chip";
 
