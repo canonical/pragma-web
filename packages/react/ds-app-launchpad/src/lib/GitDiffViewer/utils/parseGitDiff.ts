@@ -2,6 +2,8 @@ import type { DiffFile, Hunk, Position } from "../types.js";
 
 function parseGitDiff(diffText: string): DiffFile[] {
   const lines = diffText.split("\n");
+  // The newline that ends the last line does not start another one
+  if (lines.at(-1) === "") lines.pop();
   const files: DiffFile[] = [];
   let currentFile: DiffFile | null = null;
   let currentHunk: Hunk | null = null;
@@ -30,13 +32,15 @@ function parseGitDiff(diffText: string): DiffFile[] {
 
     if (!currentFile) continue; // Skip lines until first file header
 
-    const oldFileMatch = line.match(oldFileRegex);
-    const newFileMatch = line.match(newFileRegex);
+    // Inside a hunk, these are a removed line that starts with "-- " and an
+    // added line that starts with "++ "
+    const oldFileMatch = !currentHunk && line.match(oldFileRegex);
+    const newFileMatch = !currentHunk && line.match(newFileRegex);
     if (oldFileMatch || newFileMatch) {
       // Determine file change state based on the old/new file indicators
-      if (oldFileMatch?.[0].includes("/dev/null")) {
+      if (oldFileMatch && oldFileMatch[0].includes("/dev/null")) {
         currentFile.fileChangeState = "added"; // File is new
-      } else if (newFileMatch?.[0].includes("/dev/null")) {
+      } else if (newFileMatch && newFileMatch[0].includes("/dev/null")) {
         currentFile.fileChangeState = "deleted"; // File is deleted
       } else if (currentFile.fileChangeState === "none") {
         currentFile.fileChangeState = "modified"; // Assume file is modified
@@ -81,6 +85,10 @@ function parseGitDiff(diffText: string): DiffFile[] {
     }
 
     if (currentHunk && currentFile) {
+      currentHunk.positions.diff.end++;
+      // "\ No newline at end of file" is about the line before it
+      if (line.startsWith("\\")) continue;
+
       // Determine line type and content
       const type = line.startsWith("+")
         ? "add"
@@ -88,8 +96,11 @@ function parseGitDiff(diffText: string): DiffFile[] {
           ? "remove"
           : "context";
       const content = line.slice(1); // Remove the leading +, - or space
-      currentHunk.lines.push({ type, content });
-      currentHunk.positions.diff.end++;
+      currentHunk.lines.push({
+        type,
+        content,
+        diffLineNumber: currentDiffStart,
+      });
     }
   }
 
