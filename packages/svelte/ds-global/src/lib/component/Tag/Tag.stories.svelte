@@ -10,9 +10,17 @@
   // https://github.com/storybookjs/storybook/discussions/34104#discussioncomment-16084065
 
   /**
-   * A tag shows read-only metadata. It takes no action and no focus; use a
-   * [Chip](?path=/docs/components-chip--docs) when the user can activate or
-   * dismiss the item.
+   * The tag component is a compact, non-interactive visual element used to
+   * categorize content or indicate a status. Its primary role is metadata
+   * visualization. While it has similar visual properties to the Chip, it is
+   * purely informational and does not trigger actions or allow for removal.
+   *
+   * Use a Chip instead when the user can activate or dismiss the item.
+   *
+   * The full `lead: value` text is exposed as a native tooltip, so a truncated
+   * value stays readable.
+   *
+   * `import { Tag } from "@canonical/svelte-ds-global";`
    */
   const { Story } = defineMeta({
     title: "Components/Tag",
@@ -41,6 +49,11 @@
     },
   });
 </script>
+
+<!--
+  A tag shows read-only metadata. It takes no action and no focus; use a
+  `Chip` when the user can activate or dismiss the item.
+-->
 
 <Story name="Default" />
 
